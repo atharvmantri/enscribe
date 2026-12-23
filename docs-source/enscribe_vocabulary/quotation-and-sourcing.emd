@@ -1,14 +1,16 @@
 Others’ words, and pointers at sources — quotation, citation, cross-reference, and links.
 
-<section #sec:sh-a | `<a>`>
+<# #sec:sh-a | <`<a>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *a*. Compiles to eHTML `<a>`.
+Semantic role: <i | a>. Compiles to eHTML <`<a>`>.
 
 Registers:
 
-- Canonical: `<a>`
+<list>
+<li> Canonical: <`<a>`>
+</list>
 
 <code #code:sh-a-1>
 See <a https://example.com/docs | the documentation>.
@@ -18,9 +20,9 @@ See <a https://example.com/docs | the documentation>.
 See <a https://example.com/docs | the documentation>.
 </minipage>
 
-*The positional URL form — the target is the first argument, the pipe
+<i | The positional URL form — the target is the first argument, the pipe
 content is the link text. The most common authoring path. (Markdown
-`[text](url)` is not read; it shows as typed.)*
+<`[text](url)`> is not read; it shows as typed.)>
 
 <code #code:sh-a-2>
 The data are at https://example.com/data, or write to jane@example.org.
@@ -30,9 +32,9 @@ The data are at https://example.com/data, or write to jane@example.org.
 The data are at https://example.com/data, or write to jane@example.org.
 </minipage>
 
-*An address typed in a sentence is a link that shows what was typed: a
-web address (https://…, www.…) or an email address. A full stop or a
-comma after it is not part of it.*
+<i | An address typed in a sentence is a link that shows what was typed: a
+web address (https\://…, <a http://www.… | www.…>) or an email address. A full stop or a
+comma after it is not part of it.>
 
 <code #code:sh-a-3>
 Not a link: https\://example.com/data.
@@ -42,8 +44,8 @@ Not a link: https\://example.com/data.
 Not a link: https\://example.com/data.
 </minipage>
 
-*A backslash before the character that makes an address one (its
-colon, the dot after www, or its @) keeps it as words.*
+<i | A backslash before the character that makes an address one (its
+colon, the dot after www, or its @) keeps it as words.>
 
 <code #code:sh-a-4>
 See <a https://example.com/docs | https://example.com/docs>.
@@ -53,8 +55,8 @@ See <a https://example.com/docs | https://example.com/docs>.
 See <a https://example.com/docs | https://example.com/docs>.
 </minipage>
 
-*A link's words hold no link: an address typed as a link's words is
-words, so this is one link.*
+<i | A link's words hold no link: an address typed as a link's words is
+words, so this is one link.>
 
 <code #code:sh-a-5>
 See <a https://example.com/docs> for more.
@@ -64,8 +66,8 @@ See <a https://example.com/docs> for more.
 See <a https://example.com/docs> for more.
 </minipage>
 
-*A link with no words shows its address (also the slash form,
-&lt;a https://example.com/docs /&gt;).*
+<i | A link with no words shows its address (also the slash form,
+\<a <a https://example.com/docs | https\://example.com/docs> /\>).>
 
 <code #code:sh-a-6>
 Write to <a mailto:jane@example.org> today.
@@ -75,7 +77,7 @@ Write to <a mailto:jane@example.org> today.
 Write to <a mailto:jane@example.org> today.
 </minipage>
 
-*An email link with no words shows the address without mailto:.*
+<i | An email link with no words shows the address without mailto:.>
 
 <code #code:sh-a-7>
 <a href=https://example.com | the example site>
@@ -93,11 +95,11 @@ Write to <a mailto:jane@example.org> today.
 <a href=https://example.com target=_blank rel=noopener | external link>
 </minipage>
 
-<code-block #code:sh-a-9>
+<``` #code:sh-a-9 |
 <a href=#section-2 | jump to Section 2>
 
 <section #section-2 | Section 2>
-</code-block>
+```>
 
 <minipage #mp:sh-a-9 -numbered>
 <a href=#section-2 | jump to Section 2>
@@ -105,11 +107,12 @@ Write to <a mailto:jane@example.org> today.
 <section #section-2 | Section 2>
 </minipage>
 
-*Internal links use fragment identifiers pointing at element ids — here
-the in-scope &lt;section #section-2&gt; the link targets.*
+<i | Internal links use fragment identifiers pointing at element ids — here
+the in-scope \<section #section-2\> the link targets.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `href` | format-word |  | The link target as the first positional argument: |
@@ -118,51 +121,62 @@ the in-scope &lt;section #section-2&gt; the link targets.*
 | `rel` | kwarg |  | Relationship between the current document and the link target. |
 | `title` | kwarg |  | Tooltip text shown on hover. |
 | `+download` / `-download` | flag | default off | The browser saves the file the link points to, instead of opening it (HTML's `download`). |
+</table>
 
-<section #sec:sh-bib-entry | `<bib-entry>`>
+<# #sec:sh-bib-entry | <`<bib-entry>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *bib-entry*. Compiles to eHTML `<bib-entry>`.
+Semantic role: <i | bib-entry>. Compiles to eHTML <`<bib-entry>`>.
 
 Registers:
 
-- Canonical: `<bib-entry>`
+<list>
+<li> Canonical: <`<bib-entry>`>
+</list>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `article` `book` `chapter` `thesis` `proceedings` `report` `webpage` `other` | The bibliography entry type. |
+</table>
 
-<section #sec:sh-bibliography | `<bibliography>`>
+<# #sec:sh-bibliography | <`<bibliography>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *bibliography*. Compiles to eHTML `<bibliography>`.
+Semantic role: <i | bibliography>. Compiles to eHTML <`<bibliography>`>.
 
 Registers:
 
-- Canonical: `<bibliography>`
+<list>
+<li> Canonical: <`<bibliography>`>
+</list>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `style` | kwarg | `author-year` `numbered` `footnote` `custom` | Future — not yet implemented: |
 | `sort` | kwarg | `alpha` `citation-order` `year` `none` (default `alpha`) | Future — not yet implemented: |
 | `type` | kwarg | `cited-only` `full` `hybrid` (default `cited-only`) | Which works the list holds. |
+</table>
 
-<section #sec:sh-blockquote | `<blockquote>`>
+<# #sec:sh-blockquote | <`<blockquote>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *blockquote*. Compiles to eHTML `<blockquote>`.
+Semantic role: <i | blockquote>. Compiles to eHTML <`<blockquote>`>.
 
 Registers:
 
-- Canonical: `<blockquote>`
-- Alias: `<quote>`
+<list>
+<li> Canonical: <`<blockquote>`>
+<li> Alias: <`<quote>`>
+</list>
 
 <code #code:sh-blockquote-1>
 <quote | A short quotation.>
@@ -172,15 +186,15 @@ Registers:
 <quote | A short quotation.>
 </minipage>
 
-*The &lt;quote&gt; shorthand expands to &lt;blockquote&gt; at eHTML.*
+<i | The \<quote\> shorthand expands to \<blockquote\> at eHTML.>
 
-<code-block #code:sh-blockquote-2>
+<``` #code:sh-blockquote-2 |
 <quote cite=https://example.com/source |
 A longer quotation that may contain multiple paragraphs.
 
 The second paragraph of the quotation.
 >
-</code-block>
+```>
 
 <minipage #mp:sh-blockquote-2 -numbered>
 <quote cite=https://example.com/source |
@@ -190,11 +204,11 @@ The second paragraph of the quotation.
 >
 </minipage>
 
-<code-block #code:sh-blockquote-3>
+<``` #code:sh-blockquote-3 |
 <quote type=epigraph |
 All happy families are alike; each unhappy family is unhappy in its own way.
 >
-</code-block>
+```>
 
 <minipage #mp:sh-blockquote-3 -numbered>
 <quote type=epigraph |
@@ -210,25 +224,29 @@ All happy families are alike; each unhappy family is unhappy in its own way.
 <blockquote | Same as `<quote>` but using the explicit eHTML name.>
 </minipage>
 
-*Authors can also write &lt;blockquote&gt; directly. Both forms produce
-the same eHTML output.*
+<i | Authors can also write \<blockquote\> directly. Both forms produce
+the same eHTML output.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `cite` | kwarg |  | URL of the source being quoted. |
 | `type` | kwarg | `verse` `dialogue` `epigraph` `pullquote` `other` | Optional classification of the quotation's role. |
+</table>
 
-<section #sec:sh-cite | `<cite>`>
+<# #sec:sh-cite | <`<cite>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *cite*. Compiles to eHTML `<cite>`.
+Semantic role: <i | cite>. Compiles to eHTML <`<cite>`>.
 
 Registers:
 
-- Canonical: `<cite>`
+<list>
+<li> Canonical: <`<cite>`>
+</list>
 
 <code #code:sh-cite-1>
 The argument is supported by data <cite goodall2024>.
@@ -238,10 +256,10 @@ The argument is supported by data <cite goodall2024>.
 The argument is supported by data <cite goodall2024>.
 </minipage>
 
-*A simple citation. The resolver renders the citation according
+<i | A simple citation. The resolver renders the citation according
 to the document-level style. For author-year style, this becomes
-"(Goodall 2024)". For numbered style, "[1]". The actual rendered
-text is generated by the citation resolver, not written by the author.*
+"(Goodall 2024)". For numbered style, "\[1]". The actual rendered
+text is generated by the citation resolver, not written by the author.>
 
 <code #code:sh-cite-2>
 Multiple sources confirm this <cite goodall2024 attenborough2020 darwin1859>.
@@ -251,8 +269,8 @@ Multiple sources confirm this <cite goodall2024 attenborough2020 darwin1859>.
 Multiple sources confirm this <cite goodall2024 attenborough2020 darwin1859>.
 </minipage>
 
-*Multiple citation keys group into one citation marker. The resolver
-handles the joining (with separators appropriate to the style).*
+<i | Multiple citation keys group into one citation marker. The resolver
+handles the joining (with separators appropriate to the style).>
 
 <code #code:sh-cite-3>
 See <cite @goodall2024, p. 42> for details.
@@ -262,10 +280,10 @@ See <cite @goodall2024, p. 42> for details.
 See <cite @goodall2024, p. 42> for details.
 </minipage>
 
-*A citation with a page locator (the #409 item grammar; the kwarg long
-form `<cite @goodall2024 page=42>` renders identically). The locator
+<i | A citation with a page locator (the #409 item grammar; the kwarg long
+form <`<cite @goodall2024 page=42>`> renders identically). The locator
 flows through the CSL style, which renders alongside the
-citation marker.*
+citation marker.>
 
 <code #code:sh-cite-4>
 See also <cite cf. @goodall2024, pp. 42-45>.
@@ -275,7 +293,7 @@ See also <cite cf. @goodall2024, pp. 42-45>.
 See also <cite cf. @goodall2024, pp. 42-45>.
 </minipage>
 
-*Citation with a positional prefix and a page range (Pandoc grammar).*
+<i | Citation with a positional prefix and a page range (Pandoc grammar).>
 
 <code #code:sh-cite-5>
 As <cite style=narrative @goodall2024> showed, the effect holds.
@@ -285,10 +303,10 @@ As <cite style=narrative @goodall2024> showed, the effect holds.
 As <cite style=narrative @goodall2024> showed, the effect holds.
 </minipage>
 
-*The narrative form (#418) — author-in-text, LaTeX \citet, APA's
+<i | The narrative form (#418) — author-in-text, LaTeX \\citet, APA's
 "narrative citation". The author name joins the sentence; the year
 stays parenthetical. Composed from citeproc's author-only +
-suppress-author parts, so the CSL style still owns punctuation.*
+suppress-author parts, so the CSL style still owns punctuation.>
 
 <code #code:sh-cite-6>
 Goodall showed this in <cite style=suppress-author @goodall2024>.
@@ -298,9 +316,9 @@ Goodall showed this in <cite style=suppress-author @goodall2024>.
 Goodall showed this in <cite style=suppress-author @goodall2024>.
 </minipage>
 
-*The suppress-author form (#418) — the year alone, for when the
+<i | The suppress-author form (#418) — the year alone, for when the
 author is already named in the prose. Zotero's Suppress Author,
-Pandoc's [-@key], citeproc's own per-item flag.*
+Pandoc's \[-\@key], citeproc's own per-item flag.>
 
 <code #code:sh-cite-7>
 As <cite style=narrative @goodall2024, p. 42> notes, context matters.
@@ -310,8 +328,8 @@ As <cite style=narrative @goodall2024, p. 42> notes, context matters.
 As <cite style=narrative @goodall2024, p. 42> notes, context matters.
 </minipage>
 
-*A form composes with a #409 locator: the page rides the
-parenthetical part of the narrative composite.*
+<i | A form composes with a #409 locator: the page rides the
+parenthetical part of the narrative composite.>
 
 <code #code:sh-cite-8>
 The point recurs <cite @goodall2024, pp. 85, 110, 120--125>.
@@ -321,13 +339,14 @@ The point recurs <cite @goodall2024, pp. 85, 110, 120--125>.
 The point recurs <cite @goodall2024, pp. 85, 110, 120--125>.
 </minipage>
 
-*A locator value may be a list, and may hold ranges (#492 — Pandoc's
+<i | A locator value may be a list, and may hold ranges (#492 — Pandoc's
 reading): every number after the term belongs to the locator, and
-`--` is read as an en dash. Text after the value is the suffix,
-printed as typed.*
+<`--`> is read as an en dash. Text after the value is the suffix,
+printed as typed.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `keys` | kwarg |  | One or more citation keys, supplied as positional arguments. |
@@ -337,22 +356,25 @@ printed as typed.*
 | `prefix` | kwarg |  | Text to appear before the citation. |
 | `suffix` | kwarg |  | Text to appear after the citation. |
 | `style` | kwarg | `parenthetical` `narrative` `suppress-author` (default `parenthetical`) | The per-citation FORM (#418) — the rendering mode of the one document-wide citation style, never a per-cite CSL-style switch (the document has ONE style; the References list stays coherent). |
+</table>
 
-<section #sec:sh-doi | `<doi>`>
+<# #sec:sh-doi | <`<doi>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *doi*. Compiles to eHTML `<doi>`.
+Semantic role: <i | doi>. Compiles to eHTML <`<doi>`>.
 
 Registers:
 
-- Canonical: `<doi>`
+<list>
+<li> Canonical: <`<doi>`>
+</list>
 
-<code-block #code:sh-doi-1>
+<``` #code:sh-doi-1 |
 <meta>
   <doi | 10.1234/example.2024>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-doi-1 -numbered>
 <meta>
@@ -360,7 +382,7 @@ Registers:
 </meta>
 </minipage>
 
-*Bare DOI as the typical authoring form.*
+<i | Bare DOI as the typical authoring form.>
 
 <code #code:sh-doi-2>
 <meta doi="10.5555/test" />
@@ -370,19 +392,21 @@ Registers:
 <meta doi="10.5555/test" />
 </minipage>
 
-*Kwarg-form authoring lifts to the child-tag form at the
+<i | Kwarg-form authoring lifts to the child-tag form at the
 normalize-to-canonical gate (per the apparatus-tag reconciliation,
-DESIGN.md §"Apparatus-tag positioning").*
+DESIGN.md §"Apparatus-tag positioning").>
 
-<section #sec:sh-q | `<q>`>
+<# #sec:sh-q | <`<q>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *q*. Compiles to eHTML `<q>`.
+Semantic role: <i | q>. Compiles to eHTML <`<q>`>.
 
 Registers:
 
-- Canonical: `<q>`
+<list>
+<li> Canonical: <`<q>`>
+</list>
 
 <code #code:sh-q-1>
 She said <q | hello> in passing.
@@ -392,8 +416,8 @@ She said <q | hello> in passing.
 She said <q | hello> in passing.
 </minipage>
 
-*Browsers automatically render &lt;q&gt; with quotation marks. Authors
-do not include quotation marks in the content.*
+<i | Browsers automatically render \<q\> with quotation marks. Authors
+do not include quotation marks in the content.>
 
 <code #code:sh-q-2>
 The phrase <q cite=https://example.com | to be or not to be> is iconic.
@@ -403,67 +427,71 @@ The phrase <q cite=https://example.com | to be or not to be> is iconic.
 The phrase <q cite=https://example.com | to be or not to be> is iconic.
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `cite` | kwarg |  | URL of the source being quoted. |
+</table>
 
-<section #sec:sh-ref | `<ref>`>
+<# #sec:sh-ref | <`<ref>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *ref*. Compiles to eHTML `<ref>`.
+Semantic role: <i | ref>. Compiles to eHTML <`<ref>`>.
 
 Registers:
 
-- Canonical: `<ref>`
+<list>
+<li> Canonical: <`<ref>`>
+</list>
 
-<code-block #code:sh-ref-1>
+<``` #code:sh-ref-1 |
 <fig #fig:scatter | A scatter plot of the results.>
 See <ref @fig:scatter> for details.
-</code-block>
+```>
 
 <minipage #mp:sh-ref-1 -numbered>
 <fig #fig:scatter | A scatter plot of the results.>
 See <ref @fig:scatter> for details.
 </minipage>
 
-*Canonical form: @id prefix (@ references; # would declare an id on the
-&lt;ref&gt; itself). A &lt;ref&gt; resolves only against a target in scope, so the
-demo declares &lt;fig #fig:scatter&gt; first; the ref-resolution plugin then
-replaces the &lt;ref&gt; node with a __ref-marker before hast conversion, and
-the handler renders an &lt;a&gt; whose text ("figure 1") is computed from the
+<i | Canonical form: @id prefix (@ references; # would declare an id on the
+\<ref\> itself). A \<ref\> resolves only against a target in scope, so the
+demo declares \<fig #fig:scatter\> first; the ref-resolution plugin then
+replaces the \<ref\> node with a \_\_ref-marker before hast conversion, and
+the handler renders an \<a\> whose text ("figure 1") is computed from the
 target's kind and number. Prefix word is lowercase, from the
-DEFAULT_PREFIXES dictionary keyed by id prefix.*
+DEFAULT\_PREFIXES dictionary keyed by id prefix.>
 
-<code-block #code:sh-ref-2>
+<``` #code:sh-ref-2 |
 <fig #fig:scatter | A scatter plot of the results.>
 Figure <ref @fig:scatter format=number> shows the trend.
-</code-block>
+```>
 
 <minipage #mp:sh-ref-2 -numbered>
 <fig #fig:scatter | A scatter plot of the results.>
 Figure <ref @fig:scatter format=number> shows the trend.
 </minipage>
 
-*format=number prints the target's number alone, for a sentence where
+<i | format=number prints the target's number alone, for a sentence where
 the author writes the word. The number is the one the figure's own
-label prints.*
+label prints.>
 
-<code-block #code:sh-ref-3>
+<``` #code:sh-ref-3 |
 <$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
 As shown in <ref @eqn:model>.
-</code-block>
+```>
 
 <minipage #mp:sh-ref-3 -numbered>
 <$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
 As shown in <ref @eqn:model>.
 </minipage>
 
-*Equation references use the "equation" prefix word by default; the
-display equation &lt;$$ #eqn:model … $$&gt; supplies the in-scope target.
-Config override: &lt;config ref-prefix-eqn="Eq."&gt; changes this to "Eq.".*
+<i | Equation references use the "equation" prefix word by default; the
+display equation \<<$#eqn:model …$>\> supplies the in-scope target.
+Config override: \<config ref-prefix-eqn="Eq."\> changes this to "Eq.".>
 
 <code #code:sh-ref-4>
 <ref @eqn:missing />
@@ -473,11 +501,12 @@ Config override: &lt;config ref-prefix-eqn="Eq."&gt; changes this to "Eq.".*
 <ref @eqn:missing />
 </minipage>
 
-*Unresolved target renders a visible error anchor. This example is the
-deliberate exception — it teaches the error form on purpose.*
+<i | Unresolved target renders a visible error anchor. This example is the
+deliberate exception — it teaches the error form on purpose.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `target` | kwarg |  | The id of the element being referenced. |
@@ -486,11 +515,13 @@ deliberate exception — it teaches the error form on purpose.*
 | `+link` / `-link` | flag | default on | Controls whether the rendered ref is a navigable hyperlink. |
 | `+preview` / `-preview` | flag | default on | Controls the hover preview that attaches to the rendered ref by default. |
 | `+title` / `-title` | flag | default on | Reserved / unimplemented. |
+</table>
 
-<sub-section | The word each kind prints>
+<## The word each kind prints ##>
 
-A reference prints the word for its target's id prefix, then the number: `<ref @fig:scatter />` prints "figure 1". `<config ref-prefix-fig="Fig." />` changes the word for one prefix in a document. The words:
+A reference prints the word for its target's id prefix, then the number: <`<ref @fig:scatter />`> prints "figure 1". <`<config ref-prefix-fig="Fig." />`> changes the word for one prefix in a document. The words:
 
+<table md>
 | id prefix | word |
 |---|---|
 | `eqn:` | equation |
@@ -512,6 +543,7 @@ A reference prints the word for its target's id prefix, then the number: `<ref @
 | `chapter:` | chapter |
 | `app:` | appendix |
 | `part:` | part |
+</table>
 
 <data>
 <library bibtex>

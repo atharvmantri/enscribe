@@ -13,55 +13,65 @@
 //      beside "After a round trip" as it marks in the round trip's; on an import, as many hold an issue in
 //      "Not working yet" as it marks in any check.
 //
-// The page is read by its lines, which the generator writes in a few fixed forms: `<section | …>`,
-// `<sub-section | …>`, `<sub-sub-section | …>`, a bold line, a table. A cell is split from the next at a
-// pipe that is not escaped (an issue link in a cell writes its own pipe `\|`).
+// The page is read as the parser reads it (liftToCanonicalMdast), so the check holds whichever notation the page is
+// written in (notes/specs/documentation.md, "Every page in signs"): its headings (`section`, `sub-section`,
+// `sub-sub-section`), a paragraph that is one bold label, and its tables written with bars. A table's rows are its own
+// text, as the author wrote them (#518), and a cell is split from the next at a pipe that is not escaped (an issue
+// link in a cell writes its own pipe `\|`).
 
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
+import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { CHECKS, ROUND_TRIP_CHECKS, KNOWN_FAILURES } from '../packages/cli/test/interchange-rows.known-failures.js';
 import { DISPOSITIONS, labelOf } from './disposition-labels.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE = join(ROOT, 'docs-source', 'interchange', 'index.emd');
 
-const LABELS = new Map(DISPOSITIONS.map((d, i) => [`**${labelOf(d.key)}**`, { key: d.key, rank: i }]));
+const LABELS = new Map(DISPOSITIONS.map((d, i) => [labelOf(d.key), { key: d.key, rank: i }]));
 const cellsOf = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+
+/** The words of a node: its text, and its children's and its content's, in order. */
+const textOf = (node) => (typeof node.value === 'string' ? node.value
+  : [...(node.children ?? []), ...(Array.isArray(node.content) ? node.content : [])].map(textOf).join(''));
+const isTag = (node, name) => node.type === 'enscribeTag' && node.tagname === name;
+/** A paragraph that holds one bold label and nothing else: the label's words; otherwise null. */
+const boldLine = (node) => {
+  const kids = node.type === 'paragraph' ? node.children.filter((k) => !(k.type === 'text' && k.value.trim() === '')) : [];
+  return kids.length === 1 && isTag(kids[0], 'b') ? textOf(kids[0]).trim() : null;
+};
 
 /** The page as tables, each with where it stands: format, direction, part, label. */
 function readPage(text) {
   const formatOf = new Map(Object.entries(INTERCHANGE).map(([f, t]) => [t.name, f]));
   const tables = [];
   const labelsInPart = [];
-  let format = null, direction = null, part = null, label = null, current = null;
-  for (const line of text.split('\n')) {
-    let m;
-    if ((m = /^<section \| (.*)>$/.exec(line))) { format = formatOf.get(m[1]) ?? null; direction = null; part = null; label = null; current = null; continue; }
-    if ((m = /^<sub-section \| (.*)>$/.exec(line))) {
-      direction = /^From Enscribe to /.test(m[1]) ? 'export' : / to Enscribe$/.test(m[1]) ? 'import' : null;
-      part = null; label = null; current = null; continue;
+  let format = null, direction = null, part = null, label = null;
+  // The parser leaves each heading where it stands, beside what follows it (sections are nested by a later step).
+  for (const node of liftToCanonicalMdast(text).children) {
+    if (isTag(node, 'section')) { format = formatOf.get(textOf(node).trim()) ?? null; direction = null; part = null; label = null; continue; }
+    if (isTag(node, 'sub-section')) {
+      const title = textOf(node).trim();
+      direction = /^From Enscribe to /.test(title) ? 'export' : / to Enscribe$/.test(title) ? 'import' : null;
+      part = null; label = null; continue;
     }
-    if ((m = /^<sub-sub-section \| (.*)>$/.exec(line))) {
-      part = m[1]; label = null; current = null;
+    if (isTag(node, 'sub-sub-section')) {
+      part = textOf(node).trim(); label = null;
       if (direction) labelsInPart.push({ format, direction, part, labels: [] });
       continue;
     }
-    if (LABELS.has(line.trim())) {
-      label = LABELS.get(line.trim());
+    if (LABELS.has(boldLine(node))) {
+      label = LABELS.get(boldLine(node));
       if (direction && part) labelsInPart[labelsInPart.length - 1].labels.push({ ...label, followed: false });
-      current = null; continue;
-    }
-    if (line.startsWith('|')) {
-      if (!current) {
-        current = { format, direction, part, label, headers: cellsOf(line), rows: [] };
-        tables.push(current);
-        if (direction && part && label) labelsInPart[labelsInPart.length - 1].labels.at(-1).followed = true;
-      } else if (!/^\|(\s*-+\s*\|)+\s*$/.test(line)) current.rows.push(cellsOf(line));
       continue;
     }
-    if (line.trim() !== '') current = null;
+    if (isTag(node, 'table') && typeof node.content === 'string') {
+      const [headers, , ...rows] = node.content.split('\n').filter((line) => line.startsWith('|'));
+      tables.push({ format, direction, part, label, headers: cellsOf(headers), rows: rows.map(cellsOf) });
+      if (direction && part && label) labelsInPart[labelsInPart.length - 1].labels.at(-1).followed = true;
+    }
   }
   return { tables, labelsInPart };
 }

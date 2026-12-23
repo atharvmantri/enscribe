@@ -671,10 +671,26 @@ export const COMMAND_TARGETS = Object.freeze({
 /** `enscribe lift` and `enscribe lower`: one command, in the register its row names. */
 function doRewrite(command, opts, diag) {
   const src = readInput(opts.input);
-  // --markdown has a row for `lower` alone; a command with no such row ignores the flag.
-  const target = COMMAND_TARGETS[opts.markdown ? `${command} --markdown` : command] ?? COMMAND_TARGETS[command];
   // #489: one file for the run, made before the work.
   const file = new VFile({ path: opts.input });
+  return rewriteSource(src, { command, markdown: opts.markdown, file, diag });
+}
+
+/**
+ * What `enscribe lift` or `enscribe lower` writes for a source: the commands' own step, on text in hand. The docs
+ * generator writes every page it makes through it, as `lower` (notes/specs/documentation.md, "Every page in signs"),
+ * so a generated page is what `enscribe lower` writes for it.
+ *
+ * @param {string} src - the source
+ * @param {object} o
+ * @param {'lift'|'lower'} o.command - the command, a row of COMMAND_TARGETS
+ * @param {boolean} [o.markdown] - `--markdown`: its row for `lower` alone; a command with no such row ignores it
+ * @param {VFile} o.file - the run's file: what the gate and the writer say goes on it
+ * @param {object} [o.diag] - the diagnostics seam the file goes to after the write
+ * @returns {string} the source written in the command's register
+ */
+export function rewriteSource(src, { command, markdown = false, file, diag }) {
+  const target = COMMAND_TARGETS[markdown ? `${command} --markdown` : command] ?? COMMAND_TARGETS[command];
   // Only parse + recursive-content + the normalize-to-canonical gate run (the structural
   // plugins are intentionally NOT run — see liftToCanonicalMdast); the tree is then
   // serialized back to source. What the gate says goes on the run's file, as the importers' does

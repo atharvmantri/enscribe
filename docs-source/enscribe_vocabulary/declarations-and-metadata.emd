@@ -1,22 +1,24 @@
 Statements about the work, not part of its discourse — titles, contributors, provenance, and configuration.
 
-<section #sec:sh-abstract | `<abstract>`>
+<# #sec:sh-abstract | <`<abstract>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *abstract*. Compiles to eHTML `<abstract>`.
+Semantic role: <i | abstract>. Compiles to eHTML <`<abstract>`>.
 
 Registers:
 
-- Canonical: `<abstract>`
+<list>
+<li> Canonical: <`<abstract>`>
+</list>
 
-<code-block #code:sh-abstract-1>
+<``` #code:sh-abstract-1 |
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
 role in shaping vegetation and carbon storage.
 >
-</code-block>
+```>
 
 <minipage #mp:sh-abstract-1 -numbered>
 <abstract |
@@ -26,9 +28,9 @@ role in shaping vegetation and carbon storage.
 >
 </minipage>
 
-*Unstructured abstract (the default). Single paragraph of summary prose.*
+<i | Unstructured abstract (the default). Single paragraph of summary prose.>
 
-<code-block #code:sh-abstract-2>
+<``` #code:sh-abstract-2 |
 <abstract type=structured |
 **Background:** Elephant populations have declined significantly.
 
@@ -38,7 +40,7 @@ role in shaping vegetation and carbon storage.
 
 **Conclusion:** Conservation efforts are essential.
 >
-</code-block>
+```>
 
 <minipage #mp:sh-abstract-2 -numbered>
 <abstract type=structured |
@@ -52,15 +54,15 @@ role in shaping vegetation and carbon storage.
 >
 </minipage>
 
-*Structured abstract using markdown bold for section headings.
+<i | Structured abstract using markdown bold for section headings.
 Common in medical and scientific journals. The structure is
-visible in the rendered output via the bold prefixes.*
+visible in the rendered output via the bold prefixes.>
 
-<code-block #code:sh-abstract-3>
+<``` #code:sh-abstract-3 |
 <abstract word-limit=250 |
 This paper presents...
 >
-</code-block>
+```>
 
 <minipage #mp:sh-abstract-3 -numbered>
 <abstract word-limit=250 |
@@ -68,29 +70,33 @@ This paper presents...
 >
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `unstructured` `structured` `graphical` `executive-summary` `other` (default `unstructured`) | Distinguishes abstract types. |
 | `word-limit` | kwarg |  | Optional documentation of the journal's word limit for this abstract. |
+</table>
 
-<section #sec:sh-affiliation | `<affiliation>`>
+<# #sec:sh-affiliation | <`<affiliation>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *affiliation*. Compiles to eHTML `<affiliation>`.
+Semantic role: <i | affiliation>. Compiles to eHTML <`<affiliation>`>.
 
 Registers:
 
-- Canonical: `<affiliation>`
+<list>
+<li> Canonical: <`<affiliation>`>
+</list>
 
-<code-block #code:sh-affiliation-1>
+<``` #code:sh-affiliation-1 |
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
 </author>
-</code-block>
+```>
 
 <minipage #mp:sh-affiliation-1 -numbered>
 <author>
@@ -99,11 +105,11 @@ Registers:
 </author>
 </minipage>
 
-*Simple author affiliation. The affiliation sits as a sub-element
-of &lt;author&gt;, parallel to other rich-author-metadata elements
-(&lt;orcid&gt;, &lt;email&gt;).*
+<i | Simple author affiliation. The affiliation sits as a sub-element
+of \<author\>, parallel to other rich-author-metadata elements
+(\<orcid\>, \<email\>).>
 
-<code-block #code:sh-affiliation-2>
+<``` #code:sh-affiliation-2 |
 <author>
   <name | Jane Goodall>
   <affiliation #aff1 | Anthropic, San Francisco, USA>
@@ -112,7 +118,7 @@ of &lt;author&gt;, parallel to other rich-author-metadata elements
   <name | David Attenborough>
   <affiliation #aff1 />
 </author>
-</code-block>
+```>
 
 <minipage #mp:sh-affiliation-2 -numbered>
 <author>
@@ -125,40 +131,46 @@ of &lt;author&gt;, parallel to other rich-author-metadata elements
 </author>
 </minipage>
 
-*Shared affiliation. The id on the first affiliation lets
+<i | Shared affiliation. The id on the first affiliation lets
 subsequent authors reference the same one by id via a
 self-closing tag. JATS exporter generates the appropriate
-&lt;xref ref-type="aff" rid="aff1"&gt; structure.*
+\<xref ref-type="aff" rid="aff1"\> structure.>
 
-<section #sec:sh-article-subtitle | `<article-subtitle>`>
+<# #sec:sh-article-subtitle | <`<article-subtitle>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *article-subtitle*. Compiles to eHTML `<article-subtitle>`.
-
-Registers:
-
-- Canonical: `<article-subtitle>`
-
-<section #sec:sh-article-title | `<article-title>`>
-
-<sub-section | General Usage>
-
-Semantic role: *article-title*. Compiles to eHTML `<article-title>`.
+Semantic role: <i | article-subtitle>. Compiles to eHTML <`<article-subtitle>`>.
 
 Registers:
 
-- Canonical: `<article-title>`
+<list>
+<li> Canonical: <`<article-subtitle>`>
+</list>
 
-<section #sec:sh-author | `<author>`>
+<# #sec:sh-article-title | <`<article-title>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *author*. Compiles to eHTML `<author>`.
+Semantic role: <i | article-title>. Compiles to eHTML <`<article-title>`>.
 
 Registers:
 
-- Canonical: `<author>`
+<list>
+<li> Canonical: <`<article-title>`>
+</list>
+
+<# #sec:sh-author | <`<author>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | author>. Compiles to eHTML <`<author>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<author>`>
+</list>
 
 <code #code:sh-author-1>
 <author | Jane Goodall>
@@ -168,12 +180,12 @@ Registers:
 <author | Jane Goodall>
 </minipage>
 
-*Backward-compatible casual form (carried forward from before the
+<i | Backward-compatible casual form (carried forward from before the
 structured-interface reconciliation). The pipe content sits as
-text content of &lt;author&gt;; it is NOT lifted to a &lt;name&gt; child —
+text content of \<author\>; it is NOT lifted to a \<name\> child —
 authors who want the structured shape use the kwarg form below
 or the child-tag form. JATS export reads the name string either
-way.*
+way.>
 
 <code #code:sh-author-2>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
@@ -183,18 +195,18 @@ way.*
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
 </minipage>
 
-*Kwarg form. Each lifted kwarg becomes a child tag at the gate;
+<i | Kwarg form. Each lifted kwarg becomes a child tag at the gate;
 +corresponding stays as a boolean kwarg on the canonical
-eHTML &lt;author&gt;.*
+eHTML \<author\>.>
 
-<code-block #code:sh-author-3>
+<``` #code:sh-author-3 |
 <author +corresponding>
   <name | Jane Goodall>
   <affiliation | Cambridge University>
   <orcid | 0000-0001-2345-6789>
   <email | jane@example.com>
 </author>
-</code-block>
+```>
 
 <minipage #mp:sh-author-3 -numbered>
 <author +corresponding>
@@ -205,16 +217,16 @@ eHTML &lt;author&gt;.*
 </author>
 </minipage>
 
-*Child-tag form. The canonical eHTML shape. Both this form and
-the equivalent kwarg form above produce the same eHTML output.*
+<i | Child-tag form. The canonical eHTML shape. Both this form and
+the equivalent kwarg form above produce the same eHTML output.>
 
-<code-block #code:sh-author-4>
+<``` #code:sh-author-4 |
 <meta>
   <author | Jane Goodall>
   <author | David Attenborough>
   <author +corresponding | Charles Darwin>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-author-4 -numbered>
 <meta>
@@ -224,12 +236,13 @@ the equivalent kwarg form above produce the same eHTML output.*
 </meta>
 </minipage>
 
-*Multiple authors are sibling &lt;author&gt; elements inside &lt;meta&gt;.
+<i | Multiple authors are sibling \<author\> elements inside \<meta\>.
 The third is the corresponding author. JATS export groups them
-as &lt;contrib-group&gt;.*
+as \<contrib-group\>.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The author's name. |
@@ -237,56 +250,67 @@ as &lt;contrib-group&gt;.*
 | `orcid` | kwarg |  | Author's ORCID identifier (e.g., 0000-0000-0000-0000). |
 | `email` | kwarg |  | Author's contact email address. |
 | `corresponding` | kwarg | `true` `false` | Marks this author as the corresponding author (JATS contrib corresp="yes"). |
+</table>
 
-<section #sec:sh-book-part-subtitle | `<book-part-subtitle>`>
+<# #sec:sh-book-part-subtitle | <`<book-part-subtitle>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *book-part-subtitle*. Compiles to eHTML `<book-part-subtitle>`.
-
-Registers:
-
-- Canonical: `<book-part-subtitle>`
-
-<section #sec:sh-book-part-title | `<book-part-title>`>
-
-<sub-section | General Usage>
-
-Semantic role: *book-part-title*. Compiles to eHTML `<book-part-title>`.
+Semantic role: <i | book-part-subtitle>. Compiles to eHTML <`<book-part-subtitle>`>.
 
 Registers:
 
-- Canonical: `<book-part-title>`
+<list>
+<li> Canonical: <`<book-part-subtitle>`>
+</list>
 
-<section #sec:sh-book-subtitle | `<book-subtitle>`>
+<# #sec:sh-book-part-title | <`<book-part-title>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *book-subtitle*. Compiles to eHTML `<book-subtitle>`.
-
-Registers:
-
-- Canonical: `<book-subtitle>`
-
-<section #sec:sh-book-title | `<book-title>`>
-
-<sub-section | General Usage>
-
-Semantic role: *book-title*. Compiles to eHTML `<book-title>`.
+Semantic role: <i | book-part-title>. Compiles to eHTML <`<book-part-title>`>.
 
 Registers:
 
-- Canonical: `<book-title>`
+<list>
+<li> Canonical: <`<book-part-title>`>
+</list>
 
-<section #sec:sh-config | `<config>`>
+<# #sec:sh-book-subtitle | <`<book-subtitle>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *config*. Compiles to eHTML `<config>`.
+Semantic role: <i | book-subtitle>. Compiles to eHTML <`<book-subtitle>`>.
 
 Registers:
 
-- Canonical: `<config>`
+<list>
+<li> Canonical: <`<book-subtitle>`>
+</list>
+
+<# #sec:sh-book-title | <`<book-title>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | book-title>. Compiles to eHTML <`<book-title>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<book-title>`>
+</list>
+
+<# #sec:sh-config | <`<config>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | config>. Compiles to eHTML <`<config>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<config>`>
+</list>
 
 <code #code:sh-config-1>
 <config citation-style=author-year number-sections=true />
@@ -296,9 +320,9 @@ Registers:
 <config citation-style=author-year number-sections=true />
 </minipage>
 
-*The authoring form for &lt;config&gt; is kwargs. Settings are read at the
+<i | The authoring form for \<config\> is kwargs. Settings are read at the
 discovery pass into the configuration registry; the element itself
-produces no output: it renders nothing, on the page or in an export.*
+produces no output: it renders nothing, on the page or in an export.>
 
 <code #code:sh-config-2>
 <config number-figures=true number-tables=true show-source=true />
@@ -308,9 +332,9 @@ produces no output: it renders nothing, on the page or in an export.*
 <config number-figures=true number-tables=true show-source=true />
 </minipage>
 
-*More operational options, all from the live kwarg allowlist
+<i | More operational options, all from the live kwarg allowlist
 (citation-style, number-sections, number-figures, number-tables,
-number-equations, show-source, parse-data-tables, ref-prefix-*).*
+number-equations, show-source, parse-data-tables, ref-prefix->).\*
 
 <code #code:sh-config-3>
 <config number-theorems number-figures=false />
@@ -320,28 +344,32 @@ number-equations, show-source, parse-data-tables, ref-prefix-*).*
 <config number-theorems number-figures=false />
 </minipage>
 
-*With no setting, an element is numbered when it carries a label
-(`<$$ #eqn:x | … $$>`), and one with no label is not. `true` numbers every
+<i | With no setting, an element is numbered when it carries a label
+(<`<$$ #eqn:x | … $$>`>), and one with no label is not. <`true`> numbers every
 element of the kind, labelled or not: here every theorem, lemma, corollary
-and proposition. `false` numbers none, even one with a label, which a
-reference still reaches. A flag on the element (`+numbered`, `-numbered`)
-wins over both; the rule is in notes/specs/interpreter.md §3.7.*
+and proposition. <`false`> numbers none, even one with a label, which a
+reference still reaches. A flag on the element (<`+numbered`>, <`-numbered`>)
+wins over both; the rule is in notes/specs/interpreter.md §3.7.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `notes` | kwarg |  |  |
+</table>
 
-<section #sec:sh-date | `<date>`>
+<# #sec:sh-date | <`<date>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *date*. Compiles to eHTML `<date>`.
+Semantic role: <i | date>. Compiles to eHTML <`<date>`>.
 
 Registers:
 
-- Canonical: `<date>`
+<list>
+<li> Canonical: <`<date>`>
+</list>
 
 <code #code:sh-date-1>
 <date | 2024-03-15>
@@ -351,10 +379,10 @@ Registers:
 <date | 2024-03-15>
 </minipage>
 
-*A bare &lt;date&gt; is UNTYPED (no data-date-type) — an authoring date is
+<i | A bare \<date\> is UNTYPED (no data-date-type) — an authoring date is
 "when you wrote it" (like the date on a letter), not a publication
 date (cf. Quarto/Pandoc/Bookdown preamble date slots). Use an explicit
-type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
+type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 
 <code #code:sh-date-2>
 <date type=submission | 2023-11-01>
@@ -364,13 +392,13 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 <date type=submission | 2023-11-01>
 </minipage>
 
-<code-block #code:sh-date-3>
+<``` #code:sh-date-3 |
 <meta>
   <date type=submission | 2023-11-01>
   <date type=acceptance | 2024-02-10>
   <date type=publication | 2024-03-15>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-date-3 -numbered>
 <meta>
@@ -380,8 +408,8 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 </meta>
 </minipage>
 
-*Multiple dates of different types. The publication date is the
-primary; submission, acceptance, etc., go in JATS history.*
+<i | Multiple dates of different types. The publication date is the
+primary; submission, acceptance, etc., go in JATS history.>
 
 <code #code:sh-date-4>
 <date | March 15, 2024>
@@ -391,25 +419,29 @@ primary; submission, acceptance, etc., go in JATS history.*
 <date | March 15, 2024>
 </minipage>
 
-*Free-form date format. Acceptable but ISO 8601 is preferred for
-machine readability and for predictable JATS export.*
+<i | Free-form date format. Acceptable but ISO 8601 is preferred for
+machine readability and for predictable JATS export.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `publication` `submission` `acceptance` `revision` `retraction` `embargo` `other` (default `publication`) | Distinguishes different kinds of dates. |
 | `format` | kwarg | `iso` `ymd` `ymd-time` `mdy` `dmy` `custom` | Optional hint about how the date should be parsed and formatted. |
+</table>
 
-<section #sec:sh-editor | `<editor>`>
+<# #sec:sh-editor | <`<editor>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *editor*. Compiles to eHTML `<editor>`.
+Semantic role: <i | editor>. Compiles to eHTML <`<editor>`>.
 
 Registers:
 
-- Canonical: `<editor>`
+<list>
+<li> Canonical: <`<editor>`>
+</list>
 
 <code #code:sh-editor-1>
 <editor | The Editor>
@@ -419,8 +451,8 @@ Registers:
 <editor | The Editor>
 </minipage>
 
-*Casual form — the pipe content is the editor's name (text content,
-not lifted to a &lt;name&gt; child), mirroring &lt;author | ...&gt;.*
+<i | Casual form — the pipe content is the editor's name (text content,
+not lifted to a \<name\> child), mirroring \<author | ...\>.>
 
 <code #code:sh-editor-2>
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
@@ -430,12 +462,13 @@ not lifted to a &lt;name&gt; child), mirroring &lt;author | ...&gt;.*
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
 </minipage>
 
-*Kwarg form. name / affiliation / orcid / email lift to child tags at
-the gate (unified to &lt;author&gt;'s shape, #338); role stays a scalar
-attribute (data-role) — the one field that differs from &lt;author&gt;.*
+<i | Kwarg form. name / affiliation / orcid / email lift to child tags at
+the gate (unified to \<author\>'s shape, #338); role stays a scalar
+attribute (data-role) — the one field that differs from \<author\>.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The editor's name. |
@@ -443,23 +476,26 @@ attribute (data-role) — the one field that differs from &lt;author&gt;.*
 | `orcid` | kwarg |  | Editor's ORCID identifier. |
 | `email` | kwarg |  | Editor's contact email address. |
 | `role` | kwarg | `editor` `co-editor` `series-editor` `volume-editor` `guest-editor` `other` (default `editor`) | The editorial role — the one field that distinguishes an &lt;editor&gt; from an &lt;author&gt;. |
+</table>
 
-<section #sec:sh-email | `<email>`>
+<# #sec:sh-email | <`<email>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *email*. Compiles to eHTML `<email>`.
+Semantic role: <i | email>. Compiles to eHTML <`<email>`>.
 
 Registers:
 
-- Canonical: `<email>`
+<list>
+<li> Canonical: <`<email>`>
+</list>
 
-<code-block #code:sh-email-1>
+<``` #code:sh-email-1 |
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
 </author>
-</code-block>
+```>
 
 <minipage #mp:sh-email-1 -numbered>
 <author>
@@ -468,9 +504,9 @@ Registers:
 </author>
 </minipage>
 
-*Author contact email. Common in journal article metadata for
+<i | Author contact email. Common in journal article metadata for
 the corresponding author (see also the +corresponding boolean
-kwarg on &lt;author&gt;).*
+kwarg on \<author\>).>
 
 <code #code:sh-email-2>
 <author name="Jane Goodall" email=jane@example.org />
@@ -480,24 +516,26 @@ kwarg on &lt;author&gt;).*
 <author name="Jane Goodall" email=jane@example.org />
 </minipage>
 
-*The same field as an attribute of &lt;author&gt;: the same element, and
-the same mailto: link.*
+<i | The same field as an attribute of \<author\>: the same element, and
+the same mailto: link.>
 
-<section #sec:sh-keywords | `<keywords>`>
+<# #sec:sh-keywords | <`<keywords>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *keywords*. Compiles to eHTML `<keywords>`.
+Semantic role: <i | keywords>. Compiles to eHTML <`<keywords>`>.
 
 Registers:
 
-- Canonical: `<keywords>`
+<list>
+<li> Canonical: <`<keywords>`>
+</list>
 
-<code-block #code:sh-keywords-1>
+<``` #code:sh-keywords-1 |
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-keywords-1 -numbered>
 <meta>
@@ -505,8 +543,8 @@ Registers:
 </meta>
 </minipage>
 
-*Comma-separated keyword list — the simpler and more common
-authoring form. The exporter splits on commas when emitting JATS.*
+<i | Comma-separated keyword list — the simpler and more common
+authoring form. The exporter splits on commas when emitting JATS.>
 
 <code #code:sh-keywords-2>
 <meta keywords="elephants, conservation, climate" />
@@ -516,23 +554,25 @@ authoring form. The exporter splits on commas when emitting JATS.*
 <meta keywords="elephants, conservation, climate" />
 </minipage>
 
-*Kwarg-form authoring lifts to the child-tag form at the gate.*
+<i | Kwarg-form authoring lifts to the child-tag form at the gate.>
 
-<section #sec:sh-lang | `<lang>`>
+<# #sec:sh-lang | <`<lang>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *lang*. Compiles to eHTML `<lang>`.
+Semantic role: <i | lang>. Compiles to eHTML <`<lang>`>.
 
 Registers:
 
-- Canonical: `<lang>`
+<list>
+<li> Canonical: <`<lang>`>
+</list>
 
-<code-block #code:sh-lang-1>
+<``` #code:sh-lang-1 |
 <meta>
   <lang | en-US>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-lang-1 -numbered>
 <meta>
@@ -540,9 +580,9 @@ Registers:
 </meta>
 </minipage>
 
-*BCP 47 language tag. The eHTML form preserves the value as a
-child element of &lt;meta&gt;; downstream consumers (the JATS exporter,
-the render-mode lowering) project it where each format expects.*
+<i | BCP 47 language tag. The eHTML form preserves the value as a
+child element of \<meta\>; downstream consumers (the JATS exporter,
+the render-mode lowering) project it where each format expects.>
 
 <code #code:sh-lang-2>
 <meta lang="fr" />
@@ -552,23 +592,25 @@ the render-mode lowering) project it where each format expects.*
 <meta lang="fr" />
 </minipage>
 
-*Kwarg-form authoring lifts to the child-tag form at the gate.*
+<i | Kwarg-form authoring lifts to the child-tag form at the gate.>
 
-<section #sec:sh-license | `<license>`>
+<# #sec:sh-license | <`<license>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *license*. Compiles to eHTML `<license>`.
+Semantic role: <i | license>. Compiles to eHTML <`<license>`>.
 
 Registers:
 
-- Canonical: `<license>`
+<list>
+<li> Canonical: <`<license>`>
+</list>
 
-<code-block #code:sh-license-1>
+<``` #code:sh-license-1 |
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-license-1 -numbered>
 <meta>
@@ -576,7 +618,7 @@ Registers:
 </meta>
 </minipage>
 
-*License name with canonical URL.*
+<i | License name with canonical URL.>
 
 <code #code:sh-license-2>
 <meta license="MIT License" />
@@ -586,26 +628,30 @@ Registers:
 <meta license="MIT License" />
 </minipage>
 
-*Kwarg-form authoring (license name only) lifts to the child-tag
-form at the normalize-to-canonical gate.*
+<i | Kwarg-form authoring (license name only) lifts to the child-tag
+form at the normalize-to-canonical gate.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `href` | kwarg |  | Optional URL of the license terms (e.g. |
+</table>
 
-<section #sec:sh-meta | `<meta>`>
+<# #sec:sh-meta | <`<meta>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *meta*. Compiles to eHTML `<meta>`.
+Semantic role: <i | meta>. Compiles to eHTML <`<meta>`>.
 
 Registers:
 
-- Canonical: `<meta>`
+<list>
+<li> Canonical: <`<meta>`>
+</list>
 
-<code-block #code:sh-meta-1>
+<``` #code:sh-meta-1 |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -614,7 +660,7 @@ Registers:
 
 <section | Introduction>
 The paper begins.
-</code-block>
+```>
 
 <minipage #mp:sh-meta-1 -numbered>
 <meta type=article>
@@ -627,15 +673,18 @@ The paper begins.
 The paper begins.
 </minipage>
 
-*Author writes &lt;meta type=article&gt; at the top with no &lt;article&gt;
+\*Author writes \<meta type=article> at the top with no \<article>
 wrapper. The structural plugin reads type=article and generates:
-  - the &lt;article&gt; container
-  - &lt;article-front&gt; wrapping the original &lt;meta&gt;
-  - &lt;article-body&gt; wrapping the section content
-&lt;title&gt; is promoted to &lt;article-title&gt; as the first child of &lt;meta&gt;.
-&lt;meta&gt; itself survives in the output, inside &lt;article-front&gt;.*
 
-<code-block #code:sh-meta-2>
+<list>
+<li> the \<article> container
+<li> \<article-front> wrapping the original \<meta>
+<li> \<article-body> wrapping the section content
+\<title> is promoted to \<article-title> as the first child of \<meta>.
+\<meta> itself survives in the output, inside \<article-front>.\*
+</list>
+
+<``` #code:sh-meta-2 |
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -643,17 +692,18 @@ wrapper. The structural plugin reads type=article and generates:
 
 <chapter | Origins>
 Content.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*type=book generates the book-shaped wrapper instead. Changing the
+<i | type=book generates the book-shaped wrapper instead. Changing the
 single kwarg switches the entire output structure. Each book-part
-contains its own &lt;meta&gt; with &lt;book-part-title&gt;; no &lt;book-part-meta&gt;
-wrapper.*
+contains its own \<meta\> with \<book-part-title\>; no \<book-part-meta\>
+wrapper.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `title` | kwarg |  | The document's title; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
@@ -662,22 +712,25 @@ wrapper.*
 | `book-part-type` | kwarg | `chapter` `part` `introduction` `conclusion` `other` `preface` `foreword` `dedication` `appendix` `glossary` `colophon` `afterword` (default `chapter`) | For a single-file book-part (type=book-part) only: |
 | `icon` | kwarg |  | Optional brand icon for a website's top bar (#246): |
 | `slug` | kwarg |  | The page's stable public SLUG (#289) — its identity, independent of title and of where it sits in a website's &lt;nav&gt;. |
+</table>
 
-<section #sec:sh-name | `<name>`>
+<# #sec:sh-name | <`<name>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *name*. Compiles to eHTML `<name>`.
+Semantic role: <i | name>. Compiles to eHTML <`<name>`>.
 
 Registers:
 
-- Canonical: `<name>`
+<list>
+<li> Canonical: <`<name>`>
+</list>
 
-<code-block #code:sh-name-1>
+<``` #code:sh-name-1 |
 <author>
   <name | Jane Goodall>
 </author>
-</code-block>
+```>
 
 <minipage #mp:sh-name-1 -numbered>
 <author>
@@ -685,7 +738,7 @@ Registers:
 </author>
 </minipage>
 
-*The common case. Pipe content becomes the name string.*
+<i | The common case. Pipe content becomes the name string.>
 
 <code #code:sh-name-2>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
@@ -695,28 +748,30 @@ Registers:
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
 </minipage>
 
-*Kwarg form of &lt;author&gt;. The `name` kwarg lifts to a &lt;name&gt; child
-tag at the normalize-to-canonical gate, parallel to &lt;meta&gt;'s
-kwarg-to-child-tag lift. The `+corresponding` boolean stays as
-a kwarg/attribute on the canonical eHTML &lt;author&gt; (it is a
-scalar marker, not a structured field).*
+<i | Kwarg form of \<author\>. The <`name`> kwarg lifts to a \<name\> child
+tag at the normalize-to-canonical gate, parallel to \<meta\>'s
+kwarg-to-child-tag lift. The <`+corresponding`> boolean stays as
+a kwarg/attribute on the canonical eHTML \<author\> (it is a
+scalar marker, not a structured field).>
 
-<section #sec:sh-orcid | `<orcid>`>
+<# #sec:sh-orcid | <`<orcid>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *orcid*. Compiles to eHTML `<orcid>`.
+Semantic role: <i | orcid>. Compiles to eHTML <`<orcid>`>.
 
 Registers:
 
-- Canonical: `<orcid>`
+<list>
+<li> Canonical: <`<orcid>`>
+</list>
 
-<code-block #code:sh-orcid-1>
+<``` #code:sh-orcid-1 |
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
 </author>
-</code-block>
+```>
 
 <minipage #mp:sh-orcid-1 -numbered>
 <author>
@@ -725,14 +780,14 @@ Registers:
 </author>
 </minipage>
 
-*Bare 16-digit ORCID — the canonical form.*
+<i | Bare 16-digit ORCID — the canonical form.>
 
-<code-block #code:sh-orcid-2>
+<``` #code:sh-orcid-2 |
 <author>
   <name | Jane Goodall>
   <orcid | https://orcid.org/0000-0002-1825-0097>
 </author>
-</code-block>
+```>
 
 <minipage #mp:sh-orcid-2 -numbered>
 <author>
@@ -741,23 +796,25 @@ Registers:
 </author>
 </minipage>
 
-*URL form is accepted but bare form is preferred.*
+<i | URL form is accepted but bare form is preferred.>
 
-<section #sec:sh-publication-date | `<publication-date>`>
+<# #sec:sh-publication-date | <`<publication-date>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *publication-date*. Compiles to eHTML `<publication-date>`.
+Semantic role: <i | publication-date>. Compiles to eHTML <`<publication-date>`>.
 
 Registers:
 
-- Canonical: `<publication-date>`
+<list>
+<li> Canonical: <`<publication-date>`>
+</list>
 
-<code-block #code:sh-publication-date-1>
+<``` #code:sh-publication-date-1 |
 <meta>
   <publication-date | 2024-03-15>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-publication-date-1 -numbered>
 <meta>
@@ -765,13 +822,13 @@ Registers:
 </meta>
 </minipage>
 
-*ISO 8601 publication date — the preferred form.*
+<i | ISO 8601 publication date — the preferred form.>
 
-<code-block #code:sh-publication-date-2>
+<``` #code:sh-publication-date-2 |
 <meta>
   <publication-date | March 15, 2024>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-publication-date-2 -numbered>
 <meta>
@@ -779,90 +836,106 @@ Registers:
 </meta>
 </minipage>
 
-*Free-form publication date. Acceptable but ISO 8601 is preferred
-for predictable JATS export and machine readability.*
+<i | Free-form publication date. Acceptable but ISO 8601 is preferred
+for predictable JATS export and machine readability.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `format` | kwarg | `iso` `ymd` `ymd-time` `mdy` `dmy` `custom` | Optional hint about how the date should be parsed and formatted. |
+</table>
 
-<section #sec:sh-section-subtitle | `<section-subtitle>`>
+<# #sec:sh-section-subtitle | <`<section-subtitle>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *section-subtitle*. Compiles to eHTML `<section-subtitle>`.
-
-Registers:
-
-- Canonical: `<section-subtitle>`
-
-<section #sec:sh-section-title | `<section-title>`>
-
-<sub-section | General Usage>
-
-Semantic role: *section-title*. Compiles to eHTML `<section-title>`.
+Semantic role: <i | section-subtitle>. Compiles to eHTML <`<section-subtitle>`>.
 
 Registers:
 
-- Canonical: `<section-title>`
+<list>
+<li> Canonical: <`<section-subtitle>`>
+</list>
 
-<section #sec:sh-sub-section-subtitle | `<sub-section-subtitle>`>
+<# #sec:sh-section-title | <`<section-title>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *sub-section-subtitle*. Compiles to eHTML `<sub-section-subtitle>`.
-
-Registers:
-
-- Canonical: `<sub-section-subtitle>`
-
-<section #sec:sh-sub-section-title | `<sub-section-title>`>
-
-<sub-section | General Usage>
-
-Semantic role: *sub-section-title*. Compiles to eHTML `<sub-section-title>`.
+Semantic role: <i | section-title>. Compiles to eHTML <`<section-title>`>.
 
 Registers:
 
-- Canonical: `<sub-section-title>`
+<list>
+<li> Canonical: <`<section-title>`>
+</list>
 
-<section #sec:sh-sub-sub-section-subtitle | `<sub-sub-section-subtitle>`>
+<# #sec:sh-sub-section-subtitle | <`<sub-section-subtitle>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *sub-sub-section-subtitle*. Compiles to eHTML `<sub-sub-section-subtitle>`.
-
-Registers:
-
-- Canonical: `<sub-sub-section-subtitle>`
-
-<section #sec:sh-sub-sub-section-title | `<sub-sub-section-title>`>
-
-<sub-section | General Usage>
-
-Semantic role: *sub-sub-section-title*. Compiles to eHTML `<sub-sub-section-title>`.
+Semantic role: <i | sub-section-subtitle>. Compiles to eHTML <`<sub-section-subtitle>`>.
 
 Registers:
 
-- Canonical: `<sub-sub-section-title>`
+<list>
+<li> Canonical: <`<sub-section-subtitle>`>
+</list>
 
-<section #sec:sh-subject | `<subject>`>
+<# #sec:sh-sub-section-title | <`<sub-section-title>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *subject*. Compiles to eHTML `<subject>`.
+Semantic role: <i | sub-section-title>. Compiles to eHTML <`<sub-section-title>`>.
 
 Registers:
 
-- Canonical: `<subject>`
+<list>
+<li> Canonical: <`<sub-section-title>`>
+</list>
 
-<code-block #code:sh-subject-1>
+<# #sec:sh-sub-sub-section-subtitle | <`<sub-sub-section-subtitle>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | sub-sub-section-subtitle>. Compiles to eHTML <`<sub-sub-section-subtitle>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<sub-sub-section-subtitle>`>
+</list>
+
+<# #sec:sh-sub-sub-section-title | <`<sub-sub-section-title>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | sub-sub-section-title>. Compiles to eHTML <`<sub-sub-section-title>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<sub-sub-section-title>`>
+</list>
+
+<# #sec:sh-subject | <`<subject>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | subject>. Compiles to eHTML <`<subject>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<subject>`>
+</list>
+
+<``` #code:sh-subject-1 |
 <meta>
   <subject | Ecology of large mammals>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-subject-1 -numbered>
 <meta>
@@ -870,14 +943,14 @@ Registers:
 </meta>
 </minipage>
 
-*Free-form subject. Common for general-interest documents.*
+<i | Free-form subject. Common for general-interest documents.>
 
-<code-block #code:sh-subject-2>
+<``` #code:sh-subject-2 |
 <meta>
   <subject scheme=MSC2020 | 92D40>
   <subject scheme=MSC2020 | 92D25>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-subject-2 -numbered>
 <meta>
@@ -886,32 +959,36 @@ Registers:
 </meta>
 </minipage>
 
-*Multiple subjects from a controlled vocabulary. The scheme
+<i | Multiple subjects from a controlled vocabulary. The scheme
 identifies the classification system; the JATS exporter
-generates the appropriate &lt;subj-group subj-group-type="..."&gt; wrapper.*
+generates the appropriate \<subj-group subj-group-type="..."\> wrapper.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `scheme` | kwarg |  | Optional classification scheme this subject belongs to (e.g. |
+</table>
 
-<section #sec:sh-subtitle | `<subtitle>`>
+<# #sec:sh-subtitle | <`<subtitle>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *subtitle*. Compiles to eHTML `<subtitle>`.
+Semantic role: <i | subtitle>. Compiles to eHTML <`<subtitle>`>.
 
 Registers:
 
-- Canonical: `<subtitle>`
+<list>
+<li> Canonical: <`<subtitle>`>
+</list>
 
-<code-block #code:sh-subtitle-1>
+<``` #code:sh-subtitle-1 |
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-subtitle-1 -numbered>
 <meta>
@@ -920,21 +997,23 @@ Registers:
 </meta>
 </minipage>
 
-<section #sec:sh-title | `<title>`>
+<# #sec:sh-title | <`<title>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *title*. Compiles to eHTML `<title>`.
+Semantic role: <i | title>. Compiles to eHTML <`<title>`>.
 
 Registers:
 
-- Canonical: `<title>`
+<list>
+<li> Canonical: <`<title>`>
+</list>
 
-<code-block #code:sh-title-1>
+<``` #code:sh-title-1 |
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-title-1 -numbered>
 <meta>
@@ -942,15 +1021,15 @@ Registers:
 </meta>
 </minipage>
 
-*Inside &lt;article&gt;, &lt;title&gt; in &lt;meta&gt; becomes &lt;article-title&gt;.*
+<i | Inside \<article\>, \<title\> in \<meta\> becomes \<article-title\>.>
 
-<code-block #code:sh-title-2>
+<``` #code:sh-title-2 |
 <book>
   <meta>
     <title | A Comprehensive Guide>
   </meta>
 </book>
-</code-block>
+```>
 
 <minipage #mp:sh-title-2 -numbered>
 <book>
@@ -960,13 +1039,13 @@ Registers:
 </book>
 </minipage>
 
-*Inside &lt;book&gt;, &lt;title&gt; in &lt;meta&gt; becomes &lt;book-title&gt;.*
+<i | Inside \<book\>, \<title\> in \<meta\> becomes \<book-title\>.>
 
-<code-block #code:sh-title-3>
+<``` #code:sh-title-3 |
 <meta>
   <title | The role of <i type=taxonomic | Loxodonta africana> in ecosystem dynamics>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-title-3 -numbered>
 <meta>
@@ -974,24 +1053,26 @@ Registers:
 </meta>
 </minipage>
 
-*Titles can contain inline elements. The recursive content parsing
-handles nested constructs.*
+<i | Titles can contain inline elements. The recursive content parsing
+handles nested constructs.>
 
-<section #sec:sh-version | `<version>`>
+<# #sec:sh-version | <`<version>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *version*. Compiles to eHTML `<version>`.
+Semantic role: <i | version>. Compiles to eHTML <`<version>`>.
 
 Registers:
 
-- Canonical: `<version>`
+<list>
+<li> Canonical: <`<version>`>
+</list>
 
-<code-block #code:sh-version-1>
+<``` #code:sh-version-1 |
 <meta>
   <version | 1.0.0>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:sh-version-1 -numbered>
 <meta>
@@ -999,8 +1080,8 @@ Registers:
 </meta>
 </minipage>
 
-*Semantic version. Other formats are equally valid as a free-form
-string.*
+<i | Semantic version. Other formats are equally valid as a free-form
+string.>
 
 <code #code:sh-version-2>
 <meta version="draft-2" />
@@ -1010,4 +1091,4 @@ string.*
 <meta version="draft-2" />
 </minipage>
 
-*Kwarg-form authoring lifts to the child-tag form at the gate.*
+<i | Kwarg-form authoring lifts to the child-tag form at the gate.>

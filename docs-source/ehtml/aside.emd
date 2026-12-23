@@ -1,11 +1,12 @@
 The author steps aside in their own secondary voice — notes, boxed asides, and disclosure.
 
-<section #eh-aside | `<aside>`>
+<# #eh-aside | <`<aside>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<aside>` · JATS `boxed-text[content-type=aside]` (maps) · `content` `structured` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<aside>`> · JATS <`boxed-text[content-type=aside]`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `note` `sidebar` `callout` `warning` `tip` `info` `caution` | Optional classification of the aside's role. |
@@ -13,10 +14,11 @@ The author steps aside in their own secondary voice — notes, boxed asides, and
 | `caption` | kwarg |  | The caption at the foot of the aside (frameable caption-bottom convention, #31), with the "Box N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. |
 | `+numbered` / `-numbered` | flag |  | Whether this aside is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | Frameable surface (#31). |
+</table>
 
-Produced by: canonical `<aside>`.
+Produced by: canonical <`<aside>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-aside-1>
 <aside | A side note about the elephant.>
@@ -34,14 +36,14 @@ Produced by: canonical `<aside>`.
 <aside type=warning .important | Be careful here.>
 </minipage>
 
-<code-block #code:eh-aside-3>
+<``` #code:eh-aside-3 |
 <aside type=callout |
 This is a multi-line callout.
 
 It can contain multiple paragraphs and other content like
 <strong | emphasis> and inline references.
 >
-</code-block>
+```>
 
 <minipage #mp:eh-aside-3 -numbered>
 <aside type=callout |
@@ -52,27 +54,29 @@ It can contain multiple paragraphs and other content like
 >
 </minipage>
 
-<section #eh-details | `<details>`>
+<# #eh-details | <`<details>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<details>` · JATS `p` (degrades) · `content` `empty` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<details>`> · JATS <`p`> (degrades) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `open` | kwarg | `true` `false` | HTML's open attribute on &lt;details&gt;. |
+</table>
 
-Produced by: canonical `<details>`.
+Produced by: canonical <`<details>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-details-1>
+<``` #code:eh-details-1 |
 <details>
   <summary | More background>
   Additional context for the curious reader. The summary is the
   visible heading; this body shows when the disclosure is opened.
 </details>
-</code-block>
+```>
 
 <minipage #mp:eh-details-1 -numbered>
 <details>
@@ -82,16 +86,16 @@ Produced by: canonical `<details>`.
 </details>
 </minipage>
 
-*The canonical shape: a &lt;summary&gt; for the visible heading,
+<i | The canonical shape: a \<summary\> for the visible heading,
 followed by the disclosure body. The body is recursively parsed
-as prose / block content.*
+as prose / block content.>
 
-<code-block #code:eh-details-2>
+<``` #code:eh-details-2 |
 <details +open>
   <summary | Always-expanded section>
   This disclosure is expanded by default.
 </details>
-</code-block>
+```>
 
 <minipage #mp:eh-details-2 -numbered>
 <details +open>
@@ -100,34 +104,36 @@ as prose / block content.*
 </details>
 </minipage>
 
-*The +open boolean kwarg expands the disclosure by default.
-Maps to HTML's standard open attribute.*
+<i | The +open boolean kwarg expands the disclosure by default.
+Maps to HTML's standard open attribute.>
 
-<section #eh-endnotes | `<endnotes>`>
+<# #eh-endnotes | <`<endnotes>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<endnotes>` · JATS `fn-group` (maps), not working yet (#496) · `content` `empty` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<endnotes>`> · JATS <`fn-group`> (maps), not working yet (#496) · <`content`> <`empty`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<endnotes>`.
+Produced by: canonical <`<endnotes>`>.
 
-<section #eh-note | `<note>`>
+<# #eh-note | <`<note>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<note>` · JATS `fn` (maps) · `content` `structured` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<note>`> · JATS <`fn`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `placement` | kwarg | `end` `foot` `margin` (default `end`) | The note's position — one note type, three positions. |
 | `position` | kwarg | `end` `foot` `margin` | Alias for "placement" (same values, same data-note-placement output). |
 | `type` | kwarg | `substantive` `technical` `editorial` `translator` `other` (default `substantive`) | Optional classification. |
+</table>
 
-Produced by: canonical `<note>`.
+Produced by: canonical <`<note>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-note-1>
 Some text<note | A substantive note about the text.>.
@@ -153,12 +159,12 @@ A claim<^ A footnote written with the sigil.>.
 A claim<^ A footnote written with the sigil.>.
 </minipage>
 
-*The &lt;^ …&gt; footnote sigil (#416): ergonomic sugar for &lt;note | …&gt;. It desugars
-to &lt;note | A footnote written with the sigil.&gt; — byte-identical output, and
+<i | The \<\^ …\> footnote sigil (#416): ergonomic sugar for \<note | …\>. It desugars
+to \<note | A footnote written with the sigil.\> — byte-identical output, and
 the note's position follows the document note-position config just like any
-&lt;note&gt; (a bottom footnote by default). v1 is content-only; use the &lt;note&gt;
+\<note\> (a bottom footnote by default). v1 is content-only; use the \<note\>
 longhand to id or otherwise attribute a footnote. (No stored golden: the
-render is exactly the &lt;note&gt; examples above.)*
+render is exactly the \<note\> examples above.)>
 
 <code #code:eh-note-4>
 A definition<note position=margin | A margin note.>.
@@ -168,29 +174,31 @@ A definition<note position=margin | A margin note.>.
 A definition<note position=margin | A margin note.>.
 </minipage>
 
-<section #eh-note-list | `<note-list>`>
+<# #eh-note-list | <`<note-list>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<note-list>` · JATS `fn-group` (maps) · `content` `empty` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<note-list>`> · JATS <`fn-group`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `end-notes` `chapter-notes` `footnotes-collected` `other` (default `end-notes`) |  |
+</table>
 
-Produced by: canonical `<note-list>`.
+Produced by: canonical <`<note-list>`>.
 
-<section #eh-summary | `<summary>`>
+<# #eh-summary | <`<summary>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<summary>` · JATS its words only (degrades) · `content` `prose` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<summary>`> · JATS its words only (degrades) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<summary>`.
+Produced by: canonical <`<summary>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-summary-1>
 <summary | More background>
@@ -200,8 +208,8 @@ Produced by: canonical `<summary>`.
 <summary | More background>
 </minipage>
 
-*The visible heading of a &lt;details&gt; disclosure. Appears as a
-child of &lt;details&gt;.*
+<i | The visible heading of a \<details\> disclosure. Appears as a
+child of \<details\>.>
 
 <code #code:eh-summary-2>
 <summary | Click to reveal the <em | hidden> details>
@@ -211,5 +219,5 @@ child of &lt;details&gt;.*
 <summary | Click to reveal the <em | hidden> details>
 </minipage>
 
-*Inline markup in a summary. The recursive-content pass parses
-the pipe content normally.*
+<i | Inline markup in a summary. The recursive-content pass parses
+the pipe content normally.>

@@ -1,18 +1,18 @@
 Opaque data held under an id for a consumer to interpret — the data container, bibliography sources, and datasets.
 
-<section #eh-data | `<data>`>
+<# #eh-data | <`<data>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `storage-hosts` · eHTML `<data>` · JATS *(does not translate)* · `content` `empty` → `<children>`
+<`category`> <`storage-hosts`> · eHTML <`<data>`> · JATS <i | (does not translate)> · <`content`> <`empty`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<data>`.
+Produced by: canonical <`<data>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-data-1>
+<``` #code:eh-data-1 |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -23,31 +23,33 @@ Produced by: canonical `<data>`.
     }
   </library>
 </data>
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A library block in BibTeX format. The library plugin parses this,
-registers entries in the citation system. The &lt;data&gt; block itself
-produces no rendered output.*
+<i | A library block in BibTeX format. The library plugin parses this,
+registers entries in the citation system. The \<data\> block itself
+produces no rendered output.>
 
-<section #eh-dataset | `<dataset>`>
+<# #eh-dataset | <`<dataset>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `storage-hosts` · eHTML `<dataset>` · JATS `table` (degrades) · `content` `opaque` → `<harvested>`
+<`category`> <`storage-hosts`> · eHTML <`<dataset>`> · JATS <`table`> (degrades) · <`content`> <`opaque`> → <`<harvested>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `format` | format-word | `csv` `tsv` `json` `other` | The format word — the canonical way to name the payload language (`<dataset #id csv>…</dataset>`). |
 | `format` | kwarg | `csv` `tsv` `json` `other` | Attribute-form equivalent of the format-word positional (`<dataset #id format=csv>…</dataset>`). |
 | `src` | kwarg |  | A file that holds the dataset's data, in place of words written in the dataset (#860). |
+</table>
 
-Produced by: canonical `<dataset>`.
+Produced by: canonical <`<dataset>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-dataset-1>
+<``` #code:eh-dataset-1 |
 <data>
   <dataset #sales csv>
 quarter,revenue
@@ -58,31 +60,33 @@ Q3,145
 </data>
 
 <table src="@sales" />
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A CSV dataset is stored once under #sales and a &lt;table src="@sales" /&gt; pulls
+<i | A CSV dataset is stored once under #sales and a \<table src="@sales" /\> pulls
 it in and renders it as a grid. The dataset itself renders nothing; the
-consuming element decides how to present the opaque bytes.*
+consuming element decides how to present the opaque bytes.>
 
-<section #eh-library | `<library>`>
+<# #eh-library | <`<library>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `storage-hosts` · eHTML `<library>` · JATS *(does not translate)* · `content` `empty` → `<parsed entries (registered in citation system)>`
+<`category`> <`storage-hosts`> · eHTML <`<library>`> · JATS <i | (does not translate)> · <`content`> <`empty`> → <`<parsed entries (registered in citation system)>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `format` | format-word | `bibtex` `csl-json` `ris` `endnote-xml` `other` | The format word — the canonical way to name the payload language (`<library bibtex \| …>`). |
 | `format` | kwarg | `bibtex` `csl-json` `ris` `endnote-xml` `other` (default `auto`) | Attribute-form equivalent of the format-word positional. |
 | `src` | kwarg |  | External source (#133): |
+</table>
 
-Produced by: canonical `<library>`.
+Produced by: canonical <`<library>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-library-1>
+<``` #code:eh-library-1 |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -100,17 +104,17 @@ Produced by: canonical `<library>`.
     }
   </library>
 </data>
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A BibTeX library block in its canonical &lt;data&gt; wrapper (§Placement —
-a &lt;library&gt; loads only from inside &lt;data&gt;). The parser reads the
+<i | A BibTeX library block in its canonical \<data\> wrapper (§Placement —
+a \<library\> loads only from inside \<data\>). The parser reads the
 entries and registers goodall2024 and darwin1859 in the citation
-registry. Citations elsewhere (e.g., &lt;cite goodall2024&gt;) resolve
-against these entries. The block itself produces no rendered output.*
+registry. Citations elsewhere (e.g., \<cite goodall2024\>) resolve
+against these entries. The block itself produces no rendered output.>
 
-<code-block #code:eh-library-2>
+<``` #code:eh-library-2 |
 <data>
   <library format=csl-json>
     [
@@ -125,6 +129,6 @@ against these entries. The block itself produces no rendered output.*
     ]
   </library>
 </data>
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>

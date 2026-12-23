@@ -13,6 +13,10 @@
 // The one-line MEANING per token is curated here (meanings are stable prose; the generator
 // THROWS if default.css grows a token with no meaning, so a new token can't ship undocumented).
 // Everything else — the token set, defaults, and per-theme retune marks — is read from the CSS.
+//
+// The table is written in signs, as every docs page is (notes/specs/documentation.md, "Every page in
+// signs", #772): it is built as a table written with bars, then written through `enscribe lower`'s own
+// step (rewriteSource), which puts it inside `<table md>`, as the docs generator's last step does.
 
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
@@ -21,6 +25,8 @@ import { fileURLToPath } from 'node:url';
 // accent/border/tint, alias/fixed) — is contract information, single-sourced in the
 // derivation lib so the table column and the derivation itself cannot drift apart.
 import { ROLES } from './lib/theme-token-roles.mjs';
+import { VFile } from 'vfile';
+import { rewriteSource } from '../packages/cli/src/cli.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_CSS = join(ROOT, 'packages/enscribe/src/interpreter/assets/default.css');
@@ -155,7 +161,15 @@ function buildTable() {
   const note = `\n*${tokens.length} tokens. Generated from ` +
     `\`packages/enscribe/src/interpreter/assets/default.css\` and the shipped ` +
     `\`themes/*.css\` by \`scripts/gen-theme-tokens.mjs\`; guarded by \`npm run check:theme-tokens\`.*`;
-  return `${header}\n${rows.join('\n')}\n${note}\n`;
+  return inSigns(`${header}\n${rows.join('\n')}\n${note}\n`);
+}
+
+/** The table as `enscribe lower` writes it. What lower says about it stops the script: the table is never mended by hand. */
+function inSigns(markdown) {
+  const file = new VFile({ path: CONTRACT, value: markdown });
+  const written = rewriteSource(markdown, { command: 'lower', file });
+  if (file.messages.length) throw new Error(`gen-theme-tokens: \`enscribe lower\` reports on the token table:\n${file.messages.map((m) => `  ${m.reason}`).join('\n')}`);
+  return written.replace(/\s+$/, '') + '\n';
 }
 
 function render(existing, table) {
@@ -164,7 +178,9 @@ function render(existing, table) {
   if (b === -1 || e === -1 || e < b) {
     throw new Error(`gen-theme-tokens: sentinels not found in ${CONTRACT} (need ${BEGIN} … ${END}).`);
   }
-  return existing.slice(0, b + BEGIN.length) + '\n' + table + existing.slice(e);
+  // A blank line after the opening line and before the closing one: what `enscribe lower` writes between two
+  // comments and a table, so a page lower writes holds the region as this script writes it.
+  return existing.slice(0, b + BEGIN.length) + '\n\n' + table + '\n' + existing.slice(e);
 }
 
 const check = process.argv.includes('--check');
