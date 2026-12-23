@@ -82,6 +82,10 @@ and the date. The commit log is the record of every change.
   accepted in silence; the page shows APA, as it did. The default's name is `apa` where it was `chicago-author-date`,
   and the settings gear offers the three. The LaTeX export writes the style the page shows: biblatex's `apa` for a
   document with no style, or with a name citation-js does not have, where it wrote `authoryear`, `ieee` or `numeric`.
+- Enscribe needs Node.js 22.12 or later. Before, it asked for Node.js 22. On an older Node 22, npm warns at install that
+  the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
+- A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
+  read. Before, the entry was fetched while the page was made.
 
 ### New
 
@@ -232,6 +236,11 @@ and the date. The commit log is the record of every change.
   before, both were missing.
 - A link inside a minipage to an id of the box (`<a href=#section-2>` beside `<section #section-2>`) leads to it.
   Before, the box renamed the id for the page, as it does every id in it, and the link led nowhere.
+- Commands no longer end with Node's two warning lines about `punycode`, which Node 22 before 22.14 printed after every
+  command. Before, they came from an old program citation-js used to fetch from the web, which Enscribe does not load
+  any more.
+- In APA, the default style, a citation with a section locator spells the word out:
+  `<cite @smith2023, sec. 3.4.1, p. 24>` shows "(Smith, 2023, Section 3.4.1, p. 24)". Before, it showed "sec. 3.4.1".
 - When a library file that a document names is not there, the run and the page say
   `could not load library source "refs.bib": no such file or directory`. Before, they said Node's error code and the
   file's full path on the author's computer, and a published page showed that path.

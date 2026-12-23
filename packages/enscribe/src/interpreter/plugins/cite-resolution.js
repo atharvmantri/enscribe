@@ -244,7 +244,7 @@ export function enscribeCiteResolution() {
           ...(it.suffix ? { suffix: it.suffix } : {}),
           ...extra,
         });
-        const fmt = (entry) => cite.format('citation', { entry, template: style, format: 'html', lang: 'en-US' });
+        const fmt = (entry) => cite.format('citation', { entry, style, format: 'html', lang: 'en-US' });
         let html;
         try {
           if (form === 'narrative') {

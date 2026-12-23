@@ -33,7 +33,7 @@ enscribe: Pandoc 3.6.3 was found; Enscribe needs Pandoc 3.10 or later. Install i
 
 <# Install Enscribe #>
 
-Enscribe's command, <`enscribe`>, needs Node.js 22 or later. Install Enscribe, then check that the command answers with its version:
+Enscribe's command, <`enscribe`>, needs Node.js 22.12 or later. Install Enscribe, then check that the command answers with its version:
 
 <``` bash |
 npm install -g @enscribejs/cli
