@@ -182,7 +182,9 @@ read-through) cover, with HTML assertions + hast snapshots:
   every in-box reference to one (a resolved `<xref>`'s `targetId`, the note marker↔list `noteId` / `refId`, and an
   authored link `<a href=#id>`'s address, which is marked `placeInBox` so the link handler does not check it against
   the page's places; `spec-internal-links.md`, "A link to a place") is rewritten in lockstep, so the marker↔list, any
-  in-box `<xref>` and any in-box link still resolve. Acting on the structured mdast
+  in-box `<xref>` and any in-box link still resolve. The pass reaches what a node carries beside its body, as the
+  other walkers do (`core/walkers/cell-descent.js`): a table's cells too, so a note, an id or a link written in a cell
+  of a data table read with `+parse-text`, or of a Markdown table, is renamed like one in the box's words. Acting on the structured mdast
   (not the serialized hast) means a `<table>`/`<csv>` colon-id is qualified on `node.id` **before** the handler
   bakes it into a raw-HTML (`type:'raw'`) string — no regex over the literal. Outbound references — targets NOT
   defined in the box (the document labels the sub-run resolves read-through) — are left untouched, so the one-way
