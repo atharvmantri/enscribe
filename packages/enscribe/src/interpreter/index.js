@@ -185,6 +185,7 @@ export { KNOWN_THEMES, getThemeCss } from './assets/theme-css.js';
 import { getRegisteredDsls, resolveDslMode } from './dsl/registry.js';
 import { ensureRegistry, makeReadThroughRegistry } from '../core/registry.js';
 import { placeIn } from '../core/content-places.js';
+import { Refusal } from '../core/refusal.js';
 // Phase 8 Slice 2: <config theme=…> flows here via the config map on file.data.
 import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
 import { filesReadRecord } from './lib/named-files.js';
@@ -1217,8 +1218,9 @@ export function enscribeRendering(options = {}) {
       if (mode === 'skip') continue;
       if (mode === 'static') {
         if (!dsl.staticRenderer) {
-          throw new Error(
-            `dslMode 'static' is not available for '${dsl.name}': it has no static renderer.\n` +
+          // A refusal, one line: the author asked for a drawing at build time that this notation does not have (#918).
+          throw new Refusal(
+            `dslMode 'static' is not available for '${dsl.name}': it has no static renderer. ` +
               `Use ${dsl.name}Mode 'live-inline', 'live-link', or 'skip' ` +
               `(or leave dslMode at the default 'skip').`,
           );

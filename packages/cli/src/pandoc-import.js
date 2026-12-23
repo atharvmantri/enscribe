@@ -22,6 +22,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, extname, basename, resolve, isAbsolute, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
+import { Refusal } from '@enscribejs/enscribe/core/refusal';
 import { textOfLines } from '@enscribejs/enscribe/core/code-block-text';
 import { cellLineOptions, optionName } from './cell-options.js';
 import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
@@ -198,7 +199,7 @@ function reasonOf(run, error) {
  * Pandoc stopped, or did not finish. `ending` is 'stopped' or 'limit'; `limit` is 'time' or
  * 'memory'. The message is the one line `enscribe import` prints (interchange.md states it).
  */
-export class PandocError extends Error {
+export class PandocError extends Refusal {
   constructor(message, { ending, limit }) {
     super(message);
     this.name = 'PandocError';
@@ -275,7 +276,7 @@ export function olderPandoc(a, b) {
 }
 
 /** The Pandoc found is older than the project needs. The message is the one line the CLI prints. */
-export class PandocVersionError extends Error {
+export class PandocVersionError extends Refusal {
   constructor(found) {
     super(`Pandoc ${found} was found; Enscribe needs Pandoc ${PANDOC_MINIMUM} or later. Install it from https://pandoc.org/installing.html`);
     this.name = 'PandocVersionError';
@@ -308,7 +309,7 @@ export function hasPandoc() {
   return pandocVersion() !== null;
 }
 
-export class PandocMissingError extends Error {
+export class PandocMissingError extends Refusal {
   /** @param {'import' | 'export'} [what] - what needed Pandoc: an import (a read) or an export (a write) */
   constructor(what = 'import') {
     super(
@@ -355,7 +356,7 @@ export function detectFormat(inputPath, from) {
   const ext = extname(inputPath).toLowerCase();
   const fmt = INTERCHANGE[EXT_TO_TABLE[ext]]?.reader ?? EXT_TO_FORMAT[ext];
   if (!fmt) {
-    throw new Error(
+    throw new Refusal(
       `cannot detect the input format from extension '${ext || '(none)'}'. ` +
         'Pass --from <format> (e.g. latex, markdown, docx, rst).',
     );

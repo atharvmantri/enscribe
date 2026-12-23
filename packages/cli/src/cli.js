@@ -26,6 +26,7 @@ import { VFile } from 'vfile';
 import { renderArticleFile, runArticleFile, assembleAndNumber, readAndNumberHtml } from './render-document.js';
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
+import { Refusal } from '@enscribejs/enscribe/core/refusal';
 import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
 import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
@@ -36,12 +37,12 @@ import { serializeCanonical, nameOfNode } from './serialize-canonical.js';
 import { picturesFolder, heldPictureNames } from './picture-files.js';
 import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
 import { readInFiles } from './latex-source.js';
-import { exportPandocTree, exportTableFor, writerOptions, ExportRefusal, LIBRARY_MARK } from './pandoc-export.js';
+import { exportPandocTree, exportTableFor, writerOptions, LIBRARY_MARK } from './pandoc-export.js';
 
 const require = createRequire(import.meta.url);
 const PKG = require('../package.json');
 
-// CliError (the command's own failure, said in one line, as every other error is) lives in
+// CliError (the command's own refusal, said in one line, as every refusal is) lives in
 // ./lib/cli-error.js so build-live.js can throw it too without a circular import. Imported above.
 
 const TOP_HELP = `enscribe — command-line tools for the Enscribe authoring system
@@ -773,11 +774,7 @@ function doExport(opts, diag) {
   const limits = { seconds: opts.pandocTime ?? PANDOC_LIMITS.seconds, memory: opts.pandocMemory ?? PANDOC_LIMITS.memory };
   // The Pandoc it needs, before the document is mapped: an older one stops the run with its one line, and
   // nothing is mapped or reported (interchange.md, "The Pandoc it needs").
-  try {
-    requirePandocMinimum(limits, 'export');
-  } catch (e) {
-    throw new CliError(e.message);
-  }
+  requirePandocMinimum(limits, 'export');
   // Pandoc runs in the folder the output goes to (the current one for standard output); a path the
   // output names is written from it, and what is written beside it is named after it (its library, the
   // folder of its pictures).
@@ -785,14 +782,7 @@ function doExport(opts, diag) {
   const stem = basename(opts.output ?? opts.input).replace(/\.[^.]*$/, '');
   return withQuiet(opts.quiet, () => {
     const losses = lossAccount('pandoc-export');
-    let made;
-    try {
-      made = exportPandocTree(source, opts.input, { table: exportTableFor(opts.to), outDir, name: stem, onDropped: losses.onDropped });
-    } catch (e) {
-      if (e instanceof ExportRefusal) throw new CliError(e.message);
-      throw e;
-    }
-    const { tree, file, library, media } = made;
+    const { tree, file, library, media } = exportPandocTree(source, opts.input, { table: exportTableFor(opts.to), outDir, name: stem, onDropped: losses.onDropped });
     // The library's file replaces only one the export wrote (its first line says so); a picture's file
     // is named from its bytes, so one of that name holds them. Else the export stops, and writes nothing.
     const libraryPath = library === null ? null : join(outDir, `${stem}.bib`);
@@ -820,8 +810,6 @@ function doExport(opts, diag) {
         writeFileGuarded(join(outDir, picture.name), picture.bytes);
       }
       return written;
-    } catch (e) {
-      throw e instanceof CliError ? e : new CliError(e.message);
     } finally {
       suppressMessagesIfQuiet(file);
       diag?.report(file);
@@ -851,10 +839,10 @@ function doImport(opts, diag) {
     });
   } catch (e) {
     // What Pandoc said before it stopped is reported first, as writeSource reports its file when
-    // the write throws (#489); then the one line: no Pandoc, a format it cannot tell, Pandoc
-    // stopped, or a limit.
+    // the write throws (#489); then the error, which the command's catch says: a refusal in one line
+    // (no Pandoc, a format it cannot tell, Pandoc stopped, or a limit), anything else as a fault (#918).
     diag?.report(file);
-    throw new CliError(e.message);
+    throw e;
   }
   return importAst(ast, opts, file, diag, table);
 }
@@ -1106,11 +1094,11 @@ function doBuild(opts, diag) {
             undefined, 'routing:unowned-anchor'),
         });
       } catch (e) {
-        // #413 no-stack sweep: publishBookPages is in the browser-pure enscribe package, so it throws a
-        // plain Error (e.g. an empty `<meta type=book>` — "the book has no chapters"). Re-wrap it as a
-        // clean CliError here so no CLI path leaks a Node stack. (A missing chapter never reaches this —
-        // the assembler emits its numbered placeholder marker, so the book still has chapters.)
-        if (e instanceof CliError) throw e;
+        // publishBookPages refuses a book it cannot cut into pages (an empty `<meta type=book>`: "the book has
+        // no chapters"); the refusal is said with what could not be built. Any other error passes on as it is,
+        // and the command's catch says it is a fault (#918). (A missing chapter never reaches this — the
+        // assembler emits its numbered placeholder marker, so the book still has chapters.)
+        if (!(e instanceof Refusal)) throw e;
         throw new CliError(`could not build the separate-pages book: ${e.message}`);
       }
       // #465: deliver the late producers' messages — stderr (channel 1/2 via reportLate) + the per-page
@@ -1339,17 +1327,34 @@ function emit(result, opts, out) {
 }
 
 /**
- * The CLI entry point. Returns a process exit code (0 success, 1 error). Writes
- * results to `io.stdout` and diagnostics to `io.stderr` — injectable so tests can
- * drive it without spawning a process.
+ * What the command says when an error stops it, and the exit code, 1 (principles.md, "A refusal is one line; a
+ * fault says it is one"; #579, #918). A refusal is one line. Any other error is a fault inside Enscribe: its line,
+ * its message or else its kind, then one more that says so and where to report it, the package's `bugs` address.
+ * ENSCRIBE_STACK=1, and no other value, adds the error's stack after them.
+ */
+function sayStopped(e, err, env) {
+  err.write(`enscribe: ${e?.message || e?.name || String(e)}\n`);
+  if (!(e instanceof Refusal)) {
+    err.write(`enscribe: this is a fault inside Enscribe, not in your document. Please report it at ${PKG.bugs} with the command you ran; ENSCRIBE_STACK=1 shows where it happened.\n`);
+  }
+  if (env.ENSCRIBE_STACK === '1' && typeof e?.stack === 'string') err.write(`${e.stack}\n`);
+  return 1;
+}
+
+/**
+ * The CLI entry point. Returns a process exit code (0 success, 1 error), or for a render that fetches first a
+ * Promise of one. An error that stops a command is said on `io.stderr` (sayStopped) and gives 1, on either path.
+ * Writes results to `io.stdout` and diagnostics to `io.stderr`, and reads ENSCRIBE_STACK from `io.env` —
+ * injectable so tests can drive it without spawning a process.
  *
  * @param {string[]} argv  arguments after the node executable + script (process.argv.slice(2))
- * @param {{ stdout?: NodeJS.WritableStream, stderr?: NodeJS.WritableStream }} [io]
- * @returns {number} exit code
+ * @param {{ stdout?: NodeJS.WritableStream, stderr?: NodeJS.WritableStream, env?: Record<string, string> }} [io]
+ * @returns {number | Promise<number>} exit code
  */
 export function run(argv, io = {}) {
   const out = io.stdout ?? process.stdout;
   const err = io.stderr ?? process.stderr;
+  const env = io.env ?? process.env;
 
   const [command, ...rest] = argv;
 
@@ -1384,7 +1389,7 @@ export function run(argv, io = {}) {
           diag.summary();
           return 0;
         };
-        if (rendered && typeof rendered.then === 'function') return rendered.then(written);
+        if (rendered && typeof rendered.then === 'function') return rendered.then(written).catch((e) => sayStopped(e, err, env));
         return written(rendered);
       }
       case 'build': {
@@ -1579,9 +1584,6 @@ export function run(argv, io = {}) {
         return 1;
     }
   } catch (e) {
-    // One line, what happened, whoever threw it: the command's own CliError, or an error the engine, an
-    // importer or a fault threw. Never a stack (principles.md, "No CLI path leaks a stack"; #579).
-    err.write(`enscribe: ${e?.message ?? e}\n`);
-    return 1;
+    return sayStopped(e, err, env);
   }
 }
