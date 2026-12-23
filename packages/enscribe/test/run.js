@@ -44,6 +44,8 @@ import { run as runEhtmlPieces } from './ehtml-pieces.test.js';
 import { run as runEhtmlCompartments } from './ehtml-compartments.test.js';
 import { run as runEhtmlLoose } from './ehtml-loose.test.js';
 import { run as runEhtmlLinkNeutral } from './ehtml-link-neutral.test.js';
+import { run as runEhtmlReaderEdges } from './ehtml-reader-edges.test.js';
+import { run as runMessagesNameNodes } from './messages-name-nodes.test.js';
 import { run as runDataTableCaption } from './data-table-caption.test.js';
 import { run as runCiteResolution } from './plugins/cite-resolution.test.js';
 import { run as runMinipageCites } from './plugins/minipage-cites.test.js';
@@ -202,6 +204,8 @@ const suites = [
   ['ehtml-compartments',           runEhtmlCompartments],  // each tag's compartment, worked out with no browser (reply 5, condition b)
   ['ehtml-loose',                  runEhtmlLoose],         // plain HTML in a loose and a strict document (reply 5, conditions g and h)
   ['ehtml-link-neutral',           runEhtmlLinkNeutral],   // the link changes no page: every stored page, every node linked (test 2)
+  ['ehtml-reader-edges',           runEhtmlReaderEdges],   // what the review of the reader found: kept words, plain HTML, sections, the root
+  ['messages-name-nodes',          runMessagesNameNodes],  // a step's message names its tree node (ehtml-spelling.md, "Messages")
   ['plugins/cite-resolution',      runCiteResolution],
   ['plugins/minipage-cites',       runMinipageCites],
   ['plugins/minipage-config',      runMinipageConfig],
