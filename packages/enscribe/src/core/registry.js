@@ -8,13 +8,14 @@
 // numbered counter. Entries are keyed by id within a type; ids are either
 // author-provided or auto-generated as "${type}-${sequence}".
 //
-// Entry shape: { type, id, number, numbered, data }
+// Entry shape: { type, id, number, numbered, data, position }
 //   type     — the registry type string (e.g. "equation")
 //   id       — the entry's id (author-provided or auto-generated)
 //   number   — undefined before numberRegistry() runs; sequential number after;
 //              null for entries with numbered:false (deliberately unnumbered)
 //   numbered — whether this entry participates in the visible sequence
 //   data     — caller-supplied payload
+//   position — the position of the tree node it was registered with (assign's `node`), or null
 //
 // Entries whose id contains ":" are also indexed in the cross-type label index
 // so that xref-resolution can look them up without knowing the type.
@@ -34,13 +35,13 @@ import { ENSCRIBE_REGISTRY } from './file-data-keys.js';
  *
  * @param {object} [opts]
  * @param {Function} [opts.onCollision] - #403: called when an AUTHORED id registers twice
- *   (`{ id, type, prior, position }` — `prior` is the evicted entry, `position` the new
- *   declaration's). Last-wins is unchanged (the render stays deterministic and complete);
+ *   (`{ id, type, prior, node }` — `prior` is the evicted entry, `node` the new declaration's
+ *   tree node, which a message names so that the library can find its element). Last-wins is unchanged (the render stays deterministic and complete);
  *   the sink makes the collision a warned one. ensureRegistry wires it to file.message so
  *   every registerable that flows through the shared registry gets the one policy;
  *   transient/child registries (tests, the minipage/site read-through children) stay
  *   sink-less — box-local ids are #267-scoped, and the site-registry merge has its own
- *   collision story (deferred on #403).
+ *   collision story (deferred on #403; the missing warning on a website's page is #927).
  * @returns {object} registry with assign, lookup, entries, findByLabel, reset
  */
 export function createRegistry({ onCollision } = {}) {
@@ -66,14 +67,15 @@ export function createRegistry({ onCollision } = {}) {
      *
      * Entries whose id contains ":" are added to the cross-type label index.
      *
-     * Returns the full entry `{ type, id, number, numbered, data }`.
+     * Returns the full entry `{ type, id, number, numbered, data, position }`.
      *
      * @param {string} type - e.g., "note", "equation", "figure"
      * @param {string|null|undefined} providedId - author-specified id, or null
-     * @param {{ numbered?: boolean, data?: object }} [opts]
-     * @returns {{ type: string, id: string, number: undefined, numbered: boolean, data: object }}
+     * @param {{ numbered?: boolean, data?: object, node?: object }} [opts] - `node`: the tree node the entry is
+     *   about; the entry keeps its position
+     * @returns {{ type: string, id: string, number: undefined, numbered: boolean, data: object, position: object|null }}
      */
-    assign(type, providedId, { numbered = true, data = {}, position = null } = {}) {
+    assign(type, providedId, { numbered = true, data = {}, node = null } = {}) {
       const t = ensure(type);
       t.sequence += 1;
       const id = providedId || `${type}-${t.sequence}`;
@@ -83,9 +85,9 @@ export function createRegistry({ onCollision } = {}) {
       // Auto-generated ids (`${type}-${seq}`) cannot collide.
       if (providedId && onCollision) {
         const prior = (isColonId(id) ? labelIndex.get(id) : null) ?? t.entries.get(id) ?? null;
-        if (prior) onCollision({ id, type, prior, position });
+        if (prior) onCollision({ id, type, prior, node });
       }
-      const entry = { type, id, number: undefined, numbered, data, position };
+      const entry = { type, id, number: undefined, numbered, data, position: node?.position ?? null };
       t.entries.set(id, entry);
       if (isColonId(id)) {
         labelIndex.set(id, entry);
@@ -218,13 +220,16 @@ export function ensureRegistry(file) {
     // any future assign caller). The message names both origins when positions are known;
     // last-wins stays (the reference text and href stay deterministic; the build says so).
     file.data[ENSCRIBE_REGISTRY] = createRegistry({
-      onCollision: ({ id, type, prior, position }) => {
+      onCollision: ({ id, type, prior, node }) => {
         const priorAt = prior?.position?.start
           ? `first declared at ${prior.position.start.line}:${prior.position.start.column}${prior.type !== type ? ` (a ${prior.type})` : ''}`
           : (prior?.type !== type ? `first declared as a ${prior.type}` : 'declared earlier in the document');
+        // The message is about the second declaration's node (ehtml-spelling.md, "Messages"): VFile gives the
+        // message that node's place, so the command line names its line, and keeps the node, so the library in a
+        // browser finds its element.
         file.message?.(
           `duplicate id "#${id}" — ${priorAt}; the last declaration wins (references resolve to it)`,
-          position ?? undefined,
+          node ?? undefined,
           'registry:duplicate-id',
         );
       },
