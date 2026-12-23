@@ -6069,6 +6069,108 @@
    "log": []
   }
  },
+ "latex row latex-footnotetext-dropped": {
+  "pandoc": "3.10",
+  "from": "latex-auto_identifiers",
+  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+  "source-sha256": "d19aea0f4a45227be46475e24335ee1f72dc5e8b6c0ae80af7dc24b5eac85b44",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Str",
+       "c": ""
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "and"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo"
+      },
+      {
+       "t": "Note",
+       "c": [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Delta"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "words."
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "t": "Str",
+       "c": "."
+      }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": []
+  }
+ },
  "latex row latex-appendix": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
@@ -14088,7 +14190,7 @@
  "row figure-panels": {
   "pandoc": "3.10",
   "from": "html",
-  "source-sha256": "64db1138b23c74f17d4271be0bea09457abeffc0dcdc22bf9178e87943f66da7",
+  "source-sha256": "d778b72ae04abfdaa9264c390bc98ed53c919079fc84980ba83b69b50427dd97",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -14162,7 +14264,19 @@
             [],
             []
            ],
-           [],
+           [
+            {
+             "t": "Str",
+             "c": "Left"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "probe"
+            }
+           ],
            [
             "a.png",
             ""
@@ -14177,7 +14291,19 @@
             [],
             []
            ],
-           [],
+           [
+            {
+             "t": "Str",
+             "c": "Right"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "probe"
+            }
+           ],
            [
             "b.png",
             ""
@@ -18265,7 +18391,7 @@
  "quarto frame body": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "9199a96eab61d8997779ac9d3f9f47a9dc62db84969c7ca3818304cb708c236b",
   "tree": {
    "pandoc-api-version": [
@@ -18315,7 +18441,7 @@
  "quarto frame meta": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "654a1d8218e1a9d8a6847e2de370e43b8ad9c9061a04f7775366333e3c508a63",
   "tree": {
    "pandoc-api-version": [
@@ -18355,7 +18481,7 @@
  "quarto frame cited": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "745b55c914e147c8eda35b341cd0bd68342171d336f2216c881401c06af93edf",
   "tree": {
    "pandoc-api-version": [
@@ -18415,7 +18541,7 @@
  "quarto row document": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "485830b6782f1bfc9d4e5e3031e1bb8161e345de4cd2e3a06c3c9946d489a9c6",
   "tree": {
    "pandoc-api-version": [
@@ -18509,7 +18635,7 @@
  "quarto row meta-number-sections": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "b55690cbc4efd2885c3ec6ecd4b83d03ec5edc0e00a381f7f0551a967bc30d42",
   "tree": {
    "pandoc-api-version": [
@@ -18548,7 +18674,7 @@
  "quarto row meta-toc": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "3beba341f112407655f1ac787fba27ecd347ca27d794e22fb183ccd15657f699",
   "tree": {
    "pandoc-api-version": [
@@ -18587,7 +18713,7 @@
  "quarto row math-display-label": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "221d7b20900e2a4c117112983cdefed94938ddf716417f5df72f8e9953221edc",
   "tree": {
    "pandoc-api-version": [
@@ -18658,7 +18784,7 @@
  "quarto row quarto-image-alone": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "cb8dac37d60a00de27ac598cf39821983a063d0b1349ca4b6f29b8db07febf79",
   "tree": {
    "pandoc-api-version": [
@@ -18733,7 +18859,7 @@
  "quarto row figure-bare": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "100c59b1c6aeb759a39f8c856b2ab05ed129d9ac55f610623189a79aa7936fd7",
   "tree": {
    "pandoc-api-version": [
@@ -18808,7 +18934,7 @@
  "quarto row figure-other-id": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "a8bc9dcd5a225dc0f771a568650a918725b193bdf88878783c76d31818f17bd5",
   "tree": {
    "pandoc-api-version": [
@@ -18928,7 +19054,7 @@
  "quarto row table-other-id": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "9451e4bb2c3709a825ee352e0d19895a2567ece0779045d850f77fb84d34e470",
   "tree": {
    "pandoc-api-version": [
@@ -19165,7 +19291,7 @@
  "quarto row quarto-fig": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "5c1bc5560b76e88aa7e4e8be46475769f079a24fa59d9fb02803b1983aa1de91",
   "tree": {
    "pandoc-api-version": [
@@ -19270,7 +19396,7 @@
  "quarto row quarto-tbl": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "38415fcae69d13ec87b444e18b35a774481dce50242706cd9d7878536200afce",
   "tree": {
    "pandoc-api-version": [
@@ -19527,7 +19653,7 @@
  "quarto row quarto-tbl-no-table": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "9c14e4f0e253fa2d9b03b751e027bdc29017fc17c41e69d47e976fc063d9a603",
   "tree": {
    "pandoc-api-version": [
@@ -19649,7 +19775,7 @@
  "quarto row quarto-tbl-other-blocks": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "4233fe56afbc330abaf317a07fe5e32f3f3e58c55c7194b83e9a8d57553e2ac8",
   "tree": {
    "pandoc-api-version": [
@@ -19943,7 +20069,7 @@
  "quarto row quarto-lst": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "e0f434d9b9d469bb1ef4b372b486a69e7eafefc288e7f7b448b55ea4d1a61f9c",
   "tree": {
    "pandoc-api-version": [
@@ -20041,7 +20167,7 @@
  "quarto row quarto-passage-left-out": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "13b562eb709e3be4794f03846e407e4fcadf98cb7b8983fddd19a312d4221b5f",
   "tree": {
    "pandoc-api-version": [
@@ -20097,7 +20223,7 @@
  "quarto row quarto-cell-options-unread": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "c3837fe54df8b83bfd05dfef587f00a171e4f1b5e4e9743a3939ee8ab80d6f93",
   "tree": {
    "pandoc-api-version": [
@@ -20167,7 +20293,7 @@
  "quarto row quarto-callout-note": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "bf95668c91893253184fd8c71dc01bc0b29d2603b072785255a158c280bac144",
   "tree": {
    "pandoc-api-version": [
@@ -20299,7 +20425,7 @@
  "quarto row quarto-callout-note-settings": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "4a223b5b0996936a86fd7f9d0157771b9c6a4e6246f76d0510b39406170c0f4f",
   "tree": {
    "pandoc-api-version": [
@@ -20405,7 +20531,7 @@
  "quarto row quarto-callout-tip": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "c61e4ad0abf83dfc5a32f1121764b6284bd7f37f15ea7a8b36a220e0a3d3a293",
   "tree": {
    "pandoc-api-version": [
@@ -20537,7 +20663,7 @@
  "quarto row quarto-callout-tip-settings": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "904d10d1b3eda4b5c2dc18adffcaaaa889f3061849dd9b4e177b2f0d6b3c503c",
   "tree": {
    "pandoc-api-version": [
@@ -20643,7 +20769,7 @@
  "quarto row quarto-callout-warning": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "a6ce0657d89534acccb2f63ef14196c7ba747d671889b95bec9428b3750bd70e",
   "tree": {
    "pandoc-api-version": [
@@ -20775,7 +20901,7 @@
  "quarto row quarto-callout-warning-settings": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "a7a26397db5c3aabda9cabb65335f19bc9a7f0da2a02d7b26dfd0d82ab6bf68d",
   "tree": {
    "pandoc-api-version": [
@@ -20881,7 +21007,7 @@
  "quarto row quarto-callout-caution": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "c194c931a4041c4aa2b9867c36ffc4d313c50b31ca5223db642349fb6c3a0c58",
   "tree": {
    "pandoc-api-version": [
@@ -21013,7 +21139,7 @@
  "quarto row quarto-callout-caution-settings": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "ab7e72edbac1bca5eef2f91ec3cea0bec2aafc8c2950a86e87f2ae9bb10edbaf",
   "tree": {
    "pandoc-api-version": [
@@ -21119,7 +21245,7 @@
  "quarto row quarto-callout-important": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "1bfa139198a61f6a3e016cb8598a8d542bc32cff4bd69c7fc00bcf4c2acfe360",
   "tree": {
    "pandoc-api-version": [
@@ -21251,7 +21377,7 @@
  "quarto row quarto-callout-important-settings": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "90bf0cb788dc51f83dd0c6672c4770bc3896015cde5cc13b4b9dc0855dcc02be",
   "tree": {
    "pandoc-api-version": [
@@ -21357,7 +21483,7 @@
  "quarto row ref": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "c144b8e3da4e93645659726cb88a3e03e1aadd4e0d1a65f652454c5340c288db",
   "tree": {
    "pandoc-api-version": [
@@ -21499,7 +21625,7 @@
  "quarto row ref-and-cite": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "03ad97e49ef0ec1e579cf24f30fe47ed51b7a78b8b507eb054ca92032358d15c",
   "tree": {
    "pandoc-api-version": [
@@ -21618,7 +21744,7 @@
  "quarto row cite-markup-of-works": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "21cbc19c06715512ff75605902bd9bdb8dedee978b94a451e7ea424cd9aed457",
   "tree": {
    "pandoc-api-version": [
@@ -21741,7 +21867,7 @@
  "quarto row cite-mixed-of-works": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "d3f467ae00a6f8b1ec65c777478785cac91144245363d25a28589ab95d9daa2b",
   "tree": {
    "pandoc-api-version": [
@@ -21897,7 +22023,7 @@
  "quarto row cell": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "a36e543b80f67c9e5ca4347cc2a92b563b34145691965f991983709a07e3c0a4",
   "tree": {
    "pandoc-api-version": [
@@ -21966,7 +22092,7 @@
  "quarto row quarto-cell-fig": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "c0c3049b935abb4d9a8c1c0fcb1509b4d22c05f31de129803d58517df48269a2",
   "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
   "tree": {
@@ -22053,7 +22179,7 @@
  "quarto row quarto-cell-tbl": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "008cad60d9b44d4a1190b2aee53e37296258f48d2a2d97a482f66e50e749cb51",
   "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
   "tree": {
@@ -22140,7 +22266,7 @@
  "quarto row code-expression": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "75b6e4fcf3950f7c9e99de19825dce3d820ac83756f098b70c28f8f709899dba",
   "tree": {
    "pandoc-api-version": [
@@ -22234,7 +22360,7 @@
  "quarto row shortcode": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "afd4ea216da75c31214fb4ef4d0150d135784477cbf59bef49460a5e11c2a2bf",
   "tree": {
    "pandoc-api-version": [
@@ -22349,7 +22475,7 @@
  "quarto row quarto-thm": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "2958f2e9bf84ae4796ad0fe95b943a8cc26956c3666837723d47f81181eb0613",
   "tree": {
    "pandoc-api-version": [
@@ -22479,7 +22605,7 @@
  "quarto row quarto-lem": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "c4fef65b7b4cfca6fbbdcc7aa6c9764f3a6baecf3ea0ba9d0ba7bc18e3304abf",
   "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
   "tree": {
@@ -22599,7 +22725,7 @@
  "quarto row quarto-cor": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "71451c0a15d65ad284fbb5b9daff39b7d683f08d688fa24abddc782b964ee7f3",
   "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
   "tree": {
@@ -22698,7 +22824,7 @@
  "quarto row quarto-prp": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "f4b3a94883838ab326f880e075a097b1e2b7303c55d2aeb0de1e712488e656cb",
   "tree": {
    "pandoc-api-version": [
@@ -22821,7 +22947,7 @@
  "quarto row quarto-def": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "b8e052b9524b3bb1ccb1a9ef5a9ba16cb03f38f44e3ed082ecb980290b3d06f3",
   "tree": {
    "pandoc-api-version": [
@@ -22930,7 +23056,7 @@
  "quarto row quarto-exm": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "ba3ab8157eac3074e75acb54787d868191e423cf9d3316fc2b42ecbdefe6875f",
   "tree": {
    "pandoc-api-version": [
@@ -23039,7 +23165,7 @@
  "quarto row quarto-rem": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "1db7fb410cd54c410682d6bb2d9c4db55cd25172f64a2f40fbcaea841b371927",
   "tree": {
    "pandoc-api-version": [
@@ -23162,7 +23288,7 @@
  "quarto row quarto-rem-labelled": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "111a7601208bb186116ceb6adcaed9ef9c6aad178014793c935c8a7b1ed9bae1",
   "tree": {
    "pandoc-api-version": [
@@ -23261,7 +23387,7 @@
  "quarto row quarto-prf": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "30485d67c28863c37cefe91c4fd8d36102d8679b6ab96b0bf81830496f6adcc1",
   "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
   "tree": {
@@ -23388,7 +23514,7 @@
  "quarto row quarto-prf-labelled": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "2973be0a4a5f170d6071222ed9f13fa3e52c241b49b78c1cdce4f5bb006a508d",
   "tree": {
    "pandoc-api-version": [
@@ -23487,7 +23613,7 @@
  "quarto row quarto-proof": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "b717244417f381031cdf2b5ff8b065f695610517e2f3e7b3270795cc459f3ca0",
   "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
   "tree": {
@@ -23609,7 +23735,7 @@
  "quarto row quarto-remark": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "06a8740e16858087329dee8bfd48f96a087ad65762cebc19e343c77d45250753",
   "tree": {
    "pandoc-api-version": [
@@ -23713,7 +23839,7 @@
  "quarto row quarto-proof-labelled": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "2e7ec90f7946c46dc400523c07926a7da769c75412404070d6646c6f507bb018",
   "tree": {
    "pandoc-api-version": [
@@ -23814,7 +23940,7 @@
  "quarto row quarto-remark-labelled": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "3a44fe10ed89f39a3cf2078f3c921fc9fe51af74697802d52df2a2169d1b2f59",
   "tree": {
    "pandoc-api-version": [
@@ -23915,7 +24041,7 @@
  "quarto row quarto-cnj": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "09dc962b7769c77b5b2ab73c87523fb6a68b0ac11790a6a7840b884defaeffd2",
   "tree": {
    "pandoc-api-version": [
@@ -24007,7 +24133,7 @@
  "quarto row quarto-exr": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "bdef68f046246b0198d86aac5217b7724a57dee28dc90bee75135cc0c7291757",
   "tree": {
    "pandoc-api-version": [
@@ -24092,7 +24218,7 @@
  "quarto row quarto-alg": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "ee33284fdaa319d2efcb747f8ebf26e517a6510982abf962ecd322b30e1ec01e",
   "tree": {
    "pandoc-api-version": [
@@ -24177,7 +24303,7 @@
  "quarto row quarto-sol": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "2eca5a0e9a704bc54992b991deb47ce207930f219f71d6d71eeaf70a0ac016e4",
   "tree": {
    "pandoc-api-version": [
@@ -24255,7 +24381,7 @@
  "quarto row quarto-solution": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "9ebb8a0f6aeca81fc32486d68bcf45c0c343c3bd66b01da5ef92ab420513000e",
   "tree": {
    "pandoc-api-version": [
@@ -24335,7 +24461,7 @@
  "quarto row quarto-thm-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "277f2814ed1fd667e5951b7b6a09c9ac4e08eb5e0daf89234b492f3666b22352",
   "tree": {
    "pandoc-api-version": [
@@ -24436,7 +24562,7 @@
  "quarto row quarto-lem-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "d3cb8486cbe6f2c3c311b62ac17d1d85f1a2317c34cd4c2a38418f3ee1f7df24",
   "tree": {
    "pandoc-api-version": [
@@ -24537,7 +24663,7 @@
  "quarto row quarto-cor-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "0abdc1932e03027d6f402d020c69601da1c88fd5ed0b36181ef7ec855919ab19",
   "tree": {
    "pandoc-api-version": [
@@ -24638,7 +24764,7 @@
  "quarto row quarto-prp-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "c83f219268f82f3d9fb3e3c8f7e16e9d6cbf4c701e68febba4532ab1b9f68178",
   "tree": {
    "pandoc-api-version": [
@@ -24739,7 +24865,7 @@
  "quarto row quarto-def-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "0230d5fea402ed11ed17f7133b13decfc5e0f75149d63a24bcceeb0dc8d82324",
   "tree": {
    "pandoc-api-version": [
@@ -24840,7 +24966,7 @@
  "quarto row quarto-exm-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "486e2db3139aa7bca2b24ca6b247a9ef0e7e991aa04a744b91d417bb4e8c7367",
   "tree": {
    "pandoc-api-version": [
@@ -24941,7 +25067,7 @@
  "quarto row quarto-rem-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "1935e075bb90ec74898b2519b8152f5d80e1851d788e06d41358f667b6cecf57",
   "tree": {
    "pandoc-api-version": [
@@ -25042,7 +25168,7 @@
  "quarto row quarto-prf-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "3880a0774368df48bb49af46e53d04361410a1250c21b99acd24f902fc4a78b8",
   "tree": {
    "pandoc-api-version": [
@@ -25143,7 +25269,7 @@
  "quarto row quarto-proof-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "0d1e7c94cb8c66022ffaa730cbf2b5e10d47bc253aabccd2a812916c912d65d8",
   "tree": {
    "pandoc-api-version": [
@@ -25245,7 +25371,7 @@
  "quarto row quarto-remark-attributes": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "c33143d531977254dbdab74104034470672cd551c269ccf44042e96d0d421dbb",
   "tree": {
    "pandoc-api-version": [
@@ -25347,7 +25473,7 @@
  "rmarkdown frame body": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "9199a96eab61d8997779ac9d3f9f47a9dc62db84969c7ca3818304cb708c236b",
   "tree": {
    "pandoc-api-version": [
@@ -25397,7 +25523,7 @@
  "rmarkdown frame meta": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "654a1d8218e1a9d8a6847e2de370e43b8ad9c9061a04f7775366333e3c508a63",
   "tree": {
    "pandoc-api-version": [
@@ -25437,7 +25563,7 @@
  "rmarkdown row bookdown-ref": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "24221f8d4ffd190e4be8c9bdfbc84ac93aa75b58f2b99ff51d4ceedcf717c8d2",
   "tree": {
    "pandoc-api-version": [
@@ -25510,7 +25636,7 @@
  "rmarkdown row bookdown-ref-to-code": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "046d16b9033265ca1c58d1726cc7ff9e161f96b92af077f6b9ce64af096d1164",
   "tree": {
    "pandoc-api-version": [
@@ -25602,7 +25728,7 @@
  "rmarkdown row bookdown-ref-equation": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "1f86af618c8c8480f4ad4c8ef370e312d893a945cda22c2d61a3884a1ba367f7",
   "pieces-sha256": "3a9fd54e35b00d33c4b5a49ea6aab0e5a57c0203f9a13c7baeea00a946c772fb",
   "tree": {
@@ -25704,7 +25830,7 @@
  "rmarkdown row bookdown-figure-chunk": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "e962a74922d3174832321c3c1f467a0b59e5c810ccf8c13a76a1f6b05e52194d",
   "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
   "tree": {
@@ -25796,8 +25922,9 @@
  "rmarkdown row rmarkdown-cell-fig": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
-  "source-sha256": "bc099fdf4f06cdccdd6b649af2c2dd3f852247a26a6f19aa10b90434cbacc5d2",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+  "source-sha256": "e4c9d9e8ead521b36cf73429284d0b2e67c4aa428ac1f9e3cdf1b5f7cd127d96",
+  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -25834,7 +25961,7 @@
        ],
        []
       ],
-      "#| label: fig-probe\nplot(probe)"
+      "#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)"
      ]
     },
     {
@@ -25854,13 +25981,35 @@
      ]
     }
    ],
-   "log": []
+   "log": [],
+   "markdown": {
+    "A probe caption.": [
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "probe"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "caption."
+     }
+    ]
+   }
   }
  },
  "rmarkdown row output-number-sections": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "source-sha256": "d96973c8d6a7be9fdb94ebb6f0f57bdf6576e6f5934d7a23c090a86453ee7016",
   "tree": {
    "pandoc-api-version": [
@@ -53439,7 +53588,7 @@
   "pandoc": "3.10",
   "tree-sha256": "18f849f82a64585c94bcb83cf1c7fb9969e900ae473fb85ec3bdb3f1b87e1a9d",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\nnumber-sections: false\ntitle: Probe\n---\n\n# Introduction\n\nThe paper begins here.\n",
   "tree": {
    "pandoc-api-version": [
@@ -53519,7 +53668,7 @@
   "pandoc": "3.10",
   "tree-sha256": "95e2cb6553f89637111174af4fb3fbbd7e95fc47bf9644ee40018b9680510524",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n",
   "tree": {
    "pandoc-api-version": [
@@ -53547,7 +53696,7 @@
   "pandoc": "3.10",
   "tree-sha256": "9cd9db7639402c2f7c5d90bfa61c1e4d1a29bc8f1380467a2e1d1ff8b3ef7563",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\nnumber-sections: false\ntitle: Probe\n---\n\n## Quantitative analysis\n\nSub-section content.\n",
   "tree": {
    "pandoc-api-version": [
@@ -53620,7 +53769,7 @@
   "pandoc": "3.10",
   "tree-sha256": "6c8b31a0f492363084ac876ac146f0146a02eb483b2fbedf7bbf667fc2d394f2",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\nnumber-sections: false\ntitle: Probe\n---\n\n### Regression\n\nDetail.\n",
   "tree": {
    "pandoc-api-version": [
@@ -53679,7 +53828,7 @@
   "pandoc": "3.10",
   "tree-sha256": "008aec009605cddbfdf9f9d8db2c38b5603115e8af8bd6a8e0f40d4870aaae26",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#thm-main}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -53778,7 +53927,7 @@
   "pandoc": "3.10",
   "tree-sha256": "d0a6334f324aee09dd9da1c68cf75864f0df04d6a51b915b4fcc5646ae8977b8",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#thm-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -53894,7 +54043,7 @@
   "pandoc": "3.10",
   "tree-sha256": "754a42cf36e91f760682b6ecf78ad41db0b91e3c3d2e9b625f6f2bf27717d465",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#thm-1}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -53993,7 +54142,7 @@
   "pandoc": "3.10",
   "tree-sha256": "36143c50db2a856a397900a48cd3fe408514891299ec394e7a5b95e07ee5b372",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#thm:free .theorem}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54094,7 +54243,7 @@
   "pandoc": "3.10",
   "tree-sha256": "c8cd8944bf1efd509f003fe932d21bea87d9d3f966b03c165662d6bfcc9ab769",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#lem-main}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54193,7 +54342,7 @@
   "pandoc": "3.10",
   "tree-sha256": "51fbc0ceb674a44f6ce6df8f5de1883c37b0e7bef512723b6e1f9d622ee26747",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#lem-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54309,7 +54458,7 @@
   "pandoc": "3.10",
   "tree-sha256": "b4bfb4cddeef8d6796ac36b200dd9d35d3e2b07614b197ccaca1d2ce80f0aa91",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#lem-1}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54408,7 +54557,7 @@
   "pandoc": "3.10",
   "tree-sha256": "7cadb2df2de691c35d531ea169234cc88cfdd95241c4972b5d25be1a7817ffcb",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#lem:free .lemma}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54509,7 +54658,7 @@
   "pandoc": "3.10",
   "tree-sha256": "ab02bb0234570a26a6f7727005d21fb7351af5ff3692dd539ee32a139d96ad06",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#cor-main}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54608,7 +54757,7 @@
   "pandoc": "3.10",
   "tree-sha256": "0af46215087f6dfa68ba263a1e8b0409e6524c7fc00646417dac277ed38ad444",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#cor-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54724,7 +54873,7 @@
   "pandoc": "3.10",
   "tree-sha256": "2a735dc30065f9ce7d6b40bd13e70a499fdb420b3252e081fd58efeae1e1ee26",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#cor-1}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54823,7 +54972,7 @@
   "pandoc": "3.10",
   "tree-sha256": "6c89269ca8cb6efaffeb5fe131d693c0c505669ce6476c48d38fa86a9b8cc4cc",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#cor:free .corollary}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -54924,7 +55073,7 @@
   "pandoc": "3.10",
   "tree-sha256": "7de3a0721aafd071c14670ed856d8e4d7957550addfa6656b72128a48ee3c4bf",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#prp-main}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55023,7 +55172,7 @@
   "pandoc": "3.10",
   "tree-sha256": "20842b64dd9693f4bc23573199a297f38c255584579e4957f7fe7b8fad70d0fe",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#prp-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55139,7 +55288,7 @@
   "pandoc": "3.10",
   "tree-sha256": "bd592d70725435ed3a6ff48926f8967ad35f9b7eb01c45a30002af103c7fa323",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#prp-1}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55238,7 +55387,7 @@
   "pandoc": "3.10",
   "tree-sha256": "24c18d0258e3faa43be086b376f7e2bc1d86a8ed99898de36baaab150251eb43",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#prop:free .proposition}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55339,7 +55488,7 @@
   "pandoc": "3.10",
   "tree-sha256": "43a11291ece13a3f5ad4113fc3519fd9e2ce1bc6012600cc908e34737a7bc268",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#def-main}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55438,7 +55587,7 @@
   "pandoc": "3.10",
   "tree-sha256": "e77969fc05ede9da3621e8abedaf029e1c339f96361b527597d2e6545acacacb",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#def-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55554,7 +55703,7 @@
   "pandoc": "3.10",
   "tree-sha256": "da57c7d4a099520028efc8c08cf55454303b9fb560c9d71f7befeced8e8c6516",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#def-1}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55653,7 +55802,7 @@
   "pandoc": "3.10",
   "tree-sha256": "bee932732f4258c4394a631fa4f12ca97cd08fd68c2c09fd6abdd52ae9aed713",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#def:free .definition}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55754,7 +55903,7 @@
   "pandoc": "3.10",
   "tree-sha256": "ec1997ee45de81c2b365256facb33458257abcea83a10240c91e23ab99b8254e",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#exm-main}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55853,7 +56002,7 @@
   "pandoc": "3.10",
   "tree-sha256": "9be8d6616d25c5f4f79d0b452b8648cb90bc5c98b3103397e2fa855ec42c6203",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#exm-main}\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -55969,7 +56118,7 @@
   "pandoc": "3.10",
   "tree-sha256": "699eb31811066b7fa90f548cbd308266fde9f3bf22eb0f0f3c464ba9cce57ac1",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#exm-1}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -56068,7 +56217,7 @@
   "pandoc": "3.10",
   "tree-sha256": "193035866d8e7b9a135e30330af178bee2be57007267b7e46a4b26176243f0fd",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#ex:free .example}\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -56169,7 +56318,7 @@
   "pandoc": "3.10",
   "tree-sha256": "5dd23e7697c56ea9dc55db9399fc835bd4a01ce21c2d90ad6fc75f0f1df99745",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#thm-main}\nThe sum of two even integers is even.\n:::\n\n::: proof\nLet a and b be even. Then a + b is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -56368,7 +56517,7 @@
   "pandoc": "3.10",
   "tree-sha256": "08e1eb8377d76ad90348e511401c943ad37a6f0be32f1ad8e9333a6afcfc3162",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: proof\nLet a and b be even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -56455,7 +56604,7 @@
   "pandoc": "3.10",
   "tree-sha256": "a70431aaed005c7e1a69e03ddf9e1da44372789b1cf65d1dc24348613897f639",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: proof\n## of parity\n\nLet a and b be even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -56566,7 +56715,7 @@
   "pandoc": "3.10",
   "tree-sha256": "6fb0633310ebfeeaea142a11c2309d22f91bdde011c041637909cd87d592c768",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: remark\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -56667,7 +56816,7 @@
   "pandoc": "3.10",
   "tree-sha256": "6fb0633310ebfeeaea142a11c2309d22f91bdde011c041637909cd87d592c768",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: remark\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -56768,7 +56917,7 @@
   "pandoc": "3.10",
   "tree-sha256": "00dd3e782b72479650056ffd76cb2130e38c25519738d1fcf1111b2deb74e04d",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: remark\n## Parity\n\nThe sum of two even integers is even.\n:::\n",
   "tree": {
    "pandoc-api-version": [
@@ -56886,7 +57035,7 @@
   "pandoc": "3.10",
   "tree-sha256": "458d6cda426fe0602223e270e40346a6539a1549b71871be9fa4ac52ce2c3705",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ncrossref:\n  chapters: false\ndocumentclass: book\nnumber-sections: false\ntitle: Probe Book\n---\n\n# Origins\n\nThe story.\n",
   "tree": {
    "pandoc-api-version": [
@@ -56977,7 +57126,7 @@
   "pandoc": "3.10",
   "tree-sha256": "c85d3ba04afa930568789c60e9e25a006cc0bb1d8d9d2fa2c1b8c9746f0967aa",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ndocumentclass: book\ntitle: Probe Book\n---\n\n",
   "tree": {
    "pandoc-api-version": [
@@ -57021,7 +57170,7 @@
   "pandoc": "3.10",
   "tree-sha256": "f049788d907ff9cdf6411032eaeedcf77c04a951374948986738a7b632992536",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ncrossref:\n  chapters: false\ndocumentclass: book\nnumber-sections: false\ntitle: Probe Book\n---\n\n# Origins\n\n$$a = b$$ {#eq-one}\n",
   "tree": {
    "pandoc-api-version": [
@@ -57117,7 +57266,7 @@
   "pandoc": "3.10",
   "tree-sha256": "458d6cda426fe0602223e270e40346a6539a1549b71871be9fa4ac52ce2c3705",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ncrossref:\n  chapters: false\ndocumentclass: book\nnumber-sections: false\ntitle: Probe Book\n---\n\n# Origins\n\nThe story.\n",
   "tree": {
    "pandoc-api-version": [
@@ -57208,7 +57357,7 @@
   "pandoc": "3.10",
   "tree-sha256": "53ed949630ca17ed5251229321975ce46c8980d4d4a5169b1fd5db06770d92cc",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\nnumber-sections: true\ntitle: Probe\n---\n\n# Methods\n\nText.\n\n\\appendix\n\n# Data\n\nThe tables.\n",
   "tree": {
    "pandoc-api-version": [
@@ -57336,7 +57485,7 @@
   "pandoc": "3.10",
   "tree-sha256": "a747b8d8e36b75339cfe1cf0e9823fba6435c2b0b8a8fb827139abe43ce78f0d",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\nAlpha.\n\n$$\\sum_{i=1}^{n} x_i = X$$ {#eq-sum}\n\nBravo.\n",
   "tree": {
    "pandoc-api-version": [
@@ -57404,7 +57553,7 @@
   "pandoc": "3.10",
   "tree-sha256": "43088e3567793b94ffaae55a0f9e49a30de1dfb93ca2f8f174bac7be3352483f",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\nAlpha.\n\n$$\\sum_{i=1}^{n} x_i = X$$ {#eq-1}\n\nBravo.\n",
   "tree": {
    "pandoc-api-version": [
@@ -57472,7 +57621,7 @@
   "pandoc": "3.10",
   "tree-sha256": "a747b8d8e36b75339cfe1cf0e9823fba6435c2b0b8a8fb827139abe43ce78f0d",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\nAlpha.\n\n$$\\sum_{i=1}^{n} x_i = X$$ {#eq-sum}\n\nBravo.\n",
   "tree": {
    "pandoc-api-version": [
@@ -57540,7 +57689,7 @@
   "pandoc": "3.10",
   "tree-sha256": "43088e3567793b94ffaae55a0f9e49a30de1dfb93ca2f8f174bac7be3352483f",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\nAlpha.\n\n$$\\sum_{i=1}^{n} x_i = X$$ {#eq-1}\n\nBravo.\n",
   "tree": {
    "pandoc-api-version": [
@@ -57608,7 +57757,7 @@
   "pandoc": "3.10",
   "tree-sha256": "753e60633def62e14f5c0079ead85f4c5596c4cb25cfb7669005c89aab5a5792",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\nAlpha.\n\n[$$a = b$$]{#eqn:plain}\n\nBravo.\n",
   "tree": {
    "pandoc-api-version": [
@@ -57681,7 +57830,7 @@
   "pandoc": "3.10",
   "tree-sha256": "92512e2baae7c59162ddd4c541301ebdbb4834c5a3afcdde9d966fcd86f9f4a0",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n![An adult African elephant.](elephant.png){#fig-1}\n",
   "tree": {
    "pandoc-api-version": [
@@ -57803,7 +57952,7 @@
   "pandoc": "3.10",
   "tree-sha256": "09c37745b4fb1339001cd6b36de5e915b17424c2f1773c1986feb7352fe0141e",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n![](elephant.png){#fig-bare}\n",
   "tree": {
    "pandoc-api-version": [
@@ -57852,7 +58001,7 @@
   "pandoc": "3.10",
   "tree-sha256": "576d569ad98eb501b1409103840630cf4e2f2ed19f8857e1e0b42878404f5908",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n![An adult African elephant.](elephant.png)\n",
   "tree": {
    "pandoc-api-version": [
@@ -57974,7 +58123,7 @@
   "pandoc": "3.10",
   "tree-sha256": "75785cb82358c566b9593dd201b8d675ccc762eadeea3718f41bfba21d593d7e",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n![A simple\ncircle](probe-media/d63b8be7efef5654c455d9dd6696e5d20eb8cffa.svg){#fig-1}\n",
   "tree": {
    "pandoc-api-version": [
@@ -58082,7 +58231,7 @@
   "pandoc": "3.10",
   "tree-sha256": "0bd0c0d0b7766773e8ba0baabfea198bb2aba3d5ac0f3e879ede73d6cb978a43",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n![](probe-media/d63b8be7efef5654c455d9dd6696e5d20eb8cffa.svg){#fig-circle}\n",
   "tree": {
    "pandoc-api-version": [
@@ -58131,7 +58280,7 @@
   "pandoc": "3.10",
   "tree-sha256": "4f0b874b825907872a3620b324f1a93b7e8b74210e7fbc532472fdcb6fa865c6",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n![A circle](probe-media/d63b8be7efef5654c455d9dd6696e5d20eb8cffa.svg)\n",
   "tree": {
    "pandoc-api-version": [
@@ -58225,7 +58374,7 @@
   "pandoc": "3.10",
   "tree-sha256": "3866d10a72927e53fce09289890081d685f1696de0fc5216d925531dfa313937",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n  name   price\n  ------ -------\n  foo    1\n\n  : Prices {#tbl-1}\n",
   "tree": {
    "pandoc-api-version": [
@@ -58436,7 +58585,7 @@
   "pandoc": "3.10",
   "tree-sha256": "b121cbe5b6c1103629fde6e5fc5e5492c1b578e1c2dfae5db860c6ad24aa1a85",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n  name   price\n  ------ -------\n  foo    1\n\n  : Prices\n",
   "tree": {
    "pandoc-api-version": [
@@ -58647,7 +58796,7 @@
   "pandoc": "3.10",
   "tree-sha256": "808daea6b604741ef5954b32394c90f9e1cfc847e7071cd26a5769979611b4a3",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n::: {#thm-main}\nThe sum of two even integers is even.\n:::\n\nAs [theorem @thm-main] shows.\n",
   "tree": {
    "pandoc-api-version": [
@@ -58800,7 +58949,7 @@
   "pandoc": "3.10",
   "tree-sha256": "5f0a9d019cf1a5d3f0208d024afd9b0b7bb1d5ff607decfa71d6340aaf158c76",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\n$$a = b$$ {#eq-sum}\n\nAs [equation @eq-sum] shows.\n",
   "tree": {
    "pandoc-api-version": [
@@ -58904,7 +59053,7 @@
   "pandoc": "3.10",
   "tree-sha256": "4c1ad40bcc49c557539f7c1025b44c8637f754f21cdae48ad1bed227ad02d1c7",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\ntitle: Probe\n---\n\nSee *??ref: eqn:missing??* for details.\n",
   "tree": {
    "pandoc-api-version": [
@@ -58975,7 +59124,7 @@
   "pandoc": "3.10",
   "tree-sha256": "3f1a0d205ffbcd0fce5c4f7d5aa85d91285daa9add1285afd91a78142b31bb1a",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\nbibliography: probe.bib\ntitle: Probe\n---\n\nSupported by data [@goodall2024].\n\n# Works cited {#references .unnumbered}\n",
   "tree": {
    "pandoc-api-version": [
@@ -59092,7 +59241,7 @@
   "pandoc": "3.10",
   "tree-sha256": "4f4c3170d5855e13f959df6f24b4f0d4b054f417db718da9f8cceacb81e06d57",
   "from": "quarto.lua-smart",
-  "reader-sha256": "d1bd67cab51e7dfe68cf64b3e47c0a46709718854802653c414bf7d90d587e9d",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
   "written": "---\nbibliography: probe.bib\nnocite: \"@*\"\ntitle: Probe\n---\n\nRead on.\n\n# References {#references .unnumbered}\n",
   "tree": {
    "pandoc-api-version": [

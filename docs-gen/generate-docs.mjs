@@ -32,7 +32,7 @@
 import { VOCABULARY } from '@enscribejs/ehtml';
 // The disposition tables (#491, notes/specs/interchange.md): the "What translates" page and the
 // JATS line of each eHTML element are generated from them, so neither can say more than the table.
-import { INTERCHANGE, isMainRow } from '@enscribejs/ehtml/interchange';
+import { INTERCHANGE, isMainRow, labelRules } from '@enscribejs/ehtml/interchange';
 // The guard's registry of known failures (#491, "what a row records"): a row states what the formats
 // allow, and the registry says where Enscribe does not do it yet. The page marks those rows, so a
 // reader can tell the two apart; docs:check fails when the registry changes and the page does not.
@@ -633,18 +633,24 @@ function buildInterchangeEmd() {
       out += compiled.reader ? ` Pandoc reads it with the reader ${code(compiled.reader)}.\n\n` : '\n\n';
     }
     out += glance;
-    if (compiled.extends && (compiled.labels === 'target' || Object.keys(compiled.labels ?? {}).length)) {
+    // A table's labels: a map, `target`, or both, the map first (the R Markdown table's, #838), read by labelRules.
+    const { map, target } = labelRules(compiled.labels);
+    if (compiled.extends && (target || Object.keys(map ?? {}).length)) {
       out += `<sub-section | Labels>\n\n`;
-      if (compiled.labels === 'target') {
+      if (target && !map) {
         out += `Each label is renamed by the element it names: that element's prefix (a display's ${code('eqn:')}, a theorem's ${code('thm:')}), then the label after its own first colon (${code('eq:newton')} on a display is ${code('eqn:newton')}). References and links to it follow.\n\n`;
       }
-      const labels = compiled.labels === 'target' ? [] : Object.entries(compiled.labels ?? {});
+      const labels = Object.entries(map ?? {});
       if (labels.length) {
         out += `A label's prefix is renamed, on ids, on the targets of references and on links to an id: ${formatLabel(format)}'s on the left, Enscribe's on the right.\n\n`;
         out += mdTable([formatLabel(format), 'Enscribe'], labels.map(([theirs, ours]) => [code(theirs), ours === null ? 'nothing: a kind Enscribe has no element for, so a reference to it shows as missing' : code(ours)])) + '\n';
         // Two of the format's prefixes may give one of Enscribe's ("`labels`", interchange.md): an export writes the last.
         const shared = [...new Set(labels.map(([, ours]) => ours).filter((ours, i, all) => ours !== null && all.indexOf(ours) !== i))];
-        if (shared.length) out += `Where several of ${formatLabel(format)}'s prefixes give one of Enscribe's (${shared.map(code).join(', ')}), Enscribe has one kind for them, and an export writes the last of them.\n\n`;
+        // Which one an export writes is said only of a table with an export (R Markdown has none).
+        if (shared.length) out += `Where several of ${formatLabel(format)}'s prefixes give one of Enscribe's (${shared.map(code).join(', ')}), Enscribe has one kind for them${t.export?.length ? ', and an export writes the last of them' : ''}.\n\n`;
+      }
+      if (target && map) {
+        out += `Every other label is renamed by the element it names: that element's prefix (a display's ${code('eqn:')}, a section's ${code('sec:')}), then the label after its own first colon (${code('eq:cooling')} on a display is ${code('eqn:cooling')}, a section's ${code('methods')} is ${code('sec:methods')}). References and links to it follow.\n\n`;
       }
     }
     if (t.export?.length) {

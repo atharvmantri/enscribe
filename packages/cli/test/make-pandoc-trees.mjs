@@ -155,9 +155,10 @@ export function treeTable(source, from) {
   return from === detectFormat(source) ? tableFor(source) : tableFor(source, from);
 }
 
-// The line the Quarto reader gives when it has pasted files in (src/readers/quarto.lua, paste_includes):
-// the files, each in backticks, the source's own first.
-const PASTED_LINE = /^This document is pasted together from several files, as Quarto pastes them \((.*)\); the split into files is not kept\.$/;
+// The line the Quarto reader gives when it has pasted files in (src/readers/quarto.lua, paste_includes): included
+// files, as Quarto pastes them, or child documents, as knitr pastes them (#674), or both; the files, each in backticks,
+// the source's own first.
+const PASTED_LINE = /^This document is pasted together from several files, as (?:Quarto pastes them|knitr pastes them|Quarto and knitr paste them) \((.*)\); the split into files is not kept\.$/;
 
 /** The stored-tree record of `source`, made now. Needs Pandoc. Pandoc's messages are printed, as the importer prints them. */
 export function makeTree(source, from) {
@@ -192,7 +193,8 @@ export function makeTree(source, from) {
 
 /** The record's field for the hashes of the files pasted into `source`, where there are any. */
 function includedField(source, pasted) {
-  return pasted.length === 0 ? {} : { 'included-sha256': Object.fromEntries(pasted.map((p) => [p, sourceSha256(join(dirname(resolve(source)), p))])) };
+  // A path from the source's folder; a child's that starts with `/` as it stands ("Child documents").
+  return pasted.length === 0 ? {} : { 'included-sha256': Object.fromEntries(pasted.map((p) => [p, sourceSha256(resolve(dirname(resolve(source)), p))])) };
 }
 
 /** The text of a stored-tree file. Indented, so that a remade tree shows as a readable diff. */

@@ -1485,6 +1485,21 @@ import:
     limit: reader
     note: Pandoc's reader drops a comment before its tree and logs nothing, so the importer counts them itself. The count reads the body of the main file and of the files read in there (the preamble's are not counted; all of a file with no `\begin{document}`), with the parser of "Restated forms", which knows literal text. A `%` in an author's own command that takes its text literally is counted.
 
+  # ── A note's words written apart from its mark (#766): found by Pandoc's own count ─────────────────────
+  - id: latex-footnotetext-dropped
+    from: NoteWordsDropped
+    frame: plain
+    example: |-
+      Alpha\footnotemark{} and bravo\footnotemark.
+
+      \footnotetext{Charlie words.}
+      \footnotetext{Delta words.}
+    disposition: none
+    message: The words of a note written apart from its mark (`\footnotetext`) are not kept, where Pandoc gives them no mark or gives their mark later words.
+    report: summary
+    limit: reader
+    note: "Pandoc pairs a note's words with a mark by a count of its own, and drops, logging nothing, words filed under a number no mark has (written before any mark, after a `\\footnote`, under a number no mark gives) and words that later words under the same number replace; the importer reads the same count in the source. LaTeX's own count (`\\addtocounter`, `\\setcounter`), by which the words would be carried, is not followed: that waits (#766, ruled 2026-12-22, reply 59)."
+
   # ── Appendices (#659), by the macro file's line ──────────────────────────────────────────────────────
   - id: latex-appendix
     from: Span[id=enscribe:appendix]

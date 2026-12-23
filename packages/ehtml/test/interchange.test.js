@@ -12,7 +12,7 @@
 // The package's test script runs this file, after data.test.js.
 
 import { VOCABULARY } from '../src/index.js';
-import { INTERCHANGE, meetsSelector, excludeEachOther } from '../src/interchange.js';
+import { INTERCHANGE, meetsSelector, excludeEachOther, labelRules } from '../src/interchange.js';
 import { compileInterchange, parseSelector, readTable } from '../build/interchange.js';
 
 let pass = 0;
@@ -441,6 +441,37 @@ provoke('`starred` that is not `true`', 13, (f) => { f.ext.starred = 'yes'; }, {
   const { tables, errors } = compile(files);
   check('`labels: target` is accepted, and the compiled table carries it', errors.length === 0 && tables.ext.labels === 'target');
 }
+// A map, then `target` ("`labels`", #838): a list that names a table the file extends, whose labels are a map, then
+// `target`. The compiled table carries the named table's map itself, then `target`; every reader reads it by labelRules.
+{
+  const chained = () => {
+    const files = valid();
+    files.base.text = ['Str', 'Space', 'SoftBreak'];
+    files.sub = { format: 'sub', name: 'A format that extends ext', extends: 'ext', frames: { import: { body: '{example}' } }, import: [] };
+    return files;
+  };
+  const files = chained();
+  files.sub.labels = ['ext', 'target'];
+  const { tables, errors } = compile(files);
+  check('`labels: [ext, target]` is accepted, and the compiled table carries ext\'s map, then `target`',
+    errors.length === 0 && JSON.stringify(tables.sub?.labels) === JSON.stringify([tables.ext.labels, 'target']), errors.map((e) => e.message).join(' | ') || JSON.stringify(tables.sub?.labels));
+  check('labelRules reads it: the map, then target', JSON.stringify(labelRules(tables.sub?.labels)) === JSON.stringify({ map: tables.ext.labels, target: true }), JSON.stringify(labelRules(tables.sub?.labels)));
+  const refused = (what, labels) => {
+    const f = chained();
+    f.sub.labels = labels;
+    const hit = errorsOf(f, VOCAB).find((e) => e.check === 13 && e.file === 'sub');
+    check(`check 13 fails on ${what}`, Boolean(hit), errorsOf(f, VOCAB).map((e) => `${e.file} [${e.check}] ${e.message}`).join(' | ') || 'none');
+  };
+  refused('a list that names a table the file does not extend', ['alpha', 'target']);
+  refused('a list that names a table whose labels are no map', ['base', 'target']);
+  refused('a list in the other order', ['target', 'ext']);
+  refused('a list whose second is not `target`', ['ext', 'element']);
+  refused('a list of one', ['ext']);
+}
+// labelRules: what each form of `labels` says, as every reader reads it.
+check('labelRules: a map', JSON.stringify(labelRules({ 'fig-': 'fig:' })) === JSON.stringify({ map: { 'fig-': 'fig:' }, target: false }));
+check('labelRules: target', JSON.stringify(labelRules('target')) === JSON.stringify({ map: null, target: true }));
+check('labelRules: none', JSON.stringify(labelRules(undefined)) === JSON.stringify({ map: null, target: false }));
 
 // extends: the extending file's row overrides the base row with the same `from` and `variant`;
 // the base's other rows apply as they are.

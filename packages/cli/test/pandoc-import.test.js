@@ -2125,13 +2125,14 @@ export function run_tests() {
         { t: 'Para', c: [img('/nowhere/at/all.png')] },
       ] };
       const source = join(root, 'doc');
-      const lines = ['The picture `kingfisher.png` is not there.', 'The picture `figs/gone.png` is not there.',
+      // Every picture of a figure is looked for, each a figure of its own (#743): its second picture too.
+      const lines = ['The picture `kingfisher.png` is not there.', 'The picture `figs/gone.png` is not there.', 'The picture `second-panel.png` is not there.',
         'The picture `a-folder.png` is not there.', 'The picture `/nowhere/at/all.png` is not there.'];
       for (const target of [source, join(root, 'out')]) {
         const said = [];
         convertPandoc(structuredClone(ast), { source: { name: 'notes.md', text: '' }, onDropped: (m) => said.push(m), paths: { source, target } });
         assert.deepEqual(pictureLines(said), lines,
-          `looked for from the source's folder, in the order the page names them, a file once however written; not an address, a picture with no path, one that is there (escaped, with ? or #), one inside a link, a figure's later panel: ${JSON.stringify(said)}`);
+          `looked for from the source's folder, in the order the page names them, a file once however written; not an address, a picture with no path, one that is there (escaped, with ? or #), one inside a link; a figure's second picture is: ${JSON.stringify(said)}`);
       }
       // Which pictures the file holds inside is the call's `media` (the record's, for a stored tree), not the reader's
       // name nor the file's: one it holds is written out and not looked for; one it does not hold is looked for.
@@ -2147,8 +2148,9 @@ export function run_tests() {
       assert.deepEqual(byMedia('docx', 'paper.docx', null, 'media/image1.png').said, ['The picture `media/image1.png` is not there.'], 'one it does not hold is looked for, whatever the reader');
       assert.deepEqual(byMedia('ipynb', 'notes.ipynb', { [hash]: hash, 'heron.png': `${'1'.repeat(40)}.png` }, hash, 'heron.png').said, [],
         'a notebook holds what its cells printed and what is attached to them: both written out');
-      // Only the pictures the output names are written (#677): the import notes each name it gives. One inside a link and a
-      // figure's later panel are not named; a picture in running text with no description takes the written name as its words.
+      // Only the pictures the output names are written (#677): the import notes each name it gives. One inside a link is not
+      // named; every picture of a figure is, each a figure of its own (#743); a picture in running text with no description
+      // takes the written name as its words.
       {
         const used = new Set();
         const linked = { t: 'Link', c: [A(), [img('media/in-link.png')], ['https://example.org', '']] };
@@ -2157,7 +2159,7 @@ export function run_tests() {
         const names = { 'media/in-link.png': 'a.png', 'media/first.png': 'b.png', 'media/second.png': 'c.png', 'media/bare.png': 'd.png' };
         const tree = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [linked] }, panels, { t: 'Para', c: [S('See'), SP, bare, SP, S('here.')] }] },
           { source: { name: 'p.docx', text: '' }, onDropped: () => {}, paths: { source, target: source }, media: { names, folder: join(source, 'p-media'), base: source, used } });
-        assert.deepEqual([...used].sort(), ['b.png', 'd.png'], `only the pictures the output names: ${JSON.stringify([...used])}`);
+        assert.deepEqual([...used].sort(), ['b.png', 'c.png', 'd.png'], `only the pictures the output names: ${JSON.stringify([...used])}`);
         const bareLink = tagged(tree, 'a').find((a) => a.kwargs?.href === 'p-media/d.png');
         assert.equal(bareLink?.content?.[0]?.value, 'p-media/d.png', `a picture with no description reads as the written name, not its path in the file: ${JSON.stringify(bareLink?.content)}`);
       }
@@ -2379,10 +2381,11 @@ export function run_tests() {
     assert.equal(numbered(map('rmarkdown::html_document', { number_sections: { t: 'MetaBool', c: true } })), 'true', 'the author\'s true on a format that numbers none');
     assert.equal(numbered(undefined), 'unset', 'no output: nothing');
 
-    // In an `.Rmd`, a citation is a citation, as in bookdown; Quarto's map is not inherited.
+    // In an `.Rmd`, a citation whose key has one of Quarto's prefixes is a reference, as Quarto reads it (#838); any
+    // other is a citation, as in bookdown (`fig:y` has none of Quarto's prefixes).
     const cit = (id) => ({ t: 'Cite', c: [[{ citationId: id, citationPrefix: [], citationSuffix: [], citationMode: { t: 'NormalCitation' }, citationNoteNum: 1, citationHash: 0 }], [S('@x')]] });
     const mixed = convertPandoc({ meta: {}, blocks: [{ t: 'Para', c: [cit('fig-x'), SP, cit('fig:y')] }] }, { table: 'rmarkdown', onDropped: () => {} });
-    assert.deepEqual([tagged(mixed, 'cite').length, tagged(mixed, 'ref').length], [2, 0], 'a citation in an .Rmd is a citation, whatever its key');
+    assert.deepEqual([tagged(mixed, 'cite').length, tagged(mixed, 'ref').length], [1, 1], 'in an .Rmd, @fig-x is a reference and @fig:y a citation');
 
     // A reference to a label the document gives is not to what code makes, even beside a chunk of the same name after
     // the label's prefix (an equation `eq:share`, a kable chunk `share`).
@@ -2438,5 +2441,129 @@ export function run_tests() {
     assert.ok(JSON.stringify(qmd).includes('@ref(eq:cooling)'), 'its words are kept as typed');
     assert.equal(tagged(qmd, 'fig').length, 0, 'and a chunk with fig.cap stays a listing');
     console.log('PASS: pandoc-import — R Markdown reads bookdown\'s \\@ref(…), (\\#eq:…) and a chunk\'s figure, numbers sections by its output format, and a .qmd keeps them as typed (#187)');
+  }
+
+  // A bookdown paper whose chunks are named as Quarto names a figure (`fig-…`) keeps its references: each `\@ref(fig:…)`
+  // reaches the figure its chunk draws, which is numbered, whatever id the figure is given (ruled 2026-12-22, reply 59,
+  // on #838: a reference follows the same renaming as the label it names). It holds on `main` before #838, and after.
+  {
+    const cellNode = (options, code) => ({ t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', options]]], code] });
+    const tree = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [S('Flows')] } }, blocks: [
+      { t: 'Para', c: [S('See'), SP, S('Figure'), SP, S('@ref(fig:fig-flow)'), SP, S('and'), SP, S('Figure'), SP, S('@ref(fig:fig-cup).')] },
+      cellNode('fig-flow, echo=FALSE, fig.cap="The flow in one pipe."', 'plot(flow)'),
+      cellNode('', '#| label: fig-cup\n#| fig.cap: "A cup, cooling."\nplot(cup)'),
+    ] }, { table: 'rmarkdown', onDropped: () => {} });
+    const figs = tagged(tree, 'fig').map((f) => ({ id: f.id, numbered: f.booleans?.numbered ?? f.kwargs?.numbered ?? null, caption: JSON.stringify(f.content ?? []) }));
+    assert.equal(figs.length, 2, `each chunk with a caption draws a figure: ${JSON.stringify(figs)}`);
+    assert.ok(figs.every((f) => f.numbered !== false && f.numbered !== 'false'), `both figures are numbered: ${JSON.stringify(figs)}`);
+    assert.ok(figs[0].caption.includes('The flow in one pipe.') && figs[1].caption.includes('A cup, cooling.'), `each with its caption: ${JSON.stringify(figs)}`);
+    const refs = tagged(tree, 'ref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
+    assert.deepEqual(refs, [[figs[0].id, 'number'], [figs[1].id, 'number']], `each \\@ref(fig:…) reaches its chunk's figure and prints its number: ${JSON.stringify({ refs, figs })}`);
+    // A chunk named fig-… with no caption is no figure to bookdown ("By default, figures have no captions"; with fig.cap a
+    // plot is "automatically labeled and numbered": bookdown's own book, "Figures"), so the figures after it keep the
+    // numbers bookdown prints (ruled 2026-12-22, reply 60). It holds on `main` before #838, and after.
+    const paper = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [S('Flows')] } }, blocks: [
+      cellNode('fig-setup, echo=FALSE', 'library(flows)'),
+      cellNode('fig-main, fig.cap="The main plot."', 'plot(main)'),
+      cellNode('other, fig.cap="Another plot."', 'plot(other)'),
+      { t: 'Para', c: [S('See'), SP, S('Figures'), SP, S('@ref(fig:fig-main)'), SP, S('and'), SP, S('@ref(fig:other).')] },
+    ] }, { table: 'rmarkdown', onDropped: () => {} });
+    assert.equal(tagged(paper, 'fig').length, 2, `the chunk with no caption is no figure: ${JSON.stringify(tagged(paper, 'fig').map((f) => f.id))}`);
+    const page = String(renderArticleTreeFile(structuredClone(paper), { assetsDir: FIXTURES }));
+    assert.ok(/Figure 1\.\s*(?:<\/[^>]+>\s*)*The main plot\./.test(page) && /Figure 2\.\s*(?:<\/[^>]+>\s*)*Another plot\./.test(page),
+      `the page prints Figure 1 and Figure 2, as bookdown does: ${(page.match(/Figure \d\.[^]{0,80}/g) ?? []).join(' | ')}`);
+    assert.deepEqual([...page.matchAll(/class="ref"[^>]*>(\d+)</g)].map((m) => m[1]), ['1', '2'], 'and the references print 1 and 2');
+    console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures, and bookdown\'s figure numbers (replies 59 and 60, #838)');
+  }
+
+  // Quarto's forms in an `.Rmd` are read as Quarto reads them, beside bookdown's (ruled 2026-12-22, #838; interchange.md,
+  // "The R Markdown table", `labels: [quarto, target]`). The tree is the one the Quarto reader gives such a file.
+  {
+    const cite = (key, n) => ({ t: 'Cite', c: [[{ citationId: key, citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: n, citationHash: 0 }], [S(`@${key}`)]] });
+    const quartoForms = () => [
+      { t: 'Div', c: [['fig-cup', [], []], [{ t: 'Para', c: [{ t: 'Image', c: [['', [], []], [], ['cup.png', '']] }] }, { t: 'Para', c: [S('A'), SP, S('cup.')] }]] },
+      { t: 'Para', c: [S('See'), SP, cite('fig-cup', 1), S('.')] },
+      { t: 'Para', c: [{ t: 'Math', c: [{ t: 'DisplayMath' }, ' e = f '] }, SP, S('{#eq-own}')] },
+      { t: 'Para', c: [S('See'), SP, cite('eq-own', 2), S('.')] },
+      { t: 'CodeBlock', c: [['', ['r', 'cell'], []], '#| label: fig-x\n#| fig-cap: "A plot."\nplot(1)'] },
+    ];
+    const bookdownForms = () => [
+      { t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', 'cars, fig.cap="Cars."']]], 'plot(cars)'] },
+      { t: 'Para', c: [S('See'), SP, S('@ref(fig:cars).')] },
+      { t: 'Header', c: [1, ['methods', [], []], [S('Methods')]] },
+      { t: 'Para', c: [S('See'), SP, S('Section'), SP, S('@ref(methods).')] },
+    ];
+    const read = (table, blocks) => {
+      const tree = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [S('Cups')] } }, blocks }, { table, onDropped: () => {} });
+      return {
+        figs: tagged(tree, 'fig').map((f) => [f.id, f.booleans?.numbered ?? f.kwargs?.numbered ?? null]),
+        displays: tagged(tree, 'display-math').map((d) => d.id ?? null),
+        refs: tagged(tree, 'ref').map((r) => r.atRefs?.[0]),
+        cites: tagged(tree, 'cite').length,
+        sections: tagged(tree, 'section').map((s) => s.id),
+      };
+    };
+    const rmd = read('rmarkdown', quartoForms());
+    assert.deepEqual(rmd, read('quarto', quartoForms()), `an .Rmd written in Quarto's way comes in as the same .qmd does: ${JSON.stringify(rmd)}`);
+    assert.deepEqual(rmd, { figs: [['fig:cup', null], ['fig:x', null]], displays: ['eqn:own'], refs: ['fig:cup', 'eqn:own'], cites: 0, sections: [] },
+      `the figures numbered, their labels renamed by Quarto's map; @fig-cup and @eq-own references, no citation: ${JSON.stringify(rmd)}`);
+    // bookdown's forms beside them keep their meaning: a chunk's figure by its fig.cap, a section's id by its element.
+    const both = read('rmarkdown', [...quartoForms(), ...bookdownForms()]);
+    assert.deepEqual(both, { figs: [['fig:cup', null], ['fig:x', null], ['fig:cars', null]], displays: ['eqn:own'], refs: ['fig:cup', 'eqn:own', 'fig:cars', 'sec:methods'], cites: 0, sections: ['sec:methods'] },
+      `bookdown's forms in the same file: ${JSON.stringify(both)}`);
+    // A chunk labelled fig-… with no caption: a figure in a .qmd, as Quarto renders it; a listing in an .Rmd, as bookdown
+    // reads it, so a bookdown paper keeps bookdown's figure numbers (reply 60).
+    const uncaptioned = [{ t: 'CodeBlock', c: [['', ['r', 'cell'], []], '#| label: fig-y\nplot(2)'] }];
+    assert.deepEqual([read('quarto', uncaptioned).figs, read('rmarkdown', uncaptioned).figs], [[['fig:y', null]], []], 'with no caption: a figure in a .qmd, none in an .Rmd');
+    // A citation whose key has none of Quarto's prefixes stays a citation, as in bookdown.
+    assert.equal(read('rmarkdown', [{ t: 'Para', c: [cite('knuth1984', 1)] }]).cites, 1, 'a citation of a work stays a citation');
+    // A chunk whose caption is R code makes Quarto's figure, and bookdown's reference to it reaches it, as bookdown labels
+    // every figure a chunk makes `fig:` and the chunk's label (found by the review); no line says code makes its target.
+    {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks: [
+        { t: 'CodeBlock', c: [['', ['r', 'cell'], [['options', 'fig-flow, fig.cap=paste("Flow", n)']]], 'plot(flow)'] },
+        { t: 'Para', c: [S('See'), SP, S('Figure'), SP, S('@ref(fig:fig-flow).')] },
+      ] }, { table: 'rmarkdown', onDropped: (m) => said.push(String(m)) });
+      assert.deepEqual([tagged(tree, 'fig').map((f) => f.id), tagged(tree, 'ref').map((r) => r.atRefs?.[0])], [['fig:flow'], ['fig:flow']], `bookdown's reference reaches the figure: ${JSON.stringify(said)}`);
+      assert.ok(!said.some((m) => /what a code chunk makes/.test(m)), `no line says code makes the target: ${JSON.stringify(said)}`);
+    }
+    console.log('PASS: pandoc-import — an .Rmd written in Quarto\'s forms comes in as a .qmd does, and bookdown\'s forms beside them keep their meaning (#838)');
+  }
+
+  // A figure of several pictures keeps every one: each is a figure of its own inside it, unnumbered, with its width, as a
+  // picture alone in a paragraph is (`image-alone`); the figure keeps its id and caption and has no picture of its own, and
+  // a reference to it reaches it (ruled 2026-12-22, reply 59, #743; interchange.md, "What a figure takes in"). The trees
+  // are those Pandoc 3.10 gives two files of my own: LaTeX's, and the Quarto reader's.
+  {
+    const img = (src, kvs = [], alt = []) => ({ t: 'Image', c: [['', [], kvs], alt, [src, '']] });
+    const twoShapes = [{ t: 'Plain', c: [S('Two'), SP, S('shapes.')] }];
+    const half = [['width', '.45\\linewidth']];
+    const cases = {
+      latex: { table: 'latex', id: 'fig:pair', blocks: [{ t: 'Figure', c: [['fig:pair', [], []], [null, twoShapes], [{ t: 'Para', c: [img('a.png', half, [S('image')]), { t: 'SoftBreak' }, img('b.png', half, [S('image')])] }]] }] },
+      quarto: { table: 'quarto', id: 'fig:shapes', blocks: [
+        { t: 'Div', c: [['fig-shapes', [], [['layout-ncol', '2']]], [{ t: 'Para', c: [img('a.png')] }, { t: 'Para', c: [img('b.png')] }, { t: 'Para', c: [S('Two'), SP, S('shapes.')] }]] },
+        { t: 'Para', c: [S('See'), SP, { t: 'Cite', c: [[{ citationId: 'fig-shapes', citationPrefix: [], citationSuffix: [], citationMode: { t: 'AuthorInText' }, citationNoteNum: 1, citationHash: 0 }], [S('@fig-shapes')]] }, S('.')] },
+      ] },
+      // A `center` that holds the two pictures gives them up the same way.
+      centred: { table: 'pandoc', id: 'pair', blocks: [{ t: 'Figure', c: [['pair', [], []], [null, twoShapes], [{ t: 'Div', c: [['', ['center'], []], [{ t: 'Plain', c: [img('a.png'), SP, img('b.png')] }]] }]] }] },
+    };
+    for (const [name, { table, id, blocks }] of Object.entries(cases)) {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks }, { table, onDropped: (m) => said.push(String(m)) });
+      const outer = tagged(tree, 'fig').find((f) => f.id === id);
+      assert.ok(outer, `${name}: the figure keeps its id: ${JSON.stringify(tagged(tree, 'fig').map((f) => f.id))}`);
+      assert.equal(outer.kwargs?.src, undefined, `${name}: the figure has no picture of its own: ${JSON.stringify(outer.kwargs)}`);
+      const panels = (outer.content ?? []).filter((c) => c?.tagname === 'fig')
+        .map((p) => [p.kwargs?.src ?? null, p.kwargs?.width ?? null, String(p.booleans?.numbered ?? p.kwargs?.numbered ?? 'numbered')]);
+      const width = name === 'latex' ? '45%' : null;
+      assert.deepEqual(panels, [['a.png', width, 'false'], ['b.png', width, 'false']], `${name}: each picture once, a figure of its own, unnumbered, with its width: ${JSON.stringify(panels)}`);
+      const last = (outer.content ?? []).at(-1);
+      assert.ok(last?.tagname === 'caption' && JSON.stringify(last).includes('shapes.'), `${name}: the caption is the figure's, after the pictures: ${JSON.stringify(last)}`);
+      assert.equal(tagged(tree, 'fig').length, 3, `${name}: no other figure, and no picture twice: ${tagged(tree, 'fig').length}`);
+      assert.ok(said.some((m) => /pictures are shown one under the other/.test(m)) && !said.some((m) => /Only the first image/.test(m)), `${name}: the line says the pictures are not set side by side: ${JSON.stringify(said)}`);
+      if (name === 'quarto') assert.deepEqual(tagged(tree, 'ref').map((r) => r.atRefs?.[0]), ['fig:shapes'], 'a reference to the whole figure reaches it');
+    }
+    console.log('PASS: pandoc-import — a figure of several pictures keeps each, a figure of its own, unnumbered, and says they are not side by side (#743)');
   }
 }
