@@ -1,0 +1,105 @@
+// The built file of a document written in HTML (notes/specs/ehtml-spelling.md, "Where Enscribe's added parts go": a
+// built file; built-file design note 1, section 2).
+//
+// It is the author's file as written, with:
+//   - each compartment written into its tag as <template shadowrootmode="open">, the tag's first child, linking
+//     Enscribe's stylesheet, and KaTeX's when the compartment holds mathematics;
+//   - each child a named slot shows carrying slot="slot-1" and so on (compartments.js names the slots);
+//   - the two lists as children marked data-emd-added, inside the list tags Enscribe adds, which are marked too;
+//   - in the head, Enscribe's stylesheet, and KaTeX's when the document holds mathematics, marked data-emd-added.
+// It holds no script. A browser builds the compartments while it reads the file, with no JavaScript.
+//
+// The writer starts from the author's own tags: it leaves out what an earlier build added (the written compartments,
+// the marked children, the slot attributes), as the reader does, so a built file built again gives the same bytes.
+
+import { find, html as htmlSchema } from 'property-information';
+import { toHtml } from 'hast-util-to-html';
+import { VOCABULARY } from '@enscribejs/ehtml';
+import { compartmentsOf } from './compartments.js';
+
+const MODE = find(htmlSchema, 'shadowrootmode').property;
+const ADDED = find(htmlSchema, 'data-emd-added').property;
+const SLOT = find(htmlSchema, 'slot').property;
+
+/** A stylesheet link, as a compartment and the head of a built file carry it. */
+const stylesheetLink = (href) => ({ type: 'element', tagName: 'link', properties: { rel: ['stylesheet'], href }, children: [] });
+
+/** Whether some HTML holds mathematics: KaTeX's output, which KaTeX's stylesheet styles. */
+export function holdsMath(nodes) {
+  return nodes.some((n) => (n.properties?.className ?? []).includes?.('katex') || holdsMath(n.children ?? []));
+}
+
+/**
+ * The stylesheets a compartment links: Enscribe's, and KaTeX's when the compartment holds mathematics (ehtml-spelling.md,
+ * "One stylesheet for every compartment"). The library links the same ones.
+ *
+ * @param {object[]} compartment - the compartment's HTML nodes (compartmentsOf)
+ * @param {{ stylesheet: string, katexCss?: string }} links - their addresses
+ * @returns {string[]}
+ */
+export function compartmentStylesheets(compartment, { stylesheet, katexCss }) {
+  return [stylesheet, ...(katexCss && holdsMath(compartment) ? [katexCss] : [])];
+}
+
+/** Whether an HTML node is one an earlier build added: a written compartment, or a child marked as Enscribe's. */
+const addedByABuild = (node) => node.type === 'element' &&
+  ((node.tagName === 'template' && node.properties?.[MODE] !== undefined) || Object.hasOwn(node.properties ?? {}, ADDED));
+
+/**
+ * Write the built file of a document written in HTML.
+ *
+ * @param {{ hast: object, nodes: object[], page: object }} read - the author's file as HTML and its numbered nodes
+ *   (readHtmlDocument), and the page Enscribe makes of it, with the links (ENSCRIBE_PAGE_TREE)
+ * @param {{ stylesheet: string, katexCss?: string }} links - the addresses of Enscribe's stylesheet and of KaTeX's
+ * @returns {string} the built file
+ */
+export function writeBuiltFile({ hast, nodes, page }, links) {
+  const result = compartmentsOf(nodes, page);
+  // A copy of the author's file, node for node, so that each numbered node has its copy.
+  const copyOf = new Map();
+  const copy = (node) => {
+    const made = { ...node };
+    if (node.properties) {
+      made.properties = { ...node.properties };
+      delete made.properties[SLOT];
+    }
+    if (node.children) made.children = node.children.filter((c) => !addedByABuild(c)).map(copy);
+    delete made.position;
+    copyOf.set(node, made);
+    return made;
+  };
+  const root = copy(hast);
+  const element = (link) => copyOf.get(nodes[link]);
+
+  for (const [link, { compartment, slots }] of result.tags) {
+    const host = element(link);
+    const styles = compartmentStylesheets(compartment, links).map(stylesheetLink);
+    host.children.unshift({ type: 'element', tagName: 'template', properties: { [MODE]: 'open' }, children: [], content: { type: 'root', children: [...styles, ...compartment] } });
+    for (const slot of slots) {
+      if (!slot.name) continue;
+      for (const shown of slot.shows) if (shown < nodes.length && element(shown).type === 'element') element(shown).properties[SLOT] = slot.name;
+    }
+  }
+  for (const [link, children] of result.lists) element(link).children.push(...children);
+  for (const added of result.added) {
+    const tag = { type: 'element', tagName: VOCABULARY[added.tag].html_name, properties: { [ADDED]: '' }, children: added.children };
+    for (const slot of result.tags.get(added.into)?.slots ?? []) if (slot.name && slot.shows.includes(added.link)) tag.properties[SLOT] = slot.name;
+    element(added.into).children.push(tag);
+  }
+
+  // The head links Enscribe's stylesheet (its tokens and fonts reach every compartment) and KaTeX's (its fonts).
+  const math = [...result.tags.values()].some(({ compartment }) => holdsMath(compartment));
+  const head = findElement(root, 'head');
+  head?.children.push(...[links.stylesheet, ...(links.katexCss && math ? [links.katexCss] : [])]
+    .map((href) => { const l = stylesheetLink(href); l.properties[ADDED] = ''; return l; }));
+  return toHtml(root, { allowDangerousHtml: true });
+}
+
+function findElement(node, name) {
+  if (node.type === 'element' && node.tagName === name) return node;
+  for (const child of node.children ?? []) {
+    const found = findElement(child, name);
+    if (found) return found;
+  }
+  return null;
+}

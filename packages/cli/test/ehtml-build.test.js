@@ -3,17 +3,23 @@
 //
 // - tea-typo.html is tea.html with one typo, a reference to `fig:cpu`. The build says so, and its message names the
 //   line of the file where the typo stands, as a message about a `.emd` file names its line.
-// - tea.html and tea.emd, the same document written twice by hand, build to the same page, byte for byte: the
-//   command line reads the HTML into the shorthand's tree, and every step after the reading is the same.
+// - tea.html and tea.emd, the same document written twice by hand, make the same page, byte for byte (`--fragment`):
+//   the command line reads the HTML into the shorthand's tree, and every step after the reading is the same.
+// - tea.html builds to its built file (ehtml-spelling.md, "A built file"; reply 7, answer 1): the author's root with
+//   its compartments written in, no script, Enscribe's stylesheet written beside it; built again, the same bytes.
+//   That it shows the words the page of tea.emd shows is checked in a browser (ehtml-browser.test.js, e).
 //
 // The example files are the engine's, in packages/enscribe/test/ehtml-examples.
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { VOCABULARY } from '@enscribejs/ehtml';
 import { run } from '../src/cli.js';
+
+const DEFAULT_CSS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'enscribe', 'src', 'interpreter', 'assets', 'default.css');
 
 const EHTML = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'enscribe', 'test', 'ehtml-examples');
 
@@ -36,13 +42,29 @@ export function run_tests() {
   assert.ok(said.some((line) => new RegExp(`^\\s*${typoLine}:\\d+`).test(line)), `the message names line ${typoLine} of tea-typo.html:\n${built.err}`);
   console.log(`PASS: enscribe build tea-typo.html names line ${typoLine}, where the typo stands`);
 
-  // The two spellings of tea build to one page.
-  const fromHtml = invoke(['build', join(EHTML, 'tea.html'), '-o', join(dir, 'from-html.html')]);
-  const fromEmd = invoke(['build', join(EHTML, 'tea.emd'), '-o', join(dir, 'from-emd.html')]);
+  // The two spellings of tea make one page.
+  const fromHtml = invoke(['build', join(EHTML, 'tea.html'), '--fragment', '-o', join(dir, 'from-html.html')]);
+  const fromEmd = invoke(['build', join(EHTML, 'tea.emd'), '--fragment', '-o', join(dir, 'from-emd.html')]);
   assert.equal(fromHtml.code, 0, fromHtml.err);
   assert.equal(fromEmd.code, 0, fromEmd.err);
   assert.equal(fromHtml.err, '', `tea.html builds with no message:\n${fromHtml.err}`);
   assert.equal(readFileSync(join(dir, 'from-html.html'), 'utf8'), readFileSync(join(dir, 'from-emd.html'), 'utf8'),
-    'tea.html and tea.emd build to different pages');
-  console.log('PASS: enscribe build tea.html makes the page enscribe build tea.emd makes, byte for byte');
+    'tea.html and tea.emd make different pages');
+  console.log('PASS: tea.html and tea.emd make the same page, byte for byte');
+
+  // tea.html builds to its built file.
+  const builtDir = mkdtempSync(join(tmpdir(), 'enscribe-ehtml-built-'));
+  const builtFile = invoke(['build', join(EHTML, 'tea.html'), '-o', join(builtDir, 'tea.html')]);
+  assert.equal(builtFile.code, 0, builtFile.err);
+  assert.equal(builtFile.err, '', `tea.html builds with no message:\n${builtFile.err}`);
+  const file = readFileSync(join(builtDir, 'tea.html'), 'utf8');
+  assert.ok(file.includes(`<${VOCABULARY.article.html_name}>`), 'the built file holds the author\'s root');
+  assert.ok(file.includes('<template shadowrootmode="open">'), 'the built file holds written compartments');
+  assert.ok(!/<script[\s>]/.test(file), 'the built file holds no script');
+  assert.ok(existsSync(join(builtDir, 'default.css')), 'Enscribe\'s stylesheet is written beside the built file');
+  assert.equal(readFileSync(join(builtDir, 'default.css'), 'utf8'), readFileSync(DEFAULT_CSS, 'utf8'), 'the stylesheet beside it is Enscribe\'s');
+  const again = invoke(['build', join(builtDir, 'tea.html'), '-o', join(builtDir, 'again.html')]);
+  assert.equal(again.code, 0, again.err);
+  assert.equal(readFileSync(join(builtDir, 'again.html'), 'utf8'), file, 'a built file built again gives the same bytes');
+  console.log('PASS: enscribe build tea.html writes its built file, with Enscribe\'s stylesheet beside it; built again, the same bytes');
 }

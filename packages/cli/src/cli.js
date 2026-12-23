@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname, isAbsolute, relative } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
@@ -255,7 +255,11 @@ the reading-interface chrome and cross-chapter references linking across pages. 
 complete, styled, standalone HTML file instead. Articles are always single-page.
 
 A document written in HTML (an .html file, its root <emd-article> or <emd-book>) is read
-into the same tree and built the same way; a message about it names its line.
+into the same tree; a message about it names its line. An article written in HTML builds
+to its built file: the file as written, with Enscribe's parts written into its tags, which
+a browser shows with no JavaScript, and Enscribe's stylesheet, default.css, beside it.
+With --fragment it gives the page an .emd file gives. A book written in HTML builds as a
+book in the shorthand does.
 
 Usage:
   enscribe build <master.emd> [options]
@@ -1121,6 +1125,16 @@ function doBuild(opts, diag) {
     // An assembled-source (--emd) emit is deferred (#190): section titles live in `.content`, which
     // serializeCanonical does not round-trip.
     const fragment = String(proc.stringify(numbered, file));
+    // An article written in HTML builds to its built file: the author's file with each compartment written in, which a
+    // browser shows with no JavaScript (ehtml-spelling.md, "A built file"; reply 7, answer 1). It links Enscribe's
+    // stylesheet, which the build writes beside it. A book written in HTML is not built so yet (STATUS.md).
+    if (html && !isBook && !opts.fragment) {
+      return {
+        mode: 'single',
+        html: writeBuiltFile({ hast: html.hast, nodes: html.nodes, page: file.data[ENSCRIBE_PAGE_TREE] }, { stylesheet: 'default.css', katexCss: KATEX_CDN_URL }),
+        beside: [['default.css', readDefaultCss()]],
+      };
+    }
     return {
       mode: 'single',
       html: wrapStandalone(fragment, opts, () => (html ? html.title : extractDocumentTitle(source)), file.messages, configThemeVariant(file)),
@@ -1406,6 +1420,8 @@ export function run(argv, io = {}) {
         const result = doBuild(opts, diag);
         if (result.mode === 'single') {
           emit(result.html, opts, out);
+          // The files a built file links, beside it: Enscribe's stylesheet (ehtml-spelling.md, "A built file").
+          if (writtenToFile(opts)) for (const [name, text] of result.beside ?? []) writeFileGuarded(join(dirname(resolve(opts.output)), name), text);
           if (writtenToFile(opts)) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
           diag.summary();
           return 0;
