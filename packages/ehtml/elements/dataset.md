@@ -128,6 +128,26 @@ same rule for its format and the same messages (table.md, "Reading a data table"
 from the file that names it, as every `src=` is. A `<diagram>` or a `<code>` reads a dataset's own
 words only; given a dataset kept in a file, it says so.
 
+## A dataset holds no caption
+
+A table caption belongs to the table, not to the data it shows. The same dataset can feed several
+tables, and a `<code>` or a `<diagram>` that reads its words as they are. So a table that shows a
+dataset reads all of its words as rows. A line of a CSV or TSV dataset that begins with `<caption`
+is a row of data, and the table that shows it says so, twice, in the same words, as every problem
+of its read is (table.md, "Reading a data table"): "Table: the dataset harvest holds a `<caption>`
+in row 1, which is a row of data. Write the caption on the table." That row is not counted for its
+length. In a JSON or YAML dataset, such a line is read as JSON or YAML; mostly it makes the data
+unreadable, and the reader's message
+says so. A `<code>` or a `<diagram>` reads the line as it reads any other.
+
+To caption a table that shows a dataset, write the caption on the table:
+
+```
+<table #tab:h src="@harvest">
+<caption | The harvest, by year>
+</table>
+```
+
 ## Long-form is required
 
 A `<dataset>` that holds its data is always authored in the **long form** `<dataset …>…</dataset>` — the payload is the tag body (one kept in a file, above, holds none). The pipe form `<dataset … | bytes>` is delimited by the first unescaped `>`, so a payload that contains `>` (Mermaid's `-->`, some JSON, `<code>`-shaped source) is truncated there — and datasets routinely contain `>`. At harvest, a non-long-form `<dataset>` (pipe, bare, or self-closing) is rejected as a visible authoring error and is not registered, unless it is kept in a file (`src=`) and holds no words. See `notes/specs/data-store.md` §Piece 1.

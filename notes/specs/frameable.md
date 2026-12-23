@@ -112,10 +112,7 @@ holding the table and the line. To make a table a figure's body and a line
 its caption, give the caption apart: `<fig caption="A line." | <table …>…</table>>`.
 A member whose body is opaque (a drawing, a diagram, a
 minipage) takes its caption only from `caption=`, read as content: what it
-holds is kept as written, or read as a document of its own. A data table
-takes it from `caption=` or from a `<caption>` that opens its body, its rows
-following as text (ruled 2026-12-22; `ehtml-spelling.md`, "Tables"; not built
-yet, #676). A `<caption>` written at the
+holds is kept as written, or read as a document of its own. A `<caption>` written at the
 start of such a body is therefore not its caption, and it is never silent
 (#668). The gate's frameable step, where every frameable's caption is
 settled (`settleFrameable`), flags it on both channels, as a Markdown
@@ -123,11 +120,21 @@ table flags content beside its rows: a warning on the stream
 (`frameable:caption-inside`), and a mark where the caption shows, which the
 shared caption step (`extractFrameableChildren`) places after any caption
 given as `caption=`. Both say to write the caption in the caption attribute.
-The body is kept as written. A table written in HTML (no format word) is not
-such a member: its body is content (its cells are read as text), so a
-`<caption>` that opens it is its caption, read as content (#515). A Markdown
-table has its own flag. Whether every element with a caption should take a `<caption>` written
-inside it is #676.
+The body is kept as written. Whether a drawing, a diagram and a minipage take
+a `<caption>` written inside them stays open (#676).
+
+A table is not such a member. Every table takes its caption from `caption=` or
+from a `<caption>` that opens its body, read as content: a table written in HTML,
+whose body is content (#515), and a table of data or a Markdown table, whose rows
+follow the caption as text (ruled 2026-12-22; `ehtml-spelling.md`, "Tables";
+#676). The reading takes the caption out of the body (`recursive-content-spec.md`,
+"A table"). A table has one caption: with `caption=` written too, the
+`<caption>` that opens the body is taken out all the same and set aside, so the
+rows stay rows. The same gate step flags it on both channels, with the table's
+words: "the <caption> in its body is not shown: caption= already gives the table
+its caption" (`table:two-captions`). A caption below the first thing in a
+table's body is not its caption; what it is depends on the format
+(`packages/ehtml/elements/table.md`, "Captions").
 
 ### A caption's plain words
 

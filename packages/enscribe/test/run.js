@@ -43,6 +43,7 @@ import { run as runEhtmlBookWords } from './ehtml-book-words.test.js';
 import { run as runEhtmlPieces } from './ehtml-pieces.test.js';
 import { run as runEhtmlCompartments } from './ehtml-compartments.test.js';
 import { run as runEhtmlLoose } from './ehtml-loose.test.js';
+import { run as runDataTableCaption } from './data-table-caption.test.js';
 import { run as runCiteResolution } from './plugins/cite-resolution.test.js';
 import { run as runMinipageCites } from './plugins/minipage-cites.test.js';
 import { run as runMinipageConfig } from './plugins/minipage-config.test.js';
@@ -191,6 +192,7 @@ const suites = [
   ['plugins/asset-load',           runAssetLoad],
   ['plugins/asset-warnings',       runAssetWarnings],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
+  ['data-table-caption',           runDataTableCaption], // #676: a table's caption written first in its body
   ['plugins/html-table-skips',     runHtmlTableSkips],   // #865 #869
   ['html-reader-readings',         runHtmlReaderReadings], // how parse5 builds five kinds of HTML, and its fault (reply 9 to session 41)
   ['ehtml-same-tree',              runEhtmlSameTree],      // a document read from HTML is the shorthand's tree (first eHTML slice, test 6)

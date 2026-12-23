@@ -25,7 +25,7 @@ import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 import { textOfLines } from '@enscribejs/enscribe/core/code-block-text';
 import { cellLineOptions, optionName } from './cell-options.js';
 import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
-import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows } from '@enscribejs/ehtml/interchange';
+import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows, labelRules } from '@enscribejs/ehtml/interchange';
 import { NAV_ITEM_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
 import { getStructuredSpec } from '@enscribejs/enscribe/core/structured-elements';
@@ -719,7 +719,11 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
       else if (typeof l !== 'number' || l > lines) read.log.push({ ...entry, ...at(typeof l === 'number' ? l - lines : 1, c), table: 'latex' });
     }
     for (const entry of piece.restated) read.log.push({ ...entry, ...at(entry.line), table: 'latex' });
-    for (const { line: l } of latexSourceFacts(piece.written).comments) read.log.push({ type: 'Comment', ...at(l), table: 'latex' });
+    // What Pandoc skipped in the piece, which its count does not read (#766).
+    const pieceFacts = latexSourceFacts(piece.written, [], JSON.parse(kv.log ?? '[]').filter((e) => e?.type === 'SkippedContent' && !e.source));
+    for (const { line: l } of pieceFacts.comments) read.log.push({ type: 'Comment', ...at(l), table: 'latex' });
+    // A note's words Pandoc drops in the piece, which it reads on its own (#766).
+    for (const { line: l } of pieceFacts.notes) read.log.push({ type: 'NoteWordsDropped', ...at(l), table: 'latex' });
   };
   // The Markdown texts, read: taken off the end of the document, each kept by its text, whatever the text. One the
   // reader could not read keeps its words, and the run says so.
@@ -1214,6 +1218,14 @@ function figureImages(n) {
   walk(n.c[2]);
   return out;
 }
+/**
+ * A figure's own picture: its one image. A figure of several pictures has none of its own: each is a figure in it
+ * (`figure-panels`, #743), whose own rows read it ("What a figure takes in").
+ */
+function figurePicture(n) {
+  const images = figureImages(n);
+  return images.length === 1 ? images[0] : null;
+}
 /** A block a figure's body holds that is a figure of its own, whose pictures are its own: a figure, or a block its rows make one of. */
 const isFigureOfItsOwn = (node) => node.t === 'Figure' || (node.t === 'Div' && _rows?.take(node, FLOW)?.deciding?.selectors?.to?.name === 'fig');
 /**
@@ -1229,11 +1241,14 @@ function openGroups(tree) {
   return tree;
 }
 /**
- * A block of a figure's body that holds only its images, with the space between them, or that centres one picture
- * (LaTeX's `center`; what centres several is imported as it stands, after the figure, until a figure may hold them, #743).
+ * A block of a figure's body that holds only its images, with the space between them, or that centres them (LaTeX's
+ * `center`): a figure of several gives each up as a figure of its own (`picturesOf`, #743).
  */
-const onlyImages = (b) => (b.t === 'Div' && attrOf(b)[1].join(' ') === 'center' ? b.c[1].every(onlyImages) && figureImages({ c: [null, null, b.c[1]] }).length === 1
+const onlyImages = (b) => (b.t === 'Div' && attrOf(b)[1].join(' ') === 'center' ? b.c[1].every(onlyImages) && figureImages({ c: [null, null, b.c[1]] }).length > 0
   : (b.t === 'Plain' || b.t === 'Para') && b.c.some((x) => x.t === 'Image') && b.c.every((x) => x.t === 'Image' || x.t === 'Space' || x.t === 'SoftBreak'));
+
+/** A block that holds only pictures (`onlyImages`), as one block for each, in order: each the paragraph of a picture alone. */
+const picturesOf = (b) => (b.t === 'Div' ? b.c[1].flatMap(picturesOf) : b.c.filter((x) => x.t === 'Image').map((img) => ({ t: 'Plain', c: [img] })));
 
 /** An entry of the metadata's value, as a list of values (a list gives its items). */
 const metaItems = (value) => (value?.t === 'MetaList' ? value.c : value ? [value] : []);
@@ -1350,12 +1365,13 @@ function idNotItsLabel(rowId, n) {
   const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === rowId);
   const prefix = row?.selectors?.to?.name ? idPrefixOf(row.selectors.to.name) : null;
   // A table with no labels, a row that makes no element, or an element with no prefix: nothing to tell.
-  const labels = INTERCHANGE[_table]?.labels;
-  if (!id || !labels || !prefix) return false;
-  // Under `labels: target`, an element's label is an id that begins with its prefix and a colon, as a renamed label
-  // does (`fig:heron`; the R Markdown table).
-  if (labels === 'target') return !id.startsWith(`${prefix}:`);
-  return !Object.entries(_labels).some(([theirs, enscribe]) => enscribe === `${prefix}:` && id.startsWith(theirs));
+  const { map, target } = labelRules(INTERCHANGE[_table]?.labels);
+  if (!id || (!map && !target) || !prefix) return false;
+  // Under the map, an element's label begins with a prefix the map gives its element's (`fig-heron`); under `target`, it
+  // begins with its prefix and a colon, as a renamed label does (`fig:heron`). The R Markdown table has both (#838).
+  const byMap = Boolean(map) && Object.entries(map).some(([theirs, enscribe]) => enscribe === `${prefix}:` && id.startsWith(theirs));
+  const byTarget = target && id.startsWith(`${prefix}:`);
+  return !byMap && !byTarget;
 }
 // ─── bookdown's forms, read by the R Markdown table ("The R Markdown table", notes/specs/interchange.md) ──────
 //
@@ -1416,7 +1432,7 @@ function chunkOptions(header) {
  * (cell-options.js), each by its name as knitr reads it (`fig-cap` is `fig.cap`), the option line's winning where both give
  * one, as knitr reads them. `label` is its label.
  */
-function cellOptions(n) {
+export function cellOptions(n) {
   const header = chunkOptions(optionsOf(n));
   const lines = cellLineOptions(classesOf(n)[0] ?? '', n.c[1]);
   const label = typeof lines.values.label === 'string' ? lines.values.label : header.label;
@@ -1451,7 +1467,7 @@ function withoutOptions(n, cell, names, { header = false } = {}) {
   return { t: 'CodeBlock', c: [[id, classes, kvs], code] };
 }
 /** An R string literal's value (`"…"` or `'…'`, with R's backslash escapes), or null where the text is R code. */
-function rString(code) {
+export function rString(code) {
   const m = /^(["'])((?:\\.|(?!\1)[^\\])*)\1$/s.exec(String(code ?? '').trim());
   if (!m) return null;
   const escapes = { n: '\n', t: '\t', r: '\r', 0: '\0' };
@@ -1492,11 +1508,17 @@ function chunkLabelOf(n) {
   const k = _unnamedChunks.get(n);
   return k ? `unnamed-chunk-${k}` : null;
 }
-/** The labels of the chunks that stay listings: chunks of the table's `cell` row that its figure row does not take. */
+/** Whether a chunk makes a figure: by bookdown's row (its `fig.cap`), or by Quarto's (a figure's label, #838). */
+const chunkMakesFigure = (n) => ['bookdown-figure-chunk', ...CHUNK_FIGURE_ROWS].some((id) => meetsRowFrom(id, n) && CASES[id](n));
+/** The rows that read a chunk labelled as a figure as the labelled block Quarto would have round it: Quarto's, and R Markdown's own words for it. */
+const CHUNK_FIGURE_ROWS = ['quarto-cell-fig', 'rmarkdown-cell-fig'];
+/** Whether a chunk's options give a caption, as words or as R code (`fig-cap` and `fig.cap` are one option). */
+const hasCaption = (cell) => Object.hasOwn(cell.lines.values, 'fig.cap') || cell.header.options['fig.cap'] !== undefined;
+/** The labels of the chunks that stay listings: chunks of the table's `cell` row that no figure row takes. */
 function listingChunks() {
   if (_listingChunks) return _listingChunks;
   _listingChunks = new Set([...pandocNodes(_ast)].map(({ node }) => node)
-    .filter((n) => n.t === 'CodeBlock' && meetsRowFrom('cell', n) && !(meetsRowFrom('bookdown-figure-chunk', n) && CASES['bookdown-figure-chunk'](n)))
+    .filter((n) => n.t === 'CodeBlock' && meetsRowFrom('cell', n) && !chunkMakesFigure(n))
     .map(chunkLabelOf).filter(Boolean));
   return _listingChunks;
 }
@@ -1512,7 +1534,7 @@ function givenLabels() {
     if (PANDOC_ATTR_KINDS.has(node.t) && attrOf(node)[0]) _givenLabels.add(attrOf(node)[0]);
     if (node.t === 'Math' && node.c[0].t === 'DisplayMath') for (const l of labelsIn(node.c[1])) _givenLabels.add(l);
     if (node.t === 'RawInline' || node.t === 'RawBlock') for (const l of bookdownLabelsIn(node.c[1])) _givenLabels.add(l.id);
-    if (node.t === 'CodeBlock' && meetsRowFrom('bookdown-figure-chunk', node) && CASES['bookdown-figure-chunk'](node)) {
+    if (node.t === 'CodeBlock' && meetsRowFrom('bookdown-figure-chunk', node) && chunkMakesFigure(node)) {
       const label = chunkFigureLabel('bookdown-figure-chunk', node);
       if (label) _givenLabels.add(label);
     }
@@ -1714,10 +1736,9 @@ const CASES = {
   // The Quarto table's cell labelled by its own options (#740), as Quarto's cross-references name a figure and a table
   // (`fig-`, `tbl-`): the label is the cell's own option, which no row's `from` reads.
   'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? ''),
+  // R Markdown's words for it: a figure only where the chunk has a caption, as bookdown numbers one (reply 60, #838).
+  'rmarkdown-cell-fig': (n) => CASES['quarto-cell-fig'](n) && hasCaption(cellOptions(n)),
   'quarto-cell-tbl': (n) => !_listingOfCell.has(n) && /^tbl-/.test(cellOptions(n).label ?? ''),
-  // R Markdown's place for it, where a chunk's figure is bookdown's (`bookdown-figure-chunk`): a `fig-` label makes none.
-  // It holds where bookdown's figure does not take the chunk, which then stays a listing; where it does, it adds nothing.
-  'rmarkdown-cell-fig': (n) => /^fig-/.test(cellOptions(n).label ?? '') && !CASES['bookdown-figure-chunk'](n),
   'bookdown-ref bookdown-ref-to-code bookdown-ref-equation': (n) => {
     const targets = bookdownRefs(n.c);
     if (!targets.length) return null;
@@ -1744,15 +1765,15 @@ const CASES = {
   'table-foot': (n) => tableParts(n).footRows.length > 0,
   // Figures and images.
   'figure-image-attributes': (n) => {
-    const img = figureImages(n)[0];
+    const img = figurePicture(n);
     return hasClassesOrKvs(n.c[0]) || Boolean(img && (classesOf(img).length > 0 || kvs(img).some(([k]) => k !== 'width') || img.c[2][1]));
   },
   'figure-panels': (n) => figureImages(n).length > 1,
   // #748: a figure whose picture's width is none, said by a row of its own: a line that says a picture's width was not
   // kept serves the author better than one about a figure's attributes in general.
-  'figure-width-unread': (n) => widthUnread(figureImages(n)[0]),
+  'figure-width-unread': (n) => widthUnread(figurePicture(n)),
   'latex-figure-width-line': (n) => {
-    const width = imageKv(figureImages(n)[0], 'width');
+    const width = imageKv(figurePicture(n), 'width');
     return LINE_SHARE.test(String(width ?? '').trim()) && importedWidth(width) != null;
   },
   'figure-body': (n) => figureImages(n).length === 0 || (n.c[2] ?? []).some((b) => !onlyImages(b)),
@@ -2163,8 +2184,8 @@ const VALUE_OF = {
   marker: (n) => (n.t === 'OrderedList' ? n.c[0][1].t.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase() : null),
   language: (n) => (n.t === 'Code' ? classesOf(n)[0] ?? null : null),
   environment: (n) => displayEnvironment(n)?.word ?? null,
-  // An image's `width`; a figure's is its first image's.
-  width: (n) => importedWidth(imageKv(n.t === 'Figure' ? figureImages(n)[0] : n.t === 'Image' ? n : null, 'width')),
+  // An image's `width`; a figure's is its picture's (none for a figure of several pictures, each its own: #743).
+  width: (n) => importedWidth(imageKv(n.t === 'Figure' ? figurePicture(n) : n.t === 'Image' ? n : null, 'width')),
   // Whether the sections are numbered: the entry's own value, or R Markdown's output format's (outputNumbering).
   'number-sections': (n) => (n.t !== 'Meta' ? null : n.key === 'number-sections' ? metaScalar(n.value) : outputNumbering(n.value)),
   // The list's heading, from `reference-section-title`: its words. Whether it held formatting is kept for
@@ -2599,9 +2620,10 @@ const BUILDERS = {
     const inlines = takesImages ? withoutImages(n.c[1]) : n.c[1];
     return makeTag('a', mapInlines(inlines, { ...at, wrappers: at.wrappers + 1 }), placed('a', attrs));
   },
-  // A figure: built from its first image (its `src`, a path the document names for Enscribe to read,
+  // A figure: built from its picture (its `src`, a path the document names for Enscribe to read,
   // its `width`, and its description as the figure's `alt`) and its caption, whose blocks take rows of
-  // their own. Its other images are lost (`figure-panels`); its other blocks are its body, inside it,
+  // their own. A figure of several pictures has none of its own: each is a figure in it, as a picture alone
+  // in its paragraph is (`figure-panels`, #743). Its other blocks are its body, inside it,
   // and the caption is then a child of its own, after the body (`figure-body`, #826). An image
   // alone in its paragraph is a figure built from the image: its description is its `alt` (the row's
   // note), and it takes in the paragraph.
@@ -2612,14 +2634,22 @@ const BUILDERS = {
     // listing, as the table's `cell` row makes it, where the picture would be. The id is the figure's.
     if (n.t === 'CodeBlock') {
       const options = cellOptions(n);
-      // A Quarto cell labelled as a figure by its own options (`quarto-cell-fig`, #740): read as the labelled block Quarto
+      // A Quarto cell labelled as a figure by its own options (`quarto-cell-fig`, #740; R Markdown's `rmarkdown-cell-fig`, with a caption): read as the labelled block Quarto
       // would have round it, its caption `fig-cap`; the label and the caption leave the cell, which is the figure's now.
-      if (decidingRows(taken).some((r) => r.id === 'quarto-cell-fig')) {
+      if (decidingRows(taken).some((r) => CHUNK_FIGURE_ROWS.includes(r.id))) {
         const caption = optionText(options, 'fig-cap');
         const cellOf = withoutOptions(n, options, ['label', 'fig-cap'], { header: true });
         // The cell's rows said their lines for the cell; the listing made of it, the same cell, does not say those again.
         _listingOfCell.set(cellOf, _rowsSaid.get(n) ?? new Set());
-        return framedFloat({ t: 'Div', c: [[options.label, [], caption !== null ? [['fig-cap', caption]] : []], [cellOf]] }, at, {});
+        const built = framedFloat({ t: 'Div', c: [[options.label, [], caption !== null ? [['fig-cap', caption]] : []], [cellOf]] }, at, {});
+        // Where the table reads bookdown's forms (the R Markdown table's `bookdown-figure-chunk`), bookdown's label for a
+        // figure a chunk makes, `fig:` and the chunk's label, whatever its caption is written as, is the figure's other
+        // label, so `\@ref(fig:fig-flow)` reaches it as `@fig-flow` does (reply 59, #838; found by its review), as a
+        // reference to a display's other label reaches the display.
+        const fig = [built].flat().find((x) => x?.type === 'enscribeTag' && x.tagname === 'fig');
+        const bookdowns = chunkFigureLabel('bookdown-figure-chunk', n);
+        if (fig && bookdowns && bookdowns !== fig.id) fig[OTHER_LABELS] = [...(fig[OTHER_LABELS] ?? []), bookdowns];
+        return built;
       }
       const cell = (_rows.rowsOf('CodeBlock') ?? []).find((r) => r.id === 'cell');
       // The chunk's option lines that gave its label and caption leave the listing, as its header is not shown.
@@ -2637,14 +2667,18 @@ const BUILDERS = {
       const opts = placed('fig', { ...attrs, src: namedPicture(heldPath(n.c[2][0]) ?? pathFor(n.c[2][0])), ...(alt ? { alt } : {}) });
       return Object.assign({ ...makeTag('fig', [], opts), selfClosing: true }, { [STANDS_ALONE]: true });
     }
-    const image = figureImages(n)[0];
+    const image = figurePicture(n);
     if (image) lookForPicture(image.c[2][0]);
     const caption = mapBlocks(n.c[1][1] ?? [], { ...FLOW, container: 'figure' });
     const alt = image ? line(wordsOf(image.c[1])) : '';
     const opts = placed('fig', { ...attrs, ...(image ? { src: namedPicture(heldPath(image.c[2][0]) ?? pathFor(image.c[2][0])) } : {}), ...(alt ? { alt } : {}) });
     // The short form holds one paragraph; any other caption is the long form's, as the parser makes it.
     const short = caption.length === 1 && caption[0].type === 'paragraph';
-    const body = mapBlocks((n.c[2] ?? []).filter((b) => !onlyImages(b)), { ...FLOW, container: 'figure' });
+    // Its pictures, where it has several: each block of pictures is one paragraph for each, so that each is mapped as a
+    // picture alone is (`image-alone`), in its place among the body's blocks.
+    const blocks = n.c[2] ?? [];
+    const several = figureImages(n).length > 1;
+    const body = mapBlocks(several ? blocks.flatMap((b) => (onlyImages(b) ? picturesOf(b) : [b])) : blocks.filter((b) => !onlyImages(b)), { ...FLOW, container: 'figure' });
     if (body.length === 0) return caption.length ? { ...makeTag('fig', caption, opts), form: short ? 'short' : 'long' } : { ...makeTag('fig', [], opts), selfClosing: true };
     // With a body, the caption is given apart, so the body is not read as one: an empty caption where it has none.
     const given = caption.length ? { ...makeTag('caption', caption), form: short ? 'short' : 'long' } : { ...makeTag('caption', []), selfClosing: true };
@@ -3399,8 +3433,15 @@ const NOT_IN_AN_ID = /[\s<>|"'\[\],]/g;
 export function renameLabels(root, labels, report = () => {}, cells = []) {
   // A label of an element another table read is renamed by that table's labels, unless the document's own map knows
   // its prefix ("LaTeX written in Markdown"); a document's table with none keeps its own labels as they are.
-  const map = labels && typeof labels === 'object' ? labels : null;
-  const ruleOf = (tag) => (tag[READ_BY] && !(map && Object.keys(map).some((p) => tag.id.startsWith(p))) ? INTERCHANGE[tag[READ_BY]]?.labels ?? null : labels);
+  const { map, target } = labelRules(labels);
+  const hasPrefix = (rules, id) => Boolean(rules.map) && Object.keys(rules.map).some((p) => id.startsWith(p));
+  // The rule that renames a label: the map, where the label has one of its prefixes; else `target`, where the table has
+  // it (the R Markdown table has both, the map first: #838); else the map, which leaves the label as it stands.
+  const ruleOf = (tag) => {
+    const rules = tag[READ_BY] && !hasPrefix({ map }, tag.id) ? labelRules(INTERCHANGE[tag[READ_BY]]?.labels) : { map, target };
+    if (hasPrefix(rules, tag.id)) return 'map';
+    return rules.target ? 'target' : rules.map ? 'map' : null;
+  };
   // A table's cells are mapped beside the tree (cellText): the renaming reaches them too.
   const all = { type: 'root', children: [root, ...cells.flat()] };
   const renamed = new Map();
@@ -3562,7 +3603,9 @@ function outsideLine({ row, names, entries }, main) {
 function mapOutside(log, source) {
   const main = source?.name ?? null;
   let facts;
-  const factsOf = () => (facts === undefined ? (facts = source?.text != null ? latexSourceFacts(source.text, source.files) : null) : facts);
+  // What Pandoc skipped, which the count of notes does not read (#766): its log's entries, the main file's with no source.
+  const skipped = (Array.isArray(log) ? log : []).filter((e) => e?.type === 'SkippedContent').map((e) => ({ ...e, source: e.source && e.source !== main ? e.source : null }));
+  const factsOf = () => (facts === undefined ? (facts = source?.text != null ? latexSourceFacts(source.text, source.files, skipped) : null) : facts);
   const nodes = [];
   for (const entry of Array.isArray(log) ? log : []) {
     if (!entry || typeof entry.type !== 'string' || !_rows.rowsOf(entry.type)) continue;
@@ -3572,6 +3615,8 @@ function mapOutside(log, source) {
     nodes.push({ t: entry.type, entry, stands: entry.line === undefined ? 'body' : standsIn(entry, factsOf(), main) });
   }
   if (_rows.rowsOf('Comment') && factsOf()) for (const comment of facts.comments) nodes.push({ t: 'Comment', entry: { source: main, ...comment }, stands: 'body' });
+  // The words of each `\footnotetext` Pandoc drops, by its own count (#766), as the source's comments are counted.
+  if (_rows.rowsOf('NoteWordsDropped') && factsOf()) for (const words of facts.notes) nodes.push({ t: 'NoteWordsDropped', entry: { source: main, ...words }, stands: 'body' });
   const groups = new Map();
   const settings = [];
   const places = new Set();
@@ -3627,8 +3672,7 @@ export function convertPandoc(ast, opts = {}) {
   _marks = macroFileText(_table) !== '';
   if (!_rows) throw new Error(`pandoc-import: no table named ${opts.table} reads Pandoc's tree`);
   // The table's labels rename once the tree is mapped, by one step for a map of prefixes and for `target` (renameLabels).
-  const labels = INTERCHANGE[opts.table ?? 'pandoc'].labels;
-  _labels = labels && typeof labels === 'object' ? labels : null;
+  _labels = labelRules(INTERCHANGE[opts.table ?? 'pandoc'].labels).map;
   _takenIn = new WeakMap();
   _afterAppendix = false;
   _inAppendix = false;

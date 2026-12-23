@@ -6781,7 +6781,7 @@ const _table = Object.freeze({
         "caption": {
           "role": "content",
           "lifts_to_child": "caption",
-          "notes": "The table's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).\n`caption=\"Cost in $\\alpha$ units\"` sets α (notes/specs/recursive-content-spec.md, \"Attributes that are content\"). It renders as <caption> inside the table element; when\nnumbered, a \"Table N.\" label span is prepended. A table written as data or in\nMarkdown takes its caption from this attribute only, carried beside its rows:\na <caption> written inside it is flagged, with a warning (#668). In a table\nwritten in HTML (no format word), whose body is content, a <caption> that\nopens the body is its caption, read the same way.\n",
+          "notes": "The table's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).\n`caption=\"Cost in $\\alpha$ units\"` sets α (notes/specs/recursive-content-spec.md, \"Attributes that are content\"). It renders as <caption> inside the table element; when\nnumbered, a \"Table N.\" label span is prepended. Every table also takes its\ncaption from a <caption> that opens its body, read the same way: a table\nwritten in HTML, a table of data (CSV, TSV, JSON, YAML) and a Markdown table\n(ruled 2026-12-22, #676). A table has one caption: with this attribute\nwritten too, a <caption> that opens the body is not shown, and is flagged.\n",
         },
         "title": {
           "role": "content",
@@ -6834,6 +6834,11 @@ const _table = Object.freeze({
         "notes": "The `<csv>` shorthand lowers to `<table csv>` (the standalone `<csv>` /\n`<tsv>` tags were retired to these gate shorthands) and renders today —\nthe table above is its output, parsed from the CSV source by the table\nhandler's csv engine. `<csv | ... >` and the qualifying form\n`<table csv | ... >` converge to the same parsed table; only the authoring\nshorthand differs. JSON data uses the qualifying `<table json | ... >` form\n— there is no standalone `<json>` shorthand.\n",
       },
       {
+        "source": "<table csv #tab:yields>\n<caption | Yields by crop>\ncrop,yield\nWheat,3.1\n</table>\n",
+        "ehtml": "<table id=\"tab:yields\"><caption><table-label>Table 1.</table-label> Yields by crop</caption><thead><tr><th>crop</th><th>yield</th></tr></thead><tbody><tr><td>Wheat</td><td>3.1</td></tr></tbody></table>",
+        "notes": "A table of data takes its caption from a <caption> written first in\nits body, the rows after it; so does a Markdown table (ruled\n2026-12-22, #676). The caption is content, as every caption is.\n`caption=` works too, and a table has one caption.\n",
+      },
+      {
         "source": "<table #revenue type=results>\n  <caption | Quarterly revenue>\n  <tr><th>Quarter</th><th>Revenue</th></tr>\n  <tr><td>Q1</td><td>$100M</td></tr>\n  <tr><td>Q2</td><td>$120M</td></tr>\n</table>\n",
         "ehtml": "<table id=\"revenue\"><caption><table-label>Table 1.</table-label> Quarterly revenue</caption><tbody><tr><th>Quarter</th><th>Revenue</th></tr><tr><td>Q1</td><td>$100M</td></tr><tr><td>Q2</td><td>$120M</td></tr></tbody></table>",
         "notes": "Explicit table with cells, used when fine control over structure\nor attributes is needed. Its body is content, so the <caption> that\nopens it is its caption, read as content (#515).\n",
@@ -6841,7 +6846,7 @@ const _table = Object.freeze({
       {
         "source": "<table md #tab:cost caption=\"Cost in $\\alpha$ *units*\">\n| Item | Cost |\n|------|------|\n| Tea  | 3    |\n</table>\n",
         "ehtml": "<table id=\"tab:cost\"><caption><table-label>Table 1.</table-label> Cost in (KaTeX-rendered α) <i>units</i></caption><thead><tr><th>Item</th><th>Cost</th></tr></thead><tbody><tr><td>Tea</td><td>3</td></tr></tbody></table>\n",
-        "notes": "A caption holds what text holds (#515): `caption=` is read as the\nsame words in the text are, so its mathematics is set and its\nemphasis kept. A table written as data or in Markdown takes its\ncaption from this attribute only.\n",
+        "notes": "A caption holds what text holds (#515): `caption=` is read as the\nsame words in the text are, so its mathematics is set and its\nemphasis kept. The same words in a <caption> written first in the\nbody give the same caption.\n",
       },
     ],
     "_sourceFile": "table.md",
