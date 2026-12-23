@@ -10,7 +10,7 @@ passes: before filing any finding that originates in an earlier note, observatio
 slice, **re-verify it against the current code** — "a prior observation is a lead, not a
 fact." An earlier note establishes only that something was once true.
 
-Run the five in this order. Code is ground truth, so the code-facing audits come first and
+Run the five in this order, then the check of §6. Code is ground truth, so the code-facing audits come first and
 the doc audits then reconcile against already-accurate specs; the render-parity gate is a
 final behavioral confirmation that the two render paths still agree.
 
@@ -77,3 +77,18 @@ change shipped without extending the parity corpus is a finding.
 The packaging differences deliberately scoped out of byte-parity — default resource
 link-vs-inline, DSL runtime-vs-baked — are **not** findings; they are content-equivalent by
 design. A finding is a divergence on *matched* options.
+
+## 6 · The files a page loads from the web
+
+A document written in HTML loads Enscribe's library from npm's web address, at the version
+(`notes/specs/ehtml-spelling.md`, "Loading the library"): `dist/default.css` and
+`dist/enscribe-elements.js`, which loads `dist/enscribe.browser.global.js` beside it. Before the
+release is published:
+
+- `npm pack` in `packages/enscribe`, after `npm run build:lib`, lists the three files under `dist/`.
+- The docs page "Writing in HTML" gives the two lines at the release's version (`npm version` writes it;
+  `check:versions` holds it).
+
+Once the release is published, the two lines get their integrity hashes (`integrity="sha384-…"`
+`crossorigin="anonymous"`), made from the files npm's web address serves, as KaTeX's documentation gives
+its own. A hash is made from the published file, so it belongs to the release, not to a branch.

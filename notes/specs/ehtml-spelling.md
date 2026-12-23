@@ -269,6 +269,25 @@ The author may place either tag; where the author places neither, Enscribe adds 
 root (see "The two lists", below). Each entry Enscribe adds there is marked as Enscribe's
 (`data-emd-added`), so reading the document again skips it.
 
+**Loading the library.** A file written by hand loads Enscribe's library with two lines: Enscribe's
+stylesheet in its head, and one script.
+
+```html
+<link rel="stylesheet" href="…/dist/default.css">
+<script src="…/dist/enscribe-elements.js"></script>
+```
+
+The address is the package's folder `dist/` on npm's web address, at the version (`SINGLE_FILE_CDN_ROOT`), or a
+copy of that folder beside the file. `dist/` holds the engine (`enscribe.browser.global.js`), `default.css`, which
+the build copies there from its one source (`src/interpreter/assets/default.css`), and `enscribe-elements.js`.
+That small file loads the engine beside it and calls `enscribe.defineElements()` with no options. It is a classic
+script, not a module, because a browser loads no module from a file opened from disk; the engine itself is a
+classic script too. The engine defines nothing by itself, because it also runs the live pages and the editor. A
+page that gives the library options loads the engine and calls `enscribe.defineElements({…})` itself. The library
+finds `default.css` beside its own file, which is the address the head links, so a browser fetches it once. The
+one-file pages load the stylesheet from `dist/` too. A release gives the two lines their integrity hashes, made
+from the published files (`notes/audits/release-audits.md`).
+
 **Before the library runs, or with JavaScript turned off,** a file written by hand shows the author's tags
 with Enscribe's stylesheet, which the file links in its head. Nothing numbers or labels them then: Enscribe
 numbers and labels in a compartment only, so there is one way to number. Some tags hold words that a reader
