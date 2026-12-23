@@ -1,7 +1,9 @@
 // An article with its contents beside the text and its notes in the margin (notes/specs/sidenotes.md, "Beside a
 // contents sidebar"; #705): above the breakpoint it has three columns. The notes stand to the right of the text, next
 // to it, and the contents stand at the edge the author chose: left gives contents, text, notes; right gives text,
-// notes, contents. In a real browser, for both sides, in a wide window and in one just above the breakpoint (900 px).
+// notes, contents. In a real browser, for both sides, in a wide window (1600 px) and a narrower one (1000 px). Just above
+// the breakpoint (900 px) the three columns do not all fit, and the text is narrower than the notes: that is the spacing
+// sidenotes.md leaves for later ("Deferred", the combined layout's pixel-tuning), on either side.
 
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
