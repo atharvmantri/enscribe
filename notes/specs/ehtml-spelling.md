@@ -294,7 +294,8 @@ runs with no browser, so a test in Node can check it. The library calls it and p
 page; a built file will write the same result into the file.
 
 - **What the tag adds.** The outermost HTML that carries the tag's link is what the tag adds. The function
-  copies it into the tag's compartment.
+  copies it into the tag's compartment. The page as a whole is no tag's: the root tag's HTML is the element
+  that stands for the document on today's page, such as `<article>`, with its regions.
 - **Where the author's words go.** Inside that copy, HTML that carries the link of one of the tag's
   children becomes a slot, and the slot shows that child. So does HTML that carries the link of something
   inside a child that has no HTML of its own. Slots that stand next to each other become one slot.
