@@ -84,8 +84,10 @@ on another.
   is added. `#` and `#top` are a place on every page: a browser goes to the page's top for them.
 - **What is not a place.** What the render makes after the places are learned: a note's link and its way back
   (`#note-1`, `#noteref-1`), which stay on their page. A heading inside a box (a figure, an aside) has no address
-  (`toc-and-numbering.md`). What stands in a minipage is a document of its own, read in its own run: its ids are not the
-  page's places, and the links inside it are not checked.
+  (`toc-and-numbering.md`). What stands in a minipage is a document of its own, read in its own run, whose ids the box
+  renames for the page (`minipage.md`, "DOM id namespace"): they are not the page's places. A link inside the box to
+  one of them is renamed with it, as an in-box cross-reference is, and lands in the box unchecked; a link inside the
+  box to a place of the page stays as written and is checked as any link is.
 - **Where it lands.** On a website, every link `#place`, a cross-reference's too, lands in one order:
   1. an id this page's author wrote: here, even where a later page's author wrote the same id (the duplicate the site
      registry warns of);

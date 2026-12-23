@@ -179,8 +179,10 @@ read-through) cover, with HTML assertions + hast snapshots:
   tail (index.js's deferred phase) on the box's **resolved body mdast**, before the handler converts it to hast.
   Every id a box emits — auto `note-N` / `noteref-N`, author colon-ids — is prefixed with the box's
   document-unique slug (`minipageScopeSlug`: the box's own id, else its source position for a bare box), and
-  every in-box reference to one (a resolved `<xref>`'s `targetId`, the note marker↔list `noteId` / `refId`) is
-  rewritten in lockstep, so the marker↔list and any in-box `<xref>` still resolve. Acting on the structured mdast
+  every in-box reference to one (a resolved `<xref>`'s `targetId`, the note marker↔list `noteId` / `refId`, and an
+  authored link `<a href=#id>`'s address, which is marked `placeInBox` so the link handler does not check it against
+  the page's places; `spec-internal-links.md`, "A link to a place") is rewritten in lockstep, so the marker↔list, any
+  in-box `<xref>` and any in-box link still resolve. Acting on the structured mdast
   (not the serialized hast) means a `<table>`/`<csv>` colon-id is qualified on `node.id` **before** the handler
   bakes it into a raw-HTML (`type:'raw'`) string — no regex over the literal. Outbound references — targets NOT
   defined in the box (the document labels the sub-run resolves read-through) — are left untouched, so the one-way
