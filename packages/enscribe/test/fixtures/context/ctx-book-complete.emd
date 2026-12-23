@@ -23,5 +23,8 @@ renumbers its figures from one.
 
 <fig #fig:browse src="browse.png" | A browse-damage scoring rubric.>
 
+<!-- cell: theorem/id -->
+<theorem #thm:browse | Browse pressure falls with the distance from water.>
+
 <appendix | Field Data Sheets>
 Reproducible blank data sheets for transect counts, placed in the back matter.

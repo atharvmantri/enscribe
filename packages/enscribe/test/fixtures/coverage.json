@@ -6,8 +6,8 @@
     "annexed": 19
   },
   "byStatus": {
-    "gap": 291,
-    "pass": 66,
+    "gap": 289,
+    "pass": 68,
     "deferred": 18,
     "needs-review": 2
   },
@@ -4467,8 +4467,10 @@
         "RQ-THM-S1",
         "RQ-THM-S2"
       ],
-      "coveredBy": [],
-      "status": "gap"
+      "coveredBy": [
+        "sweep/swp-theorem.emd"
+      ],
+      "status": "pass"
     },
     {
       "key": "lemma/class",
@@ -7450,8 +7452,11 @@
         "RQ-THM-S1",
         "RQ-THM-S2"
       ],
-      "coveredBy": [],
-      "status": "gap"
+      "coveredBy": [
+        "context/ctx-book-complete.emd",
+        "sweep/swp-theorem.emd"
+      ],
+      "status": "pass"
     },
     {
       "key": "theorem/class",

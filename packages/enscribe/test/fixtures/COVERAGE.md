@@ -8,8 +8,8 @@
 ## Summary
 
 - **Behavior cells:** 377  ·  **fixtures:** 113  ·  **annexed (generated) elements:** 19
-- **Covered:** 66 (18%)
-- **By status:** `deferred` 18 · `gap` 291 · `needs-review` 2 · `pass` 66
+- **Covered:** 68 (18%)
+- **By status:** `deferred` 18 · `gap` 289 · `needs-review` 2 · `pass` 68
 - **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 328
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
@@ -345,7 +345,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `example` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
 | `example` | form:long | specified | — | 🔴 gap |
 | `lemma` | base | specified | — | 🔴 gap |
-| `lemma` | id | specified | — | 🔴 gap |
+| `lemma` | id | specified | `sweep/swp-theorem.emd` | 🟢 pass |
 | `lemma` | class | specified | — | 🔴 gap |
 | `lemma` | kwarg:name | specified | — | 🔴 gap |
 | `lemma` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
@@ -369,7 +369,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `remark` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
 | `remark` | form:long | specified | — | 🔴 gap |
 | `theorem` | base | specified | — | 🔴 gap |
-| `theorem` | id | specified | — | 🔴 gap |
+| `theorem` | id | specified | `context/ctx-book-complete.emd` `sweep/swp-theorem.emd` | 🟢 pass |
 | `theorem` | class | specified | — | 🔴 gap |
 | `theorem` | kwarg:name | specified | `sweep/swp-theorem.emd` | 🟢 pass |
 | `theorem` | form:pipe | specified | `sweep/swp-theorem.emd` | 🟢 pass |
