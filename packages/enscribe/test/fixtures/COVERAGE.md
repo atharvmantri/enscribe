@@ -8,8 +8,8 @@
 ## Summary
 
 - **Behavior cells:** 377  ·  **fixtures:** 113  ·  **annexed (generated) elements:** 19
-- **Covered:** 68 (18%)
-- **By status:** `deferred` 18 · `gap` 289 · `needs-review` 2 · `pass` 68
+- **Covered:** 71 (19%)
+- **By status:** `deferred` 18 · `gap` 286 · `needs-review` 2 · `pass` 71
 - **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 328
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
@@ -74,7 +74,6 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
-| `abstract` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `affiliation` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `author` | base | specified | — | 🔴 gap |
 | `author` | id | specified | — | 🔴 gap |
@@ -86,16 +85,12 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `author` | kwarg:corresponding | specified | `sweep/swp-meta.emd` | 🟢 pass |
 | `author` | form:slash | specified | — | 🔴 gap |
 | `author` | form:long | specified | — | 🔴 gap |
-| `code-block` | deferred | deferred-presentation | — | 🟡 deferred |
 | `config` | no-output | no-output | `sweep/swp-meta.emd` | 🟢 pass |
 | `data` | no-output | no-output | `sweep/swp-meta.emd` | 🟢 pass |
 | `date` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `doi` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `editor` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `email` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
-| `glossary` | deferred | deferred-presentation | — | 🟡 deferred |
-| `glossary-entry` | deferred | deferred-presentation | — | 🟡 deferred |
-| `inline-code` | deferred | deferred-presentation | — | 🟡 deferred |
 | `keywords` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `lang` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `library` | no-output | no-output | `sweep/swp-meta.emd` | 🟢 pass |
@@ -109,7 +104,6 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `orcid` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `publication-date` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `subject` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
-| `term` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `version` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 
 ## RQ-BLK — Block prose
@@ -118,6 +112,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
+| `abstract` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `blockquote` | base | specified | — | 🔴 gap |
 | `blockquote` | id | specified | — | 🔴 gap |
 | `blockquote` | class | specified | — | 🔴 gap |
@@ -125,10 +120,13 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `blockquote` | kwarg:type | specified | — | 🔴 gap |
 | `blockquote` | form:pipe | specified | `sweep/swp-block.emd` | 🟢 pass |
 | `blockquote` | form:long | specified | `sweep/swp-block.emd` | 🟢 pass |
+| `code-block` | deferred | deferred-presentation | — | 🟡 deferred |
 | `dd` | blanket | generic-implicit | `sweep/swp-block.emd` | 🟢 pass |
 | `details` | blanket | generic-implicit | `sweep/swp-block.emd` | 🟢 pass |
 | `dl` | blanket | generic-implicit | `sweep/swp-block.emd` | 🟢 pass |
 | `dt` | blanket | generic-implicit | `sweep/swp-block.emd` | 🟢 pass |
+| `glossary` | deferred | deferred-presentation | — | 🟡 deferred |
+| `glossary-entry` | deferred | deferred-presentation | — | 🟡 deferred |
 | `hr` | base | specified | — | 🔴 gap |
 | `hr` | id | specified | — | 🔴 gap |
 | `hr` | class | specified | — | 🔴 gap |
@@ -157,6 +155,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `em` | form:pipe | specified | `sweep/swp-inline.emd` | 🟢 pass |
 | `em` | form:long | specified | `sweep/swp-inline.emd` | 🟢 pass |
 | `i` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `inline-code` | deferred | deferred-presentation | — | 🟡 deferred |
 | `kbd` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
 | `output` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
 | `q` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
@@ -169,6 +168,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `strong` | form:long | specified | — | 🔴 gap |
 | `sub` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
 | `sup` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
+| `term` | deferred | deferred-presentation | `sweep/swp-meta.emd` | 🟡 deferred |
 | `u` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
 | `var` | blanket | generic-implicit | `sweep/swp-inline.emd` | 🟢 pass |
 
@@ -402,7 +402,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `cite` | kwarg:suffix | specified | — | 🔴 gap |
 | `cite` | kwarg:style | specified | — | 🔴 gap |
 | `cite` | form:slash | specified | — | 🔴 gap |
-| `xref` | base | specified | — | 🔴 gap |
+| `xref` | base | specified | `context/ctx-article-complete.emd` | 🟢 pass |
 | `xref` | id | specified | — | 🔴 gap |
 | `xref` | class | specified | — | 🔴 gap |
 | `xref` | kwarg:target | specified | — | 🔴 gap |
@@ -421,10 +421,10 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `note` | base | specified | — | 🔴 gap |
 | `note` | id | specified | — | 🔴 gap |
 | `note` | class | specified | — | 🔴 gap |
-| `note` | kwarg:placement | specified | — | 🔴 gap |
+| `note` | kwarg:placement | specified | `context/ctx-article-complete.emd` | 🟢 pass |
 | `note` | kwarg:position | specified | — | 🔴 gap |
 | `note` | kwarg:type | specified | — | 🔴 gap |
-| `note` | form:pipe | specified | — | 🔴 gap |
+| `note` | form:pipe | specified | `context/ctx-article-complete.emd` | 🟢 pass |
 | `note` | form:long | specified | — | 🔴 gap |
 
 ## RQ-BIB — Bibliography

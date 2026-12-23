@@ -6,8 +6,8 @@
     "annexed": 19
   },
   "byStatus": {
-    "gap": 289,
-    "pass": 68,
+    "gap": 286,
+    "pass": 71,
     "deferred": 18,
     "needs-review": 2
   },
@@ -333,13 +333,13 @@
       "key": "abstract/deferred",
       "element": "abstract",
       "behavior": "deferred",
-      "area": "RQ-META",
+      "area": "RQ-BLK",
       "disposition": "deferred-presentation",
       "predicates": [
-        "RQ-META-M1",
-        "RQ-META-M2",
-        "RQ-META-S1",
-        "RQ-META-M3"
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
       ],
       "coveredBy": [
         "sweep/swp-meta.emd"
@@ -2071,13 +2071,13 @@
       "key": "code-block/deferred",
       "element": "code-block",
       "behavior": "deferred",
-      "area": "RQ-META",
+      "area": "RQ-BLK",
       "disposition": "deferred-presentation",
       "predicates": [
-        "RQ-META-M1",
-        "RQ-META-M2",
-        "RQ-META-S1",
-        "RQ-META-M3"
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
       ],
       "coveredBy": [],
       "status": "deferred"
@@ -3986,13 +3986,13 @@
       "key": "glossary/deferred",
       "element": "glossary",
       "behavior": "deferred",
-      "area": "RQ-META",
+      "area": "RQ-BLK",
       "disposition": "deferred-presentation",
       "predicates": [
-        "RQ-META-M1",
-        "RQ-META-M2",
-        "RQ-META-S1",
-        "RQ-META-M3"
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
       ],
       "coveredBy": [],
       "status": "deferred"
@@ -4001,13 +4001,13 @@
       "key": "glossary-entry/deferred",
       "element": "glossary-entry",
       "behavior": "deferred",
-      "area": "RQ-META",
+      "area": "RQ-BLK",
       "disposition": "deferred-presentation",
       "predicates": [
-        "RQ-META-M1",
-        "RQ-META-M2",
-        "RQ-META-S1",
-        "RQ-META-M3"
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
       ],
       "coveredBy": [],
       "status": "deferred"
@@ -4234,13 +4234,13 @@
       "key": "inline-code/deferred",
       "element": "inline-code",
       "behavior": "deferred",
-      "area": "RQ-META",
+      "area": "RQ-INL",
       "disposition": "deferred-presentation",
       "predicates": [
-        "RQ-META-M1",
-        "RQ-META-M2",
-        "RQ-META-S1",
-        "RQ-META-M3"
+        "RQ-INL-M1",
+        "RQ-INL-S1",
+        "RQ-INL-S2",
+        "RQ-INL-M2"
       ],
       "coveredBy": [],
       "status": "deferred"
@@ -5246,8 +5246,10 @@
         "RQ-NOTE-S1",
         "RQ-NOTE-S2"
       ],
-      "coveredBy": [],
-      "status": "gap"
+      "coveredBy": [
+        "context/ctx-article-complete.emd"
+      ],
+      "status": "pass"
     },
     {
       "key": "note/kwarg:position",
@@ -5294,8 +5296,10 @@
         "RQ-NOTE-S1",
         "RQ-NOTE-S2"
       ],
-      "coveredBy": [],
-      "status": "gap"
+      "coveredBy": [
+        "context/ctx-article-complete.emd"
+      ],
+      "status": "pass"
     },
     {
       "key": "note/form:long",
@@ -7412,13 +7416,13 @@
       "key": "term/deferred",
       "element": "term",
       "behavior": "deferred",
-      "area": "RQ-META",
+      "area": "RQ-INL",
       "disposition": "deferred-presentation",
       "predicates": [
-        "RQ-META-M1",
-        "RQ-META-M2",
-        "RQ-META-S1",
-        "RQ-META-M3"
+        "RQ-INL-M1",
+        "RQ-INL-S1",
+        "RQ-INL-S2",
+        "RQ-INL-M2"
       ],
       "coveredBy": [
         "sweep/swp-meta.emd"
@@ -7867,8 +7871,10 @@
         "RQ-XREF-S1",
         "RQ-XREF-S2"
       ],
-      "coveredBy": [],
-      "status": "gap"
+      "coveredBy": [
+        "context/ctx-article-complete.emd"
+      ],
+      "status": "pass"
     },
     {
       "key": "xref/id",

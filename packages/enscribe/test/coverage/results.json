@@ -323,8 +323,7 @@
   },
   "RQ-XREF-M1": {
     "kind": "M",
-    "pass": null,
-    "status": "untested"
+    "pass": true
   },
   "RQ-XREF-M2": {
     "kind": "M",
@@ -343,8 +342,7 @@
   },
   "RQ-NOTE-M1": {
     "kind": "M",
-    "pass": null,
-    "status": "untested"
+    "pass": true
   },
   "RQ-NOTE-M2": {
     "kind": "M",

@@ -192,7 +192,11 @@ accounted for as one of three dispositions.
 | No-output | `meta`, `config`, `data`, `library`, `bib-entry` | §4.3, §14 |
 | No-output — footnote placement | `endnotes` | §13 |
 | No-output — website navigation | `nav`, `nav-group`, `item` | §15.5 |
-| Specified with deferred presentation | `affiliation`, `orcid`, `email`, `date`, `publication-date`, `doi`, `license`, `lang`, `keywords`, `subject`, `version`, `editor`, `abstract`, `term`, `glossary`, `glossary-entry`, `code-block`, `inline-code` | §4.4, §6.3, §7.3 |
+| Specified with deferred presentation | `affiliation`, `orcid`, `email`, `date`, `publication-date`, `doi`, `license`, `lang`, `keywords`, `subject`, `version`, `editor` | §4 |
+| Specified with deferred presentation | `abstract`, `glossary`, `glossary-entry` | §6.3 |
+| Specified with deferred presentation | `code-block` | §6 |
+| Specified with deferred presentation | `term` | §7.3 |
+| Specified with deferred presentation | `inline-code` | §7 |
 
 The "deferred presentation" row names elements the pipeline emits correctly (or
 suppresses correctly) but for which the *default theme* deliberately provides no
@@ -1334,9 +1338,12 @@ the target; the Issues track the distance to it.
 The predicate harness (`packages/enscribe/test/coverage/predicate-harness.mjs`)
 runs a check for each predicate that has one: an `S` check against
 `default.css`, an `M` check against each fixture marked with a cell for an
-element of the predicate's area (by the coverage map, §2). An `M` predicate
-holds when its check holds on every such fixture, and is untested when there
-is none (#909). Its test
+element of the predicate's area (by the coverage map, §2; a cell whose
+element's presentation is deferred names none). An `M` check has two parts:
+one that must hold on every such fixture's page (each section has its title
+first), and one that one page at least must show (some page holds all three
+depths). An `M` predicate holds when both do, and is untested when there is no
+such fixture (#909). Its test
 fails when a check fails and the predicate is not listed with the issue that
 records the gap (`FILED_BUGS`). It also fails when a listed predicate's check
 passes, so the list holds only open gaps. The harness's results are stored in

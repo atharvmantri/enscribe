@@ -12,10 +12,12 @@
 <!-- cell: section/form:pipe -->
 <!-- cell: section/kwarg:sec-type -->
 <section #intro sec-type=intro | Introduction>
+<!-- cell: note/form:pipe -->
 Elephant populations have been **declining** for decades, and their role as
 ecosystem engineers is *understated* in most climate models. We revisit the
 question with three decades of census data.<note | "Megaherbivore" follows Owen-Smith's 1988 usage: body mass above 1000 kg.>
 
+<!-- cell: xref/base -->
 A landmark survey <cite @goodall1971> first quantified the link between browsing
 pressure and canopy turnover; see <xref @fig:elephant> and <xref @tab:density>.
 
@@ -49,4 +51,5 @@ Kruger, 1.8, 0.29
 >
 
 <section #discussion sec-type=discussion | Discussion>
+<!-- cell: note/kwarg:placement -->
 Reintroduction may be a cost-effective climate intervention.<note placement=foot | This claim concerns degraded savanna only, not closed-canopy forest.>
