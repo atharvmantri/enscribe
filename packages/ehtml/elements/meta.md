@@ -178,7 +178,8 @@ shorthand_examples:
         - <article-front> wrapping the original <meta>
         - <article-body> wrapping the section content
       <title> is promoted to <article-title> as the first child of <meta>.
-      <meta> itself survives in the output, inside <article-front>.
+      <meta> itself survives in the output, inside <article-front>; the page
+      writes it as <title-block>.
   - source: |
       <meta type=book>
         <title | A Natural History of Elephants>
@@ -266,16 +267,16 @@ The structural plugin produces:
 ```html
 <article>
   <article-front>
-    <meta data-document-type="article">
+    <title-block data-document-type="article">
       <article-title>...</article-title>
       <author>...</author>
-    </meta>
+    </title-block>
   </article-front>
   <article-body>(body content)</article-body>
 </article>
 ```
 
-`<meta>` survives in the output — it isn't dissolved or replaced. The structural plugin wraps it in the appropriate region (`<article-front>`, `<book-front>`) but leaves the element itself intact.
+`<meta>` survives in the output — it isn't dissolved or replaced. The structural plugin wraps it in the appropriate region (`<article-front>`, `<book-front>`) but leaves the element itself intact. The page writes it as `<title-block>`: HTML's own `<meta>` holds nothing, so a browser would move the title out of it (#878).
 
 Inside book-parts (`<book-part>`), `<meta>` sits directly as a child of the book-part (no nested `<book-part-front>` wrapper). For chapters authored via the `<chapter | Title>` shorthand, the structural plugin creates `<meta>` to hold the promoted `<book-part-title>`.
 

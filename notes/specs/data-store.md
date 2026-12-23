@@ -152,7 +152,7 @@ must stay so. Stated as a rule (the audit's F1.1):
 > **`@id` resolution happens IN-TREE before serialization. Stored data is opaque bytes. The engine
 > never serializes-then-reparses a stored fragment.**
 
-The danger it forecloses is the serialize-then-reparse trap (e.g. the void-`<meta>` parse5 hazard):
+The danger it forecloses is the serialize-then-reparse trap (e.g. the void-`<meta>` parse5 hazard, which the page's title block had until #878):
 re-parsing serialized HTML can silently drop or mangle content. Because resolution is an in-tree
 transform (the `@`-src node is rewritten in the mdast/hast tree, not by round-tripping a string) and
 stored bytes are opaque (never re-parsed as markdown), neither stored data nor resolved use-sites ever
