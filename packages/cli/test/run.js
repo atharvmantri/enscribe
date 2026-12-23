@@ -61,6 +61,7 @@ import { run_tests as runSignsCheckTests } from './signs-check.test.js';
 import { run_tests as runCodeLanguagesCheckTests } from './code-languages-check.test.js';
 import { run_tests as runRegistersMarkdownTests } from './registers-markdown.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
+import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runContentsBesideNotesTests } from './contents-beside-notes.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
@@ -111,6 +112,7 @@ try {
   runFreshEngineTests(); // the browser tests run the engine built from the tree they sit in
   runBuildLiveTests(); // #215: enscribe build --live (the live-folder build helper)
   runNoStackTests(); // #413: no CLI path leaks a stack (source-grep + behavioral)
+  runQuietTests(); // #738: no package Enscribe loads asks for Node's own punycode; a quiet render prints nothing
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
   await runPlaceLinkTests(); // a link to a place on a website and in a book cut into pages (reply 16)
