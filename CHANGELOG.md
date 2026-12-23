@@ -127,6 +127,12 @@ and the date. The commit log is the record of every change.
   such a chunk came in as an empty listing.
 - Importing a Quarto or R Markdown file reads a caption or a title written as a setting (`fig-cap="A *cup*"`) as
   Markdown, so its emphasis, mathematics and code come through. Before, the marks came in as typed.
+- Where a Markdown link, picture or footnote, or a link named on its own line (`[site]: https://…`), shows as typed,
+  the run says so once in each file, at the first, and says what to write instead, such as
+  `<a https://example.com | my site>` or `<^ The note.>`. It says the same of a `\label` typed inside mathematics,
+  of `<img>` and `<h1>` to `<h3>`, for which Enscribe has tags of its own, and of a code block opened
+  ```` ```{r} ````. In a strict document, the mark on such a form gives the same words. Before, the page showed the
+  characters, and nothing said why.
 
 ### Changed
 

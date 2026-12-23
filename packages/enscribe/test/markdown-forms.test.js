@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { VFile } from 'vfile';
-import { MARKDOWN_FORMS, plainWords } from '../src/core/markdown-forms.js';
+import { MARKDOWN_FORMS, plainWords, isIdiomRow, tagsOfRow, markdownFormOf } from '../src/core/markdown-forms.js';
 import { buildEnscribePipeline, liftToCanonicalMdast } from '../src/interpreter/index.js';
 
 const HAPPENS = new Set(['works', 'differs', 'as-typed']);
@@ -133,6 +133,20 @@ export async function run() {
       assert.ok(faultsOf(falseRow).length > 0, `the guard passes a row with ${what}`);
     }
     assert.deepEqual(faultsOf({ ...base, happens: 'works', becomes: ['b'] }), [], 'the true row passes');
+  });
+
+  // Each element's Markdown form, for its pages (idioms.md, "The rows"): every tag the gate makes of a row the
+  // language reads has a row of its own, and markdownFormOf stops when one has not.
+  check('every tag read from Markdown has a row that makes it alone, which its pages name', () => {
+    const form = markdownFormOf(liftToCanonicalMdast);
+    const read = new Set(MARKDOWN_FORMS.filter(isIdiomRow).flatMap((row) => [...tagsOfRow(row, liftToCanonicalMdast)]));
+    assert.ok(read.size > 0, 'no row the language reads makes a tag');
+    assert.deepEqual([...form.keys()].sort(), [...read].sort());
+  });
+  check('markdownFormOf stops when a tag is made only with another', () => {
+    // A lift that makes <b> and <i> of every example: no row makes either alone.
+    const tree = { type: 'root', children: [{ type: 'enscribeTag', tagname: 'b', children: [{ type: 'enscribeTag', tagname: 'i', children: [] }] }] };
+    assert.throws(() => markdownFormOf(() => tree), /No row of Markdown forms makes <b> \(made with other tags by [^)]+\); <i> /);
   });
 
   if (failed) throw new Error(`markdown-forms: ${failed} check(s) failed`);

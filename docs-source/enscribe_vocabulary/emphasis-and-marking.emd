@@ -52,7 +52,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<b>`>
-<li> Markdown: <`**…**`>
+<li> Markdown: <`**bold**`> or <`__bold__`>
 </list>
 
 <code #code:sh-b-1 language=enscribe>
@@ -131,7 +131,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<i>`>
-<li> Markdown: <`*…*`> (or <`_…_`>)
+<li> Markdown: <`*slanted*`> or <`_slanted_`>
 </list>
 
 <code #code:sh-i-1 language=enscribe>
@@ -269,7 +269,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<s>`>
-<li> Markdown: <`~~…~~`>
+<li> Markdown: <`~~struck~~`>
 </list>
 
 <code #code:sh-s-1 language=enscribe>

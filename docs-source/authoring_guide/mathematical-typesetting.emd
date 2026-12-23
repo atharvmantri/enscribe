@@ -2,7 +2,7 @@ Mathematical content a DSL owns — inline and displayed math, multi-line alignm
 
 <# #ag-display-math | <`<math>`> and <`<$$ … $$>`> #>
 
-Compiles to eHTML <`<display-math>`>.
+Compiles to eHTML <`<display-math>`>; markdown <`$$`> on lines of their own, the formula between.
 
 <code #code:ag-display-math-1 language=enscribe>
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
@@ -18,7 +18,7 @@ output). A display with no label has no number.>
 
 <# #ag-inline-math | <`<inline-math>`> #>
 
-Compiles to eHTML <`<inline-math>`>.
+Compiles to eHTML <`<inline-math>`>; markdown <`$E = mc^2$`>.
 
 <code #code:ag-inline-math-1 language=enscribe>
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.

@@ -2,7 +2,7 @@ Others’ words, and pointers at sources — quotation, citation, cross-referenc
 
 <# #ag-a | <`<a>`> #>
 
-Compiles to eHTML <`<a>`>.
+Compiles to eHTML <`<a>`>; markdown <`https://example.com`>, <`www.example.com`> or <`me@example.com`> in a sentence.
 
 <code #code:ag-a-1 language=enscribe>
 See <a https://example.com/docs | the documentation>.

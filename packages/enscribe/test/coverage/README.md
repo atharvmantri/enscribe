@@ -50,7 +50,7 @@ Neither replaces the other, and the fixture count is a target for neither.
 
 | File | Role |
 |---|---|
-| `gen-spec-data.mjs` | **The parse = source of truth.** Reads `notes/specs/{render-quality,tag-forms-reference,idioms}.md` and emits `spec-data.generated.json` (predicates, dispositions+areas, forms, idioms). Run by hand or by the build step; reads `notes/` only here and in the drift check. |
+| `gen-spec-data.mjs` | **The parse = source of truth.** Reads `notes/specs/{render-quality,tag-forms-reference}.md` and the rows of Markdown forms (`src/core/markdown-forms.js`, through the gate's lift) and emits `spec-data.generated.json` (predicates, dispositions+areas, forms, idioms). Run by hand or by the build step; reads `notes/` only here and in the drift check. |
 | `spec-data.generated.json` | Committed build artifact emitted by `gen-spec-data.mjs`. Kept honest by the drift check. |
 | `spec-data.test.js` | **Drift check.** Re-runs the parse and `deepEqual`s against the committed JSON; fails if stale. SKIPs when `notes/specs/` is absent (shipped checkout), so the test path never hard-depends on `notes/`. |
 | `spec-data.mjs` | Thin loader: imports `spec-data.generated.json` and re-exports it; computes derived helpers (`GENERATED`, `MARKDOWN_ELEMENTS`). |

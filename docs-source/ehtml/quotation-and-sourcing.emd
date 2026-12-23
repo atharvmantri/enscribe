@@ -17,7 +17,7 @@ Others’ words, and pointers at sources — quotation, citation, cross-referenc
 | `+download` / `-download` | flag | default off | The browser saves the file the link points to, instead of opening it (HTML's `download`). |
 </table>
 
-Produced by: canonical <`<a>`>.
+Produced by: canonical <`<a>`>; markdown <`https://example.com`>, <`www.example.com`> or <`me@example.com`> in a sentence.
 
 <## Examples ##>
 
