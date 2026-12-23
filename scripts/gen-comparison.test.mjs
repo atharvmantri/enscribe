@@ -19,7 +19,8 @@ const WHAT_WORKS = `<meta type=article slug=what-works>
 </table>
 `;
 
-const GOOD = `needs:
+const GOOD = `marks: { yes: "✓", partly: "◐", no: "✗" }
+needs:
   - id: plain-text
     row: Plain text
     heading: Write in plain text
@@ -30,7 +31,7 @@ tools:
   - name: Enscribe
     cells:
       plain-text: { grade: yes, reason: "You write a text file.", works: ww-source-file }
-      pdf: { grade: partly, reason: "You export to LaTeX, and LaTeX makes the PDF.", works: ww-pdf }
+      pdf: { grade: partly, reason: "You export to LaTeX, and LaTeX makes the PDF.", works: ww-pdf, planned: none }
   - name: Alpha
     version: alpha 1.0
     cells:
@@ -84,14 +85,30 @@ test('a need with no row words or no heading is named', () => {
   assert.ok(problems.includes('the need "plain-text" has no heading'), JSON.stringify(problems));
 });
 
-test('the main table: a mark in each cell, linked to its need\'s reasons, Enscribe first, and the ✓ marks counted', () => {
+test('the main table is CSV in a minipage: a mark in each cell, linked to its need\'s reasons, Enscribe first, the ✓ marks counted', () => {
   const region = regionOf(readComparison(GOOD));
-  assert.match(region, /\| What you need \| Enscribe \| Alpha \| Beta \|/);
-  // Each mark carries its title (review E5): whose mark it is, and what it means.
-  assert.match(region, /\| <a href=#cmp-plain-text \\\| Plain text> \| <a href=#cmp-plain-text title="Enscribe: yes" \\\| ✓> \| <a href=#cmp-plain-text title="Alpha: yes" \\\| ✓> \| <a href=#cmp-plain-text title="Beta: partly" \\\| ◐> \|/);
-  assert.match(region, /\| <a href=#cmp-pdf \\\| PDF> \| <a href=#cmp-pdf title="Enscribe: partly" \\\| ◐> \| <a href=#cmp-pdf title="Alpha: no" \\\| ✗> \| <a href=#cmp-pdf title="Beta: yes" \\\| ✓> \|/);
-  assert.match(region, /\| Number of ✓ \| 1 \| 1 \| 1 \|/, 'counted, not typed');
-  assert.doesNotMatch(region, /<note\b/, 'no cell holds a note');
+  const box = region.slice(region.indexOf('<minipage'), region.indexOf('</minipage>') + '</minipage>'.length);
+  assert.match(box, /^<minipage #mp:comparison -numbered>\n<table csv \+parse-text>\nWhat you need,Enscribe,Alpha,Beta\n/, box);
+  // Each mark carries its title (review E5): whose mark it is, and what it means. A cell that holds a quote or a comma is
+  // quoted, its quotes doubled, as in any CSV file.
+  assert.match(box, /\n<a href=#cmp-plain-text \| Plain text>,"<a href=#cmp-plain-text title=""Enscribe: yes"" \| ✓>","<a href=#cmp-plain-text title=""Alpha: yes"" \| ✓>","<a href=#cmp-plain-text title=""Beta: partly"" \| ◐>"\n/, box);
+  assert.match(box, /\nNumber of ✓,1,1,1\n<\/table>\n<\/minipage>$/, 'counted, not typed');
+  assert.doesNotMatch(region, /^\| What you need/m, 'no Markdown table');
+});
+
+test('each Enscribe cell graded partly or no carries a note, Planned with its issues or Not planned, and its reason says the same', () => {
+  const none = regionOf(readComparison(GOOD), ADDRESSES);
+  assert.match(none, /title=""Enscribe: partly"" \| ◐><note \| Not planned\.>"/, 'not planned');
+  assert.match(none, /\| Enscribe \| Partly \| You export to LaTeX, and LaTeX makes the PDF\. Not planned\. See <a what-works#ww-pdf /);
+  assert.equal((none.match(/<note\b/g) ?? []).length, 1, 'no other cell carries a note: a yes cell, or another tool\'s');
+  const planned = regionOf(readComparison(GOOD.replace('planned: none', 'planned: [764, 39]')), ADDRESSES);
+  assert.match(planned, /◐><note \| Planned: <a https:\/\/github\.com\/enscribejs\/enscribe\/issues\/764 \| #764>, <a https:\/\/github\.com\/enscribejs\/enscribe\/issues\/39 \| #39>\.>"/, 'planned, with each issue');
+  assert.match(planned, /makes the PDF\. Planned: <a https:\/\/github\.com\/enscribejs\/enscribe\/issues\/764 \\\| #764>, <a https:\/\/github\.com\/enscribejs\/enscribe\/issues\/39 \\\| #39>\. See <a what-works#ww-pdf /, 'the reason, from the same field');
+});
+
+test('the marks come from the data file', () => {
+  const region = regionOf(readComparison(GOOD.replace('partly: "◐"', 'partly: "~"')));
+  assert.match(region, /title=""Beta: partly"" \| ~>/);
 });
 
 test('the dates the documentation was read: the earliest and the latest of the cells', () => {
@@ -130,6 +147,14 @@ const named = (text, ...words) => {
   const problems = problemsOf(readComparison(text), ADDRESSES);
   for (const w of words) assert.ok(problems.includes(w), `named: ${w}\n  problems: ${JSON.stringify(problems)}`);
 };
+
+test('an Enscribe cell graded partly or no must say what is planned; a yes cell says nothing of it; the marks are three', () => {
+  named(GOOD.replace(', planned: none', ''), 'Enscribe, "pdf": a cell graded partly says what is planned: `planned: none`, or the issues by number');
+  named(GOOD.replace('planned: none', 'planned: [soon]'), 'Enscribe, "pdf": `planned` is `none`, or issue numbers: soon');
+  named(GOOD.replace('works: ww-source-file }', 'works: ww-source-file, planned: none }'), 'Enscribe, "plain-text": a cell graded yes says nothing of what is planned');
+  named(GOOD.replace('marks: { yes: "✓", partly: "◐", no: "✗" }\n', ''), 'the file gives no mark for yes, partly or no (`marks:`)');
+  named(GOOD.replace('no: "✗"', 'no: "x,y"'), 'the mark for no holds a character that would end its cell or its tag: x,y');
+});
 
 test('an id that is not small letters, digits and hyphens is named (review A1)', () => {
   named(GOOD.replace('id: pdf', 'id: "a b>c"'), 'the need "a b>c": an id is small letters, digits and hyphens');
