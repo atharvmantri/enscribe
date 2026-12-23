@@ -21,6 +21,11 @@
 //   5. Multi-line examples use <code-block>; single-line may use inline <code> (exampleBlock()).
 //   6. Examples show source AND rendered result (the <code>/<code-block> source + a <minipage>).
 //
+// Every page is written in signs (documentation.md §"Every page in signs", #772): the templates below
+// build a page in the forms that are simplest to build (Markdown's headings, bold and tables among them),
+// and writeFile() writes it through `enscribe lower`'s own step (rewriteSource) as its last step, so a
+// generated page is what `enscribe lower` writes for it. No template writes a sign itself.
+//
 // Source of record for markdown idioms is notes/specs/idioms.md (NOT the element prose,
 // which drifted — audit D1/D2): `**`→<b>, `*`/`_`→<i>, `~~`→<s>.
 
@@ -42,6 +47,7 @@ import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } f
 import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
 import { DISPOSITIONS, labelOf } from './disposition-labels.mjs';
 import { readmeOfRepository } from './readme-words.mjs';
+import { rewriteSource } from '../packages/cli/src/cli.js';
 import { buildDocumentPipeline } from '../packages/cli/src/render-document.js';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { VFile } from 'vfile';
@@ -882,9 +888,21 @@ function bookIndex({ slug, title, subtitle, introChapter = null, chapters, extra
   return out;
 }
 
+/**
+ * Write a generated page, through `enscribe lower`'s own step (documentation.md §"Every page in signs"). What the
+ * parser's gate or the writer says about the page (a form with no source, a tag the gate does not know) stops the
+ * generator, naming the page: a page `lower` cannot write is a fault of the template or of the writer, never mended
+ * in the written page.
+ */
 function writeFile(dir, file, content) {
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, file), content.replace(/\n{3,}/g, '\n\n').replace(/\s+$/, '') + '\n', 'utf8');
+  const path = join(dir, file);
+  const run = new VFile({ path, value: content });
+  const page = rewriteSource(content.replace(/\n{3,}/g, '\n\n'), { command: 'lower', file: run });
+  if (run.messages.length) {
+    throw new Error(`generate-docs: \`enscribe lower\` reports on ${path}:\n${run.messages.map((m) => `  ${m.line ?? '?'}:${m.column ?? '?'} ${m.reason}`).join('\n')}`);
+  }
+  writeFileSync(path, page.replace(/\s+$/, '') + '\n', 'utf8');
 }
 
 // ── main ─────────────────────────────────────────────────────────────────────

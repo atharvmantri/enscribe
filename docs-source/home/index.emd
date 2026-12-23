@@ -1,42 +1,44 @@
 <meta type=article slug=home>
-  <title .visually-hidden | Enscribe>
+<title .visually-hidden | Enscribe>
 </meta>
 
-<fig -numbered .logo src="enscribe-wordmark.svg" alt="" width=50% />
+<fig .logo src=enscribe-wordmark.svg alt="" width=50% -numbered />
 
 Enscribe is a new concept in document authoring and publishing: auto-rendering, source-based authoring in an app everyone already has—the web browser.
 
 It isn't another Markdown flavor or another app. Instead, Enscribe leverages HTML-style tags, Markdown, LaTeX math, and other tools, enabling them to work together seamlessly and intuitively. Authors write plain text in a simple syntax that produces Rich Documents—formal, structured, academic, and technical writing that includes features such as:
 
-* Headings
-* Text formatting
-* Lists
-* Citations
-* Footnotes
-* Numbering
-* Cross-references
-* Captions
-* Tables
-* Equations
-* Drawings<note | Diagrams in Mermaid and music in ABC notation are drawn today; other drawing languages are planned. <a what-works | What works today>.>
-* External artifacts (data, images, code files, etc.)<note | Showing code kept in a file of its own is planned; today a listing's code is written in the document. <a what-works | What works today>.>
+<list>
+<li> Headings
+<li> Text formatting
+<li> Lists
+<li> Citations
+<li> Footnotes
+<li> Numbering
+<li> Cross-references
+<li> Captions
+<li> Tables
+<li> Equations
+<li> Drawings<note | Diagrams in Mermaid and music in ABC notation are drawn today; other drawing languages are planned. <a what-works | What works today>.>
+<li> External artifacts (data, images, code files, etc.)<note | Showing code kept in a file of its own is planned; today a listing's code is written in the document. <a what-works | What works today>.>
+</list>
 
-# Why not just HTML or Markdown?
+<# Why not just HTML or Markdown? #>
 
 HTML lets you write documents including many of these features which can render immediately in a browser. But HTML is demanding to write by hand, and doesn't natively support all important features.
 
 Markdown greatly simplifies the writing process. But Markdown needs to be compiled to another format (HTML, MS Word, etc.) in order to view it as a finished document. Furthermore, to compensate for the features left out of Markdown, a myriad of Markdown "flavors" have emerged to add them back using idiosyncratic syntax that isn't shared across systems. And these documents still need to be compiled.
 
-# What Enscribe does differently
+<# What Enscribe does differently #>
 
 Enscribe lets you author documents in a familiar, intuitive tag-based syntax that is almost as simple as Markdown and entirely self-consistent. An Enscribe document is a "live" HTML file: double-click it, and it opens in your browser, where you can read it, edit it, and save it. The browser is the only app you need.
 
 If you prefer your own text editor, you can also keep the document as a plain .emd "source" file and turn it into a page with one command.
 
-# What works today, and what is coming
+<# What works today, and what is coming #>
 
 Enscribe supports a growing list of features and will eventually run code inside the document.<note | Running code inside a document is planned, not built yet. <a what-works | What works today>.> Most everyday Markdown works too. You can import documents you already have from MS Word, LaTeX, Quarto, R Markdown, and JATS, and Enscribe faithfully exports to major formats such as LaTeX, Quarto, JATS, BITS, and MS Word.<note | Import from Word works today. Export to Word is planned: today Enscribe exports to Quarto, LaTeX and JATS, and to BITS for a book. <a what-works | What works today>.>
 
-# Where to start
+<# Where to start #>
 
 Read more details in the <a authoring-guide | authoring guide>, or <a try-it | try it now!>.

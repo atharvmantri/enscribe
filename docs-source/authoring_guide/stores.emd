@@ -1,10 +1,10 @@
 Opaque data held under an id for a consumer to interpret — the data container, bibliography sources, and datasets.
 
-<section #ag-data | `<data>`>
+<# #ag-data | <`<data>`> #>
 
-Compiles to eHTML `<data>`.
+Compiles to eHTML <`<data>`>.
 
-<code-block #code:ag-data-1>
+<``` #code:ag-data-1 |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -15,19 +15,19 @@ Compiles to eHTML `<data>`.
     }
   </library>
 </data>
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A library block in BibTeX format. The library plugin parses this,
-registers entries in the citation system. The &lt;data&gt; block itself
-produces no rendered output.*
+<i | A library block in BibTeX format. The library plugin parses this,
+registers entries in the citation system. The \<data\> block itself
+produces no rendered output.>
 
-<section #ag-dataset | `<dataset>`>
+<# #ag-dataset | <`<dataset>`> #>
 
-Compiles to eHTML `<dataset>`.
+Compiles to eHTML <`<dataset>`>.
 
-<code-block #code:ag-dataset-1>
+<``` #code:ag-dataset-1 |
 <data>
   <dataset #sales csv>
 quarter,revenue
@@ -38,19 +38,19 @@ Q3,145
 </data>
 
 <table src="@sales" />
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A CSV dataset is stored once under #sales and a &lt;table src="@sales" /&gt; pulls
+<i | A CSV dataset is stored once under #sales and a \<table src="@sales" /\> pulls
 it in and renders it as a grid. The dataset itself renders nothing; the
-consuming element decides how to present the opaque bytes.*
+consuming element decides how to present the opaque bytes.>
 
-<section #ag-library | `<library>`>
+<# #ag-library | <`<library>`> #>
 
-Compiles to eHTML `<library>`.
+Compiles to eHTML <`<library>`>.
 
-<code-block #code:ag-library-1>
+<``` #code:ag-library-1 |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -68,12 +68,12 @@ Compiles to eHTML `<library>`.
     }
   </library>
 </data>
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A BibTeX library block in its canonical &lt;data&gt; wrapper (§Placement —
-a &lt;library&gt; loads only from inside &lt;data&gt;). The parser reads the
+<i | A BibTeX library block in its canonical \<data\> wrapper (§Placement —
+a \<library\> loads only from inside \<data\>). The parser reads the
 entries and registers goodall2024 and darwin1859 in the citation
-registry. Citations elsewhere (e.g., &lt;cite goodall2024&gt;) resolve
-against these entries. The block itself produces no rendered output.*
+registry. Citations elsewhere (e.g., \<cite goodall2024\>) resolve
+against these entries. The block itself produces no rendered output.>

@@ -202,7 +202,9 @@ paper.emd
   curly quotation marks, the dashes, the ellipsis and the arrows, in text, with the
   same exemptions (code, math, raw content, and the words of a link that shows its
   own address, which the `<a>` handler's own test names: `keepAddressAsTyped`) and the
-  same reading of where a quotation opens. The module holds the rule once; what a node of each tree is to it (text, a
+  same reading of where a quotation opens. When reading the shorthand makes these
+  characters (`ehtml-spelling.md`, "Quotes and dashes"), the tree holds them and this
+  step finds nothing left to change. The module holds the rule once; what a node of each tree is to it (text, a
   line, a block, a verbatim span) is said beside each tree. Each writer then writes the
   marks in its format's way (`"…"` and `--` in a `.qmd`, which Quarto sets again;
   ` ``…'' ` and `--` in a `.tex`). The page's rule has no switch a document can set

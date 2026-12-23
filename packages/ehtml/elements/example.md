@@ -1,5 +1,6 @@
 ---
 semantic_role: example
+html_name: emd-example
 category: theorem-family
 id_prefix: ex
 semantic_family: formal-statements

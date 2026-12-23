@@ -1,5 +1,6 @@
 ---
 semantic_role: article
+html_name: emd-article
 category: document-containers
 semantic_family: structural-scaffolding
 html_output:

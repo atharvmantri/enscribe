@@ -1,5 +1,6 @@
 ---
 semantic_role: date
+html_name: emd-date
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

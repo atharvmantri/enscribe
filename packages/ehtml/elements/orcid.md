@@ -1,5 +1,6 @@
 ---
 semantic_role: orcid
+html_name: emd-orcid
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

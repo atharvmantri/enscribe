@@ -1,27 +1,29 @@
 Statements about the work, not part of its discourse — titles, contributors, provenance, and configuration.
 
-<section #eh-abstract | `<abstract>`>
+<# #eh-abstract | <`<abstract>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<abstract>` · JATS `abstract` (maps) · `content` `structured` → `<children>`
+<`category`> <`metadata`> · eHTML <`<abstract>`> · JATS <`abstract`> (maps) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `unstructured` `structured` `graphical` `executive-summary` `other` (default `unstructured`) | Distinguishes abstract types. |
 | `word-limit` | kwarg |  | Optional documentation of the journal's word limit for this abstract. |
+</table>
 
-Produced by: canonical `<abstract>`.
+Produced by: canonical <`<abstract>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-abstract-1>
+<``` #code:eh-abstract-1 |
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
 role in shaping vegetation and carbon storage.
 >
-</code-block>
+```>
 
 <minipage #mp:eh-abstract-1 -numbered>
 <abstract |
@@ -31,9 +33,9 @@ role in shaping vegetation and carbon storage.
 >
 </minipage>
 
-*Unstructured abstract (the default). Single paragraph of summary prose.*
+<i | Unstructured abstract (the default). Single paragraph of summary prose.>
 
-<code-block #code:eh-abstract-2>
+<``` #code:eh-abstract-2 |
 <abstract type=structured |
 **Background:** Elephant populations have declined significantly.
 
@@ -43,7 +45,7 @@ role in shaping vegetation and carbon storage.
 
 **Conclusion:** Conservation efforts are essential.
 >
-</code-block>
+```>
 
 <minipage #mp:eh-abstract-2 -numbered>
 <abstract type=structured |
@@ -57,15 +59,15 @@ role in shaping vegetation and carbon storage.
 >
 </minipage>
 
-*Structured abstract using markdown bold for section headings.
+<i | Structured abstract using markdown bold for section headings.
 Common in medical and scientific journals. The structure is
-visible in the rendered output via the bold prefixes.*
+visible in the rendered output via the bold prefixes.>
 
-<code-block #code:eh-abstract-3>
+<``` #code:eh-abstract-3 |
 <abstract word-limit=250 |
 This paper presents...
 >
-</code-block>
+```>
 
 <minipage #mp:eh-abstract-3 -numbered>
 <abstract word-limit=250 |
@@ -73,24 +75,24 @@ This paper presents...
 >
 </minipage>
 
-<section #eh-affiliation | `<affiliation>`>
+<# #eh-affiliation | <`<affiliation>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<affiliation>` · JATS `aff` (maps with a choice) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<affiliation>`> · JATS <`aff`> (maps with a choice) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<affiliation>`.
+Produced by: canonical <`<affiliation>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-affiliation-1>
+<``` #code:eh-affiliation-1 |
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
 </author>
-</code-block>
+```>
 
 <minipage #mp:eh-affiliation-1 -numbered>
 <author>
@@ -99,11 +101,11 @@ Produced by: canonical `<affiliation>`.
 </author>
 </minipage>
 
-*Simple author affiliation. The affiliation sits as a sub-element
-of &lt;author&gt;, parallel to other rich-author-metadata elements
-(&lt;orcid&gt;, &lt;email&gt;).*
+<i | Simple author affiliation. The affiliation sits as a sub-element
+of \<author\>, parallel to other rich-author-metadata elements
+(\<orcid\>, \<email\>).>
 
-<code-block #code:eh-affiliation-2>
+<``` #code:eh-affiliation-2 |
 <author>
   <name | Jane Goodall>
   <affiliation #aff1 | Anthropic, San Francisco, USA>
@@ -112,7 +114,7 @@ of &lt;author&gt;, parallel to other rich-author-metadata elements
   <name | David Attenborough>
   <affiliation #aff1 />
 </author>
-</code-block>
+```>
 
 <minipage #mp:eh-affiliation-2 -numbered>
 <author>
@@ -125,37 +127,38 @@ of &lt;author&gt;, parallel to other rich-author-metadata elements
 </author>
 </minipage>
 
-*Shared affiliation. The id on the first affiliation lets
+<i | Shared affiliation. The id on the first affiliation lets
 subsequent authors reference the same one by id via a
 self-closing tag. JATS exporter generates the appropriate
-&lt;xref ref-type="aff" rid="aff1"&gt; structure.*
+\<xref ref-type="aff" rid="aff1"\> structure.>
 
-<section #eh-article-subtitle | `<article-subtitle>`>
+<# #eh-article-subtitle | <`<article-subtitle>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<article-subtitle>` · JATS `subtitle` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<article-subtitle>`> · JATS <`subtitle`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<article-subtitle>`.
+Produced by: canonical <`<article-subtitle>`>.
 
-<section #eh-article-title | `<article-title>`>
+<# #eh-article-title | <`<article-title>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<article-title>` · JATS `article-title` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<article-title>`> · JATS <`article-title`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<article-title>`.
+Produced by: canonical <`<article-title>`>.
 
-<section #eh-author | `<author>`>
+<# #eh-author | <`<author>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structured-data-containers` · eHTML `<author>` · JATS `contrib[contrib-type=author]` (maps with a choice) · `content` `empty` → `<children>`
+<`category`> <`structured-data-containers`> · eHTML <`<author>`> · JATS <`contrib[contrib-type=author]`> (maps with a choice) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The author's name. |
@@ -163,10 +166,11 @@ Produced by: canonical `<article-title>`.
 | `orcid` | kwarg |  | Author's ORCID identifier (e.g., 0000-0000-0000-0000). |
 | `email` | kwarg |  | Author's contact email address. |
 | `corresponding` | kwarg | `true` `false` | Marks this author as the corresponding author (JATS contrib corresp="yes"). |
+</table>
 
-Produced by: canonical `<author>`.
+Produced by: canonical <`<author>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-author-1>
 <author | Jane Goodall>
@@ -176,12 +180,12 @@ Produced by: canonical `<author>`.
 <author | Jane Goodall>
 </minipage>
 
-*Backward-compatible casual form (carried forward from before the
+<i | Backward-compatible casual form (carried forward from before the
 structured-interface reconciliation). The pipe content sits as
-text content of &lt;author&gt;; it is NOT lifted to a &lt;name&gt; child —
+text content of \<author\>; it is NOT lifted to a \<name\> child —
 authors who want the structured shape use the kwarg form below
 or the child-tag form. JATS export reads the name string either
-way.*
+way.>
 
 <code #code:eh-author-2>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
@@ -191,18 +195,18 @@ way.*
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
 </minipage>
 
-*Kwarg form. Each lifted kwarg becomes a child tag at the gate;
+<i | Kwarg form. Each lifted kwarg becomes a child tag at the gate;
 +corresponding stays as a boolean kwarg on the canonical
-eHTML &lt;author&gt;.*
+eHTML \<author\>.>
 
-<code-block #code:eh-author-3>
+<``` #code:eh-author-3 |
 <author +corresponding>
   <name | Jane Goodall>
   <affiliation | Cambridge University>
   <orcid | 0000-0001-2345-6789>
   <email | jane@example.com>
 </author>
-</code-block>
+```>
 
 <minipage #mp:eh-author-3 -numbered>
 <author +corresponding>
@@ -213,16 +217,16 @@ eHTML &lt;author&gt;.*
 </author>
 </minipage>
 
-*Child-tag form. The canonical eHTML shape. Both this form and
-the equivalent kwarg form above produce the same eHTML output.*
+<i | Child-tag form. The canonical eHTML shape. Both this form and
+the equivalent kwarg form above produce the same eHTML output.>
 
-<code-block #code:eh-author-4>
+<``` #code:eh-author-4 |
 <meta>
   <author | Jane Goodall>
   <author | David Attenborough>
   <author +corresponding | Charles Darwin>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-author-4 -numbered>
 <meta>
@@ -232,63 +236,65 @@ the equivalent kwarg form above produce the same eHTML output.*
 </meta>
 </minipage>
 
-*Multiple authors are sibling &lt;author&gt; elements inside &lt;meta&gt;.
+<i | Multiple authors are sibling \<author\> elements inside \<meta\>.
 The third is the corresponding author. JATS export groups them
-as &lt;contrib-group&gt;.*
+as \<contrib-group\>.>
 
-<section #eh-book-part-subtitle | `<book-part-subtitle>`>
+<# #eh-book-part-subtitle | <`<book-part-subtitle>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<book-part-subtitle>` · JATS `subtitle` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<book-part-subtitle>`> · JATS <`subtitle`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<book-part-subtitle>`.
+Produced by: canonical <`<book-part-subtitle>`>.
 
-<section #eh-book-part-title | `<book-part-title>`>
+<# #eh-book-part-title | <`<book-part-title>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<book-part-title>` · JATS `title` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<book-part-title>`> · JATS <`title`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<book-part-title>`.
+Produced by: canonical <`<book-part-title>`>.
 
-<section #eh-book-subtitle | `<book-subtitle>`>
+<# #eh-book-subtitle | <`<book-subtitle>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<book-subtitle>` · JATS `subtitle` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<book-subtitle>`> · JATS <`subtitle`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<book-subtitle>`.
+Produced by: canonical <`<book-subtitle>`>.
 
-<section #eh-book-title | `<book-title>`>
+<# #eh-book-title | <`<book-title>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<book-title>` · JATS `book-title` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<book-title>`> · JATS <`book-title`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<book-title>`.
+Produced by: canonical <`<book-title>`>.
 
-<section #eh-config | `<config>`>
+<# #eh-config | <`<config>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `configuration` · eHTML `<config>` · JATS *(does not translate)* · `content` `empty` → `<children>`
+<`category`> <`configuration`> · eHTML <`<config>`> · JATS <i | (does not translate)> · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `notes` | kwarg |  |  |
+</table>
 
-Produced by: canonical `<config>`.
+Produced by: canonical <`<config>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-config-1>
 <config citation-style=author-year number-sections=true />
@@ -298,9 +304,9 @@ Produced by: canonical `<config>`.
 <config citation-style=author-year number-sections=true />
 </minipage>
 
-*The authoring form for &lt;config&gt; is kwargs. Settings are read at the
+<i | The authoring form for \<config\> is kwargs. Settings are read at the
 discovery pass into the configuration registry; the element itself
-produces no output: it renders nothing, on the page or in an export.*
+produces no output: it renders nothing, on the page or in an export.>
 
 <code #code:eh-config-2>
 <config number-figures=true number-tables=true show-source=true />
@@ -310,9 +316,9 @@ produces no output: it renders nothing, on the page or in an export.*
 <config number-figures=true number-tables=true show-source=true />
 </minipage>
 
-*More operational options, all from the live kwarg allowlist
+<i | More operational options, all from the live kwarg allowlist
 (citation-style, number-sections, number-figures, number-tables,
-number-equations, show-source, parse-data-tables, ref-prefix-*).*
+number-equations, show-source, parse-data-tables, ref-prefix->).\*
 
 <code #code:eh-config-3>
 <config number-theorems number-figures=false />
@@ -322,27 +328,29 @@ number-equations, show-source, parse-data-tables, ref-prefix-*).*
 <config number-theorems number-figures=false />
 </minipage>
 
-*With no setting, an element is numbered when it carries a label
-(`<$$ #eqn:x | … $$>`), and one with no label is not. `true` numbers every
+<i | With no setting, an element is numbered when it carries a label
+(<`<$$ #eqn:x | … $$>`>), and one with no label is not. <`true`> numbers every
 element of the kind, labelled or not: here every theorem, lemma, corollary
-and proposition. `false` numbers none, even one with a label, which a
-reference still reaches. A flag on the element (`+numbered`, `-numbered`)
-wins over both; the rule is in notes/specs/interpreter.md §3.7.*
+and proposition. <`false`> numbers none, even one with a label, which a
+reference still reaches. A flag on the element (<`+numbered`>, <`-numbered`>)
+wins over both; the rule is in notes/specs/interpreter.md §3.7.>
 
-<section #eh-date | `<date>`>
+<# #eh-date | <`<date>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<date>` · JATS `pub-date` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<date>`> · JATS <`pub-date`> (maps) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `publication` `submission` `acceptance` `revision` `retraction` `embargo` `other` (default `publication`) | Distinguishes different kinds of dates. |
 | `format` | kwarg | `iso` `ymd` `ymd-time` `mdy` `dmy` `custom` | Optional hint about how the date should be parsed and formatted. |
+</table>
 
-Produced by: canonical `<date>`.
+Produced by: canonical <`<date>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-date-1>
 <date | 2024-03-15>
@@ -352,10 +360,10 @@ Produced by: canonical `<date>`.
 <date | 2024-03-15>
 </minipage>
 
-*A bare &lt;date&gt; is UNTYPED (no data-date-type) — an authoring date is
+<i | A bare \<date\> is UNTYPED (no data-date-type) — an authoring date is
 "when you wrote it" (like the date on a letter), not a publication
 date (cf. Quarto/Pandoc/Bookdown preamble date slots). Use an explicit
-type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
+type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 
 <code #code:eh-date-2>
 <date type=submission | 2023-11-01>
@@ -365,13 +373,13 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 <date type=submission | 2023-11-01>
 </minipage>
 
-<code-block #code:eh-date-3>
+<``` #code:eh-date-3 |
 <meta>
   <date type=submission | 2023-11-01>
   <date type=acceptance | 2024-02-10>
   <date type=publication | 2024-03-15>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-date-3 -numbered>
 <meta>
@@ -381,8 +389,8 @@ type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
 </meta>
 </minipage>
 
-*Multiple dates of different types. The publication date is the
-primary; submission, acceptance, etc., go in JATS history.*
+<i | Multiple dates of different types. The publication date is the
+primary; submission, acceptance, etc., go in JATS history.>
 
 <code #code:eh-date-4>
 <date | March 15, 2024>
@@ -392,15 +400,16 @@ primary; submission, acceptance, etc., go in JATS history.*
 <date | March 15, 2024>
 </minipage>
 
-*Free-form date format. Acceptable but ISO 8601 is preferred for
-machine readability and for predictable JATS export.*
+<i | Free-form date format. Acceptable but ISO 8601 is preferred for
+machine readability and for predictable JATS export.>
 
-<section #eh-editor | `<editor>`>
+<# #eh-editor | <`<editor>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structured-data-containers` · eHTML `<editor>` · JATS `contrib[contrib-type=editor]` (maps) · `content` `empty` → `<children>`
+<`category`> <`structured-data-containers`> · eHTML <`<editor>`> · JATS <`contrib[contrib-type=editor]`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `name` | kwarg |  | The editor's name. |
@@ -408,10 +417,11 @@ machine readability and for predictable JATS export.*
 | `orcid` | kwarg |  | Editor's ORCID identifier. |
 | `email` | kwarg |  | Editor's contact email address. |
 | `role` | kwarg | `editor` `co-editor` `series-editor` `volume-editor` `guest-editor` `other` (default `editor`) | The editorial role — the one field that distinguishes an &lt;editor&gt; from an &lt;author&gt;. |
+</table>
 
-Produced by: canonical `<editor>`.
+Produced by: canonical <`<editor>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-editor-1>
 <editor | The Editor>
@@ -421,8 +431,8 @@ Produced by: canonical `<editor>`.
 <editor | The Editor>
 </minipage>
 
-*Casual form — the pipe content is the editor's name (text content,
-not lifted to a &lt;name&gt; child), mirroring &lt;author | ...&gt;.*
+<i | Casual form — the pipe content is the editor's name (text content,
+not lifted to a \<name\> child), mirroring \<author | ...\>.>
 
 <code #code:eh-editor-2>
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
@@ -432,28 +442,28 @@ not lifted to a &lt;name&gt; child), mirroring &lt;author | ...&gt;.*
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
 </minipage>
 
-*Kwarg form. name / affiliation / orcid / email lift to child tags at
-the gate (unified to &lt;author&gt;'s shape, #338); role stays a scalar
-attribute (data-role) — the one field that differs from &lt;author&gt;.*
+<i | Kwarg form. name / affiliation / orcid / email lift to child tags at
+the gate (unified to \<author\>'s shape, #338); role stays a scalar
+attribute (data-role) — the one field that differs from \<author\>.>
 
-<section #eh-email | `<email>`>
+<# #eh-email | <`<email>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<email>` · JATS `email` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<email>`> · JATS <`email`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<email>`.
+Produced by: canonical <`<email>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-email-1>
+<``` #code:eh-email-1 |
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
 </author>
-</code-block>
+```>
 
 <minipage #mp:eh-email-1 -numbered>
 <author>
@@ -462,9 +472,9 @@ Produced by: canonical `<email>`.
 </author>
 </minipage>
 
-*Author contact email. Common in journal article metadata for
+<i | Author contact email. Common in journal article metadata for
 the corresponding author (see also the +corresponding boolean
-kwarg on &lt;author&gt;).*
+kwarg on \<author\>).>
 
 <code #code:eh-email-2>
 <author name="Jane Goodall" email=jane@example.org />
@@ -474,26 +484,26 @@ kwarg on &lt;author&gt;).*
 <author name="Jane Goodall" email=jane@example.org />
 </minipage>
 
-*The same field as an attribute of &lt;author&gt;: the same element, and
-the same mailto: link.*
+<i | The same field as an attribute of \<author\>: the same element, and
+the same mailto: link.>
 
-<section #eh-keywords | `<keywords>`>
+<# #eh-keywords | <`<keywords>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<keywords>` · JATS `kwd-group` (maps), not working yet (#496) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<keywords>`> · JATS <`kwd-group`> (maps), not working yet (#496) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<keywords>`.
+Produced by: canonical <`<keywords>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-keywords-1>
+<``` #code:eh-keywords-1 |
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-keywords-1 -numbered>
 <meta>
@@ -501,8 +511,8 @@ Produced by: canonical `<keywords>`.
 </meta>
 </minipage>
 
-*Comma-separated keyword list — the simpler and more common
-authoring form. The exporter splits on commas when emitting JATS.*
+<i | Comma-separated keyword list — the simpler and more common
+authoring form. The exporter splits on commas when emitting JATS.>
 
 <code #code:eh-keywords-2>
 <meta keywords="elephants, conservation, climate" />
@@ -512,25 +522,25 @@ authoring form. The exporter splits on commas when emitting JATS.*
 <meta keywords="elephants, conservation, climate" />
 </minipage>
 
-*Kwarg-form authoring lifts to the child-tag form at the gate.*
+<i | Kwarg-form authoring lifts to the child-tag form at the gate.>
 
-<section #eh-lang | `<lang>`>
+<# #eh-lang | <`<lang>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<lang>` · JATS `article[xml:lang=fr-CA]` (maps), not working yet (#496) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<lang>`> · JATS <`article[xml:lang=fr-CA]`> (maps), not working yet (#496) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<lang>`.
+Produced by: canonical <`<lang>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-lang-1>
+<``` #code:eh-lang-1 |
 <meta>
   <lang | en-US>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-lang-1 -numbered>
 <meta>
@@ -538,9 +548,9 @@ Produced by: canonical `<lang>`.
 </meta>
 </minipage>
 
-*BCP 47 language tag. The eHTML form preserves the value as a
-child element of &lt;meta&gt;; downstream consumers (the JATS exporter,
-the render-mode lowering) project it where each format expects.*
+<i | BCP 47 language tag. The eHTML form preserves the value as a
+child element of \<meta\>; downstream consumers (the JATS exporter,
+the render-mode lowering) project it where each format expects.>
 
 <code #code:eh-lang-2>
 <meta lang="fr" />
@@ -550,27 +560,29 @@ the render-mode lowering) project it where each format expects.*
 <meta lang="fr" />
 </minipage>
 
-*Kwarg-form authoring lifts to the child-tag form at the gate.*
+<i | Kwarg-form authoring lifts to the child-tag form at the gate.>
 
-<section #eh-license | `<license>`>
+<# #eh-license | <`<license>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<license>` · JATS `license` (maps), not working yet (#496) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<license>`> · JATS <`license`> (maps), not working yet (#496) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `href` | kwarg |  | Optional URL of the license terms (e.g. |
+</table>
 
-Produced by: canonical `<license>`.
+Produced by: canonical <`<license>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-license-1>
+<``` #code:eh-license-1 |
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-license-1 -numbered>
 <meta>
@@ -578,7 +590,7 @@ Produced by: canonical `<license>`.
 </meta>
 </minipage>
 
-*License name with canonical URL.*
+<i | License name with canonical URL.>
 
 <code #code:eh-license-2>
 <meta license="MIT License" />
@@ -588,15 +600,16 @@ Produced by: canonical `<license>`.
 <meta license="MIT License" />
 </minipage>
 
-*Kwarg-form authoring (license name only) lifts to the child-tag
-form at the normalize-to-canonical gate.*
+<i | Kwarg-form authoring (license name only) lifts to the child-tag
+form at the normalize-to-canonical gate.>
 
-<section #eh-meta | `<meta>`>
+<# #eh-meta | <`<meta>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structured-data-containers` · eHTML `<meta>` · JATS `article-meta` (maps) · `content` `empty` → `<children>`
+<`category`> <`structured-data-containers`> · eHTML <`<meta>`> · JATS <`article-meta`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `title` | kwarg |  | The document's title; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
@@ -605,12 +618,13 @@ form at the normalize-to-canonical gate.*
 | `book-part-type` | kwarg | `chapter` `part` `introduction` `conclusion` `other` `preface` `foreword` `dedication` `appendix` `glossary` `colophon` `afterword` (default `chapter`) | For a single-file book-part (type=book-part) only: |
 | `icon` | kwarg |  | Optional brand icon for a website's top bar (#246): |
 | `slug` | kwarg |  | The page's stable public SLUG (#289) — its identity, independent of title and of where it sits in a website's &lt;nav&gt;. |
+</table>
 
-Produced by: canonical `<meta>`.
+Produced by: canonical <`<meta>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-meta-1>
+<``` #code:eh-meta-1 |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -619,7 +633,7 @@ Produced by: canonical `<meta>`.
 
 <section | Introduction>
 The paper begins.
-</code-block>
+```>
 
 <minipage #mp:eh-meta-1 -numbered>
 <meta type=article>
@@ -632,15 +646,18 @@ The paper begins.
 The paper begins.
 </minipage>
 
-*Author writes &lt;meta type=article&gt; at the top with no &lt;article&gt;
+\*Author writes \<meta type=article> at the top with no \<article>
 wrapper. The structural plugin reads type=article and generates:
-  - the &lt;article&gt; container
-  - &lt;article-front&gt; wrapping the original &lt;meta&gt;
-  - &lt;article-body&gt; wrapping the section content
-&lt;title&gt; is promoted to &lt;article-title&gt; as the first child of &lt;meta&gt;.
-&lt;meta&gt; itself survives in the output, inside &lt;article-front&gt;.*
 
-<code-block #code:eh-meta-2>
+<list>
+<li> the \<article> container
+<li> \<article-front> wrapping the original \<meta>
+<li> \<article-body> wrapping the section content
+\<title> is promoted to \<article-title> as the first child of \<meta>.
+\<meta> itself survives in the output, inside \<article-front>.\*
+</list>
+
+<``` #code:eh-meta-2 |
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -648,32 +665,32 @@ wrapper. The structural plugin reads type=article and generates:
 
 <chapter | Origins>
 Content.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*type=book generates the book-shaped wrapper instead. Changing the
+<i | type=book generates the book-shaped wrapper instead. Changing the
 single kwarg switches the entire output structure. Each book-part
-contains its own &lt;meta&gt; with &lt;book-part-title&gt;; no &lt;book-part-meta&gt;
-wrapper.*
+contains its own \<meta\> with \<book-part-title\>; no \<book-part-meta\>
+wrapper.>
 
-<section #eh-name | `<name>`>
+<# #eh-name | <`<name>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<name>` · JATS `string-name` (maps with a choice) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<name>`> · JATS <`string-name`> (maps with a choice) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<name>`.
+Produced by: canonical <`<name>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-name-1>
+<``` #code:eh-name-1 |
 <author>
   <name | Jane Goodall>
 </author>
-</code-block>
+```>
 
 <minipage #mp:eh-name-1 -numbered>
 <author>
@@ -681,7 +698,7 @@ Produced by: canonical `<name>`.
 </author>
 </minipage>
 
-*The common case. Pipe content becomes the name string.*
+<i | The common case. Pipe content becomes the name string.>
 
 <code #code:eh-name-2>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
@@ -691,30 +708,30 @@ Produced by: canonical `<name>`.
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
 </minipage>
 
-*Kwarg form of &lt;author&gt;. The `name` kwarg lifts to a &lt;name&gt; child
-tag at the normalize-to-canonical gate, parallel to &lt;meta&gt;'s
-kwarg-to-child-tag lift. The `+corresponding` boolean stays as
-a kwarg/attribute on the canonical eHTML &lt;author&gt; (it is a
-scalar marker, not a structured field).*
+<i | Kwarg form of \<author\>. The <`name`> kwarg lifts to a \<name\> child
+tag at the normalize-to-canonical gate, parallel to \<meta\>'s
+kwarg-to-child-tag lift. The <`+corresponding`> boolean stays as
+a kwarg/attribute on the canonical eHTML \<author\> (it is a
+scalar marker, not a structured field).>
 
-<section #eh-orcid | `<orcid>`>
+<# #eh-orcid | <`<orcid>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<orcid>` · JATS `contrib-id[contrib-id-type=orcid]` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<orcid>`> · JATS <`contrib-id[contrib-id-type=orcid]`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<orcid>`.
+Produced by: canonical <`<orcid>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-orcid-1>
+<``` #code:eh-orcid-1 |
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
 </author>
-</code-block>
+```>
 
 <minipage #mp:eh-orcid-1 -numbered>
 <author>
@@ -723,14 +740,14 @@ Produced by: canonical `<orcid>`.
 </author>
 </minipage>
 
-*Bare 16-digit ORCID — the canonical form.*
+<i | Bare 16-digit ORCID — the canonical form.>
 
-<code-block #code:eh-orcid-2>
+<``` #code:eh-orcid-2 |
 <author>
   <name | Jane Goodall>
   <orcid | https://orcid.org/0000-0002-1825-0097>
 </author>
-</code-block>
+```>
 
 <minipage #mp:eh-orcid-2 -numbered>
 <author>
@@ -739,27 +756,29 @@ Produced by: canonical `<orcid>`.
 </author>
 </minipage>
 
-*URL form is accepted but bare form is preferred.*
+<i | URL form is accepted but bare form is preferred.>
 
-<section #eh-publication-date | `<publication-date>`>
+<# #eh-publication-date | <`<publication-date>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<publication-date>` · JATS `pub-date` (maps), not working yet (#496) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<publication-date>`> · JATS <`pub-date`> (maps), not working yet (#496) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `format` | kwarg | `iso` `ymd` `ymd-time` `mdy` `dmy` `custom` | Optional hint about how the date should be parsed and formatted. |
+</table>
 
-Produced by: canonical `<publication-date>`.
+Produced by: canonical <`<publication-date>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-publication-date-1>
+<``` #code:eh-publication-date-1 |
 <meta>
   <publication-date | 2024-03-15>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-publication-date-1 -numbered>
 <meta>
@@ -767,13 +786,13 @@ Produced by: canonical `<publication-date>`.
 </meta>
 </minipage>
 
-*ISO 8601 publication date — the preferred form.*
+<i | ISO 8601 publication date — the preferred form.>
 
-<code-block #code:eh-publication-date-2>
+<``` #code:eh-publication-date-2 |
 <meta>
   <publication-date | March 15, 2024>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-publication-date-2 -numbered>
 <meta>
@@ -781,88 +800,90 @@ Produced by: canonical `<publication-date>`.
 </meta>
 </minipage>
 
-*Free-form publication date. Acceptable but ISO 8601 is preferred
-for predictable JATS export and machine readability.*
+<i | Free-form publication date. Acceptable but ISO 8601 is preferred
+for predictable JATS export and machine readability.>
 
-<section #eh-section-subtitle | `<section-subtitle>`>
+<# #eh-section-subtitle | <`<section-subtitle>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<section-subtitle>` · JATS `p` (degrades) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<section-subtitle>`> · JATS <`p`> (degrades) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<section-subtitle>`.
+Produced by: canonical <`<section-subtitle>`>.
 
-<section #eh-section-title | `<section-title>`>
+<# #eh-section-title | <`<section-title>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<section-title>` · JATS `title` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<section-title>`> · JATS <`title`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<section-title>`.
+Produced by: canonical <`<section-title>`>.
 
-<section #eh-sub-section-subtitle | `<sub-section-subtitle>`>
+<# #eh-sub-section-subtitle | <`<sub-section-subtitle>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<sub-section-subtitle>` · JATS `p` (degrades) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<sub-section-subtitle>`> · JATS <`p`> (degrades) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<sub-section-subtitle>`.
+Produced by: canonical <`<sub-section-subtitle>`>.
 
-<section #eh-sub-section-title | `<sub-section-title>`>
+<# #eh-sub-section-title | <`<sub-section-title>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<sub-section-title>` · JATS `title` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<sub-section-title>`> · JATS <`title`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<sub-section-title>`.
+Produced by: canonical <`<sub-section-title>`>.
 
-<section #eh-sub-sub-section-subtitle | `<sub-sub-section-subtitle>`>
+<# #eh-sub-sub-section-subtitle | <`<sub-sub-section-subtitle>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<sub-sub-section-subtitle>` · JATS `p` (degrades) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<sub-sub-section-subtitle>`> · JATS <`p`> (degrades) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<sub-sub-section-subtitle>`.
+Produced by: canonical <`<sub-sub-section-subtitle>`>.
 
-<section #eh-sub-sub-section-title | `<sub-sub-section-title>`>
+<# #eh-sub-sub-section-title | <`<sub-sub-section-title>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<sub-sub-section-title>` · JATS `title` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<sub-sub-section-title>`> · JATS <`title`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<sub-sub-section-title>`.
+Produced by: canonical <`<sub-sub-section-title>`>.
 
-<section #eh-subject | `<subject>`>
+<# #eh-subject | <`<subject>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<subject>` · JATS `subject` (maps), not working yet (#496) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<subject>`> · JATS <`subject`> (maps), not working yet (#496) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `scheme` | kwarg |  | Optional classification scheme this subject belongs to (e.g. |
+</table>
 
-Produced by: canonical `<subject>`.
+Produced by: canonical <`<subject>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-subject-1>
+<``` #code:eh-subject-1 |
 <meta>
   <subject | Ecology of large mammals>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-subject-1 -numbered>
 <meta>
@@ -870,14 +891,14 @@ Produced by: canonical `<subject>`.
 </meta>
 </minipage>
 
-*Free-form subject. Common for general-interest documents.*
+<i | Free-form subject. Common for general-interest documents.>
 
-<code-block #code:eh-subject-2>
+<``` #code:eh-subject-2 |
 <meta>
   <subject scheme=MSC2020 | 92D40>
   <subject scheme=MSC2020 | 92D25>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-subject-2 -numbered>
 <meta>
@@ -886,28 +907,28 @@ Produced by: canonical `<subject>`.
 </meta>
 </minipage>
 
-*Multiple subjects from a controlled vocabulary. The scheme
+<i | Multiple subjects from a controlled vocabulary. The scheme
 identifies the classification system; the JATS exporter
-generates the appropriate &lt;subj-group subj-group-type="..."&gt; wrapper.*
+generates the appropriate \<subj-group subj-group-type="..."\> wrapper.>
 
-<section #eh-subtitle | `<subtitle>`>
+<# #eh-subtitle | <`<subtitle>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<subtitle>` · JATS `subtitle` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<subtitle>`> · JATS <`subtitle`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<subtitle>`.
+Produced by: canonical <`<subtitle>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-subtitle-1>
+<``` #code:eh-subtitle-1 |
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-subtitle-1 -numbered>
 <meta>
@@ -916,23 +937,23 @@ Produced by: canonical `<subtitle>`.
 </meta>
 </minipage>
 
-<section #eh-title | `<title>`>
+<# #eh-title | <`<title>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<title>` · JATS `article-title` (maps) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<title>`> · JATS <`article-title`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<title>`.
+Produced by: canonical <`<title>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-title-1>
+<``` #code:eh-title-1 |
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-title-1 -numbered>
 <meta>
@@ -940,15 +961,15 @@ Produced by: canonical `<title>`.
 </meta>
 </minipage>
 
-*Inside &lt;article&gt;, &lt;title&gt; in &lt;meta&gt; becomes &lt;article-title&gt;.*
+<i | Inside \<article\>, \<title\> in \<meta\> becomes \<article-title\>.>
 
-<code-block #code:eh-title-2>
+<``` #code:eh-title-2 |
 <book>
   <meta>
     <title | A Comprehensive Guide>
   </meta>
 </book>
-</code-block>
+```>
 
 <minipage #mp:eh-title-2 -numbered>
 <book>
@@ -958,13 +979,13 @@ Produced by: canonical `<title>`.
 </book>
 </minipage>
 
-*Inside &lt;book&gt;, &lt;title&gt; in &lt;meta&gt; becomes &lt;book-title&gt;.*
+<i | Inside \<book\>, \<title\> in \<meta\> becomes \<book-title\>.>
 
-<code-block #code:eh-title-3>
+<``` #code:eh-title-3 |
 <meta>
   <title | The role of <i type=taxonomic | Loxodonta africana> in ecosystem dynamics>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-title-3 -numbered>
 <meta>
@@ -972,26 +993,26 @@ Produced by: canonical `<title>`.
 </meta>
 </minipage>
 
-*Titles can contain inline elements. The recursive content parsing
-handles nested constructs.*
+<i | Titles can contain inline elements. The recursive content parsing
+handles nested constructs.>
 
-<section #eh-version | `<version>`>
+<# #eh-version | <`<version>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `metadata` · eHTML `<version>` · JATS `article-version` (maps), not working yet (#496) · `content` `prose` → `<children>`
+<`category`> <`metadata`> · eHTML <`<version>`> · JATS <`article-version`> (maps), not working yet (#496) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<version>`.
+Produced by: canonical <`<version>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block #code:eh-version-1>
+<``` #code:eh-version-1 |
 <meta>
   <version | 1.0.0>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:eh-version-1 -numbered>
 <meta>
@@ -999,8 +1020,8 @@ Produced by: canonical `<version>`.
 </meta>
 </minipage>
 
-*Semantic version. Other formats are equally valid as a free-form
-string.*
+<i | Semantic version. Other formats are equally valid as a free-form
+string.>
 
 <code #code:eh-version-2>
 <meta version="draft-2" />
@@ -1010,4 +1031,4 @@ string.*
 <meta version="draft-2" />
 </minipage>
 
-*Kwarg-form authoring lifts to the child-tag form at the gate.*
+<i | Kwarg-form authoring lifts to the child-tag form at the gate.>

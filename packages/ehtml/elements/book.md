@@ -1,5 +1,6 @@
 ---
 semantic_role: book
+html_name: emd-book
 category: document-containers
 semantic_family: structural-scaffolding
 html_output:

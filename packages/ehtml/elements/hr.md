@@ -1,5 +1,6 @@
 ---
 semantic_role: hr
+html_name: hr
 category: block-prose
 semantic_family: structural-scaffolding
 html_output:

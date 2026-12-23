@@ -1,5 +1,6 @@
 ---
 semantic_role: theorem
+html_name: emd-theorem
 category: theorem-family
 id_prefix: thm
 semantic_family: formal-statements

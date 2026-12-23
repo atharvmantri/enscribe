@@ -1,5 +1,6 @@
 ---
 semantic_role: book-part
+html_name: emd-book-part
 category: document-containers
 id_prefix:
   type:

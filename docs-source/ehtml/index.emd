@@ -1,18 +1,29 @@
 <meta type=book slug=ehtml>
 <title | The eHTML Vocabulary>
+
 <subtitle | Every eHTML element — semantic role, HTML projection, attributes, and JATS counterpart>
+
 <author>
 <name | Generated from the Enscribe vocabulary source (docs-gen/generate-docs.mjs)>
 </author>
 </meta>
 
-<chapter src="primary-prose.emd" | Primary prose>
-<chapter src="emphasis-and-marking.emd" | Emphasis & marking>
-<chapter src="aside.emd" | Aside>
-<chapter src="quotation-and-sourcing.emd" | Quotation & sourcing>
-<chapter src="exhibit.emd" | Exhibit>
-<chapter src="formal-statements.emd" | Formal statements>
-<chapter src="notation.emd" | Notation>
-<chapter src="stores.emd" | Stores>
-<chapter src="declarations-and-metadata.emd" | Declarations & metadata>
-<chapter src="structural-scaffolding.emd" | Structural scaffolding>
+<book-part src=primary-prose.emd type=chapter | Primary prose>
+
+<book-part src=emphasis-and-marking.emd type=chapter | Emphasis & marking>
+
+<book-part src=aside.emd type=chapter | Aside>
+
+<book-part src=quotation-and-sourcing.emd type=chapter | Quotation & sourcing>
+
+<book-part src=exhibit.emd type=chapter | Exhibit>
+
+<book-part src=formal-statements.emd type=chapter | Formal statements>
+
+<book-part src=notation.emd type=chapter | Notation>
+
+<book-part src=stores.emd type=chapter | Stores>
+
+<book-part src=declarations-and-metadata.emd type=chapter | Declarations & metadata>
+
+<book-part src=structural-scaffolding.emd type=chapter | Structural scaffolding>

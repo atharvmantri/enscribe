@@ -31,7 +31,7 @@ recording it in the spec.
 | `DESIGN.md` | Spec | Design rationale; the layer model; design directions. |
 | `notes/decisions.md` | Spec (strategic) | Product-shape / strategic design decisions — the target default views and the cross-cutting choices that steer them. The tier above `DESIGN.md`'s engineering rationale; subsystem specs defer up to it. |
 | `notes/taxonomies/*.md` (`semantic-taxonomy.md`, `document-taxonomy.md`, `proposed-processing-taxonomy.md`) | Spec (conceptual tier) | A conceptual tier that drives the subsystem specs — the semantic / document / processing taxonomies the `notes/specs/` files conform to. Sibling to `DESIGN.md`'s conceptual framing. |
-| `notes/specs/*.md` (`interpreter.md`, `pipeline.md`, `pipeline-contract.md`, `core.md`, `shorthand-syntax.md`, `escape-rules-spec.md`, `multiline-spec.md`, `recursive-content-spec.md`, `strict-mode.md`, `tag-forms-reference.md`, `idioms.md`, `principles.md`, `ehtml-naming.md`, `shape-tokens.md`, `frameable.md`, `appendices.md`, `format-words.md`, `render-quality.md`, `render-parity.md`, `sidenotes.md`, `lift-lower-round-trip.md`, `master-document.md`, `multi-column-display.md`, `render-mode.md`, `lists.md`, `interchange.md`, `book-navigation.md`, `toc-and-numbering.md`, `documentation.md`) | Spec | Their subject — the intended design, present-tense, built and unbuilt alike. |
+| `notes/specs/*.md` (`interpreter.md`, `pipeline.md`, `pipeline-contract.md`, `core.md`, `shorthand-syntax.md`, `escape-rules-spec.md`, `multiline-spec.md`, `recursive-content-spec.md`, `strict-mode.md`, `tag-forms-reference.md`, `idioms.md`, `principles.md`, `ehtml-naming.md`, `shape-tokens.md`, `ehtml-spelling.md`, `frameable.md`, `appendices.md`, `format-words.md`, `render-quality.md`, `render-parity.md`, `sidenotes.md`, `lift-lower-round-trip.md`, `master-document.md`, `multi-column-display.md`, `render-mode.md`, `lists.md`, `interchange.md`, `book-navigation.md`, `toc-and-numbering.md`, `documentation.md`) | Spec | Their subject — the intended design, present-tense, built and unbuilt alike. |
 | `notes/audits/release-audits.md` | Spec | The release-audit procedure — the five reconciliations and how each is run. A process spec; see "The release audit." |
 | `notes/audits/code-review.md` | Governance/Spec (process) | The deep code-review method — the method behind release-audit reconciliation #1. |
 | `notes/audits/deep-drift-audit-design.md` | Governance/Spec (process) | The deep-drift-audit method — how to run a whole-repo, read-only, verify-against-code, report-only three-way (code ⇄ spec ⇄ taxonomy) drift audit. |
@@ -97,7 +97,9 @@ Each subsystem's blueprint:
   numbering, for any document) and `notes/specs/book-navigation.md` (a book's
   chapter rail, prev/next links, cover, and pagination unit).
 - **eHTML vocabulary** — `notes/specs/ehtml-naming.md` (the four naming
-  rules), `notes/specs/shape-tokens.md` (content-shape machinery),
+  rules), `notes/specs/ehtml-spelling.md` (the HTML an author writes: names by
+  rule 3, strict and loose, where Enscribe's added parts go, and what a document is
+  one to one with), `notes/specs/shape-tokens.md` (content-shape machinery),
   `notes/specs/frameable.md` (the out-of-flow frameable element family),
   `notes/specs/minipage.md` (the `<minipage>` sealed frameable — a sub-document
   processed in its own pipeline run with its own registry, #115),

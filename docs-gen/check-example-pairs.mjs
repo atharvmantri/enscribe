@@ -28,9 +28,11 @@ import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DOCS = join(ROOT, 'docs-source');
 
-// The tags that show an example's source, and the tag that shows what it makes.
+// The tags that show an example's source, and the tag that shows what it makes, with the label that names its
+// example (`#mp:<name>`). The check that keeps Markdown off the docs pages (check-signs.mjs) reads the last two here.
 const SOURCE_TAGS = new Set(['code-block', 'code']);
-const BOX_TAG = 'minipage';
+export const BOX_TAG = 'minipage';
+export const BOX_LABEL = 'mp:';
 
 /** The text of a node's body, its leading and closing line breaks taken off. */
 function body(node) {
@@ -47,7 +49,7 @@ export function unlikePairs(page, text) {
   (function walk(node) {
     if (node.type === 'enscribeTag' && typeof node.id === 'string') {
       if (SOURCE_TAGS.has(node.tagname) && node.id.startsWith('code:')) sources.set(node.id.slice(5), node);
-      else if (node.tagname === BOX_TAG && node.id.startsWith('mp:')) boxes.set(node.id.slice(3), node);
+      else if (node.tagname === BOX_TAG && node.id.startsWith(BOX_LABEL)) boxes.set(node.id.slice(BOX_LABEL.length), node);
     }
     for (const child of node.children ?? []) walk(child);
     if (Array.isArray(node.content)) for (const child of node.content) walk(child);

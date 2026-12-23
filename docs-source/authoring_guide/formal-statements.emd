@@ -1,8 +1,8 @@
 Labeled formal units asserted in the argument — theorems, proofs, definitions, and the definitional structures.
 
-<section #ag-corollary | `<corollary>`>
+<# #ag-corollary | <`<corollary>`> #>
 
-Compiles to eHTML `<corollary>`.
+Compiles to eHTML <`<corollary>`>.
 
 <code #code:ag-corollary-1>
 <corollary #cor:odd | Every prime greater than 2 is odd.>
@@ -12,9 +12,9 @@ Compiles to eHTML `<corollary>`.
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
-<section #ag-dd | `<dd>`>
+<# #ag-dd | <`<dd>`> #>
 
-Compiles to eHTML `<dd>`.
+Compiles to eHTML <`<dd>`>.
 
 <code #code:ag-dd-1>
 <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -24,12 +24,12 @@ Compiles to eHTML `<dd>`.
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </minipage>
 
-*A definition-list description. Appears as a child of &lt;dl&gt;,
-following the term it defines.*
+<i | A definition-list description. Appears as a child of \<dl\>,
+following the term it defines.>
 
-<section #ag-definition | `<definition>`>
+<# #ag-definition | <`<definition>`> #>
 
-Compiles to eHTML `<definition>`.
+Compiles to eHTML <`<definition>`>.
 
 <code #code:ag-definition-1>
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
@@ -39,11 +39,11 @@ Compiles to eHTML `<definition>`.
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
-<section #ag-dl | `<dl>`>
+<# #ag-dl | <`<dl>`> #>
 
-Compiles to eHTML `<dl>`.
+Compiles to eHTML <`<dl>`>.
 
-<code-block #code:ag-dl-1>
+<``` #code:ag-dl-1 |
 <dl>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -52,7 +52,7 @@ Compiles to eHTML `<dl>`.
   <dt | Enscribe shorthand>
   <dd | The shorthand authoring syntax that compiles to eHTML.>
 </dl>
-</code-block>
+```>
 
 <minipage #mp:ag-dl-1 -numbered>
 <dl>
@@ -65,12 +65,12 @@ Compiles to eHTML `<dl>`.
 </dl>
 </minipage>
 
-*Long-form &lt;dl&gt; with short-form &lt;dt&gt;/&lt;dd&gt; children. The natural
-authoring pattern.*
+<i | Long-form \<dl\> with short-form \<dt\>/\<dd\> children. The natural
+authoring pattern.>
 
-<section #ag-dt | `<dt>`>
+<# #ag-dt | <`<dt>`> #>
 
-Compiles to eHTML `<dt>`.
+Compiles to eHTML <`<dt>`>.
 
 <code #code:ag-dt-1>
 <dt | enscribe>
@@ -80,11 +80,11 @@ Compiles to eHTML `<dt>`.
 <dt | enscribe>
 </minipage>
 
-*A definition-list term. Appears as a child of &lt;dl&gt;.*
+<i | A definition-list term. Appears as a child of \<dl\>.>
 
-<section #ag-example | `<example>`>
+<# #ag-example | <`<example>`> #>
 
-Compiles to eHTML `<example>`.
+Compiles to eHTML <`<example>`>.
 
 <code #code:ag-example-1>
 <example #ex:addition | The integers under addition form a group.>
@@ -94,11 +94,11 @@ Compiles to eHTML `<example>`.
 <example #ex:addition | The integers under addition form a group.>
 </minipage>
 
-<section #ag-glossary | `<glossary>`>
+<# #ag-glossary | <`<glossary>`> #>
 
-Compiles to eHTML `<glossary>`.
+Compiles to eHTML <`<glossary>`>.
 
-<code-block #code:ag-glossary-1>
+<``` #code:ag-glossary-1 |
 <glossary #project-terms>
   <glossary-entry>
     <dt | enscribe>
@@ -109,7 +109,7 @@ Compiles to eHTML `<glossary>`.
     <dd | The canonical semantic HTML vocabulary.>
   </glossary-entry>
 </glossary>
-</code-block>
+```>
 
 <minipage #mp:ag-glossary-1 -numbered>
 <glossary #project-terms>
@@ -124,20 +124,20 @@ Compiles to eHTML `<glossary>`.
 </glossary>
 </minipage>
 
-*A glossary with two entries. Each &lt;glossary-entry&gt; uses &lt;dt&gt;/&lt;dd&gt;
-for its term and definition (the same shapes &lt;dl&gt; uses), wrapped
-in the entry's own envelope for cross-reference / styling.*
+<i | A glossary with two entries. Each \<glossary-entry\> uses \<dt\>/\<dd\>
+for its term and definition (the same shapes \<dl\> uses), wrapped
+in the entry's own envelope for cross-reference / styling.>
 
-<section #ag-glossary-entry | `<glossary-entry>`>
+<# #ag-glossary-entry | <`<glossary-entry>`> #>
 
-Compiles to eHTML `<glossary-entry>`.
+Compiles to eHTML <`<glossary-entry>`>.
 
-<code-block #code:ag-glossary-entry-1>
+<``` #code:ag-glossary-entry-1 |
 <glossary-entry #term:enscribe>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
 </glossary-entry>
-</code-block>
+```>
 
 <minipage #mp:ag-glossary-entry-1 -numbered>
 <glossary-entry #term:enscribe>
@@ -146,13 +146,13 @@ Compiles to eHTML `<glossary-entry>`.
 </glossary-entry>
 </minipage>
 
-*A single glossary entry. The id uses the "term:" colon-prefix
-convention so cross-references like &lt;ref @term:enscribe&gt; can
-resolve into the entry.*
+<i | A single glossary entry. The id uses the "term:" colon-prefix
+convention so cross-references like \<ref @term:enscribe\> can
+resolve into the entry.>
 
-<section #ag-lemma | `<lemma>`>
+<# #ag-lemma | <`<lemma>`> #>
 
-Compiles to eHTML `<lemma>`.
+Compiles to eHTML <`<lemma>`>.
 
 <code #code:ag-lemma-1>
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
@@ -162,18 +162,18 @@ Compiles to eHTML `<lemma>`.
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
-<section #ag-proof | `<proof>`>
+<# #ag-proof | <`<proof>`> #>
 
-Compiles to eHTML `<proof>`.
+Compiles to eHTML <`<proof>`>.
 
-<code-block #code:ag-proof-1>
+<``` #code:ag-proof-1 |
 <theorem | The sum of two even integers is even.>
 
 <proof>
 Let $a = 2m$ and $b = 2n$. Then $a + b = 2(m + n)$, which is
 even. $\square$
 </proof>
-</code-block>
+```>
 
 <minipage #mp:ag-proof-1 -numbered>
 <theorem | The sum of two even integers is even.>
@@ -184,12 +184,12 @@ even. $\square$
 </proof>
 </minipage>
 
-*The canonical pattern: &lt;theorem&gt; followed by sibling &lt;proof&gt;.
-The proof is NOT nested inside the theorem.*
+<i | The canonical pattern: \<theorem\> followed by sibling \<proof\>.
+The proof is NOT nested inside the theorem.>
 
-<section #ag-proposition | `<proposition>`>
+<# #ag-proposition | <`<proposition>`> #>
 
-Compiles to eHTML `<proposition>`.
+Compiles to eHTML <`<proposition>`>.
 
 <code #code:ag-proposition-1>
 <proposition #prop:even | The sum of two even integers is even.>
@@ -199,9 +199,9 @@ Compiles to eHTML `<proposition>`.
 <proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
-<section #ag-remark | `<remark>`>
+<# #ag-remark | <`<remark>`> #>
 
-Compiles to eHTML `<remark>`.
+Compiles to eHTML <`<remark>`>.
 
 <code #code:ag-remark-1>
 <remark | The converse does not hold in general.>
@@ -211,9 +211,9 @@ Compiles to eHTML `<remark>`.
 <remark | The converse does not hold in general.>
 </minipage>
 
-<section #ag-theorem | `<theorem>`>
+<# #ag-theorem | <`<theorem>`> #>
 
-Compiles to eHTML `<theorem>`.
+Compiles to eHTML <`<theorem>`>.
 
 <code #code:ag-theorem-1>
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
@@ -223,4 +223,4 @@ Compiles to eHTML `<theorem>`.
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </minipage>
 
-*Short-form with pipe content. The body is parsed normally.*
+<i | Short-form with pipe content. The body is parsed normally.>

@@ -29,7 +29,7 @@
     "test": "npm run check:boundary && npm run check:shipped-imports && npm run check:versions && npm run docs:check && npm run examples:check && npm run check:routing && npm run check:theme-tokens && npm run check:dark && npm run check:labels && npm run check:case-transform && npm run check:docs-clean && npm run check:roster && npm test --workspaces --if-present",
     "demo": "npm run demo --workspaces --if-present",
     "docs:gen": "npm run build -w @enscribejs/ehtml && node docs-gen/generate-docs.mjs",
-    "docs:check": "node docs-gen/check-docs-fresh.mjs && node docs-gen/check-interchange-page.mjs && node docs-gen/check-try-it-page.mjs && node docs-gen/check-example-pairs.mjs",
+    "docs:check": "node docs-gen/check-docs-fresh.mjs && node docs-gen/check-interchange-page.mjs && node docs-gen/check-try-it-page.mjs && node docs-gen/check-example-pairs.mjs && node docs-gen/check-signs.mjs",
     "examples:check": "node scripts/check-examples-fresh.mjs",
     "check:boundary": "node scripts/check-boundary.mjs",
     "version": "node scripts/follow-version.mjs",

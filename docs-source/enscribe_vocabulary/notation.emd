@@ -1,14 +1,16 @@
 Foreign formal-language content a DSL owns — mathematics and code, embedded when small and exhibited when large.
 
-<section #sec:sh-code | `<code>`>
+<# #sec:sh-code | <`<code>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *code*. Compiles to eHTML `<code>`.
+Semantic role: <i | code>. Compiles to eHTML <`<code>`>.
 
 Registers:
 
-- Canonical: `<code>`
+<list>
+<li> Canonical: <`<code>`>
+</list>
 
 <code #code:sh-code-1>
 The function is `factorial`.
@@ -18,8 +20,8 @@ The function is `factorial`.
 The function is `factorial`.
 </minipage>
 
-*Plain markdown backticks produce inline &lt;code&gt;. The most common
-authoring path.*
+<i | Plain markdown backticks produce inline \<code\>. The most common
+authoring path.>
 
 <code #code:sh-code-2>
 Use `<`code`>` for inline code.
@@ -29,8 +31,8 @@ Use `<`code`>` for inline code.
 Use `<`code`>` for inline code.
 </minipage>
 
-*The enscribe sigil form. Equivalent to plain markdown backticks
-but supports attributes.*
+<i | The enscribe sigil form. Equivalent to plain markdown backticks
+but supports attributes.>
 
 <code #code:sh-code-3>
 <code language=python | def hello(): print("hi")>
@@ -48,22 +50,26 @@ but supports attributes.*
 <code #factorial-impl language=python | def factorial(n):>
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `language` | kwarg |  | The programming language of the code. |
 | `src` | kwarg |  | An @id reference (#313 consumer wiring) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and renders its opaque bytes as the verbatim code body — e.g. |
+</table>
 
-<section #sec:sh-code-block | `<code-block>`>
+<# #sec:sh-code-block | <`<code-block>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *code-block*. Compiles to eHTML `<code-block>`.
+Semantic role: <i | code-block>. Compiles to eHTML <`<code-block>`>.
 
 Registers:
 
-- Canonical: `<code-block>`
+<list>
+<li> Canonical: <`<code-block>`>
+</list>
 
 <code #code:sh-code-block-1>
 <``` python | print("hello, world") ```>
@@ -73,11 +79,11 @@ Registers:
 <``` python | print("hello, world") ```>
 </minipage>
 
-*The triple-backtick sigil. The first positional token is the
-language (emitted as a `language-X` class on the &lt;code&gt;); the pipe
+<i | The triple-backtick sigil. The first positional token is the
+language (emitted as a <`language-X`> class on the \<code\>); the pipe
 separates it from the verbatim, whitespace-preserving content — the
 pipe-form padding (the spaces around the content) is KEPT, since
-whitespace in code is significant and visible to the reader. (#327)*
+whitespace in code is significant and visible to the reader. (#327)>
 
 <code #code:sh-code-block-2>
 <``` r .cell options="setup, echo=FALSE" | x <- 1 ```>
@@ -87,9 +93,9 @@ whitespace in code is significant and visible to the reader. (#327)*
 <``` r .cell options="setup, echo=FALSE" | x <- 1 ```>
 </minipage>
 
-*A code cell imported from Quarto or R Markdown: its language, the class `cell`, and
-its header's label and options in `options`, kept for export and not shown. Nothing
-runs.*
+<i | A code cell imported from Quarto or R Markdown: its language, the class <`cell`>, and
+its header's label and options in <`options`>, kept for export and not shown. Nothing
+runs.>
 
 <code-block #code:sh-code-block-3>
 ```python #code:fence
@@ -103,9 +109,9 @@ print(1)
 ```
 </minipage>
 
-*A Markdown fence is the same code block. Its first line is read as the
+<i | A Markdown fence is the same code block. Its first line is read as the
 sign's opener, so it takes an id, classes and attributes as the sign does.
-Its text is the lines between the fences. (#480)*
+Its text is the lines between the fences. (#480)>
 
 <code #code:sh-code-block-4>
 <``` this is all content ```>
@@ -115,26 +121,30 @@ Its text is the lines between the fences. (#480)*
 <``` this is all content ```>
 </minipage>
 
-*The no-pipe form: the entire body is opaque content with no language
-extraction.*
+<i | The no-pipe form: the entire body is opaque content with no language
+extraction.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `options` | kwarg |  | A code cell's label and options, as its header wrote them. |
 | `src` | kwarg |  | An @id reference (Option A / #313) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and renders its opaque bytes as the code block's verbatim body — e.g. |
+</table>
 
-<section #sec:sh-display-math | `<math>` and `<$$ … $$>`>
+<# #sec:sh-display-math | <`<math>`> and <`<$$ … $$>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *display-math*. Compiles to eHTML `<display-math>`.
+Semantic role: <i | display-math>. Compiles to eHTML <`<display-math>`>.
 
 Registers:
 
-- Canonical: `<display-math>`
-- Alias: `<math>`
+<list>
+<li> Canonical: <`<display-math>`>
+<li> Alias: <`<math>`>
+</list>
 
 <code #code:sh-display-math-1>
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
@@ -144,15 +154,15 @@ Registers:
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </minipage>
 
-*The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;
+<i | The <`$$`> sigil. Display-mode LaTeX rendered by KaTeX on its own line;
 numbered by its label (the equation number is appended after the KaTeX
-output). A display with no label has no number.*
+output). A display with no label has no number.>
 
-<code-block #code:sh-display-math-2>
+<``` #code:sh-display-math-2 |
 <math>
 E = mc^2
 </math>
-</code-block>
+```>
 
 <minipage #mp:sh-display-math-2 -numbered>
 <math>
@@ -160,9 +170,9 @@ E = mc^2
 </math>
 </minipage>
 
-*The long-form `<math>` alias — semantically identical to the `<$$ … $$>`
-sigil, rewritten to canonical `<display-math>` at the gate. Use the long
-form for multi-line source or explicit tag bounds; the sigil for brevity.*
+<i | The long-form <`<math>`> alias — semantically identical to the <`<$$ … $$>`>
+sigil, rewritten to canonical <`<display-math>`> at the gate. Use the long
+form for multi-line source or explicit tag bounds; the sigil for brevity.>
 
 <code #code:sh-display-math-3>
 <$$ #eqn:sums align | x &= a + b \\ &= c $$>
@@ -172,15 +182,15 @@ form for multi-line source or explicit tag bounds; the sigil for brevity.*
 <$$ #eqn:sums align | x &= a + b \\ &= c $$>
 </minipage>
 
-*A leading word names the LaTeX environment: here two rows of `align`,
-aligned at their equals signs. One number for the display.*
+<i | A leading word names the LaTeX environment: here two rows of <`align`>,
+aligned at their equals signs. One number for the display.>
 
-<code-block #code:sh-display-math-4>
+<``` #code:sh-display-math-4 |
 <math gather>
 a + b = c \\
 d = e
 </math>
-</code-block>
+```>
 
 <minipage #mp:sh-display-math-4 -numbered>
 <math gather>
@@ -189,8 +199,8 @@ d = e
 </math>
 </minipage>
 
-*The long form takes the word the same way. Write an environment's rows in
-the sigil or the long form, which keep `\\` as typed.*
+<i | The long form takes the word the same way. Write an environment's rows in
+the sigil or the long form, which keep <`\\`> as typed.>
 
 <code #code:sh-display-math-5>
 <$$ pmatrix | 1 & 2 \\ 3 & 4 $$>
@@ -200,8 +210,8 @@ the sigil or the long form, which keep `\\` as typed.*
 <$$ pmatrix | 1 & 2 \\ 3 & 4 $$>
 </minipage>
 
-*The matrix and cases families are words too; the `environment` list
-above holds every word.*
+<i | The matrix and cases families are words too; the <`environment`> list
+above holds every word.>
 
 <code #code:sh-display-math-6>
 <$$ align* | u &= v \\ &= w $$>
@@ -211,15 +221,15 @@ above holds every word.*
 <$$ align* | u &= v \\ &= w $$>
 </minipage>
 
-*A starred environment is the word with `-numbered`: this display is
-`align -numbered`, with no number.*
+<i | A starred environment is the word with <`-numbered`>: this display is
+<`align -numbered`>, with no number.>
 
-<code-block #code:sh-display-math-7>
+<``` #code:sh-display-math-7 |
 <align>
 x^2 + y^2 &= z^2 \\
 a + b &= c
 </align>
-</code-block>
+```>
 
 <minipage #mp:sh-display-math-7 -numbered>
 <align>
@@ -228,15 +238,15 @@ a + b &= c
 </align>
 </minipage>
 
-*The `align` shorthand: the same display as `<math align>`. The rows are
-the environment's body, aligned at their equals signs.*
+<i | The <`align`> shorthand: the same display as <`<math align>`>. The rows are
+the environment's body, aligned at their equals signs.>
 
-<code-block #code:sh-display-math-8>
+<``` #code:sh-display-math-8 |
 <cases>
 x^2 & \text{if } x \ge 0 \\
 -x^2 & \text{if } x < 0
 </cases>
-</code-block>
+```>
 
 <minipage #mp:sh-display-math-8 -numbered>
 <cases>
@@ -245,15 +255,15 @@ x^2 & \text{if } x \ge 0 \\
 </cases>
 </minipage>
 
-*The `cases` shorthand: a piecewise definition, each case a value and a
-condition.*
+<i | The <`cases`> shorthand: a piecewise definition, each case a value and a
+condition.>
 
-<code-block #code:sh-display-math-9>
+<``` #code:sh-display-math-9 |
 <matrix>
 1 & 2 \\
 3 & 4
 </matrix>
-</code-block>
+```>
 
 <minipage #mp:sh-display-math-9 -numbered>
 <matrix>
@@ -262,15 +272,15 @@ condition.*
 </matrix>
 </minipage>
 
-*The `matrix` shorthand: a 2×2 matrix with no delimiters (`pmatrix` and
-its kin add them, as words).*
+<i | The <`matrix`> shorthand: a 2×2 matrix with no delimiters (<`pmatrix`> and
+its kin add them, as words).>
 
-<code-block #code:sh-display-math-10>
+<``` #code:sh-display-math-10 |
 <eqnarray>
 f(x) &=& x^2 \\
 g(x) &=& 2x
 </eqnarray>
-</code-block>
+```>
 
 <minipage #mp:sh-display-math-10 -numbered>
 <eqnarray>
@@ -279,25 +289,29 @@ g(x) &=& 2x
 </eqnarray>
 </minipage>
 
-*The `eqnarray` shorthand, for LaTeX source that uses it; prefer `align`
-in new documents.*
+<i | The <`eqnarray`> shorthand, for LaTeX source that uses it; prefer <`align`>
+in new documents.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `environment` | format-word | `equation` `align` `gather` `alignat` `eqnarray` `cases` `dcases` `rcases` `matrix` `pmatrix` `bmatrix` `Bmatrix` `vmatrix` `Vmatrix` `smallmatrix` | The LaTeX environment whose body the display's content is; no word means `equation`. |
 | `+numbered` / `-numbered` | flag |  | Whether this equation is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
+</table>
 
-<section #sec:sh-inline-code | `<inline-code>`>
+<# #sec:sh-inline-code | <`<inline-code>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *inline-code*. Compiles to eHTML `<inline-code>`.
+Semantic role: <i | inline-code>. Compiles to eHTML <`<inline-code>`>.
 
 Registers:
 
-- Canonical: `<inline-code>`
+<list>
+<li> Canonical: <`<inline-code>`>
+</list>
 
 <code #code:sh-inline-code-1>
 Assign with <` x = 1 `> at the top of the function.
@@ -307,12 +321,12 @@ Assign with <` x = 1 `> at the top of the function.
 Assign with <` x = 1 `> at the top of the function.
 </minipage>
 
-*The single-backtick sigil. With no pipe, the whole body is opaque
-code content rendered as &lt;code&gt; (the same output as a markdown
+<i | The single-backtick sigil. With no pipe, the whole body is opaque
+code content rendered as \<code\> (the same output as a markdown
 backtick span). Whitespace in code is significant and preserved, so
-the pipe-form padding stays INSIDE the &lt;code&gt;. (#327) Code that holds
+the pipe-form padding stays INSIDE the \<code\>. (#327) Code that holds
 the sigil's own closer, or begins with a backtick, goes in the long form,
-&lt;inline-code&gt; … &lt;/inline-code&gt;. (#488)*
+\<inline-code\> … \</inline-code\>. (#488)>
 
 <code #code:sh-inline-code-2>
 Call <` python | factorial(n) `> to recurse.
@@ -322,9 +336,9 @@ Call <` python | factorial(n) `> to recurse.
 Call <` python | factorial(n) `> to recurse.
 </minipage>
 
-*The first positional token before the pipe is the language, emitted
-as a `language-X` class on the &lt;code&gt; (discoverable by highlighters;
-the interpreter applies no highlighting itself).*
+<i | The first positional token before the pipe is the language, emitted
+as a <`language-X`> class on the \<code\> (discoverable by highlighters;
+the interpreter applies no highlighting itself).>
 
 <code #code:sh-inline-code-3>
 The code sign is <inline-code><` … `></inline-code>.
@@ -334,18 +348,20 @@ The code sign is <inline-code><` … `></inline-code>.
 The code sign is <inline-code><` … `></inline-code>.
 </minipage>
 
-*The long form, for code the sigil cannot hold: here the code holds the
-sigil's own closer. It is read as it stands up to its closing tag. (#488)*
+<i | The long form, for code the sigil cannot hold: here the code holds the
+sigil's own closer. It is read as it stands up to its closing tag. (#488)>
 
-<section #sec:sh-inline-math | `<inline-math>`>
+<# #sec:sh-inline-math | <`<inline-math>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *inline-math*. Compiles to eHTML `<inline-math>`.
+Semantic role: <i | inline-math>. Compiles to eHTML <`<inline-math>`>.
 
 Registers:
 
-- Canonical: `<inline-math>`
+<list>
+<li> Canonical: <`<inline-math>`>
+</list>
 
 <code #code:sh-inline-math-1>
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
@@ -355,5 +371,5 @@ The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </minipage>
 
-*The `$` sigil. Opaque LaTeX content rendered inline by KaTeX and
-wrapped in &lt;inline-math&gt; for CSS targeting.*
+<i | The <`$`> sigil. Opaque LaTeX content rendered inline by KaTeX and
+wrapped in \<inline-math\> for CSS targeting.>

@@ -1,18 +1,20 @@
 The running-text unit — the paragraph.
 
-<section #eh-p | `<p>`>
+<# #eh-p | <`<p>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<p>` · JATS `p` (maps) · `content` `prose` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<p>`> · JATS <`p`> (maps) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `normal` `lead` `intro` `abstract` `summary` `other` | Optional classification of the paragraph's role. |
+</table>
 
-Produced by: canonical `<p>`.
+Produced by: canonical <`<p>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
 <code #code:eh-p-1>
 <p | A simple paragraph.>
@@ -30,10 +32,10 @@ A paragraph written without explicit tags.
 A paragraph written without explicit tags.
 </minipage>
 
-*In most cases, paragraphs do not need to be written with explicit
+<i | In most cases, paragraphs do not need to be written with explicit
 tags. Plain markdown handles paragraph separation: blank lines
-delineate paragraphs. The explicit &lt;p&gt; form is used when attributes
-(id, classes, type) are needed.*
+delineate paragraphs. The explicit \<p\> form is used when attributes
+(id, classes, type) are needed.>
 
 <code #code:eh-p-3>
 <p type=lead | The opening paragraph of an article.>

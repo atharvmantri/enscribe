@@ -1,16 +1,18 @@
 The document’s skeleton — containers, regions, sections, the website page-set, and the section break.
 
-<section #sec:sh-article | `<article>`>
+<# #sec:sh-article | <`<article>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *article*. Compiles to eHTML `<article>`.
+Semantic role: <i | article>. Compiles to eHTML <`<article>`>.
 
 Registers:
 
-- Canonical: `<article>`
+<list>
+<li> Canonical: <`<article>`>
+</list>
 
-<code-block #code:sh-article-1>
+<``` #code:sh-article-1 |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -22,7 +24,7 @@ The paper begins here.
 
 <section | Conclusion>
 The paper concludes here.
-</code-block>
+```>
 
 <minipage #mp:sh-article-1 -numbered>
 <meta type=article>
@@ -38,13 +40,13 @@ The paper begins here.
 The paper concludes here.
 </minipage>
 
-*Typical authoring path: &lt;meta type=article&gt; at the top with no
-&lt;article&gt; wrapper. The structural plugin generates the &lt;article&gt;
-container and the three region wrappers. &lt;title&gt; in &lt;meta&gt; is
-promoted to &lt;article-title&gt;; &lt;meta&gt; itself survives inside
-&lt;article-front&gt;.*
+<i | Typical authoring path: \<meta type=article\> at the top with no
+\<article\> wrapper. The structural plugin generates the \<article\>
+container and the three region wrappers. \<title\> in \<meta\> is
+promoted to \<article-title\>; \<meta\> itself survives inside
+\<article-front\>.>
 
-<code-block #code:sh-article-2>
+<``` #code:sh-article-2 |
 <article | The Effect of Elephants on Climate>
 <meta>
   <author | Jane Goodall>
@@ -52,7 +54,7 @@ promoted to &lt;article-title&gt;; &lt;meta&gt; itself survives inside
 
 <section | Introduction>
 The paper begins here.
-</code-block>
+```>
 
 <minipage #mp:sh-article-2 -numbered>
 <article | The Effect of Elephants on Climate>
@@ -64,18 +66,18 @@ The paper begins here.
 The paper begins here.
 </minipage>
 
-*Explicit-form escape hatch: &lt;article | Title&gt;. The structural plugin
-respects the explicit wrapper. Pipe content from &lt;article&gt; becomes
-&lt;article-title&gt;, placed as the first child of &lt;meta&gt; (creating
-&lt;meta&gt; if absent, or appending if present).*
+<i | Explicit-form escape hatch: \<article | Title\>. The structural plugin
+respects the explicit wrapper. Pipe content from \<article\> becomes
+\<article-title\>, placed as the first child of \<meta\> (creating
+\<meta\> if absent, or appending if present).>
 
-<code-block #code:sh-article-3>
+<``` #code:sh-article-3 |
 <section | Introduction>
 The introduction.
 
 <section | Conclusion>
 The conclusion.
-</code-block>
+```>
 
 <minipage #mp:sh-article-3 -numbered>
 <section | Introduction>
@@ -85,58 +87,68 @@ The introduction.
 The conclusion.
 </minipage>
 
-*No &lt;meta&gt; and no &lt;article&gt; declared. The structural plugin assumes
+<i | No \<meta\> and no \<article\> declared. The structural plugin assumes
 article-shaped (the default) and wraps the sections in an implicit
-article. &lt;article-front&gt; is omitted because there's no metadata.*
+article. \<article-front\> is omitted because there's no metadata.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` (default `arabic`) |  |
 | `note-position` | kwarg | `bottom` `margin` (default `bottom`) | Document-level note render mode (#33): |
+</table>
 
-<section #sec:sh-article-back | `<article-back>`>
+<# #sec:sh-article-back | <`<article-back>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *article-back*. Compiles to eHTML `<article-back>`.
-
-Registers:
-
-- Canonical: `<article-back>`
-
-<section #sec:sh-article-body | `<article-body>`>
-
-<sub-section | General Usage>
-
-Semantic role: *article-body*. Compiles to eHTML `<article-body>`.
+Semantic role: <i | article-back>. Compiles to eHTML <`<article-back>`>.
 
 Registers:
 
-- Canonical: `<article-body>`
+<list>
+<li> Canonical: <`<article-back>`>
+</list>
 
-<section #sec:sh-article-front | `<article-front>`>
+<# #sec:sh-article-body | <`<article-body>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *article-front*. Compiles to eHTML `<article-front>`.
-
-Registers:
-
-- Canonical: `<article-front>`
-
-<section #sec:sh-book | `<book>`>
-
-<sub-section | General Usage>
-
-Semantic role: *book*. Compiles to eHTML `<book>`.
+Semantic role: <i | article-body>. Compiles to eHTML <`<article-body>`>.
 
 Registers:
 
-- Canonical: `<book>`
+<list>
+<li> Canonical: <`<article-body>`>
+</list>
 
-<code-block #code:sh-book-1>
+<# #sec:sh-article-front | <`<article-front>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | article-front>. Compiles to eHTML <`<article-front>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<article-front>`>
+</list>
+
+<# #sec:sh-book | <`<book>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | book>. Compiles to eHTML <`<book>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<book>`>
+</list>
+
+<``` #code:sh-book-1 |
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -149,16 +161,16 @@ Content here.
 <chapter | Modern populations>
 <section | African elephants>
 Content here.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*Typical authoring path: &lt;meta type=book&gt; at the top with no &lt;book&gt;
-wrapper. The structural plugin generates &lt;book&gt; + the three region
-wrappers. Each book-part contains its own &lt;meta&gt; with the promoted
-&lt;book-part-title&gt;; no &lt;book-part-meta&gt; wrapper.*
+<i | Typical authoring path: \<meta type=book\> at the top with no \<book\>
+wrapper. The structural plugin generates \<book\> + the three region
+wrappers. Each book-part contains its own \<meta\> with the promoted
+\<book-part-title\>; no \<book-part-meta\> wrapper.>
 
-<code-block #code:sh-book-2>
+<``` #code:sh-book-2 |
 <meta type=book>
   <title | The Comprehensive Guide>
   <author | Author Name>
@@ -174,76 +186,86 @@ Content.
 <part | Part II: Applications>
 <chapter | Practical Examples>
 Content.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` (default `arabic`) |  |
 | `note-position` | kwarg | `bottom` `margin` (default `bottom`) | Document-level note render mode (#33): |
+</table>
 
-<section #sec:sh-book-back | `<book-back>`>
+<# #sec:sh-book-back | <`<book-back>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *book-back*. Compiles to eHTML `<book-back>`.
-
-Registers:
-
-- Canonical: `<book-back>`
-
-<section #sec:sh-book-body | `<book-body>`>
-
-<sub-section | General Usage>
-
-Semantic role: *book-body*. Compiles to eHTML `<book-body>`.
+Semantic role: <i | book-back>. Compiles to eHTML <`<book-back>`>.
 
 Registers:
 
-- Canonical: `<book-body>`
+<list>
+<li> Canonical: <`<book-back>`>
+</list>
 
-<section #sec:sh-book-front | `<book-front>`>
+<# #sec:sh-book-body | <`<book-body>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *book-front*. Compiles to eHTML `<book-front>`.
-
-Registers:
-
-- Canonical: `<book-front>`
-
-<section #sec:sh-book-part | `<book-part>`>
-
-<sub-section | General Usage>
-
-Semantic role: *book-part*. Compiles to eHTML `<book-part>`.
+Semantic role: <i | book-body>. Compiles to eHTML <`<book-body>`>.
 
 Registers:
 
-- Canonical: `<book-part>`
+<list>
+<li> Canonical: <`<book-body>`>
+</list>
 
-<code-block #code:sh-book-part-1>
+<# #sec:sh-book-front | <`<book-front>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | book-front>. Compiles to eHTML <`<book-front>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<book-front>`>
+</list>
+
+<# #sec:sh-book-part | <`<book-part>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | book-part>. Compiles to eHTML <`<book-part>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<book-part>`>
+</list>
+
+<``` #code:sh-book-part-1 |
 <chapter | Origins>
 Content of the chapter.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<code-block #code:sh-book-part-2>
+<``` #code:sh-book-part-2 |
 <part | Part I: Foundations>
 <chapter | First Chapter>
 Content.
 
 <chapter | Second Chapter>
 Content.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<code-block #code:sh-book-part-3>
+<``` #code:sh-book-part-3 |
 <preface | A Note from the Author>
 I wrote this book because...
 
@@ -252,27 +274,28 @@ Body content.
 
 <appendix | Notation>
 Notation conventions used in this book.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*The structural plugin places the preface in book-front, the chapter
-in book-body, and the appendix in book-back based on book-part-type.*
+<i | The structural plugin places the preface in book-front, the chapter
+in book-body, and the appendix in book-back based on book-part-type.>
 
-<code-block #code:sh-book-part-4>
+<``` #code:sh-book-part-4 |
 <chapter #ch:start />
 The chapter content begins here.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*A chapter with no title. The tag holds nothing; the chapter's text
+<i | A chapter with no title. The tag holds nothing; the chapter's text
 follows it, because a chapter tag never encloses the chapter (its long
 form encloses the title, as the pipe does). The chapter gets an empty
-title, and with number-sections on, its number is its heading.*
+title, and with number-sections on, its number is its heading.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `chapter` `part` `appendix` `preface` `foreword` `introduction` `conclusion` `glossary` `dedication` `afterword` `colophon` `other` | The kind of book-part. |
@@ -280,16 +303,19 @@ title, and with number-sections on, its number is its heading.*
 | `note-position` | kwarg | `bottom` `margin` | Document-level note render mode (#33): |
 | `+listed` / `-listed` | flag | default on | Whether this book-part appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this book-part participates in numbering. |
+</table>
 
-<section #sec:sh-hr | `<hr>`>
+<# #sec:sh-hr | <`<hr>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *hr*. Compiles to eHTML `<hr>`.
+Semantic role: <i | hr>. Compiles to eHTML <`<hr>`>.
 
 Registers:
 
-- Canonical: `<hr>`
+<list>
+<li> Canonical: <`<hr>`>
+</list>
 
 <code #code:sh-hr-1>
 <hr>
@@ -307,13 +333,13 @@ Registers:
 <hr type=scene-break>
 </minipage>
 
-<code-block #code:sh-hr-3>
+<``` #code:sh-hr-3 |
 <p | First paragraph.>
 
 <hr type=ornamental>
 
 <p | Second paragraph after a thematic break.>
-</code-block>
+```>
 
 <minipage #mp:sh-hr-3 -numbered>
 <p | First paragraph.>
@@ -323,79 +349,93 @@ Registers:
 <p | Second paragraph after a thematic break.>
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `scene-break` `section-break` `ornamental` `decorative` `other` | Optional classification of the thematic break's role. |
+</table>
 
-<section #sec:sh-item | `<item>`>
+<# #sec:sh-item | <`<item>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *navigation-item*. Compiles to eHTML `<item>`.
+Semantic role: <i | navigation-item>. Compiles to eHTML <`<item>`>.
 
 Registers:
 
-- Canonical: `<item>`
+<list>
+<li> Canonical: <`<item>`>
+</list>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `src` | kwarg |  | For an EXTERNAL page: |
+</table>
 
-<section #sec:sh-nav | `<nav>`>
+<# #sec:sh-nav | <`<nav>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *navigation*. Compiles to eHTML `<nav>`.
-
-Registers:
-
-- Canonical: `<nav>`
-
-<section #sec:sh-nav-group | `<nav-group>`>
-
-<sub-section | General Usage>
-
-Semantic role: *navigation-group*. Compiles to eHTML `<nav-group>`.
+Semantic role: <i | navigation>. Compiles to eHTML <`<nav>`>.
 
 Registers:
 
-- Canonical: `<nav-group>`
+<list>
+<li> Canonical: <`<nav>`>
+</list>
 
-<sub-section | Arguments>
+<# #sec:sh-nav-group | <`<nav-group>`> #>
 
+<## General Usage ##>
+
+Semantic role: <i | navigation-group>. Compiles to eHTML <`<nav-group>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<nav-group>`>
+</list>
+
+<## Arguments ##>
+
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `title` | kwarg |  | The group's display label — its heading in the top bar (a dropdown) and the sidebar (an expandable node). |
+</table>
 
-<section #sec:sh-section | `<section>`>
+<# #sec:sh-section | <`<section>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *section*. Compiles to eHTML `<section>`.
+Semantic role: <i | section>. Compiles to eHTML <`<section>`>.
 
 Registers:
 
-- Canonical: `<section>`
+<list>
+<li> Canonical: <`<section>`>
+</list>
 
-<code-block #code:sh-section-1>
+<``` #code:sh-section-1 |
 <section | Introduction>
 The paper begins here.
-</code-block>
+```>
 
 <minipage #mp:sh-section-1 -numbered>
 <section | Introduction>
 The paper begins here.
 </minipage>
 
-<code-block #code:sh-section-2>
+<``` #code:sh-section-2 |
 <section #methods sec-type=methods | Methods>
 <section-subtitle | A description of our experimental approach>
 The methods used in this study were as follows.
-</code-block>
+```>
 
 <minipage #mp:sh-section-2 -numbered>
 <section #methods sec-type=methods | Methods>
@@ -403,7 +443,7 @@ The methods used in this study were as follows.
 The methods used in this study were as follows.
 </minipage>
 
-<code-block #code:sh-section-3>
+<``` #code:sh-section-3 |
 <section | Results>
 Results paragraph.
 
@@ -412,7 +452,7 @@ Sub-section content.
 
 <sub-section | Qualitative observations>
 Sub-section content.
-</code-block>
+```>
 
 <minipage #mp:sh-section-3 -numbered>
 <section | Results>
@@ -425,36 +465,40 @@ Sub-section content.
 Sub-section content.
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `sec-type` | kwarg | `intro` `methods` `results` `discussion` `conclusion` `supplementary` `materials` `references` `other` | Optional classification of the section's role. |
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` `none` | Override the inherited numbering style for this section. |
 | `+listed` / `-listed` | flag | default on | Whether this section appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this section participates in heading numbering. |
+</table>
 
-<section #sec:sh-sub-section | `<sub-section>`>
+<# #sec:sh-sub-section | <`<sub-section>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *sub-section*. Compiles to eHTML `<sub-section>`.
+Semantic role: <i | sub-section>. Compiles to eHTML <`<sub-section>`>.
 
 Registers:
 
-- Canonical: `<sub-section>`
+<list>
+<li> Canonical: <`<sub-section>`>
+</list>
 
-<code-block #code:sh-sub-section-1>
+<``` #code:sh-sub-section-1 |
 <sub-section | Quantitative analysis>
 Sub-section content.
-</code-block>
+```>
 
 <minipage #mp:sh-sub-section-1 -numbered>
 <sub-section | Quantitative analysis>
 Sub-section content.
 </minipage>
 
-<code-block #code:sh-sub-section-2>
+<``` #code:sh-sub-section-2 |
 <section | Results>
 <sub-section | Statistical methods>
 Sub-section content.
@@ -464,7 +508,7 @@ Sub-sub-section content.
 
 <sub-section | Sensitivity analyses>
 Sub-section content.
-</code-block>
+```>
 
 <minipage #mp:sh-sub-section-2 -numbered>
 <section | Results>
@@ -478,36 +522,40 @@ Sub-sub-section content.
 Sub-section content.
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `sec-type` | kwarg | `intro` `methods` `results` `discussion` `conclusion` `supplementary` `materials` `references` `other` | Same values as &lt;section&gt;. |
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` `none` |  |
 | `+listed` / `-listed` | flag | default on | Whether this sub-section appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this sub-section participates in heading numbering. |
+</table>
 
-<section #sec:sh-sub-sub-section | `<sub-sub-section>`>
+<# #sec:sh-sub-sub-section | <`<sub-sub-section>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *sub-sub-section*. Compiles to eHTML `<sub-sub-section>`.
+Semantic role: <i | sub-sub-section>. Compiles to eHTML <`<sub-sub-section>`>.
 
 Registers:
 
-- Canonical: `<sub-sub-section>`
+<list>
+<li> Canonical: <`<sub-sub-section>`>
+</list>
 
-<code-block #code:sh-sub-sub-section-1>
+<``` #code:sh-sub-sub-section-1 |
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
-</code-block>
+```>
 
 <minipage #mp:sh-sub-sub-section-1 -numbered>
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
 </minipage>
 
-<code-block #code:sh-sub-sub-section-2>
+<``` #code:sh-sub-sub-section-2 |
 <section | Methods>
 <sub-section | Statistical methods>
 <sub-sub-section | Regression>
@@ -515,7 +563,7 @@ Linear regression was performed.
 
 <sub-sub-section | Sensitivity testing>
 Sensitivity tests were performed.
-</code-block>
+```>
 
 <minipage #mp:sh-sub-sub-section-2 -numbered>
 <section | Methods>
@@ -527,11 +575,13 @@ Linear regression was performed.
 Sensitivity tests were performed.
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `sec-type` | kwarg | `intro` `methods` `results` `discussion` `conclusion` `supplementary` `materials` `references` `other` |  |
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` `none` |  |
 | `+listed` / `-listed` | flag | default on | Whether this sub-sub-section appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this sub-sub-section participates in heading numbering. |
+</table>
