@@ -2,7 +2,7 @@
  "pandoc": "3.10",
  "from": "quarto.lua-smart",
  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
- "source-sha256": "b93d84120e7ca506b011532d46286629475d8d27cea60f98f3bb8dee721fecd9",
+ "source-sha256": "2ab5170bcc898854172bf474fe2b70b8c9d8f0d56a54f4ac3ae66bbbcb096281",
  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
  "tree": {
   "pandoc-api-version": [
@@ -245,15 +245,6 @@
      }
     ]
    },
-   "bibliography": {
-    "t": "MetaInlines",
-    "c": [
-     {
-      "t": "Str",
-      "c": "refs.bib"
-     }
-    ]
-   },
    "crossref": {
     "t": "MetaMap",
     "c": {
@@ -391,57 +382,6 @@
      {
       "t": "Str",
       "c": "SUBQ1"
-     }
-    ]
-   },
-   "title": {
-    "t": "MetaInlines",
-    "c": [
-     {
-      "t": "Str",
-      "c": "Thermal"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "decay"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "of"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "coffee"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "in"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "insulated"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "cups"
      }
     ]
    },
@@ -3491,7 +3431,7 @@
   ],
   "log": [
    {
-    "line": 163,
+    "line": 161,
     "type": "QuartoPassageLeftOut",
     "words": ".content-visible when-format=\"pdf\""
    }
