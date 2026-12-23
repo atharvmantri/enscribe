@@ -209,7 +209,7 @@
       "id": "RQ-INL-S3",
       "area": "RQ-INL",
       "kind": "S",
-      "asserts": "inline `code` that cannot fit on a line of its own breaks where it reaches the edge of the column (`overflow-wrap: break-word`), so a long path or address in a sentence never makes the page scroll sideways on a phone. Code that fits on a line is not broken: it moves to the next line whole. In a table cell, code keeps its whole width: `break-word`, unlike `anywhere`, leaves a column's narrowest width as it is, so a table too wide for the column scrolls inside its own box (`RQ-FRM-S3`) and its code reads whole. (Code in a code block keeps its lines, and its box scrolls.)"
+      "asserts": "inline `code` that cannot fit on a line of its own breaks where it reaches the edge of the column (`overflow-wrap: break-word`), so a long path or address in a sentence never makes the page scroll sideways on a phone. The rule adds a break only where nothing else lets the line break: code that fits on a line of its own is not broken by it, and a line still breaks where a browser already breaks it, such as after a hyphen. It breaks no code in a table: `break-word`, unlike `anywhere`, leaves a column's narrowest width as it is, so a table too wide for the column scrolls inside its own box (`RQ-FRM-S3`), as before. (Code in a code block keeps its lines, and its box scrolls.)"
     },
     {
       "id": "RQ-INL-M2",
