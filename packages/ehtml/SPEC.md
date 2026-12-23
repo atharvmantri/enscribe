@@ -167,8 +167,10 @@ an HTML tag. `<ul>` and `<ol>` get their tip when `<list>` has an entry of its o
 
 ### What an attribute or a tag's words hold in HTML (`html_key`, `html_words`)
 
-Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. Two elements write in HTML what the
-shorthand writes another way, and their files say how. `xref` declares `html_key: target`: the reference's
+Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. A bare word is written as the
+attribute its entry names for it (the `name` of its entry in `positional`): `<code-block js>` is
+`<emd-code-block language="js">`, and `<table csv>` is `<emd-table format="csv">`. Two elements, besides, write in
+HTML what the shorthand writes another way, and their files say how. `xref` declares `html_key: target`: the reference's
 key, `@fig:cup` in the shorthand, is the attribute `target` in HTML. `cite` declares `html_words: arguments`:
 the citation's items, which the shorthand writes after the tag's name (`<cite see @lee2020, p. 4>`), are
 the tag's words in HTML (`<emd-cite>see @lee2020, p. 4</emd-cite>`). The reader of HTML documents reads both
