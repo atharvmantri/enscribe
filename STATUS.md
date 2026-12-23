@@ -128,6 +128,7 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 - [x] Standalone by default ([#414](https://github.com/enscribejs/enscribe/issues/414); extended to `build --single-page` in [#454](https://github.com/enscribejs/enscribe/issues/454)) — `render`, `import`, `import-jats`, and `build --single-page` emit a complete, styled **standalone HTML page** by default (doctype + a derived `<title>` + the default stylesheet inlined); `--fragment` emits the bare eHTML fragment, and `--css` / `--emit-css` / `--title` frame the page, with flag-contradiction guards. `build --single-page` was the one output mode #414 left behind (it kept emitting the pre-#414 headless fragment); #454 also brought its single-scroll book interface's `<config>` book-navigation family alive. Specified in `notes/specs/delivery-modes.md`
 - [x] Diagnostics wave ([#401](https://github.com/enscribejs/enscribe/issues/401)/[#403](https://github.com/enscribejs/enscribe/issues/403)/[#412](https://github.com/enscribejs/enscribe/issues/412)) — riding the same seam: `<config>` and per-note placement **values** are validated (an unrecognized value warns and keeps the default — #401, extended to per-note placement in [#432](https://github.com/enscribejs/enscribe/issues/432)); **duplicate ids** across the cross-reference / site / note registries warn on both surfaces (#403); and a lossy JATS / pandoc import leaves a visible `??import:…??` **loss placeholder** with a full CLI accounting (#412)
 - [x] Zero-unexplained-warnings guard + assembly hardening ([#425](https://github.com/enscribejs/enscribe/issues/425)/[#426](https://github.com/enscribejs/enscribe/issues/426)/[#427](https://github.com/enscribejs/enscribe/issues/427)/[#428](https://github.com/enscribejs/enscribe/issues/428)) — the flagship builds with **zero unexplained warnings**, locked by the `check:docs-clean` guard whose allowlist names each justified survivor (#425); the assembly gate detects on **parsed structure**, never raw text, so a fenced `<include src>` example never triggers assembly (#426); anonymous page-less messages are **categorically rejected** and the cross-reference rules get ruleIds (#427); and the two-phase website build numbers a **clone**, never the shared tree, so no page double-transforms (#428)
+- [x] Failures in plain words ([#579](https://github.com/enscribejs/enscribe/issues/579), [#713](https://github.com/enscribejs/enscribe/issues/713)) — an error the command did not expect is one line, `enscribe: <its message>`, never a stack; output cut short by its reader (`| head -1`) ends quietly; a file that cannot be read is said without Node's error code or the path it tried (`no such file or directory`), by one function, `core/read-failure.js` (`notes/specs/principles.md`)
 
 ## Interoperability — JATS
 
@@ -182,8 +183,9 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 
 ## Current position
 
-**v0.4.0 is the published release**, with a substantial arc shipped on `main`
-since — **book navigation** ([#221](https://github.com/enscribejs/enscribe/issues/221)),
+**The published release is the newest dated section of `CHANGELOG.md`**, and its "Unreleased"
+section says what `main` holds beyond it. Since v0.4.0 the releases gained a substantial arc —
+**book navigation** ([#221](https://github.com/enscribejs/enscribe/issues/221)),
 the **live app-shell render** + the **live book/article edit loop** (preview-only;
 [#203](https://github.com/enscribejs/enscribe/issues/203) / #215 / #216), the
 **separate-pages book build** ([#205](https://github.com/enscribejs/enscribe/issues/205)),

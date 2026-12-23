@@ -60,6 +60,7 @@ import {
 } from '@enscribejs/enscribe';
 import { TAGS } from '@enscribejs/enscribe/core/html-tag';
 import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
+import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
 import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber } from './render-document.js';
@@ -333,9 +334,6 @@ export const EDITOR_FILES = { engine: 'enscribe.browser.global.js', editor: 'edi
 const REFERENCES_FILE = 'enscribe-references.json';
 const SOURCE_FILE = 'enscribe-source.json';
 
-/** Why a file could not be read, without the path that Node puts behind it: `ENOENT: no such file or directory, open '/…'`. */
-const plainReason = (message) => /^[A-Z][A-Z0-9_]*: ([^,]+)/.exec(message)?.[1] ?? 'it could not be read';
-
 /**
  * A page's source: its main file and every file it reads, by its one name, as text. The run's record names them
  * (#626). A file that could not be read is there too, with the reason in plain words: the computer's own words
@@ -349,9 +347,9 @@ function sourceFiles({ source, resolved }, file) {
   for (const [name, read] of file.data[ENSCRIBE_FILES_READ] ?? []) {
     if (name in files) continue;
     if (typeof read.content === 'string') files[name] = read.content;
-    else if (read.error != null) files[name] = { error: plainReason(read.error) };
+    else if (read.error != null) files[name] = { error: read.error };   // already plain: the one reader's words (core/read-failure.js)
     else if (read.document) {
-      try { files[name] = readFileSync(join(resolved.pageDir, name), 'utf8'); } catch (err) { files[name] = { error: plainReason(err.message) }; }
+      try { files[name] = readFileSync(join(resolved.pageDir, name), 'utf8'); } catch (err) { files[name] = { error: readFailureReason(err) }; }
     }
   }
   return files;
