@@ -26,6 +26,7 @@ import { run_tests as runDisplayLabelTests } from './display-label.test.js';
 import { run_tests as runCaptionAndNameTests } from './caption-and-name.test.js';
 import { run_tests as runEhtmlBuildTests } from './ehtml-build.test.js';
 import { run_tests as runBrowserRuleTests } from './browser-rule.test.js';
+import { run_tests as runEhtmlBrowserTests } from './ehtml-browser.test.js';
 import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
 import { run_tests as runRoundtripComplexTests } from './roundtrip-complex.test.js';
@@ -113,6 +114,7 @@ try {
   await runFilesTravelTests(); // #626: what travels with a document — the live folder, the one-file page, the run's words
   await runStaticPageFilesTests(); // #626: a page built into another folder takes the files it shows
   await runDiagnosticsTests(); // #402/#415: the reporting seam (three channels; Tier 2 browser recap)
+  await runEhtmlBrowserTests(); // first eHTML slice, test 1 and conditions c, d: the library on tea.html in a browser
   await runDarkVariantTests(); // #398: derived dark variants (baked blocks; hook; Tier 2 computed styles ×4 themes)
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
   await runNotesInSightTests(); // #773: every note a page marks is on it, and in sight once (Tier 2)

@@ -109,6 +109,7 @@ export async function openBrowser(driver, executablePath, { keepsPages = false }
           axRoles: async (sel, i) => [...(await p.locator(sel).nth(i).ariaSnapshot()).matchAll(/^\s*-\s*([a-z]+)/gm)].map((m) => m[1]),
         };
       },
+      version: () => browser.version(),   // the browser's name and version, for a test's report
       close: () => browser.close(),
     };
   }
@@ -148,6 +149,7 @@ export async function openBrowser(driver, executablePath, { keepsPages = false }
         },
       };
     },
+    version: () => browser.version(),   // the browser's name and version, for a test's report
     close: () => browser.close(),
   };
 }
