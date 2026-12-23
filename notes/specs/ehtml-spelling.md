@@ -305,9 +305,9 @@ element without one. A tag that stands in a line of text needs no such box. Thes
 hides the tags of `html_words`, are made from the vocabulary into the stylesheet, as the rule for every
 exhibit's label is. No compartment holds a `<style>`.
 
-These browsers build written compartments, by their own documentation. Enscribe's tests open a built file
-in Chrome and Firefox; Safari is expected to build it from 16.4, by WebKit's documentation, and is not
-tested.
+These browsers build written compartments, by their own documentation. A built file is tested in Chrome, by
+Enscribe's tests, and in Firefox, opened by hand; Safari is expected to build it from 16.4, by WebKit's
+documentation, and is not tested.
 
 | Browser | From version | Source |
 |---|---|---|

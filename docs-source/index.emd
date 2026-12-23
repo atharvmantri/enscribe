@@ -14,6 +14,7 @@
 		</nav-group>
 	<item src="design" | Design>
 	<item src="authoring_guide" | Authoring Guide>
+	<item src="html-documents" | Writing in HTML>
 	<nav-group +dropdown title="Reference">
 		<item src="enscribe_vocabulary" | Enscribe Shorthand Vocabulary>
 		<item src="ehtml" | eHTML Vocabulary>
