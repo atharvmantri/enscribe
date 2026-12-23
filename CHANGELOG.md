@@ -237,6 +237,8 @@ and the date. The commit log is the record of every change.
   (a stack trace) followed it.
 - When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
   quietly. Before, it ended with a page of program detail about a broken pipe.
+- A note, an id or a link in a table's cell inside a minipage leads where it should: the box renames it with its
+  other ids. Before, a note's mark in such a cell led nowhere, and a link to a row's anchor there found nothing.
 
 ## 0.5.1 — 2026-12-15
 
