@@ -6,9 +6,9 @@ A document can be written two ways. In **the shorthand**, the author writes a `.
 either into one tree, and every step that numbers, links or formats works on that tree.
 
 This spec says what an author may write in HTML: the names, what a tag carries, the forms that need
-care, where the parts Enscribe adds go, the strict and the loose mode, what a document is one to one
-with, and how Enscribe makes pages while both forms are in use. It does not say how the reader or the
-library is built.
+care, where the parts Enscribe adds go, the strict and the loose mode, how Enscribe reads an HTML
+document, what a document is one to one with, and how Enscribe makes pages while both forms are in use.
+It says what the reader and the library do; their code says how.
 
 In this spec, **eHTML** means the HTML an author writes, and **the page** means what a reader gets after
 Enscribe has done its work. `DESIGN.md` and some older specs still use "eHTML" for the page.
@@ -51,8 +51,17 @@ no list of names. A tag Enscribe builds and an author never writes, such as a se
 has no name.
 
 A shorthand alias has no name of its own. It is written with the name of the tag it stands for:
-`<figure>` is `<emd-fig>`, `<quote>` is `<blockquote>`, `<math>` is `<emd-display-math>`, and
-`<chapter>` is `<emd-book-part type="chapter">`.
+`<figure>` is `<emd-fig>`, `<quote>` is `<blockquote>`, and `<math>` is `<emd-display-math>`.
+
+**A book's parts.** Each kind of book part (the words of `type=` in `book-part.md`) has a name of its own
+in both forms: a chapter is `<emd-chapter>` in HTML and `<chapter>` in the shorthand, an appendix is
+`<emd-appendix>` and `<appendix>`, and so on for every kind. Enscribe reads `<emd-book-part type="chapter">`
+as it reads `<emd-chapter>`. Two kinds have no HTML name of their own. `glossary` is the name of another
+tag, so a glossary part is written `<emd-book-part type="glossary">`; in the shorthand, `<glossary>` in a
+book stays the glossary part, as before. `other` names no kind, so it is written
+`<emd-book-part type="other">` and `<book-part type=other>`. Inside Enscribe each one is a book part with
+its kind in `type`, handled by the one book-part handler. `book-part.md` gives each kind's names, in its
+entry under `shorthand_expansions`, and the gate reads its short names from there.
 
 Why the hyphen: HTML never gives a hyphenated name a meaning of its own, and only such a name can be a
 custom element. HTML's parser breaks several names Enscribe's vocabulary uses: it reads `<title>`'s
@@ -62,9 +71,12 @@ written in; an `emd-` tag does not.
 
 Two checks hold the rule. The vocabulary's test (`packages/ehtml/test/data.test.js`) holds every tag an
 author writes to having a name, of the form `emd-` and its own name or a name with no hyphen, and no two
-tags to sharing one. The engine's test (`packages/enscribe/test/html-names.test.js`) holds a name with no
-hyphen to being HTML's own element, which a browser's parser keeps whole, and an `emd-` name to being a
-custom element name.
+tags to sharing one. It holds each kind of book part, except `other`, to having a shorthand name that is
+the kind, and each kind, except `glossary` and `other`, to having the HTML name `emd-` and the kind, which
+no other tag has.
+The engine's test (`packages/enscribe/test/html-names.test.js`) holds a name with no hyphen to being
+HTML's own element, which a browser's parser keeps whole, and an `emd-` name, a book part's included, to
+being a custom element name.
 
 ### HTML's structures inside Enscribe's tags
 
@@ -242,9 +254,9 @@ compartment does not reach it.
 
 **In two list tags.** The list of notes and the list of references are ordinary children of
 `<emd-endnotes>` and `<emd-bibliography>`, because a link cannot reach an element inside a compartment.
-The author may place either tag; where the author places neither, Enscribe adds it at the end of the
-root. Each entry Enscribe adds there is marked as Enscribe's (`data-emd-added`), so reading the document
-again skips it.
+The author may place either tag; where the author places neither, Enscribe adds it, near the end of the
+root (see "The two lists", below). Each entry Enscribe adds there is marked as Enscribe's
+(`data-emd-added`), so reading the document again skips it.
 
 **Before the library runs, or with JavaScript turned off,** a reader sees the author's tags with Enscribe's
 stylesheet. Its rules for numbers and labels apply only to tags the library has not defined
@@ -268,6 +280,72 @@ These browsers build written compartments, by their own documentation:
 MDN's page for the `<template>` element documents the attribute, and its compatibility data gives the
 same versions.
 
+### How Enscribe finds each tag's parts
+
+Enscribe makes the page it makes today, and each part of that page carries a link to the tag it was made
+from (see "The link", below). One function reads the page and the author's file together, and says for
+each `emd-` tag what goes in its compartment and which of the tag's children each slot shows. The function
+runs with no browser, so a test in Node can check it. The library calls it and puts what it says into the
+page; a built file will write the same result into the file.
+
+- **What the tag adds.** The outermost HTML that carries the tag's link is what the tag adds. The function
+  copies it into the tag's compartment.
+- **Where the author's words go.** Inside that copy, HTML that carries the link of one of the tag's
+  children becomes a slot, and the slot shows that child. So does HTML that carries the link of something
+  inside a child that has no HTML of its own. Slots that stand next to each other become one slot.
+- **A copy.** HTML that carries the link of something written elsewhere stays as Enscribe made it. So does
+  HTML that carries the link of something inside a child, away from that child's own HTML. A note's words
+  in the list of notes are such a copy.
+- **What Enscribe adds alone.** HTML with no link stays: a label, a number, a picture.
+- **A child no slot shows is not shown** in that place: a formula's TeX, a note's words where the note
+  stands, a citation's keys.
+- **A tag with no HTML of its own** gets one slot, which shows each of its children that has HTML on the
+  page, its own or that of something inside it. A table whose rows are written in HTML is such a tag: the
+  page's table is the author's, so the tag shows its caption and the author's table. `<emd-data>` shows
+  nothing, because nothing inside it has HTML.
+
+A theorem shows why a compartment can hold more than one slot. Its label holds the name, and the body
+follows the label:
+
+```html
+<emd-theorem id="thm:cool">
+  #shadow-root  <theorem-label>Theorem 1 (<slot name="slot-1"></slot>).</theorem-label> <slot name="slot-2"></slot>
+  <emd-name>Cooling</emd-name>
+  <p>A cup at <emd-inline-math>T_0</emd-inline-math> cools as …</p>
+</emd-theorem>
+```
+
+The library gives each compartment Enscribe's stylesheet and KaTeX's, since a page's stylesheet does not
+reach inside a compartment.
+
+**One link in two places.** A step can copy HTML it made, so HTML carrying one tag's link can stand in
+more than one place: a section's title could stand in its heading and in the contents. HTML that stands
+together, side by side under one parent, is one place. When a tag's HTML stands in more than one place,
+the function takes the first place in the page as the tag's own; every other place stays as Enscribe
+made it. The function names each such tag, and the tests of the tea document fail on any tag they do not
+list with the reason. Today the contents copies a title's words as plain text, which carries no link. The
+list of notes copies a note's words, and the margin notes copy them again: a tag written inside a note
+stands only in those copies, and is shown there, because a note shows no slot where it stands.
+
+**The two lists.** `endnotes.md` and `bibliography.md` each name, in `list_element`, the element of today's
+page that holds the list Enscribe makes for the tag. When the author placed the tag, that list carries the
+tag's link, and the library puts the list's content into the tag as ordinary children, each marked
+`data-emd-added`. When the author did not place it, the library adds the tag itself, marked
+`data-emd-added`, as the last child of the nearest tag around the list that carries a link: the root of an
+article, or a section whose notes are collected at its end. That tag's compartment shows it with a slot,
+where the list stands on today's page.
+
+**A built file names the same slots.** A browser builds a written compartment with no JavaScript, so
+nothing can tell it which child goes to which slot. It puts a child that carries `slot="…"` into the slot
+with that name, and every other child into the slot with no name. So the function names each slot. The
+slot that shows words written directly in the tag has no name; so does the one slot of a tag whose slot
+shows every child. Every other slot is named in order: `slot-1`, `slot-2`. In a built file, a child that
+goes to a named slot carries `slot="slot-1"`. That is the one attribute a built file adds to an author's
+tag, and reading a built file drops it. In a browser, the library puts each child into its slot itself, so
+the author's tags carry no added attribute. The function says when a compartment cannot be written this
+way: when the tag's words go to two slots, or when a child no slot shows stands beside a slot with no
+name. The tests hold the tea document to having no such compartment.
+
 ## Strict and loose
 
 **Loose** is the default. Any HTML may stand in the document. Enscribe acts on its own tags and leaves
@@ -282,13 +360,73 @@ still read.
 </emd-article>
 ```
 
+The reader reads the `<div>` as an **HTML element node**, `enscribeHtmlElement`: a node that holds the tag's
+name, its attributes as written, and its children, which the reader reads as it reads the rest of the
+document. The page writes it as the same element, with the same attributes, around what Enscribe made of
+its children: here the `<div class="box">` stays, and the reference inside it shows "figure 1". The
+shorthand has no such node. There, a tag outside the vocabulary is shown as typed, with a message, because
+in the shorthand it is most likely a typo.
+
+An `emd-` tag that is not in the vocabulary is flagged where it stands, in either mode. The reader reads it
+as an HTML element node too, so its words still show.
+
 **Strict** is a flag on the root: `<emd-article strict>`. Only the vocabulary's tags, by their names, and
 the HTML structures they hold (a list, a table's rows) may stand in the document. Any other tag is
 flagged where it stands, and the page still renders. When Enscribe writes a document from the shorthand
-as eHTML, it writes the flag, since such a document holds only the vocabulary.
+as eHTML, it writes the flag, since such a document holds only the vocabulary. The reader flags what the
+strict mode forbids: a tag outside the vocabulary, and an HTML name the vocabulary gives to no tag.
 
 Turning a loose document into shorthand, a native tag outside the vocabulary has no spelling. Enscribe
 writes it as a loss mark with a message (`<lost>`), as an import does.
+
+## Reading a document written in HTML
+
+Enscribe reads an HTML document with one reader, in the command line (`enscribe build tea.html`) and in a
+browser. The reader turns the root's elements into the tree the shorthand's reader makes from the same
+document, and every step after the reading is the same for both forms.
+
+- **A tag in the vocabulary** becomes the node the shorthand makes for it. Its attributes become its id,
+  classes, flags, settings and bare words, as "What a tag carries" says, by what the tag's file in the
+  vocabulary says of each. A reference's key comes from the setting its file names (`html_key` in
+  `ref.md`). A citation's words are its items, read by the citation item grammar, as the shorthand reads
+  them after the tag's name.
+- **The root** gives the document's class: `<emd-article>` becomes `type=article` on the document's
+  `<meta>`, and `<emd-book>` becomes `type=book`.
+- **A section or a book part** becomes its title, from its `<emd-title>`, with its body after it, as the
+  shorthand writes `<section #sec:method | Method>` before the section's paragraphs.
+- **Words written directly in a tag** that holds blocks become one paragraph, exactly where the shorthand
+  makes one (`recursive-content-spec.md`, "Single-paragraph unwrap").
+- **Spaces in words.** HTML shows a line break and the spaces around it as one space. The reader keeps a
+  line break in words, and drops the spaces and tabs that indent the next line or end the line before it,
+  as the shorthand's reader does. A browser shows the result as it shows the file.
+- **Mathematics, code and data** keep their text exactly. A table's rows written in HTML become the rows'
+  text, one row to a line, as the shorthand holds them.
+- **Each tag the reader makes is in the long form** (`form: 'long'`), the shorthand's `<tag>…</tag>`, which
+  HTML always is; a section and a book part are in the short form, because the reader writes their title
+  as their content, as the short form does.
+- **The parts Enscribe adds** to a built file, the written compartments and the children marked
+  `data-emd-added`, are skipped.
+
+**The link.** The reader numbers each element and each piece of text it reads, in the order of the file,
+and keeps the number on each tree node it makes from one, as `data.emdFrom`. A section also keeps the
+number of its `<emd-title>` (`data.emdTitleFrom`), and a table with rows in HTML the number of the author's
+`<table>` (`data.emdBodyFrom`), because the tree holds those as parts of the tag. The root's number rides on
+the tree's root. Every step keeps the numbers of the nodes it keeps. A step that puts new nodes in a node's
+place gives them the node's number: reference, citation and note resolution, the placing of the lists of
+notes and references, the structuring of the document and of each section's title. The page's writer gives
+each HTML node it makes from a tree node that node's number, in the HTML node's `data`, which is never
+written into the page. A document written in the shorthand has no numbers, so its page is the same as
+before, byte for byte.
+
+**Messages.** In the command line, a message about an HTML document names its line in the file, as a
+message about a `.emd` file names its line. In a browser, a message names the tag as the author wrote it,
+with its id or its target, and Enscribe hands the element itself to the browser's console, where a click
+shows it in the page. The library does not read the file a second time to find lines. A step's message
+names the tree node it is about, so that the library can find its element.
+
+**No step reads the file's text by position.** A step of the shorthand that cuts text out of the source by
+line and column runs only on nodes the shorthand's parser made; the reader's nodes hold their text
+themselves.
 
 ## One to one
 
