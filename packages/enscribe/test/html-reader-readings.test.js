@@ -2,10 +2,10 @@
 // parse5 8.1.1 fixes.
 //
 // The engine reads HTML with hast-util-from-html, which runs parse5, the HTML standard's parsing rules:
-// the rows of a table written in HTML (plugins/html-table-cells.js) and KaTeX's output (handlers/math.js),
-// each as a fragment. The rules for eHTML that a person writes by hand rest on what this reader builds,
-// so a new parse5 must build these five the same way. Each is read twice: as a fragment, the way the engine
-// reads, and as a whole page, the way a browser reads one.
+// the rows of a table written in HTML (plugins/html-table-cells.js, which first puts them inside a <table>) and
+// KaTeX's output (handlers/math.js), both in fromHtml's fragment mode. The rules for eHTML that a person writes by
+// hand rest on what this reader builds, so a new parse5 must build these five the same way. Each is read twice: as
+// a fragment, in the mode the engine uses, and as a whole page, the way a browser reads one.
 //
 // Every input here is written for this test.
 
@@ -57,13 +57,25 @@ test('words inside a <table> and outside a cell are moved out in front of it',
   'stray words<table><tbody><tr><td>1</td></tr></tbody></table>');
 
 // The fault parse5 8.1.1 fixes (GHSA-wp8c-jm64-5g84): two low surrogates in a row made parse5 7.0.0 to 8.1.0 throw
-// a RangeError, and the whole render stopped. Only text already held as a JavaScript string can carry them (the
-// browser's editor, a program that calls the engine); a file read as UTF-8, and a character reference, give U+FFFD.
+// a RangeError. They reach the reader two ways:
+// - in a table written in HTML, only from text already held as a JavaScript string (the browser's editor, a program
+//   that calls the engine), since a file read as UTF-8 and a character reference give U+FFFD; on parse5 7 such a
+//   table stopped the whole render;
+// - in a formula, from an ordinary file: KaTeX writes `\char"DC00` as the character itself, the math handler reads
+//   KaTeX's output with this reader, and on parse5 7 the formula became a handler error.
 const TWO_LOW = '\uDC00\uDC00';
 CASES.push(['two low surrogates in a row are read as written, and a table holding them is drawn', () => {
   assert.equal(fromHtml(`a${TWO_LOW}b`, { fragment: true }).children[0].value, `a${TWO_LOW}b`);
   const html = String(buildEnscribePipeline({}).processSync(`<table |\n<tr><td>a${TWO_LOW}b</td></tr>\n>\n`));
   assert.ok(html.includes(`<td>a${TWO_LOW}b</td>`), 'the cell is drawn with its words');
+}]);
+
+// KaTeX prints two lines of its own here, that it has no measurements for the character; they are KaTeX's, not a
+// message of the engine's, and an author building this formula sees them too.
+CASES.push(['a formula in plain text whose KaTeX output holds two low surrogates is drawn, with no message', () => {
+  const file = buildEnscribePipeline({}).processSync('A formula <$ x\\char"DC00\\char"DC00 $> here.\n');
+  assert.deepEqual(file.messages.map((m) => m.reason), [], 'no handler error');
+  assert.ok(String(file).includes('class="katex"'), 'KaTeX drew the formula');
 }]);
 
 export function run() {
