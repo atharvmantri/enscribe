@@ -57,7 +57,7 @@ Neither replaces the other, and the fixture count is a target for neither.
 | `build-coverage.mjs` | The manifest generator. Derives cells from the live `VOCABULARY` + sigil map + `spec-data.mjs`, scans fixtures for `<!-- cell: … -->` markers, reads `results.json`, emits `../fixtures/coverage.json` + `../fixtures/COVERAGE.md`. |
 | `predicate-harness.mjs` | Runs M/S/O predicate checks keyed to `RQ-…` ids; writes `results.json` when run by itself. Its test (`runForTest`, in the suite) fails when a check fails and its predicate is not listed in `FILED_BUGS` with its issue, when a listed check passes, and when `results.json` is not what the harness gives (#909). |
 | `harness-fails.test.js` | Breaks a check on purpose and asks that the harness's test fail. |
-| `results.json` | Predicate-check verdicts: `{ "RQ-DOC-M1": { "pass": true }, "RQ-FRM-S4": { "pass": false, "bug": "#NN" } }`. |
+| `results.json` | Predicate-check verdicts: `{ "RQ-DOC-M1": { "kind": "M", "pass": true }, "RQ-FRM-S4": { "kind": "S", "pass": false, "bug": "#NN" } }`. A failing markup verdict also says where: `"on": [the fixtures whose page fails its each part]`, or `"unseen": true` when no page of its area shows its some part. A predicate with no check, or a markup one with no fixture of its area, is `{ "pass": null, "status": "untested" }`. |
 | `../fixtures/COVERAGE.md` | **The instrument.** Generated; never hand-edited. |
 | `../fixtures/coverage.json` | Machine form of the manifest. |
 

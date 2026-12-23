@@ -4,7 +4,7 @@
 
 <section | Statements>
 The propositional family shares one counter; definition and example each own a
-counter; each statement is numbered when it has a label (#836), and these have none.
+counter; each statement is numbered when it has a label (#836), and only the last two have one.
 
 <!-- cell: theorem/form:pipe -->
 <theorem | For every prime $p$ there are infinitely many primes congruent to $1 \pmod p$.>
@@ -34,3 +34,9 @@ counter; each statement is numbered when it has a label (#836), and these have n
 <proof>
 The claim follows directly from the definitions given above.
 </proof>
+
+<!-- cell: theorem/id -->
+<theorem #thm:euclid name="Euclid" | There are infinitely many primes.>
+
+<!-- cell: lemma/id -->
+<lemma #lem:bounded | A convergent sequence is bounded.>
