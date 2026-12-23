@@ -79,7 +79,8 @@ window.addEventListener('load', () => {
   for (const el of everyElement()) if (el.shadowRoot) watch(el.shadowRoot);
   const compartments = everyElement().filter((el) => el.shadowRoot).length;
   s.onload = () => {
-    const emd = enscribe.defineElements({ stylesheet: 'default.css', katexCss: 'katex/katex.min.css' });
+    // The addresses the build linked: Enscribe's stylesheet beside the file, KaTeX's and the fonts' by default.
+    const emd = enscribe.defineElements({ stylesheet: 'default.css' });
     emd.whenRead().then(() => setTimeout(() => {
       const after = where();
       window.taken = { compartments, elements: after.length, moved: after.filter((x, i) => x !== before[i]).length + Math.abs(after.length - before.length), changes: changed.length, changed: changed.slice(0, 8) };

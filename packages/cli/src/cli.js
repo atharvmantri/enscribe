@@ -18,7 +18,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname, isAbsolute, relative } from 'node:path';
 import { createRequire } from 'node:module';
-import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
@@ -1131,7 +1131,7 @@ function doBuild(opts, diag) {
     if (html && !isBook && !opts.fragment) {
       return {
         mode: 'single',
-        html: writeBuiltFile({ hast: html.hast, nodes: html.nodes, page: file.data[ENSCRIBE_PAGE_TREE] }, { stylesheet: 'default.css', katexCss: KATEX_CDN_URL }),
+        html: writeBuiltFile({ hast: html.hast, nodes: html.nodes, page: file.data[ENSCRIBE_PAGE_TREE] }, { stylesheet: 'default.css', katexCss: KATEX_CDN_URL, fontsCss: DOCUMENT_FONTS_CDN_URL }),
         beside: [['default.css', readDefaultCss()]],
       };
     }

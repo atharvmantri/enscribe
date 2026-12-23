@@ -6,7 +6,8 @@
 //     Enscribe's stylesheet, and KaTeX's when the compartment holds mathematics;
 //   - each child a named slot shows carrying slot="slot-1" and so on (compartments.js names the slots);
 //   - the two lists as children marked data-emd-added, inside the list tags Enscribe adds, which are marked too;
-//   - in the head, Enscribe's stylesheet, and KaTeX's when the document holds mathematics, marked data-emd-added.
+//   - in the head, the stylesheets the library links there (Enscribe's, KaTeX's, the document fonts'), marked
+//     data-emd-added, so the library adds none to a built file.
 // It holds no script. A browser builds the compartments while it reads the file, with no JavaScript.
 //
 // The writer starts from the author's own tags: it leaves out what an earlier build added (the written compartments,
@@ -50,7 +51,8 @@ const addedByABuild = (node) => node.type === 'element' &&
  *
  * @param {{ hast: object, nodes: object[], page: object }} read - the author's file as HTML and its numbered nodes
  *   (readHtmlDocument), and the page Enscribe makes of it, with the links (ENSCRIBE_PAGE_TREE)
- * @param {{ stylesheet: string, katexCss?: string }} links - the addresses of Enscribe's stylesheet and of KaTeX's
+ * @param {{ stylesheet: string, katexCss?: string, fontsCss?: string }} links - the addresses of Enscribe's stylesheet,
+ *   KaTeX's and the document fonts'
  * @returns {string} the built file
  */
 export function writeBuiltFile({ hast, nodes, page }, links) {
@@ -87,10 +89,10 @@ export function writeBuiltFile({ hast, nodes, page }, links) {
     element(added.into).children.push(tag);
   }
 
-  // The head links Enscribe's stylesheet (its tokens and fonts reach every compartment) and KaTeX's (its fonts).
-  const math = [...result.tags.values()].some(({ compartment }) => holdsMath(compartment));
+  // The head links what the library links there (library.js, linkInHead): Enscribe's stylesheet, whose tokens reach
+  // every compartment, KaTeX's, whose fonts are the document's, and the document fonts'.
   const head = findElement(root, 'head');
-  head?.children.push(...[links.stylesheet, ...(links.katexCss && math ? [links.katexCss] : [])]
+  head?.children.push(...[links.stylesheet, links.katexCss, links.fontsCss].filter(Boolean)
     .map((href) => { const l = stylesheetLink(href); l.properties[ADDED] = ''; return l; }));
   return toHtml(root, { allowDangerousHtml: true });
 }

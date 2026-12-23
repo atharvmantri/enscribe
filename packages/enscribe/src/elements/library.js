@@ -8,7 +8,9 @@
 //   2. makes the page Enscribe makes today from that tree, with the links (the rendering stage alone);
 //   3. asks compartmentsOf what goes in each tag's compartment and which children each slot shows;
 //   4. puts that into the page: each compartment in the tag's shadow root, each child into its slot by hand, the lists
-//      as children marked `data-emd-added`;
+//      as children marked `data-emd-added`. What the page already holds, a built file's written compartments and
+//      lists or an earlier reading's, is kept when it is what this reading makes, so nothing is written again and
+//      nothing moves (ehtml-spelling.md, "When the library runs on a built file");
 //   5. hands each message to the console with the tag as the author wrote it, and the element itself.
 //
 // The author's tags, attributes and words are never changed. The library reads no file a second time: a message in a
@@ -20,19 +22,12 @@ import { VFile } from 'vfile';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { buildRenderingPipeline, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../interpreter/index.js';
 import { ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
-import { readElements, enscribeKeyOf, enscribeNames, rootNames } from './read-elements.js';
-import { INLINE_TAGNAMES } from '../interpreter/lib/content-model.js';
+import { readElements, enscribeNames, rootNames } from './read-elements.js';
 import { compartmentsOf } from './compartments.js';
+import { compartmentStylesheets } from './built-file.js';
 
 // Where the bundle was loaded from, when it is loaded: Enscribe's stylesheet stands beside it, as in a live folder.
 const LOADED_FROM = typeof document !== 'undefined' ? document.currentScript?.src ?? null : null;
-
-// The rules the library adds to each compartment. The tag's own box steps aside, so the compartment stands in the
-// page's flow as today's page does; Enscribe's stylesheet does the rest, inside the compartment as on today's page.
-// A tag a link can point to, one with an id that does not sit in a line of text, keeps a block box of its own: a
-// browser scrolls to no element that has no box.
-const HOST_RULE = ':host { display: contents; }';
-const TARGET_RULE = ':host([id]) { display: block; }';
 
 /**
  * Make each Enscribe tag of the page a custom element, and work out the page.
@@ -46,11 +41,11 @@ const TARGET_RULE = ':host([id]) { display: block; }';
  */
 export function defineElements(options = {}) {
   const doc = document;
-  const at = (url) => new URL(url, doc.baseURI).href;
+  // Each address as given: a compartment links it as written, as a built file does (compartmentStylesheets).
   const library = new Library(doc, {
-    stylesheet: at(options.stylesheet ?? new URL('default.css', LOADED_FROM ?? doc.baseURI).href),
-    katexCss: at(options.katexCss ?? KATEX_CDN_URL),
-    fontsCss: at(options.fontsCss ?? DOCUMENT_FONTS_CDN_URL),
+    stylesheet: options.stylesheet ?? new URL('default.css', LOADED_FROM ?? doc.baseURI).href,
+    katexCss: options.katexCss ?? KATEX_CDN_URL,
+    fontsCss: options.fontsCss ?? DOCUMENT_FONTS_CDN_URL,
     engine: options.engine ?? { hoverPreviewMode: 'skip', katexCss: 'skip', documentFontsCss: 'skip', dslMode: 'live-link' },
   });
   const registry = doc.defaultView.customElements;
@@ -120,7 +115,8 @@ class Library {
   /** Enscribe's stylesheet, KaTeX's (its fonts are the document's) and the fonts', in the page's head, once each. */
   linkInHead() {
     for (const href of [this.settings.stylesheet, this.settings.katexCss, this.settings.fontsCss]) {
-      if ([...this.doc.head.querySelectorAll('link[rel="stylesheet"]')].some((l) => l.href === href)) continue;
+      const wanted = new URL(href, this.doc.baseURI).href;
+      if ([...this.doc.head.querySelectorAll('link[rel="stylesheet"]')].some((l) => l.href === wanted)) continue;
       const link = this.doc.createElement('link');
       link.rel = 'stylesheet';
       link.href = href;
@@ -140,8 +136,7 @@ class Library {
     proc.stringify(proc.runSync(tree, file), file);
     // 3. Each tag's compartment.
     const result = compartmentsOf(nodes, file.data[ENSCRIBE_PAGE_TREE]);
-    // 4. Into the page. What an earlier reading added goes first.
-    for (const old of root.querySelectorAll('[data-emd-added]')) old.remove();
+    // 4. Into the page. The marked children each host should hold: the list tags Enscribe adds, and the lists.
     const added = new Map();
     const element = (link) => (link < nodes.length ? pageNode.get(nodes[link]) : added.get(link));
     for (const list of result.added) {
@@ -150,14 +145,42 @@ class Library {
       tag.append(...list.children.map((n) => this.build(n)));
       added.set(list.link, tag);
     }
-    for (const list of result.added) element(list.into).append(added.get(list.link));
-    for (const [link, children] of result.lists) element(link).append(...children.map((n) => this.build(n)));
+    const wanted = new Map();
+    const want = (host, els) => wanted.set(host, [...(wanted.get(host) ?? []), ...els]);
+    for (const list of result.added) want(element(list.into), [added.get(list.link)]);
+    for (const [link, children] of result.lists) want(element(link), children.map((n) => this.build(n)));
+    // A host keeps the marked children it holds when they are the ones wanted (a built file's, or an earlier
+    // reading's); else they go, and the wanted ones take their place. A kept list tag stands for the one made.
+    const holding = new Set([...root.querySelectorAll('[data-emd-added]')].map((el) => el.parentElement).filter((p) => !this.isOwn(p)));
+    for (const host of new Set([...holding, ...wanted.keys()])) {
+      const held = [...host.children].filter((c) => c.hasAttribute('data-emd-added'));
+      const next = wanted.get(host) ?? [];
+      if (sameHtml(this.doc, held, next)) {
+        for (const [link, tag] of added) { const at = next.indexOf(tag); if (at >= 0) added.set(link, held[at]); }
+        continue;
+      }
+      held.forEach((el) => el.remove());
+      host.append(...next);
+    }
+    // Each compartment: kept when the page holds it as this reading makes it (its stylesheet links aside), else written.
     for (const [link, { compartment, slots }] of result.tags) {
       const host = element(link);
+      const made = compartment.map((n) => this.build(n));
+      if (host.shadowRoot && sameHtml(this.doc, withoutLinks(host.shadowRoot), made)) continue;
       const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-      shadow.replaceChildren(...this.styles(nodes[link]), ...compartment.map((n) => this.build(n)));
+      shadow.replaceChildren(...this.links(compartment), ...made);
       for (const slot of slots) {
-        shadow.querySelector(slot.name ? `slot[name="${slot.name}"]` : 'slot:not([name])').assign(...slot.shows.map(element));
+        const place = shadow.querySelector(slot.name ? `slot[name="${slot.name}"]` : 'slot:not([name])');
+        // A compartment a built file wrote places its children by their slot attribute; one the library made, by hand.
+        if (shadow.slotAssignment === 'manual') {
+          place.assign(...slot.shows.map(element));
+          continue;
+        }
+        for (const shown of slot.shows.map(element)) {
+          if (shown?.nodeType !== 1) continue;
+          if (slot.name) shown.setAttribute('slot', slot.name);
+          else shown.removeAttribute('slot');
+        }
       }
     }
     // 5. The messages, each with the tag as the author wrote it and the element itself.
@@ -169,17 +192,17 @@ class Library {
     }
   }
 
-  /** Each compartment's stylesheets: Enscribe's and KaTeX's, which a page's stylesheet does not reach, and the host's rules. */
-  styles(el) {
-    const links = [this.settings.stylesheet, this.settings.katexCss].map((href) => {
+  /**
+   * A compartment's stylesheet links, which a page's own stylesheets do not reach: Enscribe's (the host's rules are in
+   * it), and KaTeX's when the compartment holds mathematics, as a built file links them (compartmentStylesheets).
+   */
+  links(compartment) {
+    return compartmentStylesheets(compartment, this.settings).map((href) => {
       const link = this.doc.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = href;
+      link.setAttribute('rel', 'stylesheet');
+      link.setAttribute('href', href);
       return link;
     });
-    const style = this.doc.createElement('style');
-    style.textContent = INLINE_TAGNAMES.has(enscribeKeyOf(el)) ? HOST_RULE : `${HOST_RULE}\n${TARGET_RULE}`;
-    return [...links, style];
   }
 
   /**
@@ -213,6 +236,21 @@ class Library {
     el.append(...(node.children ?? []).map((c) => this.build(c, inside)));
     return el;
   }
+}
+
+/** Whether some page nodes are, as HTML, these nodes (a slot attribute, which only places a child, aside). */
+function sameHtml(doc, nodes, others) {
+  const html = (list) => {
+    const holder = doc.createElement('template');
+    holder.content.append(...list.map((n) => n.cloneNode(true)));
+    return holder.innerHTML.replace(/ slot="[^"]*"/g, '');
+  };
+  return html(nodes) === html(others);
+}
+
+/** A shadow root's nodes, its stylesheet links left out. */
+function withoutLinks(shadow) {
+  return [...shadow.childNodes].filter((n) => !(n.nodeType === 1 && n.localName === 'link' && n.getAttribute('rel') === 'stylesheet'));
 }
 
 /** An element's start tag, as the author wrote it (its name and attributes). */
