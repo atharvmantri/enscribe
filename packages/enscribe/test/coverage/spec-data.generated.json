@@ -724,39 +724,39 @@
       "disposition": "specified"
     },
     "book": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-back": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-body": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-front": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-part": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-part-subtitle": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-part-title": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-subtitle": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "book-title": {
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified"
     },
     "caption": {

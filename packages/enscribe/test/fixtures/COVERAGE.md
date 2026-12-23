@@ -447,9 +447,9 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `bibliography` | form:slash | specified | — | 🔴 gap |
 | `bibliography` | form:long | specified | — | 🔴 gap |
 
-## RQ-TOC — Table-of-contents sidebar and scroll-spy
+## RQ-BOOK — Book documents
 
-**Predicates:** `RQ-TOC-M1`, `RQ-TOC-M2`, `RQ-TOC-S1`
+**Predicates:** `RQ-BOOK-M1`, `RQ-BOOK-M2`, `RQ-BOOK-M3`, `RQ-BOOK-M4`, `RQ-BOOK-M5`, `RQ-BOOK-M6`, `RQ-BOOK-M7`, `RQ-BOOK-M8`, `RQ-BOOK-S1`, `RQ-BOOK-S2`
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|
@@ -469,6 +469,13 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `book-part` | form:pipe | specified | `context/ctx-book-complete.emd` | 🟢 pass |
 | `book-part` | form:slash | specified | — | 🔴 gap |
 | `book-part` | form:long | specified | — | 🔴 gap |
+
+## RQ-TOC — Table-of-contents sidebar and scroll-spy
+
+**Predicates:** `RQ-TOC-M1`, `RQ-TOC-M2`, `RQ-TOC-S1`
+
+| element | cell | disposition | covered-by | status |
+|---|---|---|---|---|
 | `item` | no-output | no-output | — | 🔴 gap |
 | `nav` | no-output | no-output | — | 🔴 gap |
 | `nav-group` | no-output | no-output | — | 🔴 gap |
@@ -491,13 +498,13 @@ These elements have an all-`—` tag-forms row: they cannot be authored standalo
 | `article-front` | RQ-DOC | — |
 | `article-subtitle` | RQ-DOC | — |
 | `article-title` | RQ-DOC | — |
-| `book-back` | RQ-TOC | — |
-| `book-body` | RQ-TOC | — |
-| `book-front` | RQ-TOC | — |
-| `book-part-subtitle` | RQ-TOC | — |
-| `book-part-title` | RQ-TOC | — |
-| `book-subtitle` | RQ-TOC | — |
-| `book-title` | RQ-TOC | — |
+| `book-back` | RQ-BOOK | — |
+| `book-body` | RQ-BOOK | — |
+| `book-front` | RQ-BOOK | — |
+| `book-part-subtitle` | RQ-BOOK | — |
+| `book-part-title` | RQ-BOOK | — |
+| `book-subtitle` | RQ-BOOK | — |
+| `book-title` | RQ-BOOK | — |
 | `note-list` | RQ-NOTE | — |
 | `section-subtitle` | RQ-DOC | — |
 | `section-title` | RQ-DOC | — |

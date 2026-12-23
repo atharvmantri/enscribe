@@ -1358,12 +1358,19 @@
       "key": "book/base",
       "element": "book",
       "behavior": "base",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [
         "context/ctx-book-complete.emd"
@@ -1374,12 +1381,19 @@
       "key": "book/id",
       "element": "book",
       "behavior": "id",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1388,12 +1402,19 @@
       "key": "book/class",
       "element": "book",
       "behavior": "class",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1402,12 +1423,19 @@
       "key": "book/kwarg:numbering-style",
       "element": "book",
       "behavior": "kwarg:numbering-style",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1416,12 +1444,19 @@
       "key": "book/kwarg:note-position",
       "element": "book",
       "behavior": "kwarg:note-position",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1430,12 +1465,19 @@
       "key": "book/form:pipe",
       "element": "book",
       "behavior": "form:pipe",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1444,12 +1486,19 @@
       "key": "book/form:long",
       "element": "book",
       "behavior": "form:long",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1458,12 +1507,19 @@
       "key": "book-part/base",
       "element": "book-part",
       "behavior": "base",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1472,12 +1528,19 @@
       "key": "book-part/id",
       "element": "book-part",
       "behavior": "id",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1486,12 +1549,19 @@
       "key": "book-part/class",
       "element": "book-part",
       "behavior": "class",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1500,12 +1570,19 @@
       "key": "book-part/kwarg:type",
       "element": "book-part",
       "behavior": "kwarg:type",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [
         "context/ctx-book-complete.emd"
@@ -1516,12 +1593,19 @@
       "key": "book-part/kwarg:numbering-style",
       "element": "book-part",
       "behavior": "kwarg:numbering-style",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1530,12 +1614,19 @@
       "key": "book-part/kwarg:note-position",
       "element": "book-part",
       "behavior": "kwarg:note-position",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1544,12 +1635,19 @@
       "key": "book-part/form:pipe",
       "element": "book-part",
       "behavior": "form:pipe",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [
         "context/ctx-book-complete.emd"
@@ -1560,12 +1658,19 @@
       "key": "book-part/form:slash",
       "element": "book-part",
       "behavior": "form:slash",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -1574,12 +1679,19 @@
       "key": "book-part/form:long",
       "element": "book-part",
       "behavior": "form:long",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "disposition": "specified",
       "predicates": [
-        "RQ-TOC-M1",
-        "RQ-TOC-M2",
-        "RQ-TOC-S1"
+        "RQ-BOOK-M1",
+        "RQ-BOOK-M2",
+        "RQ-BOOK-M3",
+        "RQ-BOOK-M4",
+        "RQ-BOOK-M5",
+        "RQ-BOOK-M6",
+        "RQ-BOOK-M7",
+        "RQ-BOOK-M8",
+        "RQ-BOOK-S1",
+        "RQ-BOOK-S2"
       ],
       "coveredBy": [],
       "status": "gap"
@@ -7901,37 +8013,37 @@
     },
     {
       "element": "book-back",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "parentFixture": null
     },
     {
       "element": "book-body",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "parentFixture": null
     },
     {
       "element": "book-front",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "parentFixture": null
     },
     {
       "element": "book-part-subtitle",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "parentFixture": null
     },
     {
       "element": "book-part-title",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "parentFixture": null
     },
     {
       "element": "book-subtitle",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "parentFixture": null
     },
     {
       "element": "book-title",
-      "area": "RQ-TOC",
+      "area": "RQ-BOOK",
       "parentFixture": null
     },
     {

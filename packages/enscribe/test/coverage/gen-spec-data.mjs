@@ -46,7 +46,10 @@ function parseRenderQuality(text) {
     const h = line.match(/^##\s+(\d+(?:\.\d+)?)\.?\s+(.*?)\s*[—-]\s*`(RQ-[A-Z]+)`/);
     if (h) {
       sectionToArea[h[1]] = h[3];
-      sectionToArea[h[1].split('.')[0]] = h[3]; // integer part too (e.g. 4.4 → 4)
+      // The integer part too (e.g. 4.4 → 4), unless a section of that number gives its own: §15.5 (the contents) is
+      // not §15 (books), and a row of the coverage map that says §15 means books.
+      const whole = h[1].split('.')[0];
+      if (whole !== h[1] && !(whole in sectionToArea)) sectionToArea[whole] = h[3];
       areas.push([h[3], h[2].trim()]);
     }
   }
