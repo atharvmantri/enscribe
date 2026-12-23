@@ -12,6 +12,10 @@ and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- The registry's `assign()` (`@enscribejs/enscribe/core/registry.js`) takes the tree node an entry is about,
+  `{ node }`, in place of `{ position }`, and the entry keeps that node's position; `onCollision` is given `node` in
+  place of `position`. A call that still gives `{ position }` gets no error, but its entry has no position, and the
+  message about a duplicate id no longer says where the first one stood.
 - On a website, a link or a cross-reference to an id that its own page's author wrote stays on that page, also when
   the author of a later page wrote the same id (the build warns of that id as a duplicate anchor). Before, it went to
   the later page. A link from a third page still goes to the later page.

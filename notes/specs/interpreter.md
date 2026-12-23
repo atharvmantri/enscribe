@@ -1251,12 +1251,16 @@ id colliding across types (the label index is cross-type), a plain id within its
 type — is a **warned last-wins**: the render is deterministic (the last
 declaration wins; references resolve to it, nothing is dropped) and the build
 says so — one `registry:duplicate-id` warning per duplicate through the #402
-diagnostics seam, anchored at the later declaration and naming the first
-origin's position when known. The detection lives in the shared registry's
-`assign()` (one sink wired by `ensureRegistry`, so every registerable —
-sections, figures/tables/equations, notes, code, book-parts, and any future
-`assign` caller — gets the one policy with no per-plugin wiring). Registries
-that already carry their own **visible** collision flags exceed the warning
+diagnostics seam, about the later declaration's tree node and naming the first
+origin's position when known. Being about the node, the warning names the node's
+line in the command line, and in a document written in HTML the library hands the
+node's element to the browser's console (`ehtml-spelling.md`, "Messages"). The
+detection lives in the shared registry's `assign()` (one sink wired by
+`ensureRegistry`, so every registerable — sections, figures/tables/equations,
+notes, code, book-parts, and any future `assign` caller — gets the one policy
+with no per-plugin wiring). A page of a website does not yet: its read-through
+registry has no sink ([#927](https://github.com/enscribejs/enscribe/issues/927)).
+Registries that already carry their own **visible** collision flags exceed the warning
 floor and keep them: duplicate citation keys (library-load) and duplicate
 data-store ids (asset-load). The website site-registry merge (cross-page
 anchors) and pinned page slugs have their own collision story in the website
@@ -2147,6 +2151,7 @@ creates it on first call.
   number:   3,            // sequential among numbered entries, or null
   numbered: true,         // whether this entry has a visible number
   data:     {},           // caller-supplied payload
+  position: { start, end }, // the position of the node it was registered with, or null
 }
 ```
 
@@ -2155,7 +2160,8 @@ Auto-generated ids take the form `${type}-${sequence}` (e.g., `note-1`,
 
 ### 8.3 Methods
 
-- `assign(type, id, { numbered, data })` — register an entry, return it.
+- `assign(type, id, { numbered, data, node })` — register an entry, return it. `node` is the tree node the
+  entry is about: the entry keeps its position, and the duplicate-id warning (above) is about it.
 - `lookup(type, id)` — find by type + id.
 - `findByLabel(id)` — find a colon-id across all types.
 - `entries(type)` — get all entries of a type in assignment order.
