@@ -5,13 +5,15 @@
 // format, every row of both lists, each selector as written and parsed (`selectors`),
 // and, for a table that `extends` another, the rows it inherits (`inherited`); and what the
 // forms of a selector test (`meetsSelector`, `excludeEachOther`; src/selector.js), and how
-// rows combine on one node (`loadRows` and its parts; src/rows.js).
+// rows combine on one node (`loadRows` and its parts; src/rows.js), and how a table's `labels` reads
+// (`labelRules`; src/labels.js).
 //
 // Imported as `@enscribejs/ehtml/interchange`; the package's main entry does not
 // import it, so the browser bundle does not carry it.
 
 export { meetsSelector, excludeEachOther } from './selector.js';
 export { loadRows, rowDecides, valueTests, isMainRow, namedRows, ENSCRIBE_SIDE } from './rows.js';
+export { labelRules } from './labels.js';
 
 const deepFreeze = (value) => {
   if (value && typeof value === 'object' && !Object.isFrozen(value)) {
@@ -19973,11 +19975,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -22648,6 +22651,24 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "Comment",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "latex-footnotetext-dropped",
+          "from": "NoteWordsDropped",
+          "frame": "plain",
+          "example": "Alpha\\footnotemark{} and bravo\\footnotemark.\n\n\\footnotetext{Charlie words.}\n\\footnotetext{Delta words.}",
+          "disposition": "none",
+          "message": "The words of a note written apart from its mark (`\\footnotetext`) are not kept, where Pandoc gives them no mark or gives their mark later words.",
+          "report": "summary",
+          "limit": "reader",
+          "note": "Pandoc pairs a note's words with a mark by a count of its own, and drops, logging nothing, words filed under a number no mark has (written before any mark, after a `\\footnote`, under a number no mark gives) and words that later words under the same number replace; the importer reads the same count in the source. LaTeX's own count (`\\addtocounter`, `\\setcounter`), by which the words would be carried, is not followed: that waits (#766, ruled 2026-12-22, reply 59).",
+          "selectors": {
+            "from": {
+              "name": "NoteWordsDropped",
               "classes": [],
               "attrs": [],
             },
@@ -31761,11 +31782,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -43297,11 +43319,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -46458,7 +46481,33 @@ export const INTERCHANGE = deepFreeze({
       ],
       "reader": "quarto.lua-smart",
       "import-note": "LaTeX written in the document (an environment, a command in a sentence, or a block marked `{=latex}`) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, `\\appendix`. What the LaTeX import cannot read is said as it is of a `.tex`, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker. bookdown's label in it, `(\\#eq:x)`, is read as the display's label, as bookdown writes it in LaTeX.",
-      "labels": "target",
+      "labels": [
+        {
+          "lst-": "fig:",
+          "fig-": "fig:",
+          "tbl-": "tab:",
+          "eq-": "eqn:",
+          "sec-": "sec:",
+          "thm-": "thm:",
+          "lem-": "lem:",
+          "cor-": "cor:",
+          "prp-": "prop:",
+          "def-": "def:",
+          "exm-": "ex:",
+          "prf-": "prf:",
+          "rem-": "rem:",
+          "cnj-": null,
+          "exr-": null,
+          "alg-": null,
+          "sol-": null,
+          "tip-": "box:",
+          "wrn-": "box:",
+          "cau-": "box:",
+          "imp-": "box:",
+          "nte-": "box:",
+        },
+        "target",
+      ],
       "numbered-outputs": [
         "bookdown::html_document2",
         "bookdown::markdown_document2",
@@ -48479,11 +48528,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",
@@ -51753,7 +51803,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "```{r probe, fig.cap=\"A probe figure.\"}\nplot(1)\n```",
           "disposition": "maps",
           "to": "fig",
-          "note": "The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`).",
+          "note": "The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk whose `fig.cap` is R code that computes it stays a listing (`cell`). A chunk named as Quarto names a figure (`fig-flow`) meets the Quarto table's `quarto-cell-fig` too: the two make one figure, labelled by Quarto's map (`fig:flow`), and bookdown's label for it (`fig:fig-flow`) reaches it too, so a bookdown paper keeps its references (ruled 2026-12-22, reply 59, #838).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51774,10 +51824,10 @@ export const INTERCHANGE = deepFreeze({
           "id": "rmarkdown-cell-fig",
           "from": "CodeBlock.cell",
           "variant": "whose options give a figure's label (`label: fig-…`)",
-          "example": "```{r}\n#| label: fig-probe\nplot(probe)\n```",
+          "example": "```{r}\n#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)\n```",
           "disposition": "maps",
-          "to": "code-block.cell",
-          "note": "In R Markdown a chunk is a figure by its `fig.cap`, as bookdown makes one (`bookdown-figure-chunk`), labelled `fig:` and its label; a `fig-` label alone leaves it a listing, and this row holds there. It takes the place of the Quarto table's `quarto-cell-fig`, which reads a `.qmd`'s cells.",
+          "to": "fig[id]",
+          "note": "Read as Quarto's row reads it (`quarto-cell-fig`), where the chunk's options give a caption (`fig-cap`, or bookdown's `fig.cap`, as words or as R code). A chunk labelled `fig-…` with no caption stays a listing, as bookdown reads it: bookdown makes no figure of it, and numbers none, so a bookdown paper keeps bookdown's figure numbers. A Quarto-style `@fig-…` to such a chunk shows the missing-reference mark.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51788,11 +51838,14 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "to": {
-              "name": "code-block",
-              "classes": [
-                "cell",
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
               ],
-              "attrs": [],
             },
           },
         },
@@ -53842,11 +53895,12 @@ export const INTERCHANGE = deepFreeze({
           "from": "Figure",
           "variant": "holding more than one image",
           "frame": "html",
-          "example": "<figure><img src=\"a.png\" /><img src=\"b.png\" /><figcaption>Two probe panels</figcaption></figure>",
+          "example": "<figure><img src=\"a.png\" alt=\"Left probe\" /><img src=\"b.png\" alt=\"Right probe\" /><figcaption>Two probe panels</figcaption></figure>",
           "disposition": "degrades",
           "to": "fig",
-          "message": "Only the first image of a figure is kept; Enscribe has no figure of several panels.",
+          "message": "A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure.",
           "limit": "language",
+          "note": "Each picture is a figure of its own inside it, in the order they stand: unnumbered, with its width and description, as a picture alone in a paragraph is (`image-alone`), whose rows say what each one loses. The figure keeps its id and caption, and has no picture of its own, as a figure that holds panels (`figure-body`). Setting them side by side, with the panels' letters, is #116 (ruled 2026-12-22, reply 59, #743).",
           "selectors": {
             "from": {
               "name": "Figure",

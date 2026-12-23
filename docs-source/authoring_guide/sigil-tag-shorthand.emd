@@ -1,10 +1,10 @@
 Code a DSL owns, and the sigil shorthand forms — each of these tags has a sigil form alongside its named-tag form (the backtick for code, the caret for a footnote). The body is held verbatim.
 
-<section #ag-code | `<code>`>
+<# #ag-code | <`<code>`> #>
 
-Compiles to eHTML `<code>`.
+Compiles to eHTML <`<code>`>.
 
-<code language=enscribe #code:ag-code-1>
+<code #code:ag-code-1 language=enscribe>
 The function is `factorial`.
 </code>
 
@@ -12,14 +12,14 @@ The function is `factorial`.
 The function is `factorial`.
 </minipage>
 
-*Plain markdown backticks produce inline &lt;code&gt;. The most common
-authoring path.*
+<i | Plain markdown backticks produce inline \<code\>. The most common
+authoring path.>
 
-<section #ag-code-block | `<code-block>`>
+<# #ag-code-block | <`<code-block>`> #>
 
-Compiles to eHTML `<code-block>`.
+Compiles to eHTML <`<code-block>`>.
 
-<code language=enscribe #code:ag-code-block-1>
+<code #code:ag-code-block-1 language=enscribe>
 <``` python | print("hello, world") ```>
 </code>
 
@@ -27,17 +27,17 @@ Compiles to eHTML `<code-block>`.
 <``` python | print("hello, world") ```>
 </minipage>
 
-*The triple-backtick sigil. The first positional token is the
-language (emitted as a `language-X` class on the &lt;code&gt;); the pipe
+<i | The triple-backtick sigil. The first positional token is the
+language (emitted as a <`language-X`> class on the \<code\>); the pipe
 separates it from the verbatim, whitespace-preserving content — the
 pipe-form padding (the spaces around the content) is KEPT, since
-whitespace in code is significant and visible to the reader. (#327)*
+whitespace in code is significant and visible to the reader. (#327)>
 
-<section #ag-inline-code | `<inline-code>`>
+<# #ag-inline-code | <`<inline-code>`> #>
 
-Compiles to eHTML `<inline-code>`.
+Compiles to eHTML <`<inline-code>`>.
 
-<code language=enscribe #code:ag-inline-code-1>
+<code #code:ag-inline-code-1 language=enscribe>
 Assign with <` x = 1 `> at the top of the function.
 </code>
 
@@ -45,19 +45,19 @@ Assign with <` x = 1 `> at the top of the function.
 Assign with <` x = 1 `> at the top of the function.
 </minipage>
 
-*The single-backtick sigil. With no pipe, the whole body is opaque
-code content rendered as &lt;code&gt; (the same output as a markdown
+<i | The single-backtick sigil. With no pipe, the whole body is opaque
+code content rendered as \<code\> (the same output as a markdown
 backtick span). Whitespace in code is significant and preserved, so
-the pipe-form padding stays INSIDE the &lt;code&gt;. (#327) Code that holds
+the pipe-form padding stays INSIDE the \<code\>. (#327) Code that holds
 the sigil's own closer, or begins with a backtick, goes in the long form,
-&lt;inline-code&gt; … &lt;/inline-code&gt;. (#488)*
+\<inline-code\> … \</inline-code\>. (#488)>
 
-<section #ag-footnote-sigil | The `<^ …>` footnote sigil>
+<# #ag-footnote-sigil | The <`<^ …>`> footnote sigil #>
 
 The sigil shorthand forms have one sibling from another chapter: the footnote sigil. It is
 listed here because this chapter is where the sigil forms live side by side.
 
-<code language=enscribe #code:ag-caret-1>
+<code #code:ag-caret-1 language=enscribe>
 A claim<^ A footnote written with the sigil.>.
 </code>
 
@@ -65,7 +65,7 @@ A claim<^ A footnote written with the sigil.>.
 A claim<^ A footnote written with the sigil.>.
 </minipage>
 
-*The `^` sigil (#416): the native footnote, sugar for `<note | …>` —
-`<^ x>` and `<note | x>` produce byte-identical output. Content-only (no
-id or attributes inside the sigil); see `<note>` in the Aside chapter for
-the attributed and long forms, numbering, and margin placement.*
+<i | The <`^`> sigil (#416): the native footnote, sugar for <`<note | …>`> —
+<`<^ x>`> and <`<note | x>`> produce byte-identical output. Content-only (no
+id or attributes inside the sigil); see <`<note>`> in the Aside chapter for
+the attributed and long forms, numbering, and margin placement.>

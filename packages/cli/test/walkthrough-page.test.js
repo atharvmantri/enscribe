@@ -28,6 +28,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VFile } from 'vfile';
+import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { run, writeImported, lossAccount } from '../src/cli.js';
 import { createDiagnostics } from '../src/diagnostics.js';
 import { convertPandoc, tableFor } from '../src/pandoc-import.js';
@@ -66,10 +67,29 @@ function sink() {
   return { text: '', write(s) { this.text += s; return true; } };
 }
 
-/** The <code-block #id> listings of a page's source: id → its text, as typed. */
+/** Every node of a page's tree, in the order of the page: a node, its children, then a tag's content. */
+function* nodesOf(node) {
+  yield node;
+  for (const child of node.children ?? []) yield* nodesOf(child);
+  if (Array.isArray(node.content)) for (const child of node.content) yield* nodesOf(child);
+}
+
+/** The words of a node: its text, and its children's and its content's, in order. */
+const textOf = (node) => (typeof node.value === 'string' ? node.value
+  : [...(node.children ?? []), ...(Array.isArray(node.content) ? node.content : [])].map(textOf).join(''));
+
+/**
+ * A docs page, read as the parser reads it (liftToCanonicalMdast): the tree is the same whether the page writes a
+ * heading `<# … #>` or `# …`, bold `<b | …>` or `**…**`, a listing with the code sign or as a `<code-block>` tag
+ * (notes/specs/documentation.md, "Every page in signs").
+ */
+const pageTree = (slug) => liftToCanonicalMdast(readFileSync(join(DOCS, slug, 'index.emd'), 'utf8'));
+
+/** The code blocks of a page that have an id: id → its text, as typed. */
 function listingsOf(slug) {
-  const text = readFileSync(join(DOCS, slug, 'index.emd'), 'utf8');
-  return new Map([...text.matchAll(/^<code-block #(code:[\w-]+)>\n([\s\S]*?)\n<\/code-block>$/gm)].map((m) => [m[1], m[2]]));
+  return new Map([...nodesOf(pageTree(slug))]
+    .filter((n) => n.type === 'enscribeTag' && n.tagname === 'code-block' && typeof n.id === 'string' && n.id.startsWith('code:'))
+    .map((n) => [n.id, n.content.replace(/\n$/, '')]));
 }
 
 /** `enscribe import <name> --emd`, from the stored tree, on the command's path: what it writes and prints. */
@@ -180,10 +200,15 @@ function checkNodeMinimum() {
 
 /** #718: the page names the buttons of the page it has the reader build. Those names are the engine's own. */
 function checkButtonNames() {
-  const page = readFileSync(join(DOCS, 'bring-your-document', 'index.emd'), 'utf8');
-  const step = page.split(/^# /m).find((part) => part.startsWith('Open it in your browser'));
-  assert.ok(step, 'the page "Bring Your Own Document" still has the step "Open it in your browser"');
-  const named = new Set([...step.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1]));
+  // The step: from its heading to the next heading of its level. The parser leaves a heading where it stands, beside
+  // what follows it (sections are nested by a later step), so the step is the page's parts between the two.
+  const parts = pageTree('bring-your-document').children;
+  const isHeading = (n) => n.type === 'enscribeTag' && n.tagname === 'section';
+  const at = parts.findIndex((n) => isHeading(n) && textOf(n).startsWith('Open it in your browser'));
+  assert.ok(at >= 0, 'the page "Bring Your Own Document" still has the step "Open it in your browser"');
+  const next = parts.findIndex((n, i) => i > at && isHeading(n));
+  const step = parts.slice(at + 1, next === -1 ? parts.length : next);
+  const named = new Set(step.flatMap((n) => [...nodesOf(n)]).filter((n) => n.type === 'enscribeTag' && n.tagname === 'b').map(textOf));
   assert.deepEqual([...named].sort(), [...Object.values(MODES), 'Save'].sort(),
     '#718: the buttons the page names in bold are the ones on the page it has the reader build');
   console.log('PASS: walk-through — the buttons "Bring Your Own Document" names are the engine\'s own words');

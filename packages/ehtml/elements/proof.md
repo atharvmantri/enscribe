@@ -1,5 +1,6 @@
 ---
 semantic_role: proof
+html_name: emd-proof
 category: theorem-family
 id_prefix: prf
 semantic_family: formal-statements

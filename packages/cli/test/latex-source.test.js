@@ -25,7 +25,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync,
 import { tmpdir } from 'node:os';
 import { run } from '../src/cli.js';
 import { runPandoc, pandocVersion, pandocNodes, PandocError } from '../src/pandoc-import.js';
-import { RESTATED, restateLatex, latexSourceFacts, readInFiles } from '../src/latex-source.js';
+import { RESTATED, restateLatex, latexSourceFacts, readInFiles, droppedNoteWords } from '../src/latex-source.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
@@ -296,12 +296,12 @@ export function run_tests() {
     }
   });
 
-  check('what the source says: \\begin{document}, the files read in and where they stand, the comments', false, () => {
+  check('what the source says: \\begin{document}, the files read in and where they stand, the comments, the notes Pandoc drops', false, () => {
     const at = (text, files) => latexSourceFacts(text, files);
     assert.deepEqual(at('A\n').begin, null);
     assert.deepEqual(at('\\documentclass{a}\n% \\begin{document}\n  \\begin{document}\n\\end{document}\n').begin, { line: 3, column: 3 });
     assert.deepEqual(at('\\documentclass{a}\n\\begin{document}\nno end\n').begin, { line: 2, column: 1 }, 'one that is never closed');
-    assert.deepEqual(at('\\documentclass{a}\r\n\\begin{document}\r\n% in it\r\n\\end{document}\r\n% after it\r\n'), { begin: { line: 2, column: 1 }, stands: new Map(), comments: [{ line: 3 }] }, 'lines that end in two characters');
+    assert.deepEqual(at('\\documentclass{a}\r\n\\begin{document}\r\n% in it\r\n\\end{document}\r\n% after it\r\n'), { begin: { line: 2, column: 1 }, stands: new Map(), comments: [{ line: 3 }], notes: [] }, 'lines that end in two characters');
     assert.deepEqual(at('\\documentclass{a}\n\\begin {document}\n').begin, { line: 2, column: 1 }, 'one with a space');
     const main = '\\input{defs}\n\\begin{document}\n\\include{sections/one} % why\n\\input{"a b"}\n% \\input{not}\n\\verb|\\input{nor}|\n\\subfile{two.tex}\n\\end{document}\n';
     const files = [{ name: 'defs.tex', text: '\\input{more}\n% in the preamble\n' }, { name: 'more.tex', text: '% too\n' }, { name: 'sections/one.tex', text: 'x\n% here\n\\input{deep}\n' }, { name: 'deep.tex', text: '% deep\n' }];
@@ -469,6 +469,71 @@ export function run_tests() {
     assert.match(print, /is not kept; what it holds is imported as it stands: `\\begin\{table\*\}`, `\\begin\{wrapfigure\}` \(2 in all\)\./);
     assert.match(print, /A comment is not kept \(2 times, line 4; sections\/one\.tex, line 1\)\./);
     assert.ok(!/An environment Enscribe does not read/.test(print), 'and no line that says a caption may be lost');
+  }));
+
+  // A note's words written apart from its mark (#766; interchange.md, "The LaTeX table"): the words Pandoc drops, found by
+  // Pandoc's own count, measured with Pandoc 3.10 on files of my own. Each case: the body, and the lines of the
+  // `\footnotetext`s whose words are dropped.
+  const NOTES = {
+    'two marks, then the words of both': ['A\\footnotemark{} b\\footnotemark.\n\\footnotetext{Words one.}\n\\footnotetext{Words two.}', [5]],
+    'the same with the counter set back': ['A\\footnotemark{} b\\footnotemark.\n\\addtocounter{footnote}{-1}\\footnotetext{Words one.}\n\\stepcounter{footnote}\\footnotetext{Words two.}', [5]],
+    'each mark and its words': ['A\\footnotemark{} b.\n\\footnotetext{Words one.}\nC\\footnotemark.\n\\footnotetext{Words two.}', []],
+    'numbered marks and words': ['A\\footnotemark[2]{} b\\footnotemark[3].\n\\footnotetext[2]{Words one.}\n\\footnotetext[03]{Words two.}', []],
+    // Pandoc reads digits with spaces before them as the number, and any other text as a key of its own (measured).
+    'a number with spaces after it is a key of its own': ['A\\footnotemark[2]{} b\\footnotemark[3].\n\\footnotetext[ 2]{Words one.}\n\\footnotetext[ 3 ]{Words two.}', [6]],
+    'a mark and words with the same key': ['A\\footnotemark[ 3 ]{} b.\n\\footnotetext[ 3 ]{Words one.}', []],
+    'words with no mark': ['A title.\\footnotetext{Words one.}\n\nWords\\footnote{Words two.}.', [4]],
+    'words after a footnote': ['A\\footnotemark{} b\\footnote{Words two.} c.\n\\footnotetext{Words one.}', [5]],
+    'words under a number no mark gives': ['A\\footnotemark{} b.\n\\footnotetext[5]{Words one.}\n\\footnotetext{Words two.}', [5]],
+    'numbered words twice': ['A\\footnotemark[3]{} b.\n\\footnotetext[3]{Words one.}\n\\footnotetext[3]{Words two.}', [5]],
+    'a number and the count': ['A\\footnotemark{} b\\footnotemark{} c.\n\\footnotetext[1]{Words one.}\n\\footnotetext{Words two.}', []],
+    'in mathematics no mark counts': ['$x\\footnotemark$ b.\n\\footnotetext{Words one.}', [5]],
+    // Found by the review, measured: Pandoc expands the author's own commands, counts nothing where one is defined, and
+    // reads nothing of what it skips (a `tikzpicture`; its log's entry is the third part of the case).
+    'a footnote in the author\'s own command': ['\\newcommand{\\fnurl}[1]{\\footnote{\\url{#1}}}\nA\\footnotemark{} rests on\\fnurl{http://a.b}.\n\\footnotetext{Words one.}', [6]],
+    'a mark in the author\'s own command': ['\\newcommand{\\mymark}{\\footnotemark}\nA\\mymark{} b.\n\\footnotetext{Words one.}', []],
+    'a definition counts nothing where it stands': ['\\newcommand{\\fn}{\\footnote{x}}\nA\\footnotemark{} b.\n\\footnotetext{Words one.}', []],
+    'a mark in a drawing Pandoc skips': ['\\begin{tikzpicture}\\node{A\\footnotemark};\\end{tikzpicture}\n\\footnotetext{Words one.}', [5],
+      [{ type: 'SkippedContent', line: 4, column: 20, contents: '\\begin{tikzpicture}\\node{A\\footnotemark};\\end{tikzpicture}' }]],
+  };
+  check('a note\'s words that Pandoc drops are found by its own count, at their lines', false, () => {
+    for (const [name, [body, lines, skipped = []]] of Object.entries(NOTES)) {
+      // The body starts on the document's fourth line (documentOf).
+      assert.deepEqual(droppedNoteWords(documentOf(`${body}\n`), [], skipped).map((w) => w.line), lines, name);
+    }
+    // In a file read in, where it is read in: the marks in the file, the words after it.
+    const files = [{ name: 'marks.tex', text: 'A\\footnotemark{} b\\footnotemark.\n' }];
+    assert.deepEqual(droppedNoteWords(documentOf('\\input{marks}\n\\footnotetext{Words one.}\n'), files), [], 'the file\'s two marks count before the words');
+    assert.deepEqual(droppedNoteWords(documentOf('\\input{marks}\n\\footnotetext{Words one.}\n\\footnotetext{Words two.}\n'), files).map((w) => w.line), [5], 'and the first of two words is dropped');
+    const inFile = [{ name: 'words.tex', text: 'A\\footnotemark.\n\\footnotetext{Words one.}\n\\footnotetext{Words two.}\n' }];
+    assert.deepEqual(droppedNoteWords(documentOf('\\input{words}\n'), inFile), [{ source: 'words.tex', line: 2 }], 'a file read in is named, with its line');
+  });
+  check('the count agrees with Pandoc: the words it names are not in Pandoc\'s tree, and the others are', true, () => inFolder({}, (dir) => {
+    for (const [name, [body]] of Object.entries(NOTES)) {
+      const file = join(dir, 'notes.tex');
+      writeFileSync(file, documentOf(`${body}\n`));
+      const tree = runPandoc(file, 'latex', { onMessage: () => {} });
+      const kept = JSON.stringify(tree.blocks);
+      // What Pandoc's log says it skipped, as the importer hands it on (the main file's with no source).
+      const skipped = (tree.log ?? []).filter((e) => e.type === 'SkippedContent').map((e) => ({ ...e, source: !e.source || /notes\.tex$/.test(e.source) ? null : e.source }));
+      const said = new Set(droppedNoteWords(documentOf(`${body}\n`), [], skipped).map((w) => w.line));
+      documentOf(`${body}\n`).split('\n').forEach((line, k) => {
+        const words = /\\footnotetext(?:\[[^\]]*\])?\{(Words [a-z]+)\.\}/.exec(line)?.[1];
+        if (!words) return;
+        const [w1, w2] = words.split(' ');
+        const inTree = kept.includes(`"${w1}"},{"t":"Space"},{"t":"Str","c":"${w2}."`);
+        assert.equal(inTree, !said.has(k + 1), `${name}: the words at line ${k + 1}, "${words}", are ${inTree ? '' : 'not '}in Pandoc's tree`);
+      });
+    }
+  }));
+  check('the command: one line for the words of a note Pandoc drops, with their lines', true, () => inFolder({
+    'doc.tex': documentOf('\\begin{tabular}{lr}\nSmall\\footnotemark & 1 \\\\\nLarge\\footnotemark & 2 \\\\\n\\end{tabular}\n\\footnotetext{Words one.}\n\\footnotetext{Words two.}\n'),
+  }, (dir) => {
+    const said = { text: '', write(s) { this.text += s; return true; } };
+    const out = { text: '', write(s) { this.text += s; return true; } };
+    assert.equal(run(['import', join(dir, 'doc.tex'), '--emd'], { stdout: out, stderr: said }), 0, said.text);
+    const print = said.text.replace(/\s+/g, ' ');
+    assert.match(print, /The words of a note written apart from its mark \(`\\footnotetext`\) are not kept, where Pandoc gives them no mark or gives their mark later words \(line 8\)\./, print);
   }));
 
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);

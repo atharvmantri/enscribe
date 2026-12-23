@@ -51,6 +51,7 @@ import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
 import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
+import { run_tests as runSignsCheckTests } from './signs-check.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
@@ -130,6 +131,7 @@ try {
   await runDataTableSurfacesTests(); // #860 #862 #871: a data table's one read, on the command line, a built page, the editor and both exports
   runDocsCleanGuardTests(); // #427: docs-clean guard rejects anonymous (input) messages categorically
   runExamplePairsTests(); // #808: a docs example's source block and its box must be alike
+  runSignsCheckTests(); // #772: the docs pages hold Markdown only in a table's cells, an example's box, code and Try It!'s section
   process.exit(0);
 } catch (err) {
   console.error('FAIL:', err?.message ?? err);

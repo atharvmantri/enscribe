@@ -236,18 +236,18 @@ descends from, and Enscribe keeps its ease for prose while refusing its ceiling.
 HTML <cite @whatwg2024> is the rendering substrate underneath — already a
 complete, universal document format. And JATS <cite @jats2021>, the archival XML
 the scholarly-publishing world runs on, is Enscribe's downstream export target.
-Each marker is numbered as it appears, and the full, formatted list is gathered
-at the foot of the page.
+Each citation shows the author and the year, such as (Gruber, 2004). The list of
+works is at the foot of the page, in alphabetical order of the authors.
 
 <# Cross-references, by name #>
 
 You have seen two cross-references already: <ref @tab:layers> and
 <ref @fig:pipeline>. A <`<ref>`> names its target by a <i | typed> id —
 <`tab:layers`>, <`fig:pipeline`>, <`eqn:gauss`> — where the prefix says what
-kind of thing is being referenced. Enscribe resolves these in a pass after the
-whole document is parsed, so a reference can point forward or backward freely,
-and the rendered number ("Table 1", "Figure 1") is always the one the target
-actually received. Move the table, renumber nothing — the references follow.
+kind of thing is being referenced. Enscribe finds every target before it writes
+any reference, so a reference can point forward or back. Each reference shows the
+number its target received, such as "table 1" or "figure 1". Move the table,
+renumber nothing — the references follow.
 
 <# Naming things: a definition #>
 

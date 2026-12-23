@@ -1,26 +1,45 @@
 <meta type=book slug=authoring-guide>
 <title | The Enscribe Authoring Guide>
+
 <subtitle | The common path, family by family — lighter than the full reference>
+
 <author>
 <name | Generated from the Enscribe vocabulary source (docs-gen/generate-docs.mjs)>
 </author>
 </meta>
 
-<chapter src="argument-conventions.emd" | Argument conventions>
-<chapter src="primary-prose.emd" | Primary prose>
-<chapter src="emphasis-and-marking.emd" | Emphasis & marking>
-<chapter src="aside.emd" | Aside>
-<chapter src="quotation-and-sourcing.emd" | Quotation & sourcing>
-<chapter src="exhibit.emd" | Exhibit>
-<chapter src="formal-statements.emd" | Formal statements>
-<chapter src="mathematical-typesetting.emd" | Mathematical Typesetting>
-<chapter src="sigil-tag-shorthand.emd" | Sigil Tag Shorthand>
-<chapter src="stores.emd" | Stores>
-<chapter src="declarations-and-metadata.emd" | Declarations & metadata>
-<chapter src="config-options.emd" | Config options>
-<chapter src="structural-scaffolding.emd" | Structural scaffolding>
-<chapter src="tables.emd" | Tables>
-<chapter src="cross-references.emd" | Cross-references>
-<chapter src="citations.emd" | Citations>
-<chapter src="tags-across-lines.emd" | Tags across lines>
-<chapter src="multi-file-documents.emd" | Multi-file documents>
+<book-part src=argument-conventions.emd type=chapter | Argument conventions>
+
+<book-part src=primary-prose.emd type=chapter | Primary prose>
+
+<book-part src=emphasis-and-marking.emd type=chapter | Emphasis & marking>
+
+<book-part src=aside.emd type=chapter | Aside>
+
+<book-part src=quotation-and-sourcing.emd type=chapter | Quotation & sourcing>
+
+<book-part src=exhibit.emd type=chapter | Exhibit>
+
+<book-part src=formal-statements.emd type=chapter | Formal statements>
+
+<book-part src=mathematical-typesetting.emd type=chapter | Mathematical Typesetting>
+
+<book-part src=sigil-tag-shorthand.emd type=chapter | Sigil Tag Shorthand>
+
+<book-part src=stores.emd type=chapter | Stores>
+
+<book-part src=declarations-and-metadata.emd type=chapter | Declarations & metadata>
+
+<book-part src=config-options.emd type=chapter | Config options>
+
+<book-part src=structural-scaffolding.emd type=chapter | Structural scaffolding>
+
+<book-part src=tables.emd type=chapter | Tables>
+
+<book-part src=cross-references.emd type=chapter | Cross-references>
+
+<book-part src=citations.emd type=chapter | Citations>
+
+<book-part src=tags-across-lines.emd type=chapter | Tags across lines>
+
+<book-part src=multi-file-documents.emd type=chapter | Multi-file documents>

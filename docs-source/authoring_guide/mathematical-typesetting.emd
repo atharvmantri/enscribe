@@ -1,10 +1,10 @@
 Mathematical content a DSL owns — inline and displayed math, multi-line alignment, cases, and matrices, embedded when small and exhibited when large. Enscribe owns the tag; the math body is LaTeX the KaTeX engine renders.
 
-<section #ag-display-math | `<math>` and `<$$ … $$>`>
+<# #ag-display-math | <`<math>`> and <`<$$ … $$>`> #>
 
-Compiles to eHTML `<display-math>`.
+Compiles to eHTML <`<display-math>`>.
 
-<code language=enscribe #code:ag-display-math-1>
+<code #code:ag-display-math-1 language=enscribe>
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </code>
 
@@ -12,15 +12,15 @@ Compiles to eHTML `<display-math>`.
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </minipage>
 
-*The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;
+<i | The <`$$`> sigil. Display-mode LaTeX rendered by KaTeX on its own line;
 numbered by its label (the equation number is appended after the KaTeX
-output). A display with no label has no number.*
+output). A display with no label has no number.>
 
-<section #ag-inline-math | `<inline-math>`>
+<# #ag-inline-math | <`<inline-math>`> #>
 
-Compiles to eHTML `<inline-math>`.
+Compiles to eHTML <`<inline-math>`>.
 
-<code language=enscribe #code:ag-inline-math-1>
+<code #code:ag-inline-math-1 language=enscribe>
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </code>
 
@@ -28,22 +28,22 @@ The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </minipage>
 
-*The `$` sigil. Opaque LaTeX content rendered inline by KaTeX and
-wrapped in &lt;inline-math&gt; for CSS targeting.*
+<i | The <`$`> sigil. Opaque LaTeX content rendered inline by KaTeX and
+wrapped in \<inline-math\> for CSS targeting.>
 
-<section #ag-math-environments | Environments>
+<# #ag-math-environments | Environments #>
 
 A display names its LaTeX environment as its leading word, and its content is that
-environment's body: the rows of `align` below are aligned at their equals signs and
-broken at `\\`. The long form takes the word the same way: `<math align>` …
-`</math>`. The display still has one number.
+environment's body: the rows of <`align`> below are aligned at their equals signs and
+broken at <`\\`>. The long form takes the word the same way: <`<math align>`> …
+<`</math>`>. The display still has one number.
 
-<code-block enscribe #code:ag-math-environments-1>
+<``` #code:ag-math-environments-1 enscribe |
 <$$ align |
 x &= a + b \\
   &= c
 $$>
-</code-block>
+```>
 
 <minipage #mp:ag-math-environments-1 -numbered>
 <$$ align |
@@ -52,15 +52,15 @@ x &= a + b \\
 $$>
 </minipage>
 
-The words are `equation`, `align`, `gather`, `alignat`, `eqnarray`, `cases`, `dcases`, `rcases`, `matrix`, `pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix`, `Vmatrix`, `smallmatrix`. With no word, the display is `equation`.
-A starred environment is the word with `-numbered`: `<$$ align* | … $$>` is
-`<$$ align -numbered | … $$>`.
+The words are <`equation`>, <`align`>, <`gather`>, <`alignat`>, <`eqnarray`>, <`cases`>, <`dcases`>, <`rcases`>, <`matrix`>, <`pmatrix`>, <`bmatrix`>, <`Bmatrix`>, <`vmatrix`>, <`Vmatrix`>, <`smallmatrix`>. With no word, the display is <`equation`>.
+A starred environment is the word with <`-numbered`>: <`<$$ align* | … $$>`> is
+<`<$$ align -numbered | … $$>`>.
 
-These environments keep a tag of their own, as shorthands: `<align>`, `<cases>`, `<matrix>` and `<eqnarray>`.
-`<align>` … `</align>` is `<math align>` … `</math>`, and so on.
+These environments keep a tag of their own, as shorthands: <`<align>`>, <`<cases>`>, <`<matrix>`> and <`<eqnarray>`>.
+<`<align>`> … <`</align>`> is <`<math align>`> … <`</math>`>, and so on.
 Any other environment is named by its word.
 
-Write an environment's rows in the sigil or the long form, which keep `\\` as typed.
-In the sigil, what stands before the first `|` is the display's attributes, so
-mathematics that holds a `|` of its own begins with one,
-`<$$ | P(A | B) = 1 $$>`, or takes the long form.
+Write an environment's rows in the sigil or the long form, which keep <`\\`> as typed.
+In the sigil, what stands before the first <` ||`> is the display's attributes, so
+mathematics that holds a <` ||`> of its own begins with one,
+<`<$$ | P(A | B) = 1 $$>`>, or takes the long form.

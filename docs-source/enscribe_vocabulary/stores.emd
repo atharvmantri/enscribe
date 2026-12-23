@@ -1,16 +1,18 @@
 Opaque data held under an id for a consumer to interpret — the data container, bibliography sources, and datasets.
 
-<section #sec:sh-data | `<data>`>
+<# #sec:sh-data | <`<data>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *data*. Compiles to eHTML `<data>`.
+Semantic role: <i | data>. Compiles to eHTML <`<data>`>.
 
 Registers:
 
-- Canonical: `<data>`
+<list>
+<li> Canonical: <`<data>`>
+</list>
 
-<code-block enscribe #code:sh-data-1>
+<``` #code:sh-data-1 enscribe |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -21,25 +23,27 @@ Registers:
     }
   </library>
 </data>
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A library block in BibTeX format. The library plugin parses this,
-registers entries in the citation system. The &lt;data&gt; block itself
-produces no rendered output.*
+<i | A library block in BibTeX format. The library plugin parses this,
+registers entries in the citation system. The \<data\> block itself
+produces no rendered output.>
 
-<section #sec:sh-dataset | `<dataset>`>
+<# #sec:sh-dataset | <`<dataset>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *dataset*. Compiles to eHTML `<dataset>`.
+Semantic role: <i | dataset>. Compiles to eHTML <`<dataset>`>.
 
 Registers:
 
-- Canonical: `<dataset>`
+<list>
+<li> Canonical: <`<dataset>`>
+</list>
 
-<code-block enscribe #code:sh-dataset-1>
+<``` #code:sh-dataset-1 enscribe |
 <data>
   <dataset #sales csv>
 quarter,revenue
@@ -50,33 +54,37 @@ Q3,145
 </data>
 
 <table src="@sales" />
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A CSV dataset is stored once under #sales and a &lt;table src="@sales" /&gt; pulls
+<i | A CSV dataset is stored once under #sales and a \<table src="@sales" /\> pulls
 it in and renders it as a grid. The dataset itself renders nothing; the
-consuming element decides how to present the opaque bytes.*
+consuming element decides how to present the opaque bytes.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `format` | format-word | `csv` `tsv` `json` `other` | The format word — the canonical way to name the payload language (`<dataset #id csv>…</dataset>`). |
 | `format` | kwarg | `csv` `tsv` `json` `other` | Attribute-form equivalent of the format-word positional (`<dataset #id format=csv>…</dataset>`). |
 | `src` | kwarg |  | A file that holds the dataset's data, in place of words written in the dataset (#860). |
+</table>
 
-<section #sec:sh-library | `<library>`>
+<# #sec:sh-library | <`<library>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *library*. Compiles to eHTML `<library>`.
+Semantic role: <i | library>. Compiles to eHTML <`<library>`>.
 
 Registers:
 
-- Canonical: `<library>`
+<list>
+<li> Canonical: <`<library>`>
+</list>
 
-<code-block enscribe #code:sh-library-1>
+<``` #code:sh-library-1 enscribe |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -94,17 +102,17 @@ Registers:
     }
   </library>
 </data>
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-*A BibTeX library block in its canonical &lt;data&gt; wrapper (§Placement —
-a &lt;library&gt; loads only from inside &lt;data&gt;). The parser reads the
+<i | A BibTeX library block in its canonical \<data\> wrapper (§Placement —
+a \<library\> loads only from inside \<data\>). The parser reads the
 entries and registers goodall2024 and darwin1859 in the citation
-registry. Citations elsewhere (e.g., &lt;cite goodall2024&gt;) resolve
-against these entries. The block itself produces no rendered output.*
+registry. Citations elsewhere (e.g., \<cite goodall2024\>) resolve
+against these entries. The block itself produces no rendered output.>
 
-<code-block enscribe #code:sh-library-2>
+<``` #code:sh-library-2 enscribe |
 <data>
   <library format=csl-json>
     [
@@ -119,14 +127,16 @@ against these entries. The block itself produces no rendered output.*
     ]
   </library>
 </data>
-</code-block>
+```>
 
-*(Rendered preview omitted — `<data>` / `@`-references resolve at document scope, not inside a sealed preview.)*
+<i | (Rendered preview omitted — <`<data>`> / <`@`>-references resolve at document scope, not inside a sealed preview.)>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `format` | format-word | `bibtex` `csl-json` `ris` `endnote-xml` `other` | The format word — the canonical way to name the payload language (`<library bibtex \| …>`). |
 | `format` | kwarg | `bibtex` `csl-json` `ris` `endnote-xml` `other` (default `auto`) | Attribute-form equivalent of the format-word positional. |
 | `src` | kwarg |  | External source (#133): |
+</table>

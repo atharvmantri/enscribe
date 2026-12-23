@@ -1,21 +1,21 @@
 Supporting material showcased in isolation — figures, tables, diagrams, and framed boxes.
 
-<section #ag-caption | `<caption>`>
+<# #ag-caption | <`<caption>`> #>
 
-Compiles to eHTML `<caption>`.
+Compiles to eHTML <`<caption>`>.
 
-<section #ag-diagram | `<diagram>`>
+<# #ag-diagram | <`<diagram>`> #>
 
-Compiles to eHTML `<diagram>`.
+Compiles to eHTML <`<diagram>`>.
 
-<code-block enscribe #code:ag-diagram-1>
+<``` #code:ag-diagram-1 enscribe |
 <diagram mermaid>
 graph LR
   A[Start] --> B{Decision}
   B -->|yes| C[OK]
   B -->|no| D[Stop]
 </diagram>
-</code-block>
+```>
 
 <minipage #mp:ag-diagram-1 -numbered>
 <diagram mermaid>
@@ -26,15 +26,15 @@ graph LR
 </diagram>
 </minipage>
 
-*The `mermaid` format word selects the Mermaid engine. The handler
-emits the same `<pre class="mermaid" data-enscribe-dsl="mermaid">`
-contract as the legacy `<mermaid>` shorthand expands to.*
+<i | The <`mermaid`> format word selects the Mermaid engine. The handler
+emits the same <`<pre class="mermaid" data-enscribe-dsl="mermaid">`>
+contract as the legacy <`<mermaid>`> shorthand expands to.>
 
-<section #ag-fig | `<fig>`>
+<# #ag-fig | <`<fig>`> #>
 
-Compiles to eHTML `<fig>`.
+Compiles to eHTML <`<fig>`>.
 
-<code language=enscribe #code:ag-fig-1>
+<code #code:ag-fig-1 language=enscribe>
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
@@ -42,18 +42,18 @@ Compiles to eHTML `<fig>`.
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
-*The simplest case. The src kwarg generates the &lt;img&gt;; the pipe
+<i | The simplest case. The src kwarg generates the \<img\>; the pipe
 content generates the figcaption. The alt text defaults to the
 figcaption text when not specified explicitly. The eHTML
-element is HTML-native &lt;figure&gt; (not the custom-element &lt;fig&gt;)
+element is HTML-native \<figure\> (not the custom-element \<fig\>)
 because the HTML rendering surface is the HTML5 native element
-while the enscribe canonical name follows JATS's shorter &lt;fig&gt;.*
+while the enscribe canonical name follows JATS's shorter \<fig\>.>
 
-<section #ag-frame | `<frame>`>
+<# #ag-frame | <`<frame>`> #>
 
-Compiles to eHTML `<frame>`.
+Compiles to eHTML <`<frame>`>.
 
-<code language=enscribe #code:ag-frame-1>
+<code #code:ag-frame-1 language=enscribe>
 <frame | A short callout.>
 </code>
 
@@ -61,16 +61,16 @@ Compiles to eHTML `<frame>`.
 <frame | A short callout.>
 </minipage>
 
-*The simplest case. The handler emits a &lt;figure&gt; wrapper (the vocab
-html_output.element `frame` is only the lookup key for handler-strategy
+<i | The simplest case. The handler emits a \<figure\> wrapper (the vocab
+html\_output.element <`frame`> is only the lookup key for handler-strategy
 entries — the handler controls the actual element). +border is default on
-for &lt;frame&gt;, so the class appears automatically.*
+for \<frame\>, so the class appears automatically.>
 
-<section #ag-minipage | `<minipage>`>
+<# #ag-minipage | <`<minipage>`> #>
 
-Compiles to eHTML `<minipage>`.
+Compiles to eHTML <`<minipage>`>.
 
-<code language=enscribe #code:ag-minipage-1>
+<code #code:ag-minipage-1 language=enscribe>
 <minipage | Two panels side by side.>
 </code>
 
@@ -78,21 +78,21 @@ Compiles to eHTML `<minipage>`.
 <minipage | Two panels side by side.>
 </minipage>
 
-*The simplest case. The handler emits a &lt;figure&gt; wrapper (the vocab
-html_output.element `minipage` is only the lookup key for handler-strategy
+<i | The simplest case. The handler emits a \<figure\> wrapper (the vocab
+html\_output.element <`minipage`> is only the lookup key for handler-strategy
 entries — the handler controls the actual element). +border is default on
-for &lt;minipage&gt;, so the class appears automatically. The body renders as
-sealed eHTML.*
+for \<minipage\>, so the class appears automatically. The body renders as
+sealed eHTML.>
 
-<section #ag-svg | `<svg>`>
+<# #ag-svg | <`<svg>`> #>
 
-Compiles to eHTML `<svg>`.
+Compiles to eHTML <`<svg>`>.
 
-<code-block enscribe #code:ag-svg-1>
+<``` #code:ag-svg-1 enscribe |
 <svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
-</code-block>
+```>
 
 <minipage #mp:ag-svg-1 -numbered>
 <svg viewBox="0 0 100 100" width=200 height=200 |
@@ -100,20 +100,20 @@ Compiles to eHTML `<svg>`.
 >
 </minipage>
 
-*A lone inline SVG: with no label, no caption and no number, it is not
+<i | A lone inline SVG: with no label, no caption and no number, it is not
 framed, a purely inline graphic. The source is opaque pipe content; the
-attributes pass through to the rendered &lt;svg&gt; element.*
+attributes pass through to the rendered \<svg\> element.>
 
-<section #ag-table | `<table>`>
+<# #ag-table | <`<table>`> #>
 
-Compiles to eHTML `<table>`.
+Compiles to eHTML <`<table>`>.
 
-<code-block enscribe #code:ag-table-1>
+<``` #code:ag-table-1 enscribe |
 | Name | Price |
 |------|-------|
 | foo  | 1     |
 | bar  | 2     |
-</code-block>
+```>
 
 <minipage #mp:ag-table-1 -numbered>
 | Name | Price |
@@ -122,7 +122,7 @@ Compiles to eHTML `<table>`.
 | bar  | 2     |
 </minipage>
 
-*Plain markdown table syntax (via remark-gfm). The most common
+<i | Plain markdown table syntax (via remark-gfm). The most common
 authoring path for simple tables. No explicit enscribe tags needed.
 Every cell reads inline markup, and a header cell is a cell like any
-other: a column heading can hold emphasis, code or math.*
+other: a column heading can hold emphasis, code or math.>

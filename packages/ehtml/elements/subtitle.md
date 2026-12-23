@@ -1,5 +1,6 @@
 ---
 semantic_role: subtitle
+html_name: emd-subtitle
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

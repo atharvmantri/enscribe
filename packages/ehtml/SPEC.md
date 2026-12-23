@@ -108,6 +108,22 @@ counter with another kind share its prefix (`svg`, a diagram and a frame are fig
 this field to a key of that dictionary, every key to some element's field, and every
 element the engine numbers to having the field.
 
+### The name an author writes in HTML (the `html_name` field)
+
+An element an author writes declares `html_name`: the name it is written with in HTML, by hand or by
+Enscribe. `fig` declares `emd-fig`, `theorem` declares `emd-theorem`, `p` declares `p`, and `inline-code`
+declares `code`. The rule the names follow is `notes/specs/ehtml-spelling.md`, "Names": a tag Enscribe acts
+on is written `emd-` followed by its own name here, and a tag that is plain HTML is written with HTML's own
+name. This field is the one statement of each element's name; the spec keeps no list of them.
+
+An element Enscribe builds and an author never writes (the regions, the title wrappers, `bib-entry`,
+`note-list`) declares none. The two list tags an author may place, `endnotes` and `bibliography`, declare
+one although they are `authoring: generated`. A shorthand alias (`figure`, `quote`, `math`, `chapter`, …)
+has no name of its own: it is written with the name of the element it stands for. `test/data.test.js`
+holds every element an author writes to declaring a name of the rule's form, and no two to sharing one;
+the engine's `test/html-names.test.js` holds a name with no hyphen to being HTML's own element, which a
+browser's parser keeps whole, and an `emd-` name to being a custom element name.
+
 ### Container elements
 
 Three distinct top-level containers, each with front/body/back regions (for articles and books). Following BITS (the JATS sibling for books) precedent, distinct elements are used for distinct structural roles rather than collapsing them under attribute disambiguation.

@@ -94,6 +94,14 @@ This rule means that as the eHTML vocabulary grows, it stays close to what the e
 
 The mirrors also include elements enscribe may not need (JATS's `<related-article>`, `<funding-source>`, `<contrib-group>` with full nesting; TEI's deep editorial apparatus; and so on). Don't add them speculatively. Add elements when authors actually need them.
 
+## The HTML an author writes
+
+These rules name the vocabulary's elements, and Rule 2's list says which of HTML's elements the page uses.
+The HTML an author writes follows one more rule, rule 3 of `ehtml-spelling.md`: a tag Enscribe acts on is
+written `emd-` followed by its name here (`<emd-fig>`, `<emd-section>`), and a tag that is plain HTML is
+written with HTML's own name (`<p>`, `<i>`). Each element's written name is its `html_name` in
+`packages/ehtml/elements/`.
+
 ## Two compilation targets
 
 Enscribe eHTML is the canonical, archival representation: custom-element-rich, semantically explicit, lossless. It is not the only useful output — a downstream **render-mode** lowering produces plain HTML (`<section-title>` → `<h1>`, and so on) for browser display without enscribe's CSS. Render mode is lossy and for display only; semantic mode is for everything else (archival, conversion, downstream tooling). This canonical-vs-render distinction is what lets the eHTML names stay semantically explicit instead of collapsing to presentational HTML.

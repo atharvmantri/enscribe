@@ -1,0 +1,42 @@
+---
+title: Parts
+---
+
+Before.
+
+```{r, child="sub/part.Rmd"}
+```
+
+Middle one.
+
+```{r, child=c("other.Rmd", "sub/last.Rmd")}
+```
+
+Middle two.
+
+```{r, child="one.Rmd; two.Rmd"}
+```
+
+Middle three.
+
+```{r}
+#| child: one.Rmd
+```
+
+```{r, child="one.Rmd", eval=FALSE}
+```
+
+```{r skipped, child="two.Rmd", eval = F}
+```
+
+```{r, child="one.Rmd"}
+x <- 1
+```
+
+```{r, child = parts}
+```
+
+```{r, child="gone.Rmd"}
+```
+
+After.

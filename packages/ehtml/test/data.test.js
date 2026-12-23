@@ -149,6 +149,42 @@ const SEMANTIC_FAMILIES = new Set([
   check(`every inline-formatting element declares source_position: inline (missing: ${formattingWithout.join(', ') || 'none'})`, formattingWithout.length === 0);
 }
 
+// html_name: the name an author writes the tag with in HTML (notes/specs/ehtml-spelling.md, "Names").
+// Rule 3: a tag Enscribe acts on is written `emd-` followed by its own name in the vocabulary; a tag
+// that is plain HTML is written with HTML's own name, which has no hyphen. Every entry an author writes
+// carries a name. An entry Enscribe builds (`authoring: generated`) carries one only when an author
+// may place it (the two list tags, `endnotes` and `bibliography`); one an author never writes
+// (`authoring: output-only`) carries none. No two entries share a name. That a name with no hyphen is
+// HTML's own element, and that a browser's parser keeps it whole, is the engine's test to hold
+// (packages/enscribe/test/html-names.test.js), as the engine holds `id_prefix` to its words.
+{
+  const missing = [];
+  const badForm = [];
+  const outputOnlyNamed = [];
+  const byName = new Map();
+  const primaries = Object.entries(VOCABULARY).filter(([key, entry]) => entry._sourceFile === `${key}.md`);
+  for (const [key, entry] of primaries) {
+    const name = entry.html_name;
+    if (entry.authoring === 'output-only') {
+      if (name !== undefined) outputOnlyNamed.push(key);
+      continue;
+    }
+    if (name === undefined) {
+      if (entry.authoring !== 'generated') missing.push(key);
+      continue;
+    }
+    if (!(name === `emd-${key}` || /^[a-z][a-z0-9]*$/.test(name))) badForm.push(`${key}=${name}`);
+    byName.set(name, [...(byName.get(name) ?? []), key]);
+  }
+  const shared = [...byName].filter(([, keys]) => keys.length > 1).map(([name, keys]) => `${name}: ${keys.join(', ')}`);
+  check(`every entry an author writes has an html_name (missing: ${missing.join(', ') || 'none'})`, missing.length === 0);
+  check(`every html_name is emd- and the entry's own name, or a name with no hyphen (bad: ${badForm.join(', ') || 'none'})`, badForm.length === 0);
+  check(`no entry an author never writes has an html_name (named: ${outputOnlyNamed.join(', ') || 'none'})`, outputOnlyNamed.length === 0);
+  check(`no two entries share an html_name (shared: ${shared.join('; ') || 'none'})`, shared.length === 0);
+  check('the two list tags an author may place have an html_name',
+    VOCABULARY.endnotes?.html_name === 'emd-endnotes' && VOCABULARY.bibliography?.html_name === 'emd-bibliography');
+}
+
 // In-scope structural elements (the old test's required set).
 const required = [
   'article', 'section', 'sub-section', 'sub-sub-section',

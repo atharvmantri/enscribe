@@ -1,5 +1,6 @@
 ---
 semantic_role: version
+html_name: emd-version
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

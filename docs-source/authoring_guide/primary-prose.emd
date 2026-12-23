@@ -1,10 +1,10 @@
 The running-text unit — the paragraph.
 
-<section #ag-p | `<p>`>
+<# #ag-p | <`<p>`> #>
 
-Compiles to eHTML `<p>`.
+Compiles to eHTML <`<p>`>.
 
-<code language=enscribe #code:ag-p-1>
+<code #code:ag-p-1 language=enscribe>
 <p | A simple paragraph.>
 </code>
 

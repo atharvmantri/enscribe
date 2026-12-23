@@ -1,5 +1,6 @@
 ---
 semantic_role: definition
+html_name: emd-definition
 category: theorem-family
 id_prefix: def
 semantic_family: formal-statements

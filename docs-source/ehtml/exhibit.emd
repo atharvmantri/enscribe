@@ -1,40 +1,42 @@
 Supporting material showcased in isolation — figures, tables, diagrams, and framed boxes.
 
-<section #eh-caption | `<caption>`>
+<# #eh-caption | <`<caption>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `frameables` · eHTML `<caption>` · JATS `caption` (maps) · `content` `structured` → `<children>`
+<`category`> <`frameables`> · eHTML <`<caption>`> · JATS <`caption`> (maps) · <`content`> <`structured`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<caption>`.
+Produced by: canonical <`<caption>`>.
 
-<section #eh-diagram | `<diagram>`>
+<# #eh-diagram | <`<diagram>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `frameables` · eHTML `<diagram>` · JATS `fig[specific-use=enscribe-dsl-mermaid]` (maps with a choice) · `content` `empty` → `<children>`
+<`category`> <`frameables`> · eHTML <`<diagram>`> · JATS <`fig[specific-use=enscribe-dsl-mermaid]`> (maps with a choice) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `engine` | format-word | `mermaid` `abc` | The diagram engine — the language that renders the body. |
 | `caption` | kwarg |  | The diagram's caption, rendered in a &lt;figcaption&gt;; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (notes/specs/recursive-content-spec.md, "Attributes that are content"). |
 | `title` | kwarg |  | The diagram's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
 | `src` | kwarg |  | An @id reference (#313 consumer wiring) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and feeds its opaque bytes as the diagram's engine source — e.g. |
+</table>
 
-Produced by: canonical `<diagram>`.
+Produced by: canonical <`<diagram>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-diagram-1>
+<``` #code:eh-diagram-1 enscribe |
 <diagram mermaid>
 graph LR
   A[Start] --> B{Decision}
   B -->|yes| C[OK]
   B -->|no| D[Stop]
 </diagram>
-</code-block>
+```>
 
 <minipage #mp:eh-diagram-1 -numbered>
 <diagram mermaid>
@@ -45,18 +47,18 @@ graph LR
 </diagram>
 </minipage>
 
-*The `mermaid` format word selects the Mermaid engine. The handler
-emits the same `<pre class="mermaid" data-enscribe-dsl="mermaid">`
-contract as the legacy `<mermaid>` shorthand expands to.*
+<i | The <`mermaid`> format word selects the Mermaid engine. The handler
+emits the same <`<pre class="mermaid" data-enscribe-dsl="mermaid">`>
+contract as the legacy <`<mermaid>`> shorthand expands to.>
 
-<code-block enscribe #code:eh-diagram-2>
+<``` #code:eh-diagram-2 enscribe |
 <diagram abc>
 X:1
 T:Scale
 K:C
 CDEFGABc
 </diagram>
-</code-block>
+```>
 
 <minipage #mp:eh-diagram-2 -numbered>
 <diagram abc>
@@ -67,14 +69,15 @@ CDEFGABc
 </diagram>
 </minipage>
 
-*The `abc` format word selects the abcjs engine.*
+<i | The <`abc`> format word selects the abcjs engine.>
 
-<section #eh-fig | `<fig>`>
+<# #eh-fig | <`<fig>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `frameables` · eHTML `<fig>` · JATS `fig` (maps) · `content` `structured` → `<figcaption>`
+<`category`> <`frameables`> · eHTML <`<fig>`> · JATS <`fig`> (maps) · <`content`> <`structured`> → <`<figcaption>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `src` | kwarg |  | URL of an image to embed. |
@@ -86,12 +89,13 @@ CDEFGABc
 | `title` | kwarg |  | The figure's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
 | `+numbered` / `-numbered` | flag |  | Whether this figure is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
+</table>
 
-Produced by: canonical `<fig>`.
+Produced by: canonical <`<fig>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-fig-1>
+<code #code:eh-fig-1 language=enscribe>
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
@@ -99,14 +103,14 @@ Produced by: canonical `<fig>`.
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
-*The simplest case. The src kwarg generates the &lt;img&gt;; the pipe
+<i | The simplest case. The src kwarg generates the \<img\>; the pipe
 content generates the figcaption. The alt text defaults to the
 figcaption text when not specified explicitly. The eHTML
-element is HTML-native &lt;figure&gt; (not the custom-element &lt;fig&gt;)
+element is HTML-native \<figure\> (not the custom-element \<fig\>)
 because the HTML rendering surface is the HTML5 native element
-while the enscribe canonical name follows JATS's shorter &lt;fig&gt;.*
+while the enscribe canonical name follows JATS's shorter \<fig\>.>
 
-<code language=enscribe #code:eh-fig-2>
+<code #code:eh-fig-2 language=enscribe>
 <figure #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
@@ -114,10 +118,10 @@ while the enscribe canonical name follows JATS's shorter &lt;fig&gt;.*
 <figure #fig:elephant src=elephant.jpg | An adult African elephant.>
 </minipage>
 
-*`<figure>` is the authoring alias. The normalize-to-canonical gate rewrites the
-tagname to `fig` early; the rendered output is the same.*
+<i | <`<figure>`> is the authoring alias. The normalize-to-canonical gate rewrites the
+tagname to <`fig`> early; the rendered output is the same.>
 
-<code language=enscribe #code:eh-fig-3>
+<code #code:eh-fig-3 language=enscribe>
 <fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>
 </code>
 
@@ -125,11 +129,11 @@ tagname to `fig` early; the rendered output is the same.*
 <fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>
 </minipage>
 
-*The `id` enables cross-referencing with `<ref @elephant>` (or the
-canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
-label; the figcaption gets a "Figure N." label span prepended.*
+<i | The <`id`> enables cross-referencing with <`<ref @elephant>`> (or the
+canonical <`<ref @fig:elephant>`> colon-prefix form). Numbered by its
+label; the figcaption gets a "Figure N." label span prepended.>
 
-<code language=enscribe #code:eh-fig-4>
+<code #code:eh-fig-4 language=enscribe>
 <fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>
 </code>
 
@@ -137,12 +141,12 @@ label; the figcaption gets a "Figure N." label span prepended.*
 <fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>
 </minipage>
 
-*`width=50%` gives the picture half the column's width; its caption
-keeps the column's. The width rides the &lt;img&gt; as one custom property,
-which the stylesheet applies; `data-width` keeps the document's word.
-With no label it has no number.*
+<i | <`width=50%`> gives the picture half the column's width; its caption
+keeps the column's. The width rides the \<img\> as one custom property,
+which the stylesheet applies; <`data-width`> keeps the document's word.
+With no label it has no number.>
 
-<code-block enscribe #code:eh-fig-5>
+<``` #code:eh-fig-5 enscribe |
 <fig #revenue-table type=table |
 <table>
   <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -151,7 +155,7 @@ With no label it has no number.*
 </table>
 Quarterly revenue for fiscal year 2024.
 >
-</code-block>
+```>
 
 <minipage #mp:eh-fig-5 -numbered>
 <fig #revenue-table type=table |
@@ -164,12 +168,12 @@ Quarterly revenue for fiscal year 2024.
 >
 </minipage>
 
-*A figure without src and with no caption given apart: everything it
+<i | A figure without src and with no caption given apart: everything it
 holds is its caption, the table included. To make the table the
 figure's body and the line its caption, give the caption apart
-(`caption=` or a &lt;caption&gt; child).*
+(<`caption=`> or a \<caption\> child).>
 
-<code language=enscribe #code:eh-fig-6>
+<code #code:eh-fig-6 language=enscribe>
 <fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>
 </code>
 
@@ -177,17 +181,18 @@ figure's body and the line its caption, give the caption apart
 <fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>
 </minipage>
 
-*A caption given apart (`caption=`, or a &lt;caption&gt; child): the pipe
-content is the figure's body, placed after the &lt;img&gt; and before the
+<i | A caption given apart (<`caption=`>, or a \<caption\> child): the pipe
+content is the figure's body, placed after the \<img\> and before the
 figcaption (#653). With no caption given apart, the same words would
-be the caption.*
+be the caption.>
 
-<section #eh-frame | `<frame>`>
+<# #eh-frame | <`<frame>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `frameables` · eHTML `<frame>` · JATS `boxed-text` (maps), not working yet (#496) · `content` `structured` → `<children>`
+<`category`> <`frameables`> · eHTML <`<frame>`> · JATS <`boxed-text`> (maps), not working yet (#496) · <`content`> <`structured`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `title` | kwarg |  | The title at the top of the frame (the frameable title-top convention); like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. |
@@ -195,12 +200,13 @@ be the caption.*
 | `type` | kwarg |  | Optional classification of what the frame contains (note, warning, tip, theorem-block, etc.), preserved as the data-frame-type attribute. |
 | `+numbered` / `-numbered` | flag |  | Whether this frame is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
+</table>
 
-Produced by: canonical `<frame>`.
+Produced by: canonical <`<frame>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-frame-1>
+<code #code:eh-frame-1 language=enscribe>
 <frame | A short callout.>
 </code>
 
@@ -208,16 +214,16 @@ Produced by: canonical `<frame>`.
 <frame | A short callout.>
 </minipage>
 
-*The simplest case. The handler emits a &lt;figure&gt; wrapper (the vocab
-html_output.element `frame` is only the lookup key for handler-strategy
+<i | The simplest case. The handler emits a \<figure\> wrapper (the vocab
+html\_output.element <`frame`> is only the lookup key for handler-strategy
 entries — the handler controls the actual element). +border is default on
-for &lt;frame&gt;, so the class appears automatically.*
+for \<frame\>, so the class appears automatically.>
 
-<code-block enscribe #code:eh-frame-2>
+<``` #code:eh-frame-2 enscribe |
 <frame type=note title="Important" |
 Make sure to read this carefully.
 >
-</code-block>
+```>
 
 <minipage #mp:eh-frame-2 -numbered>
 <frame type=note title="Important" |
@@ -225,15 +231,15 @@ Make sure to read this carefully.
 >
 </minipage>
 
-*With a title rendered at the top.*
+<i | With a title rendered at the top.>
 
-<code-block enscribe #code:eh-frame-3>
+<``` #code:eh-frame-3 enscribe |
 <frame #fig:method-box caption="Workflow steps" |
 1. Collect data.
 2. Clean.
 3. Model.
 >
-</code-block>
+```>
 
 <minipage #mp:eh-frame-3 -numbered>
 <frame #fig:method-box caption="Workflow steps" |
@@ -243,27 +249,29 @@ Make sure to read this carefully.
 >
 </minipage>
 
-*Numbered by its label, sharing the figure counter with
-&lt;fig&gt;/&lt;svg&gt;/&lt;mermaid&gt;/&lt;abc&gt;; a frame with no label is not numbered.*
+<i | Numbered by its label, sharing the figure counter with
+\<fig\>/\<svg\>/\<mermaid\>/\<abc\>; a frame with no label is not numbered.>
 
-<section #eh-minipage | `<minipage>`>
+<# #eh-minipage | <`<minipage>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `frameables` · eHTML `<minipage>` · JATS `boxed-text` (maps) · `content` `empty` → `<sealed-subdocument>`
+<`category`> <`frameables`> · eHTML <`<minipage>`> · JATS <`boxed-text`> (maps) · <`content`> <`empty`> → <`<sealed-subdocument>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `title` | kwarg |  | The title at the top of the minipage (the frameable title-top convention); like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference, read as content (notes/specs/recursive-content-spec.md, "Attr |
 | `caption` | kwarg |  | The caption at the bottom of the minipage (the frameable caption-bottom convention), with the "Minipage N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a referenc |
 | `+numbered` / `-numbered` | flag |  | Whether this minipage is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | The frameable surface. |
+</table>
 
-Produced by: canonical `<minipage>`.
+Produced by: canonical <`<minipage>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-minipage-1>
+<code #code:eh-minipage-1 language=enscribe>
 <minipage | Two panels side by side.>
 </code>
 
@@ -271,20 +279,20 @@ Produced by: canonical `<minipage>`.
 <minipage | Two panels side by side.>
 </minipage>
 
-*The simplest case. The handler emits a &lt;figure&gt; wrapper (the vocab
-html_output.element `minipage` is only the lookup key for handler-strategy
+<i | The simplest case. The handler emits a \<figure\> wrapper (the vocab
+html\_output.element <`minipage`> is only the lookup key for handler-strategy
 entries — the handler controls the actual element). +border is default on
-for &lt;minipage&gt;, so the class appears automatically. The body renders as
-sealed eHTML.*
+for \<minipage\>, so the class appears automatically. The body renders as
+sealed eHTML.>
 
-<code-block enscribe #code:eh-minipage-2>
+<``` #code:eh-minipage-2 enscribe |
 <minipage #mp:compare caption="Side-by-side comparison" |
 A figure here counts privately.
 
 <fig #fig:left src="left.png" | Left panel.>
 <fig #fig:right src="right.png" | Right panel.>
 >
-</code-block>
+```>
 
 <minipage #mp:eh-minipage-2 -numbered>
 <minipage #mp:compare caption="Side-by-side comparison" |
@@ -295,20 +303,20 @@ A figure here counts privately.
 >
 </minipage>
 
-*Numbered by its label. It counts in its own
-"Minipage N" series — `<ref @mp:compare>` resolves to "minipage 1". The two
+<i | Numbered by its label. It counts in its own
+"Minipage N" series — <`<ref @mp:compare>`> resolves to "minipage 1". The two
 inner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT
-the document's: a document &lt;fig&gt; elsewhere is unaffected, and an outside
-`<ref @fig:left>` is a normal not-found ref-error (the seal forbids inbound
-references to the body).*
+the document's: a document \<fig\> elsewhere is unaffected, and an outside
+<`<ref @fig:left>`> is a normal not-found ref-error (the seal forbids inbound
+references to the body).>
 
-<code-block enscribe #code:eh-minipage-3>
+<``` #code:eh-minipage-3 enscribe |
 <minipage |
 <config number-figures />
 
 <fig src="left.png" | A panel.>
 >
-</code-block>
+```>
 
 <minipage #mp:eh-minipage-3 -numbered>
 <minipage |
@@ -318,18 +326,19 @@ references to the body).*
 >
 </minipage>
 
-*A minipage numbers its contents by its own numbering settings. The
-document's numbering settings (`number-figures`, `number-equations`, …) do
-not reach the contents of a box; a `<config>` written inside the box sets
+<i | A minipage numbers its contents by its own numbering settings. The
+document's numbering settings (<`number-figures`>, <`number-equations`>, …) do
+not reach the contents of a box; a <`<config>`> written inside the box sets
 them for its contents alone. Here the figure in the box is numbered, by the
-box's own setting, though it has no label.*
+box's own setting, though it has no label.>
 
-<section #eh-svg | `<svg>`>
+<# #eh-svg | <`<svg>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `frameables` · eHTML `<svg>` · JATS `graphic` (maps) · `content` `empty` → `<raw-svg-source>`
+<`category`> <`frameables`> · eHTML <`<svg>`> · JATS <`graphic`> (maps) · <`content`> <`empty`> → <`<raw-svg-source>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `width` | kwarg |  | SVG width attribute. |
@@ -339,16 +348,17 @@ box's own setting, though it has no label.*
 | `title` | kwarg |  | The drawing's title, at its head; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515). |
 | `+numbered` / `-numbered` | flag |  | Whether this SVG is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default off | The frameable surface. |
+</table>
 
-Produced by: canonical `<svg>`.
+Produced by: canonical <`<svg>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-svg-1>
+<``` #code:eh-svg-1 enscribe |
 <svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
-</code-block>
+```>
 
 <minipage #mp:eh-svg-1 -numbered>
 <svg viewBox="0 0 100 100" width=200 height=200 |
@@ -356,15 +366,15 @@ Produced by: canonical `<svg>`.
 >
 </minipage>
 
-*A lone inline SVG: with no label, no caption and no number, it is not
+<i | A lone inline SVG: with no label, no caption and no number, it is not
 framed, a purely inline graphic. The source is opaque pipe content; the
-attributes pass through to the rendered &lt;svg&gt; element.*
+attributes pass through to the rendered \<svg\> element.>
 
-<code-block enscribe #code:eh-svg-2>
+<``` #code:eh-svg-2 enscribe |
 <svg #fig:diagram viewBox="0 0 100 100" caption="A simple circle" |
   <circle cx="50" cy="50" r="40" />
 >
-</code-block>
+```>
 
 <minipage #mp:eh-svg-2 -numbered>
 <svg #fig:diagram viewBox="0 0 100 100" caption="A simple circle" |
@@ -372,18 +382,19 @@ attributes pass through to the rendered &lt;svg&gt; element.*
 >
 </minipage>
 
-*Captioned and numbered → framed by the ordinary frameable rule: the
-handler wraps the &lt;svg&gt; in a &lt;figure&gt; with the &lt;figcaption&gt; as a
-sibling inside the wrapper (figcaption is not a valid child of &lt;svg&gt;).
-Shares the figure counter with &lt;fig&gt;; `<ref @fig:diagram>` resolves
-to "Figure N".*
+<i | Captioned and numbered → framed by the ordinary frameable rule: the
+handler wraps the \<svg\> in a \<figure\> with the \<figcaption\> as a
+sibling inside the wrapper (figcaption is not a valid child of \<svg\>).
+Shares the figure counter with \<fig\>; <`<ref @fig:diagram>`> resolves
+to "Figure N".>
 
-<section #eh-table | `<table>`>
+<# #eh-table | <`<table>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `frameables` · eHTML `<table>` · JATS `table-wrap` (maps), not working yet (#496) · `content` `empty` → `<children>`
+<`category`> <`frameables`> · eHTML <`<table>`> · JATS <`table-wrap`> (maps), not working yet (#496) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `format` | format-word | `csv` `tsv` `json` `yaml` `md` | The format word names the language the rows are written in. |
@@ -395,17 +406,18 @@ to "Figure N".*
 | `+headers` / `-headers` | flag | default on | Whether the first row of the data is a header row. |
 | `+numbered` / `-numbered` | flag |  | Whether this table is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+parse-text` / `-parse-text` | flag | default off | #21: |
+</table>
 
-Produced by: canonical `<table>`.
+Produced by: canonical <`<table>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-table-1>
+<``` #code:eh-table-1 enscribe |
 | Name | Price |
 |------|-------|
 | foo  | 1     |
 | bar  | 2     |
-</code-block>
+```>
 
 <minipage #mp:eh-table-1 -numbered>
 | Name | Price |
@@ -414,19 +426,19 @@ Produced by: canonical `<table>`.
 | bar  | 2     |
 </minipage>
 
-*Plain markdown table syntax (via remark-gfm). The most common
+<i | Plain markdown table syntax (via remark-gfm). The most common
 authoring path for simple tables. No explicit enscribe tags needed.
 Every cell reads inline markup, and a header cell is a cell like any
-other: a column heading can hold emphasis, code or math.*
+other: a column heading can hold emphasis, code or math.>
 
-<code-block enscribe #code:eh-table-2>
+<``` #code:eh-table-2 enscribe |
 <table #prices md caption="Prices">
 | Name | Price |
 |------|-------|
 | foo  | *1*   |
 | bar  | `2`   |
 </table>
-</code-block>
+```>
 
 <minipage #mp:eh-table-2 -numbered>
 <table #prices md caption="Prices">
@@ -437,17 +449,17 @@ other: a column heading can hold emphasis, code or math.*
 </table>
 </minipage>
 
-*A Markdown table that needs an id or a caption: the same pipe rows inside
-`<table md>…</table>`. It is the same node as the bare table above, so the
+<i | A Markdown table that needs an id or a caption: the same pipe rows inside
+<`<table md>…</table>`>. It is the same node as the bare table above, so the
 cells, header cells included, read inline markup the same way. Write the
-long form shown here.*
+long form shown here.>
 
-<code-block enscribe #code:eh-table-3>
+<``` #code:eh-table-3 enscribe |
 <csv | name,price
 foo,1
 bar,2
 >
-</code-block>
+```>
 
 <minipage #mp:eh-table-3 -numbered>
 <csv | name,price
@@ -456,22 +468,22 @@ bar,2
 >
 </minipage>
 
-*The `<csv>` shorthand lowers to `<table csv>` (the standalone `<csv>` /
-`<tsv>` tags were retired to these gate shorthands) and renders today —
+<i | The <`<csv>`> shorthand lowers to <`<table csv>`> (the standalone <`<csv>`> /
+<`<tsv>`> tags were retired to these gate shorthands) and renders today —
 the table above is its output, parsed from the CSV source by the table
-handler's csv engine. `<csv | ... >` and the qualifying form
-`<table csv | ... >` converge to the same parsed table; only the authoring
-shorthand differs. JSON data uses the qualifying `<table json | ... >` form
-— there is no standalone `<json>` shorthand.*
+handler's csv engine. <`<csv | ... >`> and the qualifying form
+<`<table csv | ... >`> converge to the same parsed table; only the authoring
+shorthand differs. JSON data uses the qualifying <`<table json | ... >`> form
+— there is no standalone <`<json>`> shorthand.>
 
-<code-block enscribe #code:eh-table-4>
+<``` #code:eh-table-4 enscribe |
 <table #revenue type=results>
   <caption | Quarterly revenue>
   <tr><th>Quarter</th><th>Revenue</th></tr>
   <tr><td>Q1</td><td>$100M</td></tr>
   <tr><td>Q2</td><td>$120M</td></tr>
 </table>
-</code-block>
+```>
 
 <minipage #mp:eh-table-4 -numbered>
 <table #revenue type=results>
@@ -482,17 +494,17 @@ shorthand differs. JSON data uses the qualifying `<table json | ... >` form
 </table>
 </minipage>
 
-*Explicit table with cells, used when fine control over structure
-or attributes is needed. Its body is content, so the &lt;caption&gt; that
-opens it is its caption, read as content (#515).*
+<i | Explicit table with cells, used when fine control over structure
+or attributes is needed. Its body is content, so the \<caption\> that
+opens it is its caption, read as content (#515).>
 
-<code-block enscribe #code:eh-table-5>
+<``` #code:eh-table-5 enscribe |
 <table md #tab:cost caption="Cost in $\alpha$ *units*">
 | Item | Cost |
 |------|------|
 | Tea  | 3    |
 </table>
-</code-block>
+```>
 
 <minipage #mp:eh-table-5 -numbered>
 <table md #tab:cost caption="Cost in $\alpha$ *units*">
@@ -502,7 +514,7 @@ opens it is its caption, read as content (#515).*
 </table>
 </minipage>
 
-*A caption holds what text holds (#515): `caption=` is read as the
+<i | A caption holds what text holds (#515): <`caption=`> is read as the
 same words in the text are, so its mathematics is set and its
 emphasis kept. A table written as data or in Markdown takes its
-caption from this attribute only.*
+caption from this attribute only.>

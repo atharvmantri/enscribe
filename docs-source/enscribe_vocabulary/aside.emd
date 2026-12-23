@@ -1,16 +1,18 @@
 The author steps aside in their own secondary voice — notes, boxed asides, and disclosure.
 
-<section #sec:sh-aside | `<aside>`>
+<# #sec:sh-aside | <`<aside>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *aside*. Compiles to eHTML `<aside>`.
+Semantic role: <i | aside>. Compiles to eHTML <`<aside>`>.
 
 Registers:
 
-- Canonical: `<aside>`
+<list>
+<li> Canonical: <`<aside>`>
+</list>
 
-<code language=enscribe #code:sh-aside-1>
+<code #code:sh-aside-1 language=enscribe>
 <aside | A side note about the elephant.>
 </code>
 
@@ -18,7 +20,7 @@ Registers:
 <aside | A side note about the elephant.>
 </minipage>
 
-<code language=enscribe #code:sh-aside-2>
+<code #code:sh-aside-2 language=enscribe>
 <aside type=warning .important | Be careful here.>
 </code>
 
@@ -26,14 +28,14 @@ Registers:
 <aside type=warning .important | Be careful here.>
 </minipage>
 
-<code-block enscribe #code:sh-aside-3>
+<``` #code:sh-aside-3 enscribe |
 <aside type=callout |
 This is a multi-line callout.
 
 It can contain multiple paragraphs and other content like
 <strong | emphasis> and inline references.
 >
-</code-block>
+```>
 
 <minipage #mp:sh-aside-3 -numbered>
 <aside type=callout |
@@ -44,8 +46,9 @@ It can contain multiple paragraphs and other content like
 >
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `note` `sidebar` `callout` `warning` `tip` `info` `caution` | Optional classification of the aside's role. |
@@ -53,24 +56,27 @@ It can contain multiple paragraphs and other content like
 | `caption` | kwarg |  | The caption at the foot of the aside (frameable caption-bottom convention, #31), with the "Box N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference. |
 | `+numbered` / `-numbered` | flag |  | Whether this aside is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 | `+border` / `-border` | flag | default on | Frameable surface (#31). |
+</table>
 
-<section #sec:sh-details | `<details>`>
+<# #sec:sh-details | <`<details>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *details*. Compiles to eHTML `<details>`.
+Semantic role: <i | details>. Compiles to eHTML <`<details>`>.
 
 Registers:
 
-- Canonical: `<details>`
+<list>
+<li> Canonical: <`<details>`>
+</list>
 
-<code-block enscribe #code:sh-details-1>
+<``` #code:sh-details-1 enscribe |
 <details>
   <summary | More background>
   Additional context for the curious reader. The summary is the
   visible heading; this body shows when the disclosure is opened.
 </details>
-</code-block>
+```>
 
 <minipage #mp:sh-details-1 -numbered>
 <details>
@@ -80,16 +86,16 @@ Registers:
 </details>
 </minipage>
 
-*The canonical shape: a &lt;summary&gt; for the visible heading,
+<i | The canonical shape: a \<summary\> for the visible heading,
 followed by the disclosure body. The body is recursively parsed
-as prose / block content.*
+as prose / block content.>
 
-<code-block enscribe #code:sh-details-2>
+<``` #code:sh-details-2 enscribe |
 <details +open>
   <summary | Always-expanded section>
   This disclosure is expanded by default.
 </details>
-</code-block>
+```>
 
 <minipage #mp:sh-details-2 -numbered>
 <details +open>
@@ -98,36 +104,42 @@ as prose / block content.*
 </details>
 </minipage>
 
-*The +open boolean kwarg expands the disclosure by default.
-Maps to HTML's standard open attribute.*
+<i | The +open boolean kwarg expands the disclosure by default.
+Maps to HTML's standard open attribute.>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `open` | kwarg | `true` `false` | HTML's open attribute on &lt;details&gt;. |
+</table>
 
-<section #sec:sh-endnotes | `<endnotes>`>
+<# #sec:sh-endnotes | <`<endnotes>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *endnotes*. Compiles to eHTML `<endnotes>`.
-
-Registers:
-
-- Canonical: `<endnotes>`
-
-<section #sec:sh-note | `<note>`>
-
-<sub-section | General Usage>
-
-Semantic role: *note*. Compiles to eHTML `<note>`.
+Semantic role: <i | endnotes>. Compiles to eHTML <`<endnotes>`>.
 
 Registers:
 
-- Canonical: `<note>`
+<list>
+<li> Canonical: <`<endnotes>`>
+</list>
 
-<code language=enscribe #code:sh-note-1>
+<# #sec:sh-note | <`<note>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | note>. Compiles to eHTML <`<note>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<note>`>
+</list>
+
+<code #code:sh-note-1 language=enscribe>
 Some text<note | A substantive note about the text.>.
 </code>
 
@@ -135,7 +147,7 @@ Some text<note | A substantive note about the text.>.
 Some text<note | A substantive note about the text.>.
 </minipage>
 
-<code language=enscribe #code:sh-note-2>
+<code #code:sh-note-2 language=enscribe>
 A claim<note placement=foot | A footnote.>.
 </code>
 
@@ -143,7 +155,7 @@ A claim<note placement=foot | A footnote.>.
 A claim<note placement=foot | A footnote.>.
 </minipage>
 
-<code language=enscribe #code:sh-note-3>
+<code #code:sh-note-3 language=enscribe>
 A claim<^ A footnote written with the sigil.>.
 </code>
 
@@ -151,14 +163,14 @@ A claim<^ A footnote written with the sigil.>.
 A claim<^ A footnote written with the sigil.>.
 </minipage>
 
-*The &lt;^ …&gt; footnote sigil (#416): ergonomic sugar for &lt;note | …&gt;. It desugars
-to &lt;note | A footnote written with the sigil.&gt; — byte-identical output, and
+<i | The \<\^ …\> footnote sigil (#416): ergonomic sugar for \<note | …\>. It desugars
+to \<note | A footnote written with the sigil.\> — byte-identical output, and
 the note's position follows the document note-position config just like any
-&lt;note&gt; (a bottom footnote by default). v1 is content-only; use the &lt;note&gt;
+\<note\> (a bottom footnote by default). v1 is content-only; use the \<note\>
 longhand to id or otherwise attribute a footnote. (No stored golden: the
-render is exactly the &lt;note&gt; examples above.)*
+render is exactly the \<note\> examples above.)>
 
-<code language=enscribe #code:sh-note-4>
+<code #code:sh-note-4 language=enscribe>
 A definition<note position=margin | A margin note.>.
 </code>
 
@@ -166,41 +178,49 @@ A definition<note position=margin | A margin note.>.
 A definition<note position=margin | A margin note.>.
 </minipage>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `placement` | kwarg | `end` `foot` `margin` (default `end`) | The note's position — one note type, three positions. |
 | `position` | kwarg | `end` `foot` `margin` | Alias for "placement" (same values, same data-note-placement output). |
 | `type` | kwarg | `substantive` `technical` `editorial` `translator` `other` (default `substantive`) | Optional classification. |
+</table>
 
-<section #sec:sh-note-list | `<note-list>`>
+<# #sec:sh-note-list | <`<note-list>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *note-list*. Compiles to eHTML `<note-list>`.
+Semantic role: <i | note-list>. Compiles to eHTML <`<note-list>`>.
 
 Registers:
 
-- Canonical: `<note-list>`
+<list>
+<li> Canonical: <`<note-list>`>
+</list>
 
-<sub-section | Arguments>
+<## Arguments ##>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `end-notes` `chapter-notes` `footnotes-collected` `other` (default `end-notes`) |  |
+</table>
 
-<section #sec:sh-summary | `<summary>`>
+<# #sec:sh-summary | <`<summary>`> #>
 
-<sub-section | General Usage>
+<## General Usage ##>
 
-Semantic role: *summary*. Compiles to eHTML `<summary>`.
+Semantic role: <i | summary>. Compiles to eHTML <`<summary>`>.
 
 Registers:
 
-- Canonical: `<summary>`
+<list>
+<li> Canonical: <`<summary>`>
+</list>
 
-<code language=enscribe #code:sh-summary-1>
+<code #code:sh-summary-1 language=enscribe>
 <summary | More background>
 </code>
 
@@ -208,10 +228,10 @@ Registers:
 <summary | More background>
 </minipage>
 
-*The visible heading of a &lt;details&gt; disclosure. Appears as a
-child of &lt;details&gt;.*
+<i | The visible heading of a \<details\> disclosure. Appears as a
+child of \<details\>.>
 
-<code language=enscribe #code:sh-summary-2>
+<code #code:sh-summary-2 language=enscribe>
 <summary | Click to reveal the <em | hidden> details>
 </code>
 
@@ -219,5 +239,5 @@ child of &lt;details&gt;.*
 <summary | Click to reveal the <em | hidden> details>
 </minipage>
 
-*Inline markup in a summary. The recursive-content pass parses
-the pipe content normally.*
+<i | Inline markup in a summary. The recursive-content pass parses
+the pipe content normally.>

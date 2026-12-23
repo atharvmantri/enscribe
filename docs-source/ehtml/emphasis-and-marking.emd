@@ -1,20 +1,22 @@
 Marks the author places on their own words — emphasis and the small typographic and semantic marks.
 
-<section #eh-abbr | `<abbr>`>
+<# #eh-abbr | <`<abbr>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<abbr>` · JATS `abbrev` (maps), not working yet (#496) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<abbr>`> · JATS <`abbrev`> (maps), not working yet (#496) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `title` | kwarg |  | The abbreviation's expansion. |
+</table>
 
-Produced by: canonical `<abbr>`.
+Produced by: canonical <`<abbr>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-abbr-1>
+<code #code:eh-abbr-1 language=enscribe>
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </code>
 
@@ -22,10 +24,10 @@ The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </minipage>
 
-*Standard pattern — abbreviation with its expansion as the title
-kwarg. Browsers show the expansion in a hover tooltip.*
+<i | Standard pattern — abbreviation with its expansion as the title
+kwarg. Browsers show the expansion in a hover tooltip.>
 
-<code language=enscribe #code:eh-abbr-2>
+<code #code:eh-abbr-2 language=enscribe>
 Using <abbr | CSS> selectors.
 </code>
 
@@ -33,24 +35,26 @@ Using <abbr | CSS> selectors.
 Using <abbr | CSS> selectors.
 </minipage>
 
-*Bare abbreviation, no title. Acceptable when the expansion
-has already been introduced earlier in the document.*
+<i | Bare abbreviation, no title. Acceptable when the expansion
+has already been introduced earlier in the document.>
 
-<section #eh-b | `<b>`>
+<# #eh-b | <`<b>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<b>` · JATS `bold` (maps) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<b>`> · JATS <`bold`> (maps) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `keyword` `product-name` `lead` `offset` `other` |  |
+</table>
 
-Produced by: canonical `<b>`, markdown `**…**`.
+Produced by: canonical <`<b>`>, markdown <`**…**`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-b-1>
+<code #code:eh-b-1 language=enscribe>
 The keyword <b type=keyword | recursion> is fundamental.
 </code>
 
@@ -58,7 +62,7 @@ The keyword <b type=keyword | recursion> is fundamental.
 The keyword <b type=keyword | recursion> is fundamental.
 </minipage>
 
-<code language=enscribe #code:eh-b-2>
+<code #code:eh-b-2 language=enscribe>
 Use <b type=product-name | Acrobat> to read the file.
 </code>
 
@@ -66,19 +70,19 @@ Use <b type=product-name | Acrobat> to read the file.
 Use <b type=product-name | Acrobat> to read the file.
 </minipage>
 
-<section #eh-em | `<em>`>
+<# #eh-em | <`<em>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<em>` · JATS `italic` (maps) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<em>`> · JATS <`italic`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<em>`.
+Produced by: canonical <`<em>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-em-1>
+<code #code:eh-em-1 language=enscribe>
 This has *emphasized* content.
 </code>
 
@@ -86,11 +90,11 @@ This has *emphasized* content.
 This has *emphasized* content.
 </minipage>
 
-*Plain markdown with single asterisks (or single underscores) produces the
-visual &lt;i&gt;, not the semantic &lt;em&gt; — markdown emphasis maps to the visual
-tag. &lt;em&gt; is reached only by the explicit form.*
+<i | Plain markdown with single asterisks (or single underscores) produces the
+visual \<i\>, not the semantic \<em\> — markdown emphasis maps to the visual
+tag. \<em\> is reached only by the explicit form.>
 
-<code language=enscribe #code:eh-em-2>
+<code #code:eh-em-2 language=enscribe>
 <em | emphasized>
 </code>
 
@@ -98,9 +102,9 @@ tag. &lt;em&gt; is reached only by the explicit form.*
 <em | emphasized>
 </minipage>
 
-*The explicit form is reached for when attributes are needed.*
+<i | The explicit form is reached for when attributes are needed.>
 
-<code language=enscribe #code:eh-em-3>
+<code #code:eh-em-3 language=enscribe>
 <em #key-term .highlighted | distinguishing feature>
 </code>
 
@@ -108,21 +112,23 @@ tag. &lt;em&gt; is reached only by the explicit form.*
 <em #key-term .highlighted | distinguishing feature>
 </minipage>
 
-<section #eh-i | `<i>`>
+<# #eh-i | <`<i>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<i>` · JATS `italic` (maps) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<i>`> · JATS <`italic`> (maps) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `foreign` `taxonomic` `technical` `thought` `ship-name` `other` | Optional classification of the italic's role. |
+</table>
 
-Produced by: canonical `<i>`, markdown `*…*` (or `_…_`).
+Produced by: canonical <`<i>`>, markdown <`*…*`> (or <`_…_`>).
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-i-1>
+<code #code:eh-i-1 language=enscribe>
 The species is <i type=taxonomic | Loxodonta africana>.
 </code>
 
@@ -130,7 +136,7 @@ The species is <i type=taxonomic | Loxodonta africana>.
 The species is <i type=taxonomic | Loxodonta africana>.
 </minipage>
 
-<code language=enscribe #code:eh-i-2>
+<code #code:eh-i-2 language=enscribe>
 The French <i type=foreign | tour de force> is impressive.
 </code>
 
@@ -138,7 +144,7 @@ The French <i type=foreign | tour de force> is impressive.
 The French <i type=foreign | tour de force> is impressive.
 </minipage>
 
-<code language=enscribe #code:eh-i-3>
+<code #code:eh-i-3 language=enscribe>
 The technical term <i type=technical | mitochondria> refers to organelles.
 </code>
 
@@ -146,19 +152,19 @@ The technical term <i type=technical | mitochondria> refers to organelles.
 The technical term <i type=technical | mitochondria> refers to organelles.
 </minipage>
 
-<section #eh-kbd | `<kbd>`>
+<# #eh-kbd | <`<kbd>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<kbd>` · JATS its words only (degrades) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<kbd>`> · JATS its words only (degrades) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<kbd>`.
+Produced by: canonical <`<kbd>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-kbd-1>
+<code #code:eh-kbd-1 language=enscribe>
 Press <kbd | Ctrl+C> to copy.
 </code>
 
@@ -166,11 +172,11 @@ Press <kbd | Ctrl+C> to copy.
 Press <kbd | Ctrl+C> to copy.
 </minipage>
 
-*Single chord as a kbd block. Browsers render &lt;kbd&gt; in a
+<i | Single chord as a kbd block. Browsers render \<kbd\> in a
 monospace font by default, distinguishing it from surrounding
-prose.*
+prose.>
 
-<code language=enscribe #code:eh-kbd-2>
+<code #code:eh-kbd-2 language=enscribe>
 Press <kbd | <kbd | Ctrl>+<kbd | C>> to copy.
 </code>
 
@@ -178,26 +184,28 @@ Press <kbd | <kbd | Ctrl>+<kbd | C>> to copy.
 Press <kbd | <kbd | Ctrl>+<kbd | C>> to copy.
 </minipage>
 
-*Nested &lt;kbd&gt; distinguishes individual keys in a chord. Browsers
+<i | Nested \<kbd\> distinguishes individual keys in a chord. Browsers
 render the outer block as the chord and the inner blocks as
-individual keys, both monospace.*
+individual keys, both monospace.>
 
-<section #eh-lost | `<lost>`>
+<# #eh-lost | <`<lost>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<span>` · JATS its words only (degrades) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<span>`> · JATS its words only (degrades) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `what` | kwarg |  | What was lost, as the importer names it. |
 | `line` | kwarg |  | The line of the source the lost thing stood on, where the importer's reader gives one (the JATS importer's XML parser does; Pandoc's tree has no positions). |
+</table>
 
-Produced by: canonical `<lost>`.
+Produced by: canonical <`<lost>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-lost-1>
+<code #code:eh-lost-1 language=enscribe>
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </code>
 
@@ -205,22 +213,22 @@ Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </minipage>
 
-*A loss mark inside italic text: a real tag, so it reads back as itself
-and the italic goes on after it.*
+<i | A loss mark inside italic text: a real tag, so it reads back as itself
+and the italic goes on after it.>
 
-<section #eh-output | `<output>`>
+<# #eh-output | <`<output>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<output>` · JATS its words only (degrades) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<output>`> · JATS its words only (degrades) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<output>`.
+Produced by: canonical <`<output>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-output-1>
+<code #code:eh-output-1 language=enscribe>
 The function returns <output | 42> for the test input.
 </code>
 
@@ -228,26 +236,28 @@ The function returns <output | 42> for the test input.
 The function returns <output | 42> for the test input.
 </minipage>
 
-*Result of a calculation in prose. &lt;output&gt; is semantically
-distinct from &lt;samp&gt; — &lt;samp&gt; is what a program prints (a
-display artifact); &lt;output&gt; is the result of a computation
-(a semantic value). Browsers render both similarly.*
+<i | Result of a calculation in prose. \<output\> is semantically
+distinct from \<samp\> — \<samp\> is what a program prints (a
+display artifact); \<output\> is the result of a computation
+(a semantic value). Browsers render both similarly.>
 
-<section #eh-s | `<s>`>
+<# #eh-s | <`<s>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<s>` · JATS `strike` (maps) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<s>`> · JATS <`strike`> (maps) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `outdated` `retracted` `deleted` `other` |  |
+</table>
 
-Produced by: canonical `<s>`, markdown `~~…~~`.
+Produced by: canonical <`<s>`>, markdown <`~~…~~`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-s-1>
+<code #code:eh-s-1 language=enscribe>
 The price is ~~\$50~~ now \$40.
 </code>
 
@@ -255,12 +265,12 @@ The price is ~~\$50~~ now \$40.
 The price is ~~\$50~~ now \$40.
 </minipage>
 
-*GFM's tilde syntax produces &lt;s&gt; elements. The most common
+<i | GFM's tilde syntax produces \<s\> elements. The most common
 authoring path for casual strikethrough. A dollar sign is written
-`\$` here: two in one sentence are mathematics, in Enscribe as in
-Markdown.*
+<`\$`> here: two in one sentence are mathematics, in Enscribe as in
+Markdown.>
 
-<code language=enscribe #code:eh-s-2>
+<code #code:eh-s-2 language=enscribe>
 The claim <s type=retracted | was unsupported> has been corrected.
 </code>
 
@@ -268,19 +278,19 @@ The claim <s type=retracted | was unsupported> has been corrected.
 The claim <s type=retracted | was unsupported> has been corrected.
 </minipage>
 
-<section #eh-samp | `<samp>`>
+<# #eh-samp | <`<samp>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<samp>` · JATS its words only (degrades) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<samp>`> · JATS its words only (degrades) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<samp>`.
+Produced by: canonical <`<samp>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-samp-1>
+<code #code:eh-samp-1 language=enscribe>
 The command prints <samp | Hello, world!> to stdout.
 </code>
 
@@ -288,11 +298,11 @@ The command prints <samp | Hello, world!> to stdout.
 The command prints <samp | Hello, world!> to stdout.
 </minipage>
 
-*Sample output from a program. Browsers render &lt;samp&gt; in a
+<i | Sample output from a program. Browsers render \<samp\> in a
 monospace font by default, distinguishing it from surrounding
-prose.*
+prose.>
 
-<code language=enscribe #code:eh-samp-2>
+<code #code:eh-samp-2 language=enscribe>
 Set <var | threshold> to <samp | 0.05>.
 </code>
 
@@ -300,23 +310,23 @@ Set <var | threshold> to <samp | 0.05>.
 Set <var | threshold> to <samp | 0.05>.
 </minipage>
 
-*&lt;samp&gt; for the sample value paired with &lt;var&gt; for the variable
+<i | \<samp\> for the sample value paired with \<var\> for the variable
 name — the natural pair for documenting configuration in
-technical writing.*
+technical writing.>
 
-<section #eh-strong | `<strong>`>
+<# #eh-strong | <`<strong>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<strong>` · JATS `bold` (maps) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<strong>`> · JATS <`bold`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<strong>`.
+Produced by: canonical <`<strong>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-strong-1>
+<code #code:eh-strong-1 language=enscribe>
 This is **strongly emphasized** content.
 </code>
 
@@ -324,11 +334,11 @@ This is **strongly emphasized** content.
 This is **strongly emphasized** content.
 </minipage>
 
-*Plain markdown with double asterisks (or double underscores) produces the
-visual &lt;b&gt;, not the semantic &lt;strong&gt; — markdown emphasis maps to the
-visual tag. &lt;strong&gt; is reached only by the explicit form.*
+<i | Plain markdown with double asterisks (or double underscores) produces the
+visual \<b\>, not the semantic \<strong\> — markdown emphasis maps to the
+visual tag. \<strong\> is reached only by the explicit form.>
 
-<code language=enscribe #code:eh-strong-2>
+<code #code:eh-strong-2 language=enscribe>
 <strong | important>
 </code>
 
@@ -336,7 +346,7 @@ visual tag. &lt;strong&gt; is reached only by the explicit form.*
 <strong | important>
 </minipage>
 
-<code language=enscribe #code:eh-strong-3>
+<code #code:eh-strong-3 language=enscribe>
 <strong #critical .warning | This is critical.>
 </code>
 
@@ -344,19 +354,19 @@ visual tag. &lt;strong&gt; is reached only by the explicit form.*
 <strong #critical .warning | This is critical.>
 </minipage>
 
-<section #eh-sub | `<sub>`>
+<# #eh-sub | <`<sub>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<sub>` · JATS `sub` (maps) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<sub>`> · JATS <`sub`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<sub>`.
+Produced by: canonical <`<sub>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-sub-1>
+<code #code:eh-sub-1 language=enscribe>
 Water is H<sub | 2>O.
 </code>
 
@@ -364,7 +374,7 @@ Water is H<sub | 2>O.
 Water is H<sub | 2>O.
 </minipage>
 
-<code language=enscribe #code:eh-sub-2>
+<code #code:eh-sub-2 language=enscribe>
 The vector x<sub | i> represents the i-th component.
 </code>
 
@@ -372,19 +382,19 @@ The vector x<sub | i> represents the i-th component.
 The vector x<sub | i> represents the i-th component.
 </minipage>
 
-<section #eh-sup | `<sup>`>
+<# #eh-sup | <`<sup>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<sup>` · JATS `sup` (maps) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<sup>`> · JATS <`sup`> (maps) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<sup>`.
+Produced by: canonical <`<sup>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-sup-1>
+<code #code:eh-sup-1 language=enscribe>
 The 1<sup | st> edition of the work.
 </code>
 
@@ -392,7 +402,7 @@ The 1<sup | st> edition of the work.
 The 1<sup | st> edition of the work.
 </minipage>
 
-<code language=enscribe #code:eh-sup-2>
+<code #code:eh-sup-2 language=enscribe>
 The function f(x) = x<sup | 2>.
 </code>
 
@@ -400,7 +410,7 @@ The function f(x) = x<sup | 2>.
 The function f(x) = x<sup | 2>.
 </minipage>
 
-<code language=enscribe #code:eh-sup-3>
+<code #code:eh-sup-3 language=enscribe>
 The isotope <sup | 12>C is abundant.
 </code>
 
@@ -408,19 +418,19 @@ The isotope <sup | 12>C is abundant.
 The isotope <sup | 12>C is abundant.
 </minipage>
 
-<section #eh-term | `<term>`>
+<# #eh-term | <`<term>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<term>` · JATS `named-content[content-type=term]` (maps), not working yet (#496) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<term>`> · JATS <`named-content[content-type=term]`> (maps), not working yet (#496) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<term>`.
+Produced by: canonical <`<term>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-term-1>
+<code #code:eh-term-1 language=enscribe>
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </code>
 
@@ -428,11 +438,11 @@ An <term | eigenvector> is a non-zero vector that scales under a linear transfor
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </minipage>
 
-*Standard term introduction. The element marks the word as
+<i | Standard term introduction. The element marks the word as
 "this is a term being introduced," typically rendered in italic
-or bold by default CSS.*
+or bold by default CSS.>
 
-<code language=enscribe #code:eh-term-2>
+<code #code:eh-term-2 language=enscribe>
 An <term #term:eigenvector | eigenvector> is a non-zero vector that scales under a linear transformation. Later we generalize <term | eigenvector>s to operators.
 </code>
 
@@ -440,26 +450,28 @@ An <term #term:eigenvector | eigenvector> is a non-zero vector that scales under
 An <term #term:eigenvector | eigenvector> is a non-zero vector that scales under a linear transformation. Later we generalize <term | eigenvector>s to operators.
 </minipage>
 
-*First introduction carries an id so later references can link
+<i | First introduction carries an id so later references can link
 back to it. Subsequent uses of the same term (without an id)
 still mark it as a term being referenced, distinct from running
-prose, without re-asserting the introduction.*
+prose, without re-asserting the introduction.>
 
-<section #eh-u | `<u>`>
+<# #eh-u | <`<u>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<u>` · JATS `underline` (maps) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<u>`> · JATS <`underline`> (maps) · <`content`> <`prose`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `misspelling` `proper-name` `editorial-correction` `other` |  |
+</table>
 
-Produced by: canonical `<u>`.
+Produced by: canonical <`<u>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-u-1>
+<code #code:eh-u-1 language=enscribe>
 The author wrote <u type=misspelling | recieve> in the original.
 </code>
 
@@ -467,7 +479,7 @@ The author wrote <u type=misspelling | recieve> in the original.
 The author wrote <u type=misspelling | recieve> in the original.
 </minipage>
 
-<code language=enscribe #code:eh-u-2>
+<code #code:eh-u-2 language=enscribe>
 The Chinese name <u type=proper-name | 王明> appears here.
 </code>
 
@@ -475,19 +487,19 @@ The Chinese name <u type=proper-name | 王明> appears here.
 The Chinese name <u type=proper-name | 王明> appears here.
 </minipage>
 
-<section #eh-var | `<var>`>
+<# #eh-var | <`<var>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `inline-formatting` · eHTML `<var>` · JATS its words only (degrades) · `content` `prose` → `<children>`
+<`category`> <`inline-formatting`> · eHTML <`<var>`> · JATS its words only (degrades) · <`content`> <`prose`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<var>`.
+Produced by: canonical <`<var>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-var-1>
+<code #code:eh-var-1 language=enscribe>
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </code>
 
@@ -495,10 +507,10 @@ The function takes a parameter <var | n> and returns <var | n>²+1.
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </minipage>
 
-*Variable names in prose. Browsers render &lt;var&gt; in italic by
-default, distinguishing it from surrounding prose.*
+<i | Variable names in prose. Browsers render \<var\> in italic by
+default, distinguishing it from surrounding prose.>
 
-<code language=enscribe #code:eh-var-2>
+<code #code:eh-var-2 language=enscribe>
 Set <var | threshold> to <samp | 0.05>.
 </code>
 
@@ -506,5 +518,5 @@ Set <var | threshold> to <samp | 0.05>.
 Set <var | threshold> to <samp | 0.05>.
 </minipage>
 
-*&lt;var&gt; for the variable name and &lt;samp&gt; for a sample value —
-the natural pair for documenting configuration in technical writing.*
+<i | \<var\> for the variable name and \<samp\> for a sample value —
+the natural pair for documenting configuration in technical writing.>

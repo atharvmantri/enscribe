@@ -188,6 +188,9 @@ export function compileInterchange(files, vocabulary) {
     if (typeof src?.['import-note'] === 'string') table['import-note'] = src['import-note'];
     if (isObject(src?.labels)) table.labels = { ...src.labels };
     else if (src?.labels === 'target') table.labels = 'target'; // a label renamed by the element it names ("`labels: target`")
+    // A map, then `target` (#838): the map of the table it names, which the file extends, then `target`; a reader reads
+    // it by labelRules (src/labels.js). Check 13 refuses any other list.
+    else if (Array.isArray(src?.labels) && isObject(files[src.labels[0]]?.labels)) table.labels = [{ ...files[src.labels[0]].labels }, 'target'];
     // The output formats that number the sections unless told not to (R Markdown's; "The R Markdown table").
     if (Array.isArray(src?.['numbered-outputs'])) table['numbered-outputs'] = [...src['numbered-outputs']];
     // The kinds of its text, which need no row (check 6): its base file's.
@@ -402,12 +405,19 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
   if (src.reader !== undefined && (typeof src.reader !== 'string' || !READER_FORM.test(src.reader))) {
     err(13, `"reader" must be a reader as Pandoc's -f takes it (a name, then +ext or -ext), not ${JSON.stringify(src.reader)}`);
   }
+  // A map, then `target` (#838): a list of two, the name of a table up the file's chain whose labels are a map, then
+  // `target`; each part read as it is read alone.
+  if (Array.isArray(src.labels)) {
+    const [named, rest] = src.labels;
+    if (src.labels.length !== 2 || rest !== 'target' || typeof named !== 'string' || named === file || !chain.includes(named) || !isObject(files[named]?.labels)) {
+      err(13, `"labels" as a list names a table this file extends, whose labels are a map, then \`target\`: not ${JSON.stringify(src.labels)}`);
+    }
   // `labels: target` renames a label by the element it names, so it is no map and reads one way.
-  if (src.labels !== undefined && src.labels !== 'target') {
+  } else if (src.labels !== undefined && src.labels !== 'target') {
     // A prefix that maps to nothing (`~`) is a kind Enscribe has no element for: a reference to it is a
     // `<ref>` whose id stands as written, and nothing maps back ("`labels`").
     if (!isObject(src.labels) || Object.values(src.labels).some((v) => typeof v !== 'string' && v !== null)) {
-      err(13, '"labels" must be the word `target`, or map each of the format\'s prefixes to Enscribe\'s, or to nothing (~)');
+      err(13, '"labels" must be the word `target`, or map each of the format\'s prefixes to Enscribe\'s, or to nothing (~), or name such a map, then `target`');
     } else {
       const pairs = Object.entries(src.labels);
       for (const [theirs, ours] of pairs) {

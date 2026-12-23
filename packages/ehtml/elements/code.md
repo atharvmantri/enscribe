@@ -1,5 +1,6 @@
 ---
 semantic_role: code
+html_name: emd-code
 category: code
 semantic_family: notation
 html_output:

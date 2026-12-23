@@ -1,5 +1,6 @@
 ---
 semantic_role: glossary
+html_name: emd-glossary
 category: block-prose
 semantic_family: formal-statements
 html_output:

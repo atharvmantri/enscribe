@@ -13,6 +13,7 @@
 
 const _a = Object.freeze({
     "semantic_role": "a",
+    "html_name": "a",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "quotation-and-sourcing",
@@ -150,6 +151,7 @@ const _a = Object.freeze({
 
 const _abbr = Object.freeze({
     "semantic_role": "abbr",
+    "html_name": "abbr",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -209,6 +211,7 @@ const _abbr = Object.freeze({
 
 const _abstract = Object.freeze({
     "semantic_role": "abstract",
+    "html_name": "emd-abstract",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -288,6 +291,7 @@ const _abstract = Object.freeze({
 
 const _affiliation = Object.freeze({
     "semantic_role": "affiliation",
+    "html_name": "emd-affiliation",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -517,6 +521,7 @@ const _article_title = Object.freeze({
 
 const _article = Object.freeze({
     "semantic_role": "article",
+    "html_name": "emd-article",
     "category": "document-containers",
     "semantic_family": "structural-scaffolding",
     "html_output": {
@@ -611,6 +616,7 @@ const _article = Object.freeze({
 
 const _aside = Object.freeze({
     "semantic_role": "aside",
+    "html_name": "emd-aside",
     "category": "block-prose",
     "id_prefix": "box",
     "semantic_family": "aside",
@@ -703,6 +709,7 @@ const _aside = Object.freeze({
 
 const _author = Object.freeze({
     "semantic_role": "author",
+    "html_name": "emd-author",
     "category": "structured-data-containers",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -808,6 +815,7 @@ const _author = Object.freeze({
 
 const _b = Object.freeze({
     "semantic_role": "b",
+    "html_name": "b",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -989,6 +997,7 @@ const _bib_entry = Object.freeze({
 
 const _bibliography = Object.freeze({
     "semantic_role": "bibliography",
+    "html_name": "emd-bibliography",
     "category": "citations-and-references",
     "semantic_family": "quotation-and-sourcing",
     "authoring": "generated",
@@ -1082,6 +1091,7 @@ const _bibliography = Object.freeze({
 
 const _blockquote = Object.freeze({
     "semantic_role": "blockquote",
+    "html_name": "blockquote",
     "category": "block-prose",
     "semantic_family": "quotation-and-sourcing",
     "html_output": {
@@ -1345,6 +1355,7 @@ const _book_part_title = Object.freeze({
 
 const _book_part = Object.freeze({
     "semantic_role": "book-part",
+    "html_name": "emd-book-part",
     "category": "document-containers",
     "id_prefix": {
       "type": {
@@ -1638,6 +1649,7 @@ const _book_title = Object.freeze({
 
 const _book = Object.freeze({
     "semantic_role": "book",
+    "html_name": "emd-book",
     "category": "document-containers",
     "semantic_family": "structural-scaffolding",
     "html_output": {
@@ -1726,6 +1738,7 @@ const _book = Object.freeze({
 
 const _caption = Object.freeze({
     "semantic_role": "caption",
+    "html_name": "emd-caption",
     "category": "frameables",
     "semantic_family": "exhibit",
     "html_output": {
@@ -1765,6 +1778,7 @@ const _caption = Object.freeze({
 
 const _cite = Object.freeze({
     "semantic_role": "cite",
+    "html_name": "emd-cite",
     "category": "citations-and-references",
     "source_position": "inline",
     "semantic_family": "quotation-and-sourcing",
@@ -1896,6 +1910,7 @@ const _cite = Object.freeze({
 
 const _code_block = Object.freeze({
     "semantic_role": "code-block",
+    "html_name": "emd-code-block",
     "category": "code",
     "id_prefix": "code",
     "semantic_family": "notation",
@@ -1975,6 +1990,7 @@ const _code_block = Object.freeze({
 
 const _code = Object.freeze({
     "semantic_role": "code",
+    "html_name": "emd-code",
     "category": "code",
     "semantic_family": "notation",
     "html_output": {
@@ -2048,6 +2064,7 @@ const _code = Object.freeze({
 
 const _config = Object.freeze({
     "semantic_role": "config",
+    "html_name": "emd-config",
     "category": "configuration",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -2108,6 +2125,7 @@ const _config = Object.freeze({
 
 const _corollary = Object.freeze({
     "semantic_role": "corollary",
+    "html_name": "emd-corollary",
     "category": "theorem-family",
     "id_prefix": "cor",
     "semantic_family": "formal-statements",
@@ -2173,6 +2191,7 @@ const _corollary = Object.freeze({
 
 const _data = Object.freeze({
     "semantic_role": "data",
+    "html_name": "emd-data",
     "category": "storage-hosts",
     "semantic_family": "stores",
     "html_output": {
@@ -2248,6 +2267,7 @@ const _data = Object.freeze({
 
 const _dataset = Object.freeze({
     "semantic_role": "dataset",
+    "html_name": "emd-dataset",
     "category": "storage-hosts",
     "semantic_family": "stores",
     "html_output": {
@@ -2332,6 +2352,7 @@ const _dataset = Object.freeze({
 
 const _date = Object.freeze({
     "semantic_role": "date",
+    "html_name": "emd-date",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -2423,6 +2444,7 @@ const _date = Object.freeze({
 
 const _dd = Object.freeze({
     "semantic_role": "dd",
+    "html_name": "dd",
     "category": "block-prose",
     "semantic_family": "formal-statements",
     "html_output": {
@@ -2473,6 +2495,7 @@ const _dd = Object.freeze({
 
 const _definition = Object.freeze({
     "semantic_role": "definition",
+    "html_name": "emd-definition",
     "category": "theorem-family",
     "id_prefix": "def",
     "semantic_family": "formal-statements",
@@ -2538,6 +2561,7 @@ const _definition = Object.freeze({
 
 const _details = Object.freeze({
     "semantic_role": "details",
+    "html_name": "details",
     "category": "block-prose",
     "semantic_family": "aside",
     "html_output": {
@@ -2611,6 +2635,7 @@ const _details = Object.freeze({
 
 const _diagram = Object.freeze({
     "semantic_role": "diagram",
+    "html_name": "emd-diagram",
     "category": "frameables",
     "id_prefix": "fig",
     "semantic_family": "exhibit",
@@ -2690,6 +2715,7 @@ const _diagram = Object.freeze({
 
 const _display_math = Object.freeze({
     "semantic_role": "display-math",
+    "html_name": "emd-display-math",
     "category": "math",
     "id_prefix": "eqn",
     "semantic_family": "notation",
@@ -2833,6 +2859,7 @@ const _display_math = Object.freeze({
 
 const _dl = Object.freeze({
     "semantic_role": "dl",
+    "html_name": "dl",
     "category": "block-prose",
     "semantic_family": "formal-statements",
     "html_output": {
@@ -2896,6 +2923,7 @@ const _dl = Object.freeze({
 
 const _doi = Object.freeze({
     "semantic_role": "doi",
+    "html_name": "emd-doi",
     "category": "metadata",
     "semantic_family": "quotation-and-sourcing",
     "html_output": {
@@ -2949,6 +2977,7 @@ const _doi = Object.freeze({
 
 const _dt = Object.freeze({
     "semantic_role": "dt",
+    "html_name": "dt",
     "category": "block-prose",
     "semantic_family": "formal-statements",
     "html_output": {
@@ -2999,6 +3028,7 @@ const _dt = Object.freeze({
 
 const _editor = Object.freeze({
     "semantic_role": "editor",
+    "html_name": "emd-editor",
     "category": "structured-data-containers",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -3099,6 +3129,7 @@ const _editor = Object.freeze({
 
 const _em = Object.freeze({
     "semantic_role": "em",
+    "html_name": "em",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -3156,6 +3187,7 @@ const _em = Object.freeze({
 
 const _email = Object.freeze({
     "semantic_role": "email",
+    "html_name": "emd-email",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -3207,6 +3239,7 @@ const _email = Object.freeze({
 
 const _endnotes = Object.freeze({
     "semantic_role": "endnotes",
+    "html_name": "emd-endnotes",
     "category": "block-prose",
     "semantic_family": "aside",
     "authoring": "generated",
@@ -3261,6 +3294,7 @@ const _endnotes = Object.freeze({
 
 const _example = Object.freeze({
     "semantic_role": "example",
+    "html_name": "emd-example",
     "category": "theorem-family",
     "id_prefix": "ex",
     "semantic_family": "formal-statements",
@@ -3326,6 +3360,7 @@ const _example = Object.freeze({
 
 const _fig = Object.freeze({
     "semantic_role": "figure",
+    "html_name": "emd-fig",
     "category": "frameables",
     "id_prefix": "fig",
     "semantic_family": "exhibit",
@@ -3483,6 +3518,7 @@ const _fig = Object.freeze({
 
 const _frame = Object.freeze({
     "semantic_role": "frame",
+    "html_name": "emd-frame",
     "category": "frameables",
     "id_prefix": "fig",
     "semantic_family": "exhibit",
@@ -3578,6 +3614,7 @@ const _frame = Object.freeze({
 
 const _glossary_entry = Object.freeze({
     "semantic_role": "glossary-entry",
+    "html_name": "emd-glossary-entry",
     "category": "block-prose",
     "semantic_family": "formal-statements",
     "html_output": {
@@ -3635,6 +3672,7 @@ const _glossary_entry = Object.freeze({
 
 const _glossary = Object.freeze({
     "semantic_role": "glossary",
+    "html_name": "emd-glossary",
     "category": "block-prose",
     "semantic_family": "formal-statements",
     "html_output": {
@@ -3686,6 +3724,7 @@ const _glossary = Object.freeze({
 
 const _hr = Object.freeze({
     "semantic_role": "hr",
+    "html_name": "hr",
     "category": "block-prose",
     "semantic_family": "structural-scaffolding",
     "html_output": {
@@ -3747,6 +3786,7 @@ const _hr = Object.freeze({
 
 const _i = Object.freeze({
     "semantic_role": "i",
+    "html_name": "i",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -3818,6 +3858,7 @@ const _i = Object.freeze({
 
 const _inline_code = Object.freeze({
     "semantic_role": "inline-code",
+    "html_name": "code",
     "category": "code",
     "source_position": "inline",
     "semantic_family": "notation",
@@ -3879,6 +3920,7 @@ const _inline_code = Object.freeze({
 
 const _inline_math = Object.freeze({
     "semantic_role": "inline-math",
+    "html_name": "emd-inline-math",
     "category": "math",
     "source_position": "inline",
     "semantic_family": "notation",
@@ -3920,6 +3962,7 @@ const _inline_math = Object.freeze({
 
 const _item = Object.freeze({
     "semantic_role": "navigation-item",
+    "html_name": "emd-item",
     "category": "navigation",
     "semantic_family": "structural-scaffolding",
     "html_output": {
@@ -3972,6 +4015,7 @@ const _item = Object.freeze({
 
 const _kbd = Object.freeze({
     "semantic_role": "kbd",
+    "html_name": "kbd",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -4023,6 +4067,7 @@ const _kbd = Object.freeze({
 
 const _keywords = Object.freeze({
     "semantic_role": "keywords",
+    "html_name": "emd-keywords",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -4073,6 +4118,7 @@ const _keywords = Object.freeze({
 
 const _lang = Object.freeze({
     "semantic_role": "lang",
+    "html_name": "emd-lang",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -4123,6 +4169,7 @@ const _lang = Object.freeze({
 
 const _lemma = Object.freeze({
     "semantic_role": "lemma",
+    "html_name": "emd-lemma",
     "category": "theorem-family",
     "id_prefix": "lem",
     "semantic_family": "formal-statements",
@@ -4189,6 +4236,7 @@ const _lemma = Object.freeze({
 
 const _library = Object.freeze({
     "semantic_role": "library",
+    "html_name": "emd-library",
     "category": "storage-hosts",
     "semantic_family": "stores",
     "html_output": {
@@ -4279,6 +4327,7 @@ const _library = Object.freeze({
 
 const _license = Object.freeze({
     "semantic_role": "license",
+    "html_name": "emd-license",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -4340,6 +4389,7 @@ const _license = Object.freeze({
 
 const _lost = Object.freeze({
     "semantic_role": "lost",
+    "html_name": "emd-lost",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -4402,6 +4452,7 @@ const _lost = Object.freeze({
 
 const _meta = Object.freeze({
     "semantic_role": "meta",
+    "html_name": "emd-meta",
     "category": "structured-data-containers",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -4551,6 +4602,7 @@ const _meta = Object.freeze({
 
 const _minipage = Object.freeze({
     "semantic_role": "minipage",
+    "html_name": "emd-minipage",
     "category": "frameables",
     "id_prefix": "mp",
     "semantic_family": "exhibit",
@@ -4633,6 +4685,7 @@ const _minipage = Object.freeze({
 
 const _name = Object.freeze({
     "semantic_role": "name",
+    "html_name": "emd-name",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -4683,6 +4736,7 @@ const _name = Object.freeze({
 
 const _nav_group = Object.freeze({
     "semantic_role": "navigation-group",
+    "html_name": "emd-nav-group",
     "category": "navigation",
     "semantic_family": "structural-scaffolding",
     "html_output": {
@@ -4735,6 +4789,7 @@ const _nav_group = Object.freeze({
 
 const _nav = Object.freeze({
     "semantic_role": "navigation",
+    "html_name": "emd-nav",
     "category": "navigation",
     "semantic_family": "structural-scaffolding",
     "html_output": {
@@ -4847,6 +4902,7 @@ const _note_list = Object.freeze({
 
 const _note = Object.freeze({
     "semantic_role": "note",
+    "html_name": "emd-note",
     "category": "block-prose",
     "id_prefix": "note",
     "source_position": "inline",
@@ -4951,6 +5007,7 @@ const _note = Object.freeze({
 
 const _orcid = Object.freeze({
     "semantic_role": "orcid",
+    "html_name": "emd-orcid",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -5004,6 +5061,7 @@ const _orcid = Object.freeze({
 
 const _output = Object.freeze({
     "semantic_role": "output",
+    "html_name": "output",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -5050,6 +5108,7 @@ const _output = Object.freeze({
 
 const _p = Object.freeze({
     "semantic_role": "p",
+    "html_name": "p",
     "category": "block-prose",
     "semantic_family": "primary-prose",
     "html_output": {
@@ -5118,6 +5177,7 @@ const _p = Object.freeze({
 
 const _proof = Object.freeze({
     "semantic_role": "proof",
+    "html_name": "emd-proof",
     "category": "theorem-family",
     "id_prefix": "prf",
     "semantic_family": "formal-statements",
@@ -5186,6 +5246,7 @@ const _proof = Object.freeze({
 
 const _proposition = Object.freeze({
     "semantic_role": "proposition",
+    "html_name": "emd-proposition",
     "category": "theorem-family",
     "id_prefix": "prop",
     "semantic_family": "formal-statements",
@@ -5251,6 +5312,7 @@ const _proposition = Object.freeze({
 
 const _publication_date = Object.freeze({
     "semantic_role": "publication-date",
+    "html_name": "emd-publication-date",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -5317,6 +5379,7 @@ const _publication_date = Object.freeze({
 
 const _q = Object.freeze({
     "semantic_role": "q",
+    "html_name": "q",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "quotation-and-sourcing",
@@ -5374,6 +5437,7 @@ const _q = Object.freeze({
 
 const _ref = Object.freeze({
     "semantic_role": "ref",
+    "html_name": "emd-ref",
     "category": "citations-and-references",
     "source_position": "inline",
     "semantic_family": "quotation-and-sourcing",
@@ -5496,6 +5560,7 @@ const _ref = Object.freeze({
 
 const _remark = Object.freeze({
     "semantic_role": "remark",
+    "html_name": "emd-remark",
     "category": "theorem-family",
     "id_prefix": "rem",
     "semantic_family": "formal-statements",
@@ -5561,6 +5626,7 @@ const _remark = Object.freeze({
 
 const _s = Object.freeze({
     "semantic_role": "s",
+    "html_name": "s",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -5623,6 +5689,7 @@ const _s = Object.freeze({
 
 const _samp = Object.freeze({
     "semantic_role": "samp",
+    "html_name": "samp",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -5741,6 +5808,7 @@ const _section_title = Object.freeze({
 
 const _section = Object.freeze({
     "semantic_role": "section",
+    "html_name": "emd-section",
     "category": "sections",
     "id_prefix": "sec",
     "semantic_family": "structural-scaffolding",
@@ -5869,6 +5937,7 @@ const _section = Object.freeze({
 
 const _strong = Object.freeze({
     "semantic_role": "strong",
+    "html_name": "strong",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -5991,6 +6060,7 @@ const _sub_section_title = Object.freeze({
 
 const _sub_section = Object.freeze({
     "semantic_role": "sub-section",
+    "html_name": "emd-sub-section",
     "category": "sections",
     "id_prefix": "sec",
     "semantic_family": "structural-scaffolding",
@@ -6181,6 +6251,7 @@ const _sub_sub_section_title = Object.freeze({
 
 const _sub_sub_section = Object.freeze({
     "semantic_role": "sub-sub-section",
+    "html_name": "emd-sub-sub-section",
     "category": "sections",
     "id_prefix": "sec",
     "semantic_family": "structural-scaffolding",
@@ -6303,6 +6374,7 @@ const _sub_sub_section = Object.freeze({
 
 const _sub = Object.freeze({
     "semantic_role": "sub",
+    "html_name": "sub",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -6350,6 +6422,7 @@ const _sub = Object.freeze({
 
 const _subject = Object.freeze({
     "semantic_role": "subject",
+    "html_name": "emd-subject",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -6408,6 +6481,7 @@ const _subject = Object.freeze({
 
 const _subtitle = Object.freeze({
     "semantic_role": "subtitle",
+    "html_name": "emd-subtitle",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -6451,6 +6525,7 @@ const _subtitle = Object.freeze({
 
 const _summary = Object.freeze({
     "semantic_role": "summary",
+    "html_name": "summary",
     "category": "block-prose",
     "semantic_family": "aside",
     "html_output": {
@@ -6501,6 +6576,7 @@ const _summary = Object.freeze({
 
 const _sup = Object.freeze({
     "semantic_role": "sup",
+    "html_name": "sup",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -6552,6 +6628,7 @@ const _sup = Object.freeze({
 
 const _svg = Object.freeze({
     "semantic_role": "svg",
+    "html_name": "emd-svg",
     "category": "frameables",
     "id_prefix": "fig",
     "semantic_family": "exhibit",
@@ -6647,6 +6724,7 @@ const _svg = Object.freeze({
 
 const _table = Object.freeze({
     "semantic_role": "table",
+    "html_name": "emd-table",
     "category": "frameables",
     "id_prefix": "tab",
     "semantic_family": "exhibit",
@@ -6773,6 +6851,7 @@ const _table = Object.freeze({
 
 const _term = Object.freeze({
     "semantic_role": "term",
+    "html_name": "emd-term",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -6828,6 +6907,7 @@ const _term = Object.freeze({
 
 const _theorem = Object.freeze({
     "semantic_role": "theorem",
+    "html_name": "emd-theorem",
     "category": "theorem-family",
     "id_prefix": "thm",
     "semantic_family": "formal-statements",
@@ -6901,6 +6981,7 @@ const _theorem = Object.freeze({
 
 const _title = Object.freeze({
     "semantic_role": "title",
+    "html_name": "emd-title",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -6958,6 +7039,7 @@ const _title = Object.freeze({
 
 const _u = Object.freeze({
     "semantic_role": "u",
+    "html_name": "u",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -7019,6 +7101,7 @@ const _u = Object.freeze({
 
 const _var = Object.freeze({
     "semantic_role": "var",
+    "html_name": "var",
     "category": "inline-formatting",
     "source_position": "inline",
     "semantic_family": "emphasis-and-marking",
@@ -7070,6 +7153,7 @@ const _var = Object.freeze({
 
 const _version = Object.freeze({
     "semantic_role": "version",
+    "html_name": "emd-version",
     "category": "metadata",
     "semantic_family": "declarations-and-metadata",
     "html_output": {

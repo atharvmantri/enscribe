@@ -1,5 +1,6 @@
 ---
 semantic_role: ref
+html_name: emd-ref
 category: citations-and-references
 source_position: inline
 semantic_family: quotation-and-sourcing

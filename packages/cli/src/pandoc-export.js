@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE } from '@enscribejs/ehtml/interchange';
+import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE, labelRules } from '@enscribejs/ehtml/interchange';
 import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/ref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
@@ -1035,8 +1035,8 @@ function carriesLabel(n, at) {
  * shows it as its content. Returns the renaming, by the id the export writes.
  */
 function prepareLabels(canonical, doc, table) {
-  const labels = INTERCHANGE[table]?.labels;
-  if (!labels || typeof labels !== 'object') return null;
+  const labels = labelRules(INTERCHANGE[table]?.labels).map;
+  if (!labels) return null;
   // Enscribe's prefix is written as the last of the format's that gives it ("`labels`": Quarto's `lst-` and `fig-` give `fig:`).
   const theirs = new Map(Object.entries(labels).filter(([, ours]) => ours).map(([fmt, ours]) => [ours, fmt]));
   const renamed = new Map();

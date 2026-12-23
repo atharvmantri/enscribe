@@ -22,13 +22,18 @@
 //      Each is marked as Enscribe (`enscribe`), so the page colours it as the editor does (#17).
 //   6. Examples show source AND rendered result (the <code>/<code-block> source + a <minipage>).
 //
+// Every page is written in signs (documentation.md §"Every page in signs", #772): the templates below
+// build a page in the forms that are simplest to build (Markdown's headings, bold and tables among them),
+// and writeFile() writes it through `enscribe lower`'s own step (rewriteSource) as its last step, so a
+// generated page is what `enscribe lower` writes for it. No template writes a sign itself.
+//
 // Source of record for markdown idioms is notes/specs/idioms.md (NOT the element prose,
 // which drifted — audit D1/D2): `**`→<b>, `*`/`_`→<i>, `~~`→<s>.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 // The disposition tables (#491, notes/specs/interchange.md): the "What translates" page and the
 // JATS line of each eHTML element are generated from them, so neither can say more than the table.
-import { INTERCHANGE, isMainRow } from '@enscribejs/ehtml/interchange';
+import { INTERCHANGE, isMainRow, labelRules } from '@enscribejs/ehtml/interchange';
 // The guard's registry of known failures (#491, "what a row records"): a row states what the formats
 // allow, and the registry says where Enscribe does not do it yet. The page marks those rows, so a
 // reader can tell the two apart; docs:check fails when the registry changes and the page does not.
@@ -45,6 +50,7 @@ import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } f
 import { exportTableFor } from '../packages/cli/src/pandoc-export.js';
 import { DISPOSITIONS, labelOf } from './disposition-labels.mjs';
 import { readmeOfRepository } from './readme-words.mjs';
+import { rewriteSource } from '../packages/cli/src/cli.js';
 import { buildDocumentPipeline } from '../packages/cli/src/render-document.js';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { VFile } from 'vfile';
@@ -633,18 +639,24 @@ function buildInterchangeEmd() {
       out += compiled.reader ? ` Pandoc reads it with the reader ${code(compiled.reader)}.\n\n` : '\n\n';
     }
     out += glance;
-    if (compiled.extends && (compiled.labels === 'target' || Object.keys(compiled.labels ?? {}).length)) {
+    // A table's labels: a map, `target`, or both, the map first (the R Markdown table's, #838), read by labelRules.
+    const { map, target } = labelRules(compiled.labels);
+    if (compiled.extends && (target || Object.keys(map ?? {}).length)) {
       out += `<sub-section | Labels>\n\n`;
-      if (compiled.labels === 'target') {
+      if (target && !map) {
         out += `Each label is renamed by the element it names: that element's prefix (a display's ${code('eqn:')}, a theorem's ${code('thm:')}), then the label after its own first colon (${code('eq:newton')} on a display is ${code('eqn:newton')}). References and links to it follow.\n\n`;
       }
-      const labels = compiled.labels === 'target' ? [] : Object.entries(compiled.labels ?? {});
+      const labels = Object.entries(map ?? {});
       if (labels.length) {
         out += `A label's prefix is renamed, on ids, on the targets of references and on links to an id: ${formatLabel(format)}'s on the left, Enscribe's on the right.\n\n`;
         out += mdTable([formatLabel(format), 'Enscribe'], labels.map(([theirs, ours]) => [code(theirs), ours === null ? 'nothing: a kind Enscribe has no element for, so a reference to it shows as missing' : code(ours)])) + '\n';
         // Two of the format's prefixes may give one of Enscribe's ("`labels`", interchange.md): an export writes the last.
         const shared = [...new Set(labels.map(([, ours]) => ours).filter((ours, i, all) => ours !== null && all.indexOf(ours) !== i))];
-        if (shared.length) out += `Where several of ${formatLabel(format)}'s prefixes give one of Enscribe's (${shared.map(code).join(', ')}), Enscribe has one kind for them, and an export writes the last of them.\n\n`;
+        // Which one an export writes is said only of a table with an export (R Markdown has none).
+        if (shared.length) out += `Where several of ${formatLabel(format)}'s prefixes give one of Enscribe's (${shared.map(code).join(', ')}), Enscribe has one kind for them${t.export?.length ? ', and an export writes the last of them' : ''}.\n\n`;
+      }
+      if (target && map) {
+        out += `Every other label is renamed by the element it names: that element's prefix (a display's ${code('eqn:')}, a section's ${code('sec:')}), then the label after its own first colon (${code('eq:cooling')} on a display is ${code('eqn:cooling')}, a section's ${code('methods')} is ${code('sec:methods')}). References and links to it follow.\n\n`;
       }
     }
     if (t.export?.length) {
@@ -882,9 +894,21 @@ function bookIndex({ slug, title, subtitle, introChapter = null, chapters, extra
   return out;
 }
 
+/**
+ * Write a generated page, through `enscribe lower`'s own step (documentation.md §"Every page in signs"). What the
+ * parser's gate or the writer says about the page (a form with no source, a tag the gate does not know) stops the
+ * generator, naming the page: a page `lower` cannot write is a fault of the template or of the writer, never mended
+ * in the written page.
+ */
 function writeFile(dir, file, content) {
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, file), content.replace(/\n{3,}/g, '\n\n').replace(/\s+$/, '') + '\n', 'utf8');
+  const path = join(dir, file);
+  const run = new VFile({ path, value: content });
+  const page = rewriteSource(content.replace(/\n{3,}/g, '\n\n'), { command: 'lower', file: run });
+  if (run.messages.length) {
+    throw new Error(`generate-docs: \`enscribe lower\` reports on ${path}:\n${run.messages.map((m) => `  ${m.line ?? '?'}:${m.column ?? '?'} ${m.reason}`).join('\n')}`);
+  }
+  writeFileSync(path, page.replace(/\s+$/, '') + '\n', 'utf8');
 }
 
 // ── main ─────────────────────────────────────────────────────────────────────

@@ -1,21 +1,23 @@
 The document’s skeleton — containers, regions, sections, the website page-set, and the section break.
 
-<section #eh-article | `<article>`>
+<# #eh-article | <`<article>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `document-containers` · eHTML `<article>` · JATS `article` (maps) · `content` `empty` → `<children>`
+<`category`> <`document-containers`> · eHTML <`<article>`> · JATS <`article`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` (default `arabic`) |  |
 | `note-position` | kwarg | `bottom` `margin` (default `bottom`) | Document-level note render mode (#33): |
+</table>
 
-Produced by: canonical `<article>`.
+Produced by: canonical <`<article>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-article-1>
+<``` #code:eh-article-1 enscribe |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -27,7 +29,7 @@ The paper begins here.
 
 <section | Conclusion>
 The paper concludes here.
-</code-block>
+```>
 
 <minipage #mp:eh-article-1 -numbered>
 <meta type=article>
@@ -43,13 +45,13 @@ The paper begins here.
 The paper concludes here.
 </minipage>
 
-*Typical authoring path: &lt;meta type=article&gt; at the top with no
-&lt;article&gt; wrapper. The structural plugin generates the &lt;article&gt;
-container and the three region wrappers. &lt;title&gt; in &lt;meta&gt; is
-promoted to &lt;article-title&gt;; &lt;meta&gt; itself survives inside
-&lt;article-front&gt;.*
+<i | Typical authoring path: \<meta type=article\> at the top with no
+\<article\> wrapper. The structural plugin generates the \<article\>
+container and the three region wrappers. \<title\> in \<meta\> is
+promoted to \<article-title\>; \<meta\> itself survives inside
+\<article-front\>.>
 
-<code-block enscribe #code:eh-article-2>
+<``` #code:eh-article-2 enscribe |
 <article | The Effect of Elephants on Climate>
 <meta>
   <author | Jane Goodall>
@@ -57,7 +59,7 @@ promoted to &lt;article-title&gt;; &lt;meta&gt; itself survives inside
 
 <section | Introduction>
 The paper begins here.
-</code-block>
+```>
 
 <minipage #mp:eh-article-2 -numbered>
 <article | The Effect of Elephants on Climate>
@@ -69,18 +71,18 @@ The paper begins here.
 The paper begins here.
 </minipage>
 
-*Explicit-form escape hatch: &lt;article | Title&gt;. The structural plugin
-respects the explicit wrapper. Pipe content from &lt;article&gt; becomes
-&lt;article-title&gt;, placed as the first child of &lt;meta&gt; (creating
-&lt;meta&gt; if absent, or appending if present).*
+<i | Explicit-form escape hatch: \<article | Title\>. The structural plugin
+respects the explicit wrapper. Pipe content from \<article\> becomes
+\<article-title\>, placed as the first child of \<meta\> (creating
+\<meta\> if absent, or appending if present).>
 
-<code-block enscribe #code:eh-article-3>
+<``` #code:eh-article-3 enscribe |
 <section | Introduction>
 The introduction.
 
 <section | Conclusion>
 The conclusion.
-</code-block>
+```>
 
 <minipage #mp:eh-article-3 -numbered>
 <section | Introduction>
@@ -90,56 +92,58 @@ The introduction.
 The conclusion.
 </minipage>
 
-*No &lt;meta&gt; and no &lt;article&gt; declared. The structural plugin assumes
+<i | No \<meta\> and no \<article\> declared. The structural plugin assumes
 article-shaped (the default) and wraps the sections in an implicit
-article. &lt;article-front&gt; is omitted because there's no metadata.*
+article. \<article-front\> is omitted because there's no metadata.>
 
-<section #eh-article-back | `<article-back>`>
+<# #eh-article-back | <`<article-back>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structural-regions` · eHTML `<article-back>` · JATS `back` (maps) · `content` `structured` → `<children>`
+<`category`> <`structural-regions`> · eHTML <`<article-back>`> · JATS <`back`> (maps) · <`content`> <`structured`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<article-back>`.
+Produced by: canonical <`<article-back>`>.
 
-<section #eh-article-body | `<article-body>`>
+<# #eh-article-body | <`<article-body>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structural-regions` · eHTML `<article-body>` · JATS `body` (maps) · `content` `structured` → `<children>`
+<`category`> <`structural-regions`> · eHTML <`<article-body>`> · JATS <`body`> (maps) · <`content`> <`structured`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<article-body>`.
+Produced by: canonical <`<article-body>`>.
 
-<section #eh-article-front | `<article-front>`>
+<# #eh-article-front | <`<article-front>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structural-regions` · eHTML `<article-front>` · JATS `front` (maps) · `content` `structured` → `<children>`
+<`category`> <`structural-regions`> · eHTML <`<article-front>`> · JATS <`front`> (maps) · <`content`> <`structured`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<article-front>`.
+Produced by: canonical <`<article-front>`>.
 
-<section #eh-book | `<book>`>
+<# #eh-book | <`<book>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `document-containers` · eHTML `<book>` · JATS `book` (maps) · `content` `empty` → `<children>`
+<`category`> <`document-containers`> · eHTML <`<book>`> · JATS <`book`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` (default `arabic`) |  |
 | `note-position` | kwarg | `bottom` `margin` (default `bottom`) | Document-level note render mode (#33): |
+</table>
 
-Produced by: canonical `<book>`.
+Produced by: canonical <`<book>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-book-1>
+<``` #code:eh-book-1 enscribe |
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -152,16 +156,16 @@ Content here.
 <chapter | Modern populations>
 <section | African elephants>
 Content here.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*Typical authoring path: &lt;meta type=book&gt; at the top with no &lt;book&gt;
-wrapper. The structural plugin generates &lt;book&gt; + the three region
-wrappers. Each book-part contains its own &lt;meta&gt; with the promoted
-&lt;book-part-title&gt;; no &lt;book-part-meta&gt; wrapper.*
+<i | Typical authoring path: \<meta type=book\> at the top with no \<book\>
+wrapper. The structural plugin generates \<book\> + the three region
+wrappers. Each book-part contains its own \<meta\> with the promoted
+\<book-part-title\>; no \<book-part-meta\> wrapper.>
 
-<code-block enscribe #code:eh-book-2>
+<``` #code:eh-book-2 enscribe |
 <meta type=book>
   <title | The Comprehensive Guide>
   <author | Author Name>
@@ -177,46 +181,47 @@ Content.
 <part | Part II: Applications>
 <chapter | Practical Examples>
 Content.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<section #eh-book-back | `<book-back>`>
+<# #eh-book-back | <`<book-back>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structural-regions` · eHTML `<book-back>` · JATS `book-back` (maps) · `content` `structured` → `<children>`
+<`category`> <`structural-regions`> · eHTML <`<book-back>`> · JATS <`book-back`> (maps) · <`content`> <`structured`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<book-back>`.
+Produced by: canonical <`<book-back>`>.
 
-<section #eh-book-body | `<book-body>`>
+<# #eh-book-body | <`<book-body>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structural-regions` · eHTML `<book-body>` · JATS `book-body` (maps) · `content` `structured` → `<children>`
+<`category`> <`structural-regions`> · eHTML <`<book-body>`> · JATS <`book-body`> (maps) · <`content`> <`structured`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<book-body>`.
+Produced by: canonical <`<book-body>`>.
 
-<section #eh-book-front | `<book-front>`>
+<# #eh-book-front | <`<book-front>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `structural-regions` · eHTML `<book-front>` · JATS `front-matter` (maps) · `content` `structured` → `<children>`
+<`category`> <`structural-regions`> · eHTML <`<book-front>`> · JATS <`front-matter`> (maps) · <`content`> <`structured`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<book-front>`.
+Produced by: canonical <`<book-front>`>.
 
-<section #eh-book-part | `<book-part>`>
+<# #eh-book-part | <`<book-part>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `document-containers` · eHTML `<book-part>` · JATS `book-part[book-part-type=chapter]` (maps) · `content` `empty` → `<children>`
+<`category`> <`document-containers`> · eHTML <`<book-part>`> · JATS <`book-part[book-part-type=chapter]`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `chapter` `part` `appendix` `preface` `foreword` `introduction` `conclusion` `glossary` `dedication` `afterword` `colophon` `other` | The kind of book-part. |
@@ -224,30 +229,31 @@ Produced by: canonical `<book-front>`.
 | `note-position` | kwarg | `bottom` `margin` | Document-level note render mode (#33): |
 | `+listed` / `-listed` | flag | default on | Whether this book-part appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this book-part participates in numbering. |
+</table>
 
-Produced by: canonical `<book-part>`.
+Produced by: canonical <`<book-part>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-book-part-1>
+<``` #code:eh-book-part-1 enscribe |
 <chapter | Origins>
 Content of the chapter.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<code-block enscribe #code:eh-book-part-2>
+<``` #code:eh-book-part-2 enscribe |
 <part | Part I: Foundations>
 <chapter | First Chapter>
 Content.
 
 <chapter | Second Chapter>
 Content.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<code-block enscribe #code:eh-book-part-3>
+<``` #code:eh-book-part-3 enscribe |
 <preface | A Note from the Author>
 I wrote this book because...
 
@@ -256,40 +262,42 @@ Body content.
 
 <appendix | Notation>
 Notation conventions used in this book.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*The structural plugin places the preface in book-front, the chapter
-in book-body, and the appendix in book-back based on book-part-type.*
+<i | The structural plugin places the preface in book-front, the chapter
+in book-body, and the appendix in book-back based on book-part-type.>
 
-<code-block enscribe #code:eh-book-part-4>
+<``` #code:eh-book-part-4 enscribe |
 <chapter #ch:start />
 The chapter content begins here.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*A chapter with no title. The tag holds nothing; the chapter's text
+<i | A chapter with no title. The tag holds nothing; the chapter's text
 follows it, because a chapter tag never encloses the chapter (its long
 form encloses the title, as the pipe does). The chapter gets an empty
-title, and with number-sections on, its number is its heading.*
+title, and with number-sections on, its number is its heading.>
 
-<section #eh-hr | `<hr>`>
+<# #eh-hr | <`<hr>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `block-prose` · eHTML `<hr>` · JATS `hr` (maps), not working yet (#496) · `content` `empty` → `<children>`
+<`category`> <`block-prose`> · eHTML <`<hr>`> · JATS <`hr`> (maps), not working yet (#496) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `type` | kwarg | `scene-break` `section-break` `ornamental` `decorative` `other` | Optional classification of the thematic break's role. |
+</table>
 
-Produced by: canonical `<hr>`.
+Produced by: canonical <`<hr>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code language=enscribe #code:eh-hr-1>
+<code #code:eh-hr-1 language=enscribe>
 <hr>
 </code>
 
@@ -297,7 +305,7 @@ Produced by: canonical `<hr>`.
 <hr>
 </minipage>
 
-<code language=enscribe #code:eh-hr-2>
+<code #code:eh-hr-2 language=enscribe>
 <hr type=scene-break>
 </code>
 
@@ -305,13 +313,13 @@ Produced by: canonical `<hr>`.
 <hr type=scene-break>
 </minipage>
 
-<code-block enscribe #code:eh-hr-3>
+<``` #code:eh-hr-3 enscribe |
 <p | First paragraph.>
 
 <hr type=ornamental>
 
 <p | Second paragraph after a thematic break.>
-</code-block>
+```>
 
 <minipage #mp:eh-hr-3 -numbered>
 <p | First paragraph.>
@@ -321,72 +329,78 @@ Produced by: canonical `<hr>`.
 <p | Second paragraph after a thematic break.>
 </minipage>
 
-<section #eh-item | `<item>`>
+<# #eh-item | <`<item>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `navigation` · eHTML `<item>` · JATS *(does not translate)* · `content` `empty` → `<children>`
+<`category`> <`navigation`> · eHTML <`<item>`> · JATS <i | (does not translate)> · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `src` | kwarg |  | For an EXTERNAL page: |
+</table>
 
-Produced by: canonical `<item>`.
+Produced by: canonical <`<item>`>.
 
-<section #eh-nav | `<nav>`>
+<# #eh-nav | <`<nav>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `navigation` · eHTML `<nav>` · JATS *(does not translate)* · `content` `empty` → `<children>`
+<`category`> <`navigation`> · eHTML <`<nav>`> · JATS <i | (does not translate)> · <`content`> <`empty`> → <`<children>`>
 
-*No kwargs or boolean flags.*
+<i | No kwargs or boolean flags.>
 
-Produced by: canonical `<nav>`.
+Produced by: canonical <`<nav>`>.
 
-<section #eh-nav-group | `<nav-group>`>
+<# #eh-nav-group | <`<nav-group>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `navigation` · eHTML `<nav-group>` · JATS *(does not translate)* · `content` `empty` → `<children>`
+<`category`> <`navigation`> · eHTML <`<nav-group>`> · JATS <i | (does not translate)> · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `title` | kwarg |  | The group's display label — its heading in the top bar (a dropdown) and the sidebar (an expandable node). |
+</table>
 
-Produced by: canonical `<nav-group>`.
+Produced by: canonical <`<nav-group>`>.
 
-<section #eh-section | `<section>`>
+<# #eh-section | <`<section>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `sections` · eHTML `<section>` · JATS `sec` (maps) · `content` `empty` → `<children>`
+<`category`> <`sections`> · eHTML <`<section>`> · JATS <`sec`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `sec-type` | kwarg | `intro` `methods` `results` `discussion` `conclusion` `supplementary` `materials` `references` `other` | Optional classification of the section's role. |
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` `none` | Override the inherited numbering style for this section. |
 | `+listed` / `-listed` | flag | default on | Whether this section appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this section participates in heading numbering. |
+</table>
 
-Produced by: canonical `<section>`.
+Produced by: canonical <`<section>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-section-1>
+<``` #code:eh-section-1 enscribe |
 <section | Introduction>
 The paper begins here.
-</code-block>
+```>
 
 <minipage #mp:eh-section-1 -numbered>
 <section | Introduction>
 The paper begins here.
 </minipage>
 
-<code-block enscribe #code:eh-section-2>
+<``` #code:eh-section-2 enscribe |
 <section #methods sec-type=methods | Methods>
 <section-subtitle | A description of our experimental approach>
 The methods used in this study were as follows.
-</code-block>
+```>
 
 <minipage #mp:eh-section-2 -numbered>
 <section #methods sec-type=methods | Methods>
@@ -394,7 +408,7 @@ The methods used in this study were as follows.
 The methods used in this study were as follows.
 </minipage>
 
-<code-block enscribe #code:eh-section-3>
+<``` #code:eh-section-3 enscribe |
 <section | Results>
 Results paragraph.
 
@@ -403,7 +417,7 @@ Sub-section content.
 
 <sub-section | Qualitative observations>
 Sub-section content.
-</code-block>
+```>
 
 <minipage #mp:eh-section-3 -numbered>
 <section | Results>
@@ -416,34 +430,36 @@ Sub-section content.
 Sub-section content.
 </minipage>
 
-<section #eh-sub-section | `<sub-section>`>
+<# #eh-sub-section | <`<sub-section>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `sections` · eHTML `<sub-section>` · JATS `sec` (maps) · `content` `empty` → `<children>`
+<`category`> <`sections`> · eHTML <`<sub-section>`> · JATS <`sec`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `sec-type` | kwarg | `intro` `methods` `results` `discussion` `conclusion` `supplementary` `materials` `references` `other` | Same values as &lt;section&gt;. |
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` `none` |  |
 | `+listed` / `-listed` | flag | default on | Whether this sub-section appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this sub-section participates in heading numbering. |
+</table>
 
-Produced by: canonical `<sub-section>`.
+Produced by: canonical <`<sub-section>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-sub-section-1>
+<``` #code:eh-sub-section-1 enscribe |
 <sub-section | Quantitative analysis>
 Sub-section content.
-</code-block>
+```>
 
 <minipage #mp:eh-sub-section-1 -numbered>
 <sub-section | Quantitative analysis>
 Sub-section content.
 </minipage>
 
-<code-block enscribe #code:eh-sub-section-2>
+<``` #code:eh-sub-section-2 enscribe |
 <section | Results>
 <sub-section | Statistical methods>
 Sub-section content.
@@ -453,7 +469,7 @@ Sub-sub-section content.
 
 <sub-section | Sensitivity analyses>
 Sub-section content.
-</code-block>
+```>
 
 <minipage #mp:eh-sub-section-2 -numbered>
 <section | Results>
@@ -467,34 +483,36 @@ Sub-sub-section content.
 Sub-section content.
 </minipage>
 
-<section #eh-sub-sub-section | `<sub-sub-section>`>
+<# #eh-sub-sub-section | <`<sub-sub-section>`> #>
 
-<sub-section | Specification>
+<## Specification ##>
 
-`category` `sections` · eHTML `<sub-sub-section>` · JATS `sec` (maps) · `content` `empty` → `<children>`
+<`category`> <`sections`> · eHTML <`<sub-sub-section>`> · JATS <`sec`> (maps) · <`content`> <`empty`> → <`<children>`>
 
+<table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
 | `sec-type` | kwarg | `intro` `methods` `results` `discussion` `conclusion` `supplementary` `materials` `references` `other` |  |
 | `numbering-style` | kwarg | `arabic` `roman` `alpha` `none` |  |
 | `+listed` / `-listed` | flag | default on | Whether this sub-sub-section appears in the generated table of contents. |
 | `+numbered` / `-numbered` | flag | default on | Whether this sub-sub-section participates in heading numbering. |
+</table>
 
-Produced by: canonical `<sub-sub-section>`.
+Produced by: canonical <`<sub-sub-section>`>.
 
-<sub-section | Examples>
+<## Examples ##>
 
-<code-block enscribe #code:eh-sub-sub-section-1>
+<``` #code:eh-sub-sub-section-1 enscribe |
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
-</code-block>
+```>
 
 <minipage #mp:eh-sub-sub-section-1 -numbered>
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
 </minipage>
 
-<code-block enscribe #code:eh-sub-sub-section-2>
+<``` #code:eh-sub-sub-section-2 enscribe |
 <section | Methods>
 <sub-section | Statistical methods>
 <sub-sub-section | Regression>
@@ -502,7 +520,7 @@ Linear regression was performed.
 
 <sub-sub-section | Sensitivity testing>
 Sensitivity tests were performed.
-</code-block>
+```>
 
 <minipage #mp:eh-sub-sub-section-2 -numbered>
 <section | Methods>

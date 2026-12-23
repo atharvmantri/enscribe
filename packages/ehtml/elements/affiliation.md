@@ -1,5 +1,6 @@
 ---
 semantic_role: affiliation
+html_name: emd-affiliation
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

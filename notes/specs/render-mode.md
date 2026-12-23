@@ -1,5 +1,9 @@
 # Render-mode lowering
 
+When the shorthand takes the eHTML path, the page itself is plain HTML, and this lowering is not
+built as a separate step (`ehtml-spelling.md`, "While both forms make pages"). Until then, this
+file is the design of record for it.
+
 Render mode is an optional, downstream lowering of canonical eHTML to
 plain HTML — `<section-title>` → `<h1>`, `<article-front>` → `<header>`,
 and so on — producing output that displays in a browser without

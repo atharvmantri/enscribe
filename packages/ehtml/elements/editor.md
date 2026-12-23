@@ -1,5 +1,6 @@
 ---
 semantic_role: editor
+html_name: emd-editor
 category: structured-data-containers
 semantic_family: declarations-and-metadata
 html_output:

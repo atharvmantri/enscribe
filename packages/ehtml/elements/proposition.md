@@ -1,5 +1,6 @@
 ---
 semantic_role: proposition
+html_name: emd-proposition
 category: theorem-family
 id_prefix: prop
 semantic_family: formal-statements

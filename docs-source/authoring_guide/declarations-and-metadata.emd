@@ -1,16 +1,16 @@
 Statements about the work, not part of its discourse — titles, contributors, provenance, and configuration.
 
-<section #ag-abstract | `<abstract>`>
+<# #ag-abstract | <`<abstract>`> #>
 
-Compiles to eHTML `<abstract>`.
+Compiles to eHTML <`<abstract>`>.
 
-<code-block enscribe #code:ag-abstract-1>
+<``` #code:ag-abstract-1 enscribe |
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
 role in shaping vegetation and carbon storage.
 >
-</code-block>
+```>
 
 <minipage #mp:ag-abstract-1 -numbered>
 <abstract |
@@ -20,18 +20,18 @@ role in shaping vegetation and carbon storage.
 >
 </minipage>
 
-*Unstructured abstract (the default). Single paragraph of summary prose.*
+<i | Unstructured abstract (the default). Single paragraph of summary prose.>
 
-<section #ag-affiliation | `<affiliation>`>
+<# #ag-affiliation | <`<affiliation>`> #>
 
-Compiles to eHTML `<affiliation>`.
+Compiles to eHTML <`<affiliation>`>.
 
-<code-block enscribe #code:ag-affiliation-1>
+<``` #code:ag-affiliation-1 enscribe |
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
 </author>
-</code-block>
+```>
 
 <minipage #mp:ag-affiliation-1 -numbered>
 <author>
@@ -40,23 +40,23 @@ Compiles to eHTML `<affiliation>`.
 </author>
 </minipage>
 
-*Simple author affiliation. The affiliation sits as a sub-element
-of &lt;author&gt;, parallel to other rich-author-metadata elements
-(&lt;orcid&gt;, &lt;email&gt;).*
+<i | Simple author affiliation. The affiliation sits as a sub-element
+of \<author\>, parallel to other rich-author-metadata elements
+(\<orcid\>, \<email\>).>
 
-<section #ag-article-subtitle | `<article-subtitle>`>
+<# #ag-article-subtitle | <`<article-subtitle>`> #>
 
-Compiles to eHTML `<article-subtitle>`.
+Compiles to eHTML <`<article-subtitle>`>.
 
-<section #ag-article-title | `<article-title>`>
+<# #ag-article-title | <`<article-title>`> #>
 
-Compiles to eHTML `<article-title>`.
+Compiles to eHTML <`<article-title>`>.
 
-<section #ag-author | `<author>`>
+<# #ag-author | <`<author>`> #>
 
-Compiles to eHTML `<author>`.
+Compiles to eHTML <`<author>`>.
 
-<code language=enscribe #code:ag-author-1>
+<code #code:ag-author-1 language=enscribe>
 <author | Jane Goodall>
 </code>
 
@@ -64,34 +64,34 @@ Compiles to eHTML `<author>`.
 <author | Jane Goodall>
 </minipage>
 
-*Backward-compatible casual form (carried forward from before the
+<i | Backward-compatible casual form (carried forward from before the
 structured-interface reconciliation). The pipe content sits as
-text content of &lt;author&gt;; it is NOT lifted to a &lt;name&gt; child —
+text content of \<author\>; it is NOT lifted to a \<name\> child —
 authors who want the structured shape use the kwarg form below
 or the child-tag form. JATS export reads the name string either
-way.*
+way.>
 
-<section #ag-book-part-subtitle | `<book-part-subtitle>`>
+<# #ag-book-part-subtitle | <`<book-part-subtitle>`> #>
 
-Compiles to eHTML `<book-part-subtitle>`.
+Compiles to eHTML <`<book-part-subtitle>`>.
 
-<section #ag-book-part-title | `<book-part-title>`>
+<# #ag-book-part-title | <`<book-part-title>`> #>
 
-Compiles to eHTML `<book-part-title>`.
+Compiles to eHTML <`<book-part-title>`>.
 
-<section #ag-book-subtitle | `<book-subtitle>`>
+<# #ag-book-subtitle | <`<book-subtitle>`> #>
 
-Compiles to eHTML `<book-subtitle>`.
+Compiles to eHTML <`<book-subtitle>`>.
 
-<section #ag-book-title | `<book-title>`>
+<# #ag-book-title | <`<book-title>`> #>
 
-Compiles to eHTML `<book-title>`.
+Compiles to eHTML <`<book-title>`>.
 
-<section #ag-config | `<config>`>
+<# #ag-config | <`<config>`> #>
 
-Compiles to eHTML `<config>`.
+Compiles to eHTML <`<config>`>.
 
-<code language=enscribe #code:ag-config-1>
+<code #code:ag-config-1 language=enscribe>
 <config citation-style=author-year number-sections=true />
 </code>
 
@@ -99,17 +99,17 @@ Compiles to eHTML `<config>`.
 <config citation-style=author-year number-sections=true />
 </minipage>
 
-*The authoring form for &lt;config&gt; is kwargs. Settings are read at the
+<i | The authoring form for \<config\> is kwargs. Settings are read at the
 discovery pass into the configuration registry; the element itself
-produces no output: it renders nothing, on the page or in an export.*
+produces no output: it renders nothing, on the page or in an export.>
 
 The complete option reference: <ref @sec:config-options>.
 
-<section #ag-date | `<date>`>
+<# #ag-date | <`<date>`> #>
 
-Compiles to eHTML `<date>`.
+Compiles to eHTML <`<date>`>.
 
-<code language=enscribe #code:ag-date-1>
+<code #code:ag-date-1 language=enscribe>
 <date | 2024-03-15>
 </code>
 
@@ -117,16 +117,16 @@ Compiles to eHTML `<date>`.
 <date | 2024-03-15>
 </minipage>
 
-*A bare &lt;date&gt; is UNTYPED (no data-date-type) — an authoring date is
+<i | A bare \<date\> is UNTYPED (no data-date-type) — an authoring date is
 "when you wrote it" (like the date on a letter), not a publication
 date (cf. Quarto/Pandoc/Bookdown preamble date slots). Use an explicit
-type= (e.g. &lt;date type=publication | …&gt;) for a typed date. (#325)*
+type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 
-<section #ag-editor | `<editor>`>
+<# #ag-editor | <`<editor>`> #>
 
-Compiles to eHTML `<editor>`.
+Compiles to eHTML <`<editor>`>.
 
-<code language=enscribe #code:ag-editor-1>
+<code #code:ag-editor-1 language=enscribe>
 <editor | The Editor>
 </code>
 
@@ -134,19 +134,19 @@ Compiles to eHTML `<editor>`.
 <editor | The Editor>
 </minipage>
 
-*Casual form — the pipe content is the editor's name (text content,
-not lifted to a &lt;name&gt; child), mirroring &lt;author | ...&gt;.*
+<i | Casual form — the pipe content is the editor's name (text content,
+not lifted to a \<name\> child), mirroring \<author | ...\>.>
 
-<section #ag-email | `<email>`>
+<# #ag-email | <`<email>`> #>
 
-Compiles to eHTML `<email>`.
+Compiles to eHTML <`<email>`>.
 
-<code-block enscribe #code:ag-email-1>
+<``` #code:ag-email-1 enscribe |
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
 </author>
-</code-block>
+```>
 
 <minipage #mp:ag-email-1 -numbered>
 <author>
@@ -155,19 +155,19 @@ Compiles to eHTML `<email>`.
 </author>
 </minipage>
 
-*Author contact email. Common in journal article metadata for
+<i | Author contact email. Common in journal article metadata for
 the corresponding author (see also the +corresponding boolean
-kwarg on &lt;author&gt;).*
+kwarg on \<author\>).>
 
-<section #ag-keywords | `<keywords>`>
+<# #ag-keywords | <`<keywords>`> #>
 
-Compiles to eHTML `<keywords>`.
+Compiles to eHTML <`<keywords>`>.
 
-<code-block enscribe #code:ag-keywords-1>
+<``` #code:ag-keywords-1 enscribe |
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:ag-keywords-1 -numbered>
 <meta>
@@ -175,18 +175,18 @@ Compiles to eHTML `<keywords>`.
 </meta>
 </minipage>
 
-*Comma-separated keyword list — the simpler and more common
-authoring form. The exporter splits on commas when emitting JATS.*
+<i | Comma-separated keyword list — the simpler and more common
+authoring form. The exporter splits on commas when emitting JATS.>
 
-<section #ag-lang | `<lang>`>
+<# #ag-lang | <`<lang>`> #>
 
-Compiles to eHTML `<lang>`.
+Compiles to eHTML <`<lang>`>.
 
-<code-block enscribe #code:ag-lang-1>
+<``` #code:ag-lang-1 enscribe |
 <meta>
   <lang | en-US>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:ag-lang-1 -numbered>
 <meta>
@@ -194,19 +194,19 @@ Compiles to eHTML `<lang>`.
 </meta>
 </minipage>
 
-*BCP 47 language tag. The eHTML form preserves the value as a
-child element of &lt;meta&gt;; downstream consumers (the JATS exporter,
-the render-mode lowering) project it where each format expects.*
+<i | BCP 47 language tag. The eHTML form preserves the value as a
+child element of \<meta\>; downstream consumers (the JATS exporter,
+the render-mode lowering) project it where each format expects.>
 
-<section #ag-license | `<license>`>
+<# #ag-license | <`<license>`> #>
 
-Compiles to eHTML `<license>`.
+Compiles to eHTML <`<license>`>.
 
-<code-block enscribe #code:ag-license-1>
+<``` #code:ag-license-1 enscribe |
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:ag-license-1 -numbered>
 <meta>
@@ -214,13 +214,13 @@ Compiles to eHTML `<license>`.
 </meta>
 </minipage>
 
-*License name with canonical URL.*
+<i | License name with canonical URL.>
 
-<section #ag-meta | `<meta>`>
+<# #ag-meta | <`<meta>`> #>
 
-Compiles to eHTML `<meta>`.
+Compiles to eHTML <`<meta>`>.
 
-<code-block enscribe #code:ag-meta-1>
+<``` #code:ag-meta-1 enscribe |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -229,7 +229,7 @@ Compiles to eHTML `<meta>`.
 
 <section | Introduction>
 The paper begins.
-</code-block>
+```>
 
 <minipage #mp:ag-meta-1 -numbered>
 <meta type=article>
@@ -242,23 +242,26 @@ The paper begins.
 The paper begins.
 </minipage>
 
-*Author writes &lt;meta type=article&gt; at the top with no &lt;article&gt;
+\*Author writes \<meta type=article> at the top with no \<article>
 wrapper. The structural plugin reads type=article and generates:
-  - the &lt;article&gt; container
-  - &lt;article-front&gt; wrapping the original &lt;meta&gt;
-  - &lt;article-body&gt; wrapping the section content
-&lt;title&gt; is promoted to &lt;article-title&gt; as the first child of &lt;meta&gt;.
-&lt;meta&gt; itself survives in the output, inside &lt;article-front&gt;.*
 
-<section #ag-name | `<name>`>
+<list>
+<li> the \<article> container
+<li> \<article-front> wrapping the original \<meta>
+<li> \<article-body> wrapping the section content
+\<title> is promoted to \<article-title> as the first child of \<meta>.
+\<meta> itself survives in the output, inside \<article-front>.\*
+</list>
 
-Compiles to eHTML `<name>`.
+<# #ag-name | <`<name>`> #>
 
-<code-block enscribe #code:ag-name-1>
+Compiles to eHTML <`<name>`>.
+
+<``` #code:ag-name-1 enscribe |
 <author>
   <name | Jane Goodall>
 </author>
-</code-block>
+```>
 
 <minipage #mp:ag-name-1 -numbered>
 <author>
@@ -266,18 +269,18 @@ Compiles to eHTML `<name>`.
 </author>
 </minipage>
 
-*The common case. Pipe content becomes the name string.*
+<i | The common case. Pipe content becomes the name string.>
 
-<section #ag-orcid | `<orcid>`>
+<# #ag-orcid | <`<orcid>`> #>
 
-Compiles to eHTML `<orcid>`.
+Compiles to eHTML <`<orcid>`>.
 
-<code-block enscribe #code:ag-orcid-1>
+<``` #code:ag-orcid-1 enscribe |
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
 </author>
-</code-block>
+```>
 
 <minipage #mp:ag-orcid-1 -numbered>
 <author>
@@ -286,17 +289,17 @@ Compiles to eHTML `<orcid>`.
 </author>
 </minipage>
 
-*Bare 16-digit ORCID — the canonical form.*
+<i | Bare 16-digit ORCID — the canonical form.>
 
-<section #ag-publication-date | `<publication-date>`>
+<# #ag-publication-date | <`<publication-date>`> #>
 
-Compiles to eHTML `<publication-date>`.
+Compiles to eHTML <`<publication-date>`>.
 
-<code-block enscribe #code:ag-publication-date-1>
+<``` #code:ag-publication-date-1 enscribe |
 <meta>
   <publication-date | 2024-03-15>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:ag-publication-date-1 -numbered>
 <meta>
@@ -304,41 +307,41 @@ Compiles to eHTML `<publication-date>`.
 </meta>
 </minipage>
 
-*ISO 8601 publication date — the preferred form.*
+<i | ISO 8601 publication date — the preferred form.>
 
-<section #ag-section-subtitle | `<section-subtitle>`>
+<# #ag-section-subtitle | <`<section-subtitle>`> #>
 
-Compiles to eHTML `<section-subtitle>`.
+Compiles to eHTML <`<section-subtitle>`>.
 
-<section #ag-section-title | `<section-title>`>
+<# #ag-section-title | <`<section-title>`> #>
 
-Compiles to eHTML `<section-title>`.
+Compiles to eHTML <`<section-title>`>.
 
-<section #ag-sub-section-subtitle | `<sub-section-subtitle>`>
+<# #ag-sub-section-subtitle | <`<sub-section-subtitle>`> #>
 
-Compiles to eHTML `<sub-section-subtitle>`.
+Compiles to eHTML <`<sub-section-subtitle>`>.
 
-<section #ag-sub-section-title | `<sub-section-title>`>
+<# #ag-sub-section-title | <`<sub-section-title>`> #>
 
-Compiles to eHTML `<sub-section-title>`.
+Compiles to eHTML <`<sub-section-title>`>.
 
-<section #ag-sub-sub-section-subtitle | `<sub-sub-section-subtitle>`>
+<# #ag-sub-sub-section-subtitle | <`<sub-sub-section-subtitle>`> #>
 
-Compiles to eHTML `<sub-sub-section-subtitle>`.
+Compiles to eHTML <`<sub-sub-section-subtitle>`>.
 
-<section #ag-sub-sub-section-title | `<sub-sub-section-title>`>
+<# #ag-sub-sub-section-title | <`<sub-sub-section-title>`> #>
 
-Compiles to eHTML `<sub-sub-section-title>`.
+Compiles to eHTML <`<sub-sub-section-title>`>.
 
-<section #ag-subject | `<subject>`>
+<# #ag-subject | <`<subject>`> #>
 
-Compiles to eHTML `<subject>`.
+Compiles to eHTML <`<subject>`>.
 
-<code-block enscribe #code:ag-subject-1>
+<``` #code:ag-subject-1 enscribe |
 <meta>
   <subject | Ecology of large mammals>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:ag-subject-1 -numbered>
 <meta>
@@ -346,18 +349,18 @@ Compiles to eHTML `<subject>`.
 </meta>
 </minipage>
 
-*Free-form subject. Common for general-interest documents.*
+<i | Free-form subject. Common for general-interest documents.>
 
-<section #ag-subtitle | `<subtitle>`>
+<# #ag-subtitle | <`<subtitle>`> #>
 
-Compiles to eHTML `<subtitle>`.
+Compiles to eHTML <`<subtitle>`>.
 
-<code-block enscribe #code:ag-subtitle-1>
+<``` #code:ag-subtitle-1 enscribe |
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:ag-subtitle-1 -numbered>
 <meta>
@@ -366,15 +369,15 @@ Compiles to eHTML `<subtitle>`.
 </meta>
 </minipage>
 
-<section #ag-title | `<title>`>
+<# #ag-title | <`<title>`> #>
 
-Compiles to eHTML `<title>`.
+Compiles to eHTML <`<title>`>.
 
-<code-block enscribe #code:ag-title-1>
+<``` #code:ag-title-1 enscribe |
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:ag-title-1 -numbered>
 <meta>
@@ -382,17 +385,17 @@ Compiles to eHTML `<title>`.
 </meta>
 </minipage>
 
-*Inside &lt;article&gt;, &lt;title&gt; in &lt;meta&gt; becomes &lt;article-title&gt;.*
+<i | Inside \<article\>, \<title\> in \<meta\> becomes \<article-title\>.>
 
-<section #ag-version | `<version>`>
+<# #ag-version | <`<version>`> #>
 
-Compiles to eHTML `<version>`.
+Compiles to eHTML <`<version>`>.
 
-<code-block enscribe #code:ag-version-1>
+<``` #code:ag-version-1 enscribe |
 <meta>
   <version | 1.0.0>
 </meta>
-</code-block>
+```>
 
 <minipage #mp:ag-version-1 -numbered>
 <meta>
@@ -400,5 +403,5 @@ Compiles to eHTML `<version>`.
 </meta>
 </minipage>
 
-*Semantic version. Other formats are equally valid as a free-form
-string.*
+<i | Semantic version. Other formats are equally valid as a free-form
+string.>

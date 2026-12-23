@@ -1,10 +1,10 @@
 Marks the author places on their own words — emphasis and the small typographic and semantic marks.
 
-<section #ag-abbr | `<abbr>`>
+<# #ag-abbr | <`<abbr>`> #>
 
-Compiles to eHTML `<abbr>`.
+Compiles to eHTML <`<abbr>`>.
 
-<code language=enscribe #code:ag-abbr-1>
+<code #code:ag-abbr-1 language=enscribe>
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </code>
 
@@ -12,14 +12,14 @@ The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </minipage>
 
-*Standard pattern — abbreviation with its expansion as the title
-kwarg. Browsers show the expansion in a hover tooltip.*
+<i | Standard pattern — abbreviation with its expansion as the title
+kwarg. Browsers show the expansion in a hover tooltip.>
 
-<section #ag-b | `<b>`>
+<# #ag-b | <`<b>`> #>
 
-Compiles to eHTML `<b>`; markdown `**…**`.
+Compiles to eHTML <`<b>`>; markdown <`**…**`>.
 
-<code language=enscribe #code:ag-b-1>
+<code #code:ag-b-1 language=enscribe>
 The keyword <b type=keyword | recursion> is fundamental.
 </code>
 
@@ -27,11 +27,11 @@ The keyword <b type=keyword | recursion> is fundamental.
 The keyword <b type=keyword | recursion> is fundamental.
 </minipage>
 
-<section #ag-em | `<em>`>
+<# #ag-em | <`<em>`> #>
 
-Compiles to eHTML `<em>`.
+Compiles to eHTML <`<em>`>.
 
-<code language=enscribe #code:ag-em-1>
+<code #code:ag-em-1 language=enscribe>
 This has *emphasized* content.
 </code>
 
@@ -39,15 +39,15 @@ This has *emphasized* content.
 This has *emphasized* content.
 </minipage>
 
-*Plain markdown with single asterisks (or single underscores) produces the
-visual &lt;i&gt;, not the semantic &lt;em&gt; — markdown emphasis maps to the visual
-tag. &lt;em&gt; is reached only by the explicit form.*
+<i | Plain markdown with single asterisks (or single underscores) produces the
+visual \<i\>, not the semantic \<em\> — markdown emphasis maps to the visual
+tag. \<em\> is reached only by the explicit form.>
 
-<section #ag-i | `<i>`>
+<# #ag-i | <`<i>`> #>
 
-Compiles to eHTML `<i>`; markdown `*…*` (or `_…_`).
+Compiles to eHTML <`<i>`>; markdown <`*…*`> (or <`_…_`>).
 
-<code language=enscribe #code:ag-i-1>
+<code #code:ag-i-1 language=enscribe>
 The species is <i type=taxonomic | Loxodonta africana>.
 </code>
 
@@ -55,11 +55,11 @@ The species is <i type=taxonomic | Loxodonta africana>.
 The species is <i type=taxonomic | Loxodonta africana>.
 </minipage>
 
-<section #ag-kbd | `<kbd>`>
+<# #ag-kbd | <`<kbd>`> #>
 
-Compiles to eHTML `<kbd>`.
+Compiles to eHTML <`<kbd>`>.
 
-<code language=enscribe #code:ag-kbd-1>
+<code #code:ag-kbd-1 language=enscribe>
 Press <kbd | Ctrl+C> to copy.
 </code>
 
@@ -67,15 +67,15 @@ Press <kbd | Ctrl+C> to copy.
 Press <kbd | Ctrl+C> to copy.
 </minipage>
 
-*Single chord as a kbd block. Browsers render &lt;kbd&gt; in a
+<i | Single chord as a kbd block. Browsers render \<kbd\> in a
 monospace font by default, distinguishing it from surrounding
-prose.*
+prose.>
 
-<section #ag-lost | `<lost>`>
+<# #ag-lost | <`<lost>`> #>
 
-Compiles to eHTML `<span>`.
+Compiles to eHTML <`<span>`>.
 
-<code language=enscribe #code:ag-lost-1>
+<code #code:ag-lost-1 language=enscribe>
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </code>
 
@@ -83,14 +83,14 @@ Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </minipage>
 
-*A loss mark inside italic text: a real tag, so it reads back as itself
-and the italic goes on after it.*
+<i | A loss mark inside italic text: a real tag, so it reads back as itself
+and the italic goes on after it.>
 
-<section #ag-output | `<output>`>
+<# #ag-output | <`<output>`> #>
 
-Compiles to eHTML `<output>`.
+Compiles to eHTML <`<output>`>.
 
-<code language=enscribe #code:ag-output-1>
+<code #code:ag-output-1 language=enscribe>
 The function returns <output | 42> for the test input.
 </code>
 
@@ -98,16 +98,16 @@ The function returns <output | 42> for the test input.
 The function returns <output | 42> for the test input.
 </minipage>
 
-*Result of a calculation in prose. &lt;output&gt; is semantically
-distinct from &lt;samp&gt; — &lt;samp&gt; is what a program prints (a
-display artifact); &lt;output&gt; is the result of a computation
-(a semantic value). Browsers render both similarly.*
+<i | Result of a calculation in prose. \<output\> is semantically
+distinct from \<samp\> — \<samp\> is what a program prints (a
+display artifact); \<output\> is the result of a computation
+(a semantic value). Browsers render both similarly.>
 
-<section #ag-s | `<s>`>
+<# #ag-s | <`<s>`> #>
 
-Compiles to eHTML `<s>`; markdown `~~…~~`.
+Compiles to eHTML <`<s>`>; markdown <`~~…~~`>.
 
-<code language=enscribe #code:ag-s-1>
+<code #code:ag-s-1 language=enscribe>
 The price is ~~\$50~~ now \$40.
 </code>
 
@@ -115,16 +115,16 @@ The price is ~~\$50~~ now \$40.
 The price is ~~\$50~~ now \$40.
 </minipage>
 
-*GFM's tilde syntax produces &lt;s&gt; elements. The most common
+<i | GFM's tilde syntax produces \<s\> elements. The most common
 authoring path for casual strikethrough. A dollar sign is written
-`\$` here: two in one sentence are mathematics, in Enscribe as in
-Markdown.*
+<`\$`> here: two in one sentence are mathematics, in Enscribe as in
+Markdown.>
 
-<section #ag-samp | `<samp>`>
+<# #ag-samp | <`<samp>`> #>
 
-Compiles to eHTML `<samp>`.
+Compiles to eHTML <`<samp>`>.
 
-<code language=enscribe #code:ag-samp-1>
+<code #code:ag-samp-1 language=enscribe>
 The command prints <samp | Hello, world!> to stdout.
 </code>
 
@@ -132,15 +132,15 @@ The command prints <samp | Hello, world!> to stdout.
 The command prints <samp | Hello, world!> to stdout.
 </minipage>
 
-*Sample output from a program. Browsers render &lt;samp&gt; in a
+<i | Sample output from a program. Browsers render \<samp\> in a
 monospace font by default, distinguishing it from surrounding
-prose.*
+prose.>
 
-<section #ag-strong | `<strong>`>
+<# #ag-strong | <`<strong>`> #>
 
-Compiles to eHTML `<strong>`.
+Compiles to eHTML <`<strong>`>.
 
-<code language=enscribe #code:ag-strong-1>
+<code #code:ag-strong-1 language=enscribe>
 This is **strongly emphasized** content.
 </code>
 
@@ -148,15 +148,15 @@ This is **strongly emphasized** content.
 This is **strongly emphasized** content.
 </minipage>
 
-*Plain markdown with double asterisks (or double underscores) produces the
-visual &lt;b&gt;, not the semantic &lt;strong&gt; — markdown emphasis maps to the
-visual tag. &lt;strong&gt; is reached only by the explicit form.*
+<i | Plain markdown with double asterisks (or double underscores) produces the
+visual \<b\>, not the semantic \<strong\> — markdown emphasis maps to the
+visual tag. \<strong\> is reached only by the explicit form.>
 
-<section #ag-sub | `<sub>`>
+<# #ag-sub | <`<sub>`> #>
 
-Compiles to eHTML `<sub>`.
+Compiles to eHTML <`<sub>`>.
 
-<code language=enscribe #code:ag-sub-1>
+<code #code:ag-sub-1 language=enscribe>
 Water is H<sub | 2>O.
 </code>
 
@@ -164,11 +164,11 @@ Water is H<sub | 2>O.
 Water is H<sub | 2>O.
 </minipage>
 
-<section #ag-sup | `<sup>`>
+<# #ag-sup | <`<sup>`> #>
 
-Compiles to eHTML `<sup>`.
+Compiles to eHTML <`<sup>`>.
 
-<code language=enscribe #code:ag-sup-1>
+<code #code:ag-sup-1 language=enscribe>
 The 1<sup | st> edition of the work.
 </code>
 
@@ -176,11 +176,11 @@ The 1<sup | st> edition of the work.
 The 1<sup | st> edition of the work.
 </minipage>
 
-<section #ag-term | `<term>`>
+<# #ag-term | <`<term>`> #>
 
-Compiles to eHTML `<term>`.
+Compiles to eHTML <`<term>`>.
 
-<code language=enscribe #code:ag-term-1>
+<code #code:ag-term-1 language=enscribe>
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </code>
 
@@ -188,15 +188,15 @@ An <term | eigenvector> is a non-zero vector that scales under a linear transfor
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </minipage>
 
-*Standard term introduction. The element marks the word as
+<i | Standard term introduction. The element marks the word as
 "this is a term being introduced," typically rendered in italic
-or bold by default CSS.*
+or bold by default CSS.>
 
-<section #ag-u | `<u>`>
+<# #ag-u | <`<u>`> #>
 
-Compiles to eHTML `<u>`.
+Compiles to eHTML <`<u>`>.
 
-<code language=enscribe #code:ag-u-1>
+<code #code:ag-u-1 language=enscribe>
 The author wrote <u type=misspelling | recieve> in the original.
 </code>
 
@@ -204,11 +204,11 @@ The author wrote <u type=misspelling | recieve> in the original.
 The author wrote <u type=misspelling | recieve> in the original.
 </minipage>
 
-<section #ag-var | `<var>`>
+<# #ag-var | <`<var>`> #>
 
-Compiles to eHTML `<var>`.
+Compiles to eHTML <`<var>`>.
 
-<code language=enscribe #code:ag-var-1>
+<code #code:ag-var-1 language=enscribe>
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </code>
 
@@ -216,5 +216,5 @@ The function takes a parameter <var | n> and returns <var | n>²+1.
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </minipage>
 
-*Variable names in prose. Browsers render &lt;var&gt; in italic by
-default, distinguishing it from surrounding prose.*
+<i | Variable names in prose. Browsers render \<var\> in italic by
+default, distinguishing it from surrounding prose.>

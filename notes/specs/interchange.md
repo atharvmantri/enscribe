@@ -207,7 +207,9 @@ paper.emd
   curly quotation marks, the dashes, the ellipsis and the arrows, in text, with the
   same exemptions (code, math, raw content, and the words of a link that shows its
   own address, which the `<a>` handler's own test names: `keepAddressAsTyped`) and the
-  same reading of where a quotation opens. The module holds the rule once; what a node of each tree is to it (text, a
+  same reading of where a quotation opens. When reading the shorthand makes these
+  characters (`ehtml-spelling.md`, "Quotes and dashes"), the tree holds them and this
+  step finds nothing left to change. The module holds the rule once; what a node of each tree is to it (text, a
   line, a block, a verbatim span) is said beside each tree. Each writer then writes the
   marks in its format's way (`"…"` and `--` in a `.qmd`, which Quarto sets again;
   ` ``…'' ` and `--` in a `.tex`). The page's rule has no switch a document can set
@@ -879,7 +881,8 @@ with it. A `SkippedContent` also has `contents`, the whole of what it holds, tri
 keyed by it matches one exact line (`\setcounter{secnumdepth}{-\maxdimen}`, Pandoc's
 template's). A `MacroAlreadyDefined` has `command` too, the command it names. A comment of a
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
-named `Comment` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
+named `Comment`, and the words of a `\footnotetext` Pandoc drops, which the importer finds by
+Pandoc's own count, a node named `NoteWordsDropped` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
 log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
 `UnreadDrawing`, `LostParagraph`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
@@ -1138,7 +1141,8 @@ written once, and a convention of Quarto's once. The rules:
 - `reader`, `labels`, `starred` and `numbered-outputs` are a file's own: only a file
   that extends another has them, and none is inherited, from the file it extends or
   any further: a file that reads as another does names its reader again. `labels` is a
-  map ("`labels`") or the word `target`; `starred` is `true` ("Selectors").
+  map ("`labels`"), the word `target`, or a list of the two in that order, the map named
+  by its table (`[quarto, target]`); `starred` is `true` ("Selectors").
 - `text`, the kinds of a format's text, is the base file's: it is inherited along the
   chain, since a format read through Pandoc's tree has Pandoc's text ("The table of
   Pandoc's tree").
@@ -1308,6 +1312,17 @@ they stand, and an id that carries its element's own prefix reads back as itself
 with another prefix (`#eq:sum` on a display, whose prefix is `eqn:`) reads back renamed
 (`eqn:sum`), and a reference to it follows.
 
+**A map, then `target`.** A format whose files carry two kinds of label names both, as a
+list in that order: the table whose map it reads, then `target`. The R Markdown table says
+`labels: [quarto, target]` (ruled 2026-12-22, #838): a label that begins with one of
+Quarto's prefixes is read as Quarto reads it, and every other label is renamed by the
+element it names, as bookdown's are. The first rule that names a label renames it. The map
+is the named table's own, so its prefixes are written once, and the named table is one the
+file extends. Which citations are references is the map's, as in the named table: a key
+with one of its prefixes is a reference. An element may carry a label of each kind (a
+chunk that both rows read; "The R Markdown table"): its id is the one the map gives, and a
+reference to the other reaches it too, as a reference to a display's other labels does.
+
 ### Numbering on import
 
 Enscribe numbers an element of a counted kind by one rule (`interpreter.md` §3.7,
@@ -1339,7 +1354,9 @@ Pandoc's tree"):
 - **R Markdown** (bookdown) numbers a figure only when its chunk has a caption, labelled
   by the chunk's name, and an equation only when it has `(\#eq:…)`: labels both, so the
   rule gives bookdown's numbers (and numbers a display by a `\label` in its TeX, the one
-  number added above), and the import writes no numbering setting.
+  number added above), and the import writes no numbering setting. What an `.Rmd` writes
+  in Quarto's forms is numbered as Quarto numbers it, by its label (#838), but for a chunk
+  labelled `fig-…` with no caption, which stays a listing, as bookdown reads it (reply 60).
 - **JATS** states an element's number in its `<label>` ("Figure 1", "(1)", "Table S1"). A
   label holds a number when one of its words is a number, and every word before it begins
   with a capital ("Extended Data Fig. 1"). A number is a word that holds a digit ("1",
@@ -1590,10 +1607,17 @@ are kept.
     one, at the end (none in a document with no library). A request that names works (`nocite: "@a, @b"`) has no form in
     Enscribe: the run says so, and such a work is in the list only when the text cites
     it. A request that holds both asks for every work.
-- **What a figure takes in.** A figure is built from its first image, which gives it its
+- **What a figure takes in.** A figure is built from its picture, which gives it its
   `src`, its `width` and its description (as `alt`) and takes no row, and from its
-  caption, whose blocks take rows of their own. Its other images are lost
-  (`figure-panels`). **Its other blocks are its body, inside it** (`figure-body`;
+  caption, whose blocks take rows of their own. **A figure of several pictures**
+  (`figure-panels`; ruled 2026-12-22, reply 59, #743) has no picture of its own: it holds
+  each as a figure of its own, in the order they stand, unnumbered and with its width and
+  description, as a picture alone in a paragraph is (`image-alone`), so that the rows of a
+  picture say what each one loses. Its id and its caption are its own, as a figure that
+  holds panels has them, and a reference to it reaches it. The pictures stand one under
+  the other, and the row's line says that they are not set side by side; a figure that
+  sets its panels side by side, with their letters, is #116. A `center` that holds only
+  pictures gives them up the same way. **Its other blocks are its body, inside it** (`figure-body`;
   ruled 2026-12-17, #826): a table, a code block, words, a figure it holds. The vocabulary's
   figure holds a body beside its caption (`fig.md`), so the caption is then a `<caption>`
   child, written after the body, and the body's blocks take rows of their own. A figure
@@ -1832,9 +1856,14 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   (ruled 2026-12-17). The options read leave the listing: the label and the caption are
   the figure's now, as a chunk's header is not shown; every other option of the cell
   stays in it as written. A cell's options are its header's and its option lines'
-  ("Code cells"). In an R Markdown file a chunk's figure is bookdown's ("The R Markdown table"):
-  the R Markdown table overrides `quarto-cell-fig` (`rmarkdown-cell-fig`), so a `fig-`
-  label alone leaves a chunk a listing there, as bookdown reads it. A cell with a caption and no figure's label is not changed: Quarto shows it as
+  ("Code cells"). The row reads an `.Rmd` too, as Quarto renders one (ruled 2026-12-22,
+  #838), with one more condition, a caption (ruled 2026-12-22, reply 60): a `fig-` label
+  makes a chunk a figure there where its options give a caption (`fig-cap`, or bookdown's
+  `fig.cap`, as words or as R code); one with no caption stays a listing, as bookdown reads
+  it. bookdown numbers a chunk's figure only when it has a caption ("By default, figures have
+  no captions"; with `fig.cap` they are "automatically labeled and numbered": bookdown's own
+  book, "Figures"), so a bookdown paper keeps bookdown's figure numbers. A chunk with
+  `fig.cap` and no such label is bookdown's figure ("The R Markdown table"). A cell with a caption and no figure's label is not changed: Quarto shows it as
   a figure with no number, and the import keeps the listing with its options, as before.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
   its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
@@ -2064,9 +2093,56 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   the line came from. A stored tree (the read-back guard's) of a file that includes
   others holds the hash of each, so an edit to an included file makes it stale. Keeping
   the split (each file a `.emd` of its own, joined by `<include src>`) is an issue of its
-  own (#673). R Markdown's child document, a chunk with `child=` in its header, is knitr's
-  and not read here: it is a cell like any other, kept as an empty listing with its
-  option (#674).
+  own (#673).
+- **Child documents** (#674; ruled 2026-12-22, replies 58 and 59). A knitr chunk that
+  names a child document (`child="part.Rmd"`) stands for that file: knitr knits it and
+  puts its output where the chunk stood, in an `.Rmd` and in a `.qmd` whose chunks knitr
+  runs, which Quarto renders the same way. In the pass that pastes included files, before
+  anything reads the text, the reader pastes each child's text where its chunk stood.
+  Measured with knitr 1.51 (rmarkdown 2.31) and Quarto 1.11.9 (2026-12-22), and done the
+  same way:
+  1. **Where the option is.** In the chunk's header (`{r, child="part.Rmd"}`, with a label
+     or none, with spaces round `=` or none) or in its option lines (`#| child: part.Rmd`),
+     the line's winning, as knitr reads them. Its value is a quoted string, or `c()` of
+     quoted strings, in the header; a string, quoted or not, with a comment after it or
+     none, or a list of them, in the lines. One string
+     is split at its commas and semicolons, each part trimmed, as knitr splits it
+     (`"a.Rmd, b.Rmd"` is two files); a list of several is not. The files are pasted in
+     the order given.
+  2. **`eval`.** A chunk whose `eval` is false (`FALSE` or `F` in the header, as knitr
+     spells it; `false` in the lines) reads no child, as in knitr. It stays the chunk it
+     is, an empty listing, and nothing is said.
+  3. **A path** is read as the tool of the file's format reads it (ruled 2026-12-22, reply
+     59): in an `.Rmd`, from the folder of the file the chunk stands in, as knitr reads it,
+     so a child's own child is read from the child's folder; in a `.qmd`, from the main
+     file's folder, as Quarto reads it. A path that starts with `/` is read as it stands,
+     as knitr reads it, and so is the folder of such a child, for its own children.
+  4. **The chunk's own code** (lines that are not option lines) is not kept, as knitr
+     ignores it with a warning; the run says so: "child: the chunk that reads `part.Rmd`
+     holds code, which knitr does not run; it is not kept."
+  5. **The lines that open a child**: where its first line is `---` and a later line is
+     too, the lines from the first to that one are not pasted, whatever they hold, as knitr
+     leaves them out (measured: front matter, and words between two rules too). knitr says
+     nothing of it; the run says so, one line for each child: "child: the lines that open
+     `other.Rmd`, from its first `---` line to the next, are not pasted, as knitr leaves
+     them out."
+
+  6. **What is not read** keeps its chunk as typed, and the run says why, one line each
+     (ruled 2026-12-22, reply 59: nothing vanishes without a word): a child named by R
+     code, or one whose `eval` is R code ("child: the chunk names its child document by R
+     code, `parts`, which is not run; the chunk is kept as typed."); a file that cannot be
+     read ("child: could not load `part.Rmd`: no such file; the chunk is kept as
+     typed."); a file already in the chain, and the cap, as for an include. A chunk
+     whose `eval` is false keeps its chunk with no line (2).
+
+  The import gives one document: the run says once which files it came from, "as knitr
+  pastes them" ("as Quarto and knitr paste them" where a document has both), and that the
+  split is not kept (#673). The reader reads `child` and `eval` itself (only these two,
+  and only in these forms), a second reading of a chunk's options beside the importer's
+  (`chunkOptions`, `cellLineOptions`). One list of chunk headers, each run through both,
+  holds the two readings together (`quarto-reader.test.js`): a header the reader reads as
+  a child and the importer reads otherwise fails it. A stored tree holds the hash of each
+  child, as of each included file.
 - **A passage written for one output** (#825). Quarto shows a block, a span or a code
   block with the class `.content-visible` where its conditions hold, and one with
   `.content-hidden` where they do not; it drops a passage it does not show in its first
@@ -2134,18 +2210,21 @@ stay as typed, as Quarto shows them.
 
 - **`reader`** is `quarto.lua-smart`, the Quarto table's, named again: a file's reader
   is its own ("`extends`").
-- **`labels`** is `target`, as LaTeX's is ("`labels`"): bookdown labels a chunk's figure
-  `fig:` and the chunk's label, writes an equation's label `(\#eq:…)`, and gives a
+- **`labels`** is `[quarto, target]` ("`labels`"; ruled 2026-12-22, #838). An author may
+  write an `.Rmd` in Quarto's forms, since Quarto renders it too, and in bookdown's. A label
+  that begins with one of Quarto's prefixes is read as Quarto reads it: `fig-cup` is
+  `fig:cup`, `@fig-cup` is a reference to it, and the figure is numbered. Every other label
+  is renamed by the element it names, as LaTeX's are (`target`): bookdown labels a chunk's
+  figure `fig:` and the chunk's label, writes an equation's label `(\#eq:…)`, and gives a
   section its id with no prefix, so no map of prefixes reaches every label (a section's
-  has none, and a reference to a section reaches it only by `sec:`). Each label is
-  renamed by the element it names: `eq:cooling` on a display is `eqn:cooling`, a
-  section's `methods` is `sec:methods`, a chunk's figure keeps `fig:curve`; every
-  reference to it follows. Quarto's map is not inherited: in an `.Rmd`, a citation is a
-  citation, as in bookdown, whose references are `\@ref(…)`. Under `target`, an
-  element's label is an id that begins with its prefix and a colon, as a renamed label
-  does (`fig:heron`): a figure or a table whose id is another (`{#heron}`) is not
-  numbered, as the Quarto table's `figure-other-id` and `table-other-id` say, and as
-  bookdown leaves it, numbering only what it labels.
+  has none, and a reference to a section reaches it only by `sec:`). `eq:cooling` on a
+  display is `eqn:cooling`, a section's `methods` is `sec:methods`, a chunk's figure keeps
+  `fig:curve`; every reference to it follows. A citation whose key has none of Quarto's
+  prefixes is a citation, as in bookdown, whose references are `\@ref(…)`. An element's
+  label is an id that begins with a prefix the map gives its element (`fig-heron`), or with
+  its own prefix and a colon (`fig:heron`), as a renamed label does: a figure or a table
+  whose id is neither (`{#heron}`) is not numbered, as the Quarto table's `figure-other-id`
+  and `table-other-id` say, and as bookdown and Quarto leave it.
 - **`\@ref(x)`** (the row `bookdown-ref`). Pandoc gives it as the word `@ref(x)`: the
   backslash keeps it from being a citation. It becomes `<ref @x format=number>`, its
   target renamed by `labels`: bookdown prints the number alone, and the author writes
@@ -2182,7 +2261,20 @@ stay as typed, as Quarto shows them.
   `unnamed-chunk-` and its number among the document's chunks with no label, so that it
   is numbered as bookdown numbers it. A chunk whose `fig.cap` is R code that computes it
   stays a listing. The label and the caption read from its option lines leave the
-  listing, as its header's are not shown.
+  listing, as its header's are not shown. A chunk named as Quarto names a figure as well
+  (`fig-flow, fig.cap="…"`) meets the Quarto table's `quarto-cell-fig` too: the two rows
+  make one figure, and are taken together. The figure is Quarto's, `fig:flow` by Quarto's
+  map, and bookdown's label for it, `fig:fig-flow`, is its other label, so that
+  `\@ref(fig:fig-flow)` and `@fig-flow` reach the one figure (ruled 2026-12-22, reply 59:
+  a bookdown paper that names its chunks `fig-…` keeps its references). The R Markdown table
+  states Quarto's row in its own words (`rmarkdown-cell-fig`, which overrides
+  `quarto-cell-fig`): a chunk labelled `fig-…` is a figure there only where it has a caption,
+  so a chunk with none stays a listing and takes no number bookdown does not print (ruled
+  2026-12-22, reply 60). bookdown's label is the other label of every
+  figure a chunk makes in an `.Rmd`, whichever row makes it: bookdown labels each so,
+  whatever its caption is written as (a `fig.cap` that is R code, which bookdown's row does
+  not read, too; found by the review). A reference to it is to a label the document gives,
+  not to what code makes.
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
   `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
   rows and its caption in R code, out of reach without running it: no element carries
@@ -2369,6 +2461,28 @@ entry of Pandoc's log (below).
   are some. The preamble's comments are not counted: the preamble is not carried, and its
   settings are said above. An author's own command that takes its text literally is not
   known for one, and a `%` in it counts as a comment.
+- **A note's words written apart from its mark** (`\footnotetext`; #766, ruled 2026-12-22,
+  reply 59). Pandoc keeps some and drops others, and logs nothing of it. Measured with
+  Pandoc 3.10 on files of my own, it pairs them by a count of notes: each `\footnote` and
+  each `\footnotemark` with no number adds one; a `\footnotetext` is filed under its number
+  (`\footnotetext[3]{…}`), or under the count where it stands; and each mark (`\footnotemark`
+  at the count, `\footnotemark[3]` at its number) takes the last words filed under its
+  number. A number in brackets is read as Pandoc reads it (measured): digits, with spaces
+  before them or none, are that number (`[03]` and `[ 3]` are 3); any other text (`[3 ]`)
+  is a key of its own, which only a mark with the same text has. Words filed under a
+  number no mark has (written before any mark, after a
+  `\footnote`, or under a number no mark gives) are dropped, and so are words that later
+  words under the same number replace (two sets of words after two marks: the first is
+  dropped, though LaTeX prints both). Pandoc reads no `\addtocounter` or `\setcounter`,
+  and neither does this count. The importer reads the same count, over what Pandoc reads
+  (found by the review, measured): the body, in the main file and in each file read in
+  there, where it is read in, and in each LaTeX piece of a Markdown file; the author's own
+  commands (`\newcommand`, `\renewcommand`, `\providecommand`) where they are used, as
+  Pandoc expands them, and not where they are defined; not mathematics, where Pandoc
+  keeps the TeX, nor what Pandoc's log says it skipped (`SkippedContent`: a `tikzpicture`,
+  and a mark in it). The row keyed by `NoteWordsDropped` says one line, counted, with the line
+  of each `\footnotetext` whose words are dropped, when there are some. The words are not
+  carried: that needs LaTeX's own count followed through the document, which waits (#766).
 - **The list of references** (ruled 2026-12-13). A log row cannot keep the list's place:
   the tree holds none. So `\printbibliography` and `\bibliography{…}` each leave a mark,
   by a line of the macro file: `\printbibliography`'s a mark that carries its options'
@@ -2571,10 +2685,11 @@ The generator refuses to write the module, naming the file and the row, when:
 13. `reader`, `labels`, `starred` or `numbered-outputs` is in a file that extends no other;
     `starred` is not `true`; `numbered-outputs` is not a list of words; `reader` is not a word
     Pandoc's `-f` could take (a name, then `+` or `-` extensions); `labels` is neither
-    the word `target` nor a map of strings, or, as a map, has an empty prefix, has two
-    different prefixes of one side of which one begins with the other, or has an Enscribe
-    prefix that does not end with `:` (two of the format's prefixes may give one of
-    Enscribe's, "`labels`").
+    the word `target`, nor a map of strings, nor a list of two whose first names a table
+    the file extends, one whose `labels` is a map, and whose second is `target`; or, as a
+    map, has an empty prefix, has two different prefixes of one side of which one begins
+    with the other, or has an Enscribe prefix that does not end with `:` (two of the
+    format's prefixes may give one of Enscribe's, "`labels`").
 14. a `macro` is in a file with no `reader` (on an export row, check 1 refuses it); it is not one line,
     with no space round it and no `%`, that defines one command (`\newcommand` or
     `\renewcommand`, with its arguments and a default for the first) whose body is one
@@ -2601,8 +2716,9 @@ importer, and the one function that writes an imported tree as source (what `imp
 row of a table that extends Pandoc's (the Quarto table) is run the same way, through
 the importer reading by that table; the guard runs the table's own rows, and the rows
 it inherits in the table they come from ("`extends`"). A row keyed by an entry of
-Pandoc's log is run from the log stored with its tree. A row keyed by `Comment` is run
-on its framed example's text, which is the file whose comments are counted, and the
+Pandoc's log is run from the log stored with its tree. A row keyed by `Comment` or
+`NoteWordsDropped` is run on its framed example's text, which is the file whose comments
+are counted and whose notes are read, and the
 log's rows read the same text for where an entry stands ("The LaTeX table"). An export row of Pandoc's tree
 is run through the exporter's first two steps, which give the tree `enscribe export`
 hands Pandoc's writer, and an export row of a table that extends Pandoc's (LaTeX's)

@@ -1,10 +1,10 @@
 The document’s skeleton — containers, regions, sections, the website page-set, and the section break.
 
-<section #ag-article | `<article>`>
+<# #ag-article | <`<article>`> #>
 
-Compiles to eHTML `<article>`.
+Compiles to eHTML <`<article>`>.
 
-<code-block enscribe #code:ag-article-1>
+<``` #code:ag-article-1 enscribe |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -16,7 +16,7 @@ The paper begins here.
 
 <section | Conclusion>
 The paper concludes here.
-</code-block>
+```>
 
 <minipage #mp:ag-article-1 -numbered>
 <meta type=article>
@@ -32,29 +32,29 @@ The paper begins here.
 The paper concludes here.
 </minipage>
 
-*Typical authoring path: &lt;meta type=article&gt; at the top with no
-&lt;article&gt; wrapper. The structural plugin generates the &lt;article&gt;
-container and the three region wrappers. &lt;title&gt; in &lt;meta&gt; is
-promoted to &lt;article-title&gt;; &lt;meta&gt; itself survives inside
-&lt;article-front&gt;.*
+<i | Typical authoring path: \<meta type=article\> at the top with no
+\<article\> wrapper. The structural plugin generates the \<article\>
+container and the three region wrappers. \<title\> in \<meta\> is
+promoted to \<article-title\>; \<meta\> itself survives inside
+\<article-front\>.>
 
-<section #ag-article-back | `<article-back>`>
+<# #ag-article-back | <`<article-back>`> #>
 
-Compiles to eHTML `<article-back>`.
+Compiles to eHTML <`<article-back>`>.
 
-<section #ag-article-body | `<article-body>`>
+<# #ag-article-body | <`<article-body>`> #>
 
-Compiles to eHTML `<article-body>`.
+Compiles to eHTML <`<article-body>`>.
 
-<section #ag-article-front | `<article-front>`>
+<# #ag-article-front | <`<article-front>`> #>
 
-Compiles to eHTML `<article-front>`.
+Compiles to eHTML <`<article-front>`>.
 
-<section #ag-book | `<book>`>
+<# #ag-book | <`<book>`> #>
 
-Compiles to eHTML `<book>`.
+Compiles to eHTML <`<book>`>.
 
-<code-block enscribe #code:ag-book-1>
+<``` #code:ag-book-1 enscribe |
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -67,43 +67,43 @@ Content here.
 <chapter | Modern populations>
 <section | African elephants>
 Content here.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-*Typical authoring path: &lt;meta type=book&gt; at the top with no &lt;book&gt;
-wrapper. The structural plugin generates &lt;book&gt; + the three region
-wrappers. Each book-part contains its own &lt;meta&gt; with the promoted
-&lt;book-part-title&gt;; no &lt;book-part-meta&gt; wrapper.*
+<i | Typical authoring path: \<meta type=book\> at the top with no \<book\>
+wrapper. The structural plugin generates \<book\> + the three region
+wrappers. Each book-part contains its own \<meta\> with the promoted
+\<book-part-title\>; no \<book-part-meta\> wrapper.>
 
-<section #ag-book-back | `<book-back>`>
+<# #ag-book-back | <`<book-back>`> #>
 
-Compiles to eHTML `<book-back>`.
+Compiles to eHTML <`<book-back>`>.
 
-<section #ag-book-body | `<book-body>`>
+<# #ag-book-body | <`<book-body>`> #>
 
-Compiles to eHTML `<book-body>`.
+Compiles to eHTML <`<book-body>`>.
 
-<section #ag-book-front | `<book-front>`>
+<# #ag-book-front | <`<book-front>`> #>
 
-Compiles to eHTML `<book-front>`.
+Compiles to eHTML <`<book-front>`>.
 
-<section #ag-book-part | `<book-part>`>
+<# #ag-book-part | <`<book-part>`> #>
 
-Compiles to eHTML `<book-part>`.
+Compiles to eHTML <`<book-part>`>.
 
-<code-block enscribe #code:ag-book-part-1>
+<``` #code:ag-book-part-1 enscribe |
 <chapter | Origins>
 Content of the chapter.
-</code-block>
+```>
 
-*(Rendered preview omitted — a book (`<meta type=book>` / `<chapter>`) is a whole-document structure, which a sealed preview box cannot host.)*
+<i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<section #ag-hr | `<hr>`>
+<# #ag-hr | <`<hr>`> #>
 
-Compiles to eHTML `<hr>`.
+Compiles to eHTML <`<hr>`>.
 
-<code language=enscribe #code:ag-hr-1>
+<code #code:ag-hr-1 language=enscribe>
 <hr>
 </code>
 
@@ -111,54 +111,54 @@ Compiles to eHTML `<hr>`.
 <hr>
 </minipage>
 
-<section #ag-item | `<item>`>
+<# #ag-item | <`<item>`> #>
 
-Compiles to eHTML `<item>`.
+Compiles to eHTML <`<item>`>.
 
-<section #ag-nav | `<nav>`>
+<# #ag-nav | <`<nav>`> #>
 
-Compiles to eHTML `<nav>`.
+Compiles to eHTML <`<nav>`>.
 
-<section #ag-nav-group | `<nav-group>`>
+<# #ag-nav-group | <`<nav-group>`> #>
 
-Compiles to eHTML `<nav-group>`.
+Compiles to eHTML <`<nav-group>`>.
 
-<section #ag-section | `<section>`>
+<# #ag-section | <`<section>`> #>
 
-Compiles to eHTML `<section>`.
+Compiles to eHTML <`<section>`>.
 
-<code-block enscribe #code:ag-section-1>
+<``` #code:ag-section-1 enscribe |
 <section | Introduction>
 The paper begins here.
-</code-block>
+```>
 
 <minipage #mp:ag-section-1 -numbered>
 <section | Introduction>
 The paper begins here.
 </minipage>
 
-<section #ag-sub-section | `<sub-section>`>
+<# #ag-sub-section | <`<sub-section>`> #>
 
-Compiles to eHTML `<sub-section>`.
+Compiles to eHTML <`<sub-section>`>.
 
-<code-block enscribe #code:ag-sub-section-1>
+<``` #code:ag-sub-section-1 enscribe |
 <sub-section | Quantitative analysis>
 Sub-section content.
-</code-block>
+```>
 
 <minipage #mp:ag-sub-section-1 -numbered>
 <sub-section | Quantitative analysis>
 Sub-section content.
 </minipage>
 
-<section #ag-sub-sub-section | `<sub-sub-section>`>
+<# #ag-sub-sub-section | <`<sub-sub-section>`> #>
 
-Compiles to eHTML `<sub-sub-section>`.
+Compiles to eHTML <`<sub-sub-section>`>.
 
-<code-block enscribe #code:ag-sub-sub-section-1>
+<``` #code:ag-sub-sub-section-1 enscribe |
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
-</code-block>
+```>
 
 <minipage #mp:ag-sub-sub-section-1 -numbered>
 <sub-sub-section | Regression analysis>
