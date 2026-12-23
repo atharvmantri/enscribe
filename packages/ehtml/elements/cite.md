@@ -327,23 +327,25 @@ References list stays coherent); see the *Citation styles* section below.
 
 ## Citation styles
 
-The rendered output depends on the citation style. Common styles:
+The rendered output depends on the citation style: the document has one, a CSL style that
+citation-js has. Enscribe keeps no list of styles of its own; it asks citation-js (#492). Today
+citation-js has three:
 
-| Style | Example output |
-|-------|----------------|
-| `author-year` | `(Goodall 2024)`, `(Goodall 2024; Smith 2020)` |
-| `numbered` | `[1]`, `[1, 2, 3]`, `[1-3]` |
-| `footnote` | `¹` (with footnote at page bottom) |
-| `endnote` | `¹` (with endnote at document end) |
-| `inline-author-year` | `Goodall (2024) showed that...` (author becomes part of sentence) |
+| Style | What it is | Example output |
+|-------|------------|----------------|
+| `apa` (the default) | APA | `(Goodall, 2024)` |
+| `vancouver` | NLM citation-sequence, a numbered style | `(1)` |
+| `harvard1` | Cite Them Right, an author-date style | `(Goodall, 2024)` |
 
 The document-level style is set in `<config>`:
 
 ```
-<config>
-  <citation-style | author-year>
-</config>
+<config citation-style=vancouver />
 ```
+
+With no style set, the page shows `apa`, the style citation-js shows when no style is named. A name
+that citation-js does not have gets one warning, which names the styles it has; the page then shows
+`apa`.
 
 **Per-citation form (#418).** The `style` kwarg does not switch the CSL style for one
 citation — the document keeps ONE style so the References list stays coherent. It selects

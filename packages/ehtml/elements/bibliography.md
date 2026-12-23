@@ -195,9 +195,10 @@ Authors who want different placement write an explicit empty `<bibliography>` at
 
 The bibliography's rendering style typically inherits from the document-level citation style:
 
-- `author-year` document style → bibliography in author-year format (alphabetical, author-year prefix).
-- `numbered` document style → bibliography in numbered format (citation-order, [1], [2]...).
-- `footnote` document style → bibliography may not appear separately (footnotes are at page bottoms).
+- an author-date style, such as `apa` or `harvard1` → the list in alphabetical order, each work by its authors and year;
+- a numbered style, such as `vancouver` → the list in the order the works are first cited, each with its number.
+
+The document's style is a CSL style that citation-js has (`cite.md`, "Citation styles").
 
 The `style` kwarg on `<bibliography>` overrides for the bibliography rendering specifically. Useful when the citation style and bibliography style should differ.
 
