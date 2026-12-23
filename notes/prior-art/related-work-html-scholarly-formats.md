@@ -35,7 +35,7 @@ of superiority — each project made coherent choices for its goals.
 |---|---|---|---|
 | **Semantic mechanism** | Native semantic elements + `data-*`; archival channel is JATS (bidirectional) | RDFa + schema.org + WAI-ARIA / DPUB-ARIA roles | RDFa / RDF (Turtle, RDF/XML, JSON-LD) embeddable in any element + DPUB-ARIA |
 | **Citations/references** | First-class (`<cite>`, `<library src>`, CSL-oriented) | `doc-biblioentry` lists with schema.org metadata, readable-citation pattern | Bibliographic markup; RDF-annotatable |
-| **Cross-references** | First-class typed refs (`<ref #fig:x>`, typed colon-ids) | Via `rel`/`href` links and roles | Internal links |
+| **Cross-references** | First-class typed refs (`<xref #fig:x>`, typed colon-ids) | Via `rel`/`href` links and roles | Internal links |
 | **Math** | LaTeX math → KaTeX/MathJax | MathML 3 (+ required TeX annotation) | MathML |
 | **Metadata** | Document `<config>` + front matter | schema.org via RDFa (authors, affiliations, funding, disclosures, etc.) | Embedded RDF |
 

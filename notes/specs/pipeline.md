@@ -324,7 +324,7 @@ article structuring, section nesting, and list structuring), then the minipage
 guard (#115; a no-op except on a sealed minipage sub-run), then the semantic
 plugins (citation index, the opt-in table-cell passes — table-cell-parse and
 html-table-cells, the `<data>` asset index and asset resolution (#190), notes,
-numbering, apply-numbers, ref-resolution, cite-resolution, note-placement,
+numbering, apply-numbers, xref-resolution, cite-resolution, note-placement,
 bibliography). (Strict-mode resolution runs
 earlier still, before recursive-content — see §0/Stage 2.) Each is registered on
 the unified processor in this order and runs as a unified transform during the
@@ -619,7 +619,7 @@ Enscribe inline markup — `+parse-text` / `-parse-text` / `parse-columns="…"`
 doc-wide `<config parse-data-tables=true />` (per-table wins). Parsed cells are
 stamped on `node._parsedCells`; a no-op otherwise (byte-identical). Runs here —
 after the citation index, **before** notes / numbering / refs — so a cell
-`<note>` / `<ref>` / `<cite>` is tree-resident for the resolution passes (the
+`<note>` / `<xref>` / `<cite>` is tree-resident for the resolution passes (the
 shared walkers descend `_parsedCells`). Full detail: `interpreter.md` §3.5.5.
 
 **Dependencies:** a stable post-structuring tree; reads `<config
@@ -717,8 +717,8 @@ lookup. Stores `{ node, entry }` pairs for numbered elements in
 | `$$`            | `equation`    | yes (config-overridable) | sequential equation numbering |
 | `figure`        | `figure`      | yes (config-overridable) | sequential figure numbering |
 | `table`         | `table`       | yes (config-overridable) | sequential table numbering |
-| `section`, `sub-section`, `sub-sub-section` | `section` | no | label-index entry for `<ref @sec:...>` (AUD-09) |
-| `` ``` ``       | `code`        | no | label-index entry for `<ref @code:...>` (G4 / AUD-09) |
+| `section`, `sub-section`, `sub-sub-section` | `section` | no | label-index entry for `<xref @sec:...>` (AUD-09) |
+| `` ``` ``       | `code`        | no | label-index entry for `<xref @code:...>` (G4 / AUD-09) |
 
 Section and code-block entries are `numbered: false` — they land in the
 registry's label index (when their `id` contains `:`) so `findByLabel()` can
@@ -752,13 +752,13 @@ elements in a single ordered pass, then writes them back to nodes.
 **Dependencies:** the merged registration walk (steps 4.5+4.6, one traversal)
 — all registration must be complete before numbering is computed.
 
-**Must precede:** `enscribeRefResolution` (step 4.7) — ref resolution reads
+**Must precede:** `enscribeXrefResolution` (step 4.7) — ref resolution reads
 `entry.number` when building reference display text.
 
-#### 4.7 enscribeRefResolution
+#### 4.7 enscribeXrefResolution
 
-**What it does:** Replaces every `<ref>` node with a `__ref-marker` (target
-found in label index) or `__ref-error` (target not found) internal node.
+**What it does:** Replaces every `<xref>` node with a `__xref-marker` (target
+found in label index) or `__xref-error` (target not found) internal node.
 
 **Dependency on numbering:** Must run after `enscribeApplyNumbers` (step 4.6.5)
 so that all numbered elements have `computedNumber` set and their colon-ids are
@@ -768,11 +768,11 @@ in the label index.
 prefixes (`eqn`, `fig`, `note`, `tab`, `sec`, etc.) produce labeled text
 ("equation 3", "figure 1"). Unknown prefixes produce just the number. Unnumbered
 targets produce their title (a section or book part) or the label-tail. Config
-key `ref-prefix-{prefix}` overrides. `format=number` produces the number alone
+key `xref-prefix-{prefix}` overrides. `format=number` produces the number alone
 (interpreter.md §3.9).
 
 **Known limitation:** Only colon-ids are referenceable. Non-colon ids produce
-`__ref-error`.
+`__xref-error`.
 
 #### 4.8 enscribeCiteResolution
 
@@ -799,8 +799,8 @@ a `__note-list` into `<article-back>`.
 
 **Why after cite-resolution:** `<note>` nodes were left in the tree through
 steps 4.7–4.8 so that any refs/cites inside note bodies were resolved. By
-step 4.9, note content arrays contain `__ref-marker`/`__cite-marker` nodes
-instead of raw `<ref>`/`<cite>` tags.
+step 4.9, note content arrays contain `__xref-marker`/`__cite-marker` nodes
+instead of raw `<xref>`/`<cite>` tags.
 
 **Output:** `<note>` nodes replaced by `__note-marker` nodes; a `__note-list`
 node containing `__note-list-item` nodes prepended to `article-back.content`.
@@ -927,7 +927,7 @@ KaTeX CSS (font URLs replaced with base64 data URIs). In `'link'` mode: a
 
 **Hover preview assets:** Prepended if the hast tree contains any of:
 - `<sup>` elements with `data-note-id` (note markers)
-- `<a>` elements with `class="ref"` (resolved cross-references)
+- `<a>` elements with `class="xref"` (resolved cross-references)
 - `<cite>` elements with `class="cite"` (resolved citations)
 
 In `'inline'` mode: one `<style>` (Tippy.js CSS + hover-preview.css) and one
@@ -974,7 +974,7 @@ constraints are called out below.
   `enscribeTag` nodes — never raw `inlineMath`, `math`, or GFM `table` nodes.
   Running any structural plugin first would mean some code paths see two node
   representations for the same construct.
-- `enscribeApplyNumbers` must precede `enscribeRefResolution`. Cross-references
+- `enscribeApplyNumbers` must precede `enscribeXrefResolution`. Cross-references
   look up by label; labels are only in the registry after `numberRegistry()` has
   assigned numbers and `fillNumbering` has written them to nodes.
 - `enscribeCiteResolution` must precede `enscribeBibliography`. The bibliography
@@ -1029,9 +1029,9 @@ These are processed by `enscribeConfigDiscovery` and stored in
 | `citation-style` | CSL style name | `buildCitationIndex` | Citation format (default: `chicago-author-date`) |
 | `number-equations`, `number-figures`, … (one per numbered kind) | `'true'` \| `'false'` | `enscribeNumbering` | Which elements of that kind are numbered: every one, or none; with no setting, those with a label (`interpreter.md` §3.7, the one rule) |
 | `bibliography-heading` | string | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
-| `ref-prefix-eqn` | string | `enscribeRefResolution` | Override "equation" word in ref labels |
-| `ref-prefix-fig` | string | `enscribeRefResolution` | Override "figure" word in ref labels |
-| *(other `ref-prefix-*` keys)* | string | `enscribeRefResolution` | Override any prefix word |
+| `xref-prefix-eqn` | string | `enscribeXrefResolution` | Override "equation" word in ref labels |
+| `xref-prefix-fig` | string | `enscribeXrefResolution` | Override "figure" word in ref labels |
+| *(other `xref-prefix-*` keys)* | string | `enscribeXrefResolution` | Override any prefix word |
 
 Config values are strings; a bare boolean flag (`<config toc />`) is stored as
 `'true'`. How the `number-*` values are read is specified in `interpreter.md` §3.7.
@@ -1099,27 +1099,27 @@ convertContent: content is [text("emphasized")] (already inline, no para unwrap 
 ```
 <$$ #eqn:newton | F = ma $$>
 
-See <ref @eqn:newton>.
+See <xref @eqn:newton>.
 ```
 
 **Stage 1:**
 - `enscribeTag { tagname: '$$', id: 'eqn:newton', content: ' F = ma ', isOpaqueContent: true }`
-- `enscribeTag { tagname: 'ref', atRefs: ['eqn:newton'], id: null }`
+- `enscribeTag { tagname: 'xref', atRefs: ['eqn:newton'], id: null }`
 
-**Stage 2:** `$$` is opaque; skipped. `ref` has no default content to parse.
+**Stage 2:** `$$` is opaque; skipped. `xref` has no default content to parse.
 
 **Stage 3 — enscribeNumbering:**
 - `$$` node: `registryType = 'equation'`, `registry.assign('equation', 'eqn:newton', { numbered: true })` → `entry.number = 1`
 - `node.computedNumber = 1`. id `'eqn:newton'` (contains `:`) → added to label index.
 
-**Stage 3 — enscribeRefResolution:**
+**Stage 3 — enscribeXrefResolution:**
 - `registry.findByLabel('eqn:newton')` → found, `entry.number = 1`
-- `computeRefText('eqn:newton', entry, config)` → prefix `eqn` → `DEFAULT_PREFIXES['eqn'] = 'equation'` → text `"equation 1"`
-- `<ref>` replaced with `__ref-marker { targetId: 'eqn:newton', text: 'equation 1' }`
+- `computeXrefText('eqn:newton', entry, config)` → prefix `eqn` → `DEFAULT_PREFIXES['eqn'] = 'equation'` → text `"equation 1"`
+- `<xref>` replaced with `__xref-marker { targetId: 'eqn:newton', text: 'equation 1' }`
 
 **Stage 4 — toHast:**
 - `$$` → `mathHandler`: KaTeX renders `F = ma` in display mode; wraps in `<display-math>` with `<equation-number>(1)</equation-number>`.
-- `__ref-marker` → `refMarkerHandler`: `<a href="#eqn:newton" class="ref">equation 1</a>`
+- `__xref-marker` → `xrefMarkerHandler`: `<a href="#eqn:newton" class="xref">equation 1</a>`
 
 **Output (simplified):**
 ```html
@@ -1127,7 +1127,7 @@ See <ref @eqn:newton>.
   ...katex output...
   <equation-number>(1)</equation-number>
 </display-math>
-<p>See <a href="#eqn:newton" class="ref">equation 1</a>.</p>
+<p>See <a href="#eqn:newton" class="xref">equation 1</a>.</p>
 ```
 
 ---
@@ -1188,12 +1188,12 @@ Here is some text.<note | This is an endnote.> More text.
 - `registry.numberRegistry()` → `entry.number = 1`
 - `fillNumbering(file)` → (no-op for notes; `enscribeNumberingPending` has equations/figures/tables)
 
-**Stage 3 — enscribeNumbering, enscribeRefResolution, enscribeCiteResolution:**
+**Stage 3 — enscribeNumbering, enscribeXrefResolution, enscribeCiteResolution:**
 - The `<note>` node is still in the tree at its authored position, so any
-  `<ref>` or `<cite>` tags inside `node.content` are resolved here in
+  `<xref>` or `<cite>` tags inside `node.content` are resolved here in
   document order — by the time `enscribeNotePlacement` runs, the note's
-  content array contains `__ref-marker` / `__cite-marker` nodes rather than
-  raw `<ref>` / `<cite>` tags. (This single-note example has no inner
+  content array contains `__xref-marker` / `__cite-marker` nodes rather than
+  raw `<xref>` / `<cite>` tags. (This single-note example has no inner
   refs/cites, so these steps are no-ops, but they are the reason
   `enscribeNotePlacement` runs as late as step 4.9.)
 

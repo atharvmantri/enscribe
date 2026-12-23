@@ -76,7 +76,7 @@ Every <`--enscribe-*`> token a theme may retune, its default, and which shipped 
 | `--enscribe-border-accent` | alias | Frameable `border=accent` look — border colour. | `var(--enscribe-accent)` | — |
 | `--enscribe-border-thick` | fixed | Frameable `border=thick` look — border width. | `3px` | — |
 | `--enscribe-border-subtle` | border | Frameable `border=subtle` look — border colour. | `#e6e6e6` | — |
-| `--enscribe-error` | accent | Error / flag colour — unresolved `??ref??` / `??cite??` markers. | `#c0392b` | — |
+| `--enscribe-error` | accent | Error / flag colour — unresolved `??xref??` / `??cite??` markers. | `#c0392b` | — |
 | `--enscribe-source-tag-bg` | surface | The source in the editor: the grey behind each whole tag. | `#f4f4f4` | — |
 | `--enscribe-source-bracket` | text | The source in the editor: a tag's brackets, darker than the text (brighter in dark). | `#000000` | — |
 | `--enscribe-source-sign` | accent | The source in the editor: signs, tag names, settings, the bar and Markdown's own marks. | `#0f6b74` | — |

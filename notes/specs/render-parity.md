@@ -68,7 +68,7 @@ notes are stamped in place), so a `<book-part>` subtree is self-contained and it
 compile is a pure projection. The only depth-sensitive detail is `rehype-format`'s
 indentation, reproduced by compiling the chapter at its in-context nesting depth
 (`book > book-body > book-part`). The harvested cross-reference registry
-(`harvestCrossRefRegistry` → `anchor → {number, title, type}`) is the bridge for
+(`harvestXrefRegistry` → `anchor → {number, title, type}`) is the bridge for
 the cross-chapter case — a reference whose target chapter was never compiled still
 carries its number+title. Enforced by `test/render-chapter-parity.test.js` (see
 Audit). This compile-time per-chapter **render** is distinct from the runtime
@@ -157,7 +157,7 @@ and asserted byte-identical on matched options — now landed as
 - `packages/enscribe/test/master-document-browser.test.js` (issue #194, commit
   `34df233`) — the browser `renderMasterAsync` output is checked against the CLI
   master-document build on the same master + children: continuous cross-file
-  figure/section numbering and cross-file `<ref>` resolution, byte-exact. The
+  figure/section numbering and cross-file `<xref>` resolution, byte-exact. The
   browser-multi-file ≡ CLI byte-parity test.
 - `packages/enscribe/test/browser-memo.test.js` — the browser `render` entry is
   byte-identical (`assert.strictEqual`) to a freshly-built

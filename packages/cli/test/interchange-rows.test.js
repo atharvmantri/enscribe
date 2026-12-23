@@ -58,7 +58,7 @@ import { join } from 'node:path';
 import { SaxesParser } from 'saxes';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, meetsSelector, excludeEachOther, isMainRow, rowDecides, loadRows, ENSCRIBE_SIDE, labelRules } from '@enscribejs/ehtml/interchange';
-import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/ref-prefixes';
+import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/xref-prefixes';
 // meetsSelector: the one statement of what each form of a selector tests; the importer tests with it too.
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { VFile } from 'vfile';
@@ -98,23 +98,23 @@ const WORD_RULE_LIST = {
   'jats export cite-unknown': { to: 'W1' },
   'jats export bibliography': { to: 'W1', back: 'W1' },
   'jats export bibliography-full': { to: 'W1', back: 'W1' },
-  'jats export ref': { to: 'W1', back: 'W1' },
-  'jats export ref-section': { to: 'W1', back: 'W1' },
-  'jats export ref-table': { to: 'W1', back: 'W1' },
-  'jats export ref-table-other-prefix': { to: 'W1' },
-  'jats export ref-remark': { to: 'W1' },
-  'jats export ref-box': { to: 'W1' },
-  'jats export ref-code': { to: 'W1', back: 'W1' },
-  'jats export ref-note': { to: 'W1', back: 'W1' },
-  'jats export ref-unresolved': { to: 'W1' },
-  'jats export ref-format-number': { to: 'W1', back: 'W1' },
+  'jats export xref': { to: 'W1', back: 'W1' },
+  'jats export xref-section': { to: 'W1', back: 'W1' },
+  'jats export xref-table': { to: 'W1', back: 'W1' },
+  'jats export xref-table-other-prefix': { to: 'W1' },
+  'jats export xref-remark': { to: 'W1' },
+  'jats export xref-box': { to: 'W1' },
+  'jats export xref-code': { to: 'W1', back: 'W1' },
+  'jats export xref-note': { to: 'W1', back: 'W1' },
+  'jats export xref-unresolved': { to: 'W1' },
+  'jats export xref-format-number': { to: 'W1', back: 'W1' },
   'jats export fig-no-caption': { to: 'W1', back: 'W1' },
   'jats export hr': { to: 'W1', back: 'W1' },
   'jats export hr-type': { to: 'W1', back: 'W1' },
   'jats export hr-md': { to: 'W1', back: 'W1' },
   'jats import xref-bibr': { to: 'W1' },
-  'quarto import ref': { to: 'W1' },
-  'quarto import ref-and-cite': { to: 'W1' },
+  'quarto import xref': { to: 'W1' },
+  'quarto import xref-and-cite': { to: 'W1' },
   'quarto import quarto-image-alone': { to: 'W1' },
   'quarto import figure-bare': { to: 'W1' },
   'quarto import document': { to: 'W1' },
@@ -178,15 +178,15 @@ const WORD_RULE_LIST = {
   'jats import ref-list': { to: 'W6' },
   'jats import ref-list-uncited': { to: 'W6' },
   // The table of Pandoc's tree (#187 slice 3; its export rows, #536).
-  'pandoc export ref': { to: 'W1', back: 'W1' },
-  'pandoc export ref-type': { to: 'W1', back: 'W1' },
-  'pandoc export ref-unlinked': { to: 'W1' },
+  'pandoc export xref': { to: 'W1', back: 'W1' },
+  'pandoc export xref-type': { to: 'W1', back: 'W1' },
+  'pandoc export xref-unlinked': { to: 'W1' },
   'pandoc export article-numbering': { to: 'W2' },
   'pandoc export article-note-position': { to: 'W2' },
   'pandoc export hr': { to: 'W1', back: 'W1' },
   'pandoc export hr-type': { to: 'W1', back: 'W1' },
   'pandoc export br': { to: 'W1' },
-  'pandoc export ref-unresolved': { to: 'W1', back: 'W1' },
+  'pandoc export xref-unresolved': { to: 'W1', back: 'W1' },
   'pandoc export article-back': { to: 'W2' },
   'pandoc export glossary': { to: 'W2' },
   // A figure's caption is also its picture's alt text, inside the picture (#536, step 2a).
@@ -223,13 +223,13 @@ const WORD_RULE_LIST = {
   'latex export fig-svg': { to: 'W2' },
   'latex export cite': { to: 'W1', back: 'W1' },
   // Quarto's own forms (#536, reply 28-12): a reference and a list have no words of their own.
-  'quarto export ref-statement': { to: 'W1', back: 'W1' },
-  'quarto export ref-unresolved-quarto': { to: 'W1', back: 'W1' },
+  'quarto export xref-statement': { to: 'W1', back: 'W1' },
+  'quarto export xref-unresolved-quarto': { to: 'W1', back: 'W1' },
   'quarto export bibliography': { to: 'W1', back: 'W1' },
   'quarto export bibliography-full': { to: 'W1', back: 'W1' },
   // Quarto's numbers (#536, reply 28-13): its figure, drawing and reference rows, as Pandoc's; LaTeX's list
   // before an appendix, as its list.
-  'quarto export ref-numbered': { to: 'W1', back: 'W1' },
+  'quarto export xref-numbered': { to: 'W1', back: 'W1' },
   'quarto export fig-unlabelled': { to: 'W2' },
   'quarto export fig-unnumbered': { to: 'W2' },
   'quarto export fig-uncaptioned': { to: 'W1', back: 'W1' },
@@ -246,10 +246,10 @@ const WORD_RULE_LIST = {
   // An article's appendix (#536, step 2c): LaTeX's \\appendix, then its heading.
   'pandoc export book-part-appendix': { to: 'W8' },
   // LaTeX's references (#536, step 2b): the words the render prints, round `\\ref` or linked.
-  'latex export ref': { to: 'W1', back: 'W1' },
-  'latex export ref-words': { to: 'W1', back: 'W1' },
-  'latex export ref-type': { to: 'W1', back: 'W1' },
-  'latex export ref-unlinked': { to: 'W1', back: 'W1' },
+  'latex export xref': { to: 'W1', back: 'W1' },
+  'latex export xref-words': { to: 'W1', back: 'W1' },
+  'latex export xref-type': { to: 'W1', back: 'W1' },
+  'latex export xref-unlinked': { to: 'W1', back: 'W1' },
   // LaTeX's theorems and proofs (#536, step 2b): amsthm's environments round their content.
   'latex export theorem': { to: 'W8' },
   'latex export lemma': { to: 'W8' },
@@ -310,13 +310,13 @@ const ATTRIBUTES_WITHOUT_ROW = {
   'a.href': 'A1', 'fig.src': 'A1', 'fig.alt': 'A1', 'fig.width': 'A1', 'code.language': 'A1', 'code-block.language': 'A1', 'inline-code.language': 'A1',
   'svg.width': 'A1', 'svg.height': 'A1', 'svg.viewBox': 'A1', 'svg.caption': 'A1', 'svg.title': 'A1', 'diagram.title': 'A1',
   'table.format': 'A1', 'table.headers': 'A1', 'table.parse-text': 'A1', 'table.parse-columns': 'A1', 'table.src': 'A1', 'table.caption': 'A1', 'table.title': 'A1',
-  'cite.keys': 'A1', 'cite.page': 'A1', 'cite.chapter': 'A1', 'cite.section': 'A1', 'cite.prefix': 'A1', 'cite.suffix': 'A1', 'library.format': 'A1', 'library.src': 'A1', 'diagram.engine': 'A1', 'ref.format': 'A1', 'meta.type': 'A1',
+  'cite.keys': 'A1', 'cite.page': 'A1', 'cite.chapter': 'A1', 'cite.section': 'A1', 'cite.prefix': 'A1', 'cite.suffix': 'A1', 'library.format': 'A1', 'library.src': 'A1', 'diagram.engine': 'A1', 'xref.format': 'A1', 'meta.type': 'A1',
   'aside.title': 'A2', 'aside.caption': 'A2', 'fig.caption': 'A2', 'fig.title': 'A2', 'meta.title': 'A2', 'meta.subtitle': 'A2', 'frame.title': 'A2', 'frame.caption': 'A2', 'minipage.title': 'A2', 'minipage.caption': 'A2', 'author.name': 'A2', 'author.affiliation': 'A2', 'author.orcid': 'A2', 'author.email': 'A2',
   'abbr.title': 'A3', 'lost.what': 'A3', 'lost.line': 'A3', 'aside.numbered': 'A3', 'aside.border': 'A3', 'frame.numbered': 'A3', 'frame.border': 'A3', 'theorem.numbered': 'A3', 'lemma.numbered': 'A3', 'corollary.numbered': 'A3', 'proposition.numbered': 'A3', 'definition.numbered': 'A3', 'example.numbered': 'A3', 'remark.numbered': 'A3', 'proof.numbered': 'A3', 'details.open': 'A3', 'diagram.caption': 'A3',
   'config.notes': 'A4', 'editor.name': 'A4', 'editor.affiliation': 'A4', 'editor.orcid': 'A4', 'editor.email': 'A4', 'editor.role': 'A4', 'item.src': 'A4', 'nav-group.title': 'A4', 'license.href': 'A4', 'dataset.format': 'A4', 'dataset.src': 'A4',
   'bib-entry.type': 'A5', 'note-list.type': 'A5',
   'book.numbering-style': 'A6', 'book.note-position': 'A6', 'meta.book-part-type': 'A6', 'minipage.numbered': 'A6', 'minipage.border': 'A6', 
-  'ref.preview': 'A7', 'ref.title': 'A7', 'table.type': 'A7', 'bibliography.style': 'A7', 'bibliography.sort': 'A7',
+  'xref.preview': 'A7', 'xref.title': 'A7', 'table.type': 'A7', 'bibliography.style': 'A7', 'bibliography.sort': 'A7',
   'display-math.numbered': 'A8', 'fig.numbered': 'A8', 'svg.numbered': 'A8', 'table.numbered': 'A8',
 };
 
@@ -1436,7 +1436,7 @@ function checkPandocTrees(tables) {
 }
 
 /**
- * A table's labels whose Enscribe prefix is not one a <ref> knows (DEFAULT_PREFIXES), as messages. A table
+ * A table's labels whose Enscribe prefix is not one a <xref> knows (DEFAULT_PREFIXES), as messages. A table
  * whose labels are renamed by their target (`labels: target`) names no prefix here: the prefixes are the
  * vocabulary's `id_prefix`, which the engine's own test holds to DEFAULT_PREFIXES.
  */
@@ -1444,7 +1444,7 @@ function labelProblems(table) {
   // A prefix that maps to nothing (a kind with no element) names no prefix of Enscribe's. A table with a map and
   // `target` (the R Markdown table's, #838) is held by its map.
   return Object.entries(labelRules(table.labels).map ?? {}).filter(([, ours]) => ours !== null && !Object.hasOwn(DEFAULT_PREFIXES, ours.replace(/:$/, '')))
-    .map(([theirs, ours]) => `${table.format}: the label prefix "${theirs}" is renamed "${ours}", which no <ref> knows`);
+    .map(([theirs, ours]) => `${table.format}: the label prefix "${theirs}" is renamed "${ours}", which no <xref> knows`);
 }
 
 // ─── the guard ────────────────────────────────────────────────────────────────
@@ -1885,13 +1885,13 @@ export function run_tests() {
   });
   assert.ok(listProblems.length === 0, `interchange rows: the importer's lists and the import rows disagree: ${listProblems.join('; ')}`);
 
-  // A table's labels name Enscribe prefixes a <ref> knows ("`labels`", notes/specs/interchange.md): the
+  // A table's labels name Enscribe prefixes a <xref> knows ("`labels`", notes/specs/interchange.md): the
   // compiler does not read the engine, so the guard holds them. Shown failing on a false table first.
-  assert.deepEqual(labelProblems({ format: 'probe', labels: { 'fig-': 'fig:', 'zz-': 'zz:' } }), ['probe: the label prefix "zz-" is renamed "zz:", which no <ref> knows'],
-    'interchange rows: the check of labels catches a prefix no <ref> knows');
+  assert.deepEqual(labelProblems({ format: 'probe', labels: { 'fig-': 'fig:', 'zz-': 'zz:' } }), ['probe: the label prefix "zz-" is renamed "zz:", which no <xref> knows'],
+    'interchange rows: the check of labels catches a prefix no <xref> knows');
   const labelled = Object.values(INTERCHANGE).flatMap(labelProblems);
   assert.equal(labelled.length, 0, `interchange rows: ${labelled.join('; ')}`);
-  console.log(`interchange rows: the labels of ${Object.values(INTERCHANGE).filter((t) => t.labels).length} table(s) name prefixes a <ref> knows`);
+  console.log(`interchange rows: the labels of ${Object.values(INTERCHANGE).filter((t) => t.labels).length} table(s) name prefixes a <xref> knows`);
   const unheld = Object.entries(INTERCHANGE).flatMap(([format, t]) => Object.keys(t.choices ?? {}).filter((k) => !CHOICES_HELD.has(`${format} ${k}`)).map((k) => `${format} ${k}`));
   assert.ok(unheld.length === 0, `interchange rows: a declared choice reaches the choice check on no row, so nothing holds its default: ${unheld.join(', ')}`);
   const listedPairs = Object.values(WORD_RULE_LIST).reduce((n, checks) => n + Object.keys(checks).length, 0);

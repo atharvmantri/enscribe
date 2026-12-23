@@ -154,9 +154,9 @@ function walkEntries(content, assignSlug, file) {
         i += 1;
         while (i < nodes.length && !isEntry(nodes[i])) {
           // #440: capture a RAW snapshot. This runs at stage 2.4, before numbering (7-8) and
-          // ref-resolution (9) — but those later stages mutate the master tree's nodes IN PLACE, and a
+          // xref-resolution (9) — but those later stages mutate the master tree's nodes IN PLACE, and a
           // bare reference would carry their master-scope numbers/resolved refs into the destination page
-          // (a figure inside the body would be numbered in the master's scope, and a <ref> to it baked to
+          // (a figure inside the body would be numbered in the master's scope, and a <xref> to it baked to
           // that stale number). Deep-cloning here hands the destination unnumbered, unresolved nodes, so
           // the page's own runSync numbers + resolves them in the destination scope (the article marker-7
           // path and the #433 book path both re-number this body).
@@ -171,9 +171,9 @@ function walkEntries(content, assignSlug, file) {
         i += 1;
         while (i < nodes.length && !isEntry(nodes[i])) {
           // #440: capture a RAW snapshot. This runs at stage 2.4, before numbering (7-8) and
-          // ref-resolution (9) — but those later stages mutate the master tree's nodes IN PLACE, and a
+          // xref-resolution (9) — but those later stages mutate the master tree's nodes IN PLACE, and a
           // bare reference would carry their master-scope numbers/resolved refs into the destination page
-          // (a figure inside the body would be numbered in the master's scope, and a <ref> to it baked to
+          // (a figure inside the body would be numbered in the master's scope, and a <xref> to it baked to
           // that stale number). Deep-cloning here hands the destination unnumbered, unresolved nodes, so
           // the page's own runSync numbers + resolves them in the destination scope (the article marker-7
           // path and the #433 book path both re-number this body).

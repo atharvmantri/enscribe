@@ -38,50 +38,50 @@ One row for each construct both sides have. A cell says what the plain case does
 <table md>
 | Construct | JATS to Enscribe | Enscribe to JATS | Enscribe, to JATS, and back | JATS, to Enscribe, and back |
 |---|---|---|---|---|
-| <ref @sec:sh-p> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-abbr> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-b> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-i> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-s> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-sub> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-term> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-aside> | maps; of its 2 cases, 1 degrades | maps; of its 7 cases, 1 degrades | maps; of its 7 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-note> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/119" \| #119>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-a> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-bibliography> | maps | maps with a choice | degrades | not measured yet |
-| <ref @sec:sh-blockquote> | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | not measured yet |
-| <ref @sec:sh-cite> | maps | maps; of its 8 cases, 1 degrades | maps; of its 8 cases, 5 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-doi> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-ref> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 10 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 10 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-diagram> | maps | maps with a choice | maps | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 4 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 8 cases, 2 degrade | maps; of its 8 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-table> | maps; of its 3 cases, 1 degrades | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-dl> | maps | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | not measured yet |
-| <ref @sec:sh-glossary> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-code-block> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-display-math> | maps | maps with a choice | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-inline-code> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-inline-math> | maps | maps with a choice | maps | not measured yet |
-| <ref @sec:sh-library> | maps; of its 2 cases, 1 degrades | does not translate | does not come back | not measured yet |
-| <ref @sec:sh-abstract> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 3 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 3 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | not measured yet |
-| <ref @sec:sh-affiliation> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps with a choice | maps | not measured yet |
-| <ref @sec:sh-author> | maps; of its 5 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps with a choice; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-date> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-editor> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-email> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-keywords> | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-license> | degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-orcid> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-subject> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-title> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-version> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-book> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/580" \| #580>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/580" \| #580>) | not measured yet |
-| <ref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>, <a href="https://github.com/enscribejs/enscribe/issues/580" \| #580>) | not measured yet |
-| <ref @sec:sh-section> | maps; of its 9 cases, 6 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
-| <ref @sec:sh-sub-sub-section> | degrades | maps | maps | not measured yet |
+| <xref @sec:sh-p> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-abbr> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-b> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-i> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-s> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-sub> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-sup> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-term> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-aside> | maps; of its 2 cases, 1 degrades | maps; of its 7 cases, 1 degrades | maps; of its 7 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-note> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/119" \| #119>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-a> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-bibliography> | maps | maps with a choice | degrades | not measured yet |
+| <xref @sec:sh-blockquote> | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>) | not measured yet |
+| <xref @sec:sh-cite> | maps | maps; of its 8 cases, 1 degrades | maps; of its 8 cases, 5 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-doi> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-xref> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 10 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 10 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-diagram> | maps | maps with a choice | maps | not measured yet |
+| <xref @sec:sh-fig> | maps; of its 4 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 8 cases, 2 degrade | maps; of its 8 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-table> | maps; of its 3 cases, 1 degrades | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-dl> | maps | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | not measured yet |
+| <xref @sec:sh-glossary> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-theorem> | maps; of its 3 cases, 2 degrade | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-code-block> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-display-math> | maps | maps with a choice | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-inline-code> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-inline-math> | maps | maps with a choice | maps | not measured yet |
+| <xref @sec:sh-library> | maps; of its 2 cases, 1 degrades | does not translate | does not come back | not measured yet |
+| <xref @sec:sh-abstract> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 3 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 3 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | not measured yet |
+| <xref @sec:sh-affiliation> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps with a choice | maps | not measured yet |
+| <xref @sec:sh-author> | maps; of its 5 cases, 2 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps with a choice; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 4 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-date> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-editor> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-email> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-keywords> | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-license> | degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-orcid> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-subject> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-title> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-version> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-book> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/580" \| #580>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/580" \| #580>) | not measured yet |
+| <xref @sec:sh-book-part> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>, <a href="https://github.com/enscribejs/enscribe/issues/580" \| #580>) | not measured yet |
+| <xref @sec:sh-section> | maps; of its 9 cases, 6 degrade; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
+| <xref @sec:sh-sub-sub-section> | degrades | maps | maps | not measured yet |
 </table>
 
 <## From Enscribe to JATS ##>
@@ -210,15 +210,15 @@ One row for each construct both sides have. A cell says what the plain case does
 | `cite` | with a prefix and a page range | `xref[ref-type=bibr]` |  | `cite` (degrades) |
 | `cite[style=narrative]` |  | `xref[ref-type=bibr]` |  | `cite` (degrades) |
 | `cite[style=suppress-author]` |  | `xref[ref-type=bibr]` |  | `cite` (degrades) |
-| `ref` |  | `xref[ref-type=fig]` |  | `ref` (maps) |
-| `ref` | to a section | `xref[ref-type=sec]` |  | `ref` (maps) |
-| `ref` | to a table whose id has the `tab:` prefix | `xref[ref-type=table]` |  | `ref` (maps) |
-| `ref` | to a table whose id has another prefix | `xref[ref-type=table]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `ref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
-| `ref` | to a remark (`rem:`) | `xref[ref-type=statement]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `ref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
-| `ref` | to a numbered aside (`box:`) | `xref[ref-type=boxed-text]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `ref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
-| `ref` | to a code block (`code:`) | `xref` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `ref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
-| `ref` | to a note (`note:`) | `xref[ref-type=fn]` |  | `ref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
-| `ref[format=number]` | the number alone (`format=number`) | `xref[ref-type=fig]` |  | `ref` (degrades) |
+| `xref` |  | `xref[ref-type=fig]` |  | `xref` (maps) |
+| `xref` | to a section | `xref[ref-type=sec]` |  | `xref` (maps) |
+| `xref` | to a table whose id has the `tab:` prefix | `xref[ref-type=table]` |  | `xref` (maps) |
+| `xref` | to a table whose id has another prefix | `xref[ref-type=table]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `xref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
+| `xref` | to a remark (`rem:`) | `xref[ref-type=statement]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `xref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
+| `xref` | to a numbered aside (`box:`) | `xref[ref-type=boxed-text]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `xref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
+| `xref` | to a code block (`code:`) | `xref` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | `xref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
+| `xref` | to a note (`note:`) | `xref[ref-type=fn]` |  | `xref` (maps); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>)** |
+| `xref[format=number]` | the number alone (`format=number`) | `xref[ref-type=fig]` |  | `xref` (degrades) |
 </table>
 
 <b | Comes across whole, in one of several forms (maps with a choice)>
@@ -241,7 +241,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `blockquote[type=epigraph]` |  | `disp-quote` |  | The `type` of a block quotation is not written: an epigraph is written as `<disp-quote>`, not as `<epigraph>`. | `blockquote` (degrades) |
 | `quote[cite]` |  | `disp-quote` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | The `cite` of a quotation is not written: JATS's `<disp-quote>` has no source address. (a limit of JATS) | `blockquote` (degrades); **not working yet (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>)** |
 | `cite` | a key that is not in the library | `italic[specific-use=cite-error]` |  | A citation that does not resolve is written as its error marker, in italics. | its words only (degrades) |
-| `ref` | to an id that does not exist | `italic[specific-use=ref-error]` |  | A reference that does not resolve is written as its error marker, in italics. | its words only (degrades) |
+| `xref` | to an id that does not exist | `italic[specific-use=xref-error]` |  | A reference that does not resolve is written as its error marker, in italics. | its words only (degrades) |
 </table>
 
 <### Exhibit ###>
@@ -657,12 +657,12 @@ One row for each construct both sides have. A cell says what the plain case does
 | `email` |  | `a` |  |
 | `xref` |  | `a[href^=#]` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
 | `xref[ref-type=bibr]` | two ids in one `rid` | `cite` |  |
-| `xref[ref-type=fig]` |  | `ref` |  |
-| `xref[ref-type=table]` |  | `ref` |  |
-| `xref[ref-type=sec]` |  | `ref` |  |
-| `xref[ref-type=disp-formula]` |  | `ref` |  |
-| `xref[ref-type=statement]` |  | `ref` |  |
-| `xref[ref-type=app]` |  | `ref` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
+| `xref[ref-type=fig]` |  | `xref` |  |
+| `xref[ref-type=table]` |  | `xref` |  |
+| `xref[ref-type=sec]` |  | `xref` |  |
+| `xref[ref-type=disp-formula]` |  | `xref` |  |
+| `xref[ref-type=statement]` |  | `xref` |  |
+| `xref[ref-type=app]` |  | `xref` | <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513> |
 </table>
 
 <b | Comes across changed (degrades)>
@@ -791,41 +791,41 @@ One row for each construct both sides have. A cell says what the plain case does
 <table md>
 | Construct | Pandoc's tree to Enscribe | Enscribe to Pandoc's tree | Enscribe, to Pandoc's tree, and back | Pandoc's tree, to Enscribe, and back |
 |---|---|---|---|---|
-| <ref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-s> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-sub> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 7 cases, 4 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 3 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 is lost | not measured yet |
-| <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-code> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 9 cases, 3 degrade | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
-| <ref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-config> | maps; of its 2 cases, 1 degrades | does not translate | does not come back | not measured yet |
-| <ref @sec:sh-date> | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
-| <ref @sec:sh-keywords> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-title> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
-| <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-s> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-sub> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-sup> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps; of its 3 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-fig> | maps; of its 7 cases, 4 degrade | maps; of its 7 cases, 5 degrade and 1 is lost | maps; of its 7 cases, 3 degrade and 1 is lost | not measured yet |
+| <xref @sec:sh-table> | maps; of its 11 cases, 9 degrade | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 1 is lost | not measured yet |
+| <xref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-code> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
+| <xref @sec:sh-display-math> | maps; of its 9 cases, 3 degrade | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| <xref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
+| <xref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-config> | maps; of its 2 cases, 1 degrades | does not translate | does not come back | not measured yet |
+| <xref @sec:sh-date> | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
+| <xref @sec:sh-keywords> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-title> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-book-part> | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
+| <xref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 </table>
 
 <## From Enscribe to Pandoc's tree ##>
@@ -931,7 +931,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `q` |  | `Quoted[type=DoubleQuote]` |  | `q` (maps) |
 | `blockquote` |  | `BlockQuote` |  | `blockquote` (maps) |
 | `quote` |  | `BlockQuote` |  | `blockquote` (maps) |
-| `ref[link=false]` |  | `Span` |  | its words only (degrades) |
+| `xref[link=false]` |  | `Span` |  | its words only (degrades) |
 | `cite` |  | `Cite` |  | `cite` (maps) |
 | `cite[style=narrative]` |  | `Cite` |  | `cite` (degrades) |
 | `cite[style=narrative]` | of one work, which the render writes narrative | `Cite[mode=AuthorInText]` |  | `cite` (maps) |
@@ -952,9 +952,9 @@ One row for each construct both sides have. A cell says what the plain case does
 | `q[cite]` |  | `Quoted[type=DoubleQuote]` | A quotation's source address is not written. (a limit of Pandoc's tree) | `q` (degrades) |
 | `blockquote[cite]` |  | `BlockQuote` | A quotation's source address is not written. (a limit of Pandoc's tree) | `blockquote` (degrades) |
 | `blockquote[type]` |  | `BlockQuote` | A quotation's type is not written. (a limit of Pandoc's tree) | `blockquote` (degrades) |
-| `ref` |  | `Link[target]` | A cross-reference is written as a link holding the words Enscribe prints for it; the format does not keep it up to date. (a limit of Pandoc's tree) | `a` (degrades) |
-| `ref[type]` |  | `Link[target]` | The `type` of a reference is not written. (a limit of Pandoc's tree) | `a` (degrades) |
-| `ref` | to an id that does not exist | `Emph` | A cross-reference to an id that does not exist is written as the mark the page shows, in italics. (a limit of Pandoc's tree) | `i` (degrades) |
+| `xref` |  | `Link[target]` | A cross-reference is written as a link holding the words Enscribe prints for it; the format does not keep it up to date. (a limit of Pandoc's tree) | `a` (degrades) |
+| `xref[type]` |  | `Link[target]` | The `type` of a reference is not written. (a limit of Pandoc's tree) | `a` (degrades) |
+| `xref` | to an id that does not exist | `Emph` | A cross-reference to an id that does not exist is written as the mark the page shows, in italics. (a limit of Pandoc's tree) | `i` (degrades) |
 </table>
 
 <b | Not brought over (does not translate)>
@@ -1477,50 +1477,50 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 <table md>
 | Construct | LaTeX to Enscribe | Enscribe to LaTeX | Enscribe, to LaTeX, and back | LaTeX, to Enscribe, and back |
 |---|---|---|---|---|
-| <ref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-s> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-sub> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-bibliography> | maps; of its 10 cases, 6 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-ref> | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 10 cases, 4 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 3 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 12 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 is lost | not measured yet |
-| <ref @sec:sh-corollary> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-definition> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-example> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-lemma> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-proof> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-proposition> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-remark> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-theorem> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-code> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 13 cases, 5 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
-| <ref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-config> | maps; of its 6 cases, 1 degrades | does not translate | does not come back | not measured yet |
-| <ref @sec:sh-date> | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
-| <ref @sec:sh-keywords> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-title> | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
-| <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-s> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-sub> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-sup> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-bibliography> | maps; of its 10 cases, 6 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-xref> | maps; of its 5 cases, 1 degrades | maps; of its 5 cases, 3 degrade | degrades | not measured yet |
+| <xref @sec:sh-fig> | maps; of its 10 cases, 4 degrade | maps; of its 8 cases, 6 degrade and 1 is lost | maps; of its 8 cases, 3 degrade and 1 is lost | not measured yet |
+| <xref @sec:sh-table> | maps; of its 12 cases, 9 degrade | maps; of its 4 cases, 2 degrade and 1 is lost | maps; of its 4 cases, 1 is lost | not measured yet |
+| <xref @sec:sh-corollary> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-definition> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-example> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-lemma> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-proof> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-proposition> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-remark> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-theorem> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-code> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
+| <xref @sec:sh-display-math> | maps; of its 13 cases, 5 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| <xref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
+| <xref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-config> | maps; of its 6 cases, 1 degrades | does not translate | does not come back | not measured yet |
+| <xref @sec:sh-date> | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
+| <xref @sec:sh-keywords> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-title> | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-book-part> | maps | maps; of its 17 cases, 12 degrade | maps; of its 17 cases, 14 degrade | not measured yet |
+| <xref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 </table>
 
 <## Labels ##>
@@ -1552,8 +1552,8 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 |---|---|---|---|
 | `bibliography` |  | `Meta[key=biblio-title]` | `bibliography` (maps) |
 | `bibliography` | added by the page at the end of a document that cites and places no list | `Meta[key=biblio-title]` | `bibliography` (maps) |
-| `ref` |  | `RawInline[format=latex]` | `ref` (degrades) |
-| `ref[link=false]` |  | `RawInline[format=latex]` | `ref` (degrades) |
+| `xref` |  | `RawInline[format=latex]` | `xref` (degrades) |
+| `xref[link=false]` |  | `RawInline[format=latex]` | `xref` (degrades) |
 </table>
 
 <b | Comes across whole, in one of several forms (maps with a choice)>
@@ -1572,8 +1572,8 @@ Characters are written as typed: whether one prints depends on the LaTeX engine 
 |---|---|---|---|---|
 | `bibliography` | standing before an appendix, as the page sets it | `Meta[key=biblio-title]` | biblatex prints the list of references at the end of the document, after the appendices, where the page shows it before them. (a limit of LaTeX) | `bibliography` (degrades) |
 | `bibliography[id]` |  | `Meta[key=biblio-title]` | The id of a list of references is not written: biblatex's list has none. (a limit of LaTeX) | `bibliography` (degrades) |
-| `ref` | to a target LaTeX does not number as the render does (one the render does not number, a part and every heading of a book with a part the render numbers, a figure with no caption, a box) | `RawInline[format=latex]` | A cross-reference to a target LaTeX does not number as the page does is written as the words Enscribe prints for it, linked to the target (`\hyperref`) unless it links nothing: LaTeX does not keep them up to date. (a limit of LaTeX) | `a` (degrades) |
-| `ref[type]` |  | `RawInline[format=latex]` | The `type` of a reference is not written. (a limit of LaTeX) | `ref` (degrades) |
+| `xref` | to a target LaTeX does not number as the render does (one the render does not number, a part and every heading of a book with a part the render numbers, a figure with no caption, a box) | `RawInline[format=latex]` | A cross-reference to a target LaTeX does not number as the page does is written as the words Enscribe prints for it, linked to the target (`\hyperref`) unless it links nothing: LaTeX does not keep them up to date. (a limit of LaTeX) | `a` (degrades) |
+| `xref[type]` |  | `RawInline[format=latex]` | The `type` of a reference is not written. (a limit of LaTeX) | `xref` (degrades) |
 </table>
 
 <### Exhibit ###>
@@ -1744,10 +1744,10 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Table` | with no caption, which LaTeX does not number | `table[numbered=false]` |
 | `Math[type=DisplayMath]` | that LaTeX does not number (no environment, `\[ … \]`; a starred one, `equation*`; or one that numbers nothing by itself, `pmatrix`) | `display-math[numbered=false]` |
 | `Math[type=DisplayMath]` | in an environment LaTeX numbers, each of whose rows carries `\nonumber` or `\notag` | `display-math[numbered=false]` |
-| `Link[reference-type=ref][reference]` |  | `ref[format=number]` |
-| `Link[reference-type=eqref][reference]` |  | `ref[format=number]` |
-| `Link[reference-type=ref+label][reference]` |  | `ref` |
-| `Link[reference-type=ref+label][reference]` | naming several labels (`\cref{a,b}`) | `ref` |
+| `Link[reference-type=ref][reference]` |  | `xref[format=number]` |
+| `Link[reference-type=eqref][reference]` |  | `xref[format=number]` |
+| `Link[reference-type=ref+label][reference]` |  | `xref` |
+| `Link[reference-type=ref+label][reference]` | naming several labels (`\cref{a,b}`) | `xref` |
 | `Div.theorem` |  | `theorem[id][name]` |
 | `Div.lemma` |  | `lemma[id][name]` |
 | `Div.definition` |  | `definition[id][name]` |
@@ -1780,7 +1780,7 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 |---|---|---|---|---|
 | `Math[type=DisplayMath]` | whose TeX holds a `\tag{…}` | `display-math[numbered=false]` | A display's `\tag` is printed in place of its number; a reference to it prints the display's label, not the tag. (a limit of Enscribe) | each time |
 | `Math[type=DisplayMath]` | in an environment LaTeX numbers row by row (`align`, `gather`), with more than one numbered row | `display-math` | LaTeX numbers each row of this display; Enscribe gives the display one number. (a limit of Enscribe) | each time |
-| `Link[reference-type=ref+Label][reference]` |  | `ref` | The capital of `\Cref` is not kept; the reference prints Enscribe's word in small letters. (a limit of Enscribe) | each time |
+| `Link[reference-type=ref+Label][reference]` |  | `xref` | The capital of `\Cref` is not kept; the reference prints Enscribe's word in small letters. (a limit of Enscribe) | each time |
 | `Div` | a theorem-like environment of a name no row knows (Pandoc prints a name and a number in bold at its head) | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. (a limit of Enscribe) | each time |
 | `Span[id=enscribe:printbibliography]` | with options (`[title=…]`, `[heading=none]`) | `bibliography` | The options given to the list of references are not read. (a limit of Enscribe) | each time |
 | `Span[id=enscribe:printbibliography]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title | `bibliography` | The list of references is placed after the document's last section, not where it stands in the file. (a limit of Enscribe) | each time |
@@ -1841,51 +1841,51 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 <table md>
 | Construct | Quarto to Enscribe | Enscribe to Quarto | Enscribe, to Quarto, and back | Quarto, to Enscribe, and back |
 |---|---|---|---|---|
-| <ref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-s> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-sub> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-sup> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-aside> | maps; of its 10 cases, 5 degrade | maps; of its 2 cases, 1 degrades | degrades | not measured yet |
-| <ref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps | not measured yet |
-| <ref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-ref> | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-fig> | maps; of its 12 cases, 4 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
-| <ref @sec:sh-table> | maps; of its 14 cases, 10 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
-| <ref @sec:sh-corollary> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-definition> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-example> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-lemma> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-proof> | maps; of its 6 cases, 2 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-proposition> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-remark> | maps; of its 6 cases, 2 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-theorem> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-code> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
-| <ref @sec:sh-display-math> | maps; of its 10 cases, 3 degrade | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 5 degrade | not measured yet |
-| <ref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
-| <ref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
-| <ref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
-| <ref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
-| <ref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
-| <ref @sec:sh-config> | maps; of its 5 cases, 1 degrades | does not translate | does not come back | not measured yet |
-| <ref @sec:sh-date> | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
-| <ref @sec:sh-keywords> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
-| <ref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-title> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
-| <ref @sec:sh-book-part> | maps | maps; of its 18 cases, 13 degrade | maps; of its 18 cases, 15 degrade | not measured yet |
-| <ref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
-| <ref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
-| <ref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
-| <ref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
+| <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-s> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-sub> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-sup> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-aside> | maps; of its 10 cases, 5 degrade | maps; of its 2 cases, 1 degrades | degrades | not measured yet |
+| <xref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-bibliography> | maps; of its 5 cases, 3 degrade | maps | maps | not measured yet |
+| <xref @sec:sh-blockquote> | maps | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-cite> | maps; of its 5 cases, 2 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-q> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-xref> | maps | maps; of its 6 cases, 3 degrade | degrades | not measured yet |
+| <xref @sec:sh-fig> | maps; of its 12 cases, 4 degrade | maps; of its 8 cases, 4 degrade and 1 is lost | maps; of its 8 cases, 4 degrade and 1 is lost | not measured yet |
+| <xref @sec:sh-table> | maps; of its 14 cases, 10 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 1 degrades and 1 is lost | not measured yet |
+| <xref @sec:sh-corollary> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-definition> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-dl> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-example> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-lemma> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-proof> | maps; of its 6 cases, 2 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-proposition> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-remark> | maps; of its 6 cases, 2 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-theorem> | maps; of its 2 cases, 1 degrades | maps; of its 4 cases, 2 degrade | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-code> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-code-block> | maps; of its 4 cases, 3 degrade | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
+| <xref @sec:sh-display-math> | maps; of its 10 cases, 3 degrade | maps; of its 7 cases, 5 degrade | maps; of its 7 cases, 5 degrade | not measured yet |
+| <xref @sec:sh-inline-code> | maps; of its 3 cases, 2 degrade | maps | maps | not measured yet |
+| <xref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
+| <xref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
+| <xref @sec:sh-author> | maps; of its 3 cases, 2 degrade | maps; of its 4 cases, 3 degrade | maps; of its 4 cases, 3 degrade | not measured yet |
+| <xref @sec:sh-config> | maps; of its 5 cases, 1 degrades | does not translate | does not come back | not measured yet |
+| <xref @sec:sh-date> | maps; of its 2 cases, 1 degrades | maps; of its 5 cases, 2 degrade and 2 are lost | maps; of its 5 cases, 2 degrade and 2 are lost | not measured yet |
+| <xref @sec:sh-keywords> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-lang> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-subtitle> | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-title> | maps; of its 2 cases, 1 degrades | maps; of its 3 cases, 2 degrade | maps; of its 3 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-book-part> | maps | maps; of its 18 cases, 13 degrade | maps; of its 18 cases, 15 degrade | not measured yet |
+| <xref @sec:sh-hr> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-section> | maps; of its 5 cases, 1 degrades | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
+| <xref @sec:sh-sub-section> | maps | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
+| <xref @sec:sh-sub-sub-section> | maps; of its 4 cases, 2 degrade | maps; of its 6 cases, 2 degrade | maps; of its 6 cases, 4 degrade | not measured yet |
 </table>
 
 <## Labels ##>
@@ -1930,8 +1930,8 @@ Where several of Quarto's prefixes give one of Enscribe's (<`fig:`>, <`box:`>), 
 <table md>
 | Enscribe | Case | Quarto | After a round trip |
 |---|---|---|---|
-| `ref` | to a statement Quarto numbers (a theorem, lemma, corollary, proposition, definition or example the page numbers) | `Cite` | `ref` (degrades) |
-| `ref` | to any other element Quarto numbers as the page does (a numbered equation, figure or table with its label, a section where the document numbers its sections) | `Cite` | `ref` (degrades) |
+| `xref` | to a statement Quarto numbers (a theorem, lemma, corollary, proposition, definition or example the page numbers) | `Cite` | `xref` (degrades) |
+| `xref` | to any other element Quarto numbers as the page does (a numbered equation, figure or table with its label, a section where the document numbers its sections) | `Cite` | `xref` (degrades) |
 | `bibliography` |  | `Header[level=1].unnumbered` | `bibliography` (maps) |
 | `bibliography[type=full]` |  | `Header[level=1].unnumbered` | `bibliography[type=full]` (maps) |
 </table>
@@ -1941,7 +1941,7 @@ Where several of Quarto's prefixes give one of Enscribe's (<`fig:`>, <`box:`>), 
 <table md>
 | Enscribe | Case | Quarto | What is lost | After a round trip |
 |---|---|---|---|---|
-| `ref` | to an id that does not exist | `Emph` | A cross-reference to an id that does not exist is written as the mark the page shows, in italics. (a limit of Quarto) | `i` (degrades) |
+| `xref` | to an id that does not exist | `Emph` | A cross-reference to an id that does not exist is written as the mark the page shows, in italics. (a limit of Quarto) | `i` (degrades) |
 </table>
 
 <### Exhibit ###>
@@ -2091,7 +2091,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 <table md>
 | Quarto | Case | Enscribe |
 |---|---|---|
-| `Pandoc` |  | `config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]` |
+| `Pandoc` |  | `config[xref-prefix-fig=Figure][xref-prefix-tab=Table][xref-prefix-eqn=Equation][xref-prefix-sec=Section][xref-prefix-thm=Theorem][xref-prefix-lem=Lemma][xref-prefix-cor=Corollary][xref-prefix-prop=Proposition][xref-prefix-def=Definition][xref-prefix-ex=Example][xref-prefix-prf=Proof][xref-prefix-rem=Remark][xref-prefix-box=Box]` |
 | `Math[type=DisplayMath]` | followed by a label, `{#eq-…}`, with only spaces between | `display-math[id]` |
 | `Image` | alone in a paragraph or a tight block | `fig[numbered=false][width]` |
 | `Image[id^=fig-]` | alone in a paragraph or a tight block, with a figure's label and no caption | `fig[width]` |
@@ -2105,8 +2105,8 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Div.callout-warning` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=warning][id]` |
 | `Div.callout-caution` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=caution][id]` |
 | `Div.callout-important` | with no settings for its looks, and no classes or attributes but its own and `title=` | `aside[type=callout][id]` |
-| `Cite` | each of whose keys is a label | `ref` |
-| `Cite` | some of whose keys are labels and some works | `ref` |
+| `Cite` | each of whose keys is a label | `xref` |
+| `Cite` | some of whose keys are labels and some works | `xref` |
 | `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`), and do not say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`, `fig-keep: none`): whether the code draws a picture, or how many, cannot be known without running it | `fig[id]` |
 | `Div[id^=thm-]` |  | `theorem[id][name]` |
 | `Div[id^=lem-]` |  | `lemma[id][name]` |
@@ -2255,8 +2255,8 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 <table md>
 | R Markdown | Case | Enscribe |
 |---|---|---|
-| `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |
-| `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |
+| `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `xref[format=number]` |
+| `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `xref[format=number]` |
 | `CodeBlock.cell` | whose options give a caption, `fig.cap`, as words or as R code, and do not say that no picture is shown (`eval=FALSE`, `include=FALSE`, `fig.show='hide'`, `fig.keep='none'`): whether the code draws a picture, or how many, cannot be known without running it | `fig` |
 | `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`), and do not say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`, `fig-keep: none`): whether the code draws a picture, or how many, cannot be known without running it | `fig[id]` |
 </table>
@@ -2266,7 +2266,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 <table md>
 | R Markdown | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
-| `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `ref[format=number]` | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
+| `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `xref[format=number]` | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
 </table>
 
 <# Word #>

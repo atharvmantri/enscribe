@@ -1,19 +1,19 @@
 // Cross-reference registry harvest (lazy live book rendering, L1 — #204).
 //
 // A book's GLOBAL pass (proc.runSync) numbers every referenceable target and
-// resolves every <ref> against the numbering registry (core/registry.js, on
+// resolves every <xref> against the numbering registry (core/registry.js, on
 // file.data.enscribeRegistry) — WITHOUT rendering. This harvests that registry,
 // plus titles read off the tree, into a self-contained Map:
 //
 //   anchor (colon-id)  ->  { number, title, type }
 //
 // It is a READ-ONLY product of the global pass for the per-chapter render and the
-// L3 cross-chapter preview: a cross-chapter <ref> whose target chapter is never
+// L3 cross-chapter preview: a cross-chapter <xref> whose target chapter is never
 // rendered still has its number+title here. It reuses numbering's output and NEVER
 // re-numbers — `number` is formatted exactly as a cross-reference renders it (via
 // formatScopedNumber), so a harvested number equals the cross-ref text.
 
-import { ENSCRIBE_REGISTRY, ENSCRIBE_CROSSREF_REGISTRY } from '../../core/file-data-keys.js';
+import { ENSCRIBE_REGISTRY, ENSCRIBE_XREF_REGISTRY } from '../../core/file-data-keys.js';
 import { formatScopedNumber } from './scoped-number.js';
 import { isEnscribeTag } from './ast-helpers.js';
 import { TITLE_TAGNAME_MAP, addressOf, titleTextOf } from './section-kinds.js';   // #506: the title rule's reader
@@ -50,9 +50,9 @@ function titleOf(node) {
  * @param {object} tree - the numbered mdast tree
  * @param {object} file - the VFile carrying file.data[ENSCRIBE_REGISTRY]
  * @returns {Map<string, {number: string|null, title: string, type: string, chapter: string|null}>}
- *   also stored on file.data[ENSCRIBE_CROSSREF_REGISTRY]
+ *   also stored on file.data[ENSCRIBE_XREF_REGISTRY]
  */
-export function harvestCrossRefRegistry(tree, file) {
+export function harvestXrefRegistry(tree, file) {
   const registry = file?.data?.[ENSCRIBE_REGISTRY] ?? null;
   const out = new Map();
   const noteOwner = new Map();   // a note's id → the chapter that marks it, whose page lists it (#773)
@@ -67,7 +67,7 @@ export function harvestCrossRefRegistry(tree, file) {
         const entry = registry.findByLabel(node.id);
         if (entry) {
           out.set(node.id, {
-            // formatScopedNumber is the single source of truth computeRefText uses,
+            // formatScopedNumber is the single source of truth computeXrefText uses,
             // so the harvested number is exactly the cross-ref display number.
             number: formatScopedNumber(entry.number, entry.data?.scope),
             title: titleOf(node),
@@ -83,6 +83,6 @@ export function harvestCrossRefRegistry(tree, file) {
     visit(tree, null);
   }
 
-  if (file?.data) file.data[ENSCRIBE_CROSSREF_REGISTRY] = out;
+  if (file?.data) file.data[ENSCRIBE_XREF_REGISTRY] = out;
   return out;
 }

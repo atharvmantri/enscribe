@@ -103,7 +103,7 @@ export async function run() {
       'the live view carries a prev/next chapter bar');
     // fig:transect is owned by chapter 1 (counting-elephants); a cross-chapter ref in chapter 2 is
     // rewritten to the owning chapter's ROUTE + the section anchor, so clicking it switches chapters.
-    assert.ok(view.includes('<a href="?chapter=counting-elephants#fig:transect" class="ref">figure 1.1</a>'),
+    assert.ok(view.includes('<a href="?chapter=counting-elephants#fig:transect" class="xref">figure 1.1</a>'),
       'a cross-chapter ref becomes the owning chapter route + section anchor (?chapter=<owner>#<id>)');
     assert.ok(!view.includes('.html#fig:transect'),
       'the live view does NOT cross-page-rewrite refs to a .html file (that is P1\'s separate-files concern)');

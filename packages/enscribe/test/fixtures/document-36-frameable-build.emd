@@ -50,11 +50,11 @@ graph LR
   C --> D[HTML]
 </mermaid>
 
-Cross-references resolve with the right prefixes — <ref @tab:salaries>
+Cross-references resolve with the right prefixes — <xref @tab:salaries>
 resolves to "table 3" (1: the `<fig src=elephant.jpg>` aliased above
 counts as a `<fig>` registration; 2: the zebra; ... actually wait,
 the table counter is independent — this is "table 1"). And
-<ref @fig:flow> resolves to "figure 3" (1: elephant, 2: zebra, 3: flow).
+<xref @fig:flow> resolves to "figure 3" (1: elephant, 2: zebra, 3: flow).
 
 <sub-section | Theorem-family label rendering>
 
@@ -73,7 +73,7 @@ Every nonempty subset of the natural numbers has a least element.
 
 <proof | By induction on the size of the subset.>
 
-Cross-reference to <ref @thm:fundamental> resolves to "theorem 1".
+Cross-reference to <xref @thm:fundamental> resolves to "theorem 1".
 
 <sub-section | The +border frameable surface>
 

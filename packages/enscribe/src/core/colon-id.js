@@ -7,12 +7,12 @@
 //
 // A leading-colon id (`:foo`) is NOT a valid colon-id: it lacks the
 // type prefix that the convention depends on. The registry does not
-// index leading-colon ids in its label index; ref-resolution does not
+// index leading-colon ids in its label index; xref-resolution does not
 // resolve a ref against one.
 //
 // This helper consolidates two pre-existing ad-hoc checks that
 // disagreed: registry.js used `id.includes(':')` (which accepted
-// `:foo`); ref-resolution.js used `id.indexOf(':') > 0` (which rejected
+// `:foo`); xref-resolution.js used `id.indexOf(':') > 0` (which rejected
 // it). The spec-correct rule is the latter — non-empty type prefix
 // required. Adopting the helper at the registry call site is a
 // spec-conformance fix.

@@ -40,7 +40,7 @@ import { displayMathTex } from '@enscribejs/enscribe/core/math-environments';
 // B, 2026-05-29): the shared scoped-number formatter. The `<label>`
 // emitters below derive their display number through it so JATS labels
 // carry the same chapter prefix as the `<xref>` cross-references that
-// resolve to them (RQ-BOOK-M4). It is the SAME helper computeRefText uses
+// resolve to them (RQ-BOOK-M4). It is the SAME helper computeXrefText uses
 // for the xref text, so the two agree by construction.
 import { formatScopedNumber } from '@enscribejs/enscribe';
 // #224: the front-matter book-part types derive from the interpreter's single source
@@ -934,10 +934,10 @@ function isInlineShaped(node) {
   if (node.tagname === 'inline-math') return true;
   if (node.tagname === 'a') return true;
   // Phase 5 slice 5c (2026-05-28): internal-marker nodes injected
-  // by ref-resolution / cite-resolution / note-placement render
+  // by xref-resolution / cite-resolution / note-placement render
   // inline (the emitter dispatch in emitInlines produces a single
   // <xref> per marker). Without inline-shaping them, a paragraph
-  // like "This refers to <ref @x> and <ref @y>" fragments into
+  // like "This refers to <xref @x> and <xref @y>" fragments into
   // four separate <p>s — same bug shape as slice 5b's
   // abstract-limitation fix, surfaced again by slice 5c's surface.
   if (INTERNAL_INLINE_MARKERS.has(node.tagname)) return true;
@@ -946,10 +946,10 @@ function isInlineShaped(node) {
 
 // Phase 5 slice 5c: internal-marker tagnames that render inline in
 // JATS (each produces a single `<xref>` element via emitInlines).
-// `__cite-error` / `__ref-error` render as <italic specific-use="..."/>
+// `__cite-error` / `__xref-error` render as <italic specific-use="..."/>
 // (also inline).
 const INTERNAL_INLINE_MARKERS = new Set([
-  '__ref-marker', '__ref-error',
+  '__xref-marker', '__xref-error',
   '__cite-marker', '__cite-error',
   '__note-marker',
 ]);
@@ -1324,7 +1324,7 @@ function emitTableInner(node, indent) {
 
   // #21: opted-in cells. The table-cell-parse plugin (shared pipeline, so the
   // export path's runSync ran it too) parsed the data and the opted-in cells,
-  // and the resolution plugins resolved any <ref>/<cite> in them. Emit straight
+  // and the resolution plugins resolved any <xref>/<cite> in them. Emit straight
   // from the stamped structure so a parsed column parses in JATS as well as HTML:
   // literal cells stay escaped text, parsed cells emit inline JATS (<xref>,
   // <ext-link>, <inline-formula>, …) via the shared emitInlines. Works for every
@@ -1863,16 +1863,16 @@ function emitInlines(children) {
         continue;
       }
       // Phase 5 slice 5c: cross-references and citations.
-      if (child.tagname === '__ref-marker') {
+      if (child.tagname === '__xref-marker') {
         out += emitXrefMarker(child);
         continue;
       }
-      if (child.tagname === '__ref-error') {
+      if (child.tagname === '__xref-error') {
         // Render the error inline; JATS has no canonical "broken ref"
-        // construct so we emit the same ??ref: ...?? marker the HTML
+        // construct so we emit the same ??xref: ...?? marker the HTML
         // side uses.
         const id = child.kwargs?.targetId ?? '(none)';
-        out += `<italic specific-use="ref-error">??ref: ${escapeXmlText(id)}??</italic>`;
+        out += `<italic specific-use="xref-error">??xref: ${escapeXmlText(id)}??</italic>`;
         continue;
       }
       if (child.tagname === '__cite-marker') {
@@ -2150,7 +2150,7 @@ function emitPersonGroupJats(persons, groupType, indent) {
  * Map a colon-id prefix (the `eqn` of `eqn:newton`) to the JATS
  * `<xref>` `ref-type` attribute value. This is the JATS-side
  * counterpart of `enscribe/interpreter`'s prefix→display-word
- * dictionary in `ref-resolution.js`.
+ * dictionary in `xref-resolution.js`.
  *
  * Per JATS Archiving 1.3 enumerated ref-type values used in this
  * project's vocabulary:
@@ -2180,9 +2180,9 @@ const REF_TYPE_BY_PREFIX = {
 };
 
 /**
- * Emit a JATS `<xref>` for a resolved `__ref-marker`. The marker
+ * Emit a JATS `<xref>` for a resolved `__xref-marker`. The marker
  * carries pre-computed display text (chapter-prefixed for chapter-
- * scope counters per ref-resolution.js's `computeRefText`); we use
+ * scope counters per xref-resolution.js's `computeXrefText`); we use
  * that as the xref content. `ref-type` is inferred from the target
  * id's colon-prefix (see REF_TYPE_BY_PREFIX) — cleaner than a
  * registry round-trip at emit time, and matches the

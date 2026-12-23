@@ -16,6 +16,6 @@ A code-block sigil with no id (not referenceable, no colon):
 
 <section | References to code blocks>
 
-Reference to labeled code block (resolves to label-tail "hello"): see <ref @code:hello>.
+Reference to labeled code block (resolves to label-tail "hello"): see <xref @code:hello>.
 
-Reference to missing code label (produces error): <ref @code:missing>.
+Reference to missing code label (produces error): <xref @code:missing>.

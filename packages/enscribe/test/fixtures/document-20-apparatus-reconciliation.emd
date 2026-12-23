@@ -1,24 +1,24 @@
 <meta type=article title="Apparatus-tag reconciliation fixture" author="Test Author" doi="10.1234/example" />
 
-<section | <ref> reconciliation — kwargs, flags>
+<section | <xref> reconciliation — kwargs, flags>
 
-The `<ref>` tag now honors kwargs (`type`, `format`) as data attributes and
+The `<xref>` tag now honors kwargs (`type`, `format`) as data attributes and
 the boolean flags `+link`/`-link`, `+preview`/`-preview`.
 
 <$$ #eqn:newton | F = ma $$>
 
 A default ref renders as a hyperlink with hover preview enabled:
-<ref @eqn:newton>.
+<xref @eqn:newton>.
 
 With `-link`, the ref renders as a span (no anchor):
-<ref @eqn:newton -link>.
+<xref @eqn:newton -link>.
 
 With `-preview`, the ref renders as an anchor but the hover-preview script
 will skip attachment (data-no-preview="true" stamped on the element):
-<ref @eqn:newton -preview>.
+<xref @eqn:newton -preview>.
 
 With a type kwarg flowing through to a data attribute, and format=number printing the number alone:
-<ref @eqn:newton type=equation format=number>.
+<xref @eqn:newton type=equation format=number>.
 
 <section | Apparatus-tag misuse — kwargs in the wrong place>
 

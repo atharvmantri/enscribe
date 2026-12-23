@@ -98,7 +98,7 @@ export function quartoNumbersHeld(doc, quartoPage) {
   const source = join(REPO_ROOT, doc);
   const page = String(buildEnscribePipeline({}).processSync(new VFile({ value: readFileSync(source, 'utf8'), path: source })));
   const pageNumbers = new Map();
-  for (const m of page.matchAll(/<a href="#([^"]+)" class="ref"[^>]*>([\s\S]*?)<\/a>/g)) {
+  for (const m of page.matchAll(/<a href="#([^"]+)" class="xref"[^>]*>([\s\S]*?)<\/a>/g)) {
     if (!pageNumbers.has(m[1])) pageNumbers.set(m[1], new Set());
     pageNumbers.get(m[1]).add(numberAtEnd(m[2]));
   }

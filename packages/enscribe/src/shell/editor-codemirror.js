@@ -27,8 +27,8 @@
 //   2. `<cite @…` autocomplete (#212) — a completion source offering the document's bibliography keys,
 //      scraped from an inline `<library bibtex | @type{key,…}>` block and from citations already in the doc.
 //   3. Tag-name completion (#212) — typing `<fi…` suggests common canonical Enscribe tags.
-//   4. `<ref @…` cross-reference autocomplete (#376) — offering the document's labeled targets (`#id`s),
-//      filtered by the prefix the author typed (`<ref @fig:` → figures, `<ref @sec:` → sections). Mirrors
+//   4. `<xref @…` cross-reference autocomplete (#376) — offering the document's labeled targets (`#id`s),
+//      filtered by the prefix the author typed (`<xref @fig:` → figures, `<xref @sec:` → sections). Mirrors
 //      the `<cite @` source — one id-scraping pattern, not two.
 //   5. Auto-close wrapping tag pairs (#376) — typing `<b>` / `<i>` inserts the matching
 //      close and puts the cursor between, not in literal text, via an input handler.
@@ -40,7 +40,7 @@
 // ── The tag names offered by helper 3 (a curated common set — a demonstration, not the full vocab) ──
 const COMMON_TAGS = [
   'section', 'title', 'author', 'meta', 'abstract',
-  'cite', 'ref', 'library', 'bibliography', 'note', 'marginnote',
+  'cite', 'xref', 'library', 'bibliography', 'note', 'marginnote',
   'fig', 'figure', 'table', 'code', 'code-block', 'diagram', 'math',
   'data', 'dataset', 'item', 'nav', 'nav-group', 'book-part', 'chapter', 'appendix',
   'theorem', 'lemma', 'corollary', 'proof', 'remark', 'definition',
@@ -80,10 +80,10 @@ function citeCompletionSource(context) {
 // ── Helper 4's source (#376): the document's LABELED TARGETS (`#id`s) ───────────────────────────────
 // The mirror of collectBibKeys for cross-references: a labeled target is a `#id` sigil on a `<fig>` /
 // `<figure>` / `<section>` / `<# … #>` / exhibit / `<table>` / equation, etc. — e.g. `<figure #fig:elephant …>`,
-// referenced as `<ref @fig:elephant>`. Scrape every `#id` in the current editor text (same self-contained
+// referenced as `<xref @fig:elephant>`. Scrape every `#id` in the current editor text (same self-contained
 // approach as the bib-key source; a target defined outside the editor text is not offered). One pattern for
-// both `<cite @` and `<ref @`, not two.
-const REF_KIND = {
+// both `<cite @` and `<xref @`, not two.
+const XREF_KIND = {
   fig: 'figure', sec: 'section', eqn: 'equation', eq: 'equation', tab: 'table', tbl: 'table', lst: 'listing',
   thm: 'theorem', lem: 'lemma', cor: 'corollary', def: 'definition', rem: 'remark', note: 'note',
   mp: 'minipage', term: 'term', music: 'music',
@@ -95,24 +95,24 @@ function collectLabelIds(doc) {
   return [...ids];
 }
 
-// A CodeMirror completion source: after `<ref @`, offer the document's labeled targets. CodeMirror filters
-// the list by what the author types after `@`, so `<ref @fig:` narrows to the figure ids, `<ref @sec:` to the
-// sections, etc. Returns null outside the `<ref @…` context, so it composes with the sources around it.
-function refCompletionSource(context) {
-  const before = context.matchBefore(/<ref\s+@[\w:.-]*/);
+// A CodeMirror completion source: after `<xref @`, offer the document's labeled targets. CodeMirror filters
+// the list by what the author types after `@`, so `<xref @fig:` narrows to the figure ids, `<xref @sec:` to the
+// sections, etc. Returns null outside the `<xref @…` context, so it composes with the sources around it.
+function xrefCompletionSource(context) {
+  const before = context.matchBefore(/<xref\s+@[\w:.-]*/);
   if (!before) return null;
   const from = before.from + before.text.lastIndexOf('@') + 1;   // insert after the `@`
   const ids = collectLabelIds(context.state.doc.toString());
   if (ids.length === 0) return null;
   return {
     from,
-    options: ids.map((id) => ({ label: id, type: 'variable', detail: REF_KIND[id.split(':')[0]] || 'label' })),
+    options: ids.map((id) => ({ label: id, type: 'variable', detail: XREF_KIND[id.split(':')[0]] || 'label' })),
     validFor: /^[\w:.-]*$/,
   };
 }
 
 // A CodeMirror completion source: after `<` (a tag opener) offer common canonical tag names. Fires on
-// `<x…` (or an explicit request on a bare `<`); it does NOT fire in the `<cite @…` / `<ref @…` key contexts
+// `<x…` (or an explicit request on a bare `<`); it does NOT fire in the `<cite @…` / `<xref @…` key contexts
 // above (that text has no `<tagname` ending at the cursor), so the sources never collide.
 function tagCompletionSource(context) {
   const before = context.matchBefore(/<\/?[\w-]*/);
@@ -230,9 +230,9 @@ export async function codeMirrorEditorFactory() {
   // Provide the helper completion sources via `override` — the explicit source list autocompletion honours.
   // basicSetup already adds `autocompletion()`; the completion StateField is a shared singleton, so this
   // second config does not duplicate the machinery — it just supplies the sources. Each source returns null
-  // outside its context, so they compose (cite keys after `<cite @`, target ids after `<ref @`, tag names
+  // outside its context, so they compose (cite keys after `<cite @`, target ids after `<xref @`, tag names
   // after `<tag…`).
-  const completion = autocompletion({ override: [citeCompletionSource, refCompletionSource, tagCompletionSource] });
+  const completion = autocompletion({ override: [citeCompletionSource, xrefCompletionSource, tagCompletionSource] });
 
   return {
     mount(el, { value, onChange }) {

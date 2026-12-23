@@ -61,7 +61,7 @@ note-list > ol > li {
 
 /* ── #438: dark-variant hover-preview tooltip ────────────────────────────────────────────────────
  * The Tippy `light-border` theme hardcodes a light box (#fff / #333 / a light border + a white arrow),
- * so a dark-mode reader who hovers a <ref>/<cite> gets a light tooltip on a dark page. We follow the
+ * so a dark-mode reader who hovers a <xref>/<cite> gets a light tooltip on a dark page. We follow the
  * page variant WITHOUT re-implementing Tippy's per-placement arrow geometry: four tooltip-local custom
  * properties default to light-border's own values (so light mode is unchanged), and the two dark scopes
  * — mirroring default.css's `@media (prefers-color-scheme: dark) :root:not([data-theme-variant="light"])`

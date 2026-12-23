@@ -166,8 +166,8 @@ export function run() {
   {
     const bodies = { align: 'x &= a + b \\\\\n  &= c', cases: 'x & x > 0 \\\\\n-x & x \\le 0', matrix: '1 & 2 \\\\\n3 & 4', eqnarray: 'f &=& g \\\\\nh &=& k' };
     for (const [tag, body] of Object.entries(bodies)) {
-      const short = render(`See <ref @eqn:x>.\n\n<${tag} #eqn:x -numbered>\n${body}\n</${tag}>\n\n<${tag}>\n${body}\n</${tag}>\n`);
-      const word = render(`See <ref @eqn:x>.\n\n<math #eqn:x ${tag} -numbered>\n${body}\n</math>\n\n<math ${tag}>\n${body}\n</math>\n`);
+      const short = render(`See <xref @eqn:x>.\n\n<${tag} #eqn:x -numbered>\n${body}\n</${tag}>\n\n<${tag}>\n${body}\n</${tag}>\n`);
+      const word = render(`See <xref @eqn:x>.\n\n<math #eqn:x ${tag} -numbered>\n${body}\n</math>\n\n<math ${tag}>\n${body}\n</math>\n`);
       assert.equal(short, word, `<${tag}> renders as <math ${tag}>`);
       assert.ok(!new RegExp(`<${tag}[\\s>]`).test(short), `no <${tag}> element`);
       assert.ok(!short.includes('katex-error'), `<${tag}> sets without an error`);

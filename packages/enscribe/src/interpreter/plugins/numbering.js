@@ -18,7 +18,7 @@
 //   Section elements (section, sub-section, sub-sub-section) — AUD-09 fix:
 //     - Calls registry.assign('section', id, { numbered: false })
 //     - Sections with a colon-label id (e.g. sec:intro) land in the registry's
-//       label index, so <ref #sec:intro> resolves via ref-resolution.js
+//       label index, so <xref #sec:intro> resolves via xref-resolution.js
 //     - numbered: false — sections become findable by label, not sequentially
 //       numbered through the registry
 //
@@ -104,11 +104,11 @@ export const NUMBERED_TAGNAMES = new Map([
   // <frame> shares the figure counter.
   ['frame',   'figure'],
   // #31: <aside> joins the frameable class with its OWN 'box' counter
-  // ("Box N", config key number-boxes, ref-prefix box) — not the figure
+  // ("Box N", config key number-boxes, xref-prefix box) — not the figure
   // counter. Per-type callout numbering ("Note 1"/"Tip 1") is deferred.
   ['aside',   'box'],
   // #115: <minipage> joins the frameable class with its OWN 'minipage' counter
-  // ("Minipage N", config key number-minipages, ref-prefix mp) — not the figure
+  // ("Minipage N", config key number-minipages, xref-prefix mp) — not the figure
   // counter (Ariel's ruling: a sealed sub-document is distinct from a figure and
   // must not consume document figure numbers). Like 'box', it is NOT in
   // SCOPED_COUNTER_TYPES, so it counts flat
@@ -230,8 +230,8 @@ export function enscribeNumbering() {
     }
 
     // Visitors for section types. Sections are registered with numbered: false —
-    // they become findable by label for <ref #sec:...> but are not sequentially
-    // numbered through the registry (AUD-09 fix, sections only). The title is stored so a `<ref>` to an
+    // they become findable by label for <xref #sec:...> but are not sequentially
+    // numbered through the registry (AUD-09 fix, sections only). The title is stored so a `<xref>` to an
     // UNnumbered section renders the section's title rather than its id-tail (#246/core).
     for (const tagname of SECTION_TAGNAMES) {
       visitors.set(tagname, (node) => {
@@ -241,7 +241,7 @@ export function enscribeNumbering() {
 
     // Visitor for book-parts (chapters / parts / appendices). Registered numbered:false with their
     // title so a cross-ref to a chapter RESOLVES even when section numbering is off (#246/core: a
-    // `<ref @ch:methods>` then shows "Methods", not a ref-error). When numbering is ON, numberSections
+    // `<xref @ch:methods>` then shows "Methods", not a xref-error). When numbering is ON, numberSections
     // (#57 Layer 2) stamps the chapter/appendix number onto this same entry. Registering here (not only
     // on-demand in stampSection) is what keeps unnumbered chapter refs from breaking.
     visitors.set('book-part', (node) => {
@@ -251,7 +251,7 @@ export function enscribeNumbering() {
     // Visitor for code-block nodes (canonical tagname 'code-block'; the gate
     // rewrites the sigil ```' to its canonical name before this plugin runs).
     // Code blocks are registered with numbered: false — they become findable
-    // by colon-label for <ref @code:snippet> but are not sequentially
+    // by colon-label for <xref @code:snippet> but are not sequentially
     // numbered (G4, PG-6).
     //
     // DELIBERATE REVERSIBLE CHOICE (G4 chat session, 2026-05-23): code blocks
@@ -421,7 +421,7 @@ function walkWithScope(nodes, visitors, scope) {
  * filling. The visitor (walkWithScope) stamped each node with `_scope =
  * { chapter, section }`; we group entries by (type, scope) and assign
  * 1-based per-group numbers. The entry's data.scope is preserved so
- * ref-resolution can render prefix paths ("Figure 1.3").
+ * xref-resolution can render prefix paths ("Figure 1.3").
  *
  * For 'none' scope (default for articles), the original global numbering
  * stands — no renumbering happens.
@@ -440,7 +440,7 @@ export function fillNumbering(file) {
   }
 
   // Scoped: renumber per (registryType, scope-key) group.
-  // First, propagate node._scope onto entry.data.scope so ref-resolution
+  // First, propagate node._scope onto entry.data.scope so xref-resolution
   // can access it (entries are reachable from the registry's label
   // index by colon-id).
   for (const { node, entry } of pending) {
@@ -497,7 +497,7 @@ export function fillNumbering(file) {
 // schemaDispatch prints a <section-number> for whichever node carries the stamp.
 // Every reader of the number (the HTML render, the JATS <label>, the book
 // scaffold's rail entries) reads it there. It is also written onto the section's
-// registry entry (so cross-refs render it via the existing computeRefText — one
+// registry entry (so cross-refs render it via the existing computeXrefText — one
 // registry, one source of truth). Presentation (separators, "Chapter N" framing)
 // is the theme's job.
 
@@ -515,7 +515,7 @@ function findRegionChild(node, tagname) {
 }
 
 /** A section / book-part's title text, or null — the cross-ref label when the heading is unnumbered
- *  (#246/core: numbering is opt-in, so a `<ref>` to an unnumbered heading shows its title). */
+ *  (#246/core: numbering is opt-in, so a `<xref>` to an unnumbered heading shows its title). */
 function structuralTitleText(node) {
   const title = findTitleNode(node);
   if (!title) return null;
@@ -528,8 +528,8 @@ function structuralTitleText(node) {
  * (#246/core) — an author opts IN with `<config number-sections>` (or `=true`). Previously books
  * defaulted ON via a `<book>` heuristic; that heuristic is removed, so a book now renders headings
  * unnumbered unless the document asks for numbers. Float numbering (figures / tables / equations) is
- * independent and stays ON. When a heading is unnumbered, a `<ref>` to it falls back to the heading's
- * TITLE (see computeRefText), so section/book-part registry entries carry their title text for that purpose.
+ * independent and stays ON. When a heading is unnumbered, a `<xref>` to it falls back to the heading's
+ * TITLE (see computeXrefText), so section/book-part registry entries carry their title text for that purpose.
  *
  * (A website composes one page at a time — each page numbers NATIVELY through this same resolver, an
  * article as an article and a book page as a book; #320. Website-wide heading opt-in still waits on
@@ -571,7 +571,7 @@ function stampSection(node, num, registry) {
     if (!entry && node.tagname === 'book-part') {
       entry = registry.assign('book-part', node.id, { numbered: false, data: {}, position: node.position ?? null });
     }
-    if (entry) entry.number = num; // a string ("1" / "A" / "3.1.2"); computeRefText renders it
+    if (entry) entry.number = num; // a string ("1" / "A" / "3.1.2"); computeXrefText renders it
   }
 }
 
@@ -599,7 +599,7 @@ function numberSectionLevel(nodes, prefix, registry, maxDepth = Infinity, level 
 
 /**
  * Section-numbering pass. Runs after numberRegistry()/fillNumbering() (so the
- * section registry entries exist) and before ref-resolution (so cross-refs see
+ * section registry entries exist) and before xref-resolution (so cross-refs see
  * the numbers). No-op when numbering is off.
  *
  * @param {import('mdast').Root} tree

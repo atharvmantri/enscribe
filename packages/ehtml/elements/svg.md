@@ -104,7 +104,7 @@ shorthand_examples:
       Captioned and numbered → framed by the ordinary frameable rule: the
       handler wraps the <svg> in a <figure> with the <figcaption> as a
       sibling inside the wrapper (figcaption is not a valid child of <svg>).
-      Shares the figure counter with <fig>; `<ref @fig:diagram>` resolves
+      Shares the figure counter with <fig>; `<xref @fig:diagram>` resolves
       to "Figure N".
   - source: |
       <svg #fig:circle viewBox="0 0 100 100" |
@@ -170,7 +170,7 @@ The handler is needed because:
 >
 ```
 
-The id enables `<ref @fig:phase-diagram>` cross-references resolving to "Figure N".
+The id enables `<xref @fig:phase-diagram>` cross-references resolving to "Figure N".
 
 **The caption first in the body.** A `<caption>` written first in the body is the drawing's caption, and the SVG follows it, on the caption's line or below it. It gives the same drawing as `caption=`.
 

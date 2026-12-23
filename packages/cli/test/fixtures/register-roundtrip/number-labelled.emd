@@ -14,4 +14,4 @@ A figure with an id is numbered, and one with no id is not.
 
 <fig src=chart.png | A figure with no id.>
 
-See <ref @eqn:a> and <ref @fig:a>.
+See <xref @eqn:a> and <xref @fig:a>.

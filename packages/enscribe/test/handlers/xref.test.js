@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { refMarkerHandler, refErrorHandler } from '../../src/interpreter/handlers/ref.js';
+import { xrefMarkerHandler, xrefErrorHandler } from '../../src/interpreter/handlers/xref.js';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-function makeRefMarker(targetId, text) {
+function makeXrefMarker(targetId, text) {
   return {
     type: 'enscribeTag',
-    tagname: '__ref-marker',
+    tagname: '__xref-marker',
     id: null,
     classes: [],
     kwargs: { targetId, text },
@@ -18,10 +18,10 @@ function makeRefMarker(targetId, text) {
   };
 }
 
-function makeRefError(targetId) {
+function makeXrefError(targetId) {
   return {
     type: 'enscribeTag',
-    tagname: '__ref-error',
+    tagname: '__xref-error',
     id: null,
     classes: [],
     kwargs: { targetId },
@@ -39,20 +39,20 @@ export function run() {
 
   // --- equation ref renders as "equation N" with href ---
   {
-    const node = makeRefMarker('eqn:newton', 'equation 3');
-    const el = refMarkerHandler(null, node);
+    const node = makeXrefMarker('eqn:newton', 'equation 3');
+    const el = xrefMarkerHandler(null, node);
 
     assert.equal(el.tagName, 'a');
     assert.equal(el.properties.href, '#eqn:newton');
-    assert.ok(el.properties.className.includes('ref'), 'class is "ref"');
+    assert.ok(el.properties.className.includes('xref'), 'class is "xref"');
     assert.equal(el.children[0].value, 'equation 3', 'equation label is "equation N"');
     console.log('PASS: ref handler: equation ref renders "equation N" with href');
   }
 
   // --- figure ref renders as "figure N" ---
   {
-    const node = makeRefMarker('fig:scatter', 'figure 1');
-    const el = refMarkerHandler(null, node);
+    const node = makeXrefMarker('fig:scatter', 'figure 1');
+    const el = xrefMarkerHandler(null, node);
 
     assert.equal(el.tagName, 'a');
     assert.equal(el.children[0].value, 'figure 1', 'figure label is "figure N"');
@@ -62,8 +62,8 @@ export function run() {
 
   // --- note ref renders as "note N" ---
   {
-    const node = makeRefMarker('note:galton', 'note 2');
-    const el = refMarkerHandler(null, node);
+    const node = makeXrefMarker('note:galton', 'note 2');
+    const el = xrefMarkerHandler(null, node);
 
     assert.equal(el.children[0].value, 'note 2', 'note label is "note N"');
     console.log('PASS: ref handler: note ref renders "note N"');
@@ -71,10 +71,10 @@ export function run() {
 
   // --- config-overridden prefix: handler just uses the pre-computed text ---
   {
-    // The text is pre-computed by ref-resolution with the config override applied.
+    // The text is pre-computed by xref-resolution with the config override applied.
     // The handler itself just renders whatever text it receives.
-    const node = makeRefMarker('eqn:newton', 'Eq. 1');
-    const el = refMarkerHandler(null, node);
+    const node = makeXrefMarker('eqn:newton', 'Eq. 1');
+    const el = xrefMarkerHandler(null, node);
 
     assert.equal(el.children[0].value, 'Eq. 1', 'config-overridden prefix rendered verbatim');
     console.log('PASS: ref handler: config-overridden prefix rendered verbatim');
@@ -82,9 +82,9 @@ export function run() {
 
   // --- unnumbered labeled ref uses label-tail text ---
   {
-    // entry.number was null — ref-resolution computed label-tail as text.
-    const node = makeRefMarker('eqn:energy', 'energy');
-    const el = refMarkerHandler(null, node);
+    // entry.number was null — xref-resolution computed label-tail as text.
+    const node = makeXrefMarker('eqn:energy', 'energy');
+    const el = xrefMarkerHandler(null, node);
 
     assert.equal(el.tagName, 'a');
     assert.equal(el.properties.href, '#eqn:energy');
@@ -92,25 +92,25 @@ export function run() {
     console.log('PASS: ref handler: unnumbered labeled ref renders label-tail');
   }
 
-  // --- error ref renders as ??ref: id?? anchor ---
+  // --- error ref renders as ??xref: id?? anchor ---
   {
-    const node = makeRefError('eqn:missing');
-    const el = refErrorHandler(null, node);
+    const node = makeXrefError('eqn:missing');
+    const el = xrefErrorHandler(null, node);
 
     assert.equal(el.tagName, 'a', 'error is an anchor element');
-    assert.ok(el.properties.className.includes('ref-error'), 'class is "ref-error"');
+    assert.ok(el.properties.className.includes('xref-error'), 'class is "xref-error"');
     assert.equal(el.properties.href, '#eqn:missing');
-    assert.equal(el.children[0].value, '??ref: eqn:missing??');
-    console.log('PASS: ref handler: error ref renders "??ref: id??" anchor');
+    assert.equal(el.children[0].value, '??xref: eqn:missing??');
+    console.log('PASS: ref handler: error ref renders "??xref: id??" anchor');
   }
 
   // --- error ref with no target id uses fallback ---
   {
-    const node = makeRefError('(none)');
-    const el = refErrorHandler(null, node);
+    const node = makeXrefError('(none)');
+    const el = xrefErrorHandler(null, node);
 
     assert.equal(el.tagName, 'a');
-    assert.equal(el.children[0].value, '??ref: (none)??');
+    assert.equal(el.children[0].value, '??xref: (none)??');
     console.log('PASS: ref handler: no-target error renders with fallback id');
   }
 }

@@ -21,7 +21,7 @@ const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe
 const PNG = (byte) => Buffer.concat([Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'), Buffer.from([byte])]);
 const FILES = {
   'index.emd': '<meta type=website>\n<title | Site>\n</meta>\n\n<config editable />\n\n<nav>\n<item src="one" +homepage | One>\n<item src="two" | Two>\n<item src="tune" | Tune>\n<item src="plain" | Plain>\n<item src="bk" | Book>\n</nav>\n',
-  'one/index.emd': '<meta type=article slug=one>\n<title | One>\n</meta>\n\n<!-- a remark -->\n\nWords of one, with a link to <ref @sec:b> and to <ref @tab:d>.\n\n<include src="part.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<fig #fig:p src=pic.png | A picture.>\n\n<fig #fig:q src="a%20b.png" | Another.>\n\n<svg width=9 height=9 | <image href="inside.png" width=9 height=9 />>\n',
+  'one/index.emd': '<meta type=article slug=one>\n<title | One>\n</meta>\n\n<!-- a remark -->\n\nWords of one, with a link to <xref @sec:b> and to <xref @tab:d>.\n\n<include src="part.emd" />\n\n<table csv src="data.csv" #tab:d caption="Data" />\n\n<fig #fig:p src=pic.png | A picture.>\n\n<fig #fig:q src="a%20b.png" | Another.>\n\n<svg width=9 height=9 | <image href="inside.png" width=9 height=9 />>\n',
   'one/part.emd': 'Words of an included file.\n', 'one/data.csv': 'a,b\n1,2\n', 'one/pic.png': PNG(0), 'one/a b.png': PNG(0), 'one/inside.png': PNG(0),
   'two/index.emd': '<meta type=article slug=two>\n<title | Two>\n</meta>\n\nWords of two.\n\n<section #sec:t | Part>\n\nText.\n',
   'tune/index.emd': '<meta type=article slug=tune>\n<title | Tune>\n</meta>\n\nWords before a tune.\n\n<diagram abc | X:1\nK:C\nCDEF|>\n',
@@ -29,7 +29,7 @@ const FILES = {
   'bk/index.emd': '<meta type=book slug=bk>\n<title | Book>\n</meta>\n\n<chapter src=a.emd />\n\n<chapter src=b.emd />\n\n<chapter src=c.emd />\n',
   'bk/a.emd': '<meta title="First" />\n\n<section #sec:a | Alpha>\n\nText of a.\n',
   'bk/b.emd': '<meta title="Second" />\n\n<section #sec:b | Beta>\n\nText of b.\n\n<fig #fig:b src=b.png | Drawn.>\n', 'bk/b.png': PNG(0),
-  'bk/c.emd': '<meta title="Third" />\n\nText of c, with <ref @fig:b>.\n\n<diagram abc | X:1\nK:C\nCDEF|>\n',
+  'bk/c.emd': '<meta title="Third" />\n\nText of c, with <xref @fig:b>.\n\n<diagram abc | X:1\nK:C\nCDEF|>\n',
 };
 const write = (dir, files) => { for (const [name, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), text); } };
 
@@ -165,9 +165,9 @@ async function inBrowser(dir, src) {
     assert.ok(await p.eval(() => document.querySelector('nav.enscribe-onthispage').getBoundingClientRect().height > 0 && document.querySelector('nav.enscribe-chapter-rail .enscribe-toc-active, nav.enscribe-chapter-rail [aria-current]') != null), 'with its lists beside it');
 
     // A page's own scripts run in what is put back: a reference has its preview, on a page that was never opened in the editor here.
-    await link(p, '/'); await until(p, () => !!document.querySelector('.content a.ref[href="#tab:d"]')?._tippy, 'a reference in the published page has its preview'); await change(p, 'DELTA'); await press(p, 'view'); await link(p, '/plain/'); await link(p, '/');
-    await until(p, () => !!document.querySelector('.content a.ref[href="#tab:d"]')?._tippy, 'a reference in the kept page has its preview'); is(await look(p, 'DELTA'), { status: HERE.text, has: true, engine: false }, 'the kept page');
-    assert.equal(await p.eval(async () => { document.querySelector('.content a.ref[href="#tab:d"]').dispatchEvent(new MouseEvent('mouseenter')); await new Promise((r) => setTimeout(r, 400)); return document.querySelectorAll('.tippy-box').length; }), 1, 'one, as on a published page: what the published content had to run was not run');
+    await link(p, '/'); await until(p, () => !!document.querySelector('.content a.xref[href="#tab:d"]')?._tippy, 'a reference in the published page has its preview'); await change(p, 'DELTA'); await press(p, 'view'); await link(p, '/plain/'); await link(p, '/');
+    await until(p, () => !!document.querySelector('.content a.xref[href="#tab:d"]')?._tippy, 'a reference in the kept page has its preview'); is(await look(p, 'DELTA'), { status: HERE.text, has: true, engine: false }, 'the kept page');
+    assert.equal(await p.eval(async () => { document.querySelector('.content a.xref[href="#tab:d"]').dispatchEvent(new MouseEvent('mouseenter')); await new Promise((r) => setTimeout(r, 400)); return document.querySelectorAll('.tippy-box').length; }), 1, 'one, as on a published page: what the published content had to run was not run');
 
     // A tune is drawn once, after the words: where the page has one, and where the change brings the first.
     const libraries = () => p.eval(() => document.querySelectorAll('.content script[src="/abc.js"]').length);

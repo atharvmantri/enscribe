@@ -17,7 +17,7 @@ ecosystem engineers is *understated* in most climate models. We revisit the
 question with three decades of census data.<note | "Megaherbivore" follows Owen-Smith's 1988 usage: body mass above 1000 kg.>
 
 A landmark survey <cite @goodall1971> first quantified the link between browsing
-pressure and canopy turnover; see <ref @fig:elephant> and <ref @tab:density>.
+pressure and canopy turnover; see <xref @fig:elephant> and <xref @tab:density>.
 
 <!-- cell: section/kwarg:sec-type -->
 <section #methods sec-type=methods | Methods>
@@ -36,7 +36,7 @@ The relationship between density $d$ and turnover is summarised by the model
 <!-- cell: display-math/register:sigil -->
 <$$ #eq:turnover | T = \alpha d + \beta \log(r) $$>
 
-A robust positive correlation holds across all parks (see <ref @eq:turnover>).
+A robust positive correlation holds across all parks (see <xref @eq:turnover>).
 
 <!-- cell: fig/form:pipe -->
 <figure #fig:elephant src="elephant.jpg" | An adult African elephant in Tanzania.>

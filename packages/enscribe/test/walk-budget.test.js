@@ -34,8 +34,8 @@ import { buildEnscribePipeline } from '../src/interpreter/index.js';
 // A fixed, feature-bearing document — NOT a fixtures/ file, so the budget moves only
 // when the PIPELINE moves, never because a shared fixture was edited. Features chosen to
 // exercise each shared walker: sections (nesting/numbering), a list (the merged
-// heading+list walk), a GFM table (the table-stamp walk), display math + a <ref>
-// (walkReplace via ref-resolution), a <note> (registration + note-placement's
+// heading+list walk), a GFM table (the table-stamp walk), display math + a <xref>
+// (walkReplace via xref-resolution), a <note> (registration + note-placement's
 // walkReplace), a <cite>-free body (cite-resolution still walks — registered pass).
 const DOC = [
   '<meta type=article>',
@@ -48,7 +48,7 @@ const DOC = [
   '',
   '<$$ #eq:probe | e = mc^2 $$>',
   '',
-  'See <ref @eq:probe>.',
+  'See <xref @eq:probe>.',
   '',
   '- alpha',
   '- beta',
@@ -66,7 +66,7 @@ const DOC = [
 //   walkNormalize (2):   the gate's merged promote+rule walk; ONE cell sub-walk — the
 //                        GFM table lift re-normalizes each cell that holds markup, in
 //                        the header row as in a body row (DOC has one such cell).
-//   walkReplace (3):     ref-resolution; cite-resolution (walks even with zero cites —
+//   walkReplace (3):     xref-resolution; cite-resolution (walks even with zero cites —
 //                        a known candidate if it ever gains a gate); note-placement's
 //                        marker splice.
 //   walkWithScope (0):   scoped numbering — DOC is an unscoped article.

@@ -2,9 +2,9 @@
  * The word a cross-reference prints for each id prefix (#559): the one statement of it.
  *
  * The colon-prefix of a target id ("eqn" in "eqn:newton") selects the word, and the reference
- * reads "equation 1". The ref-resolution plugin reads it (computeRefText, the only place
- * reference text is made); a document's `<config ref-prefix-{prefix}=…>` overrides a word for
- * that document. The docs generator publishes it as the table in the `<ref>` reference section
+ * reads "equation 1". The xref-resolution plugin reads it (computeXrefText, the only place
+ * reference text is made); a document's `<config xref-prefix-{prefix}=…>` overrides a word for
+ * that document. The docs generator publishes it as the table in the `<xref>` reference section
  * (docs-gen/generate-docs.mjs), which `docs:check` holds, so a new prefix is added here once and
  * appears there. Filesystem-free and dependency-free, as everything in core/ is
  * (notes/specs/core.md).

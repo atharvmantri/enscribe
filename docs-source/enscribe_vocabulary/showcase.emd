@@ -20,7 +20,7 @@ defines the fixed point referenced throughout.
 
 <theorem #thm:main | A contraction on a complete space has a unique fixed point.>
 
-The schematic in <ref @fig:map> sketches the iteration, and equation <ref @eqn:fix> states the fixed-point condition.
+The schematic in <xref @fig:map> sketches the iteration, and equation <xref @eqn:fix> states the fixed-point condition.
 
 <fig #fig:map src=iteration.png | The iteration approaching its fixed point.>
 ```>
@@ -43,7 +43,7 @@ defines the fixed point referenced throughout.
 
 <theorem #thm:main | A contraction on a complete space has a unique fixed point.>
 
-The schematic in <ref @fig:map> sketches the iteration, and equation <ref @eqn:fix> states the fixed-point condition.
+The schematic in <xref @fig:map> sketches the iteration, and equation <xref @eqn:fix> states the fixed-point condition.
 
 <fig #fig:map src=iteration.png | The iteration approaching its fixed point.>
 </minipage>

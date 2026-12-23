@@ -73,12 +73,12 @@ const L = (...lines) => lines.join('\n') + '\n';
     '<ul> <li></li> <li>inner</li> <li>b</li> </ul>', '`- inner` after a marker is what it is on a line of its own: an item of the same list');
 
   // The shape an import saves (#187): an item that opens a labelled display equation.
-  const eq = body(L('<list ordered>', '<li> Kilo: <$$ #eqn:kilo |', ' x = y + z', ' $$>', '', 'where lima is mike.', '<li> November', '</list>', '', 'See <ref @eqn:kilo>.'));
+  const eq = body(L('<list ordered>', '<li> Kilo: <$$ #eqn:kilo |', ' x = y + z', ' $$>', '', 'where lima is mike.', '<li> November', '</list>', '', 'See <xref @eqn:kilo>.'));
   noErrors(eq, 'an equation opened on the marker\'s line');
   assert.equal((eq.match(/<display-math id="eqn:kilo">/g) ?? []).length, 1, `one labelled equation — ${eq}`);
   assert.match(eq, /<equation-number>\(1\)<\/equation-number>/, 'numbered');
   assert.equal((eq.match(/<li>/g) ?? []).length, 2, `both items stay — ${eq}`);
-  assert.match(eq, /<a href="#eqn:kilo" class="ref">equation 1<\/a>/, 'the reference reads');
+  assert.match(eq, /<a href="#eqn:kilo" class="xref">equation 1<\/a>/, 'the reference reads');
 }
 
 // ─── 2. Where an item ends ────────────────────────────────────────────────────────────────

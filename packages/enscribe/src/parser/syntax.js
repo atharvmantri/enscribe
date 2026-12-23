@@ -1554,7 +1554,7 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
         // ends a line it did not begin (words before it, none after) is read as one with words after it (#810):
         // its content goes on past the line ending to a closer later in its paragraph, and with none there the
         // construct is rejected, so the named-tag tokenizer claims the opener as a tag with no content
-        // (`<ref @tab:x>` ending a line). The line-by-line reading of the paragraph's extent does not wait on it.
+        // (`<xref @tab:x>` ending a line). The line-by-line reading of the paragraph's extent does not wait on it.
         if (!multiLine) {
           if (atLineStart) return beginLineContent(code)
           if (self._enscribeReadingLines) return nok(code)

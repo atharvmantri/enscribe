@@ -14,7 +14,7 @@ import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs'
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
 // Each note says what it is. In the margin there is no place for one in a table's cell, nor for one that holds a list.
-const MIXED = `One <note position=margin | MARGIN note.> and <note #note:own | END note.> and <note position=foot | FOOT note.> words, as <ref @note:own> says.
+const MIXED = `One <note position=margin | MARGIN note.> and <note #note:own | END note.> and <note position=foot | FOOT note.> words, as <xref @note:own> says.
 
 <note position=margin>
 BLOCK note.
@@ -61,7 +61,7 @@ export async function run_tests() {
     const missing = marked.flatMap((n) => { const html = readFileSync(join(dir, 'out', n), 'utf8'); return marks(html).filter((id) => html.split(`<li id="${id}"`).length !== 2).map((id) => `${n}: ${id}`); });
     assert.ok(marked.length >= 24, `there are pages to look at: ${marked.join(', ')}`);
     assert.deepEqual(missing, [], 'each note a page marks is listed on that page, once');
-    const led = marked.filter((n) => /one\.html$/.test(n) && !n.includes('box')).filter((n) => !/<a href="#note:[a-z-]+"[^>]*class="ref"/.test(readFileSync(join(dir, 'out', n), 'utf8')));
+    const led = marked.filter((n) => /one\.html$/.test(n) && !n.includes('box')).filter((n) => !/<a href="#note:[a-z-]+"[^>]*class="xref"/.test(readFileSync(join(dir, 'out', n), 'utf8')));
     assert.deepEqual(led, [], 'a reference to a note leads to it on the same page, wherever the book lists it');
     console.log(`PASS: notes-in-sight — on ${marked.length} pages, each note that is marked is listed on the same page (#773)`);
 

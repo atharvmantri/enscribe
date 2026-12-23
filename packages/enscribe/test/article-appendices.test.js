@@ -23,7 +23,7 @@ const backOf = (h) => h.match(/<article-back>[\s\S]*?<\/article-back>/)?.[0] ?? 
 const ARTICLE = [
   '<meta type=article>', '<title | T>', '</meta>', '',
   '<config number-sections=true />', '',
-  '# Intro', '', 'See <ref @app:a> and <ref @app:b>.', '',
+  '# Intro', '', 'See <xref @app:a> and <xref @app:b>.', '',
   '<appendix #app:a | Notation>', '', 'Body of A.', '', '## Symbols', '', 'A.1 content.', '',
   '<appendix #app:b | Sources>', '', 'Body of B.',
 ].join('\n');
@@ -46,8 +46,8 @@ export async function run() {
   console.log('PASS: #100 — appendices join #57 letter scheme (A, B, A.1)');
 
   // ── cross-reference: "appendix A" / "appendix B" resolve ────────────────────
-  assert.ok(/<a href="#app:a" class="ref">appendix A<\/a>/.test(h), '<ref @app:a> → "appendix A"');
-  assert.ok(/<a href="#app:b" class="ref">appendix B<\/a>/.test(h), '<ref @app:b> → "appendix B"');
+  assert.ok(/<a href="#app:a" class="xref">appendix A<\/a>/.test(h), '<xref @app:a> → "appendix A"');
+  assert.ok(/<a href="#app:b" class="xref">appendix B<\/a>/.test(h), '<xref @app:b> → "appendix B"');
   console.log('PASS: #100 — "appendix A/B" cross-references resolve');
 
   // ── display-only / additive: an article WITHOUT an appendix is unaffected ───

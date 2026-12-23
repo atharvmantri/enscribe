@@ -198,17 +198,17 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
     //      blocked, the page links nothing from the web, and pointing at a reference shows its preview.
     {
       const master = join(dir, 'hover.emd');
-      writeFileSync(master, '<section #sec:cups | Cups>\n\nA cup cools <cite @k1>. See <ref @eqn:c>.\n\n<$$ #eqn:c |\nT = 21\n$$>\n\n<data>\n<library format=bibtex |\n@book{k1, author={Doe, Jo}, title={A Title}, publisher={P}, year={2020}}\n>\n</data>\n');
+      writeFileSync(master, '<section #sec:cups | Cups>\n\nA cup cools <cite @k1>. See <xref @eqn:c>.\n\n<$$ #eqn:c |\nT = 21\n$$>\n\n<data>\n<library format=bibtex |\n@book{k1, author={Doe, Jo}, title={A Title}, publisher={P}, year={2020}}\n>\n</data>\n');
       const { html } = buildSingleFile({ master, delivery: 'inlined', warn: () => {} });
       const file = join(dir, 'hover.html');
       writeFileSync(file, html, 'utf8');
       const page = await browser.page(/* offline */ true);
       await page.goto(pathToFileURL(file).href);
-      await page.waitFor('a.ref', 5000);
+      await page.waitFor('a.xref', 5000);
       const seen = await page.eval(async () => {
         const linked = [...document.querySelectorAll('script[src], link[rel="stylesheet"]')].map((e) => e.src || e.href).filter((u) => /^https?:/.test(u));
         const previews = [];
-        for (const sel of ['a.ref', 'cite.cite']) {
+        for (const sel of ['a.xref', 'cite.cite']) {
           document.querySelector(sel).dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
           let box = null;
           for (let i = 0; i < 100 && !(box = [...document.querySelectorAll('.tippy-box')].at(-1)); i++) await new Promise((r) => setTimeout(r, 20));
@@ -225,17 +225,17 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
       // A diagram's library is the one thing an inlined page still asks the web for. With no network it fails,
       // and that costs the diagram and nothing after it: the previews still show, and the page says which
       // library did not load, as a page of `enscribe render` does.
-      writeFileSync(master, '<section #sec:cups | Cups>\n\nSee <ref @sec:cups>.\n\n<mermaid #fig:m |\ngraph TD\n  A --> B\n>\n');
+      writeFileSync(master, '<section #sec:cups | Cups>\n\nSee <xref @sec:cups>.\n\n<mermaid #fig:m |\ngraph TD\n  A --> B\n>\n');
       const second = join(dir, 'hover-diagram.html');
       writeFileSync(second, buildSingleFile({ master, delivery: 'inlined', warn: () => {} }).html, 'utf8');
       const page2 = await browser.page(/* offline */ true);
       await page2.goto(pathToFileURL(second).href);
-      await page2.waitFor('a.ref', 5000);
+      await page2.waitFor('a.xref', 5000);
       const withDiagram = await page2.eval(async () => {
         const until = async (f) => { for (let i = 0; i < 150; i++) { const v = f(); if (v) return v; await new Promise((r) => setTimeout(r, 20)); } return null; };
         const said = await until(() => document.querySelector('.enscribe-dsl-error'));
         await until(() => window.tippy);
-        document.querySelector('a.ref').dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+        document.querySelector('a.xref').dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
         return { said: said && said.textContent, preview: !!(await until(() => document.querySelector('.tippy-box'))) };
       });
       A(withDiagram.preview, 'beside a diagram whose library did not load, pointing at a reference shows no preview: a script that fails to load must not stop the scripts after it');

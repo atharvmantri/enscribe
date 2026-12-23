@@ -8,7 +8,7 @@ import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE, labelRules } from '@enscribejs/ehtml/interchange';
 import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf } from '@enscribejs/enscribe';
-import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/ref-resolution';
+import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/xref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
 import { keepAddressAsTyped } from '@enscribejs/enscribe/interpreter/handlers/a';
@@ -100,10 +100,10 @@ const CASES = {
   // list's style.
   'list-marker': (n) => n.ordered !== true && /list-style-type:/.test(n.data?.hProperties?.style ?? ''),
   'comment-inline': (n, at) => at.inline,
-  'ref-unresolved': (n, at) => at.doc.refWords(n) === null,
+  'xref-unresolved': (n, at) => at.doc.xrefWords(n) === null,
   // A reference whose target's form in LaTeX carries no number of LaTeX's, the render's (latexNumbers).
-  'ref-words': (n, at) => {
-    if (at.doc.refWords(n) === null) return false;
+  'xref-words': (n, at) => {
+    if (at.doc.xrefWords(n) === null) return false;
     const target = at.doc.targetOf(String(n.atRefs?.[0] ?? n.kwargs?.target ?? ''));
     return target === null || !latexNumbers(target, at);
   },
@@ -114,15 +114,15 @@ const CASES = {
   // A reference in Quarto (decided together, "Cases decided together"): to an id that does not exist; to
   // a statement Quarto numbers (quartoNumbers), or to any other target Quarto numbers as the page does
   // (quartoNumbersAsThePage), each a citation of its label. One the page shows as words with no link
-  // (`-link`) is none of them: Quarto's citation is a link (Pandoc's `ref-unlinked`). Any other is the
-  // page's words, linked (Pandoc's `ref`), which the run says.
-  'ref-unresolved-quarto ref-statement ref-numbered': (n, at) => {
-    if (at.doc.refWords(n) === null) return 'ref-unresolved-quarto';
+  // (`-link`) is none of them: Quarto's citation is a link (Pandoc's `xref-unlinked`). Any other is the
+  // page's words, linked (Pandoc's `xref`), which the run says.
+  'xref-unresolved-quarto xref-statement xref-numbered': (n, at) => {
+    if (at.doc.xrefWords(n) === null) return 'xref-unresolved-quarto';
     if (valueOf(n, 'link') === 'false') return null;
     const target = at.doc.targetOf(String(n.atRefs?.[0] ?? n.kwargs?.target ?? ''));
     if (!target) return null;
-    if (quartoNumbers(target, at)) return 'ref-statement';
-    return quartoNumbersAsThePage(n, target, at) ? 'ref-numbered' : null;
+    if (quartoNumbers(target, at)) return 'xref-statement';
+    return quartoNumbersAsThePage(n, target, at) ? 'xref-numbered' : null;
   },
   // An equation in Quarto the render numbers (decided together): with its label, or with a label it is
   // given (prepareLabels), which the run says.
@@ -400,7 +400,7 @@ function marked(n, at, make) {
 const blocksOf = (n, at, tight = false) => asBlocks(mapNodes(contentOf(n, at), { ...at, inline: false, inMeta: false, nested: true }), tight);
 
 /**
- * What a node holds, for its builder: its children; and for a `<ref>`, which holds none, the words
+ * What a node holds, for its builder: its children; and for a `<xref>`, which holds none, the words
  * the render prints for it, or the mark the page shows for a target that does not exist.
  */
 function contentOf(n, at) {
@@ -415,9 +415,9 @@ function contentOf(n, at) {
   // A loss mark's words are shown as typed on the page (handlers/lost.js).
   if (n.type === 'enscribeTag' && n.tagname === 'lost') return children(n).map((c) => (c.type === 'text' ? typed(c.value) : c));
   if (n.type === 'enscribeTagError') return [typed(String(n.source ?? `<${n.tagname}${n.rawArgs?.trim() ? ` ${n.rawArgs.trim()}` : ''}>`))];
-  if (n.type === 'enscribeTag' && n.tagname === 'ref') {
-    const words = at.doc.refWords(n);
-    return [{ type: 'text', value: words ?? `??ref: ${n.atRefs?.[0] ?? n.kwargs?.target ?? ''}??` }];
+  if (n.type === 'enscribeTag' && n.tagname === 'xref') {
+    const words = at.doc.xrefWords(n);
+    return [{ type: 'text', value: words ?? `??xref: ${n.atRefs?.[0] ?? n.kwargs?.target ?? ''}??` }];
   }
   // A statement's name is its head's, not its body's (#850).
   if (n.type === 'enscribeTag' && isStatement(n)) return children(n).filter((c) => !isTagNamed(c, 'name'));
@@ -443,7 +443,7 @@ const PANDOC_STYLE = { decimal: 'Decimal', 'lower-alpha': 'LowerAlpha', 'upper-a
  * the row's `to` names; an attribute with no entry is the node's own of that name.
  */
 const VALUE_OF = {
-  target: (n) => (n.tagname === 'ref' ? `#${n.atRefs?.[0] ?? n.kwargs?.target ?? ''}` : enscribeView(n)?.attrs.get('href') ?? null),
+  target: (n) => (n.tagname === 'xref' ? `#${n.atRefs?.[0] ?? n.kwargs?.target ?? ''}` : enscribeView(n)?.attrs.get('href') ?? null),
   start: (n) => (n.type === 'list' && n.ordered ? String(n.start ?? 1) : null),
   style: (n) => PANDOC_STYLE[/list-style-type:\s*([\w-]+)/.exec(n.data?.hProperties?.style ?? '')?.[1]] ?? null,
 };
@@ -490,7 +490,7 @@ const FORM_OF = {
   html: { table: (n) => ({ text: rawTableHtml(n) }) },
   markdown: { 'display-math': quartoDisplay },
   latex: {
-    'display-math': latexDisplay, ref: latexReference, 'book-part': latexBookPart,
+    'display-math': latexDisplay, xref: latexReference, 'book-part': latexBookPart,
     'book-front': latexRegion, 'book-body': latexRegion, 'book-back': latexRegion, ...Object.fromEntries([...THEOREM_PREFIXES.keys()].map((kind) => [kind, latexTheorem])) },
 };
 /** What the forms of a format need in the file's preamble, from what they used (`doc.preamble`). */
@@ -794,9 +794,9 @@ function latexReference(n, at) {
   const links = valueOf(n, 'link') !== 'false';
   const raw = (text) => ({ t: 'RawInline', c: ['latex', text] });
   const target = at.doc.targetOf(id);
-  const parts = target && latexNumbers(target, at) ? at.doc.refParts(n) : null;
+  const parts = target && latexNumbers(target, at) ? at.doc.xrefParts(n) : null;
   if (parts) return { nodes: [...textInlines(parts.before), raw(`\\ref${links ? '' : '*'}{${label}}`), ...textInlines(parts.after)] };
-  const words = textInlines(at.doc.refWords(n) ?? '');
+  const words = textInlines(at.doc.xrefWords(n) ?? '');
   return { nodes: links ? [raw(`\\hyperref[${label}]{`), ...words, raw('}')] : words };
 }
 
@@ -898,17 +898,17 @@ function writeOption(tree, option) {
  * alone where the render prints the number alone (`-@thm-x`); words after the number follow it. The
  * label is the target's id, renamed with the others (renameLabels).
  */
-function refCitation(n, at) {
+function xrefCitation(n, at) {
   const id = String(n.atRefs?.[0] ?? n.kwargs?.target ?? '');
-  const parts = at.doc.refParts(n) ?? { before: '', after: '' };
+  const parts = at.doc.xrefParts(n) ?? { before: '', after: '' };
   const before = parts.before.trim();
   const citation = { citationId: id, citationPrefix: textInlines(before), citationSuffix: [], citationMode: { t: before ? 'NormalCitation' : 'SuppressAuthor' }, citationNoteNum: 0, citationHash: 0 };
   const cite = { t: 'Cite', c: [[citation], textInlines(`${parts.before}${id}${parts.after}`)] };
-  REF_CITES.add(cite);
+  XREF_CITES.add(cite);
   return [cite, ...textInlines(parts.after)];
 }
 /** The citations the export makes of a reference: their keys are ids, which renameLabels renames. */
-const REF_CITES = new WeakSet();
+const XREF_CITES = new WeakSet();
 /** The headings a list of references is written under, which move with it. */
 const LIST_HEADINGS = new WeakSet();
 /** The blocks a list of references is written as (the block the format fills), known by what made them, not by their id, which an author's element may carry too. */
@@ -935,8 +935,8 @@ function quartoNumbersAsThePage(ref, target, at) {
   // which Quarto would read as a key of the library.
   const prefix = at.doc.quartoPrefixOf(target.tagname);
   if (!prefix || !at.doc.labelOf(String(target.id)).startsWith(prefix)) return false;
-  const words = at.doc.refWords(ref);
-  const parts = at.doc.refParts(ref);
+  const words = at.doc.xrefWords(ref);
+  const parts = at.doc.xrefParts(ref);
   if (words === null || !parts) return false;
   return words.slice(parts.before.length, words.length - parts.after.length) === quarto;
 }
@@ -1114,7 +1114,7 @@ function renameLabels(tree, renamed) {
     if (x.t === 'Header') x.c[1][0] = to(x.c[1][0]);
     else if (PANDOC_ATTR_KINDS.has(x.t) && Array.isArray(x.c?.[0])) x.c[0][0] = to(x.c[0][0]);
     if ((x.t === 'Link' || x.t === 'Image') && String(x.c[2][0]).startsWith('#')) x.c[2][0] = `#${to(x.c[2][0].slice(1))}`;
-    if (x.t === 'Cite' && REF_CITES.has(x)) for (const c of x.c[0]) c.citationId = to(c.citationId);
+    if (x.t === 'Cite' && XREF_CITES.has(x)) for (const c of x.c[0]) c.citationId = to(c.citationId);
     for (const v of Object.values(x)) if (v && typeof v === 'object') walk(v);
   })(tree);
 }
@@ -1372,7 +1372,7 @@ const BUILDERS = {
   // readers hold beside the items is the citation as typed. An item the render cannot read follows
   // it as typed; the render says why.
   Cite(n, at, a) {
-    if (n.tagname === 'ref') return refCitation(n, at);
+    if (n.tagname === 'xref') return xrefCitation(n, at);
     const { items, malformed } = citeItemsOf(n);
     const asTyped = (text) => { const words = textInlines(text); for (const w of words) if (w.t === 'Str') at.doc.literal.add(w); return words; };
     const out = [];
@@ -1850,7 +1850,7 @@ const CLASS_WORDS = { book: 'a book', 'book-part': 'a chapter kept as its own fi
 /**
  * An Enscribe document as Pandoc's tree: the first two steps of `enscribe export` (interchange.md,
  * "Export through Pandoc's tree"). The canonical tree is read as `lift` reads it; the render's own run
- * of the document (the route `render` takes) gives the words of each `<ref>`, and its file, whose
+ * of the document (the route `render` takes) gives the words of each `<xref>`, and its file, whose
  * messages the caller reports with the export's.
  *
  * @param {string} source - the document's text
@@ -1982,9 +1982,9 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
     labelled: new Map(),
     // The statements given a label, which Quarto needs to know their kind (prepareLabels).
     freshLabels: new WeakSet(),
-    refWords: (n) => referenceText(n, registry, config),
+    xrefWords: (n) => referenceText(n, registry, config),
     // The words of a reference round its number, for a form that prints the number itself (LaTeX's \\ref).
-    refParts: (n) => referenceAroundNumber(n, registry, config),
+    xrefParts: (n) => referenceAroundNumber(n, registry, config),
     // The node of the document that carries an id: a reference's target.
     targetOf(id) {
       if (!this.ids) {

@@ -3,7 +3,7 @@
   <author | Test Author>
 </meta>
 
-<config ref-prefix-eqn="Eq." />
+<config xref-prefix-eqn="Eq." />
 
 <section | Trailing whitespace after a sigil close>
 
@@ -16,24 +16,24 @@ closer; the sigil heading must produce a `<sub-section>`.
 
 Surrounding prose continues to render normally below the sigil heading.
 
-<section | Cross-reference using the ref-prefix override>
+<section | Cross-reference using the xref-prefix override>
 
-The `<config ref-prefix-eqn="Eq.">` at the document top must produce
+The `<config xref-prefix-eqn="Eq.">` at the document top must produce
 "Eq. 1" when this section references an equation. The config kwarg is on a
 top-level `<config>` (existing path), proving the existing single-top-level
 discovery still works alongside the new recursive walk.
 
 <$$ #eqn:newton | F = ma $$>
 
-Newton's second law is shown in <ref @eqn:newton> — this should render as
-"Eq. 1" (not "equation 1") because of the ref-prefix override above.
+Newton's second law is shown in <xref @eqn:newton> — this should render as
+"Eq. 1" (not "equation 1") because of the xref-prefix override above.
 
 <section | Nested config block is now read>
 
 A nested `<config>` block (formerly PG-9, "deeply-nested `<config>` not
 read") is now discovered by the recursive walk. The block below sits
-inside this section, not at root; before the fix its `ref-prefix-fig`
+inside this section, not at root; before the fix its `xref-prefix-fig`
 override would be silently ignored. With the fix, a figure ref following
 it should render with "Fig." instead of "figure".
 
-<config ref-prefix-fig="Fig." />
+<config xref-prefix-fig="Fig." />

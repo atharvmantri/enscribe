@@ -375,7 +375,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
 // ─── Integration: doc-41 cross-refs + footnotes + table rows (slice 5c) ──
 //
 // Article-shaped fixture exercising the slice 5c added surface:
-//   - <ref @id> resolves to <xref ref-type="..." rid="...">text</xref>
+//   - <xref @id> resolves to <xref ref-type="..." rid="...">text</xref>
 //   - <note> resolves to <xref ref-type="fn"> inline + collects into
 //     a per-section / article-back <fn-group>
 //   - <table csv | data> renders inner <thead>/<tbody> rows
@@ -383,15 +383,15 @@ function validateWithXmllint(fixtureName, jatsXml) {
 //     respective ref-types.
 
 {
-  const src = readFileSync(join(FIXTURES_DIR, 'document-41-jats-refs-notes-tables.emd'), 'utf8');
+  const src = readFileSync(join(FIXTURES_DIR, 'document-41-jats-xrefs-notes-tables.emd'), 'utf8');
 
   const proc = buildEnscribePipeline({ assetsDir: FIXTURES_DIR });
   const jats = enscribeToJats(proc.runSync(proc.parse(src)));
 
-  const snapshotPath = join(FIXTURES_DIR, 'document-41-jats-refs-notes-tables.xml');
+  const snapshotPath = join(FIXTURES_DIR, 'document-41-jats-xrefs-notes-tables.xml');
   if (UPDATE_SNAPSHOTS || !existsSync(snapshotPath)) {
     writeFileSync(snapshotPath, jats, 'utf8');
-    console.log('  (wrote snapshot: document-41-jats-refs-notes-tables.xml)');
+    console.log('  (wrote snapshot: document-41-jats-xrefs-notes-tables.xml)');
   } else {
     const expected = readFileSync(snapshotPath, 'utf8');
     check('integration doc41: JATS snapshot matches', jats === expected);
@@ -933,21 +933,21 @@ function validateWithXmllint(fixtureName, jatsXml) {
   validateWithXmllint('doc79', jats);
 }
 
-// ─── Integration: doc-77 the number alone, <ref format=number> → JATS (#540) ──
+// ─── Integration: doc-77 the number alone, <xref format=number> → JATS (#540) ──
 
 {
   // ONE fixture, in the enscribe package (its HTML golden lives there); the JATS golden is here.
   const src = readFileSync(
-    join(FIXTURES_DIR, '..', '..', '..', 'enscribe', 'test', 'fixtures', 'document-77-ref-format-number.emd'),
+    join(FIXTURES_DIR, '..', '..', '..', 'enscribe', 'test', 'fixtures', 'document-77-xref-format-number.emd'),
     'utf8',
   );
   const proc = buildEnscribePipeline({ assetsDir: FIXTURES_DIR });
   const jats = enscribeToJats(proc.runSync(proc.parse(src)));
 
-  const snapshotPath = join(FIXTURES_DIR, 'document-77-ref-format-number.xml');
+  const snapshotPath = join(FIXTURES_DIR, 'document-77-xref-format-number.xml');
   if (UPDATE_SNAPSHOTS || !existsSync(snapshotPath)) {
     writeFileSync(snapshotPath, jats, 'utf8');
-    console.log('  (wrote snapshot: document-77-ref-format-number.xml)');
+    console.log('  (wrote snapshot: document-77-xref-format-number.xml)');
   } else {
     check('integration doc77: JATS snapshot matches', jats === readFileSync(snapshotPath, 'utf8'));
   }
@@ -956,25 +956,25 @@ function validateWithXmllint(fixtureName, jatsXml) {
   // what JATS carries: the word and the number by default, the number alone with format=number.
   check('doc77: a reference without format exports its word and number',
     jats.includes('<xref ref-type="disp-formula" rid="eqn:model">equation 1</xref>'));
-  check('doc77: Equation <ref format=number> exports as Equation <xref>1</xref>',
+  check('doc77: Equation <xref format=number> exports as Equation <xref>1</xref>',
     jats.includes('Equation <xref ref-type="disp-formula" rid="eqn:model">1</xref>'));
-  check('doc77: Figure <ref format=number> exports as Figure <xref>1</xref>',
+  check('doc77: Figure <xref format=number> exports as Figure <xref>1</xref>',
     jats.includes('Figure <xref ref-type="fig" rid="fig:scatter">1</xref>'));
 
   validateWithXmllint('doc77', jats);
 
-  // On import, each <xref> comes back as a <ref> to the same target. The importer does not read
+  // On import, each <xref> comes back as an Enscribe <xref> to the same target. The importer does not read
   // an <xref>'s text, so `format` does not come back: that loss is recorded on #513, and is not
   // pinned here.
   const exported = [...jats.matchAll(/<xref ref-type="[^"]*" rid="([^"]+)">/g)].map((m) => m[1]);
   const imported = [];
   (function walk(n) {
     if (!n || typeof n !== 'object') return;
-    if (n.tagname === 'ref') imported.push(n.atRefs?.[0] ?? null);
+    if (n.tagname === 'xref') imported.push(n.atRefs?.[0] ?? null);
     for (const c of n.children ?? []) walk(c);
     for (const c of Array.isArray(n.content) ? n.content : []) walk(c);
   })(importJats(jats));
-  check('doc77 import: every <xref> comes back as a <ref> to the same target, in order',
+  check('doc77 import: every <xref> comes back as an Enscribe <xref> to the same target, in order',
     exported.length === 14 && JSON.stringify(imported) === JSON.stringify(exported));
 }
 
@@ -1188,7 +1188,7 @@ ${dateXml}
   const src = [
     '<meta type=article>', '<title | Appendix Test>', '</meta>', '',
     '<config number-sections=true />', '',
-    '# Intro', '', 'See <ref @app:a>.', '',
+    '# Intro', '', 'See <xref @app:a>.', '',
     '<appendix #app:a | Notation>', '', 'Body of A.', '', '## Symbols', '', 'Sub content.', '',
     '<appendix #app:b | Sources>', '', 'Body of B.',
   ].join('\n');
@@ -1327,8 +1327,8 @@ ${dateXml}
     (jats.match(/\bid="fig:photo"/g) || []).length === 1);   // \b excludes <xref rid="…">; DTD-valid confirms no duplicate ID
   check('doc58: re-placed asset → its data: URI appears twice (both placements export)',
     (jats.match(/data:image\/png;base64,iVBORw0KGgo/g) || []).length === 2);
-  // The <ref>s resolve to <xref> against the placed figures (id present → DTD-valid IDREFS).
-  check('doc58: <ref @fig:photo> → <xref rid="fig:photo">', /<xref [^>]*rid="fig:photo"/.test(jats));
+  // Enscribe's <xref>s resolve to JATS's <xref> against the placed figures (id present → DTD-valid IDREFS).
+  check('doc58: <xref @fig:photo> → <xref rid="fig:photo">', /<xref [^>]*rid="fig:photo"/.test(jats));
   // An unresolved @id does not leak a broken <graphic> or an error element into the export.
   check('doc58: unresolved @undeclared does not leak into JATS',
     !/undeclared|asset-error|could not resolve/i.test(jats) && !/xlink:href="@/.test(jats));
@@ -1507,7 +1507,7 @@ ${dateXml}
     'Before.', '',
     '<`x = 1`>', '',
     '<$ x^2 $>', '',
-    '<ref @sec:one />', '',
+    '<xref @sec:one />', '',
     '<cite @knuth84 />', '',
     '<note | A note.>', '',
     'After.', '',

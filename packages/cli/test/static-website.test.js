@@ -354,7 +354,7 @@ export async function run_tests() {
     }
 
     // a `<a {slug}>` to a non-existent page → ALWAYS-RENDERS (2-C / #289 → the always-render decision):
-    // the build COMPLETES (no throw), the link DEGRADES to an inert `ref-error` marker (label kept, no
+    // the build COMPLETES (no throw), the link DEGRADES to an inert `xref-error` marker (label kept, no
     // live href), and a warning names the broken slug. (Was a hard `throw` before this slice.)
     {
       const d = mkdtempSync(join(tmpdir(), 'enscribe-bad-'));
@@ -363,8 +363,8 @@ export async function run_tests() {
       let result;
       assert.doesNotThrow(() => { result = build(d); }, 'a broken <a {slug}> does NOT throw (always-renders)');
       const home = result.pages.get('index.html');
-      assert.match(home, /<a class="ref-error">nowhere<\/a>/,
-        'the broken link degrades to an inert ref-error marker that keeps its authored label');
+      assert.match(home, /<a class="xref-error">nowhere<\/a>/,
+        'the broken link degrades to an inert xref-error marker that keeps its authored label');
       assert.ok(!/data-page-slug/.test(home) && !/href="[^"]*nonesuch/.test(home),
         'the degraded link has no live href and leaves no data-page-slug marker');
       assert.ok(result.warnings.some((m) => /no page has slug "nonesuch"/.test(m)),

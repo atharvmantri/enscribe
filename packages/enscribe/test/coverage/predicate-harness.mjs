@@ -137,7 +137,7 @@ const S_CHECKS = {
   'RQ-THM-S1': () => cssRuleHas(/theorem/, /display\s*:\s*block|margin/),
   // Every statement's label, as the vocabulary's category of statements names them, is in a rule that renders it bold.
   'RQ-THM-S2': () => STATEMENT_LABELS.every((name) => cssRuleHas(new RegExp(`(^|[\\s,])${name}(?=[\\s,]|$)`), /font-weight\s*:\s*700/)),
-  'RQ-XREF-S1': () => cssHasSelector(/a\.ref|\.ref\b/) && cssHasSelector(/ref-error/),
+  'RQ-XREF-S1': () => cssHasSelector(/a\.xref|\.xref\b/) && cssHasSelector(/xref-error/),
   'RQ-XREF-S2': () => cssHasSelector(/cite\.cite|\.cite\b/) || cssHasSelector(/cite-error/),
   'RQ-NOTE-S1': () => cssRuleHas(/note-list/, /display\s*:\s*block|border/),
   'RQ-NOTE-S2': () => cssHasSelector(/data-note-id|note-backref/),
@@ -169,7 +169,7 @@ const M_CHECKS = {
   'RQ-FRM-M2': (h) => /<table>/.test(h) && /<caption/.test(h) && /table-label/.test(h),
   'RQ-MATH-M2': (h) => /<display-math/.test(h) && /equation-number/.test(h),
   'RQ-NOTE-M1': (h) => /<sup id="noteref-\d+"/.test(h),
-  'RQ-XREF-M1': (h) => /class="ref"/.test(h),
+  'RQ-XREF-M1': (h) => /class="xref"/.test(h),
   'RQ-BOOK-M1': (h) => /<book>/.test(h) && /<book-front/.test(h) && /<book-body/.test(h) && /<book-back/.test(h),
   'RQ-INL-M1': (h) => /<em[\s>]/.test(h) && /<strong[\s>]/.test(h),
   // #334: `span` removed from the vocabulary — an authored <span> now echoes as escaped

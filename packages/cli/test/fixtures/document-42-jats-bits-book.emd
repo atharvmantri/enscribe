@@ -17,7 +17,7 @@ scope numbering renders cross-references with the chapter prefix.
 
 <$$ #eqn:intro | E = mc^2 $$>
 
-A reference to <ref @fig:intro> renders chapter-prefixed (the
+A reference to <xref @fig:intro> renders chapter-prefixed (the
 exact prefix depends on book-part numbering — preface counts as
 chapter 1 in current behavior).<note placement=foot |A chapter-1 foot-placed footnote that collects per-book-part.>
 
@@ -28,7 +28,7 @@ the book-level author. The per-book-part `<contrib-group>` carries that.
 
 <fig #fig:method src=method.png | The methodology diagram.>
 
-Cross-reference <ref @fig:method> resolves with the chapter prefix.<note placement=foot |A chapter-2 foot-placed footnote.>
+Cross-reference <xref @fig:method> resolves with the chapter prefix.<note placement=foot |A chapter-2 foot-placed footnote.>
 
 <appendix | Notation>
 This appendix lives in `<book-back>` per BITS convention.<note | An appendix footnote.>

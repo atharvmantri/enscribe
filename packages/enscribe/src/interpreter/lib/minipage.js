@@ -1,7 +1,7 @@
 // Minipage sealed sub-interpret helpers (#115).
 //
 // The deferred phase (an inline pass in index.js, between apply-numbers and
-// ref-resolution) runs each minipage's held body through its OWN pipeline run
+// xref-resolution) runs each minipage's held body through its OWN pipeline run
 // with its OWN VFile — hence its own registry, the seal — and stamps the
 // resolved eHTML mdast onto `node.minipageResolved` for the handler to splice.
 // These are the pure helpers it uses; the sub-run itself lives in index.js
@@ -106,15 +106,15 @@ export function minipageScopeSlug(node) {
 // Internal-marker tagnames whose kwargs carry an id-valued REFERENCE to another in-box id.
 //   __note-marker     kwargs.noteId  → the note list-item it links to (href + data-note-id)
 //   __note-list-item  kwargs.refId   → the note marker it back-links to (href)
-//   __ref-marker /    kwargs.targetId → the element a resolved <ref> points to (href)
-//   __ref-error
+//   __xref-marker /    kwargs.targetId → the element a resolved <xref> points to (href)
+//   __xref-error
 // A reference is qualified only when its target is DEFINED in this box (the localIds gate),
 // so an OUTBOUND ref to a document label is left bare — the one-way seal.
 const REF_KWARG_BY_TAG = {
   '__note-marker': 'noteId',
   '__note-list-item': 'refId',
-  '__ref-marker': 'targetId',
-  '__ref-error': 'targetId',
+  '__xref-marker': 'targetId',
+  '__xref-error': 'targetId',
 };
 
 /**

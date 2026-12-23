@@ -51,7 +51,7 @@ export async function run() {
     assert.strictEqual(r0.model.registry.get('fig:transect').number, '1.1',
       'before the edit, fig:transect is figure 1.1');
     const ch2 = renderLiveChapterContent(r0.model.parts[ch2Idx], r0.model, ctx0);
-    assert.ok(ch2.includes('<a href="#fig:transect" class="ref">figure 1.1</a>'),
+    assert.ok(ch2.includes('<a href="#fig:transect" class="xref">figure 1.1</a>'),
       'before the edit, chapter 2\'s cross-chapter ref renders "figure 1.1"');
     console.log('PASS: edit-loop — initial rebuild builds a correct model (figure 1.1, cross-ref resolves)');
   }
@@ -85,7 +85,7 @@ export async function run() {
     assert.ok(ch1.includes('id="fig:newcount"'),
       'the edited chapter 1 renders the newly inserted figure');
     const ch2 = renderLiveChapterContent(r1.model.parts[ch2Idx], r1.model, ctx1);
-    assert.ok(ch2.includes('<a href="#fig:transect" class="ref">figure 1.2</a>'),
+    assert.ok(ch2.includes('<a href="#fig:transect" class="xref">figure 1.2</a>'),
       'chapter 2\'s CROSS-chapter ref now renders "figure 1.2" — the global pass kept it consistent');
     console.log('PASS: edit-loop — a structural edit renumbers a cross-chapter reference (1.1 → 1.2)');
   }

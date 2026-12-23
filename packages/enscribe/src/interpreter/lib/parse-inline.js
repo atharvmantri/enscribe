@@ -6,7 +6,7 @@
 // same steps `liftToCanonicalMdast` opens with) — NOT a forked parser. The
 // result is canonical inline `enscribeTag` / text nodes: `<a>` links, `<i>` /
 // `<b>` emphasis, inline `<code>`, inline math, and the still-authorable
-// `<ref>` / `<cite>` (resolved later by the resolution plugins, once the
+// `<xref>` / `<cite>` (resolved later by the resolution plugins, once the
 // table-cell-parse plugin has made these nodes tree-resident).
 //
 // "Inline" = phrasing content only. A single-line cell parses to one paragraph;

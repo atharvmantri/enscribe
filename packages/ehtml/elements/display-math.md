@@ -228,7 +228,7 @@ A `<display-math>` element may carry an id, written `#…`:
 <$$ #eqn:pythagorean | a^2 + b^2 = c^2 $$>
 ```
 
-`<ref @eqn:pythagorean>` then refers to it and reads "equation 1". If the
+`<xref @eqn:pythagorean>` then refers to it and reads "equation 1". If the
 equation is unnumbered, the reference reads the label's tail ("pythagorean").
 
 ## Equation numbering

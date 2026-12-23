@@ -31,7 +31,7 @@
 //   - Uses discover() to walk the tree and register each <note> via registry.assign()
 //   - Stores { node, entry } in file.data.enscribeNotesPending
 //   - <note> nodes stay in the tree at their authored positions through
-//     ref-resolution and cite-resolution
+//     xref-resolution and cite-resolution
 //
 // enscribeNotePlacement (in note-placement.js) is the placement step:
 //   - Runs after cite-resolution

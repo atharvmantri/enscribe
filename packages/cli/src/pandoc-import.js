@@ -1651,8 +1651,8 @@ const OWN_CLASS = Object.fromEntries(QUARTO_OWN_ROWS.filter((r) => isStatementRo
 
 const CASES = {
   // The Quarto table (quarto.yaml): a citation of labels is a reference.
-  ref: allLabels,
-  'ref-and-cite': someLabels,
+  xref: allLabels,
+  'xref-and-cite': someLabels,
   'math-display-label': (n, at) => equationLabel(n, at) !== null,
   // Pandoc's `cite-markup` and `cite-mixed`, for a citation that is not a reference (a reference keeps its
   // words' markup and each key's form).
@@ -2468,13 +2468,13 @@ const LIST_HEADING_FIELD = 'The front matter\'s `reference-section-title` is not
 const LIST_SECOND = 'A second place for the list of references shows the list again, without the heading before it: that heading stays a section.';
 const noTarget = (what, ids) => `${what} (${ids.map((id) => `\`#${_labels ? renameLabel(id) : id}\``).join(', ')}) is not kept, so a link or a reference to it finds no target.`;
 /** The ids of `ids` that a link or a reference in the tree points at. */
-const pointedAt = (root, ids) => ids.filter((id) => [...tagsOf(root)].some((t) => (t.tagname === 'ref' && (t.atRefs ?? []).includes(id)) || (t.tagname === 'a' && t.kwargs?.href === `#${id}`)));
+const pointedAt = (root, ids) => ids.filter((id) => [...tagsOf(root)].some((t) => (t.tagname === 'xref' && (t.atRefs ?? []).includes(id)) || (t.tagname === 'a' && t.kwargs?.href === `#${id}`)));
 
 // ─── A float framed by a labelled block ("The Quarto table", notes/specs/interchange.md; #820) ─────────
 
 /**
  * A labelled block's float as Quarto's filter reads it (`parse_float_div`, Quarto 1.11.9): its caption, its last block
- * when that is a paragraph and the block holds more; else its attribute `<ref>-cap=` (`fig-cap=`, …), whose text is the
+ * when that is a paragraph and the block holds more; else its attribute `<kind>-cap=` (`fig-cap=`, …), whose text is the
  * caption, read as Markdown ("Markdown written in an attribute"); else, for a listing, the attribute `lst-cap=` of a code
  * block it holds, read the same way. What remains is the
  * float. The block's other classes and attributes are the float's. `caption` is null where none is given apart.
@@ -2781,7 +2781,7 @@ const BUILDERS = {
     const { id: _, ...kwargs } = attrs;
     return { ...makeTag('config', [], { kwargs }), selfClosing: true, content: null };
   },
-  // A reference: built from a citation each of whose keys is a label, one `<ref>` for each key, its target
+  // A reference: built from a citation each of whose keys is a label, one `<xref>` for each key, its target
   // the key as Quarto looks it up, renamed by the table's labels once the tree is mapped; several are separated by commas, as Quarto
   // prints them. Its `format` is what its rows give it. A reference holds no content: its words are made.
   // Each is built from its key as Quarto builds it ("The Quarto table", notes/specs/interchange.md), one key
@@ -2789,10 +2789,10 @@ const BUILDERS = {
   // word, so they stand before it, markup and all, and it prints its number alone (`[Fig. @x]` is "Fig. 1");
   // words written after the key, which Quarto does not print, stand after it, so nothing of them is lost.
   //
-  // A citation that mixes labels and works (`ref-and-cite`, #638) is both, in the order written: each run of
+  // A citation that mixes labels and works (`xref-and-cite`, #638) is both, in the order written: each run of
   // labels written next to each other, and each run of works, a citation of its own that takes the rows a
   // citation takes (a reference, or a citation with its form and what it loses said); `; ` between them, as typed.
-  ref(n, at, taken, attrs) {
+  xref(n, at, taken, attrs) {
     if (n.t === 'Link') return latexReference(n, taken, attrs);
     // bookdown's references in a word (`bookdown-ref`): each a reference, what the word holds round them its words. One
     // to an equation is written in parentheses, as `\eqref`'s is, wherever it stands (`bookdown-ref-equation` says so
@@ -2803,7 +2803,7 @@ const BUILDERS = {
       for (const m of n.c.matchAll(BOOKDOWN_REF)) {
         if (m.index > last) out.push(text(n.c.slice(last, m.index)));
         const kwargs = attrs.format ? { format: attrs.format } : {};
-        const ref = { ...makeTag('ref', [], { kwargs }), atRefs: [m[1]], rawArgs: ` @${m[1]}${attrs.format ? ` format=${attrs.format}` : ''}`, content: null };
+        const ref = { ...makeTag('xref', [], { kwargs }), atRefs: [m[1]], rawArgs: ` @${m[1]}${attrs.format ? ` format=${attrs.format}` : ''}`, content: null };
         out.push(...(displayLabels().has(m[1]) ? [text('('), ref, text(')')] : [ref]));
         last = m.index + m[0].length;
       }
@@ -2823,7 +2823,7 @@ const BUILDERS = {
       const target = keyAsLookedUp(it.citationId);
       const format = it.citationPrefix.length || it.citationMode?.t === 'SuppressAuthor' ? 'number' : attrs.format;
       const kwargs = format ? { format } : {};
-      const ref = { ...makeTag('ref', [], { kwargs }), atRefs: [target], rawArgs: ` @${target}${format ? ` format=${format}` : ''}`, content: null };
+      const ref = { ...makeTag('xref', [], { kwargs }), atRefs: [target], rawArgs: ` @${target}${format ? ` format=${format}` : ''}`, content: null };
       const before = it.citationPrefix.length ? [...mapInlines(it.citationPrefix, inLine), text(' ')] : [];
       const after = mapInlines(it.citationSuffix, inLine);
       // A suffix that starts with a word stands apart from the reference; one that starts with a comma does not.
@@ -3026,7 +3026,7 @@ export function buildStatement(element, attrs, title, blocks) {
 }
 
 /**
- * A reference of LaTeX's, from a link Pandoc marks as one ("The LaTeX table"): one `<ref>` for each label
+ * A reference of LaTeX's, from a link Pandoc marks as one ("The LaTeX table"): one `<xref>` for each label
  * the link names (`reference`; `\cref{a,b}` names several), joined by commas and a last "and", as cleveref
  * joins them; its `format` is its row's. Its target is the label as LaTeX wrote it, renamed by its target
  * once the tree is mapped (`labels: target`). `\eqref` (the row `latex-eqref`) prints in parentheses. A
@@ -3038,7 +3038,7 @@ function latexReference(n, taken, attrs) {
   const out = [];
   labels.forEach((label, i) => {
     if (i) out.push(text(i === labels.length - 1 ? ' and ' : ', '));
-    out.push({ ...makeTag('ref', [], { kwargs }), atRefs: [label], content: null });
+    out.push({ ...makeTag('xref', [], { kwargs }), atRefs: [label], content: null });
   });
   return decidingRows(taken).some((r) => r.id === 'latex-eqref') ? [text('('), ...out, text(')')] : out;
 }
@@ -3530,7 +3530,7 @@ export function renameLabels(root, labels, report = () => {}, cells = []) {
   }
   const follow = (label) => renamed.get(label) ?? (map ? renameLabel(label) : label);
   for (const tag of tagsOf(all)) {
-    if (tag.tagname === 'ref') tag.atRefs = (tag.atRefs ?? []).map(follow);
+    if (tag.tagname === 'xref') tag.atRefs = (tag.atRefs ?? []).map(follow);
     if (tag.tagname === 'a') {
       const href = tag.kwargs?.href;
       if (typeof href === 'string' && href.startsWith('#')) tag.kwargs.href = `#${follow(href.slice(1))}`;

@@ -6,4 +6,4 @@ A code block with a language:
 
 <$$ #eqn:one -numbered | c = d $$>
 
-See <ref @eqn:one>.
+See <xref @eqn:one>.

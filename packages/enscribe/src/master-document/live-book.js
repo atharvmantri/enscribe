@@ -28,7 +28,7 @@
 
 import { toHtml } from 'hast-util-to-html';
 import { buildChapterRail, buildCombinedNav, buildOnThisPage, buildContentsListing, chapterNavBar, chapterNavArrows } from '../interpreter/lib/toc.js';
-import { harvestCrossRefRegistry } from '../interpreter/lib/cross-ref-registry.js';
+import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
 import { rewriteCrossPageHrefs } from './cross-page-links.js';
 import { assembleMasterDocument, spliceBookInterstitial } from './assemble.js';
@@ -131,7 +131,7 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
   if (parts.length === 0) throw new Error('buildLiveBook: the book has no chapters');
 
   assignSlugStems(parts, addresses);
-  const registry = harvestCrossRefRegistry(numbered, file);
+  const registry = harvestXrefRegistry(numbered, file);
 
   const stemToIndex = new Map(parts.map((p, i) => [p.stem, i]));
   const chapterIdToStem = new Map(parts.map((p) => [p.id, p.stem]));
@@ -226,7 +226,7 @@ function liveRail(parts, activeId, home, bookNav, pageSlug) {
  *  stays a bare `#anchor` (a pure in-page scroll). Done in the VIEW, never in renderLiveChapterContent
  *  (that stays bare — the parity target). Refs owned by NO chapter of this book (a cross-PAGE website ref)
  *  are left bare for the website's own cross-page rewrite (resolveRefs) to handle. */
-function rewriteCrossChapterRefs(html, currentOwnerId, model) {
+function rewriteCrossChapterXrefs(html, currentOwnerId, model) {
   const byId = new Map(model.parts.map((p) => [p.id, p]));
   return rewriteCrossPageHrefs(html, currentOwnerId, {
     // #404 total ownership: a REGISTERED target outside every chapter is front-region content,
@@ -250,7 +250,7 @@ export function renderLiveChapterView(model, idx, ctx) {
   const { parts, bookTitle, bookNav, pageSlug } = model;
   const part = parts[idx];
 
-  const content = rewriteCrossChapterRefs(renderLiveChapterContent(part, model, ctx), part.id, model);
+  const content = rewriteCrossChapterXrefs(renderLiveChapterContent(part, model, ctx), part.id, model);
   // cover off → the masthead 'home' points at the first chapter (the landing), not the cover.
   const home = { href: bookNav.cover ? coverHref(pageSlug) : chapterHref(parts[0], pageSlug), title: bookTitle };
   const rail = liveRail(parts, part.id, home, bookNav, pageSlug);
@@ -293,7 +293,7 @@ function renderLiveFrontLoose(model, ctx) {
   const html = String(ctx.proc.stringify(wrapped, ctx.file));
   const m = html.match(/<book-body[^>]*>([\s\S]*)<\/book-body>/);
   const inner = m ? m[1].trim() : '';
-  return inner ? rewriteCrossChapterRefs(inner, COVER_STEM, model) : '';
+  return inner ? rewriteCrossChapterXrefs(inner, COVER_STEM, model) : '';
 }
 
 export function renderLiveCoverView(model, ctx) {
@@ -374,9 +374,9 @@ export function resolveRoute(chapter, hash, model) {
 // reference in another chapter correct after a structural edit (e.g. a new figure shifts
 // the numbers), even though that chapter isn't re-rendered until you navigate to it.
 //
-// WHY CLONE: runSync is destructive — ref-resolution REPLACES `<ref>` nodes with markers,
+// WHY CLONE: runSync is destructive — xref-resolution REPLACES `<xref>` nodes with markers,
 // numbering stamps nodes. So a cached parse tree cannot be fed to a second runSync as-is
-// (its `<ref>`s would already be gone). parseMemo returns a structuredClone of the cached
+// (its `<xref>`s would already be gone). parseMemo returns a structuredClone of the cached
 // tree, so each rebuild assembles from fresh clones and runSync mutates the clones, never
 // the cache. Clone is far cheaper than parse — so "re-parse only the edited chapter" holds.
 

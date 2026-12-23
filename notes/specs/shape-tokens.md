@@ -49,7 +49,7 @@ Mixing categories within one content model is normal: section bodies mix `block`
 
 `contains` records what an element holds, never where the element itself sits. `<note>` shows the difference: its marker sits in a line of prose, and it holds block content (a note may have paragraphs), so it declares `contains: [block]` and `source_position: inline`.
 
-Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `ref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Two things read it:
+Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Two things read it:
 
 - the parser's rule that a tag which sits in a line of text never changes whether a line is a paragraph (`shorthand-syntax.md`, §"A tag that sits in a line of text"), through the set the interpreter derives from it (`interpreter/lib/content-model.js`);
 - the serializer, which writes content holding such a tag as pipe content (`lift-lower-round-trip.md`, §"Pipe content or the long form").
@@ -120,7 +120,7 @@ consumes this directly; the goldens are re-baselined to match.
 
 **phrasing → unwrap** (`content.shape.contains: [inline]`):
 - *inline-formatting:* `a`, `abbr`, `b`, `em`, `i`, `kbd`, `output`, `q`, `s`, `samp`, `strong`, `sub`, `sup`, `term`, `u`, `var`
-- *citations (render inline):* `cite`, `ref`
+- *citations (render inline):* `cite`, `xref`
 - *metadata leaf values:* `date`, `name`, `affiliation`, `email`, `orcid`, `doi`, `lang`, `license`, `keywords`, `editor`, `subject`, `title`, `subtitle`, `version`, `publication-date`
 - *titles/subtitles (already carried `[inline]`):* `article-title`, `article-subtitle`, `section-title`, `section-subtitle`, `sub-section-title`, `sub-section-subtitle`, `sub-sub-section-title`, `sub-sub-section-subtitle`, `book-title`, `book-subtitle`, `book-part-title`, `book-part-subtitle`
 - `p` — a `<p>` cannot contain a `<p>` (phrasing content); `<p | x>` renders `<p>x</p>`.
@@ -191,7 +191,7 @@ The stream adds the likely cause when there is one: a tag written in its pipe fo
 
 **What still renders.** Everything the tag holds renders as before (a bold that ran across three paragraphs still shows them in bold: the author sees how far it ran), with one exception. **A section held where sections may not stand is not a section**: among blocks, its words show as an ordinary line (a paragraph) of the tag that holds it; among words (inside a paragraph, or in a tag whose content is a run of words), its words stand in its place. Either way it has no number and no entry in the contents. A section that section nesting has already filled (a title element, then the blocks it absorbed) gives those blocks back after the line. A heading inside the heading's own title is words too, and a title of several paragraphs keeps a space between them. A heading of depth 4 to 6 is shown as a plain line too.
 
-- **Its id.** The line keeps the id the author gave the heading, as its HTML `id`, so a link to it still lands. Among words there is no line to carry it, and the id is not kept. Either way it is not a numbered target: a `<ref @sec:x>` to it prints `??ref: sec:x??` and warns `Reference target not found: sec:x` (`ref:target-not-found`), as for any id that names no numbered element. It prints no section number, and it is not silent.
+- **Its id.** The line keeps the id the author gave the heading, as its HTML `id`, so a link to it still lands. Among words there is no line to carry it, and the id is not kept. Either way it is not a numbered target: an `<xref @sec:x>` to it prints `??xref: sec:x??` and warns `Reference target not found: sec:x` (`xref:target-not-found`), as for any id that names no numbered element. It prints no section number, and it is not silent.
 - **Numbers around it.** The line is never counted: sections after it keep the numbers they would have without it.
 
 **Where it runs.** A pass of its own, `enscribeContentModel` (`plugins/content-model.js`, step 5.6 of the roster), after the cells of a data table are parsed (5.5) and before numbering. After the gate a `## Head` and a `<sub-section | Head>` are the same tag; after list lowering (4.5) a `<list>` and a `- item` list are the same node; after the cell parse a cell holds nodes, not a string; before numbering a heading shown as a line is never numbered. It runs on the render pipeline only, never on the `lift` path, so writing a document back keeps what the author wrote. It is one walk of its own (every tag's content, every Markdown node's children, every parsed table cell), counted by the walk budget as `contentModel`; it records each holder that holds what it may not, and applies the marks after the walk. A `<minipage>` body is checked in its own sealed run, where the same pass runs; its warning does not yet reach the document's stream (#583).

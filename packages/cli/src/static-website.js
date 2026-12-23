@@ -13,7 +13,7 @@
 // by COMPOSITION over a merged site cross-ref registry — NOT by flattening every page to one page-scope
 // assembly (the synthetic-`<book>` flatten the live SPA once used; removed in #320 — both surfaces now
 // compose), and NOT by the per-page-ISOLATED render that bypassed the site registry (the #300 regression:
-// a cross-page `<ref>` could not resolve, since each page was a separate pass). Two numbering/render phases,
+// a cross-page `<xref>` could not resolve, since each page was a separate pass). Two numbering/render phases,
 // then a framing pass.
 // PHASE 1 numbers each page in its OWN native
 // scope — an article as an article, a book as a book (assembleAndNumber/prepareBook) — and harvests its
@@ -21,7 +21,7 @@
 // page/chapter-page that owns it). PHASE 2 renders each page NATIVELY through the SAME shared per-document
 // path the CLI single-document build uses (renderArticleDocument for an article, assembleAndNumber +
 // publishBookPageBodies for a book), with the page's numbering registry pre-seeded to a read-through over the
-// site registry — so a cross-page `<ref>` resolves to its target's native number — then rewrites the outbound
+// site registry — so a cross-page `<xref>` resolves to its target's native number — then rewrites the outbound
 // ref href to the owning page's file. Each page is framed by the ONE static website shell
 // (composeWebsiteShellPage, #295). Nothing is flattened: books keep book numbering, articles keep article
 // numbering, and cross-page refs resolve in every direction. A website page passes only assetsDir, keeping
@@ -580,7 +580,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   //     IN-TREE at render time via resolvePageSlugLinksInTree, so a nested-element/link label is walked
   //     structurally, never regex-captured, and no HTML is re-parsed: 1-G / #318).
   // ALWAYS-RENDERS (1-G / 2-C, the always-render decision): a `<a {slug}>` to a missing page DEGRADES —
-  // the label text stays, the live href is dropped, and the `ref-error` marker class flags it — and the
+  // the label text stays, the live href is dropped, and the `xref-error` marker class flags it — and the
   // build COMPLETES with a warning, never a thrown build. A link to a DERIVED (un-pinned) slug warns.
 
   // The depth-relative path from a page at `outPath` up to a target slug's pretty URL. Shared by the
@@ -594,7 +594,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // INJECTED on the page's file.data (ENSCRIBE_PAGE_LINK_RESOLVER) and the engine runs it over the in-memory
   // hast `<a data-page-slug>` markers at render time — no post-serialize re-parse. A resolvable slug → its
   // depth-relative URL (+ the target's title when the authored label is empty); a missing slug → DEGRADE
-  // (the engine drops the href + flags `ref-error`, the label stays); a derived (un-pinned) slug → warn.
+  // (the engine drops the href + flags `xref-error`, the label stays); a derived (un-pinned) slug → warn.
   const makePageLinkResolver = (outPath, currentSlug) => {
     const relTo = relToFor(outPath);
     return (slug, { empty }) => {
@@ -680,7 +680,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // ── #300 slice 2: COMPOSITION model. Number each page in its OWN native scope, harvest its cross-ref
   //    registry, MERGE into one SITE registry, then render each page natively and resolve cross-page refs
   //    against the merge. NOTHING is flattened: a book keeps book numbering (a figure is "3.2"), an article
-  //    keeps article numbering; an <ref @id> across pages reads the target's NATIVE number + links to the
+  //    keeps article numbering; an <xref @id> across pages reads the target's NATIVE number + links to the
   //    page (or book chapter-page) it renders on. (Replaces the per-page-ISOLATED render that bypassed the
   //    site registry — the #300 regression. The live SPA's old page-scope flatten is gone too — #320 — so
   //    both surfaces share this one composition core.)
@@ -791,7 +791,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
       } else {
         const outPath = `${destPrefix}index.html`;
         // Pass the read-through via the {value,data} VFile-like source (#133 form) so article numbering +
-        // ref-resolution see the merged site registry for cross-page targets.
+        // xref-resolution see the merged site registry for cross-page targets.
         // #296: this fragment is hosted in the universal shell, whose head already links the document
         // fonts + KaTeX (HEAD_ASSET_LINKS via composeWebsiteShellPage, PASS 2 below — the single source).
         // Skip the fragment's own font/KaTeX injection so each asset is linked ONCE, in the head. (The
@@ -896,7 +896,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   }
 
   // A broken `<a {slug}>` does NOT fail the build (always-renders, #289 → the always-render decision):
-  // PHASE 2's resolveSlugLinks already degraded each one to an inert `ref-error` marker and pushed a
+  // PHASE 2's resolveSlugLinks already degraded each one to an inert `xref-error` marker and pushed a
   // warning. The build completes; the warnings surface on the CLI (cli.js prints the returned `warnings`).
   // What a page refers to in the others, and where each stands: what an editor needs of the rest of the site (#719), and
   // a one-file copy of a page (#824), with the source each page is written in (none for one written in the main file)

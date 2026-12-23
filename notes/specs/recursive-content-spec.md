@@ -11,7 +11,7 @@ Before recursive parsing, a named-tag node looks like:
   type: "enscribeTag",
   tagname: "aside",
   contentHandler: "default",
-  content: "Text with <ref fig:elephant> and *emphasis*."
+  content: "Text with <xref fig:elephant> and *emphasis*."
   // ... attributes
 }
 ```
@@ -27,7 +27,7 @@ After recursive parsing, the same node's content is structured:
   contentHandler: "default",
   content: [
     { type: "text", value: "Text with " },
-    { type: "enscribeTag", tagname: "ref", positional: ["fig:elephant"], ... },
+    { type: "enscribeTag", tagname: "xref", positional: ["fig:elephant"], ... },
     { type: "text", value: " and " },
     { type: "emphasis", children: [{ type: "text", value: "emphasis" }] },
     { type: "text", value: "." }

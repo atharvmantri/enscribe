@@ -105,7 +105,7 @@ export const CONFIG_KWARGS = new Map([
   //   chapter  — per-book-part <note-list> at each chapter's end
   //   section  — per-outermost-section <note-list> (article default;
   //              slice 7001aaa behavior)
-  ['counter-reset-scope',     valued('live', { enum: ['none', 'chapter', 'section'] })],    // numbering.js + ref-resolution.js
+  ['counter-reset-scope',     valued('live', { enum: ['none', 'chapter', 'section'] })],    // numbering.js + xref-resolution.js
   ['note-scope',              valued('live', { enum: ['document', 'chapter', 'section'] })],    // note-placement.js
   ['bibliography-heading',    valued()],    // bibliography.js (overrides the "References" heading)
 
@@ -204,11 +204,11 @@ export function isRetiredConfigValue(key, value) {
 }
 
 /**
- * Wildcard <config> kwarg prefixes — `ref-prefix-eqn`, `ref-prefix-fig`,
+ * Wildcard <config> kwarg prefixes — `xref-prefix-eqn`, `xref-prefix-fig`,
  * etc. Any kwarg starting with one of these prefixes is accepted (live;
- * consumed by ref-resolution.js).
+ * consumed by xref-resolution.js).
  */
-export const CONFIG_KWARG_PREFIXES = ['ref-prefix-'];
+export const CONFIG_KWARG_PREFIXES = ['xref-prefix-'];
 
 /**
  * Predicate: does the given key match a <config>-accepted kwarg?
@@ -264,7 +264,7 @@ function isIntAtLeast(value, min) {
  */
 export function validateConfigValue(key, value) {
   const entry = CONFIG_KWARGS.get(key);
-  if (!entry) return null; // unknown / ref-prefix-* wildcard: not this check's job
+  if (!entry) return null; // unknown / xref-prefix-* wildcard: not this check's job
   if (entry.type === 'boolean') {
     const ok = value === true || value === false || value === 'true' || value === 'false';
     return ok ? null : `config: ${key}="${value}" is not a recognized value — expected ${describeAccepted(entry)}; the default applies`;

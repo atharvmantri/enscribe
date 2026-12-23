@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { enscribeNumbering, fillNumbering } from '../../src/interpreter/plugins/numbering.js';
 import * as numberingModule from '../../src/interpreter/plugins/numbering.js';
-import { enscribeRefResolution } from '../../src/interpreter/plugins/ref-resolution.js';
+import { enscribeXrefResolution } from '../../src/interpreter/plugins/xref-resolution.js';
 import { ensureRegistry } from '../../src/core/registry.js';
 import { makeTag } from '../../src/core/tag.js';
 
@@ -256,10 +256,10 @@ export function run() {
     console.log('PASS: numbering: sections registered in document order');
   }
 
-  // --- <ref @sec:intro> resolves after section registration (AUD-09 end-to-end) ---
+  // --- <xref @sec:intro> resolves after section registration (AUD-09 end-to-end) ---
   {
     const ref = {
-      type: 'enscribeTag', tagname: 'ref',
+      type: 'enscribeTag', tagname: 'xref',
       id: null, atRefs: ['sec:intro'], classes: [], kwargs: {}, booleans: {},
       content: null, contentHandler: 'default', isOpaqueContent: false,
       positional: [],
@@ -271,21 +271,21 @@ export function run() {
     const tree = { type: 'root', children: [article] };
     const file = { data: {} };
 
-    // Run numbering (registers section) + apply numbers + ref-resolution.
+    // Run numbering (registers section) + apply numbers + xref-resolution.
     enscribeNumbering()(tree, file);
     ensureRegistry(file).numberRegistry();
-    enscribeRefResolution()(tree, file);
+    enscribeXrefResolution()(tree, file);
 
-    // The ref node must be replaced with __ref-marker, not __ref-error.
+    // The ref node must be replaced with __xref-marker, not __xref-error.
     const paraChildren = tree.children[0].content[1].content[1].children;
     const resolved = paraChildren[0];
-    assert.equal(resolved.tagname, '__ref-marker',
-      `expected __ref-marker, got ${resolved.tagname}`);
+    assert.equal(resolved.tagname, '__xref-marker',
+      `expected __xref-marker, got ${resolved.tagname}`);
     assert.equal(resolved.kwargs.targetId, 'sec:intro');
     // Unnumbered section: display text is the label-tail ("intro").
     assert.equal(resolved.kwargs.text, 'intro',
       'unnumbered section ref uses label-tail as text');
-    console.log('PASS: numbering/ref-resolution: <ref @sec:intro> resolves (AUD-09)');
+    console.log('PASS: numbering/xref-resolution: <xref @sec:intro> resolves (AUD-09)');
   }
 
   // ─── R2: isOpaqueContent guard ────────────────────────────────────────────
@@ -403,10 +403,10 @@ export function run() {
     console.log('PASS: numbering: code-block sigil with non-colon id not label-indexed (PG-6)');
   }
 
-  // --- <ref @code:snippet> resolves after code-block registration (PG-6 end-to-end) ---
+  // --- <xref @code:snippet> resolves after code-block registration (PG-6 end-to-end) ---
   {
     const ref = {
-      type: 'enscribeTag', tagname: 'ref',
+      type: 'enscribeTag', tagname: 'xref',
       id: null, atRefs: ['code:snippet'], classes: [], kwargs: {}, booleans: {},
       content: null, contentHandler: 'default', isOpaqueContent: false,
       positional: [],
@@ -431,17 +431,17 @@ export function run() {
 
     enscribeNumbering()(tree, file);
     ensureRegistry(file).numberRegistry();
-    enscribeRefResolution()(tree, file);
+    enscribeXrefResolution()(tree, file);
 
     const paraChildren = tree.children[0].content[1].content[1].children;
     const resolved = paraChildren[0];
-    assert.equal(resolved.tagname, '__ref-marker',
-      `expected __ref-marker, got ${resolved.tagname}`);
+    assert.equal(resolved.tagname, '__xref-marker',
+      `expected __xref-marker, got ${resolved.tagname}`);
     assert.equal(resolved.kwargs.targetId, 'code:snippet');
     // Code block is unnumbered: display text is the label-tail ("snippet").
     assert.equal(resolved.kwargs.text, 'snippet',
       'unnumbered code-block ref uses label-tail as text');
-    console.log('PASS: numbering/ref-resolution: <ref @code:snippet> resolves (PG-6 end-to-end)');
+    console.log('PASS: numbering/xref-resolution: <xref @code:snippet> resolves (PG-6 end-to-end)');
   }
 
   // ── #836: the one rule on every key of the numbering ladder, driven by CONFIG_KEY ─────

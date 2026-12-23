@@ -21,7 +21,7 @@
 //
 // The corpus is the shared p314 fixture (packages/enscribe/test/fixtures/master-website/p314-*): an article
 // page (artp, the home page) + a book page (bookp, two chapters, numbering on) + a second book (atlasp),
-// with cross-page <ref>s in ALL FOUR directions (article→book, book→article, book→book, within-book).
+// with cross-page <xref>s in ALL FOUR directions (article→book, book→article, book→book, within-book).
 
 import assert from 'node:assert';
 import { join } from 'node:path';
@@ -61,8 +61,8 @@ function liveOwner(href, currentSlug) {
   return m ? m[1] : currentSlug;
 }
 
-// The rendered <ref> anchor for a target colon-id: { href, text } (text stripped of inner markup).
-function refAnchor(html, targetId) {
+// The rendered <xref> anchor for a target colon-id: { href, text } (text stripped of inner markup).
+function xrefAnchor(html, targetId) {
   const m = String(html).match(new RegExp(`<a ([^>]*?)href="([^"]*?#${targetId.replace(/:/g, '\\:')})"([^>]*?)>([\\s\\S]*?)</a>`));
   return m ? { href: m[2], text: m[4].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() } : null;
 }
@@ -147,15 +147,15 @@ export async function run_tests() {
   }
 
   // ── the four directions: static ≡ live on display NUMBER + scheme-normalized OWNER ────────────────────
-  // Each direction reads the SAME logical <ref> off each surface and asserts: (1) the display text (the
+  // Each direction reads the SAME logical <xref> off each surface and asserts: (1) the display text (the
   // number) is byte-identical, and (2) the owner — once `.html`/`?page=` are normalized away — is the same
   // nav-page, and is the expected one. `currentSlug` is the page the ref is RENDERED on (for the home→root
   // and within-book sibling-file normalizations).
   const direction = (label, targetId, expectedText, expectedOwner, staticHtml, liveHtml, currentSlug) => {
-    const s = refAnchor(staticHtml, targetId);
-    const l = refAnchor(liveHtml, targetId);
-    assert.ok(s, `static: ${label} resolves its <ref @${targetId}> (cross-page, not dangling)`);
-    assert.ok(l, `live: ${label} resolves its <ref @${targetId}>`);
+    const s = xrefAnchor(staticHtml, targetId);
+    const l = xrefAnchor(liveHtml, targetId);
+    assert.ok(s, `static: ${label} resolves its <xref @${targetId}> (cross-page, not dangling)`);
+    assert.ok(l, `live: ${label} resolves its <xref @${targetId}>`);
     assert.equal(s.text, expectedText, `static: ${label} shows "${expectedText}" (got "${s.text}")`);
     assert.equal(s.text, l.text, `${label}: display number byte-identical static≡live (static "${s.text}" / live "${l.text}")`);
     const sOwner = staticOwner(s.href, currentSlug);

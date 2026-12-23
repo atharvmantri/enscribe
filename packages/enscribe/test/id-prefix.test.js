@@ -1,6 +1,6 @@
 // The prefix of an element's id (`id_prefix`, packages/ehtml/SPEC.md): the vocabulary states which
 // prefix each element a reference can reach takes, once, and the engine states the word each prefix
-// prints (DEFAULT_PREFIXES, core/ref-prefixes.js). These tests bind the two, since the vocabulary
+// prints (DEFAULT_PREFIXES, core/xref-prefixes.js). These tests bind the two, since the vocabulary
 // package cannot read the engine:
 //   - every value of the field is a key of the dictionary of words;
 //   - every key of the dictionary is the value of some element's field;
@@ -11,7 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { DEFAULT_PREFIXES } from '../src/core/ref-prefixes.js';
+import { DEFAULT_PREFIXES } from '../src/core/xref-prefixes.js';
 import { NUMBERED_TAGNAMES } from '../src/interpreter/plugins/numbering.js';
 import { SECTION_TAGNAMES } from '../src/interpreter/lib/section-kinds.js';
 

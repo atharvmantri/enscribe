@@ -1,0 +1,36 @@
+<meta type=article title="The number alone: format=number (#540)">
+</meta>
+
+<config number-sections />
+
+<section #sec:model | The model>
+
+A reference prints the kind of its target and the target's number. When the sentence already names the kind, the author writes the word and asks for the number alone.
+
+<$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
+
+<$$ #eqn:aside -numbered | z = 0 $$>
+
+<fig #fig:scatter src=chart.png | A scatter plot of the results.>
+
+<table #tab:data md caption="The data.">
+| x | y |
+|---|---|
+| 1 | 2 |
+</table>
+
+<theorem #thm:main | The estimate is unbiased.>
+
+<section #sec:refs | References>
+
+Without a format, each reference names its kind: <xref @eqn:model>, <xref @fig:scatter>, <xref @tab:data>, <xref @thm:main> and <xref @sec:model>.
+
+With format=number the author writes the word: Equation <xref @eqn:model format=number>, Figure <xref @fig:scatter format=number>, Table <xref @tab:data format=number>, Theorem <xref @thm:main format=number> and Section <xref @sec:model format=number>.
+
+An equation in parentheses: (<xref @eqn:model format=number>).
+
+Without a link: Equation <xref @eqn:model format=number -link>.
+
+A target with no number prints its label's tail: <xref @eqn:aside format=number>.
+
+A value that is not accepted prints the default text: <xref @eqn:model format=name>.

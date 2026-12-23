@@ -152,7 +152,7 @@ strike, monospace, super/subscript, links), citations & bibliography
 (`<xref ref-type="bibr">` → `<cite>`, `<ref-list>` → a BibTeX `<library>` plus a
 `<bibliography>`), math (`<inline-formula>`/`<disp-formula>` from `<tex-math>`
 or MathML), figures, tables, cross-references, and footnotes (`<fig>`,
-`<table-wrap>` → CSV, `<xref>` → `<ref>`, inlined `<fn>` → `<note>`), and the
+`<table-wrap>` → CSV, `<xref>` → `<xref>`, inlined `<fn>` → `<note>`), and the
 theorem family, DSL blocks, and code listings (`<statement>` → theorem/lemma/…,
 a DSL `<fig><preformat>` → `<mermaid>`/`<abc>`, `<preformat>` → code). Reader-facing
 apparatus (keywords, acknowledgments, funding, appendices, glossary) is preserved

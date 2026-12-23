@@ -402,14 +402,14 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `cite` | kwarg:suffix | specified | — | 🔴 gap |
 | `cite` | kwarg:style | specified | — | 🔴 gap |
 | `cite` | form:slash | specified | — | 🔴 gap |
-| `ref` | base | specified | — | 🔴 gap |
-| `ref` | id | specified | — | 🔴 gap |
-| `ref` | class | specified | — | 🔴 gap |
-| `ref` | kwarg:target | specified | — | 🔴 gap |
-| `ref` | kwarg:type | specified | — | 🔴 gap |
-| `ref` | kwarg:format | specified | — | 🔴 gap |
-| `ref` | form:pipe | specified | — | 🔴 gap |
-| `ref` | form:slash | specified | — | 🔴 gap |
+| `xref` | base | specified | — | 🔴 gap |
+| `xref` | id | specified | — | 🔴 gap |
+| `xref` | class | specified | — | 🔴 gap |
+| `xref` | kwarg:target | specified | — | 🔴 gap |
+| `xref` | kwarg:type | specified | — | 🔴 gap |
+| `xref` | kwarg:format | specified | — | 🔴 gap |
+| `xref` | form:pipe | specified | — | 🔴 gap |
+| `xref` | form:slash | specified | — | 🔴 gap |
 
 ## RQ-NOTE — Footnotes
 

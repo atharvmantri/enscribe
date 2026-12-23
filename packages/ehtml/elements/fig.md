@@ -47,7 +47,7 @@ enscribe_attributes:
         embedded reference resolves to a `data:<mime>;base64,…` URI; an
         external one resolves to the declared path (rebased master-relative
         for a cross-file child) as a plain `<img src="path">`. The placed
-        figure adopts the id, so it numbers and cross-references (`<ref @id>`)
+        figure adopts the id, so it numbers and cross-references (`<xref @id>`)
         as that id; the `<data>` declaration itself renders nothing.
         Re-placing one asset is legitimate — each `<fig src="@id" />` renders
         and numbers, but only the first adopts the id (the cross-reference
@@ -190,8 +190,8 @@ shorthand_examples:
   - source: '<fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>'
     ehtml: '<figure data-align="right" id="elephant"><img alt="A photograph of an elephant" src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant photographed in Tanzania.</figcaption></figure>'
     notes: |
-      The `id` enables cross-referencing with `<ref @elephant>` (or the
-      canonical `<ref @fig:elephant>` colon-prefix form). Numbered by its
+      The `id` enables cross-referencing with `<xref @elephant>` (or the
+      canonical `<xref @fig:elephant>` colon-prefix form). Numbered by its
       label; the figcaption gets a "Figure N." label span prepended.
   - source: '<fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>'
     ehtml: '<figure data-width="50%"><img alt="An adult African elephant, half as wide as the column." src="elephant.jpg" style="--enscribe-picture-width: 50%"><figcaption>An adult African elephant, half as wide as the column.</figcaption></figure>'
@@ -306,7 +306,7 @@ When the alt text should be different from the visible caption (more detailed, m
 <fig #fig:elephant src=elephant.jpg align=right width=400px | An adult African elephant.>
 ```
 
-The `id` enables cross-referencing with `<ref @fig:elephant>`, and numbers the figure. `align=right` puts the picture at the column's right edge, and `width=400px` makes it 400 pixels wide, never wider than the column.
+The `id` enables cross-referencing with `<xref @fig:elephant>`, and numbers the figure. `align=right` puts the picture at the column's right edge, and `width=400px` makes it 400 pixels wide, never wider than the column.
 
 **Table figure.**
 
@@ -386,5 +386,5 @@ numbered) is the design recorded in `DESIGN.md`
 - [`<frame>`](frame.md) — the generic frameable wrapper for arbitrary content.
 - [`<table>`](table.md) — captioned tables, also frameable.
 - [`<code>`](code.md) — for code listings inside figures.
-- [`<ref>`](ref.md) — for cross-referencing figures by id.
+- [`<xref>`](xref.md) — for cross-referencing figures by id.
 - [`<aside>`](aside.md) — for tangential content (figures are part of the main argument; asides are not).

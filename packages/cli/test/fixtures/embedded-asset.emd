@@ -6,7 +6,7 @@
 
 <section | Results>
 
-See <ref @fig:scatter> for the scatter plot.
+See <xref @fig:scatter> for the scatter plot.
 
 <fig src="@fig:scatter" | A scatter plot of the measured data.>
 

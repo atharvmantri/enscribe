@@ -102,9 +102,9 @@ export async function run() {
 
   // ── A label does not number a heading ───────────────────────────────────────────────────────────────────────
   {
-    const { html } = page('<section #sec:methods | Methods>\n\nWords.\n\nSee <ref @sec:methods>.');
+    const { html } = page('<section #sec:methods | Methods>\n\nWords.\n\nSee <xref @sec:methods>.');
     assert.ok(!/<section-number>/.test(html), 'no section number');
-    assert.ok(/class="ref">Methods</.test(html), `a reference prints the title: ${html.slice(html.indexOf('See'), html.indexOf('See') + 120)}`);
+    assert.ok(/class="xref">Methods</.test(html), `a reference prints the title: ${html.slice(html.indexOf('See'), html.indexOf('See') + 120)}`);
     console.log('PASS: #836 — a label does not number a heading');
   }
 }

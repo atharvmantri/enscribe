@@ -479,19 +479,19 @@
       "id": "RQ-XREF-M1",
       "area": "RQ-XREF",
       "kind": "M",
-      "asserts": "a resolved ref renders `<a href=\"#id\" class=\"ref\">TEXT</a>`. The `-link` flag renders `<ref>TEXT</ref>` instead (no anchor)."
+      "asserts": "a resolved ref renders `<a href=\"#id\" class=\"xref\">TEXT</a>`. The `-link` flag renders `<xref>TEXT</xref>` instead (no anchor)."
     },
     {
       "id": "RQ-XREF-M2",
       "area": "RQ-XREF",
       "kind": "M",
-      "asserts": "resolved ref text is `{prefix-word} {number}` for a known id prefix (`figure 3`, `equation 1`, `table 2`, `section 2.1`, `theorem 4`, `listing 1` for code), the bare number for an unknown prefix, and the id's label-tail for an unnumbered target. The prefix word is config-overridable per document (`ref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is chapter-prefixed (§15)."
+      "asserts": "resolved ref text is `{prefix-word} {number}` for a known id prefix (`figure 3`, `equation 1`, `table 2`, `section 2.1`, `theorem 4`, `listing 1` for code), the bare number for an unknown prefix, and the id's label-tail for an unnumbered target. The prefix word is config-overridable per document (`xref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is chapter-prefixed (§15)."
     },
     {
       "id": "RQ-XREF-M3",
       "area": "RQ-XREF",
       "kind": "M",
-      "asserts": "an unresolved ref renders `<a href=\"#id\" class=\"ref-error\">??ref: id??</a>` — visible in output, so authors see broken references immediately."
+      "asserts": "an unresolved ref renders `<a href=\"#id\" class=\"xref-error\">??xref: id??</a>` — visible in output, so authors see broken references immediately."
     },
     {
       "id": "RQ-XREF-M4",
@@ -503,7 +503,7 @@
       "id": "RQ-XREF-S1",
       "area": "RQ-XREF",
       "kind": "S",
-      "asserts": "`a.ref` renders as a link (link colour, no wavy underline); `a.ref-error` renders in the error colour with a wavy underline and `cursor: help`."
+      "asserts": "`a.xref` renders as a link (link colour, no wavy underline); `a.xref-error` renders in the error colour with a wavy underline and `cursor: help`."
     },
     {
       "id": "RQ-XREF-S2",
@@ -593,7 +593,7 @@
       "id": "RQ-BOOK-M4",
       "area": "RQ-BOOK",
       "kind": "M",
-      "asserts": "with the book default `counter-reset-scope=chapter`, figures/tables/equations/theorems renumber per chapter, and a resolved cross-reference renders chapter-prefixed: `figure 1.3` (chapter.figure) or `figure 1.2.3` (chapter.section.figure). The caption label on the target carries the *same* chapter-prefixed number as the cross-reference resolving to it — a caption reading `Figure 1.3.` is referred to as `figure 1.3`, never as a bare `Figure 3.` — so captions and references agree. This agreement is output-target-independent: it holds both in the HTML rendering (the caption/label and the `<a class=\"ref\">` cross-reference both carry the chapter-prefixed number) and in the JATS export (the `<label>` on the `<fig>` / `<table-wrap>` / `<disp-formula>` / `<statement>` and the `<xref>` resolving to it both carry it). In no output target does a target's label show a bare `Figure 3.` while a reference to it shows `figure 1.3`."
+      "asserts": "with the book default `counter-reset-scope=chapter`, figures/tables/equations/theorems renumber per chapter, and a resolved cross-reference renders chapter-prefixed: `figure 1.3` (chapter.figure) or `figure 1.2.3` (chapter.section.figure). The caption label on the target carries the *same* chapter-prefixed number as the cross-reference resolving to it — a caption reading `Figure 1.3.` is referred to as `figure 1.3`, never as a bare `Figure 3.` — so captions and references agree. This agreement is output-target-independent: it holds both in the HTML rendering (the caption/label and the `<a class=\"xref\">` cross-reference both carry the chapter-prefixed number) and in the JATS export (the `<label>` on the `<fig>` / `<table-wrap>` / `<disp-formula>` / `<statement>` and the `<xref>` resolving to it both carry it). In no output target does a target's label show a bare `Figure 3.` while a reference to it shows `figure 1.3`."
     },
     {
       "id": "RQ-BOOK-M5",
@@ -991,10 +991,6 @@
       "area": "RQ-INL",
       "disposition": "generic-implicit"
     },
-    "ref": {
-      "area": "RQ-XREF",
-      "disposition": "specified"
-    },
     "remark": {
       "area": "RQ-THM",
       "disposition": "specified"
@@ -1102,6 +1098,10 @@
     "version": {
       "area": "RQ-META",
       "disposition": "deferred-presentation"
+    },
+    "xref": {
+      "area": "RQ-XREF",
+      "disposition": "specified"
     }
   },
   "forms": {
@@ -1500,11 +1500,6 @@
       "—",
       "✓"
     ],
-    "ref": [
-      "·",
-      "✓",
-      "—"
-    ],
     "remark": [
       "✓",
       "—",
@@ -1639,6 +1634,11 @@
       "✓",
       "—",
       "✓"
+    ],
+    "xref": [
+      "·",
+      "✓",
+      "—"
     ]
   },
   "formNames": [

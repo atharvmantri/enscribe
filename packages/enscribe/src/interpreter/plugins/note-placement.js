@@ -2,7 +2,7 @@
 //
 // Runs after enscribeCiteResolution (step 10). At this point:
 //   - <note> nodes are still in the tree at their authored positions
-//   - Their content arrays contain resolved __ref-marker / __cite-marker nodes
+//   - Their content arrays contain resolved __xref-marker / __cite-marker nodes
 //     (because ref- and cite-resolution ran while notes were in the tree)
 //   - file.data.enscribeNotesPending holds { node, entry } pairs in document order
 //   - entry.number is set (numberRegistry() ran at enscribeApplyNumbers, step 8)

@@ -33,7 +33,7 @@ function imported(files, name) {
 
 /** The ids a document gives, and the references that reach none. */
 const idsOf = (emd) => new Set([...emd.matchAll(/(?:<[\w$-]+|\|) ?#([^\s|>]+)/g)].map((m) => m[1]));
-const unreached = (emd) => { const ids = idsOf(emd); return [...emd.matchAll(/<ref @([^\s>|]+)/g)].map((m) => m[1]).filter((r) => !ids.has(r)); };
+const unreached = (emd) => { const ids = idsOf(emd); return [...emd.matchAll(/<xref @([^\s>|]+)/g)].map((m) => m[1]).filter((r) => !ids.has(r)); };
 /** The body of an import: what follows its `<config>`. */
 const body = (emd) => emd.slice(emd.indexOf('/>', emd.indexOf('<config')) + 2).trim();
 const FRONT = ['---', 'title: "Cells"', '---', ''];
@@ -120,7 +120,7 @@ export function run_tests() {
     // chunk named fig-y with bookdown's caption is Quarto's figure, fig:y, and bookdown's \@ref(fig:fig-y) reaches it.
     assert.match(rmd.emd, /<fig #fig:y>[^]*?```>\s*<caption \| Header words\.>\s*<\/fig>/, rmd.emd);
     assert.match(rmd.emd, /<``` \.cell r options=fig-nocap \|\s*plot\(5\)/, rmd.emd);
-    assert.match(rmd.emd, /<ref @fig:y\b/, `bookdown's reference reaches the figure: ${rmd.emd}`);
+    assert.match(rmd.emd, /<xref @fig:y\b/, `bookdown's reference reaches the figure: ${rmd.emd}`);
     assert.match(rmd.emd, /<fig #fig:four>[^]*?```>\s*<caption \| Dash only\.>\s*<\/fig>/, rmd.emd);
     assert.ok(!/-numbered/.test(rmd.emd), rmd.emd);
     assert.deepEqual(unreached(rmd.emd), [], rmd.emd);

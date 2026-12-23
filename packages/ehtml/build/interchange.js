@@ -415,7 +415,7 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
   // `labels: target` renames a label by the element it names, so it is no map and reads one way.
   } else if (src.labels !== undefined && src.labels !== 'target') {
     // A prefix that maps to nothing (`~`) is a kind Enscribe has no element for: a reference to it is a
-    // `<ref>` whose id stands as written, and nothing maps back ("`labels`").
+    // `<xref>` whose id stands as written, and nothing maps back ("`labels`").
     if (!isObject(src.labels) || Object.values(src.labels).some((v) => typeof v !== 'string' && v !== null)) {
       err(13, '"labels" must be the word `target`, or map each of the format\'s prefixes to Enscribe\'s, or to nothing (~), or name such a map, then `target`');
     } else {

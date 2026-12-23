@@ -14,7 +14,7 @@
 // long page. When it runs it shows one <book-part> at a time, with the ToC as
 // the chapter selector, a prev/next bar, ←/→ keys, URL-hash deep links (with
 // working back/forward), and a "show whole book" toggle. Cross-chapter links (a
-// <ref> in one chapter pointing at a figure in another) work: any in-page link
+// <xref> in one chapter pointing at a figure in another) work: any in-page link
 // reveals its target's chapter before scrolling.
 //
 // Highlighting the active chapter in the ToC is left to the scroll-spy script

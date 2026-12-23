@@ -37,7 +37,7 @@ These are **scale-invariant** — the same primitive at every scale:
 |---|---|---|---|
 | **sequence** (one order key) | ordered list items | **article** (sections) | **book** (chapters), **presentation** (slides) |
 | **table** (two coord keys) | `<table>`, `<dl>` (degenerate) | spreadsheet / calendar doc | — |
-| **set / graph** (identity, navigated) | the **data store** (held) *and* **references** (`cite`/`ref`/`a`, the pointer) | **dashboard** (tiles) | **website** (pages) |
+| **set / graph** (identity, navigated) | the **data store** (held) *and* **references** (`cite`/`xref`/`a`, the pointer) | **dashboard** (tiles) | **website** (pages) |
 
 Three unifications fall out of filling that grid honestly:
 - **`<table>`, `<dl>`, calendars, spreadsheets are one primitive** (coordinate-addressed), at different
@@ -46,7 +46,7 @@ Three unifications fall out of filling that grid honestly:
   element and collection scale respectively. The store is "set-addressed content"; the website is
   "set-addressed pages."
 - **The store and the reference are two faces of the same element-scale set primitive.** A store *holds*
-  content addressed by `@id`; a reference (`<cite>`/`<ref>`/`<a>`) *points at* an addressed target. Held
+  content addressed by `@id`; a reference (`<cite>`/`<xref>`/`<a>`) *points at* an addressed target. Held
   side and pointer side of one primitive — which is why, in the semantic taxonomy, stores (family 8) and
   the reference sub-act (family 4) share this addressing property while remaining distinct *acts*.
 
@@ -60,7 +60,7 @@ as a **property those families carry, never as a family of its own**:
   not a semantic act — the list element is real, the *family* is not).
 - **table** at element scale → `<table>` and its degenerate `<dl>` (structure here; the *act* is a formal
   statement, semantic family 6).
-- **set / identity** at element scale → the reference act (`cite`/`ref`/`a`, semantic family 4) and the
+- **set / identity** at element scale → the reference act (`cite`/`xref`/`a`, semantic family 4) and the
   store act (`data`/`library`/`dataset`, semantic family 8) — pointer and held sides.
 
 The property that an element is *addressed* (has an `@id` others point at) — and therefore

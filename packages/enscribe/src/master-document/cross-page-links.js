@@ -3,18 +3,18 @@
 //
 // Two resolvers live here, by deliberate split of concern:
 //
-//   rewriteCrossPageHrefs — cross-page `<ref>` hrefs. A `<ref @id>` renders as
+//   rewriteCrossPageHrefs — cross-page `<xref>` hrefs. A `<xref @id>` renders as
 //     `<a … href="#id">`; when `#id`'s owner is a DIFFERENT page, the bare in-page anchor must
 //     become a cross-page URL. This is HREF-ONLY (it never touches a link's label), so it stays a
 //     string rewrite — safe by construction, and browser-safe (the live SPA calls it, and pulling
 //     an HTML parser into the browser bundle would regress #25). It is the SINGLE resolver for BOTH
-//     the separate-pages book publish (the old `rewriteCrossPageRefs`, folded in via `refsOnly`)
+//     the separate-pages book publish (the old `rewriteCrossPageXrefs`, folded in via `xrefsOnly`)
 //     and the website composition + live SPA — one job, the predicate/resolver injected.
 //
 //   resolvePageSlugLinksInTree — `<a {slug}>` internal PAGE links (the #289 form the <a> handler emits
 //     as `<a data-page-slug="slug">label</a>`). This one CAN auto-label an empty link from the target
 //     page's title, so it must read the link's LABEL — and reading a label by regex
-//     (`<a …>([\s\S]*?)</a>`) is fragile: a label that itself contains a nested anchor (a `<ref>`, or
+//     (`<a …>([\s\S]*?)</a>`) is fragile: a label that itself contains a nested anchor (a `<xref>`, or
 //     another `<a {slug}>`) ends at the WRONG `</a>` and the inner link is left unresolved. So this
 //     resolver is STRUCTURAL — it walks the `<a>` ELEMENT NODES and resolves each.
 //
@@ -27,7 +27,7 @@
 //     parse→serialize round-trip). Walking the tree upstream of serialization removes the re-parse
 //     entirely and lets ONE mechanism serve both the static and live surfaces (the URL scheme is the
 //     injected resolver's, the one output difference per website.md). A broken slug DEGRADES
-//     (always-renders): the label is kept, the live href dropped, and the `ref-error` marker applied —
+//     (always-renders): the label is kept, the live href dropped, and the `xref-error` marker applied —
 //     never a thrown build.
 
 import { visit } from 'unist-util-visit';
@@ -46,7 +46,7 @@ import { TAGS } from '../core/html-tag.js';
  *   - website / live SPA: every `href="#anchor"` is a candidate; `ownerOf` maps the anchor → the
  *     owning page/chapter-page key; `hrefFor(owner, anchor)` builds the scheme (live: `?page=…#…`;
  *     static: a depth-relative path URL).
- *   - separate-pages book publish (`refsOnly: true`): only a `<ref>` anchor (`… class="ref"`) is a
+ *   - separate-pages book publish (`xrefsOnly: true`): only a `<xref>` anchor (`… class="xref"`) is a
  *     candidate — a book chapter fragment also carries footnote/section anchors that must stay
  *     in-page; `ownerOf` reads the cross-ref registry's owning chapter, `hrefFor` maps it to the
  *     chapter's `.html` (returning null to skip when the chapter has no page URL).
@@ -56,17 +56,17 @@ import { TAGS } from '../core/html-tag.js';
  * @param {object}   resolver
  * @param {Function} resolver.ownerOf - (anchor) => ownerKey | null
  * @param {Function} resolver.hrefFor - (owner, anchor) => href | null  (null ⇒ leave the anchor in-page)
- * @param {boolean}  [resolver.refsOnly=false] - restrict candidates to `… class="ref"` anchors (the book case).
+ * @param {boolean}  [resolver.xrefsOnly=false] - restrict candidates to `… class="xref"` anchors (the book case).
  * @returns {string} the fragment with cross-page hrefs rewritten.
  */
 export function rewriteCrossPageHrefs(
   html,
   currentOwner,
-  { ownerOf, hrefFor = (owner, anchor) => `?page=${owner}#${anchor}`, refsOnly = false } = {},
+  { ownerOf, hrefFor = (owner, anchor) => `?page=${owner}#${anchor}`, xrefsOnly = false } = {},
 ) {
-  // refsOnly matches the book-publish form `href="#X" class="ref"` exactly (the class follows the
+  // xrefsOnly matches the book-publish form `href="#X" class="xref"` exactly (the class follows the
   // href in the rendered <a>); the general form matches any same-document `href="#X"`.
-  const link = refsOnly ? / href="#([^"]+)"(?= class="ref")/ : / href="#([^"]+)"/;
+  const link = xrefsOnly ? / href="#([^"]+)"(?= class="xref")/ : / href="#([^"]+)"/;
   let lists = 0;
   return String(html).replace(TAGS, (tag, _, close, name) => {
     if (name === 'nav') lists += close ? -1 : 1;
@@ -112,7 +112,7 @@ export function routesToAddresses(html, addressOf) {
  *                                authored label was empty, fill it from `label` (the target's title).
  *   - `{ broken: true, label }`→ a broken authored link (slug resolves to no page): ALWAYS-RENDERS —
  *                                keep the label text, DROP the href (no live link), and flag it with
- *                                the `ref-error` marker class (the existing unresolved-link styling).
+ *                                the `xref-error` marker class (the existing unresolved-link styling).
  *                                Never throws; the caller logs a warning.
  *
  * Mutates the tree in place; the compiler then serializes it normally, so every node outside a resolved
@@ -132,7 +132,7 @@ export function resolvePageSlugLinksInTree(tree, resolve) {
     delete node.properties['data-page-slug']; // the build-time marker is consumed either way
     if (r.broken) {
       delete node.properties.href; // degrade: no live href
-      node.properties.className = [...(node.properties.className || []), 'ref-error'];
+      node.properties.className = [...(node.properties.className || []), 'xref-error'];
       if (empty) node.children = [{ type: 'text', value: r.label ?? slug }];
     } else {
       node.properties.href = r.href; // marker → the real URL in the caller's scheme

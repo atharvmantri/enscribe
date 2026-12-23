@@ -826,19 +826,19 @@ export:
     round-trip: degrades
 
   # ── References: LaTeX's \ref where LaTeX numbers the target as the page does ──────────────────────
-  - id: ref
-    from: ref
+  - id: xref
+    from: xref
     example: |-
       <$$ #eqn:sum | a + b = c $$>
 
-      As <ref @eqn:sum> shows.
+      As <xref @eqn:sum> shows.
     disposition: maps
     to: RawInline[format=latex]
-    back: ref
+    back: xref
     round-trip: degrades
-    note: "Where LaTeX numbers the target as the render does (a numbered display or theorem, a numbered figure or table with a caption, a section, a chapter or an appendix the render numbers, but in a book with a part the render numbers): the words the render prints round the number, and LaTeX's `\\ref` for the number, so LaTeX keeps it right. It comes back as the word, as text, and `<ref format=number>`: the page reads the same, but the link holds only the number. The import does not take the word back into the reference (ruled 2026-12-13)."
-  - id: ref-words
-    from: ref
+    note: "Where LaTeX numbers the target as the render does (a numbered display or theorem, a numbered figure or table with a caption, a section, a chapter or an appendix the render numbers, but in a book with a part the render numbers): the words the render prints round the number, and LaTeX's `\\ref` for the number, so LaTeX keeps it right. It comes back as the word, as text, and `<xref format=number>`: the page reads the same, but the link holds only the number. The import does not take the word back into the reference (ruled 2026-12-13)."
+  - id: xref-words
+    from: xref
     variant: "to a target LaTeX does not number as the render does (one the render does not number, a part and every heading of a book with a part the render numbers, a figure with no caption, a box)"
     example: |-
       <section #sec:intro | Introduction>
@@ -847,34 +847,34 @@ export:
 
       <section | Next>
 
-      As said in <ref @sec:intro>.
+      As said in <xref @sec:intro>.
     disposition: degrades
     to: RawInline[format=latex]
     message: "A cross-reference to a target LaTeX does not number as the page does is written as the words Enscribe prints for it, linked to the target (`\\hyperref`) unless it links nothing: LaTeX does not keep them up to date."
     limit: format
     back: a
     round-trip: degrades
-  - id: ref-type
-    from: ref[type]
+  - id: xref-type
+    from: xref[type]
     example: |-
       <$$ #eqn:sum | a + b = c $$>
 
-      As <ref type=see @eqn:sum> shows.
+      As <xref type=see @eqn:sum> shows.
     disposition: degrades
     to: RawInline[format=latex]
     message: "The `type` of a reference is not written."
     limit: format
-    back: ref
+    back: xref
     round-trip: degrades
-  - id: ref-unlinked
-    from: ref[link=false]
+  - id: xref-unlinked
+    from: xref[link=false]
     example: |-
       <$$ #eqn:sum | a + b = c $$>
 
-      As <ref @eqn:sum -link> shows.
+      As <xref @eqn:sum -link> shows.
     disposition: maps
     to: RawInline[format=latex]
-    back: ref
+    back: xref
     round-trip: degrades
     note: "`\\ref*`, which prints the number and links nothing, where LaTeX numbers the target as the render does; its words alone otherwise. It comes back linked."
 
@@ -1038,7 +1038,7 @@ import:
     from: Link[reference-type=ref][reference]
     example: Section~\ref{sec:m} says so. \section{M}\label{sec:m}
     disposition: maps
-    to: ref[format=number]
+    to: xref[format=number]
     note: '`\ref` and `\vref`. The author typed the word before it, which stays as written, so the reference prints its number alone (ruled 2026-12-11, Q3).'
   - id: latex-eqref
     from: Link[reference-type=eqref][reference]
@@ -1048,26 +1048,26 @@ import:
       a = b
       \end{equation}
     disposition: maps
-    to: ref[format=number]
+    to: xref[format=number]
     note: Written in parentheses, as `\eqref` prints it.
   - id: latex-autoref
     from: Link[reference-type=ref+label][reference]
     example: See \cref{sec:m}. \section{M}\label{sec:m}
     disposition: maps
-    to: ref
+    to: xref
     note: '`\autoref` and `\cref`, which print the word themselves: the reference prints Enscribe''s word and number, in small letters, as cleveref writes it.'
   - id: latex-ref-list
     from: Link[reference-type=ref+label][reference]
     variant: naming several labels (`\cref{a,b}`)
     example: See \cref{sec:m,sec:n}. \section{M}\label{sec:m} \section{N}\label{sec:n}
     disposition: maps
-    to: ref
+    to: xref
     note: One reference for each label, joined by commas and a last "and", as cleveref joins them.
   - id: latex-autoref-capital
     from: Link[reference-type=ref+Label][reference]
     example: \Cref{sec:m} says so. \section{M}\label{sec:m}
     disposition: degrades
-    to: ref
+    to: xref
     message: The capital of `\Cref` is not kept; the reference prints Enscribe's word in small letters.
     limit: language
     note: "The loss is tracked as #558."

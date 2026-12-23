@@ -115,7 +115,7 @@ export async function run() {
     'a link':                   '<a https://example.org/ \\| text>',
     'a tag, long form':         '<b>bold</b>',
     'a tag, escaped pipe':      '<b \\| bold>',
-    'a cross-reference':        'see <ref @sec:here>',
+    'a cross-reference':        'see <xref @sec:here>',
     'markup beside plain text': 'plain *and* stressed',
   };
   for (const [spelling, write] of Object.entries(SPELLINGS)) {

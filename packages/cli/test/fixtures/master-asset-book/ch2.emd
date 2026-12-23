@@ -2,7 +2,7 @@
 
 # Results
 
-Cross-chapter reference: see <ref @fig:scatter> for the scatter plot declared back
+Cross-chapter reference: see <xref @fig:scatter> for the scatter plot declared back
 in the methods chapter.
 
 <fig src="@fig:scatter" | A scatter plot declared in the methods chapter.>

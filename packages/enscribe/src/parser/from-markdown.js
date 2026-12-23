@@ -637,7 +637,7 @@ function exitEnscribeLongFormOpen(token) {
     node.positional = parsed.positional
     node.booleans = parsed.booleans
     node.kwargs = parsed.kwargs
-    // #171: carry @ref attributes from the opener — long-form `<ref @id>…</ref>`
+    // #171: carry @ref attributes from the opener — long-form `<xref @id>…</xref>`
     // must not silently drop the reference. Defaults to [] (canonical shape).
     node.atRefs = parsed.atRefs ?? []
     // The arguments as written, as a short-form node keeps them (a <cite> reads its interior from them):

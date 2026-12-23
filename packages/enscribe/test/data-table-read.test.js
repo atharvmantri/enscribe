@@ -205,7 +205,7 @@ test('#862 — a file that cannot be found is said twice', () => {
   saidTwice(r, 'Table: Enscribe cannot find the file nothere.csv.');
 });
 test('a table that cannot be read keeps its caption, its number and its references', () => {
-  const r = render('<table #tab:g src=gone.csv caption="Gone" />\n\nSee <ref @tab:g>.\n');
+  const r = render('<table #tab:g src=gone.csv caption="Gone" />\n\nSee <xref @tab:g>.\n');
   assert.equal(r.tables[0].caption, 'Table 1. Gone', 'the table keeps its caption and number');
   assert.ok(/<a [^>]*href="#tab:g"[^>]*>table 1<\/a>/.test(r.html), 'a reference to it resolves');
 });

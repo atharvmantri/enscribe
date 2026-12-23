@@ -88,24 +88,24 @@ She said <q | hello> in passing.
 <i | Browsers automatically render \<q\> with quotation marks. Authors
 do not include quotation marks in the content.>
 
-<# #ag-ref | <`<ref>`> #>
+<# #ag-xref | <`<xref>`> #>
 
-Compiles to eHTML <`<ref>`>.
+Compiles to eHTML <`<xref>`>.
 
-<``` #code:ag-ref-1 enscribe |
+<``` #code:ag-xref-1 enscribe |
 <fig #fig:scatter | A scatter plot of the results.>
-See <ref @fig:scatter> for details.
+See <xref @fig:scatter> for details.
 ```>
 
-<minipage #mp:ag-ref-1 -numbered>
+<minipage #mp:ag-xref-1 -numbered>
 <fig #fig:scatter | A scatter plot of the results.>
-See <ref @fig:scatter> for details.
+See <xref @fig:scatter> for details.
 </minipage>
 
 <i | Canonical form: @id prefix (@ references; # would declare an id on the
-\<ref\> itself). A \<ref\> resolves only against a target in scope, so the
-demo declares \<fig #fig:scatter\> first; the ref-resolution plugin then
-replaces the \<ref\> node with a \_\_ref-marker before hast conversion, and
+\<xref\> itself). An \<xref\> resolves only against a target in scope, so the
+demo declares \<fig #fig:scatter\> first; the xref-resolution plugin then
+replaces the \<xref\> node with a \_\_xref-marker before hast conversion, and
 the handler renders an \<a\> whose text ("figure 1") is computed from the
 target's kind and number. Prefix word is lowercase, from the
 DEFAULT\_PREFIXES dictionary keyed by id prefix.>

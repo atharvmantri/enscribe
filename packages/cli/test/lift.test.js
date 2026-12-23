@@ -70,7 +70,7 @@ export function run_tests() {
     'figure + table + theorem':
       '<fig #fig:x src=a.png | A caption.>\n\n<table csv #tab:y caption="Data" |\na,b\n1,2\n>\n\n<theorem #thm:z name="Pyth" | The statement.>',
     'citations + refs + notes':
-      'See <ref @fig:x> and <cite @smith2020, @jones2019>.<note | A footnote.>',
+      'See <xref @fig:x> and <cite @smith2020, @jones2019>.<note | A footnote.>',
     'special characters in prose':
       'Compare a < b and use a pipe and backslash carefully.',
     'data + library + bibliography':
@@ -140,10 +140,10 @@ export function run_tests() {
     console.log('PASS: round-trip — #457 self-closing <fig caption/> preserves its caption');
 
     // Genuinely-empty self-closing tags are untouched — they still serialize `… />`.
-    const empties = 'Text <cite @a> and <ref @f>.<hr />\n\n<data>\n<library |\n@misc{a, title={T}, year={2020}}\n>\n</data>';
+    const empties = 'Text <cite @a> and <xref @f>.<hr />\n\n<data>\n<library |\n@misc{a, title={T}, year={2020}}\n>\n</data>';
     const liftedEmpty = lift(empties);
     assert.ok(/<hr \/>/.test(liftedEmpty), '#457: an empty self-closing <hr /> still self-closes');
-    assert.ok(/<cite @a>/.test(liftedEmpty) && /<ref @f>/.test(liftedEmpty), '#457: attribute-only cite/ref are unchanged');
+    assert.ok(/<cite @a>/.test(liftedEmpty) && /<xref @f>/.test(liftedEmpty), '#457: attribute-only cite/ref are unchanged');
     console.log('PASS: round-trip — #457 empty self-closing tags still self-close (no false positives)');
   }
 

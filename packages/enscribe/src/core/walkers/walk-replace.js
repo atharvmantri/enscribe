@@ -17,7 +17,7 @@
 //
 // Taken from the guarded copy in cite-resolution.js (the one walker that
 // correctly skipped opaque content) and generalized over tagname. The
-// ref-resolution.js copy previously lacked the !isOpaqueContent guard; the
+// xref-resolution.js copy previously lacked the !isOpaqueContent guard; the
 // note-placement.js copy (walkAndSplice) used a slightly different signature
 // (noteMap + createMarker instead of a single process callback). All three
 // now delegate here.

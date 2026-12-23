@@ -4,8 +4,8 @@
 <chapter #ch:methods | Methods>
 
 A book with no `<config number-sections>` — the default since #246/core. Headings carry no number, and a
-cross-reference to a heading shows its TITLE: see <ref @sec:setup> and <ref @ch:results>. Float numbering is
-independent and stays on, so a reference to a figure still resolves: <ref @fig:plot>.
+cross-reference to a heading shows its TITLE: see <xref @sec:setup> and <xref @ch:results>. Float numbering is
+independent and stays on, so a reference to a figure still resolves: <xref @fig:plot>.
 
 <section #sec:setup | Setup>
 
@@ -15,4 +15,4 @@ Setup details, used throughout.
 
 <chapter #ch:results | Results>
 
-The results build on the approach in <ref @ch:methods>.
+The results build on the approach in <xref @ch:methods>.

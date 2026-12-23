@@ -35,7 +35,7 @@ Custom elements added:
 - Title and subtitle vocabulary (`<article-title>`, `<section-title>`, etc.) — HTML has no first-class concept of these.
 - Section depth ladder (`<sub-section>`, `<sub-sub-section>`) — HTML's `<section>` is recursive, but enscribe uses named depth (see Rule 3 below).
 - Academic constructs (`<theorem>`, `<proof>`, `<lemma>`, `<corollary>`) — reserved eHTML names whose per-element specs are open work in the roadmap.
-- Citation and cross-reference vocabulary (`<cite>` already exists in HTML but with weak semantics; enscribe uses it with `data-*` attributes; `<ref>` for cross-references is custom).
+- Citation and cross-reference vocabulary (`<cite>` already exists in HTML but with weak semantics; enscribe uses it with `data-*` attributes; `<xref>` for cross-references is JATS's name; see "A cross-reference is `xref`" below).
 
 **Corollary — names HTML reserves for foreign content are off-limits (#466).** eHTML is HTML-parseable by design, so an eHTML element name must not be one that flips an HTML parser into a foreign-content insertion mode. **`<math>`** is exactly such a name: it is the reserved **MathML** root, so a conformant HTML parser enters MathML foreign-content mode at `<math>` and foster-parents out any non-MathML children — which ejects the KaTeX HTML enscribe puts inside a display-math wrapper. The canonical eHTML element for displayed math is therefore **`<display-math>`** (hyphenated per Rule 1, and the name the import paths already mint); **`<math>` is an authoring alias** that the normalize-to-canonical gate rewrites to `<display-math>` (the same alias/gate pairing as `figure → fig`), so no HTML-parsed artifact — rendered *or* archival — ever carries a literal `<math>` tag. **`<mathml>` is reserved** as the future element for real **MathML passthrough** (which, unlike KaTeX-HTML display math, *would* legitimately emit a valid `<math>` MathML subtree); it is named and reserved here, not built. The same caveat applies to any future name that collides with the HTML foreign-content set (the MathML and SVG element names).
 
@@ -76,7 +76,7 @@ The rule is binding, not advisory. Before specifying a new eHTML element:
 
 1. Find the corresponding element in the reference mirrors (or determine that none of them names the concept). JATS's Tag Library is the most-developed place to look; TEI's Guidelines and the RASH / Scholarly-HTML models cover the same ground and are consulted alongside it.
 2. Adopt the naming the mirrors converge on where it makes sense, adjusted for HTML conventions and the container-role rule (Rule 1). For instance, JATS's `<article-title>` becomes enscribe's `<article-title>` directly; JATS's `<sec><title>` pattern becomes enscribe's `<section-title>` (because enscribe uses named depth, not nested `<sec>` with `<title>`). Where the mirrors disagree, prefer a name that stays expressible across them.
-3. Adopt sensible attribute conventions from the mirrors. For example, JATS uses `<xref ref-type="bibr">` for citations and `<xref ref-type="fig">` for figure references; enscribe may use `<ref>` (for brevity) but could carry the same `ref-type` attribute, or use `data-ref-type`, depending on what the interpreter needs.
+3. Adopt sensible attribute conventions from the mirrors. For example, JATS uses `<xref ref-type="bibr">` for citations and `<xref ref-type="fig">` for figure references; Enscribe takes JATS's name `<xref>` for a cross-reference, and its page carries the kind in `data-xref-type`.
 4. Document any deliberate divergences in the spec for that element, with rationale.
 
 **Boolean attributes are named in the positive and record the deviation from their default.** A boolean
@@ -101,6 +101,45 @@ The HTML an author writes follows one more rule, rule 3 of `ehtml-spelling.md`: 
 written `emd-` followed by its name here (`<emd-fig>`, `<emd-section>`), and a tag that is plain HTML is
 written with HTML's own name (`<p>`, `<i>`). Each element's written name is its `html_name` in
 `packages/ehtml/elements/`.
+
+## A cross-reference is `xref`
+
+A cross-reference points at a numbered element of the same document: `<xref @fig:cup>`. Its entry is
+`packages/ehtml/elements/xref.md`. Its shorthand tag is `<xref>`, and the HTML an author writes is `<emd-xref>`. The name
+is JATS's own: a JATS cross-reference is `<xref>` too.
+
+Every name of Enscribe's own for a cross-reference says `xref`:
+
+| What | Name |
+|---|---|
+| the setting for the word a kind prints | `xref-prefix-<kind>`, as in `<config xref-prefix-fig="Fig." />` |
+| the page's link, and its link to a missing target | `<a class="xref">`, `<a class="xref-error">` |
+| the page's element for a cross-reference written with `-link` | `<xref>`, the entry's `html_output.element` |
+| the page's attributes | `data-xref-type`, `data-xref-format` |
+| the mark a missing target prints | `??xref: eqn:missing??` |
+| the kinds of message | `xref:target-not-found`, `xref:no-id`, `xref:no-number`, `xref:invalid-format` |
+| the step that resolves cross-references, and its files | `xref-resolution.js`, `handlers/xref.js`, `core/xref-prefixes.js`, `lib/xref-registry.js` |
+| the internal markers | `__xref-marker`, `__xref-error` |
+
+Until version 0.6.0 the tag was `<ref>`. The old name is not an alias. A document that says `<ref @fig:cup>` gets what
+any unknown tag gets, and `ref-prefix-fig` gets what any unknown setting gets.
+
+These names hold `ref` and stay, because each is another format's name or another thing:
+
+| Name | Why it stays |
+|---|---|
+| JATS's `<ref>`, `ref-type`, `<ref-list>`, the JATS DTD files and the script that fetches them | JATS's own names: `<ref>` is a work in JATS's list of references |
+| LaTeX's `\ref` and `\eqref`, and the test files named for them (`ref.tex`) | LaTeX's own commands |
+| bookdown's `\@ref(fig:x)` and `(ref:label)` | bookdown's own forms |
+| Pandoc's `refs` block, its `reference-type=ref`, Quarto's `resolveRefs` | Pandoc's and Quarto's own names |
+| the bibliography's ids, `ref-smith2020` | a work in the list of references, as Pandoc's citeproc names it |
+| the `@` sign's names, such as `atRefs` | `<cite @smith2023>` fills them as `<xref @fig:x>` does |
+| `REF_KWARG_BY_TAG`, a note marker's `refId` and its id `noteref-1` | they serve notes as well |
+| a dataset's or a picture's reference: `ref` in an asset's error, its page attribute `data-ref` | a reference to data, not to a numbered element |
+| Markdown's reference link, `[ref]: https://…` | Markdown's own form |
+| Word's relationship ids, `r:embed` | Word's own names |
+| the English word "reference" | a word, not a name |
+| `notes/archive` and `CHANGELOG.md` | records of past releases, under the names those releases had |
 
 ## Two compilation targets
 

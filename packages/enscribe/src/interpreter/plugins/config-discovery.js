@@ -75,7 +75,7 @@ export function enscribeConfigDiscovery() {
         // seam with the authored position. #529: and it is no setting, as a retired word is,
         // so every reader applies its own default, as the warning says, and no reader is
         // ever given a value its key does not accept. Key validation stays at the normalize
-        // gate; ref-prefix-* wildcards and free-valued keys pass untouched.
+        // gate; xref-prefix-* wildcards and free-valued keys pass untouched.
         const problem = validateConfigValue(key, value);
         if (problem) { file?.message?.(problem, node, 'config:invalid-value'); config.delete(key); continue; }
         // Later entries override earlier entries for the same key.

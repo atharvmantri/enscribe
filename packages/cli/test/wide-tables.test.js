@@ -38,7 +38,7 @@ A paragraph before the table, long enough to show where the reading column ends 
 
 | Source form | Case | Enscribe | Disposition | What is lost | Reported |
 |---|---|---|---|---|---|
-| \`MacroAlreadyDefined[command=\\examplecommand]\` | a command defined twice in one preamble | \`proposition[numbered=false]\` | degrades | The second definition is kept; see <ref @sec:narrow>. | yes |
+| \`MacroAlreadyDefined[command=\\examplecommand]\` | a command defined twice in one preamble | \`proposition[numbered=false]\` | degrades | The second definition is kept; see <xref @sec:narrow>. | yes |
 | \`RawInline[format=tex]\` | raw text in a paragraph | \`inline-code[format=tex]\` | maps | Nothing. | no |
 | \`Span.smallcaps[lang=fr]\` | a span with a language | \`span[lang=fr].smallcaps\` | maps with a choice | The class and the language are kept. | no |
 | \`Div.callout-note[collapse=true]\` | a folded callout | \`aside[type=note]\` | degrades | It is no longer folded. | yes |

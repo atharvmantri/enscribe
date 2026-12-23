@@ -19,7 +19,7 @@
 //     (one shared <data> harvest via the anonymous enscribeDataIndexes
 //     wrapper), enscribeNotes (register-only), enscribeNumbering
 //     (register-only), an anonymous enscribeApplyNumbers plugin that calls
-//     numberRegistry() and fillNumbering, enscribeRefResolution,
+//     numberRegistry() and fillNumbering, enscribeXrefResolution,
 //     enscribeCiteResolution, enscribeNotePlacement, enscribeBibliography.
 //   - A custom compiler that converts the final mdast → hast → HTML string
 //     via mdast-util-to-hast (with the enscribeTag custom handler),
@@ -144,7 +144,7 @@ import { enscribeSrcRebase } from './plugins/src-rebase.js';
 // markdown list node, reusing the existing list render + JATS mapping.
 import { enscribeListStructuring } from './plugins/list-structuring.js';
 // #21: opt-in Enscribe inline markup in data-format table cells. Runs in the
-// mdast phase so cell <ref>/<cite> become tree-resident before resolution.
+// mdast phase so cell <xref>/<cite> become tree-resident before resolution.
 import { enscribeTableCellParse } from './plugins/table-cell-parse.js';
 import { enscribeNotes } from './plugins/notes.js';
 // Phase 5 slice 5c (2026-05-28): re-export enscribeNotePlacement so the
@@ -154,7 +154,7 @@ import { enscribeNotePlacement } from './plugins/note-placement.js';
 import { buildCitationIndex, collectDataNodes, enscribeLibraryLoad } from './plugins/library-load.js';
 import { buildAssetIndex, enscribeAssetResolution } from './plugins/asset-load.js';
 import { enscribeNumbering, fillNumbering, numberSections } from './plugins/numbering.js';
-import { enscribeRefResolution } from './plugins/ref-resolution.js';
+import { enscribeXrefResolution } from './plugins/xref-resolution.js';
 import { enscribeMinipageGuard } from './plugins/minipage-guard.js';
 import { projectMinipageBody, walkMinipageNodes, MAX_MINIPAGE_DEPTH, minipageDepthErrorNode, qualifyScopeIds, minipageScopeSlug } from './lib/minipage.js';
 import { enscribeCiteResolution } from './plugins/cite-resolution.js';
@@ -260,7 +260,7 @@ export { readLinkTarget, contentAttributesOf, languageOf } from './plugins/norma
 export { leadingChildOf } from './plugins/normalize-to-canonical.js';   // the child a body may open with (an exhibit's <caption>); the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
-export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeRefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, parseTsv, isMarkdownTableFormat, formatScopedNumber };
+export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, parseTsv, isMarkdownTableFormat, formatScopedNumber };
 
 // ─── KaTeX CSS ────────────────────────────────────────────────────────────────
 
@@ -335,14 +335,14 @@ export const TIPPY_CDN_LIGHT_BORDER_URL = `https://unpkg.com/tippy.js@6.3.7/them
  * output — are byte-identical; this only removes redundant traversals.
  *
  * @param {object} root  hast root (or any node)
- * @returns {{ math: boolean, notes: boolean, refLinks: boolean,
+ * @returns {{ math: boolean, notes: boolean, xrefLinks: boolean,
  *             citeLinks: boolean, dslNames: Set<string> }}
  */
 function detectAssets(root) {
   const found = {
     math: false,
     notes: false,
-    refLinks: false,
+    xrefLinks: false,
     citeLinks: false,
     dslNames: new Set(),
   };
@@ -354,8 +354,8 @@ function detectAssets(root) {
         found.math = true;
       } else if (tag === 'sup' && props.dataNoteId) {
         found.notes = true;
-      } else if (tag === 'a' && Array.isArray(props.className) && props.className.includes('ref')) {
-        found.refLinks = true;
+      } else if (tag === 'a' && Array.isArray(props.className) && props.className.includes('xref')) {
+        found.xrefLinks = true;
       } else if (tag === 'cite' && Array.isArray(props.className) && props.className.includes('cite')) {
         found.citeLinks = true;
       }
@@ -825,7 +825,7 @@ export function enscribeRendering(options = {}) {
   //     no-format raw-HTML grid escape hatch stamps `_htmlTable` (#108, the form the JATS importer
   //     serializes complex tables to — closing the import-jats --emd → render round-trip). Runs after
   //     the data store is built and BEFORE notes, numbering, and ref/cite resolution, so any <note> /
-  //     <ref> / <cite> in an opted-in cell is tree-resident when those passes run — the shared walkers
+  //     <xref> / <cite> in an opted-in cell is tree-resident when those passes run — the shared walkers
   //     (discover / walkReplace) descend the stamped cells, so cell footnotes register/number/hoist and
   //     cell refs/cites resolve exactly like body ones.
   this.use(enscribeTableCellParse, { assetsDir });
@@ -887,7 +887,7 @@ export function enscribeRendering(options = {}) {
   //    own numbering / notes / refs / cites internally and we splice the resolved
   //    eHTML mdast onto node.minipageResolved for the compile-time handler.
   //
-  //    Runs BEFORE step 9 so the parent's ref-resolution then walks past each
+  //    Runs BEFORE step 9 so the parent's xref-resolution then walks past each
   //    minipage as an opaque black box (its body, still the raw string on
   //    node.content with isOpaqueContent set, is skipped; the resolved body lives
   //    on the side-channel field the walks don't traverse). A nested minipage in a
@@ -897,7 +897,7 @@ export function enscribeRendering(options = {}) {
     return (tree, file) => {
       const depth = file?.data?.[ENSCRIBE_MINIPAGE_DEPTH] ?? 0;
       // The parent registry is COMPLETE here (step 8 numbered it). Seed it into
-      // each sealed sub-run read-through (one-way): a body <ref> to a DOCUMENT
+      // each sealed sub-run read-through (one-way): a body <xref> to a DOCUMENT
       // label resolves (outbound), but the child's own labels and counters stay
       // private — they never merge up, so inbound stays forbidden and numbering
       // stays private. See makeReadThroughRegistry.
@@ -909,7 +909,7 @@ export function enscribeRendering(options = {}) {
           if (typeof file?.message === 'function') {
             // #427 sweep: name the rule (minipage:nesting-too-deep) so the summary buckets it by
             // rule, not the fallback `message` class — the §8-spirit inventory found this producer
-            // unnamed alongside ref-resolution. Latent (it fires only past MAX_MINIPAGE_DEPTH, which
+            // unnamed alongside xref-resolution. Latent (it fires only past MAX_MINIPAGE_DEPTH, which
             // the docs build never reaches), but named now so it never lands in the fallback bucket.
             file.message(`minipage nesting exceeds the maximum depth (${MAX_MINIPAGE_DEPTH})`, node, 'minipage:nesting-too-deep');
           }
@@ -977,9 +977,9 @@ export function enscribeRendering(options = {}) {
     };
   });
 
-  // 9. Ref resolution: replace <ref> nodes with __ref-marker or __ref-error.
+  // 9. Ref resolution: replace <xref> nodes with __xref-marker or __xref-error.
   //    <note> nodes are still in the tree, so refs inside notes resolve naturally.
-  this.use(enscribeRefResolution);
+  this.use(enscribeXrefResolution);
 
   // 10. Cite resolution: replace <cite> nodes with __cite-marker or __cite-error.
   //    <note> nodes are still in the tree, so cites inside notes resolve in
@@ -1194,7 +1194,7 @@ export function enscribeRendering(options = {}) {
   // (`assets`); the unshift uses a separate local array (formerly a shadowing `const
   // assets` — kept distinct here). CSS-first ordering within the bundle.
   function injectHoverPreview(hast, assets) {
-    if (hoverMode !== 'skip' && (assets.notes || assets.refLinks || assets.citeLinks)) {
+    if (hoverMode !== 'skip' && (assets.notes || assets.xrefLinks || assets.citeLinks)) {
       const hoverAssets = buildHoverPreviewAssets(hoverMode);
       hast.children.unshift(...hoverAssets);
     }
@@ -1503,7 +1503,7 @@ const registersOnParser = () => unified().use(remarkParse).use(languageParser())
  * tree where markdown/sigil authored forms have been coerced to canonical
  * eHTML `enscribeTag` nodes, but BEFORE the structural plugins restructure it
  * — sections are not yet nested, and refs/cites/notes are not yet resolved (so
- * `<ref>`/`<cite>`/`<note>` remain as authorable tags). This is the input the
+ * `<xref>`/`<cite>`/`<note>` remain as authorable tags). This is the input the
  * `enscribe lift` CLI command serializes back to canonical source.
  *
  * It reuses the same parse + recursive-content + normalize assembly that
@@ -1619,16 +1619,16 @@ export { assembleMasterDocument, assembleRecordingReads, spliceBookInterstitial,
 // #626: the one reader of a library or a table's data, and the run's record of what it read
 // (delivery-modes.md §"What travels with a document").
 export { readNamedFile, recordAssemblyRead, missedReads, filesReadRecord } from './lib/named-files.js';
-// Lazy live book rendering, L1 (#204): the engine foundation. harvestCrossRefRegistry
+// Lazy live book rendering, L1 (#204): the engine foundation. harvestXrefRegistry
 // reads anchor -> {number, title, type} off the numbered runSync tree (for L3 cross-
 // chapter preview); renderChapter projects one <book-part> to its HTML fragment,
 // byte-identical to its in-context full-render fragment (the per-chapter render the
 // live lazy path, L2, drives).
-export { harvestCrossRefRegistry } from './lib/cross-ref-registry.js';
+export { harvestXrefRegistry } from './lib/xref-registry.js';
 export { renderChapter, extractBookPart } from '../master-document/render-chapter.js';
-export { ENSCRIBE_CROSSREF_REGISTRY, ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
+export { ENSCRIBE_XREF_REGISTRY, ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
 // #300 slice 2: the static website composition builder pre-seeds each page's numbering registry with
-// a read-through over the merged SITE registry, so a cross-page <ref> resolves to its target's NATIVE
+// a read-through over the merged SITE registry, so a cross-page <xref> resolves to its target's NATIVE
 // number (the page numbered itself) — the minipage outbound-ref mechanism, reused site-wide.
 export { makeReadThroughRegistry, ensureRegistry } from '../core/registry.js';
 // Publishing, P1 (#205): the static separate-pages book build — one standalone HTML
@@ -1663,7 +1663,7 @@ export { renderNotFoundView, notFoundViewHtml, pageErrorViewHtml, NOT_FOUND_SLUG
 export { composeSiteRegistry, seedOf } from '../master-document/compose-site.js';
 // The file a book's chapter is written in, by its address (#718): what its editor shows.
 export { fileOfChapter } from '../master-document/book-scaffold.js';
-// The cross-page LINK LAYER — one home for both resolvers: the href-only cross-page <ref> rewriter
+// The cross-page LINK LAYER — one home for both resolvers: the href-only cross-page <xref> rewriter
 // (rewriteCrossPageHrefs, shared by the live SPA, the separate-pages book publish, and the static
 // website) and the structural <a {slug}> page-link resolver (resolvePageSlugLinksInTree — #318, a
 // render-time hast tree-pass; the compiler above runs it, both surfaces inject the resolver on

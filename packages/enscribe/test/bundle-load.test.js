@@ -88,10 +88,10 @@ export async function run() {
   // #690: the hover previews' library can be inside a page in a browser too. 'inline' read the library
   // from node_modules, so it threw in the bundle, and a page built to work offline linked it from the web.
   // One path, one result: the bundle gives, byte for byte, what Node gives for `enscribe render`.
-  const withRef = '<section #sec:a | A>\n\nSee <ref @sec:a>.';
+  const withXref = '<section #sec:a | A>\n\nSee <xref @sec:a>.';
   const inlineHover = { embedResources: false, hoverPreviewMode: 'inline', dslMode: 'live-link' };
-  const inBrowser = enscribe.render(withRef, inlineHover);
-  assert.equal(inBrowser, String(buildEnscribePipeline(inlineHover).processSync(withRef)),
+  const inBrowser = enscribe.render(withXref, inlineHover);
+  assert.equal(inBrowser, String(buildEnscribePipeline(inlineHover).processSync(withXref)),
     "bundle-load(hover): hoverPreviewMode 'inline' differs between the browser bundle and Node (#690)");
   assert.ok(inBrowser.includes('tippy') && !inBrowser.includes('unpkg.com'),
     'bundle-load(hover): the library is inside the page and nothing of it is linked from the web (#690)');

@@ -2,16 +2,16 @@
 <title | Cross-references, footnotes, and table rows>
 <author | Test Author>
 <abstract |
-This abstract refers to <ref @fig:elephant> and <ref @eqn:euler>, with a
+This abstract refers to <xref @fig:elephant> and <xref @eqn:euler>, with a
 footnote<note | An abstract-level footnote.>.
 >
 </meta>
 
 <section #sec:intro | Introduction>
 
-A paragraph that references <ref @sec:intro> itself, plus
-<ref @fig:elephant>, <ref @eqn:euler>, <ref @tab:demo>, and
-<ref @thm:pyth>. It also has a foot-placed footnote
+A paragraph that references <xref @sec:intro> itself, plus
+<xref @fig:elephant>, <xref @eqn:euler>, <xref @tab:demo>, and
+<xref @thm:pyth>. It also has a foot-placed footnote
 here<note placement=foot |A foot-placed footnote in body text.> which collects
 per-section, plus an endnote<note | A regular endnote.>.
 

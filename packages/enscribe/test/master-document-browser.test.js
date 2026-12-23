@@ -2,7 +2,7 @@
 // browser entry (renderMasterAsync), against a stubbed global.fetch + document
 // (no live network; deterministic). This is the browser counterpart of the CLI
 // master-document test: same master + child sources, same byte-exact cross-file
-// assertions (continuous figure/section numbering, cross-file <ref> resolution),
+// assertions (continuous figure/section numbering, cross-file <xref> resolution),
 // proving the browser path produces the same assembled output as the CLI build.
 //
 // The child sources are the shared canonical fixtures at
@@ -100,21 +100,21 @@ export async function run() {
 
     // ── cross-file cross-REFERENCES resolve across boundaries (back/forward/section)
     {
-      assert.ok(html.includes('<a href="#fig:gamma" class="ref">figure 3</a>'),
-        'browser cross-file: a <ref> in alpha.emd resolves FORWARD to the figure in gamma.emd');
-      assert.ok(html.includes('<a href="#fig:alpha" class="ref">figure 1</a>'),
-        'browser cross-file: a <ref> in beta.emd resolves BACKWARD to the figure in alpha.emd');
-      assert.ok(html.includes('<a href="#fig:beta" class="ref">figure 2</a>'),
-        'browser cross-file: a <ref> in gamma.emd resolves backward to the figure in beta.emd');
-      assert.ok(html.includes('<a href="#sec:alpha" class="ref">section 1</a>'),
-        'browser cross-file: a <ref> resolves to a SECTION that lives in another file');
+      assert.ok(html.includes('<a href="#fig:gamma" class="xref">figure 3</a>'),
+        'browser cross-file: a <xref> in alpha.emd resolves FORWARD to the figure in gamma.emd');
+      assert.ok(html.includes('<a href="#fig:alpha" class="xref">figure 1</a>'),
+        'browser cross-file: a <xref> in beta.emd resolves BACKWARD to the figure in alpha.emd');
+      assert.ok(html.includes('<a href="#fig:beta" class="xref">figure 2</a>'),
+        'browser cross-file: a <xref> in gamma.emd resolves backward to the figure in beta.emd');
+      assert.ok(html.includes('<a href="#sec:alpha" class="xref">section 1</a>'),
+        'browser cross-file: a <xref> resolves to a SECTION that lives in another file');
       console.log('PASS: #194 — cross-references resolve across file boundaries (browser)');
     }
 
     // ── an unresolved cross-ref still renders visibly (always-renders) ───────────
     {
-      assert.ok(html.includes('class="ref-error"') && html.includes('??ref: fig:missing??'),
-        'browser cross-file: an unresolved <ref> renders a visible error marker, not a crash');
+      assert.ok(html.includes('class="xref-error"') && html.includes('??xref: fig:missing??'),
+        'browser cross-file: an unresolved <xref> renders a visible error marker, not a crash');
       console.log('PASS: #194 — unresolved cross-ref renders visibly (browser)');
     }
 
@@ -189,14 +189,14 @@ export async function run() {
       'browser book routes preface→front, two chapters→body, appendix→back');
     console.log('PASS: Slice B — browser renderMasterAsync assembles a book master into one <book>');
 
-    // Per-chapter numbering + a cross-chapter <ref> resolve over the assembled tree.
+    // Per-chapter numbering + a cross-chapter <xref> resolve over the assembled tree.
     assert.ok(/Figure 1\.1\./.test(book) && /Figure 2\.1\./.test(book),
       'browser book: per-chapter figure numbering (chapter 1 → 1.1, chapter 2 → 2.1)');
-    assert.ok(book.includes('<a href="#fig:transect" class="ref">figure 1.1</a>'),
-      'browser book: a cross-chapter <ref> in chapter 2 resolves to chapter 1\'s figure 1.1');
+    assert.ok(book.includes('<a href="#fig:transect" class="xref">figure 1.1</a>'),
+      'browser book: a cross-chapter <xref> in chapter 2 resolves to chapter 1\'s figure 1.1');
     assert.ok(!book.includes('child fallback'),
       'browser book: the master pipe titles override each child file title (no fallback leak)');
-    console.log('PASS: Slice B — browser book: per-chapter numbering + cross-chapter <ref> resolve');
+    console.log('PASS: Slice B — browser book: per-chapter numbering + cross-chapter <xref> resolve');
   } finally {
     restoreStubs(bookOrig);
   }

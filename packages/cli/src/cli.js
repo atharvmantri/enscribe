@@ -183,7 +183,7 @@ Takes Enscribe source and lowers canonical named tags to their shorter forms:
 sections become sigils (\`<# Title #>\`); with --markdown, headings and bold /
 italic / strike also become markdown (\`# Title\`, \`**bold**\`, \`*italic*\`,
 \`~~struck~~\`). Elements with no shorter form (\`<u>\`, \`<q>\`, \`<a>\`,
-\`<note>\`, \`<cite>\`, \`<ref>\`, the theorem family, …) stay in Enscribe form,
+\`<note>\`, \`<cite>\`, \`<xref>\`, the theorem family, …) stay in Enscribe form,
 so the output is "as short as possible", not pure markdown.
 
 Usage:

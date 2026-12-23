@@ -13,7 +13,7 @@ enscribe_attributes:
     maps_to: id
     notes: |
       Optional id, useful for cross-referencing the term-introduction
-      from later prose (e.g. <ref @term:eigenvector>).
+      from later prose (e.g. <xref @term:eigenvector>).
   classes:
     maps_to: class
 content:
@@ -76,7 +76,7 @@ Optionally with an id for cross-reference:
 An <term #term:eigenvector | eigenvector> is a non-zero vector ...
 ```
 
-The id-carrying first introduction is the conventional pattern: define once with an id; reference back to it from later prose with `<ref @term:eigenvector>` (when ref / term integration lands).
+The id-carrying first introduction is the conventional pattern: define once with an id; reference back to it from later prose with `<xref @term:eigenvector>` (when xref / term integration lands).
 
 ## JATS mapping
 

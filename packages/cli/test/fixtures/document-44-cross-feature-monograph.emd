@@ -48,7 +48,7 @@ The equal-tempered scale divides the octave into twelve equal ratios:
 <$$ #eqn:equal | f_n = f_0 \cdot 2^{n/12} $$>
 
 Benson's treatment <cite @Benson2007> develops this from first principles. A
-reference to <ref @thm:octave> resolves to the theorem above.<note | A foundations footnote, collected at the end of chapter 1.>
+reference to <xref @thm:octave> resolves to the theorem above.<note | A foundations footnote, collected at the end of chapter 1.>
 
 <fig #fig:keyboard src=keyboard.png | One octave of a piano keyboard.>
 
@@ -58,7 +58,7 @@ This chapter has its own author — the edited-volume case — distinct from the
 book-level author.
 
 Small whole-number ratios sound consonant. The just-intonation intervals are
-collected in <ref @tab:ratios>.
+collected in <xref @tab:ratios>.
 
 <csv #tab:ratios caption="Just-intonation interval ratios.">
 interval,ratio,cents
@@ -99,9 +99,9 @@ K:C
 C C G G | A A G2 | F F E E | D D C2 |
 </abc>
 
-Cross-references <ref @fig:circle> and <ref @fig:tune> resolve to the two
+Cross-references <xref @fig:circle> and <xref @fig:tune> resolve to the two
 figures in this chapter.<note | A structure footnote, collected at the end of chapter 3.>
 
 <appendix | Notation and Sources>
 This appendix lives in book-back. The interval names follow the usual Western
-convention; the frequency model is the equal-tempered one of <ref @eqn:equal>.<note | An appendix footnote, collected at the end of the appendix book-part.>
+convention; the frequency model is the equal-tempered one of <xref @eqn:equal>.<note | An appendix footnote, collected at the end of the appendix book-part.>

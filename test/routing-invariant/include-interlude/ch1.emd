@@ -2,4 +2,4 @@
 
 # Opening
 
-The interlude figure is <ref @fig:interlude>, and the second chapter's figure is <ref @fig:second>.
+The interlude figure is <xref @fig:interlude>, and the second chapter's figure is <xref @fig:second>.

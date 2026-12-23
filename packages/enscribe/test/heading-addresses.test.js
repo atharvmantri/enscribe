@@ -168,7 +168,7 @@ export function run() {
 
   // ── The sign, and the heading's words wherever they are read again ─────────────────────────────────────────
   {
-    const source = article('<# #sec:own | The <i | first> one #>\n\nSee <ref @sec:own>.\n\n<## A & B ##>\n\nText.\n\n<# Last #>\n\nText.', 'toc toc-location=right');
+    const source = article('<# #sec:own | The <i | first> one #>\n\nSee <xref @sec:own>.\n\n<## A & B ##>\n\nText.\n\n<# Last #>\n\nText.', 'toc toc-location=right');
     const d = doc(page(source));
     assert.equal(signs(d).length, 3, 'one sign for each heading');
     for (const sign of signs(d)) {
@@ -184,7 +184,7 @@ export function run() {
     assert.deepEqual(words, ['The first one', 'A & B', 'Last']);
     assert.equal(signs(d.querySelector('nav')).length, 0, 'a contents list has no sign');
     assert.deepEqual([...d.querySelectorAll('nav a')].map((a) => a.textContent.trim()), words, 'and shows the headings\' words alone');
-    assert.equal(d.querySelector('a.ref').textContent.trim(), 'The first one', 'a reference prints the heading\'s words alone');
+    assert.equal(d.querySelector('a.xref').textContent.trim(), 'The first one', 'a reference prints the heading\'s words alone');
     assert.equal(signs(doc(page(source.replace('toc ', 'heading-links=false toc ')))).length, 0);
     assert.equal(signs(doc(page(source.replace('toc ', 'heading-tags=false toc ')))).length, 3, 'a title with no native heading in it has its sign too');
 
@@ -203,9 +203,9 @@ export function run() {
 
   // ── A preview of a section ─────────────────────────────────────────────────────────────────────────────────
   {
-    const d = doc(page(article('<# #sec:own | Own #>\n\nText.\n\nSee <ref @sec:own>.')));
+    const d = doc(page(article('<# #sec:own | Own #>\n\nText.\n\nSee <xref @sec:own>.')));
     const { window } = new JSDOM(`<!DOCTYPE html><body>${d.querySelector('article').outerHTML}</body>`, { runScripts: 'outside-only' });
-    let tip = null; window.tippy = (el, options) => { if (el.matches('a.ref')) tip = options; };
+    let tip = null; window.tippy = (el, options) => { if (el.matches('a.xref')) tip = options; };
     window.eval(readFileSync(new URL('../src/interpreter/assets/hover-preview.js', import.meta.url), 'utf8'));
     if (!tip) window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
     let shown = tip.content; tip.onShow?.({ setContent: (next) => { shown = next; } });
@@ -218,10 +218,10 @@ export function run() {
   // ── On a website, a list and a sign are their page's own; an author's link is the author's ─────────────────────────────────────────────
   {
     const owner = { ownerOf: (id) => (id === 'sec:results' ? 'other' : null), hrefFor: (o, id) => `../${o}/#${id}` };
-    const html = '<nav><a href="#sec:results">Results</a></nav><section id="sec:results"><section-title><h2>Results</h2><a class="enscribe-heading-link" href="#sec:results"></a></section-title></section><a href="#sec:results" class="ref">section Results</a>';
+    const html = '<nav><a href="#sec:results">Results</a></nav><section id="sec:results"><section-title><h2>Results</h2><a class="enscribe-heading-link" href="#sec:results"></a></section-title></section><a href="#sec:results" class="xref">section Results</a>';
     const out = rewriteCrossPageHrefs(html, 'here', owner);
     assert.equal((out.match(/href="#sec:results"/g) ?? []).length, 2, 'the list\'s link and the sign stay on their page, though another page\'s author gave a heading the same id');
-    assert.ok(out.includes('href="../other/#sec:results" class="ref"'), 'and a reference goes to the heading its author named');
+    assert.ok(out.includes('href="../other/#sec:results" class="xref"'), 'and a reference goes to the heading its author named');
     const written = (words) => rewriteCrossPageHrefs(`<section id="sec:results">${words}</section>`, 'here', owner);
     assert.ok(written('<a href="#sec:results">the results there</a>').includes('href="../other/#sec:results"'), 'a link the author wrote goes to the id an author wrote, not to a heading that got the same address from its words');
     assert.ok(written('<a class="x" href="#sec:results" title="the <nav> of it">r</a>').includes('href="../other/#sec:results"'), 'words in an attribute are no list');

@@ -5,4 +5,4 @@ figure of the whole document.
 
 <fig #fig:alpha src=alpha.png | The alpha figure.>
 
-A forward cross-file reference: the last section's figure is <ref @fig:gamma>.
+A forward cross-file reference: the last section's figure is <xref @fig:gamma>.

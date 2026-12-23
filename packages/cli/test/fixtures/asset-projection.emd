@@ -24,7 +24,7 @@ Unsupported: <fig src="@fig:bad" | bmp is not a supported embedded format.>
 
 <section | Duplicate placement>
 
-Re-placing one asset is legitimate — see <ref @fig:logo>, shown twice:
+Re-placing one asset is legitimate — see <xref @fig:logo>, shown twice:
 
 <fig src="@fig:logo" | The logo, first placement — the cross-reference anchor.>
 

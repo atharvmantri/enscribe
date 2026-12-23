@@ -171,7 +171,7 @@ An inline citation reference to a bibliography entry. The author writes the cita
 
 `<cite>` is for citations to scholarly bibliography entries — references to other works in the document's bibliography. The element is HTML-native (HTML's `<cite>` represents "the title of a work") but enscribe uses it more broadly to mean "a citation to a bibliography entry, rendered according to the citation style."
 
-For cross-references to numbered elements within the document (figures, equations, sections, notes), use `<ref>` instead. Citations point at external works; cross-references point at content within the document.
+For cross-references to numbered elements within the document (figures, equations, sections, notes), use `<xref>` instead. Citations point at external works; cross-references point at content within the document.
 
 ## Authoring
 
@@ -440,7 +440,7 @@ The narrative form (#418) puts the author in the sentence and leaves the year pa
 
 ## See also
 
-- [`<ref>`](ref.md) — for cross-references to numbered elements within the document.
+- [`<xref>`](xref.md) — for cross-references to numbered elements within the document.
 - [`<bib-entry>`](bib-entry.md) — for structured bibliography entries.
 - [`<library>`](library.md) — for opaque bibliography blocks in formats like BibTeX.
 - [`<bibliography>`](bibliography.md) — the rendered bibliography element.

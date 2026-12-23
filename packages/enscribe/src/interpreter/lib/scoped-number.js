@@ -5,7 +5,7 @@
 // WHY THIS EXISTS
 //
 // Before slice B the chapter-prefix logic lived in exactly one place —
-// `computeRefText` in plugins/ref-resolution.js — so a *cross-reference*
+// `computeXrefText` in plugins/xref-resolution.js — so a *cross-reference*
 // to a numbered target rendered "figure 1.3", but the *caption/label* on
 // that same target (rendered independently via formatLabel / the math
 // handler, reading the bare `node.computedNumber`) rendered "Figure 3.".
@@ -13,7 +13,7 @@
 // textbook symptom of duplicated logic: two sites computing "the display
 // number" with only one of them applying the scope prefix.
 //
-// `formatScopedNumber` consolidates that derivation. computeRefText and
+// `formatScopedNumber` consolidates that derivation. computeXrefText and
 // every caption/label render site now call this one function, so the
 // cross-reference text and the target's label text agree *by
 // construction* — they can no longer drift, because there is only one
@@ -27,7 +27,7 @@
 // integer and deriving the display string here means the HTML caption
 // fix leaves JATS output untouched by nature, not by accident.
 //
-// FORMAT (must mirror the pre-slice-B inline logic in computeRefText
+// FORMAT (must mirror the pre-slice-B inline logic in computeXrefText
 // exactly — see that function's history):
 //   - no scope, or chapter === 0 (front/back-matter, articles)  → "N"
 //   - flat scope (#246, websites: reset per page, article labels) → "N"

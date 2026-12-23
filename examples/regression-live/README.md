@@ -9,7 +9,7 @@ pass. Read by default; append `?edit` to mount the in-browser edit loop (#211) o
 ## What's here
 
 - `article.emd` — the single-file article source (committed). Math-rich and image-free (so every
-  local asset resolves with no 404): inline + display math, two labeled equations, and `<ref>`s that
+  local asset resolves with no 404): inline + display math, two labeled equations, and `<xref>`s that
   resolve within the one document.
 - `index.html` — the live shell, **generated** by `emitLiveShell` (`assetBase: './'`), committed as
   the deployed-shell proof. It mounts via `mountLiveShell`, which reads `<meta type>` at runtime and

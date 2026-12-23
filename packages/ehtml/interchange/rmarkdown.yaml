@@ -76,7 +76,7 @@ import:
     variant: holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)`
     example: 'See Figure \@ref(fig:probe).'
     disposition: maps
-    to: ref[format=number]
+    to: xref[format=number]
     note: bookdown prints the number alone, and the author writes the word before it; an equation's number in parentheses (`bookdown-ref-equation`). Its target is renamed by `labels`; what the word holds before or after the reference (a parenthesis, a full stop) stays beside it.
   - id: bookdown-ref-to-code
     from: Str
@@ -88,7 +88,7 @@ import:
       knitr::kable(probe)
       ```
     disposition: degrades
-    to: ref[format=number]
+    to: xref[format=number]
     message: A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page.
     limit: language
     note: A table that code makes (`knitr::kable(…, caption = "…")`) has its rows and its caption in R code, out of reach without running it. The reference shows Enscribe's missing-target mark.
@@ -106,7 +106,7 @@ import:
 
       See Equation \@ref(eq:probe).
     disposition: maps
-    to: ref[format=number]
+    to: xref[format=number]
     note: Written in parentheses, as bookdown prints a reference to an equation, and as LaTeX's `\eqref` is read (`latex-eqref`).
 
   # ── A chunk that draws a figure: one whose options give a caption, `fig.cap`, as words or as R code, whatever the chunk

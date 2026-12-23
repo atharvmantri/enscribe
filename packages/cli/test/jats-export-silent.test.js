@@ -89,7 +89,7 @@ export function run_tests() {
     });
 
     block('#496 gap 1: export-jats prints the warnings the run makes, as render does, through the same seam', () => {
-      const p = write('two-warnings.emd', 'A <cite @nokey> and <ref @fig:none>.\n');
+      const p = write('two-warnings.emd', 'A <cite @nokey> and <xref @fig:none>.\n');
       const r = invoke(['render', p, '--fragment', '--no-embed']);
       const j = invoke(['export-jats', p]);
       assert.equal(j.code, 0);

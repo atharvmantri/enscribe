@@ -43,7 +43,7 @@ enscribe_attributes:
         document's setting for its kind (`<config number-minipages />`, or
         `number-minipages=false`), then its label: the one rule of every counted
         kind (notes/specs/interpreter.md §3.7). A numbered minipage counts in
-        its OWN "Minipage N" series (the `minipage` counter, ref-prefix `mp`),
+        its OWN "Minipage N" series (the `minipage` counter, xref-prefix `mp`),
         NOT the figure counter: a sealed sub- document is distinct from a
         figure, and its private body numbering must not touch the document's
         figure sequence (#115).
@@ -95,10 +95,10 @@ shorthand_examples:
     ehtml: '<figure class="frameable-border" id="mp:compare"><p>A figure here counts privately.</p><figure id="mp-compare-fig:left"><img alt="Left panel." src="left.png"><figcaption><figure-label>Figure 1.</figure-label> Left panel.</figcaption></figure><figure id="mp-compare-fig:right"><img alt="Right panel." src="right.png"><figcaption><figure-label>Figure 2.</figure-label> Right panel.</figcaption></figure><figcaption><minipage-label>Minipage 1.</minipage-label> Side-by-side comparison</figcaption></figure>'
     notes: |
       Numbered by its label. It counts in its own
-      "Minipage N" series — `<ref @mp:compare>` resolves to "minipage 1". The two
+      "Minipage N" series — `<xref @mp:compare>` resolves to "minipage 1". The two
       inner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT
       the document's: a document <fig> elsewhere is unaffected, and an outside
-      `<ref @fig:left>` is a normal not-found ref-error (the seal forbids inbound
+      `<xref @fig:left>` is a normal not-found xref-error (the seal forbids inbound
       references to the body).
   - source: |
       <minipage |
@@ -146,7 +146,7 @@ A sealed, self-contained box holding recursively-processed content — enscribe'
 
 Everything a minipage does follows from "process the body as its own sealed sub-interpret" rather than inline:
 
-- **Inbound references are forbidden.** The body's labels stay in the child registry and never enter the document registry, so an outside `<ref>` to a body label is a normal not-found ref-error.
+- **Inbound references are forbidden.** The body's labels stay in the child registry and never enter the document registry, so an outside `<xref>` to a body label is a normal not-found xref-error.
 - **Private internal numbering.** The body numbers in its own context — a `<fig>` inside a minipage does not advance the document figure counter; it counts in the minipage's private figure sequence.
 - **Box-local footnotes.** A `<note>` inside the body is collected at the minipage's own boundary (the LaTeX bottom-of-minipage behavior), not hoisted to the document's notes.
 - **Nesting.** A `<minipage>` inside a minipage just recurses within the deferred phase (bounded by a nesting-depth guard).
@@ -156,7 +156,7 @@ Everything a minipage does follows from "process the body as its own sealed sub-
 
 `<minipage>` is a frameable member. Like `<frame>`/`<aside>` it is **bordered by default** (the box is the point), and like every counted kind it is numbered by the one rule (`notes/specs/interpreter.md` §3.7): its flag, then the document's `number-minipages`, then its label; a layout-only box has no label and no number.
 
-A numbered minipage counts in its OWN "Minipage N" series — the `minipage` counter and the `mp` ref-prefix — not the figure counter (a sealed sub-document is distinct from a figure, and must not consume document figure numbers). `<minipage #mp:setup>` makes `<ref @mp:setup>` resolve to "minipage N".
+A numbered minipage counts in its OWN "Minipage N" series — the `minipage` counter and the `mp` xref-prefix — not the figure counter (a sealed sub-document is distinct from a figure, and must not consume document figure numbers). `<minipage #mp:setup>` makes `<xref @mp:setup>` resolve to "minipage N".
 
 ## No external files
 

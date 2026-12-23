@@ -12,7 +12,7 @@ proper `<section-title>`, not an unknown-element span.
 <# #sec:intro | Hash-sigil section with id #>
 
 The id attribute on the sigil-form section must thread through to the section
-node so that `<ref @sec:intro>` can resolve to it.
+node so that `<xref @sec:intro>` can resolve to it.
 
 <## Sub-section with *emphasis* in the title ##>
 

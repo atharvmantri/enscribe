@@ -3,4 +3,4 @@
 # Elsewhere
 
 The interstitial figure resolves cross-page and routes to its owning chapter page:
-<ref @fig:websiteinter>.
+<xref @fig:websiteinter>.

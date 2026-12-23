@@ -9,13 +9,13 @@ Each example shows what you write. The frame below it shows what Enscribe makes 
 <``` #code:xr-label enscribe |
 <fig #fig:cost src=scatter.png | Cost per hectare, by year.>
 
-The cost falls each year, as <ref @fig:cost> shows.
+The cost falls each year, as <xref @fig:cost> shows.
 ```>
 
 <minipage #mp:xr-label -numbered>
 <fig #fig:cost src=scatter.png | Cost per hectare, by year.>
 
-The cost falls each year, as <ref @fig:cost> shows.
+The cost falls each year, as <xref @fig:cost> shows.
 </minipage>
 
 <list>
@@ -23,7 +23,7 @@ The cost falls each year, as <ref @fig:cost> shows.
 refer to the figure.
 <li> A label has two parts, joined by a colon: the kind of thing, here <`fig`>, and a name of your
 own, here <`cost`>.
-<li> <`<ref @fig:cost>`> is a reference to the figure: <`@`> and then the label. Enscribe replaces
+<li> <`<xref @fig:cost>`> is a reference to the figure: <`@`> and then the label. Enscribe replaces
 it with "figure 1", linked to the figure.
 </list>
 
@@ -32,7 +32,7 @@ A reference can come before or after the thing it refers to.
 Enscribe numbers every figure, table, equation or theorem that has a label. To number every figure,
 add <`<config number-figures />`>. To number none, add <`<config number-figures=false />`>. A
 <`<config>`> tag sets an option for the whole document; put it at the start or the end. The settings
-for the other kinds are listed in <ref @sec:config-options>.
+for the other kinds are listed in <xref @sec:config-options>.
 
 <# Choosing the kind #>
 
@@ -43,7 +43,7 @@ The kind at the start of a label tells Enscribe which word to write in a referen
 
 <theorem #thm:bound | Every bounded sequence has a convergent subsequence.>
 
-By <ref @eqn:growth> and <ref @thm:bound>, the cost has a limit.
+By <xref @eqn:growth> and <xref @thm:bound>, the cost has a limit.
 ```>
 
 <minipage #mp:xr-kinds -numbered>
@@ -51,7 +51,7 @@ By <ref @eqn:growth> and <ref @thm:bound>, the cost has a limit.
 
 <theorem #thm:bound | Every bounded sequence has a convergent subsequence.>
 
-By <ref @eqn:growth> and <ref @thm:bound>, the cost has a limit.
+By <xref @eqn:growth> and <xref @thm:bound>, the cost has a limit.
 </minipage>
 
 <list>
@@ -59,12 +59,12 @@ By <ref @eqn:growth> and <ref @thm:bound>, the cost has a limit.
 <li> <`thm`> makes Enscribe write "theorem".
 </list>
 
-Use the kind that matches the thing you label. The reference page for <ref @sec:sh-ref> lists every
+Use the kind that matches the thing you label. The reference page for <xref @sec:sh-xref> lists every
 kind and the word Enscribe writes for it, under "The word each kind prints". If you use a kind that
 is not in that list, Enscribe writes the number alone.
 
 A label needs the colon. A reference to a label without one does not work: Enscribe shows
-<`??ref: …??`> instead.
+<`??xref: …??`> instead.
 
 <# Choosing the words #>
 
@@ -75,13 +75,13 @@ reference, write the word yourself and tell Enscribe to write the number alone:
 <``` #code:xr-number enscribe |
 <fig #fig:cost src=scatter.png | Cost per hectare, by year.>
 
-Figure <ref @fig:cost format=number> shows that the cost falls each year.
+Figure <xref @fig:cost format=number> shows that the cost falls each year.
 ```>
 
 <minipage #mp:xr-number -numbered>
 <fig #fig:cost src=scatter.png | Cost per hectare, by year.>
 
-Figure <ref @fig:cost format=number> shows that the cost falls each year.
+Figure <xref @fig:cost format=number> shows that the cost falls each year.
 </minipage>
 
 <list>
@@ -89,11 +89,11 @@ Figure <ref @fig:cost format=number> shows that the cost falls each year.
 </list>
 
 To change the word for the whole document, add a setting such as
-<`<config ref-prefix-fig="Fig." />`>. Enscribe then writes "Fig. 1" in every reference to a figure.
-The name of the setting ends with the kind: for tables, it is <`ref-prefix-tab`>.
+<`<config xref-prefix-fig="Fig." />`>. Enscribe then writes "Fig. 1" in every reference to a figure.
+The name of the setting ends with the kind: for tables, it is <`xref-prefix-tab`>.
 
 Enscribe does not yet use words that you write inside a reference, as in
-<`<ref @fig:cost | this plot>`>. It writes "figure 1" instead
+<`<xref @fig:cost | this plot>`>. It writes "figure 1" instead
 (<a https://github.com/enscribejs/enscribe/issues/502 | #502>).
 
 <# Referring to a heading #>
@@ -105,7 +105,7 @@ We measured the cost of each field.
 
 <# Results #>
 
-As <ref @sec:method> describes, we measured every field.
+As <xref @sec:method> describes, we measured every field.
 ```>
 
 <minipage #mp:xr-title -numbered>
@@ -115,7 +115,7 @@ We measured the cost of each field.
 
 <# Results #>
 
-As <ref @sec:method> describes, we measured every field.
+As <xref @sec:method> describes, we measured every field.
 </minipage>
 
 <list>
@@ -135,14 +135,14 @@ part of its label after the colon: "cost" for <`fig:cost`>.
 <# When the label does not exist #>
 
 <``` #code:xr-missing enscribe |
-See <ref @fig:none>.
+See <xref @fig:none>.
 ```>
 
 <minipage #mp:xr-missing -numbered>
-See <ref @fig:none>.
+See <xref @fig:none>.
 </minipage>
 
-If no label matches, Enscribe shows <`??ref:`> and the label you wrote, so that you can find the
+If no label matches, Enscribe shows <`??xref:`> and the label you wrote, so that you can find the
 reference and correct it. It also shows a warning in the terminal where you run Enscribe.
 
 <# References across files and chapters #>

@@ -23,9 +23,9 @@
 //
 //   makeInternalMarker(tagname, opts)
 //     Internal-marker short-form builder. content defaults to null. Used by
-//     the resolution plugins (cite-resolution, ref-resolution, bibliography)
+//     the resolution plugins (cite-resolution, xref-resolution, bibliography)
 //     and the note placement plugin to inject `__cite-marker`,
-//     `__ref-marker`, `__note-marker`, `__bibliography`, `__note-list`,
+//     `__xref-marker`, `__note-marker`, `__bibliography`, `__note-list`,
 //     `__note-list-item`, etc. into the tree. These are `enscribeTag` nodes
 //     by type, but their rendering goes through the interpreter's
 //     INTERNAL_REGISTRY rather than vocabulary dispatch. content can be
@@ -122,7 +122,7 @@ export function makeOpaqueTag(
 
 /**
  * Internal-marker short-form enscribeTag builder. Used for interpreter-
- * internal node types (`__cite-marker`, `__ref-marker`, `__note-marker`,
+ * internal node types (`__cite-marker`, `__xref-marker`, `__note-marker`,
  * `__bibliography`, `__note-list`, `__note-list-item`, etc.) dispatched
  * through the interpreter's INTERNAL_REGISTRY. content defaults to null;
  * callers with content (note-list, note-list-item) supply it via opts.

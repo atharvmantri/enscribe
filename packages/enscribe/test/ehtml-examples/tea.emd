@@ -5,7 +5,7 @@
 <# #sec:method | Method #>
 
 We kept the water below $T < 90$ degrees.<^ Measured with a probe thermometer.>
-The cup is shown in <ref @fig:cup>, as <cite @lee2020> suggests.
+The cup is shown in <xref @fig:cup>, as <cite @lee2020> suggests.
 
 <fig #fig:cup src=cup.png>
 <caption | A cup of <i | green> tea.>

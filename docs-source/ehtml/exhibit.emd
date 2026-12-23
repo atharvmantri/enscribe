@@ -165,8 +165,8 @@ tagname to <`fig`> early; the rendered output is the same.>
 <fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>
 </minipage>
 
-<i | The <`id`> enables cross-referencing with <`<ref @elephant>`> (or the
-canonical <`<ref @fig:elephant>`> colon-prefix form). Numbered by its
+<i | The <`id`> enables cross-referencing with <`<xref @elephant>`> (or the
+canonical <`<xref @fig:elephant>`> colon-prefix form). Numbered by its
 label; the figcaption gets a "Figure N." label span prepended.>
 
 <code #code:eh-fig-4 language=enscribe>
@@ -340,10 +340,10 @@ A figure here counts privately.
 </minipage>
 
 <i | Numbered by its label. It counts in its own
-"Minipage N" series — <`<ref @mp:compare>`> resolves to "minipage 1". The two
+"Minipage N" series — <`<xref @mp:compare>`> resolves to "minipage 1". The two
 inner figures number 1 and 2 in the minipage's PRIVATE figure counter, NOT
 the document's: a document \<fig\> elsewhere is unaffected, and an outside
-<`<ref @fig:left>`> is a normal not-found ref-error (the seal forbids inbound
+<`<xref @fig:left>`> is a normal not-found xref-error (the seal forbids inbound
 references to the body).>
 
 <``` #code:eh-minipage-3 enscribe |
@@ -441,7 +441,7 @@ attributes pass through to the rendered \<svg\> element.>
 <i | Captioned and numbered → framed by the ordinary frameable rule: the
 handler wraps the \<svg\> in a \<figure\> with the \<figcaption\> as a
 sibling inside the wrapper (figcaption is not a valid child of \<svg\>).
-Shares the figure counter with \<fig\>; <`<ref @fig:diagram>`> resolves
+Shares the figure counter with \<fig\>; <`<xref @fig:diagram>`> resolves
 to "Figure N".>
 
 <``` #code:eh-svg-3 enscribe |

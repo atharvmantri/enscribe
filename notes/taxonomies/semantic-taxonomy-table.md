@@ -67,7 +67,7 @@ each one visible instead of leaving it buried in prose. Those rows are flagged *
 | `q` | quotation | in | `blockquote` | · | default | inline form; length picks the form. |
 | `blockquote` | quotation | out | `q` | ◆ | handler ⇄ | block form; **frameable in processing** — named bridge (`frame.js`). |
 | `cite` | reference (pointer) | in | — | → | handler ⇄ | points at a bib key; real dispatch is resolution-plugin → internal node (see #341 ref/cite). |
-| `ref` | reference (pointer) | in | — | → | handler ⇄ | points at an `@id`; same resolution-plugin path as `cite`. |
+| `xref` | reference (pointer) | in | — | → | handler ⇄ | points at an `@id`; same resolution-plugin path as `cite`. |
 | `doi` | reference (pointer) | in | — | → | default | points at a DOI target. |
 | `a` | reference (link) | in | — | → | handler ⇄ | points at a URL; served by `a.js`. |
 
@@ -187,7 +187,7 @@ each one visible instead of leaving it buried in prose. Those rows are flagged *
 Every bridge the prose names now shows as a row-level mismatch:
 
 - **`blockquote`** — quotation (fam 4), but **frameable** in processing. Length/frame bridge.
-- **`cite` / `ref` / `a`** — reference (fam 4), handler-dispatched (and cite/ref actually via resolution-plugin → internal node; the #341 guard reconciles the stale `handler_module`).
+- **`cite` / `xref` / `a`** — reference (fam 4), handler-dispatched (and cite/ref actually via resolution-plugin → internal node; the #341 guard reconciles the stale `handler_module`).
 - **`aside`** — aside (fam 3), handler (`aside.js`).
 - **`table` / `diagram` / `svg`** — exhibit (fam 5), but **DSL/opaque** (language axis owns the content).
 - **`minipage`** — exhibit (fam 5), but **sealed** sub-document. The one genuinely distinct processing mode.

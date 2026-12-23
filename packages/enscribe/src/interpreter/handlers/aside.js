@@ -6,7 +6,7 @@
 // defaults (frameable.md), boxed prose has its border ON by default; it is
 // numbered by the one rule of every counted kind (interpreter.md §3.7, #836),
 // and a numbered <aside> counts in its OWN "Box N" series (the `box`
-// counter / ref-prefix), not the figure counter.
+// counter / xref-prefix), not the figure counter.
 //
 // The wrapper element is <aside> (kept first-class, per frameable.md and the
 // #31 decision) — NOT <figure>. renderFrameable's boxed-prose layout places

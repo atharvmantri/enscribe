@@ -8,7 +8,7 @@
 
 <section | Figures>
 
-See <ref @fig:photo>, <ref @fig:vector>, and <ref @fig:chart>.
+See <xref @fig:photo>, <xref @fig:vector>, and <xref @fig:chart>.
 
 <fig src="@fig:photo" | An embedded raster (png).>
 

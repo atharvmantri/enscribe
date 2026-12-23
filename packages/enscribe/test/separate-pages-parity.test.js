@@ -15,7 +15,7 @@ import { VFile } from 'vfile';
 import {
   buildEnscribePipeline,
   assembleMasterDocument,
-  harvestCrossRefRegistry,
+  harvestXrefRegistry,
   renderChapter,
   extractBookPart,
   publishBookPages,
@@ -60,7 +60,7 @@ export async function run() {
   // The SUT — also mutates the mdast (book-part + sub-section ids), so renderChapter
   // below sees the same id-assigned tree the publisher rendered from.
   const pages = publishBookPages({ numbered, file, proc, defaultCss: DEFAULT_CSS });
-  const registry = harvestCrossRefRegistry(numbered, file);
+  const registry = harvestXrefRegistry(numbered, file);
   const parts = collectBookParts(numbered);
 
   // ── the emitted pages are byte-identical to the committed goldens ────────────
@@ -135,11 +135,11 @@ export async function run() {
     const ch1 = pages.get('counting-elephants.html');   // owns fig:transect
     const ch2 = pages.get('estimating-browse-pressure.html'); // references it (cross-chapter)
     assert.ok(ch1.includes('id="fig:transect"'), 'fig:transect lives on chapter 1\'s page');
-    assert.ok(ch1.includes('<a href="#fig:transect" class="ref">'),
+    assert.ok(ch1.includes('<a href="#fig:transect" class="xref">'),
       'a same-page ref to fig:transect stays an in-page anchor on chapter 1\'s page');
-    assert.ok(ch2.includes('<a href="counting-elephants.html#fig:transect" class="ref">figure 1.1</a>'),
+    assert.ok(ch2.includes('<a href="counting-elephants.html#fig:transect" class="xref">figure 1.1</a>'),
       'a cross-chapter ref in chapter 2 links to chapter 1\'s PAGE + anchor, with the registry number');
-    assert.ok(ch2.includes('<a href="#fig:browse" class="ref">'),
+    assert.ok(ch2.includes('<a href="#fig:browse" class="xref">'),
       'a same-page ref in chapter 2 (to its own fig:browse) stays an in-page anchor');
     console.log('PASS: P1 — cross-chapter refs link cross-page (owner-url#anchor); same-page refs stay #anchor');
   }

@@ -46,4 +46,4 @@ x &= a + b \\
   &= c
 </display-math>
 
-The first is <ref @eqn:named>.
+The first is <xref @eqn:named>.

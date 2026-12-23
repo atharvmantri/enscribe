@@ -312,9 +312,9 @@ export async function run() {
   {
     const at = (source, piece) => { const tree = watchedReading(source); return (test) => where(find(tree, test)) === span(source, piece); };
     {
-      const source = '<fig src=a.png caption="Cost in $\\alpha$ *units*, see <ref @tab:b>" />\n';
-      const is = at(source, '<ref @tab:b>');
-      assert.ok(is(tag('ref')), `the reference in a caption stands where the file has it`);
+      const source = '<fig src=a.png caption="Cost in $\\alpha$ *units*, see <xref @tab:b>" />\n';
+      const is = at(source, '<xref @tab:b>');
+      assert.ok(is(tag('xref')), `the reference in a caption stands where the file has it`);
       assert.ok(at(source, '$\\alpha$')((n) => n.type === 'inlineMath'), 'and its mathematics');
       assert.ok(at(source, '*units*')((n) => n.type === 'emphasis'), 'and its emphasis');
     }
@@ -330,18 +330,18 @@ export async function run() {
       assert.ok(at(emphasis, '*no*')((n) => n.type === 'emphasis'), 'so does emphasis');
     }
     {
-      const source = '> <aside #a\n> title="See <ref @x>" | words>\n';
-      assert.ok(at(source, '<ref @x>')(tag('ref')), 'in a title on the second line of a quotation');
+      const source = '> <aside #a\n> title="See <xref @x>" | words>\n';
+      assert.ok(at(source, '<xref @x>')(tag('xref')), 'in a title on the second line of a quotation');
     }
     {
       const source = '| h |\n|---|\n| <fig src=a.png caption="a \\| <b \\| c>" /> |\n';
       assert.ok(at(source, '<b \\| c>')(tag('b')), 'in a caption in a table\'s cell');
     }
     {
-      const source = '<fig #fig:a src=a.png caption="Cost, see <ref @tab:nope>." />\n\nText.\n';
+      const source = '<fig #fig:a src=a.png caption="Cost, see <xref @tab:nope>." />\n\nText.\n';
       const { messages } = render(source);
       const message = messages.find((m) => /tab:nope/.test(String(m.reason)));
-      assert.equal(message?.place && where({ position: message.place }), span(source, '<ref @tab:nope>'), 'the message about it names its line and column');
+      assert.equal(message?.place && where({ position: message.place }), span(source, '<xref @tab:nope>'), 'the message about it names its line and column');
     }
     console.log('PASS: content-places — what is read from a setting that is content stands where the file has it, and a message about it names its line');
   }

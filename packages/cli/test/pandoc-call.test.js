@@ -825,7 +825,7 @@ export function run_tests() {
       assert.ok(styled.said.some((l) => l.includes(MARKUP)) && styled.said.some((l) => l.includes(DRAWN)), `and by the Word table:\n${styled.said.join('\n')}`);
       // A .qmd as plain Markdown, on purpose: a reference stays a citation, and the general table reads it.
       const plainly = run('cups.qmd', '--from', 'markdown');
-      assert.ok(plainly.emd.includes('@sec-cooling>') && !plainly.emd.includes('<ref'), `--from markdown reads a .qmd as plain Markdown:\n${plainly.emd}`);
+      assert.ok(plainly.emd.includes('@sec-cooling>') && !plainly.emd.includes('<xref'), `--from markdown reads a .qmd as plain Markdown:\n${plainly.emd}`);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

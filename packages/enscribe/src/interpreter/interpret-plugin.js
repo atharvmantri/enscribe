@@ -37,7 +37,7 @@ import {
   noteListHandler,
   noteListItemHandler,
 } from './handlers/notes.js';
-import { refMarkerHandler, refErrorHandler } from './handlers/ref.js';
+import { xrefMarkerHandler, xrefErrorHandler } from './handlers/xref.js';
 import { citeMarkerHandler, citeErrorHandler, bibliographyHandler, libraryErrorHandler } from './handlers/cite.js';
 import { assetErrorHandler } from './handlers/asset.js';
 import { includeErrorHandler, masterSrcErrorHandler, placementPlaceholderHandler, strictChildOverrideHandler } from './handlers/include.js';
@@ -65,8 +65,8 @@ const INTERNAL_REGISTRY = new Map([
   ['__note-marker',    noteMarkerHandler],
   ['__note-list',      noteListHandler],
   ['__note-list-item', noteListItemHandler],
-  ['__ref-marker',     refMarkerHandler],
-  ['__ref-error',      refErrorHandler],
+  ['__xref-marker',     xrefMarkerHandler],
+  ['__xref-error',      xrefErrorHandler],
   ['__cite-marker',    citeMarkerHandler],
   ['__cite-error',     citeErrorHandler],
   ['__bibliography',   bibliographyHandler],

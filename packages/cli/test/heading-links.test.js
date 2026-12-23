@@ -25,7 +25,7 @@ const run = (...args) => {
 
 const BODY = `<# Methods and materials #>
 
-Words. <ref @sec:own>.
+Words. <xref @sec:own>.
 
 <## Results ##>
 
@@ -73,14 +73,14 @@ export async function run_tests() {
 
     // ── A built website ─────────────────────────────────────────────────────────────────────────────────────
     file('site/index.emd', '<meta type=website>\n<title | S>\n</meta>\n\n<nav>\n<item src="a" +homepage | A>\n<item src="b" | B>\n<item src="c" | C>\n</nav>\n');
-    file('site/a/index.emd', `<meta type=article>\n<title | A>\n</meta>\n\n<config toc />\n\n<# Results #>\n\nOn A, see <ref @sec:results> and <a href="#sec:results" | those of B>.\n`);
+    file('site/a/index.emd', `<meta type=article>\n<title | A>\n</meta>\n\n<config toc />\n\n<# Results #>\n\nOn A, see <xref @sec:results> and <a href="#sec:results" | those of B>.\n`);
     file('site/b/index.emd', '<meta type=article>\n<title | B>\n</meta>\n\n<# The `<p>` element #>\n\nReal words of B.\n\n<# #sec:results | Results #>\n\nOn B.\n');
     file('site/c/index.emd', '<meta type=book>\n<title | C>\n</meta>\n\n<chapter | One>\n\n<# Results #>\n\nIn C.\n');
     run('build', join(dir, 'site/index.emd'), '-o', join(dir, 'web'));
     const a = readFileSync(join(dir, 'web/index.html'), 'utf8');
     assert.ok(/<li><a href="#sec:results">Results<\/a>/.test(a), 'a page\'s contents list leads to the page\'s own heading, though another page\'s author gave a heading the same id');
     assert.ok(/class="enscribe-heading-link" href="#sec:results"/.test(a), 'and so does the sign');
-    assert.ok(/<a href="b\/#sec:results" class="ref"/.test(a), 'and a reference goes to the heading its author named');
+    assert.ok(/<a href="b\/#sec:results" class="xref"/.test(a), 'and a reference goes to the heading its author named');
     assert.ok(/<a href="b\/#sec:results">those of B<\/a>/.test(a), 'and so does a link its author wrote');
     assert.ok(readFileSync(join(dir, 'web/b/index.html'), 'utf8').includes('<meta name="description" content="Real words of B.">'), 'a page\'s description is its first paragraph, also after a heading that names a tag');
     const c = readFileSync(join(dir, 'web/c/one.html'), 'utf8');

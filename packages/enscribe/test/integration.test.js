@@ -242,12 +242,12 @@ export function run() {
     assert.ok(html.includes('href="#custom:thing"'), 'doc6: custom:thing ref has href');
 
     // Error refs
-    assert.ok(html.includes('??ref: eqn:nonexistent??'), 'doc6: missing ref renders error text');
-    assert.ok(html.includes('??ref: not-a-label??'), 'doc6: non-colon id ref renders error text');
-    assert.ok(html.includes('class="ref-error"'), 'doc6: error refs have ref-error class');
+    assert.ok(html.includes('??xref: eqn:nonexistent??'), 'doc6: missing ref renders error text');
+    assert.ok(html.includes('??xref: not-a-label??'), 'doc6: non-colon id ref renders error text');
+    assert.ok(html.includes('class="xref-error"'), 'doc6: error refs have xref-error class');
 
     // Resolved refs have ref class
-    assert.ok(html.includes('class="ref"'), 'doc6: resolved refs have ref class');
+    assert.ok(html.includes('class="xref"'), 'doc6: resolved refs have ref class');
 
     // Equation numbers visible for numbered equations
     assert.ok(html.includes('<equation-number>'), 'doc6: equation numbers rendered');
@@ -305,7 +305,7 @@ export function run() {
     assert.ok(tableLabels.length >= 5, `doc7: at least 5 numbered table labels (got ${tableLabels.length})`);
 
     // Cross-references resolve to numbered tables
-    assert.ok(html.includes('class="ref"'), 'doc7: resolved ref links present');
+    assert.ok(html.includes('class="xref"'), 'doc7: resolved ref links present');
     assert.ok(html.includes('href="#tab:csv"'), 'doc7: ref link to CSV table');
 
     // No KaTeX (no math in doc7), but hover-preview CSS is injected because
@@ -453,7 +453,7 @@ export function run() {
     assert.ok(html.includes('<td><code>f(x)</code></td>'), 'doc12: body-cell inline code preserved');
     assert.ok(/<td><inline-math>.*katex/.test(html), 'doc12: body-cell inline math rendered');
     // A cross-reference in a cell resolves (the carried cell mdast is reached by the ref pass).
-    assert.ok(html.includes('<a href="#sec:markup-cells" class="ref">Inline markup in cells</a>'),
+    assert.ok(html.includes('<a href="#sec:markup-cells" class="xref">Inline markup in cells</a>'),
       'doc12: cross-reference inside a body cell resolves');
     // #478: a header cell is an ordinary cell, so its markup is kept like a body cell's.
     assert.ok(html.includes('<th><i>Header markup is kept</i></th>'), 'doc12: header-cell emphasis preserved');
@@ -483,7 +483,7 @@ export function run() {
     assert.ok(tagged.includes('<td><i>stressed</i> and <b>strong</b></td>'), 'doc74: tagged cell emphasis read');
     assert.ok(tagged.includes('<td><code>f(x)</code></td>'), 'doc74: tagged cell inline code read');
     assert.ok(/<td><inline-math>.*katex/.test(tagged), 'doc74: tagged cell inline math rendered');
-    assert.ok(tagged.includes('class="ref">The same rows, bare and tagged</a>'), 'doc74: a reference in a tagged cell resolves');
+    assert.ok(tagged.includes('class="xref">The same rows, bare and tagged</a>'), 'doc74: a reference in a tagged cell resolves');
     assert.ok(tagged.includes('<td><b>bold</b></td>'), 'doc74: a tag in its long form in a cell');
     assert.ok(tagged.includes('<td><i>italic</i></td>'), 'doc74: a tag with its pipe escaped in a cell');
     assert.ok(tagged.includes('<td>a | b</td>'), 'doc74: an escaped pipe is a literal pipe in one cell');
@@ -516,13 +516,13 @@ export function run() {
       assert.deepEqual(all(new RegExp(`<${kind}-label>${label} \\d+\\.`, 'g')), [`<${kind}-label>${label} 1.`],
         `doc75: exactly one ${kind} is numbered`);
     }
-    // Which one is numbered: a <ref> reads its target's number, so "figure 1" on fig:chart
+    // Which one is numbered: a <xref> reads its target's number, so "figure 1" on fig:chart
     // says the numbered figure is the labelled one (and "sketch" says -numbered won).
     for (const [id, text] of [
       ['eqn:energy', 'equation 1'], ['fig:chart', 'figure 1'], ['fig:sketch', 'sketch'],
       ['tab:data', 'table 1'], ['thm:main', 'theorem 1'], ['box:key', 'box 1'],
     ]) {
-      assert.ok(html.includes(`<a href="#${id}" class="ref">${text}</a>`), `doc75: <ref @${id}> reads "${text}"`);
+      assert.ok(html.includes(`<a href="#${id}" class="xref">${text}</a>`), `doc75: <xref @${id}> reads "${text}"`);
     }
 
     snapshotHast('document-75', hast);
@@ -551,7 +551,7 @@ export function run() {
       ['eqn:al', 'equation 1'], ['eqn:ga', 'equation 2'], ['eqn:at', 'equation 3'],
       ['eqn:st', 'equation 16'], ['eqn:bogus', 'equation 17'],
     ]) {
-      assert.ok(html.includes(`<a href="#${id}" class="ref">${text}</a>`), `doc76: <ref @${id}> reads "${text}"`);
+      assert.ok(html.includes(`<a href="#${id}" class="xref">${text}</a>`), `doc76: <xref @${id}> reads "${text}"`);
     }
     assert.equal(all(/class="enscribe-math-error"/g).length, 2, 'doc76: two words outside the set, two blocks');
     assert.ok(html.includes('⚠ "bogus" was read as this display\'s environment, and it is not one'), 'doc76: the bogus block');
@@ -563,28 +563,28 @@ export function run() {
     console.log('PASS: integration doc76 (a display names its LaTeX environment: every word, the default, the star, a word outside the set, a bar)');
   }
 
-  // ── Document 77: the number alone, <ref @id format=number> (#540) ─────────
+  // ── Document 77: the number alone, <xref @id format=number> (#540) ─────────
   // Each kind once without and once with format=number; an equation in parentheses; -link; an
   // unnumbered target (its label's tail); a value that is not accepted (the default text, no
-  // data-ref-format). JATS: packages/cli/test/jats-export.test.js.
+  // data-xref-format). JATS: packages/cli/test/jats-export.test.js.
   {
-    const src = readFileSync(join(FIXTURES_DIR, 'document-77-ref-format-number.emd'), 'utf8');
+    const src = readFileSync(join(FIXTURES_DIR, 'document-77-xref-format-number.emd'), 'utf8');
     const { html, hast } = runPipeline(src);
     for (const [id, word, num] of [
       ['eqn:model', 'equation', '1'], ['fig:scatter', 'figure', '1'], ['tab:data', 'table', '1'],
       ['thm:main', 'theorem', '1'], ['sec:model', 'section', '1'],
     ]) {
-      assert.ok(html.includes(`<a href="#${id}" class="ref">${word} ${num}</a>`), `doc77: <ref @${id}> reads "${word} ${num}"`);
-      assert.ok(html.includes(`<a href="#${id}" class="ref" data-ref-format="number">${num}</a>`), `doc77: <ref @${id} format=number> reads "${num}"`);
+      assert.ok(html.includes(`<a href="#${id}" class="xref">${word} ${num}</a>`), `doc77: <xref @${id}> reads "${word} ${num}"`);
+      assert.ok(html.includes(`<a href="#${id}" class="xref" data-xref-format="number">${num}</a>`), `doc77: <xref @${id} format=number> reads "${num}"`);
     }
-    assert.ok(/\(<a href="#eqn:model" class="ref" data-ref-format="number">1<\/a>\)/.test(html), 'doc77: an equation in parentheses reads "(1)"');
-    assert.ok(/Equation\s+<ref data-ref-format="number">1<\/ref>/.test(html), 'doc77: -link prints the number in a <ref>');
-    assert.ok(html.includes('<a href="#eqn:aside" class="ref" data-ref-format="number">aside</a>'), 'doc77: an unnumbered target prints its label\'s tail');
-    assert.ok(/accepted prints the default text:\s+<a href="#eqn:model" class="ref">equation 1<\/a>/.test(html),
-      'doc77: format=name (reserved, not built) prints the default text with no data-ref-format');
+    assert.ok(/\(<a href="#eqn:model" class="xref" data-xref-format="number">1<\/a>\)/.test(html), 'doc77: an equation in parentheses reads "(1)"');
+    assert.ok(/Equation\s+<xref data-xref-format="number">1<\/xref>/.test(html), 'doc77: -link prints the number in a <xref>');
+    assert.ok(html.includes('<a href="#eqn:aside" class="xref" data-xref-format="number">aside</a>'), 'doc77: an unnumbered target prints its label\'s tail');
+    assert.ok(/accepted prints the default text:\s+<a href="#eqn:model" class="xref">equation 1<\/a>/.test(html),
+      'doc77: format=name (reserved, not built) prints the default text with no data-xref-format');
 
     snapshotHast('document-77', hast);
-    console.log('PASS: integration doc77 (<ref format=number> prints the number alone; the default text is unchanged)');
+    console.log('PASS: integration doc77 (<xref format=number> prints the number alone; the default text is unchanged)');
   }
 
   // ── Document 78: what a tag may hold (#571, #590) ────────────────────────
@@ -603,7 +603,7 @@ export function run() {
     const line = '<tag-error>??tag: &#x3C;note> — may not hold a heading; it is shown as a line??</tag-error>A heading in a note</p>';
     assert.equal(html.split(line).length - 1, 2, 'doc78: both spellings of the heading in a note are the same line');
     assert.ok(html.includes('<p id="sec:in-note">' + line), 'doc78: the line keeps the id the author gave');
-    assert.ok(html.includes('??ref: sec:in-note??'), 'doc78: a <ref> to the line prints the unresolved marker');
+    assert.ok(html.includes('??xref: sec:in-note??'), 'doc78: a <xref> to the line prints the unresolved marker');
     const numbers = [...html.matchAll(/<section-number>([^<]*)<\/section-number>/g)].map((m) => m[1]);
     assert.deepEqual(numbers, ['1', '2', '2.1', '3'], `doc78: the sections keep their numbers — ${numbers}`);
     const toc = (html.match(/<nav[\s\S]*?<\/nav>/) ?? [''])[0];
@@ -639,7 +639,7 @@ export function run() {
     assert.deepEqual(enscribe.map((c) => text(c.inner)), [
       '<aside type=note | A *note* with <b | bold>, `code` and $x$.>\n',
       'A <b | bold> word in a paragraph, and a [link](https://example.org).\n',
-      '<ref @fig:one>',
+      '<xref @fig:one>',
       'Some text <b | that is never closed\n\nThe next paragraph.\n',
     ], 'doc80: each example\'s text is the text written');
     for (const c of enscribe.slice(0, 3)) assert.ok(/<span class="enscribe-source-tag"><span class="enscribe-source-bracket">&#x3C;<\/span>/.test(c.inner), `doc80: a tag in each closed example is drawn as a tag: ${c.inner.slice(0, 120)}`);
@@ -654,20 +654,20 @@ export function run() {
   // ── Document 13: Code-block cross-references (G4, PG-6) ──────────────────
   // Exercises code-block sigil nodes with colon-ids:
   //   - <``` python #code:hello | ... ```> registers in the label index
-  //   - <ref @code:hello> resolves to a __ref-marker (not __ref-error)
-  //   - <ref @code:missing> still produces a ref-error marker
+  //   - <xref @code:hello> resolves to a __xref-marker (not __xref-error)
+  //   - <xref @code:missing> still produces a xref-error marker
   {
-    const src = readFileSync(join(FIXTURES_DIR, 'document-13-code-refs.emd'), 'utf8');
+    const src = readFileSync(join(FIXTURES_DIR, 'document-13-code-xrefs.emd'), 'utf8');
     const { html, hast } = runPipeline(src);
 
     assert.ok(html.includes('<article>'), 'doc13: article structure present');
     assert.ok(html.includes('<pre>'), 'doc13: <pre> element present for code block');
     assert.ok(html.includes('id="code:hello"'), 'doc13: code:hello id on <code> element');
 
-    // The labeled code reference must resolve (no ref-error).
-    assert.ok(!html.includes('ref-error') || html.split('ref-error').length === 2,
-      'doc13: at most one ref-error (the intentional missing ref)');
-    assert.ok(html.includes('ref-error'), 'doc13: missing code ref produces ref-error');
+    // The labeled code reference must resolve (no xref-error).
+    assert.ok(!html.includes('xref-error') || html.split('xref-error').length === 2,
+      'doc13: at most one xref-error (the intentional missing ref)');
+    assert.ok(html.includes('xref-error'), 'doc13: missing code ref produces xref-error');
 
     // The resolved ref link must target #code:hello.
     assert.ok(html.includes('href="#code:hello"'), 'doc13: resolved ref links to #code:hello');
@@ -778,9 +778,9 @@ export function run() {
   //     a trailing space) is now tolerated in flow position; the sigil parses
   //     as a sub-section rather than silently falling back to inline text.
   //   - PG-9: a nested <config> block (here, inside a section) is now read by
-  //     the recursive walk in config-discovery; its ref-prefix-fig override
+  //     the recursive walk in config-discovery; its xref-prefix-fig override
   //     applies. Before the fix only root-level <config> was read.
-  //   - The top-level <config ref-prefix-eqn="Eq."> path still works (the new
+  //   - The top-level <config xref-prefix-eqn="Eq."> path still works (the new
   //     recursive walk is a superset, not a replacement).
   {
     const src = readFileSync(join(FIXTURES_DIR, 'document-18-config-edge-cases.emd'), 'utf8');
@@ -794,14 +794,14 @@ export function run() {
     assert.ok(html.includes('A sigil with trailing whitespace'),
       'doc18: sigil title text present');
 
-    // Top-level <config ref-prefix-eqn="Eq."> override applied (existing path).
+    // Top-level <config xref-prefix-eqn="Eq."> override applied (existing path).
     // Assert the rendered REF anchor specifically (not the prose mentioning
     // "Eq. 1" as explanation), so the assertion proves the config override
     // actually reached the resolver.
-    assert.ok(/<a [^>]*class="ref"[^>]*>Eq\. 1<\/a>/.test(html),
-      'doc18: top-level ref-prefix-eqn override produces "Eq. 1" in the rendered ref anchor');
+    assert.ok(/<a [^>]*class="xref"[^>]*>Eq\. 1<\/a>/.test(html),
+      'doc18: top-level xref-prefix-eqn override produces "Eq. 1" in the rendered ref anchor');
 
-    // PG-9: nested <config ref-prefix-fig="Fig."> would be visible if a figure
+    // PG-9: nested <config xref-prefix-fig="Fig."> would be visible if a figure
     // ref appeared after it. The fixture sets up the nested block (proving the
     // walk reaches it without crashing); the override-applied assertion lives
     // in the doc19 follow-on where a nested config is exercised end-to-end is
@@ -888,8 +888,8 @@ export function run() {
     console.log('PASS: integration doc17 (parser edge cases — alpha Phase 2 slice 1)');
   }
 
-  // ── Document 20: apparatus-tag reconciliation — <ref> flags/kwargs ────────
-  // Validates the <ref> reconciliation: kwargs flow to data attributes;
+  // ── Document 20: apparatus-tag reconciliation — <xref> flags/kwargs ────────
+  // Validates the <xref> reconciliation: kwargs flow to data attributes;
   // -link emits <span>; -preview adds data-no-preview; misuse hints fire.
   {
     const src = readFileSync(join(FIXTURES_DIR, 'document-20-apparatus-reconciliation.emd'), 'utf8');
@@ -897,27 +897,27 @@ export function run() {
 
     assert.ok(html.includes('<article>'), 'doc20: article structure present');
 
-    // Default ref → <a href="#eqn:newton" class="ref">equation 1</a> (the
+    // Default ref → <a href="#eqn:newton" class="xref">equation 1</a> (the
     // hyperlink-default behavior, unchanged).
-    assert.ok(/<a href="#eqn:newton" class="ref">equation 1<\/a>/.test(html),
+    assert.ok(/<a href="#eqn:newton" class="xref">equation 1<\/a>/.test(html),
       'doc20: default ref renders as anchor with default text');
 
-    // -link ref → <ref>equation 1</ref> (no anchor).
-    assert.ok(/<ref>equation 1<\/ref>/.test(html),
+    // -link ref → <xref>equation 1</xref> (no anchor).
+    assert.ok(/<xref>equation 1<\/xref>/.test(html),
       'doc20: -link ref renders as <span> (no anchor)');
 
     // -preview ref → <a> with data-no-preview="true".
     assert.ok(/data-no-preview="true"/.test(html),
       'doc20: -preview ref carries data-no-preview attribute');
 
-    // type/format kwargs flow through to data-ref-type / data-ref-format.
-    assert.ok(/data-ref-type="equation"/.test(html),
-      'doc20: type kwarg flows to data-ref-type attribute');
-    assert.ok(/data-ref-format="number"/.test(html),
-      'doc20: format kwarg flows to data-ref-format attribute');
+    // type/format kwargs flow through to data-xref-type / data-xref-format.
+    assert.ok(/data-xref-type="equation"/.test(html),
+      'doc20: type kwarg flows to data-xref-type attribute');
+    assert.ok(/data-xref-format="number"/.test(html),
+      'doc20: format kwarg flows to data-xref-format attribute');
     // #540: format=number prints the number alone.
-    assert.ok(html.includes('data-ref-format="number">1</a>'),
-      'doc20: <ref @eqn:newton type=equation format=number> prints "1"');
+    assert.ok(html.includes('data-xref-format="number">1</a>'),
+      'doc20: <xref @eqn:newton type=equation format=number> prints "1"');
 
     // Misuse: <config title="..."> with a metadata-shaped kwarg drops it.
     // The fixture source contains "Mis-placed metadata kwarg" as the value;
@@ -927,7 +927,7 @@ export function run() {
       'doc20: <config title=...> kwarg dropped from output (misuse hint)');
 
     snapshotHast('document-20', hast);
-    console.log('PASS: integration doc20 (apparatus-tag reconciliation: <ref> + misuse hints)');
+    console.log('PASS: integration doc20 (apparatus-tag reconciliation: <xref> + misuse hints)');
   }
 
   // ── Document 21: <meta> kwarg ↔ child-tag convergence ─────────────────────
@@ -1382,32 +1382,32 @@ export function run() {
 
     // Cross-references: the shared theorem counter assigns sequential
     // numbers across the four propositional tagnames in document order.
-    // Slice 3a wires up the registry; ref-resolution renders the
+    // Slice 3a wires up the registry; xref-resolution renders the
     // "Theorem N" / "Lemma N" / etc. text from DEFAULT_PREFIXES.
     assert.ok(
       html.includes('>theorem 1<') || html.includes('>Theorem 1<') || html.includes('theorem 1</a>'),
-      'doc35: <ref @thm:pyth> resolves to "theorem 1" (shared counter, position 1)',
+      'doc35: <xref @thm:pyth> resolves to "theorem 1" (shared counter, position 1)',
     );
     assert.ok(
       html.includes('lemma 2'),
-      'doc35: <ref @lem:zorn> resolves to "lemma 2" (shared counter, position 2)',
+      'doc35: <xref @lem:zorn> resolves to "lemma 2" (shared counter, position 2)',
     );
     assert.ok(
       html.includes('corollary 3'),
-      'doc35: <ref @cor:odd> resolves to "corollary 3" (shared counter, position 3)',
+      'doc35: <xref @cor:odd> resolves to "corollary 3" (shared counter, position 3)',
     );
     assert.ok(
       html.includes('proposition 4'),
-      'doc35: <ref @prop:cs> resolves to "proposition 4" (shared counter, position 4)',
+      'doc35: <xref @prop:cs> resolves to "proposition 4" (shared counter, position 4)',
     );
     // Definition and example each have their own counters — both start at 1.
     assert.ok(
       html.includes('definition 1'),
-      'doc35: <ref @def:group> resolves to "definition 1" (own counter)',
+      'doc35: <xref @def:group> resolves to "definition 1" (own counter)',
     );
     assert.ok(
       html.includes('example 1'),
-      'doc35: <ref @ex:integers> resolves to "example 1" (own counter)',
+      'doc35: <xref @ex:integers> resolves to "example 1" (own counter)',
     );
 
     // The <align> and <eqnarray> shorthands are display math with their word
@@ -1416,7 +1416,7 @@ export function run() {
     // resolves to "equation 1".
     assert.ok(
       html.includes('equation 1'),
-      'doc35: <ref @eqn:pyth> resolves to "equation 1"',
+      'doc35: <xref @eqn:pyth> resolves to "equation 1"',
     );
     // The align tag itself renders an equation-number span. Look for the
     // span class — at least one math env should show the (N) annotation.
@@ -1460,13 +1460,13 @@ export function run() {
     // DSL counter cross-references resolve.
     assert.ok(
       html.includes('table 1'),
-      'doc36: <ref @tab:salaries> resolves to "table 1" (csv on table counter)',
+      'doc36: <xref @tab:salaries> resolves to "table 1" (csv on table counter)',
     );
     // Mermaid sits on the figure counter; elephant + zebra are figs 1 and 2;
     // mermaid is figure 3.
     assert.ok(
       html.includes('figure 3'),
-      'doc36: <ref @fig:flow> resolves to "figure 3" (mermaid on figure counter)',
+      'doc36: <xref @fig:flow> resolves to "figure 3" (mermaid on figure counter)',
     );
 
     // Theorem-family handler renders label spans.
@@ -1486,7 +1486,7 @@ export function run() {
     // Cross-reference to theorem resolves to "theorem 1" (shared counter).
     assert.ok(
       html.includes('theorem 1'),
-      'doc36: <ref @thm:fundamental> resolves to "theorem 1"',
+      'doc36: <xref @thm:fundamental> resolves to "theorem 1"',
     );
 
     // +border flag adds frameable-border class.
@@ -1537,7 +1537,7 @@ export function run() {
     );
     assert.ok(
       html.includes('figure 2'),
-      'doc37: <ref @fig:method> resolves to "figure 2"',
+      'doc37: <xref @fig:method> resolves to "figure 2"',
     );
 
     // Title wiring: <fig title="..."> renders the title above the
@@ -1596,15 +1596,15 @@ export function run() {
     // is "figure 2.1" (chapter resets).
     assert.ok(
       html.includes('figure 1.1'),
-      'doc38: <ref @fig:intro> resolves to "figure 1.1" (chapter 1, figure 1)',
+      'doc38: <xref @fig:intro> resolves to "figure 1.1" (chapter 1, figure 1)',
     );
     assert.ok(
       html.includes('figure 2.1'),
-      'doc38: <ref @fig:method> resolves to "figure 2.1" (chapter 2, figure 1)',
+      'doc38: <xref @fig:method> resolves to "figure 2.1" (chapter 2, figure 1)',
     );
     assert.ok(
       html.includes('equation 1.1'),
-      'doc38: <ref @eqn:intro> resolves to "equation 1.1"',
+      'doc38: <xref @eqn:intro> resolves to "equation 1.1"',
     );
 
     // Per-chapter footnote collection: each chapter / book-part with
@@ -1983,8 +1983,8 @@ export function run() {
     assert.match(html, /<section-title>\s*<h2><section-number>2<\/section-number>/,
       'doc51: second section numbered 2');
     // Cross-ref to a numbered section renders the number (one registry).
-    assert.ok(html.includes('class="ref">section 2</a>'),
-      'doc51: <ref @sec:methods> renders "section 2"');
+    assert.ok(html.includes('class="xref">section 2</a>'),
+      'doc51: <xref @sec:methods> renders "section 2"');
 
     snapshotHast('document-51', hast);
     console.log('PASS: integration doc51 (article section numbering)');
@@ -2008,9 +2008,9 @@ export function run() {
     assert.match(html, /<section-title>\s*<h3><section-number>A\.1<\/section-number>/,
       'doc52: appendix section numbered A.1');
     // Cross-refs to book-parts (registered) and a chapter-prefixed section.
-    assert.ok(html.includes('class="ref">appendix A</a>'), 'doc52: ref → "appendix A"');
-    assert.ok(html.includes('class="ref">chapter 1</a>'), 'doc52: ref → "chapter 1"');
-    assert.ok(html.includes('class="ref">section 1.1.1</a>'), 'doc52: ref → "section 1.1.1"');
+    assert.ok(html.includes('class="xref">appendix A</a>'), 'doc52: ref → "appendix A"');
+    assert.ok(html.includes('class="xref">chapter 1</a>'), 'doc52: ref → "chapter 1"');
+    assert.ok(html.includes('class="xref">section 1.1.1</a>'), 'doc52: ref → "section 1.1.1"');
 
     snapshotHast('document-52', hast);
     console.log('PASS: integration doc52 (book numbering — chapters, appendix, sections)');
@@ -2095,7 +2095,7 @@ export function run() {
     // parse-columns: only the named (notes) column parses; data columns literal.
     assert.ok(html.includes('<td>see <i>the docs</i> at <a href="https://example.org">the site</a></td>'),
       'doc55: parse-columns parses the notes cell (emphasis + link)');
-    assert.ok(html.includes('<a href="#fig:plot" class="ref">figure 1</a>'),
+    assert.ok(html.includes('<a href="#fig:plot" class="xref">figure 1</a>'),
       'doc55: a cross-ref authored in a cell resolves to "figure 1"');
     assert.ok(/<cite class="cite"[^>]*>\(Smith, 2020\)<\/cite>/.test(html),
       'doc55: a cite authored in a cell resolves to a formatted citation');
@@ -2136,23 +2136,23 @@ export function run() {
     // so two boxes don't collide on id="fig:inner". The PRIVATE NUMBER is still "Figure 1".
     assert.ok(/<figure id="mp-numbering-fig:inner">[\s\S]*?<figure-label>Figure 1\.<\/figure-label>\s*An inner figure/.test(html),
       'doc69: the box-private figure is ALSO "Figure 1" (private counter, document counter untouched)');
-    assert.ok(html.includes('<a href="#fig:doc" class="ref">figure 1</a>'),
+    assert.ok(html.includes('<a href="#fig:doc" class="xref">figure 1</a>'),
       'doc69: the document figure cross-ref is "figure 1" — not bumped to 2 by the box figure');
 
     // Internal ref resolves within the box (baked text); inbound ref is forbidden.
     // #267: the in-box ref href is rewritten in lockstep with the qualified id, so it still resolves.
-    assert.ok(html.includes('<a href="#mp-numbering-fig:inner" class="ref">figure 1</a>'),
-      'doc69: a body <ref @fig:inner> resolves WITHIN the box to "figure 1"');
-    assert.ok(html.includes('<a href="#fig:inner" class="ref-error">??ref: fig:inner??</a>'),
-      'doc69: an inbound document <ref @fig:inner> to a box label is a not-found ref-error');
+    assert.ok(html.includes('<a href="#mp-numbering-fig:inner" class="xref">figure 1</a>'),
+      'doc69: a body <xref @fig:inner> resolves WITHIN the box to "figure 1"');
+    assert.ok(html.includes('<a href="#fig:inner" class="xref-error">??xref: fig:inner??</a>'),
+      'doc69: an inbound document <xref @fig:inner> to a box label is a not-found xref-error');
 
     // Own label referenceable; minipage-A and minipage-B both resolve, distinct
     // numbers. The "Minipage N" counter is document-global, so A/B are 2/3 here
     // (mp:numbering above is Minipage 1) — a numbered minipage advances the shared
     // minipage series.
-    assert.ok(html.includes('<a href="#mp:a" class="ref">minipage 2</a>'),
+    assert.ok(html.includes('<a href="#mp:a" class="xref">minipage 2</a>'),
       'doc69: minipage A is referenceable in the "Minipage N" series (minipage 2)');
-    assert.ok(html.includes('<a href="#mp:b" class="ref">minipage 3</a>'),
+    assert.ok(html.includes('<a href="#mp:b" class="xref">minipage 3</a>'),
       'doc69: minipage B is referenceable and the series advances (minipage 3)');
 
     // Box-local footnote: the note collects into a <note-list> INSIDE the box
@@ -2174,7 +2174,7 @@ export function run() {
       'doc69: the forbidden @src is NOT resolved into a working <img>');
 
     snapshotHast('document-69', hast);
-    console.log('PASS: integration doc69 (minipage — sealed frameable: private numbering, inbound ref-error, own-series refs, box-local notes, nesting, no-external guard)');
+    console.log('PASS: integration doc69 (minipage — sealed frameable: private numbering, inbound xref-error, own-series refs, box-local notes, nesting, no-external guard)');
   }
 
   // --- doc70: minipage outbound references — the one-way read-through (#115) ---
@@ -2182,26 +2182,26 @@ export function run() {
     const src = readFileSync(join(FIXTURES_DIR, 'document-70-minipage-outbound.emd'), 'utf8');
     const { html, hast } = runPipeline(src);
 
-    // Outbound: a body <ref> to a DOCUMENT figure / section resolves read-through
+    // Outbound: a body <xref> to a DOCUMENT figure / section resolves read-through
     // against the parent registry (which is complete before the sub-run).
-    assert.ok(html.includes('<a href="#fig:doc" class="ref">figure 1</a>'),
-      'doc70: a body <ref @fig:doc> resolves OUTBOUND to the document figure ("figure 1")');
-    assert.ok(html.includes('<a href="#sec:intro" class="ref">Introduction</a>'),
-      'doc70: a body <ref @sec:intro> resolves OUTBOUND to the document section (its title)');
+    assert.ok(html.includes('<a href="#fig:doc" class="xref">figure 1</a>'),
+      'doc70: a body <xref @fig:doc> resolves OUTBOUND to the document figure ("figure 1")');
+    assert.ok(html.includes('<a href="#sec:intro" class="xref">Introduction</a>'),
+      'doc70: a body <xref @sec:intro> resolves OUTBOUND to the document section (its title)');
 
     // Internal still resolves: the box's own figure, in its private registry.
     // #267: the in-box id and its in-box ref are qualified by the box slug (mp:out → mp-out) in lockstep.
-    assert.ok(html.includes('<a href="#mp-out-fig:local" class="ref">figure 1</a>'),
-      'doc70: a body <ref @fig:local> still resolves WITHIN the box ("figure 1", private)');
+    assert.ok(html.includes('<a href="#mp-out-fig:local" class="xref">figure 1</a>'),
+      'doc70: a body <xref @fig:local> still resolves WITHIN the box ("figure 1", private)');
 
     // The box's own outward label is referenceable from the document.
-    assert.ok(html.includes('<a href="#mp:out" class="ref">minipage 1</a>'),
+    assert.ok(html.includes('<a href="#mp:out" class="xref">minipage 1</a>'),
       'doc70: the minipage is referenceable from the document ("minipage 1")');
 
-    // The seal still holds: an inbound document <ref> to a box-private label is a
-    // not-found ref-error — the read-through is one-way, child labels never leak up.
-    assert.ok(html.includes('<a href="#fig:local" class="ref-error">??ref: fig:local??</a>'),
-      'doc70: an inbound document <ref @fig:local> is still a ref-error (one-way seal holds)');
+    // The seal still holds: an inbound document <xref> to a box-private label is a
+    // not-found xref-error — the read-through is one-way, child labels never leak up.
+    assert.ok(html.includes('<a href="#fig:local" class="xref-error">??xref: fig:local??</a>'),
+      'doc70: an inbound document <xref @fig:local> is still a xref-error (one-way seal holds)');
 
     snapshotHast('document-70', hast);
     console.log('PASS: integration doc70 (minipage outbound — one-way read-through: outbound resolves, inbound still forbidden)');

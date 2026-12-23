@@ -60,7 +60,7 @@ function ok(cond, what) {
 // The set is the vocabulary's (source_position: inline), not a list kept here.
 check('the set the parser is handed is the vocabulary\'s', () => {
   ok(INLINE_TAGNAMES.size >= 21, `INLINE_TAGNAMES has ${INLINE_TAGNAMES.size} names`);
-  for (const t of ['b', 'i', 'a', 'q', 'inline-code', 'inline-math', 'ref', 'cite', 'note']) ok(INLINE_TAGNAMES.has(t), `${t} sits in a line`);
+  for (const t of ['b', 'i', 'a', 'q', 'inline-code', 'inline-math', 'xref', 'cite', 'note']) ok(INLINE_TAGNAMES.has(t), `${t} sits in a line`);
   for (const t of ['aside', 'p', 'code', 'display-math', 'section', 'fig']) ok(!INLINE_TAGNAMES.has(t), `${t} does not`);
 });
 
@@ -84,7 +84,7 @@ const spellings = [
   ['the inline code sigil', '<`x = 1`>', 'inline-code'],
   ['the inline code sigil with a language', '<` python | factorial(n) `>', 'inline-code'],
   ['the inline math sigil', '<$ x^2 $>', 'inline-math'],
-  ['a cross-reference', '<ref @sec-a />', 'ref'],
+  ['a cross-reference', '<xref @sec-a />', 'xref'],
   ['a citation', '<cite @knuth84 />', 'cite'],
   ['a note', '<note | A note.>', 'note'],
   ['the footnote sigil', '<^ A note.>', 'note'],

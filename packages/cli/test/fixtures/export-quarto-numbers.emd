@@ -60,4 +60,4 @@ x,y
 
 <section #sec:refs | References>
 
-We fit <ref @eqn:model> and <ref @eqn:fit> (<ref format=number @eqn:fit>) within <ref @eq:bound>, shown in <ref @fig:data>, as <ref @thm:main> and <ref @lem:half> say, with <ref @tab:fit> and <ref @tab:data>; see <ref @sec:intro>, <ref @sec:sub> and <ref @sec:tables>.
+We fit <xref @eqn:model> and <xref @eqn:fit> (<xref format=number @eqn:fit>) within <xref @eq:bound>, shown in <xref @fig:data>, as <xref @thm:main> and <xref @lem:half> say, with <xref @tab:fit> and <xref @tab:data>; see <xref @sec:intro>, <xref @sec:sub> and <xref @sec:tables>.

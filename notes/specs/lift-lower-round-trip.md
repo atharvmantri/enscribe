@@ -160,7 +160,7 @@ The guard is `packages/cli/test/import-readback.test.js`. It shares the comparis
 - the read-back law: the saved `.emd`, built again, gives the same page.
 
 An error mark is any of the engine's marks for what it could not do:
-- a mark of its `??…??` family: `??ref:` (in a `ref-error`), `??cite:` (in a `cite-error`), `??parse:`, `??tag:`, `??table-error:`, `??cite-error:`, `??include cycle:` and any other;
+- a mark of its `??…??` family: `??xref:` (in a `xref-error`), `??cite:` (in a `cite-error`), `??parse:`, `??tag:`, `??table-error:`, `??cite-error:`, `??include cycle:` and any other;
 - a formula KaTeX could not read (`katex-error`);
 - an element of the `role="alert"` family (`enscribe-*-error`).
 

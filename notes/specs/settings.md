@@ -42,7 +42,7 @@ There are exactly two places a person changes display settings, and they are dif
   Display section, home of the original theme + variant controls, opens by default). The selection
   rule for which keys carry `gear`: a **consumed, document-scope display option representable as a
   control** (boolean or a small value set). Free-text keys (`toc-title`, `bibliography-heading`,
-  `ref-prefix-*`), reserved keys (nothing reads them), and non-display keys (`quiet`,
+  `xref-prefix-*`), reserved keys (nothing reads them), and non-display keys (`quiet`,
   `heading-tags`, `parse-data-tables`) get no control; `strict-mode` is excluded because its
   registers-off effect cannot show in the live edit preview (the #451 guard skips the reparse on a
   valueless VFile) — a control there would be the #443 write-without-read shape. `citation-style`

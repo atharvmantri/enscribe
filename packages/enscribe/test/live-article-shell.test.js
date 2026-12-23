@@ -15,7 +15,7 @@ import { JSDOM } from 'jsdom';
 import { mountLiveShell } from '../src/interpreter/browser.js';
 import * as numberingModule from '../src/interpreter/plugins/numbering.js';
 
-// A small, image-free single-file article: a labeled display equation + a `<ref>` to it, so the
+// A small, image-free single-file article: a labeled display equation + a `<xref>` to it, so the
 // edit loop can prove that a structural edit (inserting a PRIOR labeled equation) renumbers the
 // reference — the article's single global pass keeps in-document cross-references correct.
 const ARTICLE = [
@@ -30,7 +30,7 @@ const ARTICLE = [
   '',
   '<$$ #eqn:line | y = m x + b $$>',
   '',
-  'See <ref @eqn:line> for the line model.',
+  'See <xref @eqn:line> for the line model.',
 ].join('\n');
 
 // The same article with a PRIOR labeled equation inserted — `#eqn:line` shifts from equation 1 to 2.
@@ -50,11 +50,11 @@ const ARTICLE_EDITED = [
   '',
   '<$$ #eqn:line | y = m x + b $$>',
   '',
-  'See <ref @eqn:line> for the line model.',
+  'See <xref @eqn:line> for the line model.',
 ].join('\n');
 
 // A MULTI-FILE article master: a `<section src>` child stitched in by the assembler, plus a
-// cross-file `<ref>` (the master references a labeled equation that lives in the child). This
+// cross-file `<xref>` (the master references a labeled equation that lives in the child). This
 // exercises the article edit loop's assemble branch (HAS_MASTER_SRC → assembleMasterDocument over
 // the in-memory children), which the single-file ARTICLE above does not.
 const ARTICLE_MULTI = [
@@ -67,7 +67,7 @@ const ARTICLE_MULTI = [
   '',
   '<section | Discussion>',
   '',
-  'As shown in <ref @eqn:child>, the identity holds.',
+  'As shown in <xref @eqn:child>, the identity holds.',
 ].join('\n');
 const PART = [
   '<meta title="Child Part" />',
@@ -137,7 +137,7 @@ const previewHtml = (root) => {
   const pane = root.querySelector('[data-edit-pane="preview"]');
   return pane ? pane.innerHTML : '';
 };
-const refText = (html) => (html.match(/<a[^>]*href="#eqn:line"[^>]*>([^<]*)<\/a>/) || [null, null])[1];
+const xrefText = (html) => (html.match(/<a[^>]*href="#eqn:line"[^>]*>([^<]*)<\/a>/) || [null, null])[1];
 
 /** Open the gear, as a reader does: its document settings are built then. */
 async function openGear() {
@@ -161,8 +161,8 @@ export async function run() {
         !root.querySelector('book-part'),
         'NO book chrome — no cover lede, no return-to-cover masthead, no chapter <book-part>',
       );
-      assert.strictEqual(refText(root.innerHTML), 'equation 1',
-        'the in-document <ref> resolves in the single render (equation 1)');
+      assert.strictEqual(xrefText(root.innerHTML), 'equation 1',
+        'the in-document <xref> resolves in the single render (equation 1)');
       console.log('PASS: #216 — an article master live-renders via mountLiveShell (no book chrome, no throw)');
     } finally { restoreDom(orig); }
   }
@@ -180,19 +180,19 @@ export async function run() {
         'the editor mounts on the Source pane');
       assert.ok(root.querySelector('[data-edit-pane="preview"]'), 'the Preview pane is present');
       assert.strictEqual(s.lastValue, ARTICLE, 'the editor is seeded with the article master source');
-      assert.strictEqual(refText(previewHtml(root)), 'equation 1', 'the initial preview ref is equation 1');
+      assert.strictEqual(xrefText(previewHtml(root)), 'equation 1', 'the initial preview ref is equation 1');
 
       // Simulate an edit that inserts a PRIOR labeled equation: `#eqn:line` shifts to equation 2.
       s.lastOnChange(ARTICLE_EDITED);
       await new Promise((r) => setTimeout(r, 10));   // let the (0ms) debounce + re-render run
-      assert.strictEqual(refText(previewHtml(root)), 'equation 2',
-        'after the edit, the in-document <ref> re-resolves to equation 2 (the single global pass renumbers)');
+      assert.strictEqual(xrefText(previewHtml(root)), 'equation 2',
+        'after the edit, the in-document <xref> re-resolves to equation 2 (the single global pass renumbers)');
       console.log('PASS: #216 — the article edit loop re-renders the one unit; in-document refs stay correct');
     } finally { restoreDom(orig); }
   }
 
   // ── MULTI-FILE article edit: the assemble branch — a `<section src>` child is stitched into the
-  //    preview, a cross-file <ref> resolves, and the editable unit is still the master itself ───────
+  //    preview, a cross-file <xref> resolves, and the editable unit is still the master itself ───────
   {
     const { orig } = installDom();
     const { factory, s } = makeFactory();
@@ -203,8 +203,8 @@ export async function run() {
       const pv = previewHtml(root);
       assert.ok(/id="eqn:child"/.test(pv),
         'the `<section src>` child is assembled into the preview (the equation that lives in part.emd renders)');
-      assert.ok(/<a[^>]*href="#eqn:child"[^>]*class="ref">[^<]+<\/a>/.test(pv) && !/ref-error/.test(pv),
-        'a cross-file <ref> (master → child) resolves in the single global pass (no ref-error)');
+      assert.ok(/<a[^>]*href="#eqn:child"[^>]*class="xref">[^<]+<\/a>/.test(pv) && !/xref-error/.test(pv),
+        'a cross-file <xref> (master → child) resolves in the single global pass (no xref-error)');
       // An edit to the master re-renders the assembled whole (the child rides from memory).
       s.lastOnChange(ARTICLE_MULTI.replace('<section | Discussion>', '<section | Results and discussion>'));
       await new Promise((r) => setTimeout(r, 10));

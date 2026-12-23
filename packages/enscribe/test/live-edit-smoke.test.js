@@ -132,7 +132,7 @@ export async function run() {
     assert.strictEqual(state.destroys, 1, 'navigating away destroyed the chapter-1 editor');
     assert.strictEqual(state.mounts, 2, 'and mounted a fresh editor for chapter 2');
     assert.ok(state.value.includes('Browse Scoring'), 'chapter 2\'s source is handed to the editor');
-    assert.ok(preview().includes('<a href="?chapter=counting-elephants#fig:transect" class="ref">figure 1.2</a>'),
+    assert.ok(preview().includes('<a href="?chapter=counting-elephants#fig:transect" class="xref">figure 1.2</a>'),
       'chapter 2\'s CROSS-chapter ref shows the new number (figure 1.2) and leads to the other chapter, as reading\'s does (#718)');
     console.log('PASS: edit-loop DOM — a structural edit\'s renumber shows in a referencing chapter on navigate');
   } finally {

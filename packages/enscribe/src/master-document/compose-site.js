@@ -27,7 +27,7 @@
 
 import { VFile } from 'vfile';
 import { prepareBook } from './publish-pages.js';
-import { harvestCrossRefRegistry } from '../interpreter/lib/cross-ref-registry.js';
+import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { makeReadThroughRegistry } from '../core/registry.js';
 import { ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
 
@@ -67,7 +67,7 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
   const mergeAnchor = (anchor, entry, owner, sourcePath) => {
     const prev = idToOwner.get(anchor);
     if (prev != null && prev !== owner) {
-      warn(`site-registry: duplicate anchor "${anchor}" — "${owner}" (${sourcePath}) overrides "${prev}"; cross-page refs now resolve to the later page (site-registry:duplicate-anchor)`);
+      warn(`site-registry: duplicate anchor "${anchor}" — "${owner}" (${sourcePath}) overrides "${prev}"; cross-references between pages now resolve to the later page (site-registry:duplicate-anchor)`);
     }
     siteHarvest.set(anchor, entry);
     idToOwner.set(anchor, owner);
@@ -78,7 +78,7 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
     try {
       if (isBook) {
         // #433: thread the book page's TRAILING interstitial (marker-7 body) into the assemble+number so
-        // its ids are HARVESTED here in Phase 1 (a cross-page <ref> into the interstitial resolves) — the
+        // its ids are HARVESTED here in Phase 1 (a cross-page <xref> into the interstitial resolves) — the
         // same body Phase 2 splices to render. Both phases assemble fresh + clone the body (assembleAndNumber
         // → spliceBookInterstitial), so the two agree without sharing mutated nodes.
         const { numbered, file } = assembleAndNumber({
@@ -114,7 +114,7 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
         // vs 32 ms on the heaviest docs page); it runs only on the tree seam, never the source path.
         const numbered = proc.runSync(tree ? structuredClone(tree) : proc.parse(source), file);  // number only — no render
         ownerToUrl.set(slug, destPrefix);                          // the article's pretty URL ('' = root)
-        for (const [anchor, e] of harvestCrossRefRegistry(numbered, file)) {
+        for (const [anchor, e] of harvestXrefRegistry(numbered, file)) {
           mergeAnchor(anchor, { number: e.number, title: e.title, type: e.type }, slug, resolved.sourcePath);
         }
       }

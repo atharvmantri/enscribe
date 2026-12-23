@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline, harvestCrossRefRegistry } from '../src/interpreter/index.js';
+import { buildEnscribePipeline, harvestXrefRegistry } from '../src/interpreter/index.js';
 import { assembleMasterDocument } from '../src/master-document/assemble.js';
 import { renderChapter } from '../src/master-document/render-chapter.js';
 
@@ -43,7 +43,7 @@ export function run_tests() {
     resolve: (rel) => join(BOOK_DIR, rel),
     parse: (s) => proc.parse(s),
   }), file);
-  const registry = harvestCrossRefRegistry(numbered, file);
+  const registry = harvestXrefRegistry(numbered, file);
 
   // The full render is the ground truth. It routes the per-note margin bodies to the residual
   // <note-list> in <book-back> but still injects each <sidenote> beside its in-chapter marker, and
@@ -93,7 +93,7 @@ export function run_tests() {
     const own = new VFile({ path: 'b.emd' });
     const tree = proc.runSync(proc.parse(source), own);
     const whole = String(proc.stringify(tree, own)).match(/<book-part\b[\s\S]*?<\/book-part>/g);
-    const alone = collectBookParts(tree).map((part) => renderChapter(part, harvestCrossRefRegistry(tree, own), { proc, file: own, numbered: tree }));
+    const alone = collectBookParts(tree).map((part) => renderChapter(part, harvestXrefRegistry(tree, own), { proc, file: own, numbered: tree }));
     for (const [i, ids] of [[0, ['note-1', 'note-2']], [1, ['note-3']]]) {
       assert.deepStrictEqual([...alone[i].matchAll(/<li id="([^"]+)"/g)].map((m) => m[1]), ids, `${scope}: chapter ${i + 1} lists the notes it marks, and no other`);
       assert.strictEqual(alone[i].replace(/\s*<note-list[\s\S]*<\/note-list>/, ''), whole[i], `${scope}: without that list it is the book's own fragment`);

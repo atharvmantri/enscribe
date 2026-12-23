@@ -72,6 +72,7 @@ import { run_tests as runEditableWebsiteTests } from './editable-website.test.js
 import { run_tests as runEditorColoursTests } from './editor-colours.test.js';
 import { run_tests as runCodeBoxColoursTests } from './code-box-colours.test.js';
 import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
+import { run_tests as runXrefNameTests } from './xref-name.test.js';
 
 try {
   runCliTests();
@@ -143,6 +144,7 @@ try {
   runDocsCleanGuardTests(); // #427: docs-clean guard rejects anonymous (input) messages categorically
   runExamplePairsTests(); // #808: a docs example's source block and its box must be alike
   runSignsCheckTests(); // #772: the docs pages hold Markdown only in a table's cells, an example's box, code and Try It!'s section
+  runXrefNameTests(); // #355: an import writes <xref> and xref-prefix-<kind>; the JATS export reads <xref>
   runCodeLanguagesCheckTests(); // every code box on a docs page names its language (documentation.md)
   process.exit(0);
 } catch (err) {

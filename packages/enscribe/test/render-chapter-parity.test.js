@@ -11,10 +11,10 @@
 // per-chapter numbering / per-chapter notes into the tree, so a <book-part> subtree
 // is self-contained; renderChapter is a pure projection of it).
 //
-// Also exercises harvestCrossRefRegistry: the harvested anchor -> {number,title,type}
+// Also exercises harvestXrefRegistry: the harvested anchor -> {number,title,type}
 // is the L3 cross-chapter preview data, and a harvested number EQUALS the cross-ref
 // text the full render bakes (e.g. fig:transect -> "1.1", and chapter 2's cross-
-// chapter <ref> renders "figure 1.1").
+// chapter <xref> renders "figure 1.1").
 
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ import { VFile } from 'vfile';
 import {
   buildEnscribePipeline,
   assembleMasterDocument,
-  harvestCrossRefRegistry,
+  harvestXrefRegistry,
   renderChapter,
 } from '../src/interpreter/index.js';
 
@@ -60,10 +60,10 @@ export async function run() {
   const numbered = proc.runSync(tree, file);
 
   // ── (1) registry harvest — anchor -> { number, title, type } ─────────────────
-  const registry = harvestCrossRefRegistry(numbered, file);
+  const registry = harvestXrefRegistry(numbered, file);
   {
     assert.ok(registry instanceof Map && registry.size >= 2, 'harvest returns a non-empty Map');
-    assert.strictEqual(file.data.enscribeCrossRefRegistry, registry, 'harvest stored on file.data');
+    assert.strictEqual(file.data.enscribeXrefRegistry, registry, 'harvest stored on file.data');
     const transect = registry.get('fig:transect');
     const browse = registry.get('fig:browse');
     assert.deepStrictEqual(transect, { number: '1.1', title: 'A standard aerial-transect grid.', type: 'figure', chapter: 'sec:counting-elephants' },
@@ -103,8 +103,8 @@ export async function run() {
   // ── (4) consistency: the registry number IS the cross-ref text the render bakes ─
   {
     const ch2 = renderChapter(parts[2], registry, { proc, file }); // "Estimating Browse Pressure"
-    assert.ok(/<a href="#fig:transect" class="ref">figure 1\.1<\/a>/.test(ch2),
-      'chapter 2 cross-chapter <ref> renders "figure 1.1" (resolved from the registry in the global pass)');
+    assert.ok(/<a href="#fig:transect" class="xref">figure 1\.1<\/a>/.test(ch2),
+      'chapter 2 cross-chapter <xref> renders "figure 1.1" (resolved from the registry in the global pass)');
     assert.strictEqual(registry.get('fig:transect').number, '1.1',
       'the harvested registry number equals the cross-ref display number — one source of truth');
     console.log('PASS: L1 — harvested registry number == the baked cross-reference text (consistent)');

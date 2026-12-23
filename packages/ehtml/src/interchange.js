@@ -2528,7 +2528,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "book-part-article-appendix",
           "from": "book-part",
           "variant": "an appendix of an article, with a reference to it",
-          "example": "<section | Main>\n\nSee <ref @app:a>.\n\n<appendix #app:a | Extra>\n\nAppendix text.",
+          "example": "<section | Main>\n\nSee <xref @app:a>.\n\n<appendix #app:a | Extra>\n\nAppendix text.",
           "disposition": "maps",
           "to": "app",
           "back": "book-part",
@@ -3160,7 +3160,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-id",
           "from": "display-math",
           "variant": "with an id and a reference",
-          "example": "<$$ #eqn:model | y = \\beta_0 + \\beta_1 x $$>\n\nAs shown in <ref @eqn:model>.",
+          "example": "<$$ #eqn:model | y = \\beta_0 + \\beta_1 x $$>\n\nAs shown in <xref @eqn:model>.",
           "disposition": "choice",
           "choice": "math",
           "to": "disp-formula[id]",
@@ -3804,7 +3804,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "aside-numbered",
           "from": "aside[numbered=true]",
-          "example": "<aside #box:one +numbered caption=\"A boxed remark\" | The body of the box.>\n\nSee <ref @box:one>.",
+          "example": "<aside #box:one +numbered caption=\"A boxed remark\" | The body of the box.>\n\nSee <xref @box:one>.",
           "disposition": "maps",
           "to": "boxed-text[id]",
           "back": "aside[numbered=true]",
@@ -5708,7 +5708,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "theorem-id",
           "from": "theorem[id]",
-          "example": "<theorem #thm:even | The sum of two even integers is even.>\n\nBy <ref @thm:even> we are done.",
+          "example": "<theorem #thm:even | The sum of two even integers is even.>\n\nBy <xref @thm:even> we are done.",
           "disposition": "maps",
           "to": "statement[id]",
           "back": "theorem[id]",
@@ -6262,17 +6262,17 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref",
-          "from": "ref",
-          "example": "<fig #fig:scatter src=elephant.png | A scatter plot.>\n\nSee <ref @fig:scatter> for details.",
+          "id": "xref",
+          "from": "xref",
+          "example": "<fig #fig:scatter src=elephant.png | A scatter plot.>\n\nSee <xref @fig:scatter> for details.",
           "disposition": "maps",
           "to": "xref[ref-type=fig]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "maps",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6288,25 +6288,25 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-section",
-          "from": "ref",
+          "id": "xref-section",
+          "from": "xref",
           "variant": "to a section",
-          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref @sec:intro>.",
+          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <xref @sec:intro>.",
           "disposition": "maps",
           "to": "xref[ref-type=sec]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "maps",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6322,25 +6322,25 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-table",
-          "from": "ref",
+          "id": "xref-table",
+          "from": "xref",
           "variant": "to a table whose id has the `tab:` prefix",
-          "example": "<table #tab:prices csv caption=\"Prices\">\nname,price\nfoo,1\n</table>\n\nSee <ref @tab:prices>.",
+          "example": "<table #tab:prices csv caption=\"Prices\">\nname,price\nfoo,1\n</table>\n\nSee <xref @tab:prices>.",
           "disposition": "maps",
           "to": "xref[ref-type=table]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "maps",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6356,26 +6356,26 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-table-other-prefix",
-          "from": "ref",
+          "id": "xref-table-other-prefix",
+          "from": "xref",
           "variant": "to a table whose id has another prefix",
-          "example": "<table #tbl:prices csv caption=\"Prices\">\nname,price\nfoo,1\n</table>\n\nSee <ref @tbl:prices>.",
+          "example": "<table #tbl:prices csv caption=\"Prices\">\nname,price\nfoo,1\n</table>\n\nSee <xref @tbl:prices>.",
           "disposition": "maps",
           "to": "xref[ref-type=table]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "maps",
           "note": "JATS has `ref-type=\"table\"`.",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6391,26 +6391,26 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-remark",
-          "from": "ref",
+          "id": "xref-remark",
+          "from": "xref",
           "variant": "to a remark (`rem:`)",
-          "example": "<remark #rem:one | The converse does not hold.>\n\nBy <ref @rem:one> we stop.",
+          "example": "<remark #rem:one | The converse does not hold.>\n\nBy <xref @rem:one> we stop.",
           "disposition": "maps",
           "to": "xref[ref-type=statement]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "maps",
           "note": "JATS has `ref-type=\"statement\"`.",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6426,26 +6426,26 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-box",
-          "from": "ref",
+          "id": "xref-box",
+          "from": "xref",
           "variant": "to a numbered aside (`box:`)",
-          "example": "<aside #box:one +numbered | The body of the box.>\n\nSee <ref @box:one>.",
+          "example": "<aside #box:one +numbered | The body of the box.>\n\nSee <xref @box:one>.",
           "disposition": "maps",
           "to": "xref[ref-type=boxed-text]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "maps",
           "note": "JATS has `ref-type=\"boxed-text\"`.",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6461,26 +6461,26 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-code",
-          "from": "ref",
+          "id": "xref-code",
+          "from": "xref",
           "variant": "to a code block (`code:`)",
-          "example": "<code-block #code:hello python caption=\"Hello\">\nprint(\"hello\")\n</code-block>\n\nSee <ref @code:hello>.",
+          "example": "<code-block #code:hello python caption=\"Hello\">\nprint(\"hello\")\n</code-block>\n\nSee <xref @code:hello>.",
           "disposition": "maps",
           "to": "xref",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "maps",
           "note": "JATS's `<code>` has the id a reference points at.",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6490,25 +6490,25 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-note",
-          "from": "ref",
+          "id": "xref-note",
+          "from": "xref",
           "variant": "to a note (`note:`)",
-          "example": "A claim<note #note:one | A note.> and more.\n\nSee <ref @note:one>.",
+          "example": "A claim<note #note:one | A note.> and more.\n\nSee <xref @note:one>.",
           "disposition": "maps",
           "to": "xref[ref-type=fn]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "maps",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6524,26 +6524,26 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-unresolved",
-          "from": "ref",
+          "id": "xref-unresolved",
+          "from": "xref",
           "variant": "to an id that does not exist",
-          "example": "See <ref @eqn:missing> for details.",
+          "example": "See <xref @eqn:missing> for details.",
           "disposition": "degrades",
-          "to": "italic[specific-use=ref-error]",
+          "to": "italic[specific-use=xref-error]",
           "message": "A reference that does not resolve is written as its error marker, in italics.",
           "back": "text",
           "round-trip": "degrades",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -6554,26 +6554,26 @@ export const INTERCHANGE = deepFreeze({
                 {
                   "name": "specific-use",
                   "op": "=",
-                  "value": "ref-error",
+                  "value": "xref-error",
                 },
               ],
             },
           },
         },
         {
-          "id": "ref-format-number",
-          "from": "ref[format=number]",
+          "id": "xref-format-number",
+          "from": "xref[format=number]",
           "variant": "the number alone (`format=number`)",
-          "example": "<fig #fig:scatter src=elephant.png | A scatter plot.>\n\nFigure <ref @fig:scatter format=number> shows the trend.",
+          "example": "<fig #fig:scatter src=elephant.png | A scatter plot.>\n\nFigure <xref @fig:scatter format=number> shows the trend.",
           "disposition": "maps",
           "to": "xref[ref-type=fig]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "degrades",
           "note": "The `<xref>` holds the number alone. JATS's `<xref>` has no attribute for the form of a reference, only its text, so `format` does not come back, and the reference reads \"Figure figure 1\".",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -6595,7 +6595,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -9532,7 +9532,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "xref[ref-type=fig]",
           "example": "    <p>See <xref ref-type=\"fig\" rid=\"f1\">Figure 1</xref>.</p>\n    <fig id=\"f1\"><caption><p>Cap.</p></caption><graphic xlink:href=\"elephant.png\"/></fig>",
           "disposition": "maps",
-          "to": "ref",
+          "to": "xref",
           "frame": "body",
           "selectors": {
             "from": {
@@ -9547,7 +9547,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -9558,7 +9558,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "xref[ref-type=table]",
           "example": "    <p>See <xref ref-type=\"table\" rid=\"t1\">Table 1</xref>.</p>\n    <table-wrap id=\"t1\"><table><tbody><tr><td>a</td></tr></tbody></table></table-wrap>",
           "disposition": "maps",
-          "to": "ref",
+          "to": "xref",
           "frame": "body",
           "selectors": {
             "from": {
@@ -9573,7 +9573,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -9584,7 +9584,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "xref[ref-type=sec]",
           "example": "    <sec id=\"s1\"><title>One</title><p>See <xref ref-type=\"sec\" rid=\"s1\">Section 1</xref>.</p></sec>",
           "disposition": "maps",
-          "to": "ref",
+          "to": "xref",
           "frame": "body",
           "selectors": {
             "from": {
@@ -9599,7 +9599,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -9610,7 +9610,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "xref[ref-type=disp-formula]",
           "example": "    <disp-formula id=\"e1\"><tex-math><![CDATA[a=b]]></tex-math></disp-formula>\n    <p>See <xref ref-type=\"disp-formula\" rid=\"e1\">(1)</xref>.</p>",
           "disposition": "maps",
-          "to": "ref",
+          "to": "xref",
           "frame": "body",
           "selectors": {
             "from": {
@@ -9625,7 +9625,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -9636,7 +9636,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "xref[ref-type=statement]",
           "example": "    <statement content-type=\"lemma\" id=\"l1\"><p>A lemma.</p></statement>\n    <p>By <xref ref-type=\"statement\" rid=\"l1\">Lemma 1</xref>.</p>",
           "disposition": "maps",
-          "to": "ref",
+          "to": "xref",
           "frame": "body",
           "selectors": {
             "from": {
@@ -9651,7 +9651,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -9662,7 +9662,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "xref[ref-type=app]",
           "example": "    <p>See <xref ref-type=\"app\" rid=\"a1\">Appendix A</xref>.</p>",
           "disposition": "maps",
-          "to": "ref",
+          "to": "xref",
           "frame": "body",
           "selectors": {
             "from": {
@@ -9677,7 +9677,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -14457,10 +14457,10 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "ref-unresolved",
-          "from": "ref",
+          "id": "xref-unresolved",
+          "from": "xref",
           "variant": "to an id that does not exist",
-          "example": "See <ref @eqn:missing> for details.",
+          "example": "See <xref @eqn:missing> for details.",
           "disposition": "degrades",
           "to": "Emph",
           "message": "A cross-reference to an id that does not exist is written as the mark the page shows, in italics.",
@@ -14470,7 +14470,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -17632,18 +17632,18 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref",
-          "from": "ref",
-          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <ref @eqn:sum> shows.",
+          "id": "xref",
+          "from": "xref",
+          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <xref @eqn:sum> shows.",
           "disposition": "maps",
           "to": "RawInline[format=latex]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "degrades",
-          "note": "Where LaTeX numbers the target as the render does (a numbered display or theorem, a numbered figure or table with a caption, a section, a chapter or an appendix the render numbers, but in a book with a part the render numbers): the words the render prints round the number, and LaTeX's `\\ref` for the number, so LaTeX keeps it right. It comes back as the word, as text, and `<ref format=number>`: the page reads the same, but the link holds only the number. The import does not take the word back into the reference (ruled 2026-12-13).",
+          "note": "Where LaTeX numbers the target as the render does (a numbered display or theorem, a numbered figure or table with a caption, a section, a chapter or an appendix the render numbers, but in a book with a part the render numbers): the words the render prints round the number, and LaTeX's `\\ref` for the number, so LaTeX keeps it right. It comes back as the word, as text, and `<xref format=number>`: the page reads the same, but the link holds only the number. The import does not take the word back into the reference (ruled 2026-12-13).",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -17659,17 +17659,17 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-words",
-          "from": "ref",
+          "id": "xref-words",
+          "from": "xref",
           "variant": "to a target LaTeX does not number as the render does (one the render does not number, a part and every heading of a book with a part the render numbers, a figure with no caption, a box)",
-          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref @sec:intro>.",
+          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <xref @sec:intro>.",
           "disposition": "degrades",
           "to": "RawInline[format=latex]",
           "message": "A cross-reference to a target LaTeX does not number as the page does is written as the words Enscribe prints for it, linked to the target (`\\hyperref`) unless it links nothing: LaTeX does not keep them up to date.",
@@ -17679,7 +17679,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -17702,19 +17702,19 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref-type",
-          "from": "ref[type]",
-          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <ref type=see @eqn:sum> shows.",
+          "id": "xref-type",
+          "from": "xref[type]",
+          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <xref type=see @eqn:sum> shows.",
           "disposition": "degrades",
           "to": "RawInline[format=latex]",
           "message": "The `type` of a reference is not written.",
           "limit": "format",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "degrades",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -17735,25 +17735,25 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-unlinked",
-          "from": "ref[link=false]",
-          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <ref @eqn:sum -link> shows.",
+          "id": "xref-unlinked",
+          "from": "xref[link=false]",
+          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <xref @eqn:sum -link> shows.",
           "disposition": "maps",
           "to": "RawInline[format=latex]",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "degrades",
           "note": "`\\ref*`, which prints the number and links nothing, where LaTeX numbers the target as the render does; its words alone otherwise. It comes back linked.",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -17775,7 +17775,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -21493,7 +21493,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Link[reference-type=ref][reference]",
           "example": "Section~\\ref{sec:m} says so. \\section{M}\\label{sec:m}",
           "disposition": "maps",
-          "to": "ref[format=number]",
+          "to": "xref[format=number]",
           "note": "`\\ref` and `\\vref`. The author typed the word before it, which stays as written, so the reference prints its number alone (ruled 2026-12-11, Q3).",
           "frame": "body",
           "selectors": {
@@ -21513,7 +21513,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -21530,7 +21530,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Link[reference-type=eqref][reference]",
           "example": "See \\eqref{eq:one}.\n\\begin{equation}\\label{eq:one}\na = b\n\\end{equation}",
           "disposition": "maps",
-          "to": "ref[format=number]",
+          "to": "xref[format=number]",
           "note": "Written in parentheses, as `\\eqref` prints it.",
           "frame": "body",
           "selectors": {
@@ -21550,7 +21550,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -21567,7 +21567,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Link[reference-type=ref+label][reference]",
           "example": "See \\cref{sec:m}. \\section{M}\\label{sec:m}",
           "disposition": "maps",
-          "to": "ref",
+          "to": "xref",
           "note": "`\\autoref` and `\\cref`, which print the word themselves: the reference prints Enscribe's word and number, in small letters, as cleveref writes it.",
           "frame": "body",
           "selectors": {
@@ -21587,7 +21587,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -21599,7 +21599,7 @@ export const INTERCHANGE = deepFreeze({
           "variant": "naming several labels (`\\cref{a,b}`)",
           "example": "See \\cref{sec:m,sec:n}. \\section{M}\\label{sec:m} \\section{N}\\label{sec:n}",
           "disposition": "maps",
-          "to": "ref",
+          "to": "xref",
           "note": "One reference for each label, joined by commas and a last \"and\", as cleveref joins them.",
           "frame": "body",
           "selectors": {
@@ -21619,7 +21619,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -21630,7 +21630,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Link[reference-type=ref+Label][reference]",
           "example": "\\Cref{sec:m} says so. \\section{M}\\label{sec:m}",
           "disposition": "degrades",
-          "to": "ref",
+          "to": "xref",
           "message": "The capital of `\\Cref` is not kept; the reference prints Enscribe's word in small letters.",
           "limit": "language",
           "note": "The loss is tracked as #558.",
@@ -21652,7 +21652,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -27716,9 +27716,9 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref",
-          "from": "ref",
-          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref @sec:intro>.",
+          "id": "xref",
+          "from": "xref",
+          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <xref @sec:intro>.",
           "disposition": "degrades",
           "to": "Link[target]",
           "message": "A cross-reference is written as a link holding the words Enscribe prints for it; the format does not keep it up to date.",
@@ -27728,7 +27728,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -27750,9 +27750,9 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref-type",
-          "from": "ref[type]",
-          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref type=see @sec:intro>.",
+          "id": "xref-type",
+          "from": "xref[type]",
+          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <xref type=see @sec:intro>.",
           "disposition": "degrades",
           "to": "Link[target]",
           "message": "The `type` of a reference is not written.",
@@ -27762,7 +27762,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -27789,9 +27789,9 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref-unlinked",
-          "from": "ref[link=false]",
-          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref @sec:intro -link>.",
+          "id": "xref-unlinked",
+          "from": "xref[link=false]",
+          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <xref @sec:intro -link>.",
           "disposition": "maps",
           "to": "Span",
           "back": "text",
@@ -27800,7 +27800,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -27818,10 +27818,10 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref-unresolved",
-          "from": "ref",
+          "id": "xref-unresolved",
+          "from": "xref",
           "variant": "to an id that does not exist",
-          "example": "See <ref @eqn:missing> for details.",
+          "example": "See <xref @eqn:missing> for details.",
           "disposition": "degrades",
           "to": "Emph",
           "message": "A cross-reference to an id that does not exist is written as the mark the page shows, in italics.",
@@ -27831,7 +27831,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -37664,9 +37664,9 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "ref",
-          "from": "ref",
-          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref @sec:intro>.",
+          "id": "xref",
+          "from": "xref",
+          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <xref @sec:intro>.",
           "disposition": "degrades",
           "to": "Link[target]",
           "message": "A cross-reference is written as a link holding the words Enscribe prints for it; the format does not keep it up to date.",
@@ -37676,7 +37676,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -37699,9 +37699,9 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "ref-type",
-          "from": "ref[type]",
-          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref type=see @sec:intro>.",
+          "id": "xref-type",
+          "from": "xref[type]",
+          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <xref type=see @sec:intro>.",
           "disposition": "degrades",
           "to": "Link[target]",
           "message": "The `type` of a reference is not written.",
@@ -37711,7 +37711,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -37739,9 +37739,9 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "ref-unlinked",
-          "from": "ref[link=false]",
-          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <ref @sec:intro -link>.",
+          "id": "xref-unlinked",
+          "from": "xref[link=false]",
+          "example": "<section #sec:intro | Introduction>\n\nText.\n\n<section | Next>\n\nAs said in <xref @sec:intro -link>.",
           "disposition": "maps",
           "to": "Span",
           "back": "text",
@@ -37750,7 +37750,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -41159,19 +41159,19 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref-statement",
-          "from": "ref",
+          "id": "xref-statement",
+          "from": "xref",
           "variant": "to a statement Quarto numbers (a theorem, lemma, corollary, proposition, definition or example the page numbers)",
-          "example": "<theorem #thm:main | The sum of two even integers is even.>\n\nAs <ref @thm:main> shows.",
+          "example": "<theorem #thm:main | The sum of two even integers is even.>\n\nAs <xref @thm:main> shows.",
           "disposition": "maps",
           "to": "Cite",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "degrades",
           "note": "A citation of its label holding the words the render prints before the number (`[theorem @thm-main]`), or the label alone where it prints the number alone (`-@thm-main`): Quarto prints the number, by its own count (#528). The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link.",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -41181,26 +41181,26 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-numbered",
-          "from": "ref",
+          "id": "xref-numbered",
+          "from": "xref",
           "variant": "to any other element Quarto numbers as the page does (a numbered equation, figure or table with its label, a section where the document numbers its sections)",
-          "example": "<$$ #eqn:sum | a = b $$>\n\nAs <ref @eqn:sum> shows.",
+          "example": "<$$ #eqn:sum | a = b $$>\n\nAs <xref @eqn:sum> shows.",
           "disposition": "maps",
           "to": "Cite",
-          "back": "ref",
+          "back": "xref",
           "round-trip": "degrades",
-          "note": "A citation of its label holding the words the render prints before the number (`[equation @eq-sum]`), or the label alone where it prints the number alone (`-@eq-sum`), where Quarto's number for the target is the page's; a section's only where its id is one Quarto reads as a section's (`sec-`). Elsewhere the reference is the page's words, linked (`ref`), which the run says. The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link.",
+          "note": "A citation of its label holding the words the render prints before the number (`[equation @eq-sum]`), or the label alone where it prints the number alone (`-@eq-sum`), where Quarto's number for the target is the page's; a section's only where its id is one Quarto reads as a section's (`sec-`). Elsewhere the reference is the page's words, linked (`xref`), which the run says. The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link.",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -41210,28 +41210,28 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "back": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-unresolved-quarto",
-          "from": "ref",
+          "id": "xref-unresolved-quarto",
+          "from": "xref",
           "variant": "to an id that does not exist",
-          "example": "See <ref @eqn:missing> for details.",
+          "example": "See <xref @eqn:missing> for details.",
           "disposition": "degrades",
           "to": "Emph",
           "message": "A cross-reference to an id that does not exist is written as the mark the page shows, in italics.",
           "limit": "format",
           "back": "i",
           "round-trip": "degrades",
-          "note": "Decided together with `ref-statement` and `ref-numbered`.",
+          "note": "Decided together with `xref-statement` and `xref-numbered`.",
           "frame": "body",
           "selectors": {
             "from": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -44512,7 +44512,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
+          "to": "config[xref-prefix-fig=Figure][xref-prefix-tab=Table][xref-prefix-eqn=Equation][xref-prefix-sec=Section][xref-prefix-thm=Theorem][xref-prefix-lem=Lemma][xref-prefix-cor=Corollary][xref-prefix-prop=Proposition][xref-prefix-def=Definition][xref-prefix-ex=Example][xref-prefix-prf=Proof][xref-prefix-rem=Remark][xref-prefix-box=Box]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -44526,67 +44526,67 @@ export const INTERCHANGE = deepFreeze({
               "classes": [],
               "attrs": [
                 {
-                  "name": "ref-prefix-fig",
+                  "name": "xref-prefix-fig",
                   "op": "=",
                   "value": "Figure",
                 },
                 {
-                  "name": "ref-prefix-tab",
+                  "name": "xref-prefix-tab",
                   "op": "=",
                   "value": "Table",
                 },
                 {
-                  "name": "ref-prefix-eqn",
+                  "name": "xref-prefix-eqn",
                   "op": "=",
                   "value": "Equation",
                 },
                 {
-                  "name": "ref-prefix-sec",
+                  "name": "xref-prefix-sec",
                   "op": "=",
                   "value": "Section",
                 },
                 {
-                  "name": "ref-prefix-thm",
+                  "name": "xref-prefix-thm",
                   "op": "=",
                   "value": "Theorem",
                 },
                 {
-                  "name": "ref-prefix-lem",
+                  "name": "xref-prefix-lem",
                   "op": "=",
                   "value": "Lemma",
                 },
                 {
-                  "name": "ref-prefix-cor",
+                  "name": "xref-prefix-cor",
                   "op": "=",
                   "value": "Corollary",
                 },
                 {
-                  "name": "ref-prefix-prop",
+                  "name": "xref-prefix-prop",
                   "op": "=",
                   "value": "Proposition",
                 },
                 {
-                  "name": "ref-prefix-def",
+                  "name": "xref-prefix-def",
                   "op": "=",
                   "value": "Definition",
                 },
                 {
-                  "name": "ref-prefix-ex",
+                  "name": "xref-prefix-ex",
                   "op": "=",
                   "value": "Example",
                 },
                 {
-                  "name": "ref-prefix-prf",
+                  "name": "xref-prefix-prf",
                   "op": "=",
                   "value": "Proof",
                 },
                 {
-                  "name": "ref-prefix-rem",
+                  "name": "xref-prefix-rem",
                   "op": "=",
                   "value": "Remark",
                 },
                 {
-                  "name": "ref-prefix-box",
+                  "name": "xref-prefix-box",
                   "op": "=",
                   "value": "Box",
                 },
@@ -45387,13 +45387,13 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "ref",
+          "id": "xref",
           "from": "Cite",
           "variant": "each of whose keys is a label",
           "example": "See @fig-probe and [@tbl-probe; -@fig-probe] here.",
           "disposition": "maps",
-          "to": "ref",
-          "note": "One `<ref>` for each key, its target renamed by `labels`, separated by commas, as Quarto prints several. Each is built from its key as Quarto builds it: a key written `-@x`, or with words of the author's before it (`[Fig. @x]`), prints its number alone after them (\"Fig. 1\"); words after a key stand after it.",
+          "to": "xref",
+          "note": "One `<xref>` for each key, its target renamed by `labels`, separated by commas, as Quarto prints several. Each is built from its key as Quarto builds it: a key written `-@x`, or with words of the author's before it (`[Fig. @x]`), prints its number alone after them (\"Fig. 1\"); words after a key stand after it.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -45402,21 +45402,21 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
           },
         },
         {
-          "id": "ref-and-cite",
+          "id": "xref-and-cite",
           "from": "Cite",
           "frame": "cited",
           "variant": "some of whose keys are labels and some works",
           "example": "See [@fig-probe; @probe2024] here.",
           "disposition": "maps",
-          "to": "ref",
-          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `ref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
+          "to": "xref",
+          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `xref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
           "selectors": {
             "from": {
               "name": "Cite",
@@ -45424,7 +45424,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -49738,7 +49738,7 @@ export const INTERCHANGE = deepFreeze({
           "from": "Pandoc",
           "example": "A plain paragraph of the probe.",
           "disposition": "maps",
-          "to": "config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]",
+          "to": "config[xref-prefix-fig=Figure][xref-prefix-tab=Table][xref-prefix-eqn=Equation][xref-prefix-sec=Section][xref-prefix-thm=Theorem][xref-prefix-lem=Lemma][xref-prefix-cor=Corollary][xref-prefix-prop=Proposition][xref-prefix-def=Definition][xref-prefix-ex=Example][xref-prefix-prf=Proof][xref-prefix-rem=Remark][xref-prefix-box=Box]",
           "note": "The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.",
           "frame": "body",
           "selectors": {
@@ -49752,67 +49752,67 @@ export const INTERCHANGE = deepFreeze({
               "classes": [],
               "attrs": [
                 {
-                  "name": "ref-prefix-fig",
+                  "name": "xref-prefix-fig",
                   "op": "=",
                   "value": "Figure",
                 },
                 {
-                  "name": "ref-prefix-tab",
+                  "name": "xref-prefix-tab",
                   "op": "=",
                   "value": "Table",
                 },
                 {
-                  "name": "ref-prefix-eqn",
+                  "name": "xref-prefix-eqn",
                   "op": "=",
                   "value": "Equation",
                 },
                 {
-                  "name": "ref-prefix-sec",
+                  "name": "xref-prefix-sec",
                   "op": "=",
                   "value": "Section",
                 },
                 {
-                  "name": "ref-prefix-thm",
+                  "name": "xref-prefix-thm",
                   "op": "=",
                   "value": "Theorem",
                 },
                 {
-                  "name": "ref-prefix-lem",
+                  "name": "xref-prefix-lem",
                   "op": "=",
                   "value": "Lemma",
                 },
                 {
-                  "name": "ref-prefix-cor",
+                  "name": "xref-prefix-cor",
                   "op": "=",
                   "value": "Corollary",
                 },
                 {
-                  "name": "ref-prefix-prop",
+                  "name": "xref-prefix-prop",
                   "op": "=",
                   "value": "Proposition",
                 },
                 {
-                  "name": "ref-prefix-def",
+                  "name": "xref-prefix-def",
                   "op": "=",
                   "value": "Definition",
                 },
                 {
-                  "name": "ref-prefix-ex",
+                  "name": "xref-prefix-ex",
                   "op": "=",
                   "value": "Example",
                 },
                 {
-                  "name": "ref-prefix-prf",
+                  "name": "xref-prefix-prf",
                   "op": "=",
                   "value": "Proof",
                 },
                 {
-                  "name": "ref-prefix-rem",
+                  "name": "xref-prefix-rem",
                   "op": "=",
                   "value": "Remark",
                 },
                 {
-                  "name": "ref-prefix-box",
+                  "name": "xref-prefix-box",
                   "op": "=",
                   "value": "Box",
                 },
@@ -50639,13 +50639,13 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "quarto",
         },
         {
-          "id": "ref",
+          "id": "xref",
           "from": "Cite",
           "variant": "each of whose keys is a label",
           "example": "See @fig-probe and [@tbl-probe; -@fig-probe] here.",
           "disposition": "maps",
-          "to": "ref",
-          "note": "One `<ref>` for each key, its target renamed by `labels`, separated by commas, as Quarto prints several. Each is built from its key as Quarto builds it: a key written `-@x`, or with words of the author's before it (`[Fig. @x]`), prints its number alone after them (\"Fig. 1\"); words after a key stand after it.",
+          "to": "xref",
+          "note": "One `<xref>` for each key, its target renamed by `labels`, separated by commas, as Quarto prints several. Each is built from its key as Quarto builds it: a key written `-@x`, or with words of the author's before it (`[Fig. @x]`), prints its number alone after them (\"Fig. 1\"); words after a key stand after it.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -50654,7 +50654,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -50662,14 +50662,14 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "quarto",
         },
         {
-          "id": "ref-and-cite",
+          "id": "xref-and-cite",
           "from": "Cite",
           "frame": "cited",
           "variant": "some of whose keys are labels and some works",
           "example": "See [@fig-probe; @probe2024] here.",
           "disposition": "maps",
-          "to": "ref",
-          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `ref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
+          "to": "xref",
+          "note": "Both, in the order written: each run of labels written next to each other a reference, as the row `xref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.",
           "selectors": {
             "from": {
               "name": "Cite",
@@ -50677,7 +50677,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [],
             },
@@ -51751,7 +51751,7 @@ export const INTERCHANGE = deepFreeze({
           "variant": "holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\\@ref(…)`",
           "example": "See Figure \\@ref(fig:probe).",
           "disposition": "maps",
-          "to": "ref[format=number]",
+          "to": "xref[format=number]",
           "note": "bookdown prints the number alone, and the author writes the word before it; an equation's number in parentheses (`bookdown-ref-equation`). Its target is renamed by `labels`; what the word holds before or after the reference (a parenthesis, a full stop) stays beside it.",
           "frame": "body",
           "selectors": {
@@ -51761,7 +51761,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -51779,7 +51779,7 @@ export const INTERCHANGE = deepFreeze({
           "variant": "holding bookdown's reference to what a chunk that stays a listing makes, which is not run",
           "example": "See Table \\@ref(tab:probe).\n\n```{r probe}\nknitr::kable(probe)\n```",
           "disposition": "degrades",
-          "to": "ref[format=number]",
+          "to": "xref[format=number]",
           "message": "A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page.",
           "limit": "language",
           "note": "A table that code makes (`knitr::kable(…, caption = \"…\")`) has its rows and its caption in R code, out of reach without running it. The reference shows Enscribe's missing-target mark.",
@@ -51791,7 +51791,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {
@@ -51809,7 +51809,7 @@ export const INTERCHANGE = deepFreeze({
           "variant": "holding bookdown's reference to an equation, a label a display's `(\\#…)` gives",
           "example": "\\begin{equation}\na = b\n(\\#eq:probe)\n\\end{equation}\n\nSee Equation \\@ref(eq:probe).",
           "disposition": "maps",
-          "to": "ref[format=number]",
+          "to": "xref[format=number]",
           "note": "Written in parentheses, as bookdown prints a reference to an equation, and as LaTeX's `\\eqref` is read (`latex-eqref`).",
           "frame": "body",
           "selectors": {
@@ -51819,7 +51819,7 @@ export const INTERCHANGE = deepFreeze({
               "attrs": [],
             },
             "to": {
-              "name": "ref",
+              "name": "xref",
               "classes": [],
               "attrs": [
                 {

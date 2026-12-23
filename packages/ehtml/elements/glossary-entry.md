@@ -47,7 +47,7 @@ shorthand_examples:
       </glossary-entry>
     notes: |
       A single glossary entry. The id uses the "term:" colon-prefix
-      convention so cross-references like <ref @term:enscribe> can
+      convention so cross-references like <xref @term:enscribe> can
       resolve into the entry.
 interpreter_strategy: schema
 ---
@@ -80,7 +80,7 @@ The `<dt>` carries the term; the `<dd>` carries the definition. Multiple `<dd>` 
 The `term:` id-prefix convention (consistent with `fig:` / `eqn:` / `sec:` elsewhere in enscribe) makes glossary entries cross-referenceable from prose:
 
 ```
-A <ref @term:enscribe> document is HTML directly.
+A <xref @term:enscribe> document is HTML directly.
 ```
 
 resolves the reference into the glossary entry with `id="term:enscribe"`.

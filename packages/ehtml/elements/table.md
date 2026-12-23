@@ -130,7 +130,7 @@ content:
     The JATS importer reuses this no-format path for complex (colspan / rowspan /
     multi-row-header) tables it can't express as a flat enscribe table (#106): it
     keeps the grid as an HTML layout but stamps `_htmlTable` with each cell's
-    converted, resolvable inline (formula → math, xref → ref/cite, fn → note), so
+    converted, resolvable inline (formula → math, xref → xref/cite, fn → note), so
     the handler renders the grid with resolved cells rather than the raw passthrough.
 jats_counterpart:
   element: table-wrap
@@ -429,7 +429,7 @@ because the cell-parse pass then ran *after* the notes pass; #105 moved it
 a `<note>` in a cell now collects, numbers, and hoists like any body footnote.)
 
 **Both channels; payload stays literal.** A parsed column parses in **HTML and
-JATS both** (a link is an `<a>` / `<ext-link>`, a cross-ref an `<xref>`), and a
+JATS both** (a link is an `<a>` / `<ext-link>`, a cross-reference an `<xref>`), and a
 literal column stays literal in both. The opt-in is a display/semantic directive
 on the *table* — the stored data payload (the inline content, or the `src=` file)
 is never rewritten. The asset three-layer model holds: format/identity untouched,

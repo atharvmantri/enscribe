@@ -3,7 +3,7 @@
 // Drives the REAL browser entry (mountLiveWebsite + the mountLiveShell dispatch) end-to-end in a
 // jsdom document against a stubbed fetch (no network; the master + page/footer `.emd` served off
 // disk). S2a: harvest the nav model → fetch external pages → one global pass → ?page= router (click
-// + popstate + deep-link + not-found), cross-page <ref> → ?page=owner#anchor. S2b: the persistent
+// + popstate + deep-link + not-found), cross-page <xref> → ?page=owner#anchor. S2b: the persistent
 // chrome — brand (meta title + icon), the <nav-group> dropdown, the sidebar (group as a non-link
 // label), aria-current moving on nav, the site-wide footer surviving a swap, the on-this-page rail.
 // The website is LIVE-ONLY (no static golden), so this jsdom test is the reviewed snapshot.
@@ -31,7 +31,7 @@ const FILES = {
   'num-alpha.emd': read('num-alpha.emd'),
   'num-beta.emd': read('num-beta.emd'),
   // #314/#318: a website with a BOOK page (bookp, 2 chapters) + 2nd book (atlasp) + an article (artp), with
-  // cross-page <ref>s in all four directions — the parity-effect proof that the live path now composes like
+  // cross-page <xref>s in all four directions — the parity-effect proof that the live path now composes like
   // the static build (book-pages render AS books; cross-page refs read the target's NATIVE number).
   'p314-master.emd': read('p314-master.emd'),
   'p314-artp.emd': read('p314-artp.emd'),
@@ -46,7 +46,7 @@ const FILES = {
   'bi433': '<meta type=book>\n<title | BI Book>\n</meta>\n\n<chapter src=bi433-c1.emd | One>\n<chapter src=bi433-c2.emd | Two>\n',
   'bi433-c1.emd': '<section | First>\nChapter one.\n',
   'bi433-c2.emd': '<section | Second>\nChapter two.\n',
-  'bi433-other': '<meta type=article />\n\n<section | Elsewhere>\nCross-page to the interstitial figure: <ref @fig:liveinter>.\n',
+  'bi433-other': '<meta type=article />\n\n<section | Elsewhere>\nCross-page to the interstitial figure: <xref @fig:liveinter>.\n',
 };
 
 function installDom(url = 'https://example.com/site/') {
@@ -124,8 +124,8 @@ function makeEditorStub() {
   };
 }
 const tick = (ms = 5) => new Promise((r) => setTimeout(r, ms));
-// The rendered <ref> anchor for a target colon-id: { href, text } (text stripped of inner markup).
-function refAnchor(html, targetId) {
+// The rendered <xref> anchor for a target colon-id: { href, text } (text stripped of inner markup).
+function xrefAnchor(html, targetId) {
   const m = String(html).match(new RegExp(`<a ([^>]*?)href="([^"]*?#${targetId.replace(/:/g, '\\:')})"([^>]*?)>([\\s\\S]*?)</a>`));
   return m ? { href: m[2], text: m[4].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() } : null;
 }
@@ -174,7 +174,7 @@ export async function run() {
       assert.ok([...sidebar.querySelectorAll('a')].some((a) => a.getAttribute('href') === '?page=guide'), 'the sidebar nests the group\'s page links');
       // First-page content + the cross-page ref rewrite.
       assert.ok(root.querySelector('[data-enscribe-content]').innerHTML.includes('Welcome to the site'), 'content lands on the first page');
-      assert.ok(root.innerHTML.includes('href="?page=guide#sec:install"'), 'cross-page <ref> → ?page=guide#sec:install');
+      assert.ok(root.innerHTML.includes('href="?page=guide#sec:install"'), 'cross-page <xref> → ?page=guide#sec:install');
       // Footer: present, OUTSIDE the content region.
       const footer = root.querySelector('.enscribe-site-footer');
       assert.ok(footer && /Built with enscribe/.test(footer.textContent), '<footer src> renders site-wide');
@@ -233,8 +233,8 @@ export async function run() {
       clickLink(dom, root, '?page=reference');
       assert.ok(!root.querySelector('[data-enscribe-onthispage]'),
         'the shell builds NO on-this-page rail region (it renders the nav bar; the page owns its layout)');
-      const refContent = root.querySelector('[data-enscribe-content]');
-      assert.ok(/API Reference/.test(refContent.textContent) && /Functions/.test(refContent.textContent),
+      const xrefContent = root.querySelector('[data-enscribe-content]');
+      assert.ok(/API Reference/.test(xrefContent.textContent) && /Functions/.test(xrefContent.textContent),
         'the page\'s headings render in the content (the page lays itself out)');
       console.log('PASS: nav-only — the shell manufactures no on-this-page rail; the page owns its layout');
 
@@ -323,13 +323,13 @@ export async function run() {
 
       // Cross-page refs resolve GLOBALLY (to ?page=owner#anchor). The section is unnumbered → the ref
       // shows its TITLE ("Alpha One"); the figure is still numbered → "figure 1".
-      const refTo = (href) => [...content().querySelectorAll('a')].find((a) => a.getAttribute('href') === href);
-      const secRef = refTo('?page=alpha#sec:a1');
-      const figRef = refTo('?page=alpha#fig:alpha');
-      assert.ok(secRef && /Alpha One/i.test(secRef.textContent),
-        'a cross-page <ref> to an UNnumbered section resolves to ?page=owner#anchor with the section TITLE ("Alpha One")');
-      assert.ok(figRef && /figure 1/i.test(figRef.textContent),
-        'a cross-page <ref> to a still-numbered figure shows "figure 1" + ?page=owner#anchor');
+      const xrefTo = (href) => [...content().querySelectorAll('a')].find((a) => a.getAttribute('href') === href);
+      const secXref = xrefTo('?page=alpha#sec:a1');
+      const figXref = xrefTo('?page=alpha#fig:alpha');
+      assert.ok(secXref && /Alpha One/i.test(secXref.textContent),
+        'a cross-page <xref> to an UNnumbered section resolves to ?page=owner#anchor with the section TITLE ("Alpha One")');
+      assert.ok(figXref && /figure 1/i.test(figXref.textContent),
+        'a cross-page <xref> to a still-numbered figure shows "figure 1" + ?page=owner#anchor');
       console.log('PASS: #246/core — a website is unnumbered by default (sections no number; floats still per-page); cross-page section ref shows the title');
     } finally {
       restoreDom(orig);
@@ -560,7 +560,7 @@ export async function run() {
   // ── #314 / #318 — THE PARITY EFFECT: a book page renders AS a book + cross-page refs in all 4 directions ──
   // The live #300, step 2 (#324): mountLiveWebsite now composes through composeSiteRegistry (the SAME core the
   // static build calls), so a BOOK page keeps BOOK numbering ("figure 2.1", NOT a flattened "figure 1") and a
-  // cross-page <ref> reads its target's NATIVE number off ONE merged registry — resolved at render time, never
+  // cross-page <xref> reads its target's NATIVE number off ONE merged registry — resolved at render time, never
   // by re-reading finished HTML. Assert the display NUMBER + the scheme-normalized OWNER, never the raw href.
   {
     const { dom, orig } = installDom();
@@ -570,15 +570,15 @@ export async function run() {
 
       // (1) article→book: the article's ref to the BOOK figure shows the book NATIVE number "figure 2.1" (the
       // composition signature — a flattened page-scope build would show "figure 1") + links to the book page.
-      const aToB = refAnchor(content().innerHTML, 'fig:bookp');
-      assert.ok(aToB, 'article page resolves its <ref @fig:bookp> (cross-page into the book)');
+      const aToB = xrefAnchor(content().innerHTML, 'fig:bookp');
+      assert.ok(aToB, 'article page resolves its <xref @fig:bookp> (cross-page into the book)');
       assert.strictEqual(aToB.text, 'figure 2.1', `article→book shows the BOOK native "figure 2.1" (got "${aToB && aToB.text}") — NOT a flattened "figure 1"`);
       assert.strictEqual(ownerOfHref(aToB.href), 'bookp', 'article→book links to ?page=bookp');
       console.log(`PASS: #314 — article→book ref shows the book NATIVE "${aToB.text}" (composition, not flattened) → ?page=bookp`);
 
       // ── #318: authored <a {slug}> internal LINKS resolve at RENDER TIME (one registry, ?page= scheme, no parse5) ──
       // On the default (artp) view. Assert on the OWNER (scheme-normalized) + the DISPLAY text, never a raw href. A
-      // page-LINK is `?page=slug` with NO #fragment; a cross-page <ref> carries `#anchor`, so the fragment excludes it.
+      // page-LINK is `?page=slug` with NO #fragment; a cross-page <xref> carries `#anchor`, so the fragment excludes it.
       const art = content();
       const pageLinks = [...art.querySelectorAll('a')]
         .map((a) => ({ owner: ownerOfHref(a.getAttribute('href')), frag: (a.getAttribute('href') || '').includes('#'), text: a.textContent.replace(/\s+/g, ' ').trim(), el: a }))
@@ -589,10 +589,10 @@ export async function run() {
       // (b) auto-label → an empty <a atlasp | > fills from the TARGET PAGE TITLE ("Atlas")
       assert.ok(pageLinks.some((l) => l.owner === 'atlasp' && l.text === 'Atlas'),
         '<a atlasp | > auto-labels from the target page title ("Atlas")');
-      // (c) broken slug → DEGRADE: a ref-error marker, label kept, no live ?page= owner (always-renders, no throw)
-      const deadLink = [...art.querySelectorAll('a.ref-error')].find((a) => /a dead link/.test(a.textContent));
+      // (c) broken slug → DEGRADE: a xref-error marker, label kept, no live ?page= owner (always-renders, no throw)
+      const deadLink = [...art.querySelectorAll('a.xref-error')].find((a) => /a dead link/.test(a.textContent));
       assert.ok(deadLink && !ownerOfHref(deadLink.getAttribute('href')),
-        'a broken <a no-such-page> degrades to an inert ref-error marker (label kept, no live ?page= link)');
+        'a broken <a no-such-page> degrades to an inert xref-error marker (label kept, no live ?page= link)');
       // (d) NESTED-label slug link `<a bookp | go to <a atlasp | the atlas> here>`: BOTH the outer (?page=bookp)
       //     and the inner (?page=atlasp) resolve — the case the old serialized-HTML regex could NOT (it stopped at
       //     the inner </a>, leaving one link unresolved). The render-time tree-pass walks each <a> node, so both
@@ -616,14 +616,14 @@ export async function run() {
       // (3) inside chapter one: the three OUTBOUND ref directions resolve to native numbers + the right scheme.
       popTo(dom, '?page=bookp&chapter=one');
       const ch1 = content().innerHTML;
-      const bToA = refAnchor(ch1, 'fig:artp');      // book→article: the article's native "figure 1"
-      const bToB = refAnchor(ch1, 'fig:atlasp');    // book→book: the OTHER book's native "figure 1.1"
-      const within = refAnchor(ch1, 'fig:bookp');   // within-book CROSS-chapter (fig:bookp is in chapter two)
+      const bToA = xrefAnchor(ch1, 'fig:artp');      // book→article: the article's native "figure 1"
+      const bToB = xrefAnchor(ch1, 'fig:atlasp');    // book→book: the OTHER book's native "figure 1.1"
+      const within = xrefAnchor(ch1, 'fig:bookp');   // within-book CROSS-chapter (fig:bookp is in chapter two)
       assert.ok(bToA && bToA.text === 'figure 1' && ownerOfHref(bToA.href) === 'artp',
         `book→article shows the article native "figure 1" → ?page=artp (got ${JSON.stringify(bToA)})`);
       assert.ok(bToB && bToB.text === 'figure 1.1' && ownerOfHref(bToB.href) === 'atlasp',
         `book→book shows the OTHER book's native "figure 1.1" → ?page=atlasp (got ${JSON.stringify(bToB)})`);
-      // refAnchor reads the raw innerHTML, where the href's `&` serializes as the entity `&amp;` (getAttribute
+      // xrefAnchor reads the raw innerHTML, where the href's `&` serializes as the entity `&amp;` (getAttribute
       // would decode it — as the rail assertion above shows). Decode it to compare the functional URL.
       assert.ok(within && within.text === 'figure 2.1' && within.href.replace(/&amp;/g, '&') === '?page=bookp&chapter=two#fig:bookp',
         `within-book cross-chapter ref shows "figure 2.1" + the owning chapter route + section (?page=bookp&chapter=two#fig:bookp) (got ${JSON.stringify(within)})`);
@@ -640,7 +640,7 @@ export async function run() {
   }
 
   // ── #433: a book <item src>'s TRAILING interstitial splices into the book's LAST chapter (LIVE parity
-  //    with the static build). A cross-page <ref> from an article page into the interstitial figure must
+  //    with the static build). A cross-page <xref> from an article page into the interstitial figure must
   //    resolve to the book's chapter route — proving the interstitial's id was HARVESTED (Phase 1) as
   //    owned by a real chapter page, not dropped. (The static build proves the render half; this the live.)
   {
@@ -659,7 +659,7 @@ export async function run() {
       clickLink(dom, root, '?page=other');
       const html = root.querySelector('[data-enscribe-content]').innerHTML;
       const m = html.match(/href="([^"]*#fig:liveinter)"/);
-      assert.ok(m, '#433 (live): the cross-page <ref> into the book interstitial resolves to a real href (harvested, not dropped)');
+      assert.ok(m, '#433 (live): the cross-page <xref> into the book interstitial resolves to a real href (harvested, not dropped)');
       // The book page's slug is "bi-book" (its own <meta title>), and the interstitial owns the LAST chapter
       // ("two") — the ref routes to that chapter page, proving Phase-1 harvest owned the interstitial's id there.
       assert.ok(/page=bi-book\b/.test(m[1]) && /chapter=two\b/.test(m[1]),

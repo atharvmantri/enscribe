@@ -10,7 +10,7 @@
 An article carries appendices in its back matter, after the body. With section
 numbering on, the body sections number 1, 2, … and the appendices are lettered
 A, B, …; a cross-reference to an appendix renders "Appendix A". See
-<ref @app:notation> for the symbols used here.
+<xref @app:notation> for the symbols used here.
 
 <section | A second body section>
 
@@ -18,7 +18,7 @@ More body text, in section 2.
 
 <appendix #app:notation | Notation>
 
-The first appendix. With numbering on it is lettered "A", and a `<ref>` to it
+The first appendix. With numbering on it is lettered "A", and a `<xref>` to it
 reads "Appendix A".
 
 <sub-section | Symbols>

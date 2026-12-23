@@ -23,7 +23,7 @@ const MASTER =
   '<$$ #eqn:loose | E = mc^2 $$>\n\n' +
   '<chapter src=ch1.emd />\n<chapter src=ch2.emd />\n';
 const CHILDREN = {
-  'ch1.emd': '<meta type=book-part title="First Chapter" />\n\nSee <ref @eqn:loose> and <ref @fig:x>.\n',
+  'ch1.emd': '<meta type=book-part title="First Chapter" />\n\nSee <xref @eqn:loose> and <xref @fig:x>.\n',
   'ch2.emd': '<meta type=book-part title="Second Chapter" />\n\n<figure #fig:x src=x.png | X>\n',
 };
 

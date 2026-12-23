@@ -392,7 +392,7 @@ export function run_tests() {
     assert.ok(html.out.includes('katex'), 'imported math renders via KaTeX in HTML');
     // figure, table, and cross-references render; footnote inlined.
     assert.ok(html.out.includes('src="plot.png"'), 'imported figure image rendered');
-    assert.ok(!/\?\?ref/.test(html.out), 'imported cross-references resolve');
+    assert.ok(!/\?\?xref/.test(html.out), 'imported cross-references resolve');
     // theorem family + DSL block render.
     assert.ok(/Theorem/i.test(html.out) && html.out.includes('Main Result'), 'imported theorem renders');
     assert.ok(/data-enscribe-dsl="mermaid"|class="mermaid/.test(html.out), 'imported mermaid DSL renders');
@@ -445,11 +445,11 @@ export function run_tests() {
     assert.ok(emd.out.includes('<$$ #eqn:result |') || emd.out.includes('\\sum_{i=1}^{n} x_i'), '--emd → display math with id');
     assert.ok(emd.out.includes('<fig #fig:fig1 src=plot.png |'), '--emd → canonical figure');
     assert.ok(emd.out.includes('<table #tab:tab1 csv'), '--emd → canonical table');
-    assert.ok(emd.out.includes('<ref @fig:fig1>') && emd.out.includes('<ref @tab:tab1>'), '--emd → cross-references');
+    assert.ok(emd.out.includes('<xref @fig:fig1>') && emd.out.includes('<xref @tab:tab1>'), '--emd → cross-references');
     assert.ok(emd.out.includes('<note | An imported footnote.>'), '--emd → inlined footnote');
     // A statement's name is content, written as its <name> child (#850).
     assert.ok(/<theorem #thm:main>\s*<name \| Main Result>/.test(emd.out), '--emd → canonical theorem');
-    assert.ok(emd.out.includes('<ref @thm:main>'), '--emd → theorem cross-reference');
+    assert.ok(emd.out.includes('<xref @thm:main>'), '--emd → theorem cross-reference');
     // The gate writes the diagram in its canonical tag, the engine its leading word (#187: --emd
     // runs the gate before the serializer).
     assert.ok(emd.out.includes('<diagram #fig:fig-flow mermaid'), '--emd → DSL block with preserved source');

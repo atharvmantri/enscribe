@@ -39,7 +39,7 @@ labels:
   'eq-': 'eqn:'
   'sec-': 'sec:'
   # Quarto's theorems and proofs (part 5b): each kind Enscribe has, to its element's prefix; a kind with no
-  # element maps to nothing, so a reference to it is a <ref> that shows as missing ("`labels`").
+  # element maps to nothing, so a reference to it is a <xref> that shows as missing ("`labels`").
   'thm-': 'thm:'
   'lem-': 'lem:'
   'cor-': 'cor:'
@@ -702,42 +702,42 @@ export:
     note: "Written with no label of Quarto's (an id it has stays as typed), so Quarto does not number it, as the page does not."
 
   # ── References: a citation of a statement's label, with the words the page prints ─────────────
-  - id: ref-statement
-    from: ref
+  - id: xref-statement
+    from: xref
     variant: "to a statement Quarto numbers (a theorem, lemma, corollary, proposition, definition or example the page numbers)"
     example: |-
       <theorem #thm:main | The sum of two even integers is even.>
 
-      As <ref @thm:main> shows.
+      As <xref @thm:main> shows.
     disposition: maps
     to: Cite
-    back: ref
+    back: xref
     round-trip: degrades
     note: "A citation of its label holding the words the render prints before the number (`[theorem @thm-main]`), or the label alone where it prints the number alone (`-@thm-main`): Quarto prints the number, by its own count (#528). The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link."
-  - id: ref-numbered
-    from: ref
+  - id: xref-numbered
+    from: xref
     variant: "to any other element Quarto numbers as the page does (a numbered equation, figure or table with its label, a section where the document numbers its sections)"
     example: |-
       <$$ #eqn:sum | a = b $$>
 
-      As <ref @eqn:sum> shows.
+      As <xref @eqn:sum> shows.
     disposition: maps
     to: Cite
-    back: ref
+    back: xref
     round-trip: degrades
-    note: "A citation of its label holding the words the render prints before the number (`[equation @eq-sum]`), or the label alone where it prints the number alone (`-@eq-sum`), where Quarto's number for the target is the page's; a section's only where its id is one Quarto reads as a section's (`sec-`). Elsewhere the reference is the page's words, linked (`ref`), which the run says. The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link."
-  - id: ref-unresolved-quarto
-    from: ref
+    note: "A citation of its label holding the words the render prints before the number (`[equation @eq-sum]`), or the label alone where it prints the number alone (`-@eq-sum`), where Quarto's number for the target is the page's; a section's only where its id is one Quarto reads as a section's (`sec-`). Elsewhere the reference is the page's words, linked (`xref`), which the run says. The import reads the words back as words before a reference that prints its number alone, so the page reads the same, and only the number is a link."
+  - id: xref-unresolved-quarto
+    from: xref
     variant: "to an id that does not exist"
     example: |-
-      See <ref @eqn:missing> for details.
+      See <xref @eqn:missing> for details.
     disposition: degrades
     to: Emph
     message: "A cross-reference to an id that does not exist is written as the mark the page shows, in italics."
     limit: format
     back: i
     round-trip: degrades
-    note: "Decided together with `ref-statement` and `ref-numbered`."
+    note: "Decided together with `xref-statement` and `xref-numbered`."
 
   # ── The list of references: its heading, then the block Quarto fills ──────────────────────────
   - id: bibliography
@@ -797,7 +797,7 @@ import:
     from: Pandoc
     example: A plain paragraph of the probe.
     disposition: maps
-    to: config[ref-prefix-fig=Figure][ref-prefix-tab=Table][ref-prefix-eqn=Equation][ref-prefix-sec=Section][ref-prefix-thm=Theorem][ref-prefix-lem=Lemma][ref-prefix-cor=Corollary][ref-prefix-prop=Proposition][ref-prefix-def=Definition][ref-prefix-ex=Example][ref-prefix-prf=Proof][ref-prefix-rem=Remark][ref-prefix-box=Box]
+    to: config[xref-prefix-fig=Figure][xref-prefix-tab=Table][xref-prefix-eqn=Equation][xref-prefix-sec=Section][xref-prefix-thm=Theorem][xref-prefix-lem=Lemma][xref-prefix-cor=Corollary][xref-prefix-prop=Proposition][xref-prefix-def=Definition][xref-prefix-ex=Example][xref-prefix-prf=Proof][xref-prefix-rem=Remark][xref-prefix-box=Box]
     note: 'The words are the default of the choice of reference words (ruled on #187, 2026-12-10; `source`), which the slice `quarto-choices` makes a flag and a pin.'
   - id: meta-number-sections
     from: Meta[key=number-sections]
@@ -877,7 +877,7 @@ import:
   # ── A float framed by a labelled block (#820, ruled 2026-12-17) ───────────────────────────────────────
   # Quarto reads a `:::` block by its label's prefix (its filter `parse_float_div`, Quarto 1.11.9): the block of a
   # figure, a table or a listing frames that float, whose caption is the block's last paragraph, where it holds more,
-  # or its `<ref>-cap=`. The row hands the float, with the block's label, classes, attributes and caption, to the rows
+  # or its `<kind>-cap=`. The row hands the float, with the block's label, classes, attributes and caption, to the rows
   # of its own kind, as Pandoc's tree gives it when it is written the other way. These rows and the callouts' are decided
   # together, by one decider, Quarto's reading of its blocks.
   - id: quarto-fig
@@ -1122,22 +1122,22 @@ import:
   # ── References ─────────────────────────────────────────────────────────────
   # Quarto reads a citation whose key's prefix is a label as a cross-reference (its filter `resolveRefs`,
   # Quarto 1.8.27), and looks the key up with its first letter small (`@Fig-x` is `@fig-x`).
-  - id: ref
+  - id: xref
     from: Cite
     variant: each of whose keys is a label
     example: See @fig-probe and [@tbl-probe; -@fig-probe] here.
     disposition: maps
-    to: ref
-    note: 'One `<ref>` for each key, its target renamed by `labels`, separated by commas, as Quarto prints several. Each is built from its key as Quarto builds it: a key written `-@x`, or with words of the author''s before it (`[Fig. @x]`), prints its number alone after them ("Fig. 1"); words after a key stand after it.'
+    to: xref
+    note: 'One `<xref>` for each key, its target renamed by `labels`, separated by commas, as Quarto prints several. Each is built from its key as Quarto builds it: a key written `-@x`, or with words of the author''s before it (`[Fig. @x]`), prints its number alone after them ("Fig. 1"); words after a key stand after it.'
   # A citation that mixes labels and works (#638, item 2): both, in the order written.
-  - id: ref-and-cite
+  - id: xref-and-cite
     from: Cite
     frame: cited
     variant: some of whose keys are labels and some works
     example: See [@fig-probe; @probe2024] here.
     disposition: maps
-    to: ref
-    note: 'Both, in the order written: each run of labels written next to each other a reference, as the row `ref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.'
+    to: xref
+    note: 'Both, in the order written: each run of labels written next to each other a reference, as the row `xref` builds one, and each run of works one `<cite>`, taking the rows a citation takes (its form, and `cite-markup` and `cite-mixed` said of that run), with `;` and a space between the runs, as typed. Quarto itself prints the references and drops the works without a word.'
   # Pandoc's `cite-markup`, said of a citation of works only: a citation of labels is a reference, built from
   # its keys, and the words before a key keep their markup (notes/specs/interchange.md, "The Quarto table").
   - id: cite-markup-of-works

@@ -51,7 +51,7 @@ simply `toc-location: right` (or `left`): a sidebar location is sticky and scrol
 
 | kwarg | type | default | meaning |
 |---|---|---|---|
-| `number-sections` | boolean | off (all types) | Number the headings. A `<ref>` to an unnumbered heading shows its title. |
+| `number-sections` | boolean | off (all types) | Number the headings. An `<xref>` to an unnumbered heading shows its title. |
 | `number-depth` | integer | all levels | Deepest heading level that receives a number. |
 
 ## Listing depth and numbering depth are independent
@@ -140,7 +140,7 @@ heading's section or book part.
 depend on whether there is a contents list, how deep it goes, whether headings are numbered, or the switch below.
 
 **It belongs to the page, like the number.** It is not in the source: `lift`, `lower` and an import never write it. It
-is in no export. It is no label either: a `<ref>` reaches a heading by the id its author wrote. A heading whose words
+is in no export. It is no label either: an `<xref>` reaches a heading by the id its author wrote. A heading whose words
 change has another address; an author who wants a lasting one writes an id. And on a website, a link the author wrote
 to an id on another page goes there, also when a heading of its own page has the same address from its words
 (`website.md`, "Phase 2").

@@ -105,7 +105,7 @@ convenience: it lifts into the canonical section but has nowhere to put an id,
 so <`lift`> writes it back in the canonical form, never as <`#`>. The sigil and
 canonical forms are co-equal and round-trip without loss — a distinction this
 guide's own headings rely on.> Their trade-offs are laid out in
-<ref @tab:layers> below.
+<xref @tab:layers> below.
 
 <## Subsections add one sigil character ##>
 
@@ -171,7 +171,7 @@ are there when you need them.
 Tables are laborious in raw HTML and finicky in Markdown, and academic tables are
 mostly <i | data>. Enscribe lets you write the rows as CSV and supplies the table
 scaffolding — the element, the header row, the cells — for you. The source below
-produced <ref @tab:layers>:
+produced <xref @tab:layers>:
 
 <``` enscribe |
 <table #tab:layers csv caption="...">
@@ -210,7 +210,7 @@ optional border. The image source can be a local path or a URL:
 
 Because the figure carries an id, prose elsewhere can point at it by name rather
 than by a number you would otherwise have to keep correct by hand: see
-<ref @fig:pipeline>.
+<xref @fig:pipeline>.
 
 <# Footnotes and citations #>
 
@@ -241,8 +241,8 @@ works is at the foot of the page, in alphabetical order of the authors.
 
 <# Cross-references, by name #>
 
-You have seen two cross-references already: <ref @tab:layers> and
-<ref @fig:pipeline>. A <`<ref>`> names its target by a <i | typed> id —
+You have seen two cross-references already: <xref @tab:layers> and
+<xref @fig:pipeline>. An <`<xref>`> names its target by a <i | typed> id —
 <`tab:layers`>, <`fig:pipeline`>, <`eqn:gauss`> — where the prefix says what
 kind of thing is being referenced. Enscribe finds every target before it writes
 any reference, so a reference can point forward or back. Each reference shows the

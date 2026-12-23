@@ -21550,7 +21550,7 @@
    "log": []
   }
  },
- "quarto row ref": {
+ "quarto row xref": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
   "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
@@ -21692,7 +21692,7 @@
    "log": []
   }
  },
- "quarto row ref-and-cite": {
+ "quarto row xref-and-cite": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
   "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
@@ -49509,7 +49509,7 @@
    ]
   }
  },
- "latex export ref": {
+ "latex export xref": {
   "pandoc": "3.10",
   "tree-sha256": "146da4780073e211b26384e4707e4c89a60cd58c9e791a04605aad67fe780861",
   "from": "latex-auto_identifiers",
@@ -49922,7 +49922,7 @@
    ]
   }
  },
- "latex export ref-words": {
+ "latex export xref-words": {
   "pandoc": "3.10",
   "tree-sha256": "089275e08ff31ae94f737acc4df2b12e688799e19155e1ccaa8210f26c0f094f",
   "from": "latex-auto_identifiers",
@@ -50359,7 +50359,7 @@
    ]
   }
  },
- "latex export ref-type": {
+ "latex export xref-type": {
   "pandoc": "3.10",
   "tree-sha256": "146da4780073e211b26384e4707e4c89a60cd58c9e791a04605aad67fe780861",
   "from": "latex-auto_identifiers",
@@ -50772,7 +50772,7 @@
    ]
   }
  },
- "latex export ref-unlinked": {
+ "latex export xref-unlinked": {
   "pandoc": "3.10",
   "tree-sha256": "30420648b1bae53c937d93eabb33bbcec73cafb004f884ac5cb5b555f3e7f354",
   "from": "latex-auto_identifiers",
@@ -58862,7 +58862,7 @@
    "log": []
   }
  },
- "quarto export ref-statement": {
+ "quarto export xref-statement": {
   "pandoc": "3.10",
   "tree-sha256": "808daea6b604741ef5954b32394c90f9e1cfc847e7071cd26a5769979611b4a3",
   "from": "quarto.lua-smart",
@@ -59015,7 +59015,7 @@
    "log": []
   }
  },
- "quarto export ref-numbered": {
+ "quarto export xref-numbered": {
   "pandoc": "3.10",
   "tree-sha256": "5f0a9d019cf1a5d3f0208d024afd9b0b7bb1d5ff607decfa71d6340aaf158c76",
   "from": "quarto.lua-smart",
@@ -59119,12 +59119,12 @@
    "log": []
   }
  },
- "quarto export ref-unresolved-quarto": {
+ "quarto export xref-unresolved-quarto": {
   "pandoc": "3.10",
-  "tree-sha256": "4c1ad40bcc49c557539f7c1025b44c8637f754f21cdae48ad1bed227ad02d1c7",
+  "tree-sha256": "3f5a433c8555eac0a3597615a791d56b9c957b6ed4c768faf137ce5940db26f5",
   "from": "quarto.lua-smart",
   "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
-  "written": "---\ntitle: Probe\n---\n\nSee *??ref: eqn:missing??* for details.\n",
+  "written": "---\ntitle: Probe\n---\n\nSee *??xref: eqn:missing??* for details.\n",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -59159,7 +59159,7 @@
        "c": [
         {
          "t": "Str",
-         "c": "??ref:"
+         "c": "??xref:"
         },
         {
          "t": "Space"

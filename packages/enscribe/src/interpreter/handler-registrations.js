@@ -16,7 +16,7 @@
 // `interpreter_strategy: handler` vocab element must resolve to exactly one entry
 // here, and every entry must be claimed by ≥1 vocab element.
 //
-// NOTE: the plugin-created internal nodes (__ref-marker, __note-list, __bibliography,
+// NOTE: the plugin-created internal nodes (__xref-marker, __note-list, __bibliography,
 // …) are dispatched by a DIFFERENT table, INTERNAL_REGISTRY in interpret-plugin.js;
 // they have no vocab entry and are outside this registry.
 
