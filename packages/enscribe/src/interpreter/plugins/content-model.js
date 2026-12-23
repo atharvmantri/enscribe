@@ -199,7 +199,9 @@ function flag({ holder, content, things, allowed, isParagraph }, file) {
   const at = content[firstAt];
   if (!amongWords && at?.type === 'paragraph' && Array.isArray(at.children)) at.children.unshift(mark);
   else content.splice(firstAt, 0, mark);
-  file?.message?.(stream, placeOf(holder, things, isParagraph), CONTENT_MODEL_RULE);
+  // Its place, and the tag it is about (ehtml-spelling.md, "Messages"): the rule's own words split as the origin is.
+  const [source, ruleId] = CONTENT_MODEL_RULE.split(':');
+  file?.message?.(stream, { place: placeOf(holder, things, isParagraph), ancestors: [holder], source, ruleId });
 }
 
 /** The first source range in a node or its descendants, or undefined. */

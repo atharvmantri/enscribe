@@ -146,7 +146,7 @@ export function lowerList(node, file) {
     } else if (file && typeof file.message === 'function') {
       file.message(
         `<list>: unknown marker "${m}" — using the default list style`,
-        node.position,
+        node,
         'enscribe:list-marker',
       );
     }

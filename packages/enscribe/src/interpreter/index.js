@@ -911,7 +911,7 @@ export function enscribeRendering(options = {}) {
             // rule, not the fallback `message` class — the §8-spirit inventory found this producer
             // unnamed alongside ref-resolution. Latent (it fires only past MAX_MINIPAGE_DEPTH, which
             // the docs build never reaches), but named now so it never lands in the fallback bucket.
-            file.message(`minipage nesting exceeds the maximum depth (${MAX_MINIPAGE_DEPTH})`, node.position, 'minipage:nesting-too-deep');
+            file.message(`minipage nesting exceeds the maximum depth (${MAX_MINIPAGE_DEPTH})`, node, 'minipage:nesting-too-deep');
           }
           return;
         }
