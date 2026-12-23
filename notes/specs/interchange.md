@@ -2184,6 +2184,33 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   holds the two readings together (`quarto-reader.test.js`): a header the reader reads as
   a child and the importer reads otherwise fails it. A stored tree holds the hash of each
   child, as of each included file.
+- **A project's metadata** (#906; ruled 2026-12-23, reply 67). A document of a Quarto
+  project takes the metadata of the project's files, as Quarto does: a document "will
+  automatically inherit the metadata defined at the project level", and "Document level
+  options take priority, followed by directory options and finally project-level options"
+  (<https://quarto.org/docs/projects/quarto-projects.html>). The import, before it maps the
+  tree:
+  1. **Finds the project:** the nearest folder, from the document's own up, that holds
+     `_quarto.yml` (or `_quarto.yaml`). With none, there is no project, and nothing more
+     is read. It reads that file, without its `project:` entry, then the `_metadata.yml`
+     of each folder from the project's down to the document's own.
+  2. **Merges them as Quarto does,** in that order, and then the document's own front
+     matter: a map key by key, a list joined without repeats, and any other value the
+     later one. Pandoc's `--metadata-file` would let a document's list replace the file's
+     (measured, Pandoc 3.10: a document's `keywords` replaced the file's), where Quarto
+     joins the two. So the importer writes the merged files, as a document of front matter
+     alone, into the call's own folder, never into the author's; Pandoc reads it with the
+     same reader; and the importer merges what Pandoc gives into the document's metadata
+     itself.
+  3. **Reads a path** (`bibliography`, `csl`) from the folder of the file that names it.
+
+  The run says once which files of the project it does not read, naming each: a
+  `_quarto.yml.local`, a profile's `_quarto-<name>.yml`, a `_variables.yml` (whose
+  shortcodes it already says), and the files a `metadata-files:` entry names. It says
+  nothing of the files it merges: they lose nothing. A stored tree (the read-back guard's)
+  of such a document holds the hash of each file merged into it, as of an included file,
+  so an edit to the project's file makes it stale, and the acceptance set reads its
+  markers there.
 - **A passage written for one output** (#825). Quarto shows a block, a span or a code
   block with the class `.content-visible` where its conditions hold, and one with
   `.content-hidden` where they do not; it drops a passage it does not show in its first
