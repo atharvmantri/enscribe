@@ -49,6 +49,8 @@ import {
   resolvePageSlug,
   allocatePageSlug,
   rewriteCrossPageHrefs,
+  siteOwnerOf,
+  ownerOfPlace,
   routesToAddresses,
   resolveAssemblyStrict,
   fileOfChapter,
@@ -59,7 +61,7 @@ import {
   hasMasterSrcEntries,
 } from '@enscribejs/enscribe';
 import { TAGS } from '@enscribejs/enscribe/core/html-tag';
-import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
 import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber } from './render-document.js';
@@ -595,9 +597,11 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // hast `<a data-page-slug>` markers at render time — no post-serialize re-parse. A resolvable slug → its
   // depth-relative URL (+ the target's title when the authored label is empty); a missing slug → DEGRADE
   // (the engine drops the href + flags `xref-error`, the label stays); a derived (un-pinned) slug → warn.
+  // `<a page#place>` (spec-internal-links.md, "A link to a place"): the page's URL with `#place` after it, or the
+  // chapter page of a book that holds the place; the engine says a place the page does not hold.
   const makePageLinkResolver = (outPath, currentSlug) => {
     const relTo = relToFor(outPath);
-    return (slug, { empty }) => {
+    return (slug, { empty, place = null }) => {
       if (!navPathOf.has(slug)) {
         warnings.push(`"${currentSlug}": <a ${slug}> → no page has slug "${slug}" — link rendered inert (always-renders)`);
         return { broken: true, label: empty ? slug : undefined };
@@ -609,7 +613,10 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           `<meta slug="${slug}"> there so a title rename does not silently break the link`,
         );
       }
-      return { href: relTo(slug), label: empty ? (info?.title ?? slug) : undefined };
+      const owner = place != null ? ownerOfPlace(places, place, slug) : undefined;
+      const href = place == null ? relTo(slug)
+        : owner != null && owner !== slug ? crossPageHref(outPath)(owner, place) : `${relTo(slug)}#${place}`;
+      return { href, label: empty ? (info?.title ?? slug) : undefined };
     };
   };
 
@@ -693,7 +700,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // + document pipeline (the live side will inject fetch-based ones) and keeps the static URL scheme via
   // destPrefixOf. Returned maps: idToOwner + ownerToUrl resolve a cross-page href; bookFnameOwner is the
   // per-chapter-page "current owner" in Phase 2; seedRegistry() seeds each render's read-through over the merge.
-  const { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, seedRegistry } = composeSiteRegistry({
+  const { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places, seedRegistry } = composeSiteRegistry({
     pages: pageData,
     destPrefixOf,
     buildPipeline: buildDocumentPipeline,
@@ -752,7 +759,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           // like every other producer (#402). Phase 1 collected the site-scoped copies; these
           // carry the per-book provenance the seam's summary and recap group by.
           pipeOpts: { assetsDir: resolved.pageDir },
-          fileData: { ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(`${destPrefix}index.html`, slug) },
+          fileData: { ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(`${destPrefix}index.html`, slug), [ENSCRIBE_SITE_PLACES]: places },
           trailingBody: bookTrailing,   // #433: splice the trailing interstitial into the last chapter (same as Phase 1)
         });
         // #405 (#403's unowned-anchor row for website books): routing diagnostics reach the stream.
@@ -779,7 +786,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
             // so its OWN anchors stay intra-page. (Authored `<a {slug}>` links were already resolved in-tree
             // during the stringify above — #318.)
             const body = rewriteCrossPageHrefs(entry.body, bookFnameOwner.get(outPath), {
-              ownerOf: (anchor) => idToOwner.get(anchor), hrefFor: crossPageHref(outPath),
+              ownerOf: siteOwnerOf({ idToOwner, places }, slug), hrefFor: crossPageHref(outPath),
             });
             // A book chapter's static file is `<stem>.html` (its cover is `index.html`).
             const chapterStem = fname === 'index.html' ? null : fname.replace(/\.html$/, '');
@@ -809,6 +816,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         const pageData2 = {
           ...seedRegistry(),
           [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(outPath, slug),
+          [ENSCRIBE_SITE_PLACES]: places,   // every page's places: a link to a place is checked against them (a.js)
           // #626: the run's record of what it read begins with what its assembly read.
           [ENSCRIBE_FILES_READ]: new Map(reads.map((name) => [name, { document: true }])),
           // #460: a strict multi-file article page was off-parsed at assembly (above) — record the mode so
@@ -821,7 +829,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           : renderArticleFile({ value: source, path: resolved.sourcePath, data: pageData2 }, renderOpts);
         diagnostics?.report(pageFile);
         const content = rewriteCrossPageHrefs(String(pageFile), slug, {
-          ownerOf: (anchor) => idToOwner.get(anchor), hrefFor: crossPageHref(outPath),
+          ownerOf: siteOwnerOf({ idToOwner, places }, slug), hrefFor: crossPageHref(outPath),
         });
         // A page written in the website's main file has no source of its own to show (#719).
         const editor = editable && page.src != null ? { slug, chapter: null, mark: markOf(content, resolved.pageDir) } : null;
@@ -904,6 +912,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   const references = {
     pages: Object.fromEntries([...pageInfo].map(([slug, { title, isDerived }]) => [slug, { title, isDerived, address: destPrefixOf(slug) }])),
     targets: Object.fromEntries([...idToOwner].map(([anchor, owner]) => [anchor, { owner, ...siteHarvest.get(anchor) }])),
+    // Each page's places, each → the owner it renders on (spec-internal-links.md, "A link to a place").
+    places: Object.fromEntries([...places.pages].map(([slug, held]) => [slug, Object.fromEntries(held)])),
   };
   if (files.size > 0) files.set(REFERENCES_FILE, JSON.stringify(references));
   const sourceOf = new Map(pageData.map((d) => [d.slug, d.page?.src != null ? d.resolved?.sourcePath ?? null : null]));

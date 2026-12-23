@@ -47,6 +47,10 @@ const FILES = {
   'bi433-c1.emd': '<section | First>\nChapter one.\n',
   'bi433-c2.emd': '<section | Second>\nChapter two.\n',
   'bi433-other': '<meta type=article />\n\n<section | Elsewhere>\nCross-page to the interstitial figure: <xref @fig:liveinter>.\n',
+  // A link to a place (spec-internal-links.md, "A link to a place"): an article that links a table row's anchor on
+  // another article and a heading in a book's second chapter, by both forms.
+  'pl-from': '<meta type=article slug=from>\n<title | From>\n</meta>\n\nSee <a to#row-pdf | the row>, <a href=#row-pdf | the same row>, <a href=#sec:second | the second section> and <a bi-book#sec:second | it again>.\n',
+  'pl-to': '<meta type=article slug=to>\n<title | To>\n</meta>\n\n| What | Today |\n|---|---|\n| <a #row-pdf />PDF | Works. |\n',
 };
 
 function installDom(url = 'https://example.com/site/') {
@@ -665,6 +669,23 @@ export async function run() {
       assert.ok(/page=bi-book\b/.test(m[1]) && /chapter=two\b/.test(m[1]),
         `#433 (live): it routes to the book's LAST chapter page (?page=bi-book&chapter=two#fig:liveinter) — got "${m[1]}"`);
       console.log('PASS: #433 (live) — a book-item interstitial is harvested + rendered; its cross-page ref resolves to the chapter page');
+    } finally { restoreDom(orig); }
+  }
+
+  // ── A link to a place on the live surface: `<a page#place>` and `<a href=#place>` reach the page, or a book's
+  //    chapter, that holds the place — the same answer as the static build (siteOwnerOf; spec-internal-links.md) ──
+  {
+    const { dom, orig } = installDom();
+    try {
+      const master = ['<meta type=website>', '<title | PL>', '</meta>', '', '<nav>', '<item src=pl-from | From>', '<item src=bi433 | Book>', '<item src=pl-to | To>', '</nav>'].join('\n');
+      const root = await mountLiveWebsite('#root', master);
+      const links = [...root.querySelector('[data-enscribe-content]').querySelectorAll('a')];
+      const hrefOf = (words) => links.find((a) => a.textContent === words)?.getAttribute('href');
+      assert.strictEqual(hrefOf('the row'), '?page=to#row-pdf', '<a page#place> → the page\'s route and the place');
+      assert.strictEqual(hrefOf('the same row'), '?page=to#row-pdf', '<a href=#place> → the page that holds the place');
+      assert.strictEqual(hrefOf('the second section'), '?page=bi-book&chapter=two#sec:second', '<a href=#place> → the book\'s chapter that holds it');
+      assert.strictEqual(hrefOf('it again'), '?page=bi-book&chapter=two#sec:second', '<a page#place> → the book\'s chapter that holds it');
+      console.log('PASS: a link to a place (live) — both forms reach the page, or the book\'s chapter, that holds the place');
     } finally { restoreDom(orig); }
   }
 

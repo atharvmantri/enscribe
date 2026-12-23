@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline } from '../src/interpreter/index.js';
+import { buildEnscribePipeline, buildLiveBook, renderLiveChapterView, resolveRoute } from '../src/interpreter/index.js';
 import * as keys from '../src/core/file-data-keys.js';
 
 // Loaded in run(), so that what is not there yet fails its own cases, not the whole suite.
@@ -32,7 +32,7 @@ const placesOf = (file) => {
   assert.ok(keys.ENSCRIBE_PLACES && places instanceof Map, `the run's places are a Map of each chapter's places: ${places}`);
   return places;
 };
-const allPlaces = (file) => new Set([...placesOf(file).values()].flatMap((set) => [...set]));
+const allPlaces = (file) => new Map([...placesOf(file).values()].flatMap((held) => [...held]));
 
 const CASES = [];
 const test = (name, fn) => CASES.push([name, fn]);
@@ -52,6 +52,8 @@ test('the places of a page are its ids, a table row\'s anchor too, and its headi
   const { file } = render('<# #sec:methods | Methods #>\n\nWords.\n\n<# The results #>\n\n| a | b |\n|---|---|\n| <a #row-one />One | 1 |\n\n<figure #fig:map src=x.png | A map.>\n');
   const places = allPlaces(file);
   for (const p of ['sec:methods', 'row-one', 'sec:the-results', 'fig:map']) assert.ok(places.has(p), `${p}: ${JSON.stringify([...places])}`);
+  assert.deepEqual([places.get('sec:methods'), places.get('row-one'), places.get('sec:the-results')], ['id', 'id', 'address'],
+    'each place says whether its author wrote it or Enscribe made it from a heading\'s words');
   assert.deepEqual([...placesOf(file).keys()], [null], 'an article has no chapters: its places stand under null');
 });
 
@@ -59,17 +61,26 @@ test('a book\'s places stand under the address of the chapter that holds them', 
   const { file } = render('<chapter | One>\n\nWords.\n\n<chapter | Two>\n\n<# #sec:deep | Deep #>\n\nWords.\n', '<meta type=book title=B />\n\n');
   const byChapter = placesOf(file);
   const two = [...byChapter].find(([, set]) => set.has('sec:deep'));
-  assert.ok(two, JSON.stringify([...byChapter].map(([k, s]) => [k, [...s]])));
+  assert.ok(two, JSON.stringify([...byChapter].map(([k, s]) => [k, [...s.keys()]])));
   assert.ok(two[0] && two[1].has(two[0]), `the chapter's own address is its place, and its key: ${two[0]}`);
 });
 
 test('a lone document: a link to a place it holds says nothing; each link to a place it does not hold, one warning', () => {
   const held = render('<# #sec:start | Start #>\n\nGo to <a href=#sec:start | the start>, <a href=# | the top> and <a href=#top | the top>.\n');
   assert.deepEqual(held.said, [], '# and #top are the page\'s top in every browser');
-  const missing = render('<# #sec:start | Start #>\n\nGo to <a href=#sec:nowhere | nowhere>, twice: [again](#sec:nowhere).\n');
+  const missing = render('<# #sec:start | Start #>\n\nGo to <a href=#sec:nowhere | nowhere>, twice: <a href=#sec:nowhere | again>.\n');
   assert.equal(missing.said.length, 2, `one a link, as a cross-reference to a missing target: ${JSON.stringify(missing.said)}`);
   assert.match(missing.said[0], /the link to `#sec:nowhere` finds no such place/);
   assert.match(missing.main, /href="#sec:nowhere"/, 'the link stays as written');
+});
+
+test('a live book: a link to a place in another chapter goes to that chapter\'s route, and an address with the place opens it', () => {
+  const proc = buildEnscribePipeline({});
+  const file = new VFile({ path: '/x/book.emd', value: '<meta type=book title=B />\n\n<chapter | One>\n\nSee <a href=#row-two | the second row>.\n\n<chapter | Two>\n\n| What | Today |\n|---|---|\n| <a #row-two />Two | Works. |\n' });
+  const model = buildLiveBook({ numbered: proc.runSync(proc.parse(file), file), file });
+  const two = model.parts.findIndex((p) => p.clean === 'Two');
+  assert.match(renderLiveChapterView(model, 0, { proc, file }), new RegExp(`href="\\?chapter=${model.parts[two].stem}#row-two"`));
+  assert.deepEqual(resolveRoute('', '#row-two', model), { cover: false, index: two, anchor: 'row-two' });
 });
 
 test('a cross-reference keeps its own warning and is not counted here', () => {

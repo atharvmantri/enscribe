@@ -30,6 +30,8 @@ import { prepareBook } from './publish-pages.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { makeReadThroughRegistry } from '../core/registry.js';
 import { ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
+import { placesOfRun } from '../interpreter/lib/places.js';
+import { sitePlacesOf } from './cross-page-links.js';
 
 /**
  * Number every page in its native scope, harvest, and merge into one site cross-ref registry; build the
@@ -46,10 +48,12 @@ import { ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
  * @param {(args: { source: string, sourcePath: string, masterDir: string, warn: Function, pipeOpts: object })
  *   => { numbered: object, file: object }} o.assembleAndNumber  the injected book assemble+number (the I/O step).
  * @param {(message: string) => void} o.warn  diagnostic sink (the static build collects these into `warnings`).
- * @returns {{ siteHarvest: Map, idToOwner: Map, ownerToUrl: Map, bookFnameOwner: Map, seedRegistry: () => object }}
+ * @returns {{ siteHarvest: Map, idToOwner: Map, ownerToUrl: Map, bookFnameOwner: Map, places: object, seedRegistry: () => object }}
  *   siteHarvest: anchor → { number(native), title, type } (backs the read-through, the ref TEXT);
  *   idToOwner: anchor → ownerKey (the page/chapter-page that OWNS it, for the href);
  *   ownerToUrl: ownerKey → site-relative URL; bookFnameOwner: a chapter-page outPath → its ownerKey;
+ *   places: every page's places (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf), each
+ *   → the owner it renders on and its kind, learned from the run that numbers the page, so no page is read again;
  *   seedRegistry: () => fresh VFile.data seeding a read-through over the merged registry (one per render).
  */
 export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assembleAndNumber, warn }) {
@@ -57,6 +61,7 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
   const idToOwner = new Map();
   const ownerToUrl = new Map();
   const bookFnameOwner = new Map();
+  const pagePlaces = new Map();   // a page's slug → its places, each → { owner it renders on, kind }
 
   // #403 (deferred row, landed here): cross-page duplicate-anchor detection at the ONE point
   // every site anchor flows through — the merge itself (the one-sink policy's site-scale
@@ -96,6 +101,15 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
           ownerToUrl.set(owner, `${destPrefix}${fname ?? 'index.html'}`);
           if (fname) bookFnameOwner.set(`${destPrefix}${fname}`, owner);
         }
+        // Each place renders on its chapter's page; a place outside every chapter, on the cover.
+        const held = new Map();
+        for (const [chapter, places] of placesOfRun(file) ?? []) {
+          const fname = (chapter != null ? idToUrl.get(chapter) : null) ?? 'index.html';
+          const owner = `${slug}::${fname}`;
+          ownerToUrl.set(owner, `${destPrefix}${fname}`);
+          for (const [place, kind] of places) if (!held.has(place)) held.set(place, { owner, kind });
+        }
+        pagePlaces.set(slug, held);
       } else {
         const proc = buildPipeline({ assetsDir: resolved.pageDir });
         const file = new VFile({ path: resolved.sourcePath });
@@ -117,13 +131,14 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
         for (const [anchor, e] of harvestXrefRegistry(numbered, file)) {
           mergeAnchor(anchor, { number: e.number, title: e.title, type: e.type }, slug, resolved.sourcePath);
         }
+        pagePlaces.set(slug, new Map([...(placesOfRun(file) ?? new Map()).values()].flatMap((places) => [...places]).map(([place, kind]) => [place, { owner: slug, kind }])));
       }
     } catch (err) {
       warn(`page "${slug}" failed to number for the site registry: ${err.message}`);
     }
   }
 
-  return { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, seedRegistry: seedOf(siteHarvest) };
+  return { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places: sitePlacesOf(pagePlaces), seedRegistry: seedOf(siteHarvest) };
 }
 
 /**

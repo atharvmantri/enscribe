@@ -63,6 +63,17 @@ test('<a href=#place> to a place this page holds stays here, though another page
   assert.deepEqual(r.said, []);
 });
 
+test('an id another page\'s author wrote outranks an address this page made from a heading\'s words', () => {
+  const r = site('<# Install #>\n\nSee <a href=#sec:install | installing>.', B);
+  assert.match(r.body, /<a href="b\/#sec:install">installing<\/a>/, r.body);
+});
+
+test('an id this page\'s author wrote keeps its links and references here, though a later page\'s author wrote it too', () => {
+  const r = site('<# #sec:install | Installing here #>\n\nSee <a href=#sec:install | installing> and <xref @sec:install>.', B);
+  assert.match(r.body, /<a href="#sec:install">installing<\/a>/, r.body);
+  assert.match(r.body, /<a [^>]*href="#sec:install"[^>]*class="xref"|<a class="xref" href="#sec:install"/, r.body);
+});
+
 test('<a href=#place> to a place no page holds: one warning, in the same words as for a place another page lacks', () => {
   const r = site('See <a href=#sec:nowhere | nowhere>.', B);
   assert.match(r.body, /href="#sec:nowhere"/, r.body);
@@ -73,7 +84,7 @@ test('<a href=#place> to a place no page holds: one warning, in the same words a
 test('the site\'s references, which a built page\'s editor reads, hold each page\'s places', () => {
   const r = site('Words.', B);
   const places = r.built.site.references.places;
-  assert.ok(places?.b?.['row-pdf'] === 'b' && places.b['sec:here'] === 'b', JSON.stringify(places));
+  assert.deepEqual([places?.b?.['row-pdf'], places?.b?.['sec:here']], [{ owner: 'b', kind: 'id' }, { owner: 'b', kind: 'address' }], JSON.stringify(places));
 });
 
 // A book: the same link lands on the same place built as one page and cut into pages (reply 16, condition 4).
@@ -105,7 +116,10 @@ test('a book cut into pages: the same links go to the chapter page that holds ea
   for (const [name, html] of pages) {
     assert.doesNotMatch(html, /href="[^"#]+#note(?:ref)?-/, `${name}: a note's link, and its way back, stay in its chapter`);
   }
-  assert.equal([...pages.values()].filter((html) => html.includes('href="#note-1"')).length, 2, 'each chapter links its own note');
+  for (const [name, html] of pages) {
+    for (const [, id] of html.matchAll(/href="#(note(?:ref)?-\d+)"/g)) assert.match(html, new RegExp(` id="${id}"`), `${name}: #${id} is on its own page`);
+  }
+  assert.equal([...pages.values()].filter((html) => /href="#note-\d+"/.test(html)).length, 2, 'each chapter links its own note');
   assert.equal(placeMissing(file.messages).length, 1, JSON.stringify(placeMissing(file.messages)));
 });
 

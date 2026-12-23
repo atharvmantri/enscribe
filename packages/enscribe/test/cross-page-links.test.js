@@ -32,19 +32,21 @@ export function run() {
     assert.match(out, /<a href="#fn1">note<\/a>/, 'website: a non-owned anchor stays in-page');
   }
 
-  // BOOK separate-pages mode (xrefsOnly): ONLY a `class="xref"` anchor is a candidate (footnote/section
-  // anchors stay in-page); the owner is the registry's chapter, mapped to its `.html`.
+  // BOOK separate-pages: every anchor is a candidate; the owner is the registry's chapter, or the chapter that holds
+  // the place (an authored `<a href=#place>`, spec-internal-links.md), mapped to its `.html`. A note's link is no place:
+  // its owner is null and it stays in-page, as it did when only `class="xref"` anchors were candidates.
   {
-    const html = '<a href="#fn1">note</a> <a href="#fig:2" class="xref">Fig 2</a> <a href="#fig:here" class="xref">here</a>';
+    const html = '<a href="#fn1">note</a> <a href="#fig:2" class="xref">Fig 2</a> <a href="#fig:here" class="xref">here</a> <a href="#row-2">row</a>';
     const registry = new Map([['fig:2', { chapter: 'ch2' }], ['fig:here', { chapter: 'ch1' }]]);
+    const places = new Map([['ch2', new Set(['row-2'])]]);
     const idToUrl = new Map([['ch2', 'ch2.html']]);
     const out = rewriteCrossPageHrefs(html, 'ch1', {
-      xrefsOnly: true,
-      ownerOf: (a) => registry.get(a)?.chapter ?? null,
+      ownerOf: (a) => registry.get(a)?.chapter ?? [...places].find(([, held]) => held.has(a))?.[0] ?? null,
       hrefFor: (owner, anchor) => { const u = idToUrl.get(owner); return u ? `${u}#${anchor}` : null; },
     });
     assert.match(out, /<a href="ch2.html#fig:2" class="xref">Fig 2<\/a>/, 'book: a cross-chapter ref → the chapter page');
-    assert.match(out, /<a href="#fn1">note<\/a>/, 'book: xrefsOnly leaves a NON-ref anchor in-page (the precision difference 1-B removed)');
+    assert.match(out, /<a href="ch2.html#row-2">row<\/a>/, 'book: a link to a place in another chapter → the chapter page');
+    assert.match(out, /<a href="#fn1">note<\/a>/, 'book: a note\'s link (no place, no owner) stays in-page');
     assert.match(out, /<a href="#fig:here" class="xref">here<\/a>/, 'book: an IN-chapter ref (owner === current) stays in-page');
   }
 

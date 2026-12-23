@@ -1668,7 +1668,7 @@ export { fileOfChapter } from '../master-document/book-scaffold.js';
 // website) and the structural <a {slug}> page-link resolver (resolvePageSlugLinksInTree — #318, a
 // render-time hast tree-pass; the compiler above runs it, both surfaces inject the resolver on
 // file.data). See cross-page-links.js.
-export { rewriteCrossPageHrefs, routesToAddresses, resolvePageSlugLinksInTree } from '../master-document/cross-page-links.js';
+export { rewriteCrossPageHrefs, routesToAddresses, resolvePageSlugLinksInTree, siteOwnerOf, ownerOfPlace } from '../master-document/cross-page-links.js';
 // Website nav CHROME (#246 S2b) — the sticky top bar, the left sidebar, and the chrome CSS.
 // Exported so the STATIC website build (cli/src/static-website.js, #278) can inject the same chrome
 // the live shell mounts. The live shell's interactive helpers (injectWebsiteNavStyles needs a DOM;

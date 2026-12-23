@@ -91,3 +91,10 @@ export const ENSCRIBE_MINIPAGE_DEPTH     = 'enscribeMinipageDepth';
 // output difference per website.md). Absent → the marker is left for a (non-website) caller, byte-
 // identical to a document with no website resolver.
 export const ENSCRIBE_PAGE_LINK_RESOLVER = 'enscribePageLinkResolver';
+// A link to a place (spec-internal-links.md, "A link to a place"). ENSCRIBE_PLACES: the run's places, what a link `#place`
+// can land on: each chapter's, by the chapter's address (null outside every chapter, and for a page that has none), as
+// a Map of Maps, each place → its kind ('id' the author wrote, or 'address' made from a heading's words). The address pass writes it (heading-addresses.js), from the walk that gathers the run's ids; the link
+// handler, a book's pages and a website's Phase 1 read it (lib/places.js). ENSCRIBE_SITE_PLACES: the other pages'
+// places, which a website's builder (static or live) gives each page it renders (cross-page-links.js sitePlacesOf).
+export const ENSCRIBE_PLACES             = 'enscribePlaces';
+export const ENSCRIBE_SITE_PLACES        = 'enscribeSitePlaces';
