@@ -1772,6 +1772,13 @@ const _caption = Object.freeze({
       "element": "caption",
       "notes": "JATS models a float caption as <caption> (containing <title>? and\n<p>+), inside <fig> / <table-wrap>. The flow content model here matches\nJATS's <p>-bearing caption.\n",
     },
+    "shorthand_examples": [
+      {
+        "source": "<svg #fig:dot viewBox=\"0 0 10 10\" | <caption | A dot, drawn in SVG><circle cx=\"5\" cy=\"5\" r=\"4\" />>\n",
+        "ehtml": "<figure><svg id=\"fig:dot\" viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"></svg><figcaption><figure-label>Figure 1.</figure-label> A dot, drawn in SVG</figcaption></figure>",
+        "notes": "A <caption> written first in a drawing's body is its caption, and the\nSVG follows it, on the same line here. A table, a diagram and a\nminipage take their caption the same way (ruled 2026-12-22, #676).\n",
+      },
+    ],
     "interpreter_strategy": "schema",
     "_sourceFile": "caption.md",
   });

@@ -10,6 +10,20 @@ Supporting material showcased in isolation — figures, tables, diagrams, and fr
 
 Produced by: canonical <`<caption>`>.
 
+<## Examples ##>
+
+<code #code:eh-caption-1>
+<svg #fig:dot viewBox="0 0 10 10" | <caption | A dot, drawn in SVG><circle cx="5" cy="5" r="4" />>
+</code>
+
+<minipage #mp:eh-caption-1 -numbered>
+<svg #fig:dot viewBox="0 0 10 10" | <caption | A dot, drawn in SVG><circle cx="5" cy="5" r="4" />>
+</minipage>
+
+<i | A \<caption\> written first in a drawing's body is its caption, and the
+SVG follows it, on the same line here. A table, a diagram and a
+minipage take their caption the same way (ruled 2026-12-22, #676).>
+
 <# #eh-diagram | <`<diagram>`> #>
 
 <## Specification ##>

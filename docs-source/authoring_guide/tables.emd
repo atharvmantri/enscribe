@@ -99,8 +99,10 @@ it:
 
 The two ways give the same table, in every kind of table: Markdown, CSV, TSV, JSON, YAML and HTML.
 The <`<caption>`> tag suits a long caption, such as one of more than one paragraph. It must be the
-first thing in the table, on a line of its own. A table has one caption: if you write both, Enscribe
-shows the <`caption=`> one, and warns you that the <`<caption>`> tag is not shown.
+first thing in the table. What follows it on its line is the table's first row:
+<`<caption | Yields>crop,yield`> is a caption and a header row. A table has one caption: if you write
+both, Enscribe shows the <`caption=`> one, and warns you that the <`<caption>`> tag is not shown.
+A drawing, a diagram and a minipage take a caption the same way (<a exhibit.html | Exhibit>).
 
 Enscribe numbers every table that has a label.
 
