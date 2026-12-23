@@ -58,7 +58,7 @@ tools:
     cells:
       plain-text: { grade: yes, reason: "You write a `.emd` text file, and `enscribe build` makes the page.", works: ww-source-file }
       cross-references: { grade: yes, reason: "You label a figure, a table, an equation, a section or a theorem, and refer to it. Enscribe writes “figure 1” and links it.", works: ww-basics }
-      citation-styles: { grade: partly, reason: "Citations and the list of references work from a BibTeX, CSL-JSON or RIS file, in the three citation styles citation-js has: `apa`, `vancouver` and `harvard1`. Another name gets a warning, and in `vancouver` every citation reads (1).", works: ww-citations, planned: [923] }
+      citation-styles: { grade: partly, reason: "Citations and the list of references work from a BibTeX, CSL-JSON or RIS file, in the three citation styles citation-js has: `apa`, `vancouver` and `harvard1`. Another name gets a warning, and in `vancouver` every citation reads (1).", works: ww-citations, planned: [923, 763] }
       equation-numbers: { grade: yes, reason: "You write TeX, in a line or displayed. A labelled equation shows its number, such as (1).", works: ww-basics }
       theorems: { grade: yes, reason: "Theorems, definitions and proofs are built in. Enscribe numbers them, and you refer to one by its label.", works: ww-theorems }
       books-websites: { grade: partly, reason: "A book from chapter files, and a website of many pages, as this site is. In a book built as separate pages, the list of references shows on no page.", works: ww-books-websites, planned: [764] }
@@ -68,7 +68,7 @@ tools:
       one-file: { grade: yes, reason: "One HTML file that you open in a browser, read, edit and save. Built with `--assets inlined`, it needs no network.", works: ww-one-file }
       jats-export: { grade: partly, reason: "`enscribe export-jats` writes JATS, and its tests check it against the JATS DTD. A citation's text is its raw key.", works: ww-export, planned: [496] }
       import: { grade: partly, reason: "From Word, LaTeX, Quarto, R Markdown and JATS. All but JATS go through Pandoc 3.10, which you install.", works: ww-import, planned: none }
-      run-code: { grade: no, reason: "Planned, not built yet.", works: ww-running-code, planned: [39, 353] }
+      run-code: { grade: no, reason: "Not built yet.", works: ww-running-code, planned: [39, 353] }
       open-source: { grade: yes, reason: "Free and open source, under the MIT licence.", works: ww-licence }
 
   - name: Quarto

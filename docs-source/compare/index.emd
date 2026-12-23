@@ -8,7 +8,7 @@ People who write papers, theses and reports already have tools: Quarto, R Markdo
 
 <# How to read the table #>
 
-Each cell holds one mark:
+Each cell holds one mark. Under the table, a note on each of Enscribe's partly and no marks says whether the rest is planned.
 
 <list>
 <li> ✓ yes: the tool does it itself, as its own documentation shows.
@@ -16,7 +16,7 @@ Each cell holds one mark:
 <li> ✗ no: the tool's documentation shows no way to do it.
 </list>
 
-A tool that runs another program itself gets ✓: Quarto runs LaTeX to make a PDF. A tool that leaves you to run the other program gets ◐: with Enscribe, you export the document to LaTeX or Quarto, and run that tool to make the PDF.
+A tool that runs another program itself is graded yes: Quarto runs LaTeX to make a PDF. A tool that leaves you to run the other program is graded partly: with Enscribe, you export the document to LaTeX or Quarto, and run that tool to make the PDF.
 
 Select a mark to see why the tool has it, and where we read it. On a narrow screen, slide the table sideways to see every tool.
 
@@ -31,7 +31,7 @@ The versions we read: Quarto 1.11.10; rmarkdown 2.33; JupyterLab 4.7.0 and nbcon
 What you need,Enscribe,Quarto,R Markdown,Jupyter,Typst,MyST,LaTeX,Word,Stencila
 <a href=#cmp-plain-text | Plain text>,"<a href=#cmp-plain-text title=""Enscribe: yes"" | ✓>","<a href=#cmp-plain-text title=""Quarto: yes"" | ✓>","<a href=#cmp-plain-text title=""R Markdown: yes"" | ✓>","<a href=#cmp-plain-text title=""Jupyter: partly"" | ◐>","<a href=#cmp-plain-text title=""Typst: yes"" | ✓>","<a href=#cmp-plain-text title=""MyST: yes"" | ✓>","<a href=#cmp-plain-text title=""LaTeX: yes"" | ✓>","<a href=#cmp-plain-text title=""Word: no"" | ✗>","<a href=#cmp-plain-text title=""Stencila: yes"" | ✓>"
 <a href=#cmp-cross-references | Cross-references>,"<a href=#cmp-cross-references title=""Enscribe: yes"" | ✓>","<a href=#cmp-cross-references title=""Quarto: yes"" | ✓>","<a href=#cmp-cross-references title=""R Markdown: partly"" | ◐>","<a href=#cmp-cross-references title=""Jupyter: partly"" | ◐>","<a href=#cmp-cross-references title=""Typst: yes"" | ✓>","<a href=#cmp-cross-references title=""MyST: yes"" | ✓>","<a href=#cmp-cross-references title=""LaTeX: yes"" | ✓>","<a href=#cmp-cross-references title=""Word: yes"" | ✓>","<a href=#cmp-cross-references title=""Stencila: partly"" | ◐>"
-<a href=#cmp-citation-styles | Citation styles>,"<a href=#cmp-citation-styles title=""Enscribe: partly"" | ◐><note | Planned: <a https://github.com/enscribejs/enscribe/issues/923 | #923>.>","<a href=#cmp-citation-styles title=""Quarto: yes"" | ✓>","<a href=#cmp-citation-styles title=""R Markdown: yes"" | ✓>","<a href=#cmp-citation-styles title=""Jupyter: partly"" | ◐>","<a href=#cmp-citation-styles title=""Typst: yes"" | ✓>","<a href=#cmp-citation-styles title=""MyST: partly"" | ◐>","<a href=#cmp-citation-styles title=""LaTeX: yes"" | ✓>","<a href=#cmp-citation-styles title=""Word: partly"" | ◐>","<a href=#cmp-citation-styles title=""Stencila: partly"" | ◐>"
+<a href=#cmp-citation-styles | Citation styles>,"<a href=#cmp-citation-styles title=""Enscribe: partly"" | ◐><note | Planned: <a https://github.com/enscribejs/enscribe/issues/923 | #923>, <a https://github.com/enscribejs/enscribe/issues/763 | #763>.>","<a href=#cmp-citation-styles title=""Quarto: yes"" | ✓>","<a href=#cmp-citation-styles title=""R Markdown: yes"" | ✓>","<a href=#cmp-citation-styles title=""Jupyter: partly"" | ◐>","<a href=#cmp-citation-styles title=""Typst: yes"" | ✓>","<a href=#cmp-citation-styles title=""MyST: partly"" | ◐>","<a href=#cmp-citation-styles title=""LaTeX: yes"" | ✓>","<a href=#cmp-citation-styles title=""Word: partly"" | ◐>","<a href=#cmp-citation-styles title=""Stencila: partly"" | ◐>"
 <a href=#cmp-equation-numbers | Equation numbers>,"<a href=#cmp-equation-numbers title=""Enscribe: yes"" | ✓>","<a href=#cmp-equation-numbers title=""Quarto: yes"" | ✓>","<a href=#cmp-equation-numbers title=""R Markdown: partly"" | ◐>","<a href=#cmp-equation-numbers title=""Jupyter: partly"" | ◐>","<a href=#cmp-equation-numbers title=""Typst: yes"" | ✓>","<a href=#cmp-equation-numbers title=""MyST: yes"" | ✓>","<a href=#cmp-equation-numbers title=""LaTeX: yes"" | ✓>","<a href=#cmp-equation-numbers title=""Word: yes"" | ✓>","<a href=#cmp-equation-numbers title=""Stencila: yes"" | ✓>"
 <a href=#cmp-theorems | Theorems>,"<a href=#cmp-theorems title=""Enscribe: yes"" | ✓>","<a href=#cmp-theorems title=""Quarto: yes"" | ✓>","<a href=#cmp-theorems title=""R Markdown: partly"" | ◐>","<a href=#cmp-theorems title=""Jupyter: partly"" | ◐>","<a href=#cmp-theorems title=""Typst: partly"" | ◐>","<a href=#cmp-theorems title=""MyST: yes"" | ✓>","<a href=#cmp-theorems title=""LaTeX: partly"" | ◐>","<a href=#cmp-theorems title=""Word: no"" | ✗>","<a href=#cmp-theorems title=""Stencila: partly"" | ◐>"
 <a href=#cmp-books-websites | Books and websites>,"<a href=#cmp-books-websites title=""Enscribe: partly"" | ◐><note | Planned: <a https://github.com/enscribejs/enscribe/issues/764 | #764>.>","<a href=#cmp-books-websites title=""Quarto: yes"" | ✓>","<a href=#cmp-books-websites title=""R Markdown: yes"" | ✓>","<a href=#cmp-books-websites title=""Jupyter: partly"" | ◐>","<a href=#cmp-books-websites title=""Typst: yes"" | ✓>","<a href=#cmp-books-websites title=""MyST: yes"" | ✓>","<a href=#cmp-books-websites title=""LaTeX: yes"" | ✓>","<a href=#cmp-books-websites title=""Word: yes"" | ✓>","<a href=#cmp-books-websites title=""Stencila: yes"" | ✓>"
@@ -86,7 +86,7 @@ Number of ✓,8,11,7,4,7,9,7,5,6
 <table md>
 | Tool | Grade | Why, and where we read it |
 |---|---|---|
-| Enscribe | Partly | Citations and the list of references work from a BibTeX, CSL-JSON or RIS file, in the three citation styles citation-js has: `apa`, `vancouver` and `harvard1`. Another name gets a warning, and in `vancouver` every citation reads (1). Planned: <a https://github.com/enscribejs/enscribe/issues/923 \| #923>. See <a what-works#ww-citations \| What Works Today>, row “Citations”. |
+| Enscribe | Partly | Citations and the list of references work from a BibTeX, CSL-JSON or RIS file, in the three citation styles citation-js has: `apa`, `vancouver` and `harvard1`. Another name gets a warning, and in `vancouver` every citation reads (1). Planned: <a https://github.com/enscribejs/enscribe/issues/923 \| #923>, <a https://github.com/enscribejs/enscribe/issues/763 \| #763>. See <a what-works#ww-citations \| What Works Today>, row “Citations”. |
 | Quarto | Yes | Any CSL style. <a https://quarto.org/docs/authoring/citations.html \| Its documentation>, read 22 December 2026. |
 | R Markdown | Yes | Any CSL style, through Pandoc. <a https://pkg.yihui.org/rmarkdown-cookbook/bibliography.html \| Its documentation>, read 22 December 2026. |
 | Jupyter | Partly | nbconvert cites BibTeX keys in LaTeX and PDF only; you pick a style by writing a template. <a https://nbconvert.readthedocs.io/en/latest/latex_citations.html \| Its documentation>, read 22 December 2026. |
@@ -246,7 +246,7 @@ Number of ✓,8,11,7,4,7,9,7,5,6
 <table md>
 | Tool | Grade | Why, and where we read it |
 |---|---|---|
-| Enscribe | No | Planned, not built yet. Planned: <a https://github.com/enscribejs/enscribe/issues/39 \| #39>, <a https://github.com/enscribejs/enscribe/issues/353 \| #353>. See <a what-works#ww-running-code \| What Works Today>, row “Running code inside a document”. |
+| Enscribe | No | Not built yet. Planned: <a https://github.com/enscribejs/enscribe/issues/39 \| #39>, <a https://github.com/enscribejs/enscribe/issues/353 \| #353>. See <a what-works#ww-running-code \| What Works Today>, row “Running code inside a document”. |
 | Quarto | Yes | Quarto runs the code itself each time it makes the page, through a Python or R that you install. <a https://quarto.org/docs/computations/python.html \| Its documentation>, read 22 December 2026. |
 | R Markdown | Yes | R Markdown runs R code, and other languages through knitr, each time it makes the page. <a https://pkg.yihui.org/rmarkdown-book/r-code.html \| Its documentation>, read 22 December 2026. |
 | Jupyter | Yes | You pick a kernel when you make a notebook, and the kernel runs each code cell. <a https://jupyterlab.readthedocs.io/en/latest/user/notebook.html \| Its documentation>, read 22 December 2026. |

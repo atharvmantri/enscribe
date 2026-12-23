@@ -25,7 +25,7 @@ import { VFile } from 'vfile';
 import { fromHtml } from 'hast-util-from-html';
 import { visit } from 'unist-util-visit';
 import { rewriteSource } from '../packages/cli/src/cli.js';
-import { buildEnscribePipeline } from '../packages/enscribe/src/interpreter/index.js';
+import { buildEnscribePipeline, csvField } from '../packages/enscribe/src/interpreter/index.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'docs-gen/comparison.yaml');
@@ -38,8 +38,9 @@ export const END = '<!-- END generated: comparison -->';
 const ENSCRIBE = 'Enscribe';
 // Each grade's word. Its mark stands in the data file (`marks:`), so another sign is a change of data (reply 17).
 const GRADES = { yes: { word: 'Yes' }, partly: { word: 'Partly' }, no: { word: 'No' } };
-// A character that would end a mark's CSV cell or the tag it stands in.
-const ENDS_A_CELL = /[,"|<>]/;
+// A character that would end or change the tag a mark stands in: its bar, an angle bracket, a backslash (`\>` is no
+// tag's edge) or a backtick (shorthand-syntax.md). A comma or a quote is quoted as CSV quotes it (csvField).
+const ENDS_A_TAG_IN_A_MARK = /[|<>\\`]/;
 const ISSUES = 'https://github.com/enscribejs/enscribe/issues/';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const IS_ID = /^[a-z0-9-]+$/;
@@ -77,6 +78,21 @@ export function readComparison(text) {
  * @returns {[string, string][]} address and the row's words, in the page's order (an address held twice is twice)
  */
 export function whatWorksRows(source) {
+  return readWhatWorks(source).map(({ id, words }) => [id, words]);
+}
+
+/**
+ * The issues each row of "What Works Today" links, by the row's address (documentation.md, "What is planned, and
+ * 'What Works Today'"): the check holds a cell's planned issues to them.
+ * @param {string} source - the page's source
+ * @returns {Map<string, Set<number>>}
+ */
+export function whatWorksIssues(source) {
+  return new Map(readWhatWorks(source).map(({ id, issues }) => [id, issues]));
+}
+
+/** The rows of "What Works Today" as the engine renders the page: each row's address, words, and the issues it links. */
+function readWhatWorks(source) {
   const html = String(buildEnscribePipeline({ embedResources: false }).processSync(new VFile({ path: WHAT_WORKS, value: source })));
   const words = (node) => (node.type === 'text' ? node.value : (node.children ?? []).map(words).join(''));
   const rows = [];
@@ -85,7 +101,14 @@ export function whatWorksRows(source) {
     const first = row.children.find((c) => c.type === 'element' && c.tagName === 'td');
     const anchor = first?.children.find((c) => c.type === 'element');
     const id = anchor?.tagName === 'a' && anchor.properties?.href == null ? anchor.properties?.id : null;
-    if (typeof id === 'string' && id.startsWith('ww-')) rows.push([id, words(first).replace(/\s+/g, ' ').trim()]);
+    if (typeof id !== 'string' || !id.startsWith('ww-')) return;
+    const issues = new Set();
+    visit(row, 'element', (a) => {
+      const href = String(a.properties?.href ?? '');
+      const n = a.tagName === 'a' && href.startsWith(ISSUES) ? Number(href.slice(ISSUES.length)) : NaN;
+      if (Number.isInteger(n)) issues.add(n);
+    });
+    rows.push({ id, words: words(first).replace(/\s+/g, ' ').trim(), issues });
   });
   return rows;
 }
@@ -103,14 +126,23 @@ const inOrder = (tools) => [...tools.filter((t) => t.name === ENSCRIBE), ...tool
  * @param {Map<string, string>|Set<string>} addresses - the rows of "What Works Today"
  * @returns {string[]}
  */
-export function problemsOf(data, addresses) {
+export function problemsOf(data, addresses, { issues = null, legend = null } = {}) {
   const problems = [];
-  if (!Object.keys(GRADES).every((g) => typeof data.marks?.[g] === 'string' && data.marks[g] !== '')) {
+  const grades = Object.keys(GRADES);
+  if (!grades.every((g) => typeof data.marks?.[g] === 'string' && data.marks[g] !== '')) {
     problems.push('the file gives no mark for yes, partly or no (`marks:`)');
   } else {
-    for (const g of Object.keys(GRADES)) {
-      if (ENDS_A_CELL.test(data.marks[g])) problems.push(`the mark for ${g} holds a character that would end its cell or its tag: ${data.marks[g]}`);
-    }
+    grades.forEach((g, i) => {
+      const mark = data.marks[g];
+      if (mark.trim() === '') problems.push(`the mark for ${g} is blank`);
+      else if ([...mark].length > 3) problems.push(`the mark for ${g} is more than three characters: ${mark}`);
+      if (ENDS_A_TAG_IN_A_MARK.test(mark)) problems.push(`the mark for ${g} holds a character that would end or change its tag: ${mark}`);
+      if (mark === '?') problems.push(`the mark for ${g} is ?, the sign for a grade the table does not know`);
+      for (const other of grades.slice(i + 1)) if (data.marks[other] === mark) problems.push(`the marks for ${g} and ${other} are alike: ${mark}`);
+      // The legend above the table, written by hand, names each grade by its sign: held to the file's (review 1).
+      const line = legend == null ? null : new RegExp(`^<li>\\s*(\\S+)\\s+${g}:`, 'm').exec(legend);
+      if (legend != null && line?.[1] !== mark) problems.push(`the legend's line for ${g} does not begin with its mark ${mark}`);
+    });
   }
   if (!data.needs.length) problems.push('the file lists no needs');
   const ids = new Set();
@@ -149,10 +181,19 @@ export function problemsOf(data, addresses) {
           problems.push(`${at}: a cell graded ${cell.grade} says what is planned: \`planned: none\`, or the issues by number`);
         } else if (graded && cell.planned !== 'none' && !(Array.isArray(cell.planned) && cell.planned.length && cell.planned.every((n) => Number.isInteger(n) && n > 0))) {
           problems.push(`${at}: \`planned\` is \`none\`, or issue numbers: ${[].concat(cell.planned).join(', ')}`);
+        } else if (graded && Array.isArray(cell.planned)) {
+          // Each planned issue is one "What Works Today" links in the row the cell names, so the pages agree (review 2).
+          const seen = new Set();
+          for (const n of cell.planned) {
+            if (seen.has(n)) problems.push(`${at}: the issue #${n} is named twice`);
+            seen.add(n);
+            if (issues && cell.works && !issues.get(cell.works)?.has(n)) problems.push(`${at}: "What Works Today", row ${cell.works}, links no issue #${n}`);
+          }
         }
         if (cell.grade === 'yes' && cell.planned !== undefined) problems.push(`${at}: a cell graded yes says nothing of what is planned`);
         continue;
       }
+      if (cell.planned !== undefined) problems.push(`${at}: only an Enscribe cell says what is planned`);
       if (!cell.source) problems.push(`${at}: the cell has no source`);
       else if (!IS_WEB_ADDRESS.test(cell.source)) problems.push(`${at}: the source "${cell.source}" is not a web address`);
       if (!cell.read) problems.push(`${at}: the cell has no date it was read`);
@@ -199,16 +240,12 @@ const inCell = (words) => String(words).replace(/\|/g, '\\|');
  * What is planned for an Enscribe cell graded partly or no, in words (documentation.md, "The comparison page"): the
  * one source of the cell's note and of its reason's words, so the two cannot disagree. null for any other cell.
  * @param {object} cell
- * @param {string} bar - the bar of each link, as its place needs it (`\\|` in a Markdown table's cell)
  */
-function plannedWords(cell, bar) {
+function plannedWords(cell) {
   if (cell?.grade !== 'partly' && cell?.grade !== 'no') return null;
   if (!Array.isArray(cell.planned) || cell.planned.length === 0) return 'Not planned.';
-  return `Planned: ${cell.planned.map((n) => `<a ${ISSUES}${n} ${bar} #${n}>`).join(', ')}.`;
+  return `Planned: ${cell.planned.map((n) => `<a ${ISSUES}${n} | #${n}>`).join(', ')}.`;
 }
-
-/** A CSV cell: quoted when it holds a quote, a comma or a line break, its quotes doubled, as in any CSV file. */
-const csvCell = (text) => (/[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text);
 
 export function regionOf(data, rows = new Map()) {
   const tools = inOrder(data.tools);
@@ -225,12 +262,12 @@ export function regionOf(data, rows = new Map()) {
       // The mark is a sign; its title says, to a reader who hears the page, whose mark it is and what it means.
       const cell = t.cells[need.id];
       const grade = Object.hasOwn(GRADES, cell?.grade) ? cell.grade : null;
-      const planned = t.name === ENSCRIBE ? plannedWords(cell, '|') : null;
+      const planned = t.name === ENSCRIBE ? plannedWords(cell) : null;
       return link(need, mark(grade), grade ? `${t.name}: ${grade}` : null) + (planned ? `<note | ${planned}>` : '');
     })]),
     [`Number of ${mark('yes')}`, ...tools.map((t) => String(data.needs.filter((n) => t.cells[n.id]?.grade === 'yes').length))],
   ];
-  out.push(['<minipage #mp:comparison -numbered -border>', '<table csv +parse-text>', ...tableRows.map((r) => r.map(csvCell).join(',')), '</table>', '</minipage>'].join('\n'));
+  out.push(['<minipage #mp:comparison -numbered -border>', '<table csv +parse-text>', ...tableRows.map((r) => r.map(csvField).join(',')), '</table>', '</minipage>'].join('\n'));
 
   out.push('<# Why each tool has its mark #>');
   for (const need of data.needs) {
@@ -242,7 +279,7 @@ export function regionOf(data, rows = new Map()) {
         ? `See <a what-works#${cell.works} \\| What Works Today>, row “${inCell(rows.get(cell.works) ?? cell.works)}”.`
         : `<a ${cell.source} \\| Its documentation>, read ${inWords(cell.read)}.`;
       // An Enscribe cell graded partly or no: the words of its note, from the same field (plannedWords).
-      const planned = tool.name === ENSCRIBE ? plannedWords(cell, '\\|') : null;
+      const planned = tool.name === ENSCRIBE && plannedWords(cell) ? inCell(plannedWords(cell)) : null;
       lines.push(`| ${tool.name} | ${GRADES[cell.grade]?.word ?? '?'} | ${inCell(cell.reason)} ${planned ? `${planned} ` : ''}${where} |`);
     }
     out.push(lines.join('\n'));
@@ -333,7 +370,10 @@ async function main(argv) {
     return 0;
   }
 
-  const problems = [...problemsOf(data, rows), ...whatWorksProblems(rowList)];
+  const whatWorks = readFileSync(WHAT_WORKS, 'utf8');
+  const page = readFileSync(PAGE, 'utf8');
+  const legend = page.slice(0, page.indexOf(BEGIN));   // the page's words above the marked lines
+  const problems = [...problemsOf(data, rows, { issues: whatWorksIssues(whatWorks), legend }), ...whatWorksProblems(rowList)];
   if (problems.length) {
     console.error(`[comparison] ${rel(DATA)} has ${problems.length} problem(s):\n${problems.map((p) => `  ${p}`).join('\n')}`);
     return 1;

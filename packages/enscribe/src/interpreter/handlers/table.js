@@ -41,6 +41,19 @@ import { markWithLink } from '../../core/emd-from.js';
  * @param {boolean} opts.hasHeaders - whether the first row is the header
  * @returns {{ headers: string[]|null, rows: string[][] }}
  */
+/**
+ * One CSV field, written so that the reader below (parseCsv) reads it back as it was: quoted when it holds a comma, a
+ * quote, a line break of either kind (the reader ends a row at each), or a space at its start or end (which the reader
+ * trims), its quotes doubled (RFC 4180). The one writer of a CSV field beside its reader: the comparison page's
+ * generator asks it (scripts/gen-comparison.mjs).
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function csvField(value) {
+  const s = String(value ?? '');
+  return /[",\n\r]|^\s|\s$/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 export function parseCsv(text, { hasHeaders }) {
   const { headers, rows } = readTableText('csv', text, { hasHeaders });
   return { headers, rows };

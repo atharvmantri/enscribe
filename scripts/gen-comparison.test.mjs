@@ -157,7 +157,7 @@ test('an Enscribe cell graded partly or no must say what is planned; a yes cell 
   named(GOOD.replace('planned: none', 'planned: [soon]'), 'Enscribe, "pdf": `planned` is `none`, or issue numbers: soon');
   named(GOOD.replace('works: ww-source-file }', 'works: ww-source-file, planned: none }'), 'Enscribe, "plain-text": a cell graded yes says nothing of what is planned');
   named(GOOD.replace('marks: { yes: "✓", partly: "◐", no: "✗" }\n', ''), 'the file gives no mark for yes, partly or no (`marks:`)');
-  named(GOOD.replace('no: "✗"', 'no: "x,y"'), 'the mark for no holds a character that would end its cell or its tag: x,y');
+  named(GOOD.replace('no: "✗"', 'no: "x>y"'), 'the mark for no holds a character that would end or change its tag: x>y');
 });
 
 // The review of comparison-planned: what is planned is held to "What Works Today"; the marks and the legend are held.
