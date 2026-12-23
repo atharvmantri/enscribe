@@ -33,6 +33,7 @@ import { run as runNotes } from './plugins/notes.test.js';
 import { run as runNotePlacement } from './plugins/note-placement.test.js';
 import { run as runNoteHomelessHome } from './note-homeless-home.test.js';
 import { run as runLibraryLoad } from './plugins/library-load.test.js';
+import { run as runCitationJsInPart } from './citation-js-in-part.test.js';
 import { run as runAssetLoad } from './plugins/asset-load.test.js';
 import { run as runAssetWarnings } from './plugins/asset-warnings.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
@@ -200,6 +201,7 @@ const suites = [
   ['plugins/note-placement',        runNotePlacement],
   ['note-homeless-home',           runNoteHomelessHome],
   ['plugins/library-load',         runLibraryLoad],
+  ['citation-js-in-part',          runCitationJsInPart],
   ['plugins/asset-load',           runAssetLoad],
   ['plugins/asset-warnings',       runAssetWarnings],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
