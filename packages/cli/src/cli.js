@@ -23,7 +23,7 @@ import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
 import { VFile } from 'vfile';
-import { renderArticleFile, runArticleFile, assembleAndNumber } from './render-document.js';
+import { renderArticleFile, runArticleFile, assembleAndNumber, readAndNumberHtml } from './render-document.js';
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
 import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
@@ -254,8 +254,12 @@ the reading-interface chrome and cross-chapter references linking across pages. 
 -o <dir> to choose the output directory. --single-page builds the whole book as one
 complete, styled, standalone HTML file instead. Articles are always single-page.
 
+A document written in HTML (an .html file, its root <emd-article> or <emd-book>) is read
+into the same tree and built the same way; a message about it names its line.
+
 Usage:
   enscribe build <master.emd> [options]
+  enscribe build <document.html> [options]
 
 Options:
   -o, --output <path>  Output file (single-page) or DIRECTORY (separate-pages book);
@@ -449,6 +453,11 @@ function parseCommandArgs(args) {
 }
 
 /** Read the input file, turning fs errors into helpful messages. */
+/** Whether the command line reads a file as a document written in HTML: by its ending, `.html` or `.htm`. */
+function isHtmlDocument(input) {
+  return /\.html?$/i.test(input ?? '');
+}
+
 function readInput(input) {
   if (!input) throw new CliError('no input file given (expected an .emd file)');
   try {
@@ -1022,19 +1031,19 @@ function doBuild(opts, diag) {
     // #402: assembler diagnostics join the document's message stream (the warn sink defaults to
     // file.message inside assembleAndNumber) instead of a bare console.warn — they reach all
     // three channels with the master's filename as provenance.
-    const { numbered, file, proc } = assembleAndNumber({
-      source,
-      sourcePath: opts.input ?? 'input.emd',
-      masterDir,
-      // #453: thread the presentation flags (--theme/--toc/--chapter-nav) the same way `render`
-      // does — `build` dropped them silently before. (A separate-pages book's theme is still
-      // stripped downstream by extractBookPart, tracked as #452; the website path threads its own
-      // theme, #452/#456. This closes the CLI-seam drop for the single-page book/article path.)
-      pipeOpts: applyPresentationFlags(
-        { embedResources, assetsDir: masterDir, dslMode: standaloneDslMode(opts, embedResources) },
-        opts,
-      ),
-    });
+    // #453: thread the presentation flags (--theme/--toc/--chapter-nav) the same way `render`
+    // does — `build` dropped them silently before. (A separate-pages book's theme is still
+    // stripped downstream by extractBookPart, tracked as #452; the website path threads its own
+    // theme, #452/#456. This closes the CLI-seam drop for the single-page book/article path.)
+    const pipeOpts = applyPresentationFlags(
+      { embedResources, assetsDir: masterDir, dslMode: standaloneDslMode(opts, embedResources) },
+      opts,
+    );
+    // A document written in HTML (an `.html` file) is read by the reader of elements, and only the rendering stage
+    // runs on its tree (notes/specs/ehtml-spelling.md, "Reading a document written in HTML"); its messages name lines
+    // of the HTML file.
+    const html = isHtmlDocument(opts.input) ? readAndNumberHtml({ source, sourcePath: opts.input, pipeOpts }) : null;
+    const { numbered, file, proc } = html ?? assembleAndNumber({ source, sourcePath: opts.input ?? 'input.emd', masterDir, pipeOpts });
     const isBook = file.data?.enscribeDocType === 'book';
     // #246/#278 — a website master builds to a DIR-PER-PAGE static site: walk the nav and render
     // each page independently (an article via processSync; a book-page via publishBookPages, nested
@@ -1114,7 +1123,7 @@ function doBuild(opts, diag) {
     const fragment = String(proc.stringify(numbered, file));
     return {
       mode: 'single',
-      html: wrapStandalone(fragment, opts, () => extractDocumentTitle(source), file.messages, configThemeVariant(file)),
+      html: wrapStandalone(fragment, opts, () => (html ? html.title : extractDocumentTitle(source)), file.messages, configThemeVariant(file)),
     };
   });
 }

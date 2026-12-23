@@ -1575,6 +1575,8 @@ export function canonicalizeTree(tree, file) {
 // pre-load (the browser uses them directly from this module).
 export { preloadSources } from './lib/preload-library-sources.js';
 export { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
+// The reader of HTML documents (ehtml-spelling.md, "Reading a document written in HTML").
+export { readElements, readHtmlDocument } from '../elements/read-elements.js';
 
 // #194: the multi-file master-document assembler. It lives in core (not the CLI)
 // so both the CLI `build` command and the browser child-loader (#194) can import

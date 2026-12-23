@@ -17,7 +17,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline, assembleMasterDocument, hasMasterSrcEntries, spliceBookInterstitial, resolveAssemblyStrict, recordAssemblyRead } from '@enscribejs/enscribe';
+import { buildEnscribePipeline, buildRenderingPipeline, readHtmlDocument, extractTitleFromTree, assembleMasterDocument, hasMasterSrcEntries, spliceBookInterstitial, resolveAssemblyStrict, recordAssemblyRead } from '@enscribejs/enscribe';
 
 /**
  * Construct the document render pipeline. The one place `buildEnscribePipeline` is called for a
@@ -186,4 +186,25 @@ export function assembleAndNumber({ source, sourcePath, masterDir, warn, pipeOpt
   tree.children = spliceBookInterstitial(tree.children, trailingBody);
   const numbered = proc.runSync(tree, file);
   return { numbered, file, proc };
+}
+
+/**
+ * Read a document written in HTML and run the rendering stage on its tree: the counterpart, for an `.html` file, of
+ * assembleAndNumber (notes/specs/ehtml-spelling.md, "Reading a document written in HTML"). The reader of elements
+ * reads the file, with each element's line, into the shorthand's tree; the rendering stage then runs alone, so no step
+ * reads the file's text by its line and column. Each message names a line of the HTML file. The title is read from the
+ * tree before the run, which takes the title into the page's head.
+ *
+ * @param {object} o
+ * @param {string} o.source     - the HTML file's text
+ * @param {string} o.sourcePath - its path (the messages name it)
+ * @param {object} [o.pipeOpts] - pipeline options, passed through to buildRenderingPipeline
+ * @returns {{ numbered: import('mdast').Root, file: import('vfile').VFile, proc: import('unified').Processor, title: string }}
+ */
+export function readAndNumberHtml({ source, sourcePath, pipeOpts = {} }) {
+  const proc = buildRenderingPipeline(pipeOpts);
+  const file = new VFile({ path: sourcePath, value: source });
+  const { tree } = readHtmlDocument(source, { file });
+  const title = extractTitleFromTree(tree);
+  return { numbered: proc.runSync(tree, file), file, proc, title };
 }
