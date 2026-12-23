@@ -1,0 +1,156 @@
+{
+  "tags": {
+    "<emd-article>": {
+      "compartment": "<article>\n  <article-front>\n    <slot name=\"slot-1\"></slot>\n  </article-front>\n  <article-body>\n    <slot name=\"slot-2\"></slot>\n  </article-body>\n  <article-back>\n    <slot name=\"slot-3\"></slot>\n  </article-back>\n</article>",
+      "slots": {
+        "slot-1": [
+          "<emd-meta>"
+        ],
+        "slot-2": [
+          "<emd-section id=\"sec:method\">"
+        ],
+        "slot-3": [
+          "<emd-endnotes data-emd-added>",
+          "<emd-bibliography data-emd-added>"
+        ]
+      }
+    },
+    "<emd-meta>": {
+      "compartment": "<meta data-document-type=\"article\">\n      <slot></slot>\n    </meta>",
+      "slots": {
+        "(no name)": [
+          "<emd-title>"
+        ]
+      }
+    },
+    "<emd-title>": {
+      "compartment": "<article-title>\n        <h1><slot></slot></h1>\n      </article-title>",
+      "slots": {
+        "(no name)": [
+          "\"Tea and temperature\""
+        ]
+      }
+    },
+    "<emd-section id=\"sec:method\">": {
+      "compartment": "<section id=\"sec:method\">\n      <slot></slot>\n    </section>",
+      "slots": {
+        "(no name)": [
+          "<emd-title> 2",
+          "<p>",
+          "<emd-fig id=\"fig:cup\" src=\"cup.png\">",
+          "<emd-table id=\"tab:steep\">",
+          "<emd-theorem id=\"thm:cool\">"
+        ]
+      }
+    },
+    "<emd-title> 2": {
+      "compartment": "<section-title>\n        <h2><slot></slot></h2><a class=\"enscribe-heading-link\" href=\"#sec:method\" aria-label=\"Link to this heading: Method\"></a>\n      </section-title>",
+      "slots": {
+        "(no name)": [
+          "\"Method\""
+        ]
+      }
+    },
+    "<emd-inline-math>": {
+      "compartment": "<inline-math><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.7224em;vertical-align:-0.0391em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">&#x3C;</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:0.6444em;\"></span><span class=\"mord\">90</span></span></span></span></inline-math>",
+      "slots": {}
+    },
+    "<emd-note>": {
+      "compartment": "<sup id=\"noteref-1\" data-note-id=\"note-1\"><a href=\"#note-1\">1</a></sup>",
+      "slots": {}
+    },
+    "<emd-ref target=\"fig:cup\">": {
+      "compartment": "<a href=\"#fig:cup\" class=\"ref\">figure 1</a>",
+      "slots": {}
+    },
+    "<emd-cite>": {
+      "compartment": "<cite class=\"cite\" data-keys=\"lee2020\">(Lee, 2020)</cite>",
+      "slots": {}
+    },
+    "<emd-fig id=\"fig:cup\" src=\"cup.png\">": {
+      "compartment": "<figure id=\"fig:cup\">\n        <img src=\"cup.png\" alt=\"A cup of green tea.\">\n        <slot></slot>\n      </figure>",
+      "slots": {
+        "(no name)": [
+          "<emd-caption>"
+        ]
+      }
+    },
+    "<emd-caption>": {
+      "compartment": "<figcaption><figure-label>Figure 1.</figure-label> <slot></slot></figcaption>",
+      "slots": {
+        "(no name)": [
+          "\"A cup of \"",
+          "<i>",
+          "\" tea.\""
+        ]
+      }
+    },
+    "<emd-table id=\"tab:steep\">": {
+      "compartment": "<slot></slot>",
+      "slots": {
+        "(no name)": [
+          "<emd-caption> 2",
+          "<table>"
+        ]
+      }
+    },
+    "<emd-caption> 2": {
+      "compartment": "<caption><table-label>Table 1.</table-label> <slot></slot></caption>",
+      "slots": {
+        "(no name)": [
+          "\"Steeping times.\""
+        ]
+      }
+    },
+    "<emd-theorem id=\"thm:cool\">": {
+      "compartment": "<theorem id=\"thm:cool\"><theorem-label>Theorem 1 (<slot name=\"slot-1\"></slot>).</theorem-label>\n        <slot name=\"slot-2\"></slot>\n      </theorem>",
+      "slots": {
+        "slot-1": [
+          "<emd-name>"
+        ],
+        "slot-2": [
+          "<p> 2"
+        ]
+      }
+    },
+    "<emd-name>": {
+      "compartment": "<theorem-name><slot></slot></theorem-name>",
+      "slots": {
+        "(no name)": [
+          "\"Cooling\""
+        ]
+      }
+    },
+    "<emd-inline-math> 2": {
+      "compartment": "<inline-math><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3011em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">0</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span></span></span></span></inline-math>",
+      "slots": {}
+    },
+    "<emd-inline-math> 3": {
+      "compartment": "<inline-math><span class=\"katex\"><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"mopen\">(</span><span class=\"mord mathnormal\">t</span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span><span class=\"mrel\">=</span><span class=\"mspace\" style=\"margin-right:0.2778em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:0.8333em;vertical-align:-0.15em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\">a</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">+</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1em;vertical-align:-0.25em;\"></span><span class=\"mopen\">(</span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.3011em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">0</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span><span class=\"mbin\">−</span><span class=\"mspace\" style=\"margin-right:0.2222em;\"></span></span><span class=\"base\"><span class=\"strut\" style=\"height:1.0991em;vertical-align:-0.25em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\" style=\"margin-right:0.1389em;\">T</span><span class=\"msupsub\"><span class=\"vlist-t vlist-t2\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.1514em;\"><span style=\"top:-2.55em;margin-left:-0.1389em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mathnormal mtight\">a</span></span></span></span><span class=\"vlist-s\">​</span></span><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.15em;\"><span></span></span></span></span></span></span><span class=\"mclose\">)</span><span class=\"mspace\" style=\"margin-right:0.1667em;\"></span><span class=\"mord\"><span class=\"mord mathnormal\">e</span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8491em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\"><span class=\"mord mtight\">−</span><span class=\"mord mathnormal mtight\" style=\"margin-right:0.0315em;\">k</span><span class=\"mord mathnormal mtight\">t</span></span></span></span></span></span></span></span></span></span></span></span></inline-math>",
+      "slots": {}
+    },
+    "<emd-data>": {
+      "compartment": "",
+      "slots": {}
+    },
+    "<emd-library format=\"bibtex\">": {
+      "compartment": "",
+      "slots": {}
+    }
+  },
+  "lists": {},
+  "added": [
+    {
+      "into": "<emd-article>",
+      "tag": "<emd-endnotes data-emd-added>",
+      "children": "<note-list class=\"endnotes\" data-emd-added=\"\">\n      <ol>\n        <li id=\"note-1\">\n          <p><sup>1</sup> Measured with a probe thermometer. <a href=\"#noteref-1\" class=\"note-backref\" aria-label=\"back to text\">↩</a></p>\n        </li>\n      </ol>\n    </note-list>"
+    },
+    {
+      "into": "<emd-article>",
+      "tag": "<emd-bibliography data-emd-added>",
+      "children": "<bibliography data-emd-added=\"\"><h2>References</h2><div class=\"csl-bib-body\">\n  <div id=\"ref-lee2020\" data-csl-entry-id=\"lee2020\" class=\"csl-entry\">Lee, A. (2020). Steeping and heat. <i>Journal of Tea</i>.</div>\n</div></bibliography>"
+    }
+  ],
+  "twoPlaces": [],
+  "unwritable": []
+}

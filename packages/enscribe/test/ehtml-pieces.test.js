@@ -21,7 +21,7 @@ const NO_PART = new Map([
 // The tags of tea.html whose HTML stands in two places, and why. None today.
 const TWO_PLACES = new Map();
 
-/** For each link, the outermost HTML nodes that carry it, with their parents. */
+/** For each link, the outermost HTML nodes that carry it, with their parents. The page as a whole is no tag's part. */
 function partsByLink(page) {
   const parts = new Map();
   const walk = (node, parent, inside) => {
@@ -31,7 +31,7 @@ function partsByLink(page) {
     const within = outer ? new Set([...inside, link]) : inside;
     for (const child of node.children ?? []) walk(child, node, within);
   };
-  walk(page, null, new Set());
+  for (const child of page.children ?? []) walk(child, page, new Set());
   return parts;
 }
 

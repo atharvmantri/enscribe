@@ -50,6 +50,17 @@ const NAMES = (() => {
   return names;
 })();
 
+/**
+ * The vocabulary's name for an element Enscribe acts on (rule 3: an `emd-` name the vocabulary holds, a book part's
+ * kinds included), or undefined for HTML's own elements and for names the vocabulary does not hold.
+ *
+ * @param {object} el - a hast element
+ * @returns {string|undefined}
+ */
+export function enscribeKeyOf(el) {
+  return el?.type === 'element' && el.tagName.startsWith(OWN) ? NAMES.get(el.tagName)?.key : undefined;
+}
+
 // The classes a document can be, which a root names (`<meta type=…>` in the shorthand), and the one a document is
 // when it says none.
 const META_TYPE = VOCABULARY.meta.enscribe_attributes.kwargs.type;

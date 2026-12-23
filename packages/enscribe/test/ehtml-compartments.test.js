@@ -9,8 +9,9 @@
 //     tag names so that a person can read it (`ENSCRIBE_UPDATE_SNAPSHOTS=1` writes it again);
 //   - the facts the spec states are checked one by one: every compartment can be written in a built file; the
 //     figure shows its caption through the slot with no name; the theorem's name and body go to two named slots;
-//     a note and a citation show none of their words; the list of notes, which the author did not place, gets a
-//     list tag that Enscribe adds as the root's last child, and the root shows it through a slot.
+//     a note and a citation show none of their words; the list of notes and the list of references, whose tags the
+//     author did not place, each get a list tag that Enscribe adds to the root, and the root shows them through a
+//     slot.
 //
 // Tags are named by their start tag as the file writes it, so this test types no tag's HTML name.
 
@@ -82,13 +83,14 @@ export function run() {
     for (const [, c] of tagOf(VOCABULARY[key].html_name)) assert.equal(c.slots.length, 0, `<${VOCABULARY[key].html_name}> shows none of its words`);
   }
 
-  assert.equal(result.added.length, 1, 'Enscribe adds one list tag to tea.html');
-  const [list] = result.added;
+  // tea.html places neither list tag: Enscribe adds both, the notes' and the references', in the page's order.
   const root = nodes.findIndex((el) => el?.tagName === VOCABULARY.article.html_name);
-  assert.equal(list.tag, 'endnotes', 'the tag added holds the list of notes');
-  assert.equal(list.into, root, 'the list tag is added to the root');
-  assert.ok(result.tags.get(root).slots.some((s) => s.shows.includes(list.link)), 'the root shows the added list tag through a slot');
-  console.log('PASS: compartmentsOf — tea.html\'s compartments can all be written; figure, theorem, note, citation and the list of notes as the spec says');
+  assert.deepEqual(result.added.map((a) => a.tag), ['endnotes', 'bibliography'], 'Enscribe adds a tag for the list of notes and one for the list of references');
+  for (const list of result.added) {
+    assert.equal(list.into, root, `the ${list.tag} tag is added to the root`);
+    assert.ok(result.tags.get(root).slots.some((s) => s.shows.includes(list.link)), `the root shows the added ${list.tag} tag through a slot`);
+  }
+  console.log('PASS: compartmentsOf — tea.html\'s compartments can all be written; figure, theorem, note, citation and the two lists as the spec says');
 
   const described = describe(result, nodes);
   if (process.env.ENSCRIBE_UPDATE_SNAPSHOTS === '1' || !existsSync(STORED)) {
