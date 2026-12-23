@@ -109,6 +109,9 @@ const S_CHECKS = {
   'RQ-INL-S1': () => cssRuleHas(/strong/, /font-weight\s*:\s*(700|bold)/) || cssRuleHas(/em\b/, /font-style\s*:\s*italic/),
   // #703: code's size is a share of the words around it (em), not one size fixed to the page.
   'RQ-INL-S2': () => /--enscribe-text-code\s*:\s*0\.95em\s*;/.test(CSS) && /font-size\s*:\s*var\(--enscribe-text-code\)/.test(cssRuleBody('code')),
+  // #705: code that cannot fit on a line of its own breaks at the column's edge; break-word, not anywhere, so a table's
+  // code keeps its whole width and the table scrolls in its box.
+  'RQ-INL-S3': () => /overflow-wrap\s*:\s*break-word/.test(cssRuleBody('code')),
   // Every exhibit's label, as the code names them, is in a rule that renders it bold.
   'RQ-FRM-S1': () => EXHIBIT_LABELS.every((name) => cssRuleHas(new RegExp(`(^|[\\s,])${name}(?=[\\s,]|$)`), /font-weight\s*:\s*700/)),
   'RQ-FRM-S2': () => cssRuleHas(/figure/, /display\s*:\s*block|margin/) && cssHasSelector(/figcaption|caption/),

@@ -63,6 +63,7 @@ import { run_tests as runRegistersMarkdownTests } from './registers-markdown.tes
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
+import { run_tests as runLongCodeBreaksTests } from './long-code-breaks.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
@@ -128,6 +129,7 @@ try {
   await runDarkVariantTests(); // #398: derived dark variants (baked blocks; hook; Tier 2 computed styles ×4 themes)
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
   await runNotesInSightTests(); // #773: every note a page marks is on it, and in sight once (Tier 2)
+  await runLongCodeBreaksTests(); // #705: long code in a sentence breaks at the column's edge on a phone (Tier 2)
   await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
   await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
