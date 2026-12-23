@@ -1860,7 +1860,12 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   no captions"; with `fig.cap` they are "automatically labeled and numbered": bookdown's own
   book, "Figures"), so a bookdown paper keeps bookdown's figure numbers. A chunk with a
   caption and no such label is bookdown's figure, whatever its caption is written as ("The
-  R Markdown table"). A cell with a caption and no figure's label is not changed: Quarto shows it as
+  R Markdown table"), and a chunk whose options say that no picture is shown is no figure
+  there. In a `.qmd` this row does not read those options: a cell labelled `fig-…` whose
+  options say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`,
+  or the header's `eval=FALSE`, `include=FALSE`, `fig.show='hide'`) is a figure, numbered,
+  where Quarto 1.11.9 makes none and leaves a reference to it unresolved (measured
+  2026-12-22, #883). A cell with a caption and no figure's label is not changed: Quarto shows it as
   a figure with no number, and the import keeps the listing with its options, as before.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
   its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
@@ -2251,8 +2256,15 @@ stay as typed, as Quarto shows them.
   options, its header's or its option lines' (`#| fig.cap: "…"`, `#| label: curve`;
   "Code cells", #740), give a caption, `fig.cap` (`fig-cap` is the same option), is a
   figure, whatever the caption is written as, words or R code, and whatever the chunk is
-  named (ruled 2026-12-22, reply 61, #883). bookdown numbers every chunk with a caption,
-  so a bookdown paper keeps bookdown's figure numbers. The figure is numbered, labelled
+  named (ruled 2026-12-22, reply 61, #883), unless its options say that no picture is
+  shown. Those options are `eval` or `include` false (`FALSE` or `F` in its header, `false`
+  in its option lines) and `fig.show` `hide`, read as every option is, the option line's
+  winning. A chunk that says so is no figure, whatever its caption, and stays a listing
+  (ruled 2026-12-22, Ariel's addition to reply 61): knitr shows no plot of it. bookdown
+  numbers every other chunk with a caption, so a bookdown paper keeps bookdown's figure
+  numbers. Whether the code of a chunk draws a picture, or how many, cannot be known
+  without running it: the import makes one figure of each chunk with a caption that does
+  not say it shows none. The figure is numbered, labelled
   `fig:` and the chunk's label, and holds the chunk's listing where the picture would be
   (ruled on #187, 2026-12-13), one element. A caption in words is its caption, its words
   as written. A caption written as R code gives no words, since the import runs no code:
@@ -2288,9 +2300,13 @@ stay as typed, as Quarto shows them.
   lines (`#| fig-cap: !expr paste(…)`). A chunk with no label is named by its line alone.
   Pandoc's tree holds no lines, so the importer notes each such caption where it reads
   the file, as it notes option lines YAML cannot read ("Code cells"): an entry of the
-  run's log, `CellCaptionCode`, for each cell whose options give its caption as R code,
-  the cell found in the file by its code. It makes the entry only for a table with a row
-  that reads it. The R Markdown table's row says it and makes nothing (`none`): the figure
+  run's log, `CellCaptionCode`, for each chunk that `bookdown-figure-chunk` makes a figure
+  of whose caption is R code, the chunk found in the file by its code. A caption is R code
+  where the header's `fig.cap` is not one string (`paste(…)`, `c(…)`), or the option line's
+  has the tag `!expr`; a list of captions in the option lines is words, one for each
+  picture, and stays in the listing as written ("Code cells"). A chunk that shows no
+  picture makes no figure, and has no such line. The importer makes the entry only for a
+  table with a row that reads it. The R Markdown table's row says it and makes nothing (`none`): the figure
   is `bookdown-figure-chunk`'s. The Quarto table has no such row, so a `.qmd` says nothing
   of such a caption.
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
