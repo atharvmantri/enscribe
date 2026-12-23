@@ -40,6 +40,8 @@ Enscribe lets you author documents in a familiar, intuitive tag-based syntax tha
 
 If you prefer your own text editor, you can also keep the document as a plain .emd "source" file and turn it into a page with one command.
 
+How does Enscribe compare with Quarto, R Markdown, Jupyter, Typst, MyST, LaTeX, Word and Stencila? See [Why not just use X?][compare].
+
 ## What works today, and what is coming
 
 Enscribe supports a growing list of features and will eventually run code inside the document.[^3] Most everyday Markdown works too. You can import documents you already have from MS Word, LaTeX, Quarto, R Markdown, and JATS, and Enscribe faithfully exports to major formats such as LaTeX, Quarto, JATS, BITS, and MS Word.[^4]
@@ -79,6 +81,8 @@ Read more details in the [authoring guide][authoring-guide], or [try it now!][tr
 [theming]: https://enscribe.org/theming/
 
 [try-it]: https://enscribe.org/try-it/
+
+[compare]: https://enscribe.org/about/compare/
 
 [what-works]: https://enscribe.org/about/what-works/
 

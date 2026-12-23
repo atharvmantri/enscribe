@@ -1,0 +1,89 @@
+---
+title: "Coffee cooling in four cups"
+author:
+  - Ada Quill
+  - Ben Okafor
+date: "14 March 2026"
+abstract: "We timed four cups. ABSR1"
+output:
+  bookdown::html_document2:
+    toc: true
+    number_sections: true
+    fig_caption: true
+bibliography: refs.bib
+link-citations: yes
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE)
+temps <- read.csv("temps.csv")
+```
+
+# Introduction {#intro}
+
+Newton described cooling [@newton1701], and @fourier1822 gave the heat equation.
+We timed `r nrow(temps)` cups INLR1.
+A note^[Note words FNR1.] goes here. Section \@ref(methods) says how.
+
+# Methods {#methods}
+
+(ref:cupcap) The cup we used, in a text reference TRR1.
+
+```{r cup, fig.cap="(ref:cupcap)", out.width="60%"}
+knitr::include_graphics("cup.png")
+```
+
+```{r cooling, fig.cap="Cooling curves CAPR1."}
+plot(temps$time, temps$value)
+```
+
+```{r rates}
+knitr::kable(temps, caption = "Measured rates TCAPR1.")
+```
+
+Figure \@ref(fig:cooling) and Figure \@ref(fig:cup) show the cups; Table \@ref(tab:rates) lists the rates.
+
+The model is
+
+\begin{equation}
+T(t) = T_a + (T_0 - T_a) e^{-kt}
+(\#eq:newton)
+\end{equation}
+
+and Equation \@ref(eq:newton) fits every cup.
+
+```{theorem, cool, name="Decay THR1"}
+Every cup cools toward the room THR2.
+```
+
+```{proof}
+The proof words PRR1.
+```
+
+Theorem \@ref(thm:cool) holds.
+
+::: {.rmdnote}
+A note box from a template NBR1.
+:::
+
+<span style="color: red">Red words RHR1</span>
+
+## Results {.tabset}
+
+### First tab TABR1
+
+First tab words TWR1.
+
+### Second tab TABR2
+
+Second tab words TWR2.
+
+# References {-}
+
+<div id="refs"></div>
+
+# (APPENDIX) Appendix {-}
+
+# Extra {#extra}
+
+Appendix words APR1.

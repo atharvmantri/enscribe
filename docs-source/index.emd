@@ -21,6 +21,7 @@
 	<item src="theming" | Theming>
 	<item src="try-it" | Try It!>
 	<nav-group +dropdown title="About">
+		<item src="compare" | Why Not Just Use X?>
 		<item src="what-works" | What Works Today>
 		<item src="contributors" | For Contributors>
 		</nav-group>

@@ -47,6 +47,7 @@ export const KNOWN_FAILURES = {
   'docs-source/authoring_guide/tables.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/tags-across-lines.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/bring-your-document/index.emd': { latex: ['Q1'] },
+  'docs-source/compare/index.emd': { latex: ['Q1'] },   // the marks ✓ ◐ ✗, which Latin Modern lacks
   'docs-source/design/index.emd': { latex: ['Q1'] },
   'docs-source/ehtml/aside.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/ehtml/declarations-and-metadata.emd': { latex: ['N1'], quarto: ['N1'] },
