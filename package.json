@@ -26,7 +26,7 @@
     "esbuild": "^0.28.1"
   },
   "scripts": {
-    "test": "npm run check:boundary && npm run check:shipped-imports && npm run check:versions && npm run docs:check && npm run examples:check && npm run check:routing && npm run check:theme-tokens && npm run check:dark && npm run check:labels && npm run check:comparison && npm run check:case-transform && npm run check:docs-clean && npm run check:roster && npm test --workspaces --if-present",
+    "test": "npm run check:boundary && npm run check:shipped-imports && npm run check:versions && npm run docs:check && npm run examples:check && npm run check:routing && npm run check:theme-tokens && npm run check:dark && npm run check:labels && npm run check:compartments && npm run check:comparison && npm run check:case-transform && npm run check:docs-clean && npm run check:roster && npm test --workspaces --if-present",
     "demo": "npm run demo --workspaces --if-present",
     "docs:gen": "npm run build -w @enscribejs/ehtml && node docs-gen/generate-docs.mjs",
     "docs:check": "node docs-gen/check-docs-fresh.mjs && node docs-gen/check-interchange-page.mjs && node docs-gen/check-try-it-page.mjs && node docs-gen/check-example-pairs.mjs && node docs-gen/check-signs.mjs && node docs-gen/check-code-languages.mjs",
@@ -44,6 +44,7 @@
     "check:dark": "node scripts/gen-dark-variants.mjs --check",
     "labels:gen": "node scripts/gen-label-rule.mjs",
     "check:labels": "node scripts/gen-label-rule.mjs --check",
+    "check:compartments": "node scripts/gen-compartment-rules.mjs --check",
     "check:case-transform": "node scripts/check-case-transform.mjs",
     "check:docs-clean": "node scripts/check-docs-clean.mjs",
     "check:roster": "node scripts/check-pipeline-roster.mjs",

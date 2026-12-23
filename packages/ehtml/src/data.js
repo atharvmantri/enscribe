@@ -2090,6 +2090,7 @@ const _code = Object.freeze({
 const _config = Object.freeze({
     "semantic_role": "config",
     "html_name": "emd-config",
+    "html_words": "data",
     "category": "configuration",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
@@ -2217,6 +2218,7 @@ const _corollary = Object.freeze({
 const _data = Object.freeze({
     "semantic_role": "data",
     "html_name": "emd-data",
+    "html_words": "data",
     "category": "storage-hosts",
     "semantic_family": "stores",
     "html_output": {
@@ -2293,6 +2295,7 @@ const _data = Object.freeze({
 const _dataset = Object.freeze({
     "semantic_role": "dataset",
     "html_name": "emd-dataset",
+    "html_words": "data",
     "category": "storage-hosts",
     "semantic_family": "stores",
     "html_output": {
@@ -2661,6 +2664,7 @@ const _details = Object.freeze({
 const _diagram = Object.freeze({
     "semantic_role": "diagram",
     "html_name": "emd-diagram",
+    "html_words": "source",
     "category": "frameables",
     "id_prefix": "fig",
     "semantic_family": "exhibit",
@@ -2746,6 +2750,7 @@ const _diagram = Object.freeze({
 const _display_math = Object.freeze({
     "semantic_role": "display-math",
     "html_name": "emd-display-math",
+    "html_words": "source",
     "category": "math",
     "id_prefix": "eqn",
     "semantic_family": "notation",
@@ -3958,6 +3963,7 @@ const _inline_code = Object.freeze({
 const _inline_math = Object.freeze({
     "semantic_role": "inline-math",
     "html_name": "emd-inline-math",
+    "html_words": "source",
     "category": "math",
     "source_position": "inline",
     "semantic_family": "notation",
@@ -4274,6 +4280,7 @@ const _lemma = Object.freeze({
 const _library = Object.freeze({
     "semantic_role": "library",
     "html_name": "emd-library",
+    "html_words": "data",
     "category": "storage-hosts",
     "semantic_family": "stores",
     "html_output": {
@@ -4945,6 +4952,7 @@ const _note_list = Object.freeze({
 const _note = Object.freeze({
     "semantic_role": "note",
     "html_name": "emd-note",
+    "html_words": "note",
     "category": "block-prose",
     "id_prefix": "note",
     "source_position": "inline",

@@ -106,8 +106,11 @@ and the date. The commit log is the record of every change.
   which writes that page a second time as one file whose links lead to the published site.
 - `<a … +download>` makes the browser save the linked file instead of opening it.
 - `enscribe build` reads a document written in HTML with Enscribe's tags (an `.html` file whose root is
-  `<emd-article>` or `<emd-book>`) and makes the same page as the same document written in `.emd`. In a browser,
+  `<emd-article>` or `<emd-book>`) into the same tree as the same document written in `.emd`. In a browser,
   `enscribe.defineElements()` shows such a document as written: numbered, linked, with its notes and references.
+- `enscribe build paper.html` writes the built file of an article written in HTML: the file as written, with
+  Enscribe's parts written into its tags, and `default.css` beside it. A browser shows it whole with no JavaScript.
+  `--fragment` gives the page the same document written in `.emd` gives.
 - The class `.visually-hidden` hides words from the eye only. A picture marked `.logo`, and a website's icon when its
   `<meta>` is marked `.logo`, is drawn light on a dark page.
 - Importing a Quarto or an R Markdown file reads Quarto's blocks. A block labelled `#fig-…` or `#tbl-…` becomes the

@@ -1,6 +1,7 @@
 ---
 semantic_role: config
 html_name: emd-config
+html_words: data
 category: configuration
 semantic_family: declarations-and-metadata
 html_output:

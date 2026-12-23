@@ -3,7 +3,7 @@
 //
 // One function, compartmentsOf, reads the page Enscribe makes for tea.html together with the file's numbered nodes,
 // and says for each Enscribe tag what goes in its compartment and which of its children each slot shows. The
-// library calls it in a browser; a built file will write its result into the file. Here it runs in Node:
+// library calls it in a browser; a built file writes its result into the file. Here it runs in Node:
 //
 //   - its whole result for tea.html is a stored tree, ehtml-examples/tea.compartments.json, written as HTML and
 //     tag names so that a person can read it (`ENSCRIBE_UPDATE_SNAPSHOTS=1` writes it again);
@@ -11,7 +11,10 @@
 //     figure shows its caption through the slot with no name; the theorem's name and body go to two named slots;
 //     a note and a citation show none of their words; the list of notes and the list of references, whose tags the
 //     author did not place, each get a list tag that Enscribe adds to the root, and the root shows them through a
-//     slot.
+//     slot;
+//   - each tag's `html_words` in the vocabulary holds on the pages of tea.html and settings.html: a tag that declares
+//     it has no slot for its words, and a tag whose words neither a slot nor its compartment shows declares it
+//     (packages/ehtml/SPEC.md; the stylesheet hides those tags until the library defines them).
 //
 // Tags are named by their start tag as the file writes it, so this test types no tag's HTML name.
 
@@ -69,6 +72,30 @@ export function run() {
   // Since the page writes its title block in <title-block> (#878), every compartment of tea.html can be written.
   assert.deepEqual(result.unwritable.map(({ link, why }) => `<${nodes[link]?.tagName}>: ${why}`), [], 'every compartment of tea.html can be written in a built file');
   assert.deepEqual(result.twoPlaces, [], 'no tag of tea.html stands in two places');
+
+  // Each tag's html_words holds on the pages of both examples (packages/ehtml/SPEC.md, html_words): a tag that declares
+  // it has no slot for its words; and a tag whose words no slot shows, and whose compartment does not hold them as
+  // written (as a code block's <pre> does), declares it.
+  const entryOf = (el) => Object.entries(VOCABULARY).find(([key, e]) => e._sourceFile === `${key}.md` && e.html_name === el.tagName)?.[1];
+  const textOf = (n) => (n.type === 'text' ? n.value : (n.children ?? []).map(textOf).join(''));
+  const squash = (t) => t.replace(/\s+/g, ' ').trim();
+  const kinds = new Map();
+  for (const name of ['tea.html', 'settings.html']) {
+    const { nodes: own, page: made } = renderHtmlFixture(name);
+    for (const [link, { compartment, slots }] of compartmentsOf(own, made).tags) {
+      const el = own[link];
+      const words = (el.children ?? []).filter((c) => c.type === 'text' && c.value.trim());
+      if (!words.length) continue;
+      const slotted = words.some((w) => slots.some((slot) => slot.shows.includes(own.indexOf(w))));
+      const asWritten = squash(compartment.map(textOf).join('')).includes(squash(words.map((w) => w.value).join('')));
+      const declares = entryOf(el)?.html_words !== undefined;
+      if (declares) assert.ok(!slotted, `${name}: <${el.tagName}> declares html_words, and a slot shows its words`);
+      if (!slotted && !asWritten) assert.ok(declares, `${name}: no slot shows the words of <${el.tagName}>, nor its compartment, and its entry does not declare html_words`);
+      kinds.set(el.tagName, declares ? 'declares' : slotted ? 'slot' : 'as written');
+    }
+  }
+  const by = (what) => [...kinds].filter(([, how]) => how === what).map(([name]) => `<${name}>`).join(', ');
+  console.log(`PASS: html_words holds on the pages of tea.html and settings.html, for ${kinds.size} kinds of tag with words: declared by ${by('declares')}; shown by a slot: ${by('slot')}; shown as written: ${by('as written') || 'none'}`);
 
   const [[, fig]] = tagOf(VOCABULARY.fig.html_name);
   assert.equal(fig.slots.length, 1, 'the figure has one slot');

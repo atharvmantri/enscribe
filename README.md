@@ -74,6 +74,8 @@ Read more details in the [authoring guide][authoring-guide], or [try it now!][tr
 
 [authoring-guide]: https://enscribe.org/authoring-guide/
 
+[html-documents]: https://enscribe.org/html-documents/
+
 [enscribe-vocabulary]: https://enscribe.org/reference/enscribe-vocabulary/
 
 [ehtml]: https://enscribe.org/reference/ehtml/
