@@ -82,8 +82,9 @@ on another.
   of its numbered tree, a table row's anchor (`<a #id />` in a cell) and the id a placed asset gives its figure
   (`<fig src="@fig:map">`) included; a book's are kept by chapter. The walk that makes the heading addresses learns
   them (`heading-addresses.js`), after the assets are placed, so no page is read a second time, and no walk is added.
-  The page being rendered knows its own places from its own run, which an edit in a live editor keeps fresh; the other
-  pages', from the website's Phase 1. `#` and `#top` are a place on every page: a browser goes to the page's top for them.
+  The page being rendered knows its own places from its own run; the other pages', from the website's Phase 1. (The
+  live surface's editors keep only a page's HTML, so they still route by what Phase 1 learned of the page being
+  edited: #920.) `#` and `#top` are a place on every page: a browser goes to the page's top for them.
 - **What is not a place.** What the render makes after the places are learned: a note's link and its way back
   (`#note-1`, `#noteref-1`), which stay on their page. A heading inside a box (a figure, an aside) has no address
   (`toc-and-numbering.md`). What stands in a minipage is a document of its own, read in its own run, whose ids the box
@@ -113,7 +114,8 @@ on another.
   a list of contents links to it: a link to it from the page's words, or from another page, finds the address among
   the places, but the page does not carry it, and the browser does not move (#915).
 - **A lone document** (not a website, not a book cut into pages) has only its own places: a link to a place it does not
-  hold warns.
+  hold warns. A link to a page by its name, `<a page>` or `<a page#place>`, gets no address off a website, and nothing
+  says so yet (#917).
 - **A cross-reference** (`<xref @id>`) keeps its own job and its own warnings (`xref:target-not-found`); this rule is for
   `<a>`.
 - **In a book**, a chapter is not a page with a slug: `<a page#place>` is a website's form. A book's author writes
