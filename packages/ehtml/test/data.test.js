@@ -215,17 +215,19 @@ const SEMANTIC_FAMILIES = new Set([
 }
 
 // html_key and html_words (SPEC.md, "What an attribute or a tag's words hold in HTML"): each names a thing that
-// exists. html_key names a setting of the entry; html_words has the one value `arguments`.
+// exists. html_key names a setting of the entry; html_words names what the entry's words are when a reader never
+// sees them as written: `arguments`, `source`, `note` or `data`.
 {
+  const HTML_WORDS = new Set(['arguments', 'source', 'note', 'data']);   // SPEC.md, the table under html_words
   const badKey = [];
   const badWords = [];
   for (const [key, entry] of Object.entries(VOCABULARY)) {
     if (entry._sourceFile !== `${key}.md`) continue;
     if (entry.html_key !== undefined && !Object.hasOwn(entry.enscribe_attributes?.kwargs ?? {}, entry.html_key)) badKey.push(`${key}=${entry.html_key}`);
-    if (entry.html_words !== undefined && entry.html_words !== 'arguments') badWords.push(`${key}=${entry.html_words}`);
+    if (entry.html_words !== undefined && !HTML_WORDS.has(entry.html_words)) badWords.push(`${key}=${entry.html_words}`);
   }
   check(`every html_key names a setting of its entry (bad: ${badKey.join(', ') || 'none'})`, badKey.length === 0);
-  check(`html_words has the one value "arguments" (bad: ${badWords.join(', ') || 'none'})`, badWords.length === 0);
+  check(`html_words is one of ${[...HTML_WORDS].join(', ')} (bad: ${badWords.join(', ') || 'none'})`, badWords.length === 0);
   check('the reference names its key in HTML, and the citation its words', VOCABULARY.xref?.html_key !== undefined && VOCABULARY.cite?.html_words !== undefined);
 }
 

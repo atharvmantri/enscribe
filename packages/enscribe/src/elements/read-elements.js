@@ -94,10 +94,12 @@ export function rootNames() {
  *
  * @param {string} text - the file
  * @param {{ file?: import('vfile').VFile }} [options] - the run's file, which the messages go on
- * @returns {{ tree: import('mdast').Root, nodes: object[] }}
+ * @returns {{ tree: import('mdast').Root, nodes: object[], hast: import('hast').Root }} the tree, the numbered elements
+ *   and texts, and the file as HTML, which the numbered nodes are part of (a built file is written from it)
  */
 export function readHtmlDocument(text, options = {}) {
-  return readElements(fromHtml(text), options);
+  const hast = fromHtml(text);
+  return { ...readElements(hast, options), hast };
 }
 
 /**
@@ -115,15 +117,19 @@ export function readElements(hast, { file } = {}) {
     return { tree: { type: 'root', children: [] }, nodes };
   }
   const number = new Map();
-  const count = (node) => {
+  // The elements a built file can give a slot attribute: each child of an Enscribe tag (ehtml-spelling.md, "A built
+  // file names the same slots"). Only theirs is dropped; a slot attribute elsewhere is the author's.
+  const placed = new Set();
+  const count = (node, parent) => {
     if (isLeftOut(node)) return;
     if (node.type === 'element' || node.type === 'text') { number.set(node, nodes.length); nodes.push(node); }
-    for (const child of node.children ?? []) count(child);
+    if (node.type === 'element' && parent?.tagName?.startsWith(OWN) && NAMES.has(parent.tagName)) placed.add(node);
+    for (const child of node.children ?? []) count(child, node);
   };
-  count(root);
+  count(root, null);
   // The strict flag is a flag like any other: present is on, `="false"` is off.
   const strict = Object.hasOwn(root.properties ?? {}, 'strict') && String(root.properties.strict) !== 'false';
-  const reader = { file, nodes, number, strict, forbidden: 0, keepSpaces: 0 };
+  const reader = { file, nodes, number, placed, strict, forbidden: 0, keepSpaces: 0 };
 
   const children = readBlocks(root.children, reader);
   // The root's name gives the document's class, which the shorthand writes on its <meta>.
@@ -149,7 +155,10 @@ function findRoot(node) {
   return null;
 }
 
-/** What the reader leaves out: a comment, and the parts Enscribe adds to a built file (written compartments, marked children). */
+/**
+ * What the reader leaves out: a comment; every <template>, a built file's written compartments and an author's own,
+ * whose content a browser does not show either; and each child Enscribe added, marked data-emd-added.
+ */
 function isLeftOut(node) {
   if (node.type === 'comment' || node.type === 'doctype') return true;
   if (node.type !== 'element') return false;
@@ -373,7 +382,11 @@ function htmlElement(el, reader) {
   const children = readWords(el.children, reader);
   if (keeps) reader.keepSpaces--;
   if (forbidden) reader.forbidden--;
-  const node = made({ type: 'enscribeHtmlElement', tagName: el.tagName, properties: { ...el.properties }, children }, el, reader);
+  // A slot attribute on a child of an Enscribe tag is a built file's, and reading drops it (ehtml-spelling.md,
+  // "Reading a built file").
+  const properties = { ...el.properties };
+  if (reader.placed.has(el)) delete properties.slot;
+  const node = made({ type: 'enscribeHtmlElement', tagName: el.tagName, properties, children }, el, reader);
   if (unknown) say(reader, `<${el.tagName}> is not a tag of Enscribe's: its words are shown as they stand.`, node, el, 'unknown-tag');
   if (forbidden) say(reader, `<${el.tagName}> is not in Enscribe's vocabulary, and this document is strict: write it with a tag of the vocabulary, or take the strict flag off the root.`, node, el, 'not-in-vocabulary');
   return node;
@@ -394,6 +407,7 @@ function settingsOf(el, named, reader) {
   for (const [property, value] of Object.entries(el.properties ?? {})) {
     const name = find(htmlSchema, property).attribute;
     const text = Array.isArray(value) ? value.join(' ') : value === true ? '' : String(value);
+    if (name === 'slot' && reader.placed.has(el)) continue;   // a built file's, placing the tag in its host's slot
     if (name === 'id') out.id = text;
     else if (name === 'class') out.classes = text.split(/\s+/).filter(Boolean);
     else if (Object.hasOwn(flags, name)) out.booleans[name] = text !== 'false';

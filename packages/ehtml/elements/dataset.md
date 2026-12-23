@@ -1,6 +1,7 @@
 ---
 semantic_role: dataset
 html_name: emd-dataset
+html_words: data
 category: storage-hosts
 semantic_family: stores
 html_output:
