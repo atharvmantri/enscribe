@@ -1509,7 +1509,11 @@ function chunkLabelOf(n) {
   return k ? `unnamed-chunk-${k}` : null;
 }
 /** Whether a chunk makes a figure: by bookdown's row (its `fig.cap`), or by Quarto's (a figure's label, #838). */
-const chunkMakesFigure = (n) => (meetsRowFrom('bookdown-figure-chunk', n) && CASES['bookdown-figure-chunk'](n)) || (meetsRowFrom('quarto-cell-fig', n) && CASES['quarto-cell-fig'](n));
+const chunkMakesFigure = (n) => ['bookdown-figure-chunk', ...CHUNK_FIGURE_ROWS].some((id) => meetsRowFrom(id, n) && CASES[id](n));
+/** The rows that read a chunk labelled as a figure as the labelled block Quarto would have round it: Quarto's, and R Markdown's own words for it. */
+const CHUNK_FIGURE_ROWS = ['quarto-cell-fig', 'rmarkdown-cell-fig'];
+/** Whether a chunk's options give a caption, as words or as R code (`fig-cap` and `fig.cap` are one option). */
+const hasCaption = (cell) => Object.hasOwn(cell.lines.values, 'fig.cap') || cell.header.options['fig.cap'] !== undefined;
 /** The labels of the chunks that stay listings: chunks of the table's `cell` row that no figure row takes. */
 function listingChunks() {
   if (_listingChunks) return _listingChunks;
@@ -1732,6 +1736,8 @@ const CASES = {
   // The Quarto table's cell labelled by its own options (#740), as Quarto's cross-references name a figure and a table
   // (`fig-`, `tbl-`): the label is the cell's own option, which no row's `from` reads.
   'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? ''),
+  // R Markdown's words for it: a figure only where the chunk has a caption, as bookdown numbers one (reply 60, #838).
+  'rmarkdown-cell-fig': (n) => CASES['quarto-cell-fig'](n) && hasCaption(cellOptions(n)),
   'quarto-cell-tbl': (n) => !_listingOfCell.has(n) && /^tbl-/.test(cellOptions(n).label ?? ''),
   'bookdown-ref bookdown-ref-to-code bookdown-ref-equation': (n) => {
     const targets = bookdownRefs(n.c);
@@ -2628,9 +2634,9 @@ const BUILDERS = {
     // listing, as the table's `cell` row makes it, where the picture would be. The id is the figure's.
     if (n.t === 'CodeBlock') {
       const options = cellOptions(n);
-      // A Quarto cell labelled as a figure by its own options (`quarto-cell-fig`, #740): read as the labelled block Quarto
+      // A Quarto cell labelled as a figure by its own options (`quarto-cell-fig`, #740; R Markdown's `rmarkdown-cell-fig`, with a caption): read as the labelled block Quarto
       // would have round it, its caption `fig-cap`; the label and the caption leave the cell, which is the figure's now.
-      if (decidingRows(taken).some((r) => r.id === 'quarto-cell-fig')) {
+      if (decidingRows(taken).some((r) => CHUNK_FIGURE_ROWS.includes(r.id))) {
         const caption = optionText(options, 'fig-cap');
         const cellOf = withoutOptions(n, options, ['label', 'fig-cap'], { header: true });
         // The cell's rows said their lines for the cell; the listing made of it, the same cell, does not say those again.

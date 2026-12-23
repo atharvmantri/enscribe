@@ -50733,36 +50733,6 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "quarto",
         },
         {
-          "id": "quarto-cell-fig",
-          "from": "CodeBlock.cell",
-          "variant": "whose options give a figure's label (`label: fig-…`)",
-          "example": "```{python}\n#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)\n```",
-          "disposition": "maps",
-          "to": "fig[id]",
-          "note": "Read as the labelled block Quarto would have round it, `::: {#fig-…}`, its caption `fig-cap`: the figure holding the cell's listing, labelled and captioned, as that block comes in (`quarto-fig`). The label and the caption leave the listing; its other options stay. A cell's options are its header's and its option lines', the line's winning. The cell's own line (`cell`) says it is not run.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "CodeBlock",
-              "classes": [
-                "cell",
-              ],
-              "attrs": [],
-            },
-            "to": {
-              "name": "fig",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "id",
-                  "op": "present",
-                },
-              ],
-            },
-          },
-          "inherited": "quarto",
-        },
-        {
           "id": "quarto-cell-tbl",
           "from": "CodeBlock.cell",
           "variant": "whose options give a table's label (`label: tbl-…`)",
@@ -51847,6 +51817,35 @@ export const INTERCHANGE = deepFreeze({
               "name": "fig",
               "classes": [],
               "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rmarkdown-cell-fig",
+          "from": "CodeBlock.cell",
+          "variant": "whose options give a figure's label (`label: fig-…`)",
+          "example": "```{r}\n#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)\n```",
+          "disposition": "maps",
+          "to": "fig[id]",
+          "note": "Read as Quarto's row reads it (`quarto-cell-fig`), where the chunk's options give a caption (`fig-cap`, or bookdown's `fig.cap`, as words or as R code). A chunk labelled `fig-…` with no caption stays a listing, as bookdown reads it: bookdown makes no figure of it, and numbers none, so a bookdown paper keeps bookdown's figure numbers. A Quarto-style `@fig-…` to such a chunk shows the missing-reference mark.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CodeBlock",
+              "classes": [
+                "cell",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "fig",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+              ],
             },
           },
         },

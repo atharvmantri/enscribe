@@ -25919,6 +25919,93 @@
    }
   }
  },
+ "rmarkdown row rmarkdown-cell-fig": {
+  "pandoc": "3.10",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+  "source-sha256": "e4c9d9e8ead521b36cf73429284d0b2e67c4aa428ac1f9e3cdf1b5f7cd127d96",
+  "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "CodeBlock",
+     "c": [
+      [
+       "",
+       [
+        "r",
+        "cell"
+       ],
+       []
+      ],
+      "#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)"
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [],
+   "markdown": {
+    "A probe caption.": [
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "probe"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "caption."
+     }
+    ]
+   }
+  }
+ },
  "rmarkdown row output-number-sections": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",
