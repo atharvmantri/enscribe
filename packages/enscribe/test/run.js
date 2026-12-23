@@ -40,6 +40,7 @@ import { run as runHtmlReaderReadings } from './html-reader-readings.test.js';
 import { run as runDataTableRead } from './data-table-read.test.js';
 import { run as runEhtmlSameTree } from './ehtml-same-tree.test.js';
 import { run as runEhtmlBookWords } from './ehtml-book-words.test.js';
+import { run as runEhtmlPieces } from './ehtml-pieces.test.js';
 import { run as runCiteResolution } from './plugins/cite-resolution.test.js';
 import { run as runMinipageCites } from './plugins/minipage-cites.test.js';
 import { run as runMinipageConfig } from './plugins/minipage-config.test.js';
@@ -192,6 +193,7 @@ const suites = [
   ['html-reader-readings',         runHtmlReaderReadings], // how parse5 builds five kinds of HTML, and its fault (reply 9 to session 41)
   ['ehtml-same-tree',              runEhtmlSameTree],      // a document read from HTML is the shorthand's tree (first eHTML slice, test 6)
   ['ehtml-book-words',             runEhtmlBookWords],     // <emd-chapter> is <emd-book-part type="chapter"> (first eHTML slice, test 7)
+  ['ehtml-pieces',                 runEhtmlPieces],        // every Enscribe tag of tea has its part of the page, in one place (test 5)
   ['plugins/cite-resolution',      runCiteResolution],
   ['plugins/minipage-cites',       runMinipageCites],
   ['plugins/minipage-config',      runMinipageConfig],
