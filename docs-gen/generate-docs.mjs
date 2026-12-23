@@ -29,7 +29,8 @@
 //
 // What Enscribe does with each Markdown form is stated in the rows of packages/enscribe/src/core/markdown-forms.js
 // (notes/specs/idioms.md, "The rows"; NOT the element prose, which drifted — audit D1/D2): the chapter "What Markdown
-// works" and each element's "Markdown:" line in the Registers lists read them.
+// works" and every line that names an element's Markdown form (the Registers lists' "Markdown:", the eHTML
+// vocabulary's "Produced by", the Authoring Guide's "Compiles to") read them.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 // The disposition tables (#491, notes/specs/interchange.md): the "What translates" page and the
@@ -45,8 +46,9 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/xref-prefixes';
-// What Enscribe does with each Markdown form, for the chapter "What Markdown works" and the Registers lists (#817).
-import { MARKDOWN_FORMS, isIdiomRow, tagsOfRow } from '@enscribejs/enscribe/core/markdown-forms';
+// What Enscribe does with each Markdown form, for the chapter "What Markdown works" and the lines that name an
+// element's Markdown form (#817).
+import { MARKDOWN_FORMS, markdownFormOf } from '@enscribejs/enscribe/core/markdown-forms';
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 // The word that marks an example as Enscribe, for the page's colours (#17).
 import { ENSCRIBE_LANGUAGE } from '@enscribejs/enscribe/core/dsl-registry';
@@ -81,17 +83,10 @@ const FAMILY_ORDER = [
   ['structural-scaffolding',   'Structural scaffolding',   'structural-scaffolding'],
 ];
 
-// Each element's Markdown form, for its Registers list (idioms.md, "The rows"): the first row, in the table's order,
-// that the language reads as an idiom and whose examples the gate makes into that one tag. Its "You type" words are
-// the line.
-const MARKDOWN_FORM_OF = new Map();
-for (const row of MARKDOWN_FORMS.filter(isIdiomRow)) {
-  const tags = tagsOfRow(row, liftToCanonicalMdast);
-  if (tags.size === 1) {
-    const [tag] = tags;
-    if (!MARKDOWN_FORM_OF.has(tag)) MARKDOWN_FORM_OF.set(tag, row);
-  }
-}
+// Each element's Markdown form, for the three lines that name it (idioms.md, "The rows"): tag → its row, whose "You
+// type" words are the line. markdownFormOf stops with an error, before a page is written, when a tag read from
+// Markdown has no row of its own.
+const MARKDOWN_FORM_OF = markdownFormOf(liftToCanonicalMdast);
 
 // A one-line family intro for each surface's chapter opener.
 const FAMILY_INTRO = {
@@ -751,7 +746,7 @@ function ehtmlSection(name) {
   }
   const produced = ['canonical ' + code('<' + name + '>')];
   if (MARKDOWN_FORM_OF.has(name)) produced.push('markdown ' + esc(MARKDOWN_FORM_OF.get(name).shown));
-  out += `Produced by: ${produced.join(', ')}.\n\n`;
+  out += `Produced by: ${produced.join('; ')}.\n\n`;
   const ex = elementExamples(name, 'eh');
   if (ex) out += `<sub-section | Examples>\n\n` + ex;
   if (name === PREFIX_WORDS_ENTRY) out += xrefWordsSection();

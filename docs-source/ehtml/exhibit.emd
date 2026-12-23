@@ -483,7 +483,7 @@ further down is a part of the SVG, kept as written.>
 | `+parse-text` / `-parse-text` | flag | default off | #21: |
 </table>
 
-Produced by: canonical <`<table>`>, markdown rows between bars, with a line of dashes under the first.
+Produced by: canonical <`<table>`>; markdown rows between bars, with a line of dashes under the first.
 
 <## Examples ##>
 

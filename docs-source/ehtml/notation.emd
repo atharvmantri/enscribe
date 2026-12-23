@@ -69,7 +69,7 @@ but supports attributes.>
 | `src` | kwarg |  | An @id reference (Option A / #313) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and renders its opaque bytes as the code block's verbatim body — e.g. |
 </table>
 
-Produced by: canonical <`<code-block>`>, markdown <inline-code>```</inline-code> or <`~~~`> on lines of their own, with or without a language.
+Produced by: canonical <`<code-block>`>; markdown <inline-code>```</inline-code> or <`~~~`> on lines of their own, with or without a language.
 
 <## Examples ##>
 
@@ -156,7 +156,7 @@ extraction.>
 | `+numbered` / `-numbered` | flag |  | Whether this equation is numbered; with no flag and no setting for its kind, it is numbered when it has a label. |
 </table>
 
-Produced by: canonical <`<display-math>`>, markdown <`$$`> on lines of their own, the formula between.
+Produced by: canonical <`<display-math>`>; markdown <`$$`> on lines of their own, the formula between.
 
 <## Examples ##>
 
@@ -318,7 +318,7 @@ in new documents.>
 | `language` | format-word |  | The language of the code, emitted as a `language-X` class. |
 </table>
 
-Produced by: canonical <`<inline-code>`>, markdown <inline-code>`code`</inline-code>, or <inline-code>``a ` b``</inline-code> for code that holds a backtick.
+Produced by: canonical <`<inline-code>`>; markdown <inline-code>`code`</inline-code>, or <inline-code>``a ` b``</inline-code> for code that holds a backtick.
 
 <## Examples ##>
 
@@ -369,7 +369,7 @@ sigil's own closer. It is read as it stands up to its closing tag. (#488)>
 
 <i | No kwargs or boolean flags.>
 
-Produced by: canonical <`<inline-math>`>, markdown <`$E = mc^2$`>.
+Produced by: canonical <`<inline-math>`>; markdown <`$E = mc^2$`>.
 
 <## Examples ##>
 

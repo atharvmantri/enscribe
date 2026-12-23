@@ -1,9 +1,11 @@
 // What Enscribe does with each Markdown form an author is likely to type (#817; notes/specs/idioms.md, "The rows").
 //
-// One list, three readers: the guard (test/markdown-forms.test.js) renders each row's example alone and holds what
-// happens to the row; the docs generator writes the Authoring Guide's chapter "What Markdown works" from it; and the
-// tips read their words here. A row says what Enscribe does today, not what it should do: when Enscribe changes, the
-// guard fails, and the same commit changes the row. So there is no list of known failures.
+// One list, four readers: the guard (test/markdown-forms.test.js) renders each row's example alone and holds what
+// happens to the row; the docs generator writes the Authoring Guide's chapter "What Markdown works" from it, and every
+// line that names an element's Markdown form (markdownFormOf); the coverage generator counts the tags the language
+// reads from Markdown (isIdiomRow, tagsOfRow); and the tips read their words here. A row says what Enscribe does
+// today, not what it should do: when Enscribe changes, the guard fails, and the same commit changes the row. So there
+// is no list of known failures.
 //
 // A row:
 //   id        a name for the row, unique
@@ -205,8 +207,8 @@ export const isIdiomRow = (row) => row.happens === 'works' && row.from !== 'HTML
 
 /**
  * The tags of the vocabulary the gate makes of a row's examples, each read as a file holds it (ending with a line
- * end). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and the docs
- * generator ask it with the engine's, and so cannot disagree.
+ * end). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and
+ * markdownFormOf ask it with the engine's.
  *
  * @param {object} row - a row of MARKDOWN_FORMS
  * @param {(source: string) => import('mdast').Root} lift - the gate's lift (liftToCanonicalMdast)
@@ -222,6 +224,32 @@ export function tagsOfRow(row, lift) {
     })(lift(example.endsWith('\n') ? example : `${example}\n`));
   }
   return tags;
+}
+
+/**
+ * Each element's Markdown form, for the lines of its pages that name it (notes/specs/idioms.md, "The rows"): tag →
+ * the first row, in the table's order, that the language reads (isIdiomRow) and whose examples the gate makes into
+ * that one tag. Every tag such a row makes has a row of its own, or this stops with an error: so every tag the
+ * coverage counts as read from Markdown has its form named, and the coverage and the pages cannot disagree.
+ *
+ * @param {(source: string) => import('mdast').Root} lift - the gate's lift (liftToCanonicalMdast)
+ * @returns {Map<string, object>} tag → its row
+ */
+export function markdownFormOf(lift) {
+  const form = new Map();
+  const madeBy = new Map(); // tag → the ids of the rows that make it
+  for (const row of MARKDOWN_FORMS.filter(isIdiomRow)) {
+    const tags = tagsOfRow(row, lift);
+    for (const tag of tags) madeBy.set(tag, [...(madeBy.get(tag) ?? []), row.id]);
+    const [tag] = tags;
+    if (tags.size === 1 && !form.has(tag)) form.set(tag, row);
+  }
+  const unnamed = [...madeBy].filter(([tag]) => !form.has(tag));
+  if (unnamed.length) {
+    const which = unnamed.map(([tag, ids]) => `<${tag}> (made with other tags by ${ids.join(', ')})`).join('; ');
+    throw new Error(`No row of Markdown forms makes ${which} alone, so its pages cannot name its form: give it a row of its own in core/markdown-forms.js (idioms.md, "The rows").`);
+  }
+  return form;
 }
 
 // ── The tips (#817; notes/specs/idioms.md, "What the run says where a form is not read") ──────────────────

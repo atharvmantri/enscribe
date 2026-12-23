@@ -50,7 +50,7 @@ has already been introduced earlier in the document.>
 | `type` | kwarg | `keyword` `product-name` `lead` `offset` `other` |  |
 </table>
 
-Produced by: canonical <`<b>`>, markdown <`**bold**`> or <`__bold__`>.
+Produced by: canonical <`<b>`>; markdown <`**bold**`> or <`__bold__`>.
 
 <## Examples ##>
 
@@ -124,7 +124,7 @@ tag. \<em\> is reached only by the explicit form.>
 | `type` | kwarg | `foreign` `taxonomic` `technical` `thought` `ship-name` `other` | Optional classification of the italic's role. |
 </table>
 
-Produced by: canonical <`<i>`>, markdown <`*slanted*`> or <`_slanted_`>.
+Produced by: canonical <`<i>`>; markdown <`*slanted*`> or <`_slanted_`>.
 
 <## Examples ##>
 
@@ -253,7 +253,7 @@ display artifact); \<output\> is the result of a computation
 | `type` | kwarg | `outdated` `retracted` `deleted` `other` |  |
 </table>
 
-Produced by: canonical <`<s>`>, markdown <`~~struck~~`>.
+Produced by: canonical <`<s>`>; markdown <`~~struck~~`>.
 
 <## Examples ##>
 
