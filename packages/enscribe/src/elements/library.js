@@ -184,7 +184,7 @@ class Library {
 
   /**
    * A page node built from hast, element by element, so that it holds exactly what Enscribe made: a browser reading
-   * the same HTML as text would move a `<caption>` out of a compartment or close a `<meta>`.
+   * the same HTML as text would move a `<caption>` out of a compartment.
    */
   build(node, space = 'html') {
     const doc = this.doc;

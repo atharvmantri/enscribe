@@ -191,10 +191,11 @@ export async function run_tests() {
         await p.setViewport({ width: w, height: 900 });
         await p.goto(pathToFileURL(file).href);
         await p.waitFor('article', 8000);
+        // The title is the page's <article-title>. The title block that holds it (<title-block>, #878) draws no box of its own.
         const look = () => p.eval(() => {
           const rect = (el) => { if (!el || !el.getClientRects().length) return null; const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top: top + window.scrollY, bottom: bottom + window.scrollY }; };
           return {
-            title: rect(document.querySelector('article h1, article article-title, article title-block')), article: rect(document.querySelector('article')),
+            title: rect(document.querySelector('article h1, article article-title')), article: rect(document.querySelector('article')),
             source: rect(document.querySelector('.cm-editor')), row: rect(document.querySelector('.enscribe-shell-actions')),
             buttons: [...document.querySelectorAll('button[data-enscribe-mode]')].filter((b) => b.getClientRects().length).map((b) => b.textContent),
             wider: document.documentElement.scrollWidth - window.innerWidth,

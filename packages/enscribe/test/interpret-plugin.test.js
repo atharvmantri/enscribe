@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { toHast } from 'mdast-util-to-hast';
 import { enscribeTagHandler } from '../src/interpreter/interpret-plugin.js';
 import { makeTag } from '../src/core/tag.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
 
 function hast(node) {
   return toHast(
@@ -157,7 +158,7 @@ export function run() {
   {
     const node = makeAcadaTag('meta', [], { type: 'article' });
     const h = hast(node);
-    assert.equal(h.tagName, 'meta');
+    assert.equal(h.tagName, VOCABULARY.meta.html_output.element);   // the page writes <meta> as its title block (#878)
     assert.equal(h.properties['data-document-type'], 'article');
     console.log('PASS: interpret-plugin: <meta type=article> → data-document-type');
   }

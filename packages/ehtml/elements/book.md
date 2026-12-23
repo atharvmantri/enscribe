@@ -61,25 +61,25 @@ shorthand_examples:
     ehtml: |
       <book>
         <book-front>
-          <meta data-document-type="book">
+          <title-block data-document-type="book">
             <book-title><h1>A Natural History of Elephants</h1></book-title>
             <author>Jane Goodall</author>
-          </meta>
+          </title-block>
         </book-front>
         <book-body>
           <book-part book-part-type="chapter">
-            <meta>
+            <title-block>
               <book-part-title><h2>Origins</h2></book-part-title>
-            </meta>
+            </title-block>
             <section>
               <section-title><h3>Early ancestors</h3></section-title>
               <p>Content here.</p>
             </section>
           </book-part>
           <book-part book-part-type="chapter">
-            <meta>
+            <title-block>
               <book-part-title><h2>Modern populations</h2></book-part-title>
-            </meta>
+            </title-block>
             <section>
               <section-title><h3>African elephants</h3></section-title>
               <p>Content here.</p>
@@ -108,7 +108,7 @@ shorthand_examples:
       <part | Part II: Applications>
       <chapter | Practical Examples>
       Content.
-    ehtml: '<book><book-front><meta data-document-type="book"><book-title><h1>The Comprehensive Guide</h1></book-title><author>Author Name</author></meta></book-front><book-body><book-part book-part-type="part"><meta><book-part-title><h2>Part I: Foundations</h2></book-part-title></meta></book-part><book-part book-part-type="chapter"><meta><book-part-title><h2>First Principles</h2></book-part-title></meta><p>Content.</p></book-part><book-part book-part-type="chapter"><meta><book-part-title><h2>Background</h2></book-part-title></meta><p>Content.</p></book-part><book-part book-part-type="part"><meta><book-part-title><h2>Part II: Applications</h2></book-part-title></meta></book-part><book-part book-part-type="chapter"><meta><book-part-title><h2>Practical Examples</h2></book-part-title></meta><p>Content.</p></book-part></book-body></book>'
+    ehtml: '<book><book-front><title-block data-document-type="book"><book-title><h1>The Comprehensive Guide</h1></book-title><author>Author Name</author></title-block></book-front><book-body><book-part book-part-type="part"><title-block><book-part-title><h2>Part I: Foundations</h2></book-part-title></title-block></book-part><book-part book-part-type="chapter"><title-block><book-part-title><h2>First Principles</h2></book-part-title></title-block><p>Content.</p></book-part><book-part book-part-type="chapter"><title-block><book-part-title><h2>Background</h2></book-part-title></title-block><p>Content.</p></book-part><book-part book-part-type="part"><title-block><book-part-title><h2>Part II: Applications</h2></book-part-title></title-block></book-part><book-part book-part-type="chapter"><title-block><book-part-title><h2>Practical Examples</h2></book-part-title></title-block><p>Content.</p></book-part></book-body></book>'
 interpreter_strategy: schema
 related_plugins:
   - name: enscribeBookStructuring

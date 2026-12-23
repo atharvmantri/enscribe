@@ -33,6 +33,7 @@ import { fromHtml } from 'hast-util-from-html';
 import { renderAllFixtures } from './render-fixtures.js';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
 import { NAV_ITEM_TAGNAMES } from '../src/interpreter/lib/section-kinds.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
 
 // The outline containers and their title elements, from the single source of the
 // section family (+ book-part). Derived, not re-listed.
@@ -76,9 +77,9 @@ export function checkSectionNumberPlacement(html) {
         );
       } else {
         // Half 1b: that title is the container's own. A section's title is its direct
-        // child; a book-part's sits inside the book-part's <meta>.
+        // child; a book-part's sits inside the book-part's title block (the page's element for its <meta>, #878).
         const holder = ancestors[ancestors.length - (wrapped ? 3 : 2)];
-        const titleHome = isEl(holder, 'meta') ? ancestors[ancestors.length - (wrapped ? 4 : 3)] : holder;
+        const titleHome = isEl(holder, VOCABULARY.meta.html_output.element) ? ancestors[ancestors.length - (wrapped ? 4 : 3)] : holder;
         if (titleHome !== container || title.tagName !== titleTagOf(container?.tagName)) {
           violations.push(
             `${show(node)} is in <${title.tagName}>, which is not the own title of ` +

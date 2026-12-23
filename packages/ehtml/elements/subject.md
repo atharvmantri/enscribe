@@ -43,9 +43,9 @@ shorthand_examples:
         <subject | Ecology of large mammals>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <subject>Ecology of large mammals</subject>
-      </meta>
+      </title-block>
     notes: |
       Free-form subject. Common for general-interest documents.
   - source: |
@@ -54,10 +54,10 @@ shorthand_examples:
         <subject scheme=MSC2020 | 92D25>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <subject data-subject-scheme="MSC2020">92D40</subject>
         <subject data-subject-scheme="MSC2020">92D25</subject>
-      </meta>
+      </title-block>
     notes: |
       Multiple subjects from a controlled vocabulary. The scheme
       identifies the classification system; the JATS exporter

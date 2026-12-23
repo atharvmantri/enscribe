@@ -40,16 +40,16 @@ shorthand_examples:
         <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <license href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</license>
-      </meta>
+      </title-block>
     notes: |
       License name with canonical URL.
   - source: '<meta license="MIT License" />'
     ehtml: |
-      <meta>
+      <title-block>
         <license>MIT License</license>
-      </meta>
+      </title-block>
     notes: |
       Kwarg-form authoring (license name only) lifts to the child-tag
       form at the normalize-to-canonical gate.

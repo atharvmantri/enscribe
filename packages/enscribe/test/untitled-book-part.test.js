@@ -19,6 +19,10 @@ import { buildEnscribePipeline, buildLiveBook } from '../src/interpreter/index.j
 import { assembleBookPartContents, restructureBookPart } from '../src/interpreter/plugins/book-structuring.js';
 import { makeTag } from '../src/core/tag.js';
 import { BODY_ENCLOSING_BOOK_PARTS, ownContentIsTitle, alwaysHasTitleElement } from '../src/interpreter/lib/section-kinds.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
+
+// The page's element for a book part's <meta>, its title block (#878), as the vocabulary names it.
+const BLOCK = VOCABULARY.meta.html_output.element;
 
 const text = (value) => ({ type: 'text', value });
 const para = (value) => ({ type: 'paragraph', children: [text(value)] });
@@ -79,13 +83,13 @@ export function run() {
 
   block('a nested chapter in a single-file book part keeps its title', () => {
     const html = render('<meta type=book-part>\n<title | Outer>\n</meta>\n\n<chapter #ch:n | Nested>\n\nNested words.\n');
-    assert.ok(html.includes('<book-part id="ch:n" book-part-type="chapter"><meta><book-part-title><h3>Nested</h3><a class="enscribe-heading-link" href="#ch:n" aria-label="Link to this heading: Nested"></a></book-part-title></meta>'),
+    assert.ok(html.includes(`<book-part id="ch:n" book-part-type="chapter"><${BLOCK}><book-part-title><h3>Nested</h3><a class="enscribe-heading-link" href="#ch:n" aria-label="Link to this heading: Nested"></a></book-part-title></${BLOCK}>`),
       `the nested chapter's title — got:\n${html.slice(html.indexOf('<book-part'), html.indexOf('<book-part') + 500)}`);
   });
 
   block('a single-file book part with no title gets an empty one', () => {
     const html = render('<meta type=book-part />\n\nOnly words.\n');
-    assert.ok(html.includes('<book-part-title><h2></h2></book-part-title></meta><p>Only words.</p>'),
+    assert.ok(html.includes(`<book-part-title><h2></h2></book-part-title></${BLOCK}><p>Only words.</p>`),
       `an empty title in the part's <meta> — got:\n${html.slice(html.indexOf('<book-part'), html.indexOf('<book-part') + 400)}`);
   });
 
