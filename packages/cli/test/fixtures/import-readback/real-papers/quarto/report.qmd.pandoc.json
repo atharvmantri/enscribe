@@ -1,0 +1,922 @@
+{
+ "pandoc": "3.10",
+ "from": "quarto.lua-smart",
+ "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+ "source-sha256": "2e06405b066aef4eaba945712f7a15a95a2b696aa1ec1737244cc793ae32a021",
+ "included-sha256": {
+  "_part.qmd": "3fa1ee0c902a1fe067038d4c38d96f306cc8717997f6d15810578440107d095e"
+ },
+ "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
+ "tree": {
+  "pandoc-api-version": [
+   1,
+   23,
+   1,
+   2
+  ],
+  "meta": {
+   "author": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Ada"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Quill"
+     }
+    ]
+   },
+   "bibliography": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "refs.bib"
+     }
+    ]
+   },
+   "format": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "html"
+     }
+    ]
+   },
+   "jupyter": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "python3"
+     }
+    ]
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Jupyter"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "report"
+     }
+    ]
+   }
+  },
+  "blocks": [
+   {
+    "t": "Header",
+    "c": [
+     2,
+     [
+      "sec-data",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Data"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "python",
+       "cell"
+      ],
+      []
+     ],
+     "#| label: lst-load\n#| lst-cap: \"Loading the data LSTQ2.\"\n#| echo: true\nimport pandas as pd  # CODEQ2"
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "lst-load",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 1,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@lst-load"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "loads"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "data."
+     }
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "python",
+       "cell"
+      ],
+      []
+     ],
+     "#| label: fig-scatter\n#| fig-cap: \"A scatter plot CAPQ3.\"\n#| fig-subcap:\n#|   - \"First panel SUBCQ2\"\n#|   - \"Second panel SUBCQ3\"\n#| layout-ncol: 2\nplot_a(); plot_b()"
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "tip-cups",
+      [
+       "callout-tip"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Header",
+       "c": [
+        2,
+        [
+         "cups-tipq2",
+         [],
+         []
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "Cups"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "TIPQ2"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Use"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "lid"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "CWQ3."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "See"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "tip-cups",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 2,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@tip-cups"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fig-scatter-1",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 3,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@fig-scatter-1"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Table",
+    "c": [
+     [
+      "tbl-grid",
+      [],
+      []
+     ],
+     [
+      null,
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "grid"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "table"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "GTCAPQ2."
+         }
+        ]
+       }
+      ]
+     ],
+     [
+      [
+       {
+        "t": "AlignDefault"
+       },
+       {
+        "t": "ColWidth",
+        "c": 0.16666666666666666
+       }
+      ],
+      [
+       {
+        "t": "AlignDefault"
+       },
+       {
+        "t": "ColWidth",
+        "c": 0.16666666666666666
+       }
+      ]
+     ],
+     [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Grid"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "A"
+             }
+            ]
+           }
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Grid"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "B"
+             }
+            ]
+           }
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       0,
+       [],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "GRIDQ2"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Two"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "lines"
+              },
+              {
+               "t": "SoftBreak"
+              },
+              {
+               "t": "Str",
+               "c": "in"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "a"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "cell"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      [
+       "",
+       [],
+       []
+      ],
+      []
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     2,
+     [
+      "sec-part",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Included"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "part"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "from"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "an"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "included"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "file"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "INCQ2."
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Span",
+      "c": [
+       [
+        "",
+        [
+         "shortcode"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "{{<"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "video"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "https://example.org/v.mp4"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": ">}}"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Math",
+      "c": [
+       {
+        "t": "DisplayMath"
+       },
+       " E = mc^2 "
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "{#eq-energy}"
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "The"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "energy"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "eq-energy",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 4,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@eq-energy"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "note"
+     },
+     {
+      "t": "Note",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "A"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "note"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "with"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "citation"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Cite",
+          "c": [
+           [
+            {
+             "citationId": "newton1701",
+             "citationPrefix": [],
+             "citationSuffix": [],
+             "citationMode": {
+              "t": "NormalCitation"
+             },
+             "citationNoteNum": 5,
+             "citationHash": 0
+            }
+           ],
+           [
+            {
+             "t": "Str",
+             "c": "[@newton1701]"
+            }
+           ]
+          ]
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "FNCQ2."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "too."
+     }
+    ]
+   }
+  ],
+  "log": [],
+  "markdown": {
+   "Loading the data LSTQ2.": [
+    {
+     "t": "Str",
+     "c": "Loading"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "the"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "data"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "LSTQ2."
+    }
+   ],
+   "A scatter plot CAPQ3.": [
+    {
+     "t": "Str",
+     "c": "A"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "scatter"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "plot"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "CAPQ3."
+    }
+   ]
+  }
+ }
+}

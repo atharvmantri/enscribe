@@ -1,0 +1,1225 @@
+{
+ "pandoc": "3.10",
+ "from": "quarto.lua-smart",
+ "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+ "source-sha256": "1de9bed623a86ff3d3282402662b9b899bbed4b5560fdbf9b0629ff91f90bf79",
+ "pieces-sha256": "9d75683e8b7acf4aaef89a5b17869d42a655bc5e94d2d16c89cfe71cb17dc001",
+ "tree": {
+  "pandoc-api-version": [
+   1,
+   23,
+   1,
+   2
+  ],
+  "meta": {
+   "abstract": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "We"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "timed"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "four"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cups."
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "ABSR1"
+     }
+    ]
+   },
+   "author": {
+    "t": "MetaList",
+    "c": [
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Ada"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Quill"
+       }
+      ]
+     },
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Ben"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Okafor"
+       }
+      ]
+     }
+    ]
+   },
+   "bibliography": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "refs.bib"
+     }
+    ]
+   },
+   "date": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "14"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "March"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "2026"
+     }
+    ]
+   },
+   "link-citations": {
+    "t": "MetaBool",
+    "c": true
+   },
+   "output": {
+    "t": "MetaMap",
+    "c": {
+     "bookdown::html_document2": {
+      "t": "MetaMap",
+      "c": {
+       "fig_caption": {
+        "t": "MetaBool",
+        "c": true
+       },
+       "number_sections": {
+        "t": "MetaBool",
+        "c": true
+       },
+       "toc": {
+        "t": "MetaBool",
+        "c": true
+       }
+      }
+     }
+    }
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Coffee"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cooling"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "four"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cups"
+     }
+    ]
+   }
+  },
+  "blocks": [
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      [
+       [
+        "options",
+        "setup, include=FALSE"
+       ]
+      ]
+     ],
+     "knitr::opts_chunk$set(echo = FALSE)\ntemps <- read.csv(\"temps.csv\")"
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "intro",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Introduction"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Newton"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "described"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cooling"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "newton1701",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "NormalCitation"
+         },
+         "citationNoteNum": 1,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "[@newton1701]"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fourier1822",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 2,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@fourier1822"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "gave"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "heat"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "equation."
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "We"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "timed"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Code",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "r nrow(temps)"
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cups"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "INLR1."
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "note"
+     },
+     {
+      "t": "Note",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Note"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "words"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "FNR1."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "goes"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "here."
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Section"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(methods)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "says"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "how."
+     }
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "methods",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Methods"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "(ref:cupcap)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "The"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cup"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "we"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "used,"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "text"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "reference"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "TRR1."
+     }
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      [
+       [
+        "options",
+        "cup, fig.cap=\"(ref:cupcap)\", out.width=\"60%\""
+       ]
+      ]
+     ],
+     "knitr::include_graphics(\"cup.png\")"
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      [
+       [
+        "options",
+        "cooling, fig.cap=\"Cooling curves CAPR1.\""
+       ]
+      ]
+     ],
+     "plot(temps$time, temps$value)"
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      [
+       [
+        "options",
+        "rates"
+       ]
+      ]
+     ],
+     "knitr::kable(temps, caption = \"Measured rates TCAPR1.\")"
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Figure"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(fig:cooling)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Figure"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(fig:cup)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "show"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cups;"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Table"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(tab:rates)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "lists"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "rates."
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "The"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "model"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Span",
+      "c": [
+       [
+        "",
+        [
+         "enscribe-latex"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Math",
+         "c": [
+          {
+           "t": "DisplayMath"
+          },
+          "\\begin{equation}\nT(t) = T_a + (T_0 - T_a) e^{-kt}\n\\label{eq:newton}\n\\end{equation}"
+         ]
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Equation"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(eq:newton)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "fits"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "every"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cup."
+     }
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "theorem",
+       "cell"
+      ],
+      [
+       [
+        "options",
+        "cool, name=\"Decay THR1\""
+       ]
+      ]
+     ],
+     "Every cup cools toward the room THR2."
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "proof",
+       "cell"
+      ],
+      []
+     ],
+     "The proof words PRR1."
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Theorem"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "@ref(thm:cool)"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "holds."
+     }
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "rmdnote"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "A"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "note"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "box"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "from"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "template"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "NBR1."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Span",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "style",
+          "color: red"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Red"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "RHR1"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     2,
+     [
+      "results",
+      [
+       "tabset"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Results"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     3,
+     [
+      "first-tab-tabr1",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "First"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "tab"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "TABR1"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "First"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "tab"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "TWR1."
+     }
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     3,
+     [
+      "second-tab-tabr2",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Second"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "tab"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "TABR2"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Second"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "tab"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "TWR2."
+     }
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "references",
+      [
+       "unnumbered"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "References"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "refs",
+      [],
+      []
+     ],
+     []
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "appendix-appendix",
+      [
+       "unnumbered"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "(APPENDIX)"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "Appendix"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "extra",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Extra"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Appendix"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "APR1."
+     }
+    ]
+   }
+  ],
+  "log": [],
+  "markdown": {
+   "(ref:cupcap)": [
+    {
+     "t": "Str",
+     "c": "(ref:cupcap)"
+    }
+   ],
+   "Cooling curves CAPR1.": [
+    {
+     "t": "Str",
+     "c": "Cooling"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "curves"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "CAPR1."
+    }
+   ]
+  }
+ }
+}

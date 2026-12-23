@@ -1,0 +1,3569 @@
+{
+ "pandoc": "3.10",
+ "from": "quarto.lua-smart",
+ "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+ "source-sha256": "b93d84120e7ca506b011532d46286629475d8d27cea60f98f3bb8dee721fecd9",
+ "pieces-sha256": "5c4aeafd8e4d6ea222729beb5ef0b62c641ca4463a87787180983b191821c8b4",
+ "tree": {
+  "pandoc-api-version": [
+   1,
+   23,
+   1,
+   2
+  ],
+  "meta": {
+   "abstract": {
+    "t": "MetaBlocks",
+    "c": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "We"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "measured"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "how"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "fast"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "coffee"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "cools"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "in"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Strong",
+        "c": [
+         {
+          "t": "Str",
+          "c": "four"
+         }
+        ]
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "cup"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "types."
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ABSQ1"
+       }
+      ]
+     }
+    ]
+   },
+   "author": {
+    "t": "MetaList",
+    "c": [
+     {
+      "t": "MetaMap",
+      "c": {
+       "affiliations": {
+        "t": "MetaList",
+        "c": [
+         {
+          "t": "MetaMap",
+          "c": {
+           "department": {
+            "t": "MetaInlines",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Physics"
+             }
+            ]
+           },
+           "name": {
+            "t": "MetaInlines",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Northfield"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "University"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "AFFQ1"
+             }
+            ]
+           }
+          }
+         }
+        ]
+       },
+       "corresponding": {
+        "t": "MetaBool",
+        "c": true
+       },
+       "email": {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "ada@example.org"
+         }
+        ]
+       },
+       "name": {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Ada"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Quill"
+         }
+        ]
+       },
+       "orcid": {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "0000-0002-1825-0097"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "t": "MetaMap",
+      "c": {
+       "affiliations": {
+        "t": "MetaList",
+        "c": [
+         {
+          "t": "MetaMap",
+          "c": {
+           "name": {
+            "t": "MetaInlines",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Southmere"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "Institute"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "AFFQ2"
+             }
+            ]
+           }
+          }
+         }
+        ]
+       },
+       "name": {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Ben"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "Okafor"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   },
+   "bibliography": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "refs.bib"
+     }
+    ]
+   },
+   "crossref": {
+    "t": "MetaMap",
+    "c": {
+     "fig-prefix": {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Fig."
+       }
+      ]
+     }
+    }
+   },
+   "date": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "2026-03-14"
+     }
+    ]
+   },
+   "execute": {
+    "t": "MetaMap",
+    "c": {
+     "echo": {
+      "t": "MetaBool",
+      "c": false
+     }
+    }
+   },
+   "format": {
+    "t": "MetaMap",
+    "c": {
+     "html": {
+      "t": "MetaMap",
+      "c": {
+       "code-fold": {
+        "t": "MetaBool",
+        "c": true
+       }
+      }
+     },
+     "pdf": {
+      "t": "MetaMap",
+      "c": {
+       "documentclass": {
+        "t": "MetaInlines",
+        "c": [
+         {
+          "t": "Str",
+          "c": "article"
+         }
+        ]
+       }
+      }
+     }
+    }
+   },
+   "keywords": {
+    "t": "MetaList",
+    "c": [
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "heat"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "transfer"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "KWQ1"
+       }
+      ]
+     },
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "insulation"
+       }
+      ]
+     }
+    ]
+   },
+   "lang": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "en-GB"
+     }
+    ]
+   },
+   "number-sections": {
+    "t": "MetaBool",
+    "c": true
+   },
+   "subtitle": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "field"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "study"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "SUBQ1"
+     }
+    ]
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Thermal"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "decay"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "of"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "coffee"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "insulated"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cups"
+     }
+    ]
+   },
+   "toc": {
+    "t": "MetaBool",
+    "c": true
+   }
+  },
+  "blocks": [
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "sec-intro",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Introduction"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Newton"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "described"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cooling"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "newton1701",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "NormalCitation"
+         },
+         "citationNoteNum": 1,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "[@newton1701]"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fourier1822",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 2,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@fourier1822"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "gave"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "heat"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "equation"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "newton1701",
+         "citationPrefix": [
+          {
+           "t": "Str",
+           "c": "see"
+          }
+         ],
+         "citationSuffix": [
+          {
+           "t": "Str",
+           "c": ","
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "p."
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "4"
+          }
+         ],
+         "citationMode": {
+          "t": "NormalCitation"
+         },
+         "citationNoteNum": 3,
+         "citationHash": 0
+        },
+        {
+         "citationId": "fourier1822",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "NormalCitation"
+         },
+         "citationNoteNum": 3,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "[see"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "@newton1701,"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "p."
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "4;"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "@fourier1822]"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "Fourier's"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "book"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fourier1822",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "SuppressAuthor"
+         },
+         "citationNoteNum": 4,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "[-@fourier1822]"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "long."
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "short"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "note"
+     },
+     {
+      "t": "Note",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Inline"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "note"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "words"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "FNQ1."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "longer"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "one."
+     },
+     {
+      "t": "Note",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "First"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "paragraph"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "of"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "the"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "long"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "note"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "FNQ2."
+         }
+        ]
+       },
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Second"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "paragraph"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "of"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "the"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "long"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "note"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "FNQ3."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "Methods"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "are"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "sec-methods",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 7,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@sec-methods"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "main"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "result"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "thm-decay",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 8,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@thm-decay"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "SmallCaps",
+      "c": [
+       {
+        "t": "Str",
+        "c": "small"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "capitals"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "SCQ1"
+       }
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Span",
+      "c": [
+       [
+        "",
+        [
+         "mark"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "highlight"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "HLQ1"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Underline",
+      "c": [
+       {
+        "t": "Str",
+        "c": "underlined"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ULQ1"
+       }
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Strikeout",
+      "c": [
+       {
+        "t": "Str",
+        "c": "struck"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "words"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "SKQ1"
+       }
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "H"
+     },
+     {
+      "t": "Subscript",
+      "c": [
+       {
+        "t": "Str",
+        "c": "2"
+       }
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "O"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "x"
+     },
+     {
+      "t": "Superscript",
+      "c": [
+       {
+        "t": "Str",
+        "c": "2"
+       }
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "link"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "LKQ1"
+        }
+       ],
+       [
+        "https://quarto.org",
+        "Link title LTQ1"
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "sec-methods",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Methods"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     2,
+     [
+      "cups",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Cups"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Figure",
+    "c": [
+     [
+      "fig-cup",
+      [],
+      []
+     ],
+     [
+      null,
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "The"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "cup"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "we"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "used"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "CAPQ1."
+         }
+        ]
+       }
+      ]
+     ],
+     [
+      {
+       "t": "Plain",
+       "c": [
+        {
+         "t": "Image",
+         "c": [
+          [
+           "",
+           [],
+           [
+            [
+             "width",
+             "60%"
+            ],
+            [
+             "fig-alt",
+             "A brown cup ALTQ1."
+            ]
+           ]
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "The"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "cup"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "we"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "used"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "CAPQ1."
+           }
+          ],
+          [
+           "cup.png",
+           ""
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "fig-pair",
+      [],
+      [
+       [
+        "layout-ncol",
+        "2"
+       ]
+      ]
+     ],
+     [
+      {
+       "t": "Figure",
+       "c": [
+        [
+         "fig-a",
+         [],
+         []
+        ],
+        [
+         null,
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "Left"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "cup"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "SUBQ2"
+            }
+           ]
+          }
+         ]
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Image",
+            "c": [
+             [
+              "",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "Left"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "cup"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "SUBQ2"
+              }
+             ],
+             [
+              "a.png",
+              ""
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Figure",
+       "c": [
+        [
+         "fig-b",
+         [],
+         []
+        ],
+        [
+         null,
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "Right"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "cup"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "SUBQ3"
+            }
+           ]
+          }
+         ]
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Image",
+            "c": [
+             [
+              "",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "Right"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "cup"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "SUBQ3"
+              }
+             ],
+             [
+              "b.png",
+              ""
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Two"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "cups"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "side"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "by"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "side"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "PAIRQ1."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fig-cup",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 9,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@fig-cup"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "shows"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cup,"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fig-a",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 10,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@fig-a"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "shows"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "one"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "of"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "pair"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fig-pair",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 11,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@fig-pair"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Table",
+    "c": [
+     [
+      "tbl-data",
+      [],
+      []
+     ],
+     [
+      null,
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Measured"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "rates"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "TCAPQ1."
+         }
+        ]
+       }
+      ]
+     ],
+     [
+      [
+       {
+        "t": "AlignLeft"
+       },
+       {
+        "t": "ColWidthDefault"
+       }
+      ],
+      [
+       {
+        "t": "AlignRight"
+       },
+       {
+        "t": "ColWidthDefault"
+       }
+      ],
+      [
+       {
+        "t": "AlignRight"
+       },
+       {
+        "t": "ColWidthDefault"
+       }
+      ]
+     ],
+     [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Cup"
+             }
+            ]
+           }
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Start"
+             },
+             {
+              "t": "Space"
+             },
+             {
+              "t": "Str",
+              "c": "(°C)"
+             }
+            ]
+           }
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Rate"
+             }
+            ]
+           }
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       0,
+       [],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Steel"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "CELLQ1"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "90"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "0.02"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Paper"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "85"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "0.03"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      [
+       "",
+       [],
+       []
+      ],
+      []
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "tbl-data",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 12,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@tbl-data"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "lists"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "rates."
+     }
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      []
+     ],
+     "#| label: fig-curve\n#| fig-cap: \"Cooling curves CAPQ2.\"\nplot(times, temps)"
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "r",
+       "cell"
+      ],
+      []
+     ],
+     "#| label: tbl-fit\n#| tbl-cap: \"The fitted model TCAPQ2.\"\nknitr::kable(fit)"
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "The"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "model"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Math",
+      "c": [
+       {
+        "t": "DisplayMath"
+       },
+       "\nT(t) = T_a + (T_0 - T_a)\\,e^{-kt}\n"
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "{#eq-newton}"
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "where"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Math",
+      "c": [
+       {
+        "t": "InlineMath"
+       },
+       "k"
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "rate;"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "see"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "eq-newton",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 13,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@eq-newton"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fig-curve",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 14,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "@fig-curve"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "callout-note"
+      ],
+      [
+       [
+        "title",
+        "Note title CTQ1"
+       ]
+      ]
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Callout"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "CWQ1."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "callout-tip"
+      ],
+      [
+       [
+        "collapse",
+        "true"
+       ]
+      ]
+     ],
+     [
+      {
+       "t": "Header",
+       "c": [
+        2,
+        [
+         "tip-heading-ctq2",
+         [],
+         []
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "Tip"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "heading"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "CTQ2"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Tip"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "CWQ2."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "thm-decay",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Header",
+       "c": [
+        2,
+        [
+         "decay-thq1",
+         [],
+         []
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "Decay"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "THQ1"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Every"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "cup"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "cools"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "toward"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "the"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "room"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "THQ2."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "proof"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "The"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "proof"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "PRQ1."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "OrderedList",
+    "c": [
+     [
+      3,
+      {
+       "t": "Decimal"
+      },
+      {
+       "t": "Period"
+      }
+     ],
+     [
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Third"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "item"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "OLQ1"
+         }
+        ]
+       }
+      ],
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Fourth"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "item"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "OLQ2"
+         }
+        ]
+       },
+       {
+        "t": "BulletList",
+        "c": [
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "nested"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "bullet"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "NBQ1"
+            }
+           ]
+          }
+         ]
+        ]
+       }
+      ]
+     ]
+    ]
+   },
+   {
+    "t": "DefinitionList",
+    "c": [
+     [
+      [
+       {
+        "t": "Str",
+        "c": "Term"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "DTQ1"
+       }
+      ],
+      [
+       [
+        {
+         "t": "Plain",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Definition"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "words"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "DDQ1"
+          }
+         ]
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "t": "BulletList",
+    "c": [
+     [
+      {
+       "t": "Plain",
+       "c": [
+        {
+         "t": "Str",
+         "c": "☐"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "An"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "open"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "task"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "TKQ1"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "t": "Plain",
+       "c": [
+        {
+         "t": "Str",
+         "c": "☒"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "A"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "done"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "task"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "TKQ2"
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "BlockQuote",
+    "c": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Quoted"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "words"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "BQQ1."
+       }
+      ]
+     },
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "---"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "An"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "author"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ATQ1"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "python"
+      ],
+      [
+       [
+        "filename",
+        "fit.py"
+       ]
+      ]
+     ],
+     "def fit(t): return t  # CODEQ1"
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     4,
+     [
+      "a-deep-heading-hdq1",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "A"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "deep"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "heading"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "HDQ1"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "under"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "deep"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "heading."
+     },
+     {
+      "t": "LineBreak"
+     },
+     {
+      "t": "Str",
+      "c": "After"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "a"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "hard"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "break"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "HBQ1."
+     }
+    ]
+   },
+   {
+    "t": "LineBlock",
+    "c": [
+     [
+      {
+       "t": "Str",
+       "c": "Line"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "block"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "words"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "LBQ1"
+      }
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "    indented"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "line"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "LBQ2"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "panel-tabset"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Header",
+       "c": [
+        2,
+        [
+         "tab-one-tabq1",
+         [],
+         []
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "Tab"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "one"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "TABQ1"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "First"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "tab"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "TWQ1."
+        }
+       ]
+      },
+      {
+       "t": "Header",
+       "c": [
+        2,
+        [
+         "tab-two-tabq2",
+         [],
+         []
+        ],
+        [
+         {
+          "t": "Str",
+          "c": "Tab"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "two"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "TABQ2"
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Second"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "tab"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "TWQ2."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "column-margin"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Margin"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "MGQ1."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "with"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "an"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "aside"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Span",
+      "c": [
+       [
+        "",
+        [
+         "aside"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "Aside"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ASQ1"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Span",
+      "c": [
+       [
+        "",
+        [
+         "shortcode"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "{{<"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "pagebreak"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": ">}}"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "mermaid",
+       "cell"
+      ],
+      []
+     ],
+     "flowchart LR\n  A[Hot MMQ1] --> B[Cold]"
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Web"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "only"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "HVQ1."
+     }
+    ]
+   },
+   {
+    "t": "RawBlock",
+    "c": [
+     "html",
+     "<!-- A comment the author keeps -->"
+    ]
+   },
+   {
+    "t": "HorizontalRule"
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "references",
+      [
+       "unnumbered"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "References"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "refs",
+      [],
+      []
+     ],
+     []
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "extra-tables",
+      [
+       "appendix"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Extra"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "tables"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Appendix"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "APQ1."
+     }
+    ]
+   }
+  ],
+  "log": [
+   {
+    "line": 163,
+    "type": "QuartoPassageLeftOut",
+    "words": ".content-visible when-format=\"pdf\""
+   }
+  ],
+  "markdown": {
+   "Cooling curves CAPQ2.": [
+    {
+     "t": "Str",
+     "c": "Cooling"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "curves"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "CAPQ2."
+    }
+   ],
+   "The fitted model TCAPQ2.": [
+    {
+     "t": "Str",
+     "c": "The"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "fitted"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "model"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "TCAPQ2."
+    }
+   ],
+   "Note title CTQ1": [
+    {
+     "t": "Str",
+     "c": "Note"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "title"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "CTQ1"
+    }
+   ]
+  }
+ }
+}
