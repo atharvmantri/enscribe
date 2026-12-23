@@ -20,7 +20,7 @@ import { VOCABULARY } from '@enscribejs/ehtml';
 import { makeTag, isEnscribeTag } from '../../core/tag.js';
 import { plainWords } from './plain-words.js';
 import { tagnamesInCategory } from './vocab-categories.js';
-import { markMadeFrom } from '../../core/emd-from.js';
+import { markWithLink } from '../../core/emd-from.js';
 
 // The three section tagnames, in canonical nesting order (outermost first).
 export const SECTION_TAGNAMES = Object.freeze(['section', 'sub-section', 'sub-sub-section']);
@@ -150,7 +150,7 @@ export function titleFromOwnContent(node) {
   const own = Array.isArray(node.content) ? node.content : [];
   const inline = own.flatMap((n) => (n?.type === 'paragraph' ? (n.children ?? []) : [n]));
   // The title's own tag, when the document was read from HTML (ehtml-spelling.md, "The link"): its link rides here.
-  return markMadeFrom(makeTag(TITLE_TAGNAME_MAP.get(node.tagname), inline), { data: { emdFrom: node.data?.emdTitleFrom } });
+  return markWithLink(makeTag(TITLE_TAGNAME_MAP.get(node.tagname), inline), node.data?.emdTitleFrom);
 }
 
 const childrenOf = (node) => (Array.isArray(node?.content) ? node.content : (Array.isArray(node?.children) ? node.children : []));

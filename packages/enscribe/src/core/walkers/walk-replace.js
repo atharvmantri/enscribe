@@ -24,7 +24,7 @@
 
 import { isEnscribeTag } from '../tag.js';
 import { descendCarried } from './cell-descent.js';
-import { carryLink } from '../emd-from.js';
+import { markMadeFrom } from '../emd-from.js';
 
 /**
  * Walk a node array in-place, replacing enscribeTag nodes of a given tagname.
@@ -48,7 +48,7 @@ function walkReplaceNodes(nodes, tagname, process) {
     const node = nodes[i];
     if (isEnscribeTag(node, tagname)) {
       // What stands in a node's place carries its link (ehtml-spelling.md, "The link"): a reference's link, a note's marker.
-      const replacements = carryLink(node, process(node));
+      const replacements = markMadeFrom(process(node), node);
       nodes.splice(i, 1, ...replacements);
       i += replacements.length;
     } else {

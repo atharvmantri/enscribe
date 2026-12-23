@@ -27,7 +27,7 @@ import { parse as readCsvRecords } from 'csv-parse/browser/esm/sync';
 import { extractFrameableChildren, renderFrameable } from '../lib/frameable.js';
 import { convertChildren } from '../lib/ast-helpers.js';
 import { opensWithTag } from '../../core/tag.js';
-import { markMadeFrom } from '../../core/emd-from.js';
+import { markWithLink } from '../../core/emd-from.js';
 
 // ─── Format parsers ───────────────────────────────────────────────────────────
 
@@ -517,8 +517,7 @@ export function tableHandler(state, node, _vocab) {
   if (node._htmlTable) {
     // Rows an author wrote in HTML: the table element is the author's own <table>, and carries its link
     // (data.emdBodyFrom; ehtml-spelling.md, "The link"). The tag adds no element of its own around it.
-    const authorsTable = { data: { emdFrom: node.data?.emdBodyFrom } };
-    return markMadeFrom(renderFrameable({
+    return markWithLink(renderFrameable({
       node,
       kind: 'table',
       bodyHast: buildHtmlTableBodyHast(state, node, node._htmlTable),
@@ -528,7 +527,7 @@ export function tableHandler(state, node, _vocab) {
       titleHast,
       computedNumber: node.computedNumber ?? null,
       scope: node._scope ?? null,
-    }), authorsTable);
+    }), node.data?.emdBodyFrom);
   }
 
   // Carried cells. Either the gate read a Markdown table's rows (#280, #478), or the

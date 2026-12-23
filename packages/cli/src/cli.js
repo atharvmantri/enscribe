@@ -452,12 +452,12 @@ function parseCommandArgs(args) {
   return opts;
 }
 
-/** Read the input file, turning fs errors into helpful messages. */
 /** Whether the command line reads a file as a document written in HTML: by its ending, `.html` or `.htm`. */
 function isHtmlDocument(input) {
   return /\.html?$/i.test(input ?? '');
 }
 
+/** Read the input file, turning fs errors into helpful messages. */
 function readInput(input) {
   if (!input) throw new CliError('no input file given (expected an .emd file)');
   try {

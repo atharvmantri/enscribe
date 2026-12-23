@@ -25,6 +25,8 @@ import { FLOW_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../interpret
 import { TITLE_TAGNAME_MAP, SECTION_DEPTH_MAP, SECTION_TAGNAMES } from '../interpreter/lib/section-kinds.js';
 import { parseCiteInterior } from '../interpreter/lib/cite-items.js';
 import { ejectsFromParagraph } from '../interpreter/lib/split-block-paragraphs.js';
+import { APPARATUS_TAGS } from '../interpreter/lib/apparatus-allowlists.js';
+import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
 
 // Rule 3 (ehtml-spelling.md, "Names"): a tag Enscribe acts on is written with this prefix.
 const OWN = 'emd-';
@@ -76,6 +78,16 @@ export function enscribeKeyOf(el) {
 const META_TYPE = VOCABULARY.meta.enscribe_attributes.kwargs.type;
 const ROOTS = new Set(META_TYPE.values.filter((key) => VOCABULARY[key]?.html_name && !VOCABULARY[key]['requires-context']));
 const ROOT_NAMES = [...ROOTS].map((key) => `<${VOCABULARY[key].html_name}>`).join(' or ');
+
+/** The HTML names of the tags Enscribe acts on (rule 3), a book part's kinds included: the one list of them. */
+export function enscribeNames() {
+  return new Set([...NAMES.keys()].filter((name) => name.startsWith(OWN)));
+}
+
+/** The HTML names of a document's roots (`<emd-article>`, `<emd-book>`), from the vocabulary. */
+export function rootNames() {
+  return [...ROOTS].map((key) => VOCABULARY[key].html_name);
+}
 
 /**
  * Read an HTML file's text: its elements, with their lines, read into the shorthand's tree.
@@ -162,7 +174,7 @@ function readBlocks(kids, reader) {
   };
   for (const kid of kids ?? []) {
     if (isLeftOut(kid)) continue;
-    if (after && !isBlankText(kid) && !isOutline(kid)) {
+    if (after && !isBlankText(kid) && !isOutline(kid) && !standsApart(kid)) {
       say(reader, `What follows </${after.tagName}> joins that section in Enscribe's tree, which ends a section only where the next one starts: write it inside the section, or begin a section for it.`, null, kid, 'after-section');
       after = null;
     }
@@ -174,6 +186,9 @@ function readBlocks(kids, reader) {
   close();
   return out;
 }
+
+/** Whether a tag stands apart from the sections: the apparatus and the back matter, which structuring sets aside. */
+const standsApart = (el) => el.type === 'element' && (APPARATUS_TAGS.has(NAMES.get(el.tagName)?.key) || BACK_MATTER_TAGS.has(NAMES.get(el.tagName)?.key));
 
 /** Whether an element is a section or a book part: a tag whose content is its title. */
 const isOutline = (el) => el.type === 'element' && TITLE_TAGNAME_MAP.has(NAMES.get(el.tagName)?.key);

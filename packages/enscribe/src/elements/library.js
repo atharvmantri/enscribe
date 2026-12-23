@@ -20,15 +20,19 @@ import { VFile } from 'vfile';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { buildRenderingPipeline, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../interpreter/index.js';
 import { ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
-import { readElements, enscribeKeyOf } from './read-elements.js';
+import { readElements, enscribeKeyOf, enscribeNames, rootNames } from './read-elements.js';
+import { INLINE_TAGNAMES } from '../interpreter/lib/content-model.js';
 import { compartmentsOf } from './compartments.js';
 
 // Where the bundle was loaded from, when it is loaded: Enscribe's stylesheet stands beside it, as in a live folder.
 const LOADED_FROM = typeof document !== 'undefined' ? document.currentScript?.src ?? null : null;
 
-// The one rule the library adds to each compartment: the tag's own box steps aside, so the compartment stands in the
-// page's flow as today's page does. Enscribe's stylesheet does the rest, inside the compartment as on today's page.
+// The rules the library adds to each compartment. The tag's own box steps aside, so the compartment stands in the
+// page's flow as today's page does; Enscribe's stylesheet does the rest, inside the compartment as on today's page.
+// A tag a link can point to, one with an id that does not sit in a line of text, keeps a block box of its own: a
+// browser scrolls to no element that has no box.
 const HOST_RULE = ':host { display: contents; }';
+const TARGET_RULE = ':host([id]) { display: block; }';
 
 /**
  * Make each Enscribe tag of the page a custom element, and work out the page.
@@ -41,7 +45,7 @@ const HOST_RULE = ':host { display: contents; }';
  * @returns {{ whenRead: () => Promise<void> }} `whenRead` settles when the page has been read and worked out
  */
 export function defineElements(options = {}) {
-  const doc = options.document ?? document;
+  const doc = document;
   const at = (url) => new URL(url, doc.baseURI).href;
   const library = new Library(doc, {
     stylesheet: at(options.stylesheet ?? new URL('default.css', LOADED_FROM ?? doc.baseURI).href),
@@ -58,18 +62,6 @@ export function defineElements(options = {}) {
   }
   library.ask();
   return { whenRead: () => library.whenRead() };
-}
-
-/** The HTML names of the tags Enscribe acts on: each `emd-` name of the vocabulary, a book part's kinds included. */
-function enscribeNames() {
-  const names = new Set();
-  for (const [key, entry] of Object.entries(VOCABULARY)) {
-    if (entry._sourceFile !== `${key}.md`) continue;
-    for (const name of [entry.html_name, ...(entry.shorthand_expansions ?? []).map((e) => e.html_name)]) {
-      if (name && enscribeKeyOf({ type: 'element', tagName: name })) names.add(name);
-    }
-  }
-  return names;
 }
 
 class Library {
@@ -121,9 +113,8 @@ class Library {
 
   /** The page's documents: each outermost element whose name is the vocabulary's name for a class of document. */
   roots() {
-    const classes = new Set(VOCABULARY.meta.enscribe_attributes.kwargs.type.values);
-    const names = [...enscribeNames()].filter((name) => classes.has(enscribeKeyOf({ type: 'element', tagName: name })));
-    return [...this.doc.querySelectorAll(names.join(','))].filter((el) => !el.parentElement?.closest(names.join(',')));
+    const names = rootNames().join(',');
+    return [...this.doc.querySelectorAll(names)].filter((el) => !el.parentElement?.closest(names));
   }
 
   /** Enscribe's stylesheet, KaTeX's (its fonts are the document's) and the fonts', in the page's head, once each. */
@@ -147,10 +138,8 @@ class Library {
     // 2. Today's page, with the links.
     const proc = buildRenderingPipeline(this.settings.engine);
     proc.stringify(proc.runSync(tree, file), file);
-    const page = file.data[ENSCRIBE_PAGE_TREE];
-    if (!page) return;
     // 3. Each tag's compartment.
-    const result = compartmentsOf(nodes, page);
+    const result = compartmentsOf(nodes, file.data[ENSCRIBE_PAGE_TREE]);
     // 4. Into the page. What an earlier reading added goes first.
     for (const old of root.querySelectorAll('[data-emd-added]')) old.remove();
     const added = new Map();
@@ -161,16 +150,14 @@ class Library {
       tag.append(...list.children.map((n) => this.build(n)));
       added.set(list.link, tag);
     }
-    for (const list of result.added) element(list.into)?.append(added.get(list.link));
-    for (const [link, children] of result.lists) element(link)?.append(...children.map((n) => this.build(n)));
+    for (const list of result.added) element(list.into).append(added.get(list.link));
+    for (const [link, children] of result.lists) element(link).append(...children.map((n) => this.build(n)));
     for (const [link, { compartment, slots }] of result.tags) {
       const host = element(link);
-      if (!host) continue;
       const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-      shadow.replaceChildren(...this.styles(), ...compartment.map((n) => this.build(n)));
+      shadow.replaceChildren(...this.styles(nodes[link]), ...compartment.map((n) => this.build(n)));
       for (const slot of slots) {
-        const place = shadow.querySelector(slot.name ? `slot[name="${slot.name}"]` : 'slot:not([name])');
-        place?.assign(...slot.shows.map(element).filter(Boolean));
+        shadow.querySelector(slot.name ? `slot[name="${slot.name}"]` : 'slot:not([name])').assign(...slot.shows.map(element));
       }
     }
     // 5. The messages, each with the tag as the author wrote it and the element itself.
@@ -182,8 +169,8 @@ class Library {
     }
   }
 
-  /** Each compartment's stylesheets: Enscribe's and KaTeX's, which a page's stylesheet does not reach, and the host rule. */
-  styles() {
+  /** Each compartment's stylesheets: Enscribe's and KaTeX's, which a page's stylesheet does not reach, and the host's rules. */
+  styles(el) {
     const links = [this.settings.stylesheet, this.settings.katexCss].map((href) => {
       const link = this.doc.createElement('link');
       link.rel = 'stylesheet';
@@ -191,7 +178,7 @@ class Library {
       return link;
     });
     const style = this.doc.createElement('style');
-    style.textContent = HOST_RULE;
+    style.textContent = INLINE_TAGNAMES.has(enscribeKeyOf(el)) ? HOST_RULE : `${HOST_RULE}\n${TARGET_RULE}`;
     return [...links, style];
   }
 

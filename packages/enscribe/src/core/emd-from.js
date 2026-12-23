@@ -2,7 +2,7 @@
 //
 // The reader of HTML documents numbers each element and each piece of text it reads, in the order of the file, and
 // gives each tree node it makes from one that number as `data.emdFrom`. Every step keeps the numbers of the nodes
-// it keeps. A step that puts new nodes in a node's place gives them the node's number (`carryLink`). The page's
+// it keeps. A step that puts new nodes in a node's place gives them the node's number (`markMadeFrom`). The page's
 // writer gives each HTML node it makes from a tree node that node's number (`marking`, around every handler of the
 // HTML conversion). `hast-util-to-html` never writes `data`, so the page Enscribe makes today does not change; a
 // tree read from the shorthand has no numbers at all. The library reads the numbers to find each tag's parts
@@ -26,7 +26,20 @@ export const linkOf = (node) => node?.data?.emdFrom;
  * @returns {T} `made`, unchanged but for the links
  */
 export function markMadeFrom(made, from) {
-  const link = linkOf(from);
+  return markWithLink(made, linkOf(from));
+}
+
+/**
+ * Give the nodes made from something the link it has, when it has one: the link a tree node keeps for a part of it, such
+ * as a section's title (`data.emdTitleFrom`) or a table's own rows (`data.emdBodyFrom`). A node that already carries
+ * a link keeps it.
+ *
+ * @template T
+ * @param {T} made - the node, or the nodes
+ * @param {number|undefined} link
+ * @returns {T} `made`, unchanged but for the links
+ */
+export function markWithLink(made, link) {
   if (link === undefined) return made;
   for (const node of Array.isArray(made) ? made : [made]) {
     if (node && typeof node === 'object' && linkOf(node) === undefined) node.data = { ...node.data, emdFrom: link };
@@ -41,13 +54,3 @@ export function markMadeFrom(made, from) {
  * @returns {Function}
  */
 export const marking = (handler) => (state, node, parent) => markMadeFrom(handler(state, node, parent), node);
-
-/**
- * A step that puts new nodes in a node's place gives them its link: a reference's link, a note's marker, the list
- * that stands where the author placed its tag.
- *
- * @param {object} from - the node replaced
- * @param {object[]} replacements - the nodes that stand in its place
- * @returns {object[]} `replacements`
- */
-export const carryLink = (from, replacements) => markMadeFrom(replacements, from);

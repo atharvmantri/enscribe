@@ -146,6 +146,25 @@ export async function run_tests() {
     assert.deepEqual(unreached, [], `links of the library's page that reach no element: ${unreached.join(', ')}`);
     const excused = linksA.filter((l) => !l.reaches).map((l) => `${l.href} (${listed(l.href)[1]})`);
     console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, but ${excused.length}: ${excused.join('; ') || 'none'}`);
+    // Following a link scrolls to its target: the target's box comes to the top of the window, or the page scrolls as
+    // far as it goes. A tag with no box of its own is scrolled to by no browser.
+    await library.setViewport({ width: 760, height: 300 });
+    const followed = await library.eval(async (hrefs) => {
+      const out = [];
+      for (const href of hrefs) {
+        location.hash = '';
+        window.scrollTo(0, 0);
+        location.hash = href.slice(1);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        const top = document.getElementById(decodeURIComponent(href.slice(1))).getBoundingClientRect().top;
+        const atEnd = window.scrollY + window.innerHeight >= document.scrollingElement.scrollHeight - 1;
+        out.push({ href, scrolled: window.scrollY > 0 && (Math.abs(top) < 2 || atEnd) });
+      }
+      return out;
+    }, linksA.filter((l) => l.reaches).map((l) => l.href));
+    const unscrolled = followed.filter((f) => !f.scrolled).map((f) => f.href);
+    assert.deepEqual(unscrolled, [], `following these links scrolls to nothing: ${unscrolled.join(', ')}`);
+    console.log(`PASS: following each of the ${followed.length} links that reach an element scrolls to it`);
 
     // c. The page's own tags are the file's.
     const file = readFileSync(join(EHTML, 'tea.html'), 'utf8');
