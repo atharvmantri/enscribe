@@ -1,5 +1,6 @@
 ---
 semantic_role: endnotes
+html_name: emd-endnotes
 category: block-prose
 semantic_family: aside
 authoring: generated

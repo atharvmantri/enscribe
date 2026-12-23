@@ -1,5 +1,6 @@
 ---
 semantic_role: email
+html_name: emd-email
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

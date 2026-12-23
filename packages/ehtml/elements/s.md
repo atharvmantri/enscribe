@@ -1,5 +1,6 @@
 ---
 semantic_role: s
+html_name: s
 category: inline-formatting
 source_position: inline
 semantic_family: emphasis-and-marking

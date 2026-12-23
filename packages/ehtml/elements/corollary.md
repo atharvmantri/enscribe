@@ -1,5 +1,6 @@
 ---
 semantic_role: corollary
+html_name: emd-corollary
 category: theorem-family
 id_prefix: cor
 semantic_family: formal-statements

@@ -1,5 +1,6 @@
 ---
 semantic_role: abbr
+html_name: abbr
 category: inline-formatting
 source_position: inline
 semantic_family: emphasis-and-marking

@@ -1,5 +1,6 @@
 ---
 semantic_role: remark
+html_name: emd-remark
 category: theorem-family
 id_prefix: rem
 semantic_family: formal-statements

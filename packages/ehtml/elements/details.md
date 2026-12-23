@@ -1,5 +1,6 @@
 ---
 semantic_role: details
+html_name: details
 category: block-prose
 semantic_family: aside
 html_output:

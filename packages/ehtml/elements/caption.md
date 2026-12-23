@@ -1,5 +1,6 @@
 ---
 semantic_role: caption
+html_name: emd-caption
 category: frameables
 semantic_family: exhibit
 html_output:

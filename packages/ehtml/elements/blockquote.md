@@ -1,5 +1,6 @@
 ---
 semantic_role: blockquote
+html_name: blockquote
 category: block-prose
 semantic_family: quotation-and-sourcing
 html_output:

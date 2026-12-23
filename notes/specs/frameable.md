@@ -110,9 +110,12 @@ figure-as-pipe-caption form. `<fig src=e.png | Words.>` is a picture
 captioned `Words.`, and `<fig | <table …>…</table> A line.>` has a caption
 holding the table and the line. To make a table a figure's body and a line
 its caption, give the caption apart: `<fig caption="A line." | <table …>…</table>>`.
-A member whose body is opaque (a drawing, a data table, a diagram, a
+A member whose body is opaque (a drawing, a diagram, a
 minipage) takes its caption only from `caption=`, read as content: what it
-holds is kept as written, or read as a document of its own. A `<caption>` written at the
+holds is kept as written, or read as a document of its own. A data table
+takes it from `caption=` or from a `<caption>` that opens its body, its rows
+following as text (ruled 2026-12-22; `ehtml-spelling.md`, "Tables"; not built
+yet, #676). A `<caption>` written at the
 start of such a body is therefore not its caption, and it is never silent
 (#668). The gate's frameable step, where every frameable's caption is
 settled (`settleFrameable`), flags it on both channels, as a Markdown

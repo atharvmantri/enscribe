@@ -1,5 +1,6 @@
 ---
 semantic_role: frame
+html_name: emd-frame
 category: frameables
 id_prefix: fig
 semantic_family: exhibit

@@ -1,5 +1,6 @@
 ---
 semantic_role: bibliography
+html_name: emd-bibliography
 category: citations-and-references
 semantic_family: quotation-and-sourcing
 authoring: generated

@@ -1,5 +1,6 @@
 ---
 semantic_role: library
+html_name: emd-library
 category: storage-hosts
 semantic_family: stores
 html_output:

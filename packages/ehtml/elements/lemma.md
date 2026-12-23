@@ -1,5 +1,6 @@
 ---
 semantic_role: lemma
+html_name: emd-lemma
 category: theorem-family
 id_prefix: lem
 semantic_family: formal-statements

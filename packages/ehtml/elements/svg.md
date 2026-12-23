@@ -1,5 +1,6 @@
 ---
 semantic_role: svg
+html_name: emd-svg
 category: frameables
 id_prefix: fig
 semantic_family: exhibit
