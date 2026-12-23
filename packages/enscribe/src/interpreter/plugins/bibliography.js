@@ -190,7 +190,7 @@ function findBibWithParent(root) {
 // so book-structuring keeps it in the book-part instead of routing it to back-matter —
 // see master-document.md §Citations). Distinct from the document-wide one in <book-back>.
 // Returns one { unit, parent, index } per book-part holding a <bibliography>.
-function findChapterPlacedBibliographies(treeChildren) {
+export function findChapterPlacedBibliographies(treeChildren) {
   const out = [];
   for (const unit of findBookPartUnits(treeChildren)) {
     const at = findBibWithParent(unit);
@@ -209,20 +209,33 @@ function findChapterPlacedBibliographies(treeChildren) {
 function collectChapterCiteKeys(unit, cslById) {
   const ordered = [];
   const seen = new Set();
+  for (const marker of citeMarkersWithin(unit)) {
+    for (const raw of String(marker.kwargs?.keys ?? '').split(',')) {
+      const key = raw.trim();
+      if (key && cslById.has(key) && !seen.has(key)) { seen.add(key); ordered.push(key); }
+    }
+  }
+  return ordered;
+}
+
+/**
+ * The citations' markers inside a subtree, in the document's order: also in a table's cells and a box's body, which
+ * stand on their node apart from its content. The chapter's list asks it (collectChapterCiteKeys), and so does the
+ * citation step, which formats a chapter's citations with that chapter's list (cite-resolution.js, #763).
+ * @param {object} unit
+ * @returns {object[]}
+ */
+export function citeMarkersWithin(unit) {
+  const out = [];
   const visitAll = (nodes) => { for (const c of nodes) visit(c); };
   const visit = (node) => {
     if (node == null) return;
-    if (isEnscribeTag(node, '__cite-marker')) {
-      for (const raw of String(node.kwargs?.keys ?? '').split(',')) {
-        const key = raw.trim();
-        if (key && cslById.has(key) && !seen.has(key)) { seen.add(key); ordered.push(key); }
-      }
-    }
+    if (isEnscribeTag(node, '__cite-marker')) out.push(node);
     for (const held of [node.content, node.children, node.minipageResolved]) if (Array.isArray(held)) visitAll(held);
     descendCarried(node, visitAll);
   };
   visit(unit);
-  return ordered;
+  return out;
 }
 
 // ─── Plugin ───────────────────────────────────────────────────────────────────

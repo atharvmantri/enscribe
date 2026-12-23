@@ -66,6 +66,10 @@ function walkReplaceNodes(nodes, tagname, process) {
       // and the handler reads the same array. Shared with discover.js (#170).
       // No-op without a stamp → byte-identical.
       descendCarried(node, (inline) => walkReplaceNodes(inline, tagname, process));
+      // A box's resolved body stands where the box stands (minipage.md, "Citations"): a box's citations are the
+      // document's, which the document resolves here, in its order (#763). By the time the document walks, the box's
+      // own run has replaced its cross-references and notes, so the other walks find nothing there to replace.
+      if (Array.isArray(node.minipageResolved)) walkReplaceNodes(node.minipageResolved, tagname, process);
       i++;
     }
   }

@@ -927,16 +927,13 @@ export function enscribeRendering(options = {}) {
             // resolves <cite> against the DOCUMENT's library — the parent's
             // citation index, shared BY REFERENCE, deliberately:
             //   - `cite`/`style` are read-only lookups;
-            //   - `order` is MUTATED by the child's cite-resolution, so a boxed
-            //     cite joins the document's first-cited order. This is the
-            //     "boxed cites feed the bibliography" contract (#411): the
-            //     document's list holds the works of `citations.order`
-            //     (bibliography.js, #155) — replacing this with a copy would
-            //     leave a work cited only in a box out of the list. Do NOT
-            //     copy. (Known nuance: the deferred phase runs before parent
-            //     cite-resolution, so boxed cites claim earlier order slots than
-            //     textually-earlier document cites: in a numbered style the
-            //     list holds them first; an author-date style sorts by name.)
+            //   - the box's run resolves no citation: the document resolves the
+            //     box's citations where the box stands, with its own and in its
+            //     order (cite-resolution.js; walkReplace reaches the box's
+            //     resolved body; #763), so a boxed cite joins the document's
+            //     first-cited `order` at the box's place and feeds the document's
+            //     list (#411, bibliography.js, #155). The index is still seeded:
+            //     the box's guards read it.
             // The seal elsewhere is unchanged: notes stay box-local (LaTeX
             // seals footnotes), cross-references stay one-way read-through, and a boxed
             // <library> is prohibited (minipage-guard, the #410 flag family).
