@@ -8,13 +8,14 @@
 // numbered counter. Entries are keyed by id within a type; ids are either
 // author-provided or auto-generated as "${type}-${sequence}".
 //
-// Entry shape: { type, id, number, numbered, data }
+// Entry shape: { type, id, number, numbered, data, position }
 //   type     — the registry type string (e.g. "equation")
 //   id       — the entry's id (author-provided or auto-generated)
 //   number   — undefined before numberRegistry() runs; sequential number after;
 //              null for entries with numbered:false (deliberately unnumbered)
 //   numbered — whether this entry participates in the visible sequence
 //   data     — caller-supplied payload
+//   position — the position of the tree node it was registered with (assign's `node`), or null
 //
 // Entries whose id contains ":" are also indexed in the cross-type label index
 // so that xref-resolution can look them up without knowing the type.
@@ -40,7 +41,7 @@ import { ENSCRIBE_REGISTRY } from './file-data-keys.js';
  *   every registerable that flows through the shared registry gets the one policy;
  *   transient/child registries (tests, the minipage/site read-through children) stay
  *   sink-less — box-local ids are #267-scoped, and the site-registry merge has its own
- *   collision story (deferred on #403).
+ *   collision story (deferred on #403; the missing warning on a website's page is #927).
  * @returns {object} registry with assign, lookup, entries, findByLabel, reset
  */
 export function createRegistry({ onCollision } = {}) {
@@ -66,13 +67,13 @@ export function createRegistry({ onCollision } = {}) {
      *
      * Entries whose id contains ":" are added to the cross-type label index.
      *
-     * Returns the full entry `{ type, id, number, numbered, data }`.
+     * Returns the full entry `{ type, id, number, numbered, data, position }`.
      *
      * @param {string} type - e.g., "note", "equation", "figure"
      * @param {string|null|undefined} providedId - author-specified id, or null
      * @param {{ numbered?: boolean, data?: object, node?: object }} [opts] - `node`: the tree node the entry is
      *   about; the entry keeps its position
-     * @returns {{ type: string, id: string, number: undefined, numbered: boolean, data: object }}
+     * @returns {{ type: string, id: string, number: undefined, numbered: boolean, data: object, position: object|null }}
      */
     assign(type, providedId, { numbered = true, data = {}, node = null } = {}) {
       const t = ensure(type);
