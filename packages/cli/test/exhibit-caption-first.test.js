@@ -105,6 +105,25 @@ test('lift keeps a caption set aside beside caption= first in the body, as writt
   }
 });
 
+// Review of the branch, finding 1: the writer put a line ending after a caption it wrote back into the body, which a
+// body that went on on the caption's line did not have (reply 12), and a drawing's SVG then changed.
+test('lift writes a caption back into the body with the rest of its line after it, as written: the same page, the same text each run (review 1)', () => {
+  for (const source of [
+    `${HEAD}<svg #fig:a viewBox="0 0 10 10" caption="Attr" | <caption | Body><circle cx="5" cy="5" r="4" />>\n`,
+    `${HEAD}<svg #fig:a viewBox="0 0 10 10" |\n<caption>\nFirst para.\n\nSecond para.\n</caption><circle cx="5" cy="5" r="4" />\n>\n`,
+    // Its SVG ends with a line ending: lift writes a drawing whose SVG holds a line break in the long form, which ends
+    // the SVG with one (as on main, caption or none; reported).
+    `${HEAD}<svg #fig:a viewBox="0 0 10 10" | <caption | One><caption | Two><circle cx="5" cy="5" r="4" />\n>\n`,
+    `${HEAD}<table csv #tab:a caption="Attr" | <caption | Body>crop,yield\nWheat,3.1>\n`,
+  ]) {
+    for (const target of ['canonical', 'shorthand']) {
+      const once = write(source, target);
+      assert.equal(write(once, target), once, `${target}: the same text the second time`);
+      assert.equal(page(once), page(source), `${target}: the same page\n${once}`);
+    }
+  }
+});
+
 test('lift keeps a <caption> further down where it is, and it reads back to the same page', () => {
   for (const source of [
     `${HEAD}<svg #fig:a viewBox="0 0 100 100" |\n${CIRCLE}\n<caption | Late>\n>\n`,
