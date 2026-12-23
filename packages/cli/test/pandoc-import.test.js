@@ -2483,6 +2483,7 @@ export function run_tests() {
       cellNode('fig-ev, fig.cap="Not drawn.", eval=FALSE', 'plot(ev)'),
       cellNode('', '#| label: inc\n#| fig-cap: "Not shown."\n#| include: false\nplot(inc)'),
       cellNode('hide, fig.cap="Hidden.", fig.show=\'hide\'', 'plot(hide)'),
+      cellNode('kept, fig.cap="None kept.", fig.keep=\'none\'', 'plot(kept)'),
       cellNode('fig-three, fig.cap=paste("Computed", n)', 'plot(three)'),
       cellNode('five, fig.cap="Plain caption."', 'plot(five)'),
       { t: 'Para', c: [S('See'), SP, S('Figures'), SP, S('@ref(fig:four),'), SP, S('@ref(fig:fig-three)'), SP, S('and'), SP, S('@ref(fig:five).')] },
@@ -2492,12 +2493,37 @@ export function run_tests() {
       `each chunk with a caption that shows its picture is a figure, and no other: ${JSON.stringify(computedFigs.map((f) => f.id))}`);
     const four = JSON.stringify(computedFigs[0]);
     assert.ok(four.includes('fig.cap=paste(\\"Computed\\", \\"caption\\")') && !four.includes('"Computed caption'), `the code of the caption stays among the kept options, and gives no words: ${four}`);
-    assert.equal(tagged(computed, 'code-block').length, 7, 'every chunk keeps its listing: the chunk with no caption and the three that show no picture stand alone');
+    assert.equal(tagged(computed, 'code-block').length, 8, 'every chunk keeps its listing: the chunk with no caption and the four that show no picture stand alone');
     const computedPage = String(renderArticleTreeFile(structuredClone(computed), { assetsDir: FIXTURES }));
     assert.deepEqual([...computedPage.matchAll(/Figure (\d)\.<\/figure-label>/g)].map((m) => m[1]), ['1', '2', '3'], `the page prints Figures 1, 2 and 3, as bookdown does: ${(computedPage.match(/Figure \d\.[^]{0,80}/g) ?? []).join(' | ')}`);
     assert.ok(/Figure 3\.\s*(?:<\/[^>]+>\s*)*Plain caption\./.test(computedPage), 'the figure with a plain caption is Figure 3, as bookdown prints it');
     assert.deepEqual([...computedPage.matchAll(/class="ref"[^>]*>(\d+)</g)].map((m) => m[1]), ['1', '2', '3'], 'and the references print 1, 2 and 3');
     console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures, and bookdown\'s figure numbers, whatever a caption is written as and with chunks that show no picture (replies 59, 60 and 61, #838, #883)');
+  }
+
+  // A Quarto paper whose figure cells say that no picture is shown keeps Quarto's figure numbers. Quarto 1.11.9 makes no
+  // figure of such a cell, and a reference to it stays unresolved (measured 2026-12-22, every option in the option lines
+  // and in the header; ruled 2026-12-22, reply 62, #888). The test is the one bookdown's row asks ("Whether a cell shows a
+  // picture").
+  {
+    const cell = (options, code) => ({ t: 'CodeBlock', c: [['', ['r', 'cell'], options ? [['options', options]] : []], code] });
+    const cite = (key, n) => ({ t: 'Cite', c: [[{ citationId: key, citationPrefix: [], citationSuffix: [], citationMode: { t: 'NormalCitation' }, citationNoteNum: n, citationHash: 0 }], [S(`@${key}`)]] });
+    const paper = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [S('Hidden pictures')] } }, blocks: [
+      { t: 'Para', c: [S('See'), SP, cite('fig-ev', 1), S(','), SP, cite('fig-inc', 2), S(','), SP, cite('fig-hide', 3), SP, S('and'), SP, cite('fig-keep', 4), S(','), SP, S('then'), SP, cite('fig-shown', 5), S('.')] },
+      cell('', '#| label: fig-ev\n#| fig-cap: "Eval false."\n#| eval: false\nplot(1)'),
+      cell('fig-inc, fig.cap="Include false.", include=FALSE', 'plot(2)'),
+      cell('', '#| label: fig-hide\n#| fig-cap: "Show hide."\n#| fig-show: hide\nplot(3)'),
+      cell('fig-keep, fig.cap="Keep none.", fig.keep=\'none\'', 'plot(4)'),
+      cell('', '#| label: fig-shown\n#| fig-cap: "Shown."\nplot(5)'),
+    ] }, { table: 'quarto', onDropped: () => {} });
+    assert.deepEqual(tagged(paper, 'fig').map((f) => f.id), ['fig:shown'], `only the cell that shows its picture is a figure: ${JSON.stringify(tagged(paper, 'fig').map((f) => f.id))}`);
+    assert.equal(tagged(paper, 'code-block').length, 5, 'every cell keeps its listing');
+    const page = String(renderArticleTreeFile(structuredClone(paper), { assetsDir: FIXTURES }));
+    assert.deepEqual([...page.matchAll(/Figure (\d)\.<\/figure-label>/g)].map((m) => m[1]), ['1'], `the page prints Figure 1 alone, as Quarto does: ${(page.match(/Figure \d\.[^]{0,80}/g) ?? []).join(' | ')}`);
+    assert.ok(/Figure 1\.\s*(?:<\/[^>]+>\s*)*Shown\./.test(page), 'the cell that shows its picture is Figure 1');
+    assert.equal([...page.matchAll(/class="ref-error"/g)].length, 4, 'each reference to a cell that shows no picture finds nothing, as Quarto leaves it unresolved');
+    assert.ok(/class="ref">Figure 1</.test(page), 'and the reference to the figure prints Figure 1');
+    console.log('PASS: pandoc-import — a Quarto paper whose figure cells show no picture keeps Quarto\'s figure numbers (reply 62, #888)');
   }
 
   // Quarto's forms in an `.Rmd` are read as Quarto reads them, beside bookdown's (ruled 2026-12-22, #838; interchange.md,

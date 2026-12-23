@@ -45025,6 +45025,23 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "quarto-cell-caption-code",
+          "from": "CellCaptionCode",
+          "example": "```{r}\n#| label: fig-probe\n#| fig-cap: !expr paste(\"A\", \"probe\")\nplot(1)\n```",
+          "disposition": "none",
+          "message": "A caption written as R code is not run, so its figure has a number and no caption.",
+          "limit": "language",
+          "note": "One line for each cell, naming it and the line its caption is written on, its header's or its option line's: \"…: `fig-probe` (line 5).\" A cell with no label is named by its line alone. The figure is the figure row's (`quarto-cell-fig`; in an `.Rmd`, `bookdown-figure-chunk`), and the code stays among the cell's kept options, so that an export writes it back. A cell that makes no figure, because it has no figure's label in a `.qmd` or its options say that no picture is shown, has no such line.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CellCaptionCode",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "quarto-callout-note",
           "from": "Div.callout-note",
           "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
@@ -45496,11 +45513,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "quarto-cell-fig",
           "from": "CodeBlock.cell",
-          "variant": "whose options give a figure's label (`label: fig-…`)",
+          "variant": "whose options give a figure's label (`label: fig-…`), and do not say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`, `fig-keep: none`): whether the code draws a picture, or how many, cannot be known without running it",
           "example": "```{python}\n#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)\n```",
           "disposition": "maps",
           "to": "fig[id]",
-          "note": "Read as the labelled block Quarto would have round it, `::: {#fig-…}`, its caption `fig-cap`: the figure holding the cell's listing, labelled and captioned, as that block comes in (`quarto-fig`). The label and the caption leave the listing; its other options stay. A cell's options are its header's and its option lines', the line's winning. The cell's own line (`cell`) says it is not run.",
+          "note": "Read as the labelled block Quarto would have round it, `::: {#fig-…}`, its caption `fig-cap`: the figure holding the cell's listing, labelled and captioned, as that block comes in (`quarto-fig`). The label and the caption leave the listing; its other options stay. A cell's options are its header's and its option lines', the line's winning. The cell's own line (`cell`) says it is not run. A cell whose options say that no picture is shown is no figure and stays a listing, as Quarto makes no figure of it, by the one test bookdown's row asks too (ruled 2026-12-22, reply 62, #888). A caption written as R code gives the figure no caption, and `quarto-cell-caption-code` says so.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -50249,6 +50266,24 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "quarto",
         },
         {
+          "id": "quarto-cell-caption-code",
+          "from": "CellCaptionCode",
+          "example": "```{r}\n#| label: fig-probe\n#| fig-cap: !expr paste(\"A\", \"probe\")\nplot(1)\n```",
+          "disposition": "none",
+          "message": "A caption written as R code is not run, so its figure has a number and no caption.",
+          "limit": "language",
+          "note": "One line for each cell, naming it and the line its caption is written on, its header's or its option line's: \"…: `fig-probe` (line 5).\" A cell with no label is named by its line alone. The figure is the figure row's (`quarto-cell-fig`; in an `.Rmd`, `bookdown-figure-chunk`), and the code stays among the cell's kept options, so that an export writes it back. A cell that makes no figure, because it has no figure's label in a `.qmd` or its options say that no picture is shown, has no such line.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CellCaptionCode",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
           "id": "quarto-callout-note",
           "from": "Div.callout-note",
           "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
@@ -51799,11 +51834,11 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "bookdown-figure-chunk",
           "from": "CodeBlock.cell",
-          "variant": "whose options give a caption, `fig.cap`, as words or as R code, and do not say that no picture is shown (`eval=FALSE`, `include=FALSE`, `fig.show='hide'`): whether the code draws a picture, or how many, cannot be known without running it",
+          "variant": "whose options give a caption, `fig.cap`, as words or as R code, and do not say that no picture is shown (`eval=FALSE`, `include=FALSE`, `fig.show='hide'`, `fig.keep='none'`): whether the code draws a picture, or how many, cannot be known without running it",
           "example": "```{r probe, fig.cap=\"A probe figure.\"}\nplot(1)\n```",
           "disposition": "maps",
           "to": "fig",
-          "note": "Every chunk with a caption is a figure, whatever it is named, as bookdown numbers it, so a bookdown paper keeps bookdown's figure numbers (ruled 2026-12-22, reply 61, #883). A chunk whose options say that no picture is shown, in its header or its option lines, the line's winning, is no figure, whatever its caption, and stays a listing, as knitr shows no plot of it (Ariel's addition to reply 61). Whether the code draws a picture, or how many, cannot be known without running it: the import makes one figure of each other chunk with a caption. The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. A caption written as R code gives no words, since the import runs no code: the figure has its number and no caption, the code stays among the chunk's kept options, and `bookdown-caption-code` says so. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk named as Quarto names a figure (`fig-flow`) meets `rmarkdown-cell-fig` too: the two make one figure, labelled by Quarto's map (`fig:flow`), and bookdown's label for it (`fig:fig-flow`) reaches it too, so a bookdown paper keeps its references (ruled 2026-12-22, reply 59, #838).",
+          "note": "Every chunk with a caption is a figure, whatever it is named, as bookdown numbers it, so a bookdown paper keeps bookdown's figure numbers (ruled 2026-12-22, reply 61, #883). A chunk whose options say that no picture is shown, in its header or its option lines, the line's winning, is no figure, whatever its caption, and stays a listing, as knitr shows no plot of it (Ariel's addition to reply 61), by the one test Quarto's row asks too (reply 62, #888). Whether the code draws a picture, or how many, cannot be known without running it: the import makes one figure of each other chunk with a caption. The figure is labelled `fig:` and the chunk's label, as bookdown labels it, and holds the chunk's listing, its options kept, where the picture would be. A caption written as R code gives no words, since the import runs no code: the figure has its number and no caption, the code stays among the chunk's kept options, and the Quarto table's `quarto-cell-caption-code` says so. The chunk also takes `cell`, whose line says the code is not run, so what it draws is not on the page. A chunk named as Quarto names a figure (`fig-flow`) meets `rmarkdown-cell-fig` too: the two make one figure, labelled by Quarto's map (`fig:flow`), and bookdown's label for it (`fig:fig-flow`) reaches it too, so a bookdown paper keeps its references (ruled 2026-12-22, reply 59, #838).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -51823,7 +51858,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "rmarkdown-cell-fig",
           "from": "CodeBlock.cell",
-          "variant": "whose options give a figure's label (`label: fig-…`)",
+          "variant": "whose options give a figure's label (`label: fig-…`), and do not say that no picture is shown (`eval: false`, `include: false`, `fig-show: hide`, `fig-keep: none`): whether the code draws a picture, or how many, cannot be known without running it",
           "example": "```{r}\n#| label: fig-probe\n#| fig-cap: \"A probe caption.\"\nplot(probe)\n```",
           "disposition": "maps",
           "to": "fig[id]",
@@ -51846,23 +51881,6 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
-            },
-          },
-        },
-        {
-          "id": "bookdown-caption-code",
-          "from": "CellCaptionCode",
-          "example": "```{r probe, fig.cap=paste(\"A\", \"probe\")}\nplot(1)\n```",
-          "disposition": "none",
-          "message": "A caption written as R code is not run, so its figure has a number and no caption.",
-          "limit": "language",
-          "note": "One line for each chunk, naming it and the line its caption is written on, its header's or its option line's: \"…: `probe` (line 3).\" A chunk with no label is named by its line alone. The figure is `bookdown-figure-chunk`'s, and the code stays among the chunk's kept options, so that an export writes it back. A chunk whose options say that no picture is shown makes no figure, and has no such line.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "CellCaptionCode",
-              "classes": [],
-              "attrs": [],
             },
           },
         },
