@@ -851,6 +851,15 @@ function doImport(opts, diag) {
     diag?.report(file);
     throw new CliError(e.message);
   }
+  return importAst(ast, opts, file, diag, table);
+}
+
+/**
+ * What `enscribe import` makes of Pandoc's tree once Pandoc has read the file: the `.emd` (`--emd`) or the page, with
+ * what the run loses said on `file`, and the pictures the file holds inside. One step for the command and for a tool
+ * that imports a stored tree as the command does (scripts/gen-samples.mjs, documentation.md "Real papers, imported").
+ */
+export function importAst(ast, opts, file, diag, table = tableFor(opts.input, opts.from)) {
   // Paths an import writes (notes/specs/interchange.md): relative to the folder of the `.emd`, which
   // is -o's, or the current folder for standard output; the HTML path reads them from the source's.
   // `-o` that names no plain file (a link, a device such as /dev/stdout) is standard output, as for the render.

@@ -52,7 +52,7 @@
 import { heldPictureNames } from '../src/picture-files.js';
 import { wordFile } from './word-file.js';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -149,6 +149,41 @@ export function restatedTextSha256(from, text) {
 }
 /** The record's field for it, where there is one. */
 const restatedField = (hash) => (hash ? { 'restated-sha256': hash } : {});
+
+/** A file `enscribe import` reads: one whose format the importer can tell from its name. */
+export function isPandocSource(name) {
+  try { detectFormat(name); return true; } catch { return false; }
+}
+
+/** The files a stored tree's source pastes in (#665, #674) that are gone, or changed since the tree was made. */
+export function changedIncludes(source, stored) {
+  return Object.entries(stored['included-sha256'] ?? {}).filter(([path, hash]) => {
+    const file = resolve(dirname(source), path); // a child's path that starts with `/` stands as it is (#674)
+    return !existsSync(file) || sourceSha256(file) !== hash;
+  }).map(([path]) => path);
+}
+
+/**
+ * Why a stored tree is not the one its source, the files it pastes in, its reader, the filters and the table make today,
+ * or null. The read-back guard asks it of every stored tree, and the real papers' check (scripts/gen-samples.mjs) of
+ * each paper's. Whether this machine's Pandoc gives the same tree is asked apart, where the Pandoc that made it is here.
+ */
+export function staleBecause(source, stored) {
+  if (!existsSync(source)) return 'its source is gone (delete the tree, or put the source back)';
+  if (sourceSha256(source) !== stored['source-sha256']) return 'the source changed after its tree was made';
+  const changed = changedIncludes(source, stored);
+  if (changed.length > 0) return `a file it includes changed after its tree was made (${changed.join(', ')})`;
+  if (isPandocSource(source) && detectFormat(source) !== stored.from) return `its tree was read with -f ${stored.from}, and import reads it with -f ${detectFormat(source)}`;
+  if ((stored['reader-sha256'] ?? null) !== readerSha256(stored.from)) return `its tree was made by another version of the reader ${stored.from}`;
+  // The pictures a file holds inside are named in its record by the filter that wrote them out (#677).
+  if ((stored['media-filter-sha256'] ?? null) !== mediaFilterSha256(stored.from)) return 'its pictures were written out by another version of the filter, or before it';
+  if ((stored['left-out-filter-sha256'] ?? null) !== leftOutFilterSha256(stored.from)) return 'what Pandoc leaves out of it was said by another version of the filter, or before it';
+  if ((stored['pieces-sha256'] ?? null) !== piecesSha256(stored.from, stored.tree)) return 'the LaTeX or the attributes\' Markdown written in it was read by another version of the filters or the macro file, or not read';
+  if (!Array.isArray(stored.tree?.log)) return 'its tree was made before Pandoc\'s log was kept beside it';
+  if ((stored['macros-sha256'] ?? null) !== macrosSha256(treeTable(source, stored.from))) return 'its tree was read with another macro file than its table\'s';
+  if ((stored['restated-sha256'] ?? null) !== restatedSha256(stored.from, source)) return 'its tree was made of other restated forms than the importer gives Pandoc now';
+  return null;
+}
 
 /** The table `enscribe import` reads `source` by, when Pandoc reads it with `from`: its ending's, where that is its reader, else that of the format `from` names. */
 export function treeTable(source, from) {

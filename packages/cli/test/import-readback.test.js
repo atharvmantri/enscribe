@@ -32,17 +32,17 @@
 import { picturesFolder } from '../src/picture-files.js';
 import assert from 'node:assert';
 import { fileURLToPath } from 'node:url';
-import { basename, dirname, extname, join, relative, resolve, sep } from 'node:path';
+import { basename, dirname, extname, join, relative, sep } from 'node:path';
 import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { SaxesParser } from 'saxes';
-import { convertPandoc, detectFormat, tableFor } from '../src/pandoc-import.js';
+import { convertPandoc, tableFor } from '../src/pandoc-import.js';
 import { importJats } from '../src/jats-import/index.js';
 import { VFile } from 'vfile';
 import { writeImported } from '../src/cli.js';
 import { THREW, brokenLaws, judgeRegistry, render } from './round-trip-law.js';
 import { renderArticleTreeFile } from '../src/render-document.js';
-import { FIXTURES_DIR, TREE_SUFFIX, filesUnder, storedTrees, sourceSha256, readerSha256, mediaFilterSha256, leftOutFilterSha256, piecesSha256, macrosSha256, restatedSha256, treeTable, pandocVersion, makeTree, treeText, readRowTrees, readerOfFrame, framedPandocExample, writeRowProbeFiles, pandocTables, ownRows, rowTreeKey } from './make-pandoc-trees.mjs';
+import { FIXTURES_DIR, TREE_SUFFIX, filesUnder, storedTrees, staleBecause, isPandocSource, pandocVersion, makeTree, treeText, readRowTrees, readerOfFrame, framedPandocExample, writeRowProbeFiles, pandocTables, ownRows, rowTreeKey } from './make-pandoc-trees.mjs';
 import { CLASSES as REGISTER_CLASSES } from './register-roundtrip.known-failures.js';
 import { CLASSES as READBACK_CLASSES, KNOWN_FAILURES } from './import-readback.known-failures.js';
 
@@ -83,25 +83,12 @@ export function errorMarks(html) {
 // one, an importer prints them to the console. Where they go does not change the tree.
 const onDropped = () => {};
 
-/** A file `enscribe import` reads: one whose format the importer can tell from its name. */
-function isPandocSource(name) {
-  try { detectFormat(name); return true; } catch { return false; }
-}
-
 function rootElement(xml) {
   let root = null;
   const parser = new SaxesParser();
   parser.on('opentag', (tag) => { root ??= tag.name; });
   parser.write(xml).close();
   return root;
-}
-
-/** The files pasted into a stored tree's source (#665) that are gone, or not the ones its tree was made from. */
-function changedIncludes(source, stored) {
-  return Object.entries(stored['included-sha256'] ?? {}).filter(([path, hash]) => {
-    const file = resolve(dirname(source), path); // a child's path that starts with `/` stands as it is (#674)
-    return !existsSync(file) || sourceSha256(file) !== hash;
-  }).map(([path]) => path);
 }
 
 /** The stored-tree checks of the header. Prints one line for trees it could not compare. */
@@ -113,18 +100,8 @@ function checkStoredTrees(trees) {
     const source = treePath.slice(0, -TREE_SUFFIX.length);
     const text = readFileSync(treePath, 'utf8');
     const stored = JSON.parse(text);
-    if (!existsSync(source)) problems.push(`${docName(treePath)}: its source is gone (delete the tree, or put the source back)`);
-    else if (sourceSha256(source) !== stored['source-sha256']) problems.push(`${docName(source)}: the source changed after its tree was made`);
-    else if (changedIncludes(source, stored).length > 0) problems.push(`${docName(source)}: a file it includes changed after its tree was made (${changedIncludes(source, stored).join(', ')})`);
-    else if (isPandocSource(source) && detectFormat(source) !== stored.from) problems.push(`${docName(source)}: its tree was read with -f ${stored.from}, and import reads it with -f ${detectFormat(source)}`);
-    else if ((stored['reader-sha256'] ?? null) !== readerSha256(stored.from)) problems.push(`${docName(source)}: its tree was made by another version of the reader ${stored.from}`);
-    // The pictures a file holds inside are named in its record by the filter that wrote them out (#677).
-    else if ((stored['media-filter-sha256'] ?? null) !== mediaFilterSha256(stored.from)) problems.push(`${docName(source)}: its pictures were written out by another version of the filter, or before it`);
-    else if ((stored['left-out-filter-sha256'] ?? null) !== leftOutFilterSha256(stored.from)) problems.push(`${docName(source)}: what Pandoc leaves out of it was said by another version of the filter, or before it`);
-    else if ((stored['pieces-sha256'] ?? null) !== piecesSha256(stored.from, stored.tree)) problems.push(`${docName(source)}: the LaTeX or the attributes' Markdown written in it was read by another version of the filters or the macro file, or not read`);
-    else if (!Array.isArray(stored.tree?.log)) problems.push(`${docName(source)}: its tree was made before Pandoc's log was kept beside it`);
-    else if ((stored['macros-sha256'] ?? null) !== macrosSha256(treeTable(source, stored.from))) problems.push(`${docName(source)}: its tree was read with another macro file than its table's`);
-    else if ((stored['restated-sha256'] ?? null) !== restatedSha256(stored.from, source)) problems.push(`${docName(source)}: its tree was made of other restated forms than the importer gives Pandoc now`);
+    const stale = staleBecause(source, stored);
+    if (stale) problems.push(`${docName(existsSync(source) ? source : treePath)}: ${stale}`);
     else if (stored.pandoc !== here) notCompared[stored.pandoc] = (notCompared[stored.pandoc] ?? 0) + 1;
     else if (treeText(makeTree(source, stored.from)) !== text) problems.push(`${docName(source)}: Pandoc ${here} gives another tree now`);
   }

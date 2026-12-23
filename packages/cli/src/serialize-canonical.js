@@ -797,8 +797,9 @@ function fenceOf(node, block, where, { languageOnly = false } = {}) {
 // line of the code (after at most three spaces, as a closing fence may), and never shorter than
 // three: a fence ends at such a line as long as its own, so a shorter fence would end the block
 // at a fence its code shows (escape-rules-spec.md, "Writing text back"; #641). It is the rule of
-// Pandoc's writer.
-function fence(lang, value) {
+// Pandoc's writer. Exported for the docs pages a script writes in Markdown (scripts/gen-samples.mjs), so a code block
+// there is fenced by the same rule.
+export function fence(lang, value) {
   const longest = Math.max(0, ...[...value.matchAll(/^ {0,3}(`+)/gm)].map((m) => m[1].length));
   const ticks = '`'.repeat(Math.max(3, longest + 1));
   return ticks + (lang ?? '') + '\n' + value + '\n' + ticks;
