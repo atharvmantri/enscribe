@@ -63,7 +63,7 @@ jats_counterpart:
     <config> is decomposed at JATS export — relevant settings affect how
     the export is generated; they don't appear in JATS output.
 shorthand_examples:
-  - source: '<config citation-style=author-year number-sections=true />'
+  - source: '<config citation-style=vancouver number-sections=true />'
     ehtml: ''
     notes: |
       The authoring form for <config> is kwargs. Settings are read at the
@@ -109,7 +109,7 @@ The element is processed during a discovery pass before body rendering. This mea
 Operational settings that affect processing or rendering:
 
 - **Output formats**: which targets the build produces (HTML, PDF, JATS, presentation).
-- **Citation style**: how citations are rendered (numbered, author-year, footnote).
+- **Citation style**: how citations are rendered: a CSL style that citation-js has (`cite.md`, "Citation styles").
 - **Numbering style**: how figures, equations, sections are numbered.
 - **Note position**: the document-level note render mode (`bottom` / `margin`).
 - **Bibliography source**: external bibliography file reference.
@@ -144,7 +144,7 @@ For the common case of a paper with simple settings, kwargs on `<article>` are s
 For documents with richer configuration, a `<config>` element gathers the settings as kwargs:
 
 ```
-<config citation-style=author-year number-sections=true number-figures=true number-tables=true show-source=true />
+<config citation-style=vancouver number-sections=true number-figures=true number-tables=true show-source=true />
 ```
 
 ## Structured configuration (future)
@@ -191,7 +191,7 @@ For most documents, a single `<config>` block at the back is the cleanest patter
 **Minimal config (most papers).**
 
 ```
-<config citation-style=author-year number-sections=true />
+<config citation-style=vancouver number-sections=true />
 
 <data>
 <library src="refs.bib" />
@@ -204,7 +204,7 @@ Citation style and numbering ride as kwargs on `<config>`; the bibliography's re
 
 ```
 <config
-  citation-style=numbered
+  citation-style=vancouver
   number-sections=true
   number-figures=true
   number-tables=true
@@ -213,18 +213,18 @@ Citation style and numbering ride as kwargs on `<config>`; the bibliography's re
   parse-data-tables=true />
 ```
 
-**Per-document override.**
+**Two `<config>` tags.**
 
 ```
-<config citation-style=author-year />
+<config citation-style=harvard1 />
 
 <section | Introduction>
 Body content with citations.
 
-<config citation-style=numbered />
+<config citation-style=vancouver />
 ```
 
-A second `<config>` changes the citation style for citations declared after it. (This is a contrived example; most documents have one config and don't need overrides.)
+A document has one map of settings: a later `<config>` overrides an earlier one for the same setting, for the whole document (`notes/specs/interpreter.md`, "Later `<config>` blocks override earlier ones for the same key"). Here every citation is in `vancouver`, those before the second `<config>` too. Most documents have one `<config>`.
 
 ## Design context
 
