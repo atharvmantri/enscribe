@@ -455,7 +455,7 @@
       "id": "RQ-THM-M1",
       "area": "RQ-THM",
       "kind": "M",
-      "asserts": "each statement renders as its own element (`<theorem>`, `<lemma>`, `<corollary>`, `<proposition>`, `<definition>`, `<example>`, `<remark>`, `<proof>`), whose first child is its label element, `<{kind}-label>` (e.g. `<theorem-label>`, `<proof-label>`), then the body. The label is an element of its own, not a `<span>` with a class (`ehtml-naming.md`, \"Theorem-family elements\")."
+      "asserts": "each statement renders as its own element (`<theorem>`, `<lemma>`, `<corollary>`, `<proposition>`, `<definition>`, `<example>`, `<remark>`, `<proof>`), whose first child is its label element, `<{kind}-label>` (e.g. `<theorem-label>`, `<proof-label>`), followed by a space, then the body. The label is an element of its own, not a `<span>` with a class (`ehtml-naming.md`, \"Theorem-family elements\")."
     },
     {
       "id": "RQ-THM-M2",

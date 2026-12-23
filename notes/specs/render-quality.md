@@ -920,9 +920,9 @@ conventional theorem-environment look from mathematical typesetting.
 - **`RQ-THM-M1`** — each statement renders as its own element (`<theorem>`,
   `<lemma>`, `<corollary>`, `<proposition>`, `<definition>`, `<example>`,
   `<remark>`, `<proof>`), whose first child is its label element,
-  `<{kind}-label>` (e.g. `<theorem-label>`, `<proof-label>`), then the body.
-  The label is an element of its own, not a `<span>` with a class
-  (`ehtml-naming.md`, "Theorem-family elements").
+  `<{kind}-label>` (e.g. `<theorem-label>`, `<proof-label>`), followed by a
+  space, then the body. The label is an element of its own, not a `<span>` with
+  a class (`ehtml-naming.md`, "Theorem-family elements").
 - **`RQ-THM-M2`** — the label text is `Kind N.` when numbered, `Kind N (Name).`
   when a `name` kwarg is present, and `Kind.` (or `Kind (Name).`) when unnumbered,
   for every kind alike: a statement prints its word, with its number when it has

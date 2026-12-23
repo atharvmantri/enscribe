@@ -28,13 +28,14 @@
 // the diff of the stored results (#909).
 
 import assert from 'node:assert/strict';
+import { isDeepStrictEqual } from 'node:util';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
 import { PREDICATES } from './spec-data.mjs';
-import { EXHIBIT_LABELS, labelElementOf } from '../../src/interpreter/lib/frameable.js';
-import { STATEMENT_LABELS, THEOREM_PREFIXES } from '../../src/interpreter/handlers/theorem.js';
+import { EXHIBIT_LABELS } from '../../src/interpreter/lib/frameable.js';
+import { STATEMENT_LABELS, STATEMENTS } from '../../src/interpreter/handlers/theorem.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -44,8 +45,6 @@ const RESULTS_PATH = join(__dirname, 'results.json');
 const CSS = readFileSync(CSS_PATH, 'utf8');
 // The page's element for the shorthand's <meta>, the title block (#878), as the vocabulary names it.
 const TITLE_BLOCK = VOCABULARY.meta.html_output.element;
-// Each statement kind the theorem handler labels, with the word its label prints and its label element.
-const STATEMENTS = [...THEOREM_PREFIXES].map(([kind, word]) => ({ kind, word, label: labelElementOf(word) }));
 
 // Known divergences: predicate id → bug id. When an S/M checker fails AND the
 // failure has been verified as a genuine spec-vs-output gap (not a bad checker),
@@ -186,13 +185,14 @@ const M_CHECKS = {
   // literal text (no <span> element), so it is no longer a generic-implicit inline tag.
   'RQ-INL-M2': (h) => ['b', 'i', 'u', 's', 'sub', 'sup', 'q', 'kbd', 'var', 'samp', 'output', 'code']
     .every((t) => new RegExp(`<${t}[\\s>]`).test(h)),
-  // A statement's first child is its label element, <{kind}-label> (#909: not a <span> with a class), in a page that
-  // holds a theorem and a proof.
+  // A statement's first child is its label element, <{kind}-label> (#909: not a <span> with a class), followed by a
+  // space, in a page that holds a theorem and a proof. The statements are the handler's (STATEMENTS).
   'RQ-THM-M1': (h) => {
     const opened = ({ kind }) => [...h.matchAll(new RegExp(`<${kind}(?:\\s[^>]*)?>`, 'g'))];
     const present = STATEMENTS.filter((s) => opened(s).length);
+    const labelFirst = (s, m) => h.slice(m.index + m[0].length).match(new RegExp(`^\\s*<${s.label}>[\\s\\S]*?</${s.label}>\\s`));
     return ['theorem', 'proof'].every((kind) => present.some((s) => s.kind === kind)) &&
-      present.every((s) => opened(s).every((m) => h.slice(m.index + m[0].length).match(/^\s*<([a-z-]+)>/)?.[1] === s.label));
+      present.every((s) => opened(s).every((m) => labelFirst(s, m)));
   },
   // A statement's label prints its word, its number when it has one, and its name in parentheses when it has one:
   // "Theorem 1.", "Theorem 1 (Name).", "Theorem.", "Theorem (Name)." (#836). The name stands in an element of its own,
@@ -252,9 +252,8 @@ export function runHarness({ checks = {}, filed = FILED_BUGS } = {}) {
       ? { kind: 'S', pass: true }
       : { kind: 'S', pass: false, bug: filed[p.id] ?? '?' };
   }
-  // M predicates — run against fixtures that exercise them (per their cell markers).
-  // For each fixture, render once; for each M predicate with a checker, if the
-  // fixture markers reference that predicate's area, run the check.
+  // M predicates — run against the fixtures marked with cells. Each marked fixture is
+  // rendered once, and every M check runs on it.
   const fixtures = walkEmd(FIXTURES_DIR);
   const mImplemented = Object.keys(mChecks);
   for (const p of PREDICATES.filter((p) => p.kind === 'M')) {
@@ -268,7 +267,7 @@ export function runHarness({ checks = {}, filed = FILED_BUGS } = {}) {
     for (const id of mImplemented) {
       try {
         const pass = !!mChecks[id](html, f);
-        // last-writer-wins is fine; a predicate passes if it passes in a fixture
+        // a predicate passes if its check passes in any marked fixture; once passed, it stays passed
         if (!(id in results) || results[id].pass !== true) {
           results[id] = pass ? { kind: 'M', pass: true } : { kind: 'M', pass: false, bug: filed[id] ?? '?' };
         }
@@ -287,7 +286,8 @@ export function writeResults(results) {
 }
 
 // Standalone entry: run the harness, write results.json, report S-conformance. It
-// writes what the checks give, failing ones included; the test below judges them.
+// writes what the checks give, failing ones included; the test below judges them,
+// and this entry names any failing check that FILED_BUGS does not list.
 export function run() {
   const results = runHarness();
   writeResults(results);
@@ -295,24 +295,25 @@ export function run() {
   const sPass = s.filter(([, v]) => v.pass === true).length;
   const sFail = s.filter(([, v]) => v.pass === false).length;
   const sUntested = s.filter(([, v]) => v.status === 'untested').length;
-  console.log(`PASS: predicate-harness ran — S: ${sPass} pass, ${sFail} divergent, ${sUntested} untested (${s.length} total)`);
+  console.log(`predicate-harness wrote results.json — S: ${sPass} pass, ${sFail} divergent, ${sUntested} untested (${s.length} total)`);
+  const unlisted = Object.entries(results).filter(([id, v]) => v.pass === false && !FILED_BUGS[id]).map(([id]) => id);
+  if (unlisted.length) console.log(`  failing, and not listed in FILED_BUGS (the test fails on these): ${unlisted.join(', ')}`);
   const mUntested = Object.values(results).filter((v) => v.kind === 'M' && v.status === 'untested').length;
   console.log(`  M predicates: ${mUntested} untested (wired per-fixture as the catalog lands)`);
 }
 
-// Test-suite entry (run.js): runs the harness WITHOUT writing results.json (no
-// tree churn during tests), asserts every predicate produced a verdict, and fails
-// (#909; render-quality.md §16):
-//   - when a check fails and its predicate is not listed in FILED_BUGS;
-//   - when a listed predicate's check does not fail;
-//   - when the committed results.json is not what the harness gives now.
-// The options are the harness's own test's (harness-fails.test.js): `checks` and
-// `filed` go to runHarness, and `stored` stands in for the committed results.
-export function runForTest({ checks, filed = FILED_BUGS, stored } = {}) {
-  const results = runHarness({ checks, filed });
-  for (const p of PREDICATES) {
-    assert.ok(p.id in results, `predicate-harness produced no verdict for ${p.id}`);
-  }
+/**
+ * What is wrong with a run's verdicts (#909; render-quality.md §16), as one line each; none when all is well:
+ *   - a check fails and its predicate is not listed in `filed`;
+ *   - a listed predicate's check does not fail (the list holds only open gaps);
+ *   - the stored results are not the run's verdicts.
+ *
+ * @param {Record<string, object>} results - a run's verdicts (runHarness)
+ * @param {{ filed?: Record<string, string>, stored?: Record<string, object> }} [options] - the list of filed gaps
+ *   (FILED_BUGS) and the stored results (the committed results.json)
+ * @returns {string[]}
+ */
+export function judge(results, { filed = FILED_BUGS, stored = JSON.parse(readFileSync(RESULTS_PATH, 'utf8')) } = {}) {
   const problems = [];
   for (const [id, v] of Object.entries(results)) {
     if (v.pass === false && !filed[id]) problems.push(`${id} fails, and FILED_BUGS lists no issue for it: mend the page or the check, or file the gap and list it`);
@@ -320,13 +321,24 @@ export function runForTest({ checks, filed = FILED_BUGS, stored } = {}) {
   for (const [id, bug] of Object.entries(filed)) {
     if (results[id]?.pass !== false) problems.push(`${id} is listed in FILED_BUGS (${bug}), and its check does not fail: take it off the list`);
   }
-  const before = stored ?? JSON.parse(readFileSync(RESULTS_PATH, 'utf8'));
-  const changed = [...new Set([...Object.keys(results), ...Object.keys(before)])]
-    .filter((id) => JSON.stringify(results[id]) !== JSON.stringify(before[id]));
+  const changed = [...new Set([...Object.keys(results), ...Object.keys(stored)])].filter((id) => !isDeepStrictEqual(results[id], stored[id]));
   if (changed.length) {
     problems.push(`the stored results (test/coverage/results.json) are not what the harness gives for ${changed.join(', ')}: ` +
       'write them again with `node test/coverage/predicate-harness.mjs`, then the manifest with `node test/coverage/build-coverage.mjs`');
   }
+  return problems;
+}
+
+// Test-suite entry (run.js): runs the harness WITHOUT writing results.json (no
+// tree churn during tests), asserts every predicate produced a verdict, and fails
+// on anything judge() finds. `checks` stands in for the harness's own checks: the
+// harness's own test (harness-fails.test.js) breaks one on purpose.
+export function runForTest({ checks } = {}) {
+  const results = runHarness({ checks });
+  for (const p of PREDICATES) {
+    assert.ok(p.id in results, `predicate-harness produced no verdict for ${p.id}`);
+  }
+  const problems = judge(results);
   assert.equal(problems.length, 0, `predicate-harness:\n  ${problems.join('\n  ')}`);
   const s = Object.values(results).filter((v) => v.kind === 'S');
   const m = Object.values(results).filter((v) => v.kind === 'M' && v.pass !== null);
