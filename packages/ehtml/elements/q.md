@@ -1,5 +1,6 @@
 ---
 semantic_role: q
+html_name: q
 category: inline-formatting
 source_position: inline
 semantic_family: quotation-and-sourcing

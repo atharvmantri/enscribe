@@ -1,5 +1,6 @@
 ---
 semantic_role: lost
+html_name: emd-lost
 category: inline-formatting
 source_position: inline
 semantic_family: emphasis-and-marking

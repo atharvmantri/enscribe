@@ -1,5 +1,6 @@
 ---
 semantic_role: dd
+html_name: dd
 category: block-prose
 semantic_family: formal-statements
 html_output:

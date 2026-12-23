@@ -1,5 +1,6 @@
 ---
 semantic_role: aside
+html_name: emd-aside
 category: block-prose
 id_prefix: box
 semantic_family: aside

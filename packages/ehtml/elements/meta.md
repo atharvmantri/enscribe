@@ -1,5 +1,6 @@
 ---
 semantic_role: meta
+html_name: emd-meta
 category: structured-data-containers
 semantic_family: declarations-and-metadata
 html_output:

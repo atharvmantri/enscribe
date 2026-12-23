@@ -1,5 +1,6 @@
 ---
 semantic_role: minipage
+html_name: emd-minipage
 category: frameables
 id_prefix: mp
 semantic_family: exhibit

@@ -1,5 +1,6 @@
 ---
 semantic_role: author
+html_name: emd-author
 category: structured-data-containers
 semantic_family: declarations-and-metadata
 html_output:

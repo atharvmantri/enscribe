@@ -1,5 +1,6 @@
 ---
 semantic_role: keywords
+html_name: emd-keywords
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

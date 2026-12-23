@@ -1,5 +1,6 @@
 ---
 semantic_role: table
+html_name: emd-table
 category: frameables
 id_prefix: tab
 semantic_family: exhibit

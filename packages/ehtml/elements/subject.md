@@ -1,5 +1,6 @@
 ---
 semantic_role: subject
+html_name: emd-subject
 category: metadata
 semantic_family: declarations-and-metadata
 html_output:

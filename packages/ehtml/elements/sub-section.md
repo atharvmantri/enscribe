@@ -1,5 +1,6 @@
 ---
 semantic_role: sub-section
+html_name: emd-sub-section
 category: sections
 id_prefix: sec
 semantic_family: structural-scaffolding

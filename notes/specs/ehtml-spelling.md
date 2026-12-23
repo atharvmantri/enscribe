@@ -1,0 +1,339 @@
+# eHTML: the HTML an author writes
+
+A document can be written two ways. In **the shorthand**, the author writes a `.emd` file:
+`<fig #fig:cup src=cup.png | A cup.>`. In **eHTML**, the author writes the same document in HTML:
+`<emd-fig id="fig:cup" src="cup.png"><emd-caption>A cup.</emd-caption></emd-fig>`. Enscribe reads
+either into one tree, and every step that numbers, links or formats works on that tree.
+
+This spec says what an author may write in HTML: the names, what a tag carries, the forms that need
+care, where the parts Enscribe adds go, the strict and the loose mode, what a document is one to one
+with, and how Enscribe makes pages while both forms are in use. It does not say how the reader or the
+library is built.
+
+In this spec, **eHTML** means the HTML an author writes, and **the page** means what a reader gets after
+Enscribe has done its work. `DESIGN.md` and some older specs still use "eHTML" for the page.
+
+## A document
+
+```html
+<emd-article>
+  <emd-meta><emd-title>Tea and temperature</emd-title></emd-meta>
+  <emd-section id="sec:method">
+    <emd-title>Method</emd-title>
+    <p>We kept the water below <emd-inline-math>T &lt; 90</emd-inline-math> degrees.<emd-note>Measured
+    with a probe.</emd-note> The cup is in <emd-ref target="fig:cup"></emd-ref>, as
+    <emd-cite>@lee2020</emd-cite> suggests.</p>
+    <emd-fig id="fig:cup" src="cup.png"><emd-caption>A cup of <i>green</i> tea.</emd-caption></emd-fig>
+  </emd-section>
+  <emd-data>
+    <emd-library format="bibtex">
+@article{lee2020, author={Lee, Ana}, title={Steeping and heat}, journal={Journal of Tea}, year={2020}}
+    </emd-library>
+  </emd-data>
+</emd-article>
+```
+
+The document sits inside one root tag. `<emd-article>` holds an article and `<emd-book>` a book; the
+root's name says what `type=` on `<meta>` says in the shorthand. HTML outside the root is the page's
+own, and Enscribe does not read it.
+
+## Names
+
+**Rule 3.** A tag Enscribe acts on is written `emd-` followed by its name in the vocabulary. A tag that is
+plain HTML is written with HTML's own name.
+
+- `<emd-fig>`, `<emd-theorem>`, `<emd-note>`, `<emd-ref>`: Enscribe numbers them, links to them, moves
+  them or typesets them.
+- `<p>`, `<i>`, `<a>`, `<blockquote>`, `<code>`: Enscribe leaves them as HTML on the page.
+
+Each tag's name is the field `html_name` in its own file under `packages/ehtml/elements/`. This spec keeps
+no list of names. A tag Enscribe builds and an author never writes, such as a section's title wrapper,
+has no name.
+
+A shorthand alias has no name of its own. It is written with the name of the tag it stands for:
+`<figure>` is `<emd-fig>`, `<quote>` is `<blockquote>`, `<math>` is `<emd-display-math>`, and
+`<chapter>` is `<emd-book-part type="chapter">`.
+
+Why the hyphen: HTML never gives a hyphenated name a meaning of its own, and only such a name can be a
+custom element. HTML's parser breaks several names Enscribe's vocabulary uses: it reads `<title>`'s
+content as plain text, drops `<caption>` outside a table, empties `<meta>`, drops the `<frame>` tag, and
+reads `<math>` as MathML. HTML's own `<section>`, `<figure>` and `<aside>` end a paragraph they are
+written in; an `emd-` tag does not.
+
+Two checks hold the rule. The vocabulary's test (`packages/ehtml/test/data.test.js`) holds every tag an
+author writes to having a name, of the form `emd-` and its own name or a name with no hyphen, and no two
+tags to sharing one. The engine's test (`packages/enscribe/test/html-names.test.js`) holds a name with no
+hyphen to being HTML's own element, which a browser's parser keeps whole, and an `emd-` name to being a
+custom element name.
+
+### HTML's structures inside Enscribe's tags
+
+Two of Enscribe's constructs hold HTML's own structures, and these are written as HTML writes them:
+
+- **A list** is `<ul>` or `<ol>` with `<li>` (`lists.md`). The shorthand's `<list ordered>` is `<ol>`;
+  `start=` and `reversed` are HTML's own attributes. A `marker=` that HTML's `type` can say (`1`, `a`,
+  `A`, `i`, `I`) is written `type`; any other is written `style="list-style-type: …"`.
+- **A table's rows** are HTML's `<table>` with `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>` and `<td>`,
+  inside `<emd-table>` (see "Tables").
+
+## What a tag carries
+
+| In the shorthand | In HTML |
+|---|---|
+| an id, `#fig:cup` | `id="fig:cup"` |
+| a class, `.wide` | `class="wide"` |
+| a flag, `+numbered` / `-numbered` | `numbered` / `numbered="false"`, written only where it differs from the tag's default (`ehtml-naming.md`, the boolean rule) |
+| a setting, `src=cup.png` | `src="cup.png"` |
+| a bare word, `<table csv>` | the attribute the vocabulary names for the word: `<emd-table format="csv">` |
+| a reference's key, `<ref @fig:cup>` | `<emd-ref target="fig:cup">` (`ref.md` names the setting) |
+| a citation's items, `<cite see @lee2020, p. 4; @kim2021>` | the tag's words: `<emd-cite>see @lee2020, p. 4; @kim2021</emd-cite>` |
+| the words after the bar | the tag's content |
+| a caption, a title, a name (`caption="…"` or a child) | always a child: `<emd-caption>`, `<emd-title>`, `<emd-name>` |
+
+A citation's items are a small language of their own (`cite.md`, "The citation item grammar"): the
+shorthand writes them where its arguments go, and HTML writes them as the tag's words. An attribute
+cannot hold a tag, so a caption, a title or a name, which may hold mathematics or a citation, is always
+written as a child in HTML.
+
+In an attribute's value, `&` is written `&amp;` and `"` is written `&quot;`. Every element is closed with
+its closing tag; in HTML, `/>` closes nothing. HTML's empty elements (`<hr>`, `<br>`, `<img>`) have no
+closing tag.
+
+## Words that are not prose
+
+Mathematics, code, rows of data and a diagram's source are the tag's text. In that text, `<` is written
+`&lt;` and `&` is written `&amp;`; a browser reads `a<b` as the start of a tag, and may read `&not` as `¬`.
+Spaces, line breaks and indentation are kept exactly.
+
+```html
+<emd-inline-math>a &lt; b</emd-inline-math>
+<emd-display-math environment="align">a &amp;= b \\ c &amp;= d</emd-display-math>
+<emd-code-block language="js">if (a &lt; b) {
+  run();
+}</emd-code-block>
+<emd-diagram engine="mermaid">graph TD; A-->B</emd-diagram>
+```
+
+Inline code is HTML's own `<code>`. The shorthand's `$a<b$` is written `<emd-inline-math>a&lt;b</emd-inline-math>`.
+`<pre>` is not used for code: it drops a first line break, and reads its text as HTML. The vocabulary does
+not yet name a code block's language word; `language` is the name this spec uses.
+
+## A paragraph that holds a block
+
+HTML ends a `<p>` where a block starts inside it, even inside another tag: `<p>Text<emd-note><p>One.</p></emd-note> more.</p>`
+becomes two paragraphs and an empty note. So **a paragraph that holds a block is written `<emd-p>`**, and
+what is inside it stays ordinary HTML:
+
+```html
+<emd-p>We waited.<emd-note><p>Ten minutes is enough.</p><ul><li>green</li><li>black</li></ul></emd-note> Then we poured.</emd-p>
+```
+
+A tag that holds one paragraph of words writes them with no `<p>`: `<p>We waited.<emd-note>Ten minutes
+is enough.</emd-note></p>`. Enscribe reads those words as the note's one paragraph, as it reads the same
+words in the shorthand (`recursive-content-spec.md`, "Single-paragraph unwrap"). Enscribe writes
+`<emd-p>` only for a paragraph that holds a block; in the strict mode an `<emd-p>` that holds none is
+flagged, so each paragraph has one spelling.
+
+## Quotes and dashes
+
+In the shorthand, straight quotes and runs of hyphens are a shorter way to write the real characters,
+as `$x$` is a shorter way to write a math tag. Enscribe reads them as the characters, so the tree, the
+page, eHTML and every export hold the same characters.
+
+| The shorthand | is read as |
+|---|---|
+| `"tea"` | “tea” |
+| `'tea'`, `it's` | ‘tea’, it’s |
+| `-` | a hyphen, as typed |
+| `--` | – (en dash) |
+| `---` | — (em dash) |
+| `...` | … |
+| `-->`, `<--`, `<-->` | →, ←, ↔ |
+
+Which way a quote curls is decided as today's page decides it (`smart-typography.js`, the one statement
+of the rule). Code, mathematics, data, raw HTML and an address shown as its own words are never changed.
+A setting's value is never changed; a caption, a title or a name written as an attribute is words, and is.
+
+An author writing HTML types the characters they want: `“tea”`, `it’s`, `–`, `—`.
+
+**The way back.** Writing a document as shorthand (`lower`), Enscribe writes the straight form wherever
+reading it gives back the same character in that place: “tea” is written `"tea"`, and – is written `--`.
+Where the rule would curl a quote the other way, as a ” that opens a quotation, Enscribe writes the
+character itself; the shorthand leaves a curly character as it is. A straight character that must stay
+straight, as a `"` in eHTML, is written with a backslash: `\"`, `\'`, `\-`. In the shorthand, an escaped
+quote or hyphen is read as typed. `lift` writes the characters. So eHTML, written as shorthand and read
+again, gives the same characters.
+
+## Tables
+
+A table is `<emd-table>`. Its caption is its first child, `<emd-caption>`, and what follows is its body.
+
+**Rows written in HTML.** The body is HTML's own `<table>`. Its rows sit in `<tbody>`, and head rows in
+`<thead>`; a browser adds a `<tbody>` itself where it is missing.
+
+```html
+<emd-table id="tab:steep">
+  <emd-caption>Steeping times.</emd-caption>
+  <table>
+    <thead><tr><th>Tea</th><th>Minutes</th></tr></thead>
+    <tbody><tr><td>Green</td><td>2</td></tr></tbody>
+  </table>
+</emd-table>
+```
+
+**Rows of data.** The body is the rows as text, after the caption. No tag stands around the rows; HTML
+would move text written inside its own `<table>` out in front of it. A file's rows are named with `src=`,
+and the file's ending gives its format (`format-words.md`).
+
+```html
+<emd-table id="tab:a" format="csv">
+<emd-caption>Yields from a file</emd-caption>
+A,B,C
+1,2,3
+</emd-table>
+```
+
+The shorthand writes a data table the same way: the caption first, as a child, then the rows.
+`caption="…"` keeps working, and a table has one caption: where it has `caption="…"`, a `<caption>` in its
+body is not its caption, and is flagged.
+
+```
+<table csv #tab:a>
+<caption | Yields from a file>
+A,B,C
+1,2,3
+</table>
+```
+
+`<data>` keeps its one meaning, the block that holds datasets (`data-store.md`); no tag wraps the rows.
+
+**What a line that begins with `<caption` is.** Only the first thing in the body, past blank lines, is
+read as the caption, and only when it is a whole caption tag. A first row of data that begins with
+`<caption` is written with that cell in quotes (`"<caption is a word",2`); JSON and YAML never begin
+with `<`. A caption written anywhere else in a data body is a row of data, kept as it is, and Enscribe
+says so in a message that names its line: a caption comes first. In HTML, an `<emd-caption>` that is not
+the first child of a data table is flagged, and is neither the caption nor part of the data.
+
+A pipe table in the shorthand is Markdown. eHTML holds no Markdown, so Enscribe writes it in HTML as
+rows. Written back as shorthand, it comes back as a table of rows, not as a pipe table (law 5 of
+`lift-lower-round-trip.md`).
+
+A drawing, a diagram and a minipage take a caption as a child in HTML, as every tag does. In the
+shorthand they take it only as `caption="…"` until #676 is decided for them.
+
+## Where Enscribe's added parts go
+
+The library works as a custom element: each tag stays as the author wrote it, and what Enscribe adds goes
+inside it. The author's tags, attributes and words are never changed.
+
+**In each tag's compartment.** A tag's own added parts go in its **shadow root**, a private compartment
+inside the tag: the label "Figure 1.", the picture of a figure, the words "figure 1" of a reference,
+the typeset formula, the marker of a note. A `<slot>` in the compartment shows the author's own words
+where they belong. Words with no slot, such as a formula's TeX, a note's body and a citation's keys,
+stay in the tag and are not shown in that place.
+
+```html
+<emd-caption><template shadowrootmode="open"><span part="label">Figure 1.</span> <slot></slot></template>A cup of <i>green</i> tea.</emd-caption>
+```
+
+A theme reaches the compartments through its colour and size tokens (`--enscribe-…`), which pass into
+them, and through the parts they name: `emd-caption::part(label)`. A rule that names a tag inside a
+compartment does not reach it.
+
+**In two list tags.** The list of notes and the list of references are ordinary children of
+`<emd-endnotes>` and `<emd-bibliography>`, because a link cannot reach an element inside a compartment.
+The author may place either tag; where the author places neither, Enscribe adds it at the end of the
+root. Each entry Enscribe adds there is marked as Enscribe's (`data-emd-added`), so reading the document
+again skips it.
+
+**Before the library runs, or with JavaScript turned off,** a reader sees the author's tags with Enscribe's
+stylesheet. Its rules for numbers and labels apply only to tags the library has not defined
+(`emd-fig:not(:defined)`), so they stop when the library runs.
+
+**A built file** is the same tags with each compartment written into it as
+`<template shadowrootmode="open">`, and the two lists written as marked children. A browser builds the
+compartments while it reads the file, with no JavaScript. A built file links no stylesheet whose rules
+apply before the library runs; with one, every label would show twice. When the library does run on a
+built file, it takes over the written compartments. Reading a built file skips the written compartments
+and the marked children, and gives the tree the author's file gives.
+
+These browsers build written compartments, by their own documentation:
+
+| Browser | From version | Source |
+|---|---|---|
+| Chrome, Edge | 111 | web.dev, the article at `https://web.dev/articles/declarative-shadow-dom` (Chrome's own address for it moved there) |
+| Firefox | 123 | Firefox 123.0 release notes |
+| Safari | 16.4 | WebKit blog, "WebKit Features in Safari 16.4" |
+
+MDN's page for the `<template>` element documents the attribute, and its compatibility data gives the
+same versions.
+
+## Strict and loose
+
+**Loose** is the default. Any HTML may stand in the document. Enscribe acts on its own tags and leaves
+the rest as the browser shows it. A native tag outside the vocabulary gets nothing from Enscribe: no
+number, no place in the contents, and nothing a reference can point to. Enscribe's tags inside it are
+still read.
+
+```html
+<emd-article>
+  <div class="box"><p>See <emd-ref target="fig:cup"></emd-ref>.</p></div>
+  <emd-fig id="fig:cup" src="cup.png"><emd-caption>A cup.</emd-caption></emd-fig>
+</emd-article>
+```
+
+**Strict** is a flag on the root: `<emd-article strict>`. Only the vocabulary's tags, by their names, and
+the HTML structures they hold (a list, a table's rows) may stand in the document. Any other tag is
+flagged where it stands, and the page still renders. When Enscribe writes a document from the shorthand
+as eHTML, it writes the flag, since such a document holds only the vocabulary.
+
+Turning a loose document into shorthand, a native tag outside the vocabulary has no spelling. Enscribe
+writes it as a loss mark with a message (`<lost>`), as an import does.
+
+## One to one
+
+A strict document is one to one with the shorthand. Each tree has one spelling in eHTML, and Enscribe
+reads that spelling back into the same tree. The shorthand keeps its many spellings: `$x$`, `<$ x $>` and
+`<inline-math | x>` are one tree, written in eHTML as one `<emd-inline-math>`. One to one holds at the
+level of the tree, as `lift-lower-round-trip.md` holds the shorthand's own round trip: the author's
+spacing between tags and the order of attributes are not kept.
+
+The promise ends:
+
+- at a loose document's native tags;
+- at a pipe table, which comes back as a table of rows;
+- at the parts Enscribe adds, written into a built file, which are not part of the document;
+- at each failure class registered by the round-trip test (`lift-lower-round-trip.md`), until it is fixed.
+
+The test is a fourth round trip in that test: for every stored document, writing it as eHTML and reading
+it back must not change its page by a byte.
+
+## While both forms make pages
+
+For a time, a document written in eHTML is shown as a custom element (the library works on its tags),
+and a document written in the shorthand gets today's page, made whole by Enscribe. `ROADMAP.md` places
+the time.
+
+Both ways share everything that computes:
+
+- reading: the shorthand's parser, and the reader of elements, each building the same tree;
+- every step on the tree: the gate, structuring, numbering, references, citations, notes and the list of
+  references;
+- the tag handlers, which say what each tag adds.
+
+Each handler says what its tag adds, and marks where the author's own words go. Making today's page,
+Enscribe puts the author's words, already rendered, in those places. Working on a page's tags, it leaves
+a `<slot>` there, and the tag shows its own words. So numbers and citations are made once, by the steps
+on the tree, for both ways. For this, each tree node read from a tag keeps a link to that tag, through
+the steps and the handlers.
+
+When the shorthand takes the same path, Enscribe reads it into the tree and writes the tree's tags into
+the page, and the library works on them. Then these go:
+
+- the tags of today's page that only the page has: the regions, the title wrappers, the labels such as
+  `figure-label`, `section-number`, `note-list`;
+- render mode (`render-mode.md`), which the page in plain HTML replaces;
+- the step that splits a paragraph around a block on the page, since an author's `<emd-p>` stays as written;
+- the step that curls quotes on the page and in an export, since reading the shorthand makes the
+  characters;
+- the code of today's live page that writes a finished page into the browser.
