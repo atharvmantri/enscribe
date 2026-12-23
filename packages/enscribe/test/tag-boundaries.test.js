@@ -352,6 +352,22 @@ const noErrors = (html, what) => {
       ['data-note-id="note-1"', 'data-note-id="note-2"', '</sup> end.']],
     ['two footnotes on two lines stay two', 'Text<note | The `<code>` element.>\nmore<note | Close with `</code>`.> end.',
       ['data-note-id="note-1"', 'data-note-id="note-2"', '</sup> end.']],
+    // The second review's inputs: two tags in backticks in one sentence, where the backtick before the second one
+    // closes a span with the backtick after the first; and other ways of writing a tag in backticks.
+    ['two tags in backticks in one footnote', 'See<note | Use `<em>` or `<code>` here.> The `</code>` tag closes it.',
+      ['data-note-id="note-1"', '</sup> The <code>&#x3C;/code></code> tag closes it.', '<code>&#x3C;em></code> or <code>&#x3C;code></code> here']],
+    ['two tags in backticks, two footnotes', 'Text<note | Use `<b>` or `<code>`.> more<note | Close with `</code>`.> end.',
+      ['data-note-id="note-1"', 'data-note-id="note-2"', '</sup> more<sup', '</sup> end.']],
+    ['two tags in backticks in a bold', 'Text <b | `<i>`, `<math>`> and `</math>`.',
+      ['<b><code>&#x3C;i></code>, <code>&#x3C;math></code></b> and <code>&#x3C;/math></code>.']],
+    ['two tags in one pair of backticks', 'Text<note | Write `<pre><code>`.> Close with `</code>`.',
+      ['data-note-id="note-1"', '</sup> Close with <code>&#x3C;/code></code>.']],
+    ['a tag after words in backticks', 'Text<note | Write `the <code> tag`.> Close with `</code>`.',
+      ['data-note-id="note-1"', '</sup> Close with <code>&#x3C;/code></code>.']],
+    ['a tag in two backticks', 'Text<note | Write ``<code>``.> Close with `</code>`.',
+      ['data-note-id="note-1"', '</sup> Close with <code>&#x3C;/code></code>.']],
+    ['a tag in backticks in a superscript', 'Text <b | x^{`<code>`} and `</code>`> tail.',
+      ['x<sup><code>&#x3C;code></code></sup> and <code>&#x3C;/code></code></b> tail.']],
   ];
   for (const [what, src, holds] of prose) {
     const html = page(src);
@@ -376,6 +392,8 @@ const noErrors = (html, what) => {
     '<code title="a>b">c > d</code>', '<code>x</code> and <code>y > z</code>', '<code>a <b | x> c</code>', '<b | <code>a > b</code>>',
     '`<code>` x', '`<code>`', 'x `<code>` y', '\\`<code>a > b</code>', '<code lang=js>a > b</code>',
     '<code / >x', '<code\\|x>y', '<diagram mermaid>A --> B</diagram>', '<csv>a,b > c</csv>',
+    '`<em>` or `<code>`', '`<pre><code>` x', '`the <code> tag`', '``<code>``', 'x^{`<code>`}', '`a` <code>x > y</code>',
+    '<code a\\|b>c</code>', '<minipage>a <b | x> b</minipage>',
   ];
   for (const content of contents) {
     const para = parse(`Text <aside | ${content}> tail.`).children[0];
@@ -384,6 +402,14 @@ const noErrors = (html, what) => {
     assert.equal(tag.type, 'enscribeTag', `${JSON.stringify(content)}: the grammar reads the finder's span (${tag.type}: ${tag.error ?? ''})`);
     assert.equal(tail?.value, ' tail.', `${JSON.stringify(content)}: the finder ends at the tag's own closer (got ${JSON.stringify(tail?.value)})`);
     assert.equal(rest.length, 0, `${JSON.stringify(content)}: nothing after`);
+  }
+  // A box's words are the author's own writing, so its long form is not read whole: as on main, the `>` in it ends
+  // the footnote. And in a table's cell `\|` is the bar, so a long form whose opener holds it is not read whole.
+  {
+    const box = body('Text<note | see <minipage>a > b</minipage> here> after.');
+    assert.ok(box.includes('</sup> b</minipage> here> after.'), `a box in a footnote is not read whole — ${box}`);
+    const cell = body('| a | b |\n|---|---|\n| <^ see <code \\|>a > b</code> here> | d |');
+    assert.ok(!cell.includes('<tag-error>') && cell.includes('<td>d</td>'), `a long form with \\| in a cell: the readers agree — ${cell}`);
   }
   // Over a line ending the long form is not read whole: both readers end the outer tag at the code's own `>`.
   for (const content of ['<code>a\nb > c</code>', '<code>a > b\n</code>']) {
