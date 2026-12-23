@@ -389,8 +389,7 @@
   },
   "RQ-THM-M1": {
     "kind": "M",
-    "pass": false,
-    "bug": "?"
+    "pass": true
   },
   "RQ-THM-M2": {
     "kind": "M",
