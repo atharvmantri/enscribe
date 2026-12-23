@@ -56,7 +56,7 @@ export const ENSCRIBE_COUNTER_RESET_SCOPE = 'enscribeCounterResetScope';
 // a Map(anchor -> { number, title, type }) read off the numbered tree + the
 // numbering registry (ENSCRIBE_REGISTRY) by harvestXrefRegistry(). It is a
 // READ-ONLY product of the global pass for the per-chapter render / L3 preview
-// layer (a cross-chapter ref whose target chapter was never rendered still has its
+// layer (a cross-chapter cross-reference whose target chapter was never rendered still has its
 // number+title here). Built from numbering's output — never re-numbered.
 export const ENSCRIBE_XREF_REGISTRY      = 'enscribeXrefRegistry';
 // S1 (#246): the website navigation model — the ordered page/group tree built by
@@ -91,3 +91,8 @@ export const ENSCRIBE_MINIPAGE_DEPTH     = 'enscribeMinipageDepth';
 // output difference per website.md). Absent → the marker is left for a (non-website) caller, byte-
 // identical to a document with no website resolver.
 export const ENSCRIBE_PAGE_LINK_RESOLVER = 'enscribePageLinkResolver';
+
+// #817: the tips the run has said in this file (core/markdown-forms.js, sayTipOnce): each kind's first message and
+// its count, and the forms already counted, so that a tip is said once for each kind in a file and a form the gate
+// reads twice is counted once (notes/specs/idioms.md, "What the run says where a form is not read").
+export const ENSCRIBE_TIPS_SAID = 'enscribeTipsSaid';

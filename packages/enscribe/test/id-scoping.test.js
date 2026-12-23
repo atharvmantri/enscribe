@@ -8,7 +8,7 @@
 // box with the box's unique slug (minipageScopeSlug + qualifyScopeIds), on the RESOLVED
 // MDAST at the sub-run tail — before the body is converted to hast. These regressions
 // assert the emitted ids stay UNIQUE and the box's references stay matched, while the
-// one-way seal (outbound refs to document labels) is preserved.
+// one-way seal (outbound cross-references to document labels) is preserved.
 
 import assert from 'node:assert/strict';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
@@ -59,8 +59,8 @@ export function run() {
   {
     const html = render('<section #sec:m | Methods>\nBody.\n\n<minipage #mp:r |\n<fig #fig:y src=x.png | Local.>\nSee <xref @fig:y> and <xref @sec:m>.\n>');
     assertNoDuplicateIds(html, 'minipage in-box + outbound refs');
-    assert.ok(html.includes('href="#mp-r-fig:y"'), 'in-box ref is qualified to the box-local id');
-    assert.ok(html.includes('href="#sec:m"'), 'outbound ref keeps the document anchor (seal preserved)');
+    assert.ok(html.includes('href="#mp-r-fig:y"'), 'in-box cross-reference is qualified to the box-local id');
+    assert.ok(html.includes('href="#sec:m"'), 'outbound cross-reference keeps the document anchor (seal preserved)');
   }
 
   // 5) Bare (id-less) minipages still get unique scope slugs (source-position fallback).
@@ -83,7 +83,7 @@ export function run() {
     ];
     qualifyScopeIds(body, 'box');
     assert.equal(body[0].id, 'box-tbl:x', "a colon-id'd element is scope-qualified on node.id");
-    assert.equal(body[1].kwargs.targetId, 'box-tbl:x', 'an in-box ref (kwargs.targetId) is rewritten in lockstep');
+    assert.equal(body[1].kwargs.targetId, 'box-tbl:x', 'an in-box cross-reference (kwargs.targetId) is rewritten in lockstep');
     assert.equal(body[2].id, 'box-fig:s', "the <svg> wrapper's own id is qualified");
     assert.ok(body[2].content.includes('id="arrow"'), 'an <svg>-internal id (in string content) is left intact (documented boundary)');
   }
@@ -96,7 +96,7 @@ export function run() {
     assertNoDuplicateIds(html, 'nested minipages');
     assert.ok(html.includes('id="mp-o-mp-i-note-1"'), 'an inner-box id is double-prefixed (outer-inner)');
     assert.ok(html.includes('id="mp-o-mp:i"'), "the inner box's own id gets the outer prefix");
-    assert.ok(html.includes('href="#mp-o-mp-i-fig:z"'), 'an inner in-box ref is qualified in lockstep with the double prefix');
+    assert.ok(html.includes('href="#mp-o-mp-i-fig:z"'), 'an inner in-box cross-reference is qualified in lockstep with the double prefix');
   }
 
   // 8) End-to-end raw-HTML path: a colon-id'd data table inside a box emits its id INSIDE the
@@ -106,7 +106,7 @@ export function run() {
     const html = render('<minipage #mp:t |\n<table #tab:x csv | a,b\n1,2>\nSee <xref @tab:x>.\n>');
     assertNoDuplicateIds(html, 'colon-id table inside a box');
     assert.ok(/\sid="mp-t-tab:x"/.test(html), "the raw-HTML table id is scope-qualified");
-    assert.ok(html.includes('href="#mp-t-tab:x"'), 'an in-box ref into the raw table id is rewritten in lockstep');
+    assert.ok(html.includes('href="#mp-t-tab:x"'), 'an in-box cross-reference into the raw table id is rewritten in lockstep');
   }
 
   console.log('PASS: id-scoping — minipage member ids are scope-qualified; ids stay unique and box references resolve (#267)');

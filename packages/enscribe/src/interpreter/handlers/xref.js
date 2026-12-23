@@ -1,4 +1,4 @@
-// Ref handlers — render __xref-marker and __xref-error internal nodes to hast.
+// Cross-reference handlers — render __xref-marker and __xref-error internal nodes to hast.
 //
 // These internal node types are produced by the xref-resolution plugin, which
 // runs before hast conversion. The handlers here are registered in
@@ -18,7 +18,7 @@
 //
 // __xref-error kwargs: { targetId }
 //   Renders: <a href="#targetId" class="xref-error">??xref: targetId??</a>
-//   Visible in the output so authors see unresolved refs immediately.
+//   Visible in the output so authors see unresolved cross-references immediately.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 
@@ -39,7 +39,7 @@ export function xrefMarkerHandler(_state, node) {
   // semantic, just not wrapped in an <a>. (The linked case below stays
   // <a class="xref">…</a>: a reference wrapped in a real anchor when navigable.)
   // Killing the old dead <span class="xref"> — <span> is not in the vocabulary,
-  // and all ref CSS/JS is <a class="xref">-qualified, so the span was unstyled.
+  // and all cross-reference CSS/JS is <a class="xref">-qualified, so the span was unstyled.
   if (linkFlag === false) {
     const properties = {};
     if (xrefType) properties['data-xref-type'] = xrefType;

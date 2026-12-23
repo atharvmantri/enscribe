@@ -113,7 +113,7 @@ Two consequences for the eHTML reference:
 - eHTML stays **declarative** — it never holds the materialized contents listing or the stamped
   section numbers. Those are computable from the config plus the heading tree, so by Rule 2 they stay
   out of the source; the render generates the listing and stamps the numbers (the same destructive pass
-  that resolves refs). With auto-top placement there is no contents node in eHTML at all; the renderer
+  that resolves cross-references). With auto-top placement there is no contents node in eHTML at all; the renderer
   inserts the listing.
 
 ## A heading's address

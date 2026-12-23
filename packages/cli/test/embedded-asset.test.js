@@ -60,7 +60,7 @@ export function run_tests() {
   assert.deepEqual(warnings, ['embedded-asset.emd:15:1-15:56: could not resolve asset reference @nonexistent: no asset declared with id "nonexistent"'],
     `only the asset warning is said, got: ${warnings.join('; ')}`);
 
-  console.log('PASS: #190 — <data> embedded-png asset places a numbered figure via src="@id" (data: URI, cross-ref, always-renders error)');
+  console.log('PASS: #190 — <data> embedded-png asset places a numbered figure via src="@id" (data: URI, cross-reference, always-renders error)');
 
   // ── #190 slice 3: external assets · all media types · duplicate placement ────
   {

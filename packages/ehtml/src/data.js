@@ -3392,6 +3392,12 @@ const _example = Object.freeze({
 const _fig = Object.freeze({
     "semantic_role": "figure",
     "html_name": "emd-fig",
+    "html_counterparts": {
+      "img": {
+        "what": "a picture",
+        "write": "<fig src={src} | …>",
+      },
+    },
     "category": "frameables",
     "id_prefix": "fig",
     "semantic_family": "exhibit",
@@ -5722,6 +5728,12 @@ const _section_title = Object.freeze({
 const _section = Object.freeze({
     "semantic_role": "section",
     "html_name": "emd-section",
+    "html_counterparts": {
+      "h1": {
+        "what": "a heading",
+        "write": "<# {words} #>",
+      },
+    },
     "category": "sections",
     "id_prefix": "sec",
     "semantic_family": "structural-scaffolding",
@@ -5974,6 +5986,12 @@ const _sub_section_title = Object.freeze({
 const _sub_section = Object.freeze({
     "semantic_role": "sub-section",
     "html_name": "emd-sub-section",
+    "html_counterparts": {
+      "h2": {
+        "what": "a heading",
+        "write": "<## {words} ##>",
+      },
+    },
     "category": "sections",
     "id_prefix": "sec",
     "semantic_family": "structural-scaffolding",
@@ -6165,6 +6183,12 @@ const _sub_sub_section_title = Object.freeze({
 const _sub_sub_section = Object.freeze({
     "semantic_role": "sub-sub-section",
     "html_name": "emd-sub-sub-section",
+    "html_counterparts": {
+      "h3": {
+        "what": "a heading",
+        "write": "<### {words} ###>",
+      },
+    },
     "category": "sections",
     "id_prefix": "sec",
     "semantic_family": "structural-scaffolding",

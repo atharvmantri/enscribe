@@ -635,7 +635,10 @@ export function run() {
     }
     const noteTag = findTagByName(tree.children, 'note');
     assert.equal(noteTag, null, 'footnoteReference not converted to enscribe <note>');
-    assert.equal(file.messages.length, 0, 'no warnings from footnote normalization');
+    // The one thing the gate says is the footnote's tip (#817; idioms.md, "What the run says where a form is not read").
+    assert.deepEqual(file.messages, [
+      'Enscribe does not read Markdown footnotes, so [^1] and its line [^1]: The footnote text. show as typed. Write the note where it belongs: <^ The footnote text.>.',
+    ], 'no warning from footnote normalization but the footnote\'s tip');
     console.log('PASS: normalize-markdown: footnoteReference not normalized (harmless pass-through)');
   }
 

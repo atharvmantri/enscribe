@@ -2,10 +2,11 @@
 
 What each version of `@enscribejs/cli`, `@enscribejs/enscribe` and `@enscribejs/ehtml` changes for
 someone who installs it. A change that such a person would notice adds its line under "Unreleased", in the
-same branch as the change. A line stands under "Breaking changes" when a document or a command that worked
-in the last version stops working or gives a different result. At a release, the person who publishes reads
-that section, corrects it, and gives it the version and the date. The commit log is the record of every
-change.
+same branch as the change. A line stands under "Breaking changes" when an author or a script has to act: a
+tag, a setting, an export or a command is removed or renamed; a number, an address, a list or a text changes;
+or output that a script may read changes. A page that only looks different, with the same words, is under
+"Changed". At a release, the person who publishes reads that section, corrects it, and gives it the version
+and the date. The commit log is the record of every change.
 
 ## Unreleased
 

@@ -162,7 +162,7 @@ The guard is `packages/cli/test/import-readback.test.js`. It shares the comparis
 A LaTeX paper is imported with the files it reads in (`\input`), as the command reads them.
 
 An error mark is any of the engine's marks for what it could not do:
-- a mark of its `??…??` family: `??xref:` (in a `xref-error`), `??cite:` (in a `cite-error`), `??parse:`, `??tag:`, `??table-error:`, `??cite-error:`, `??include cycle:` and any other;
+- a mark of its `??…??` family: `??xref:` (in an `xref-error`), `??cite:` (in a `cite-error`), `??parse:`, `??tag:`, `??table-error:`, `??cite-error:`, `??include cycle:` and any other;
 - a formula KaTeX could not read (`katex-error`);
 - an element of the `role="alert"` family (`enscribe-*-error`).
 

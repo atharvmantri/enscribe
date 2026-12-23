@@ -175,7 +175,7 @@ problems, never stop the world. You never lose a finished document to one malfor
   strict-mode=…>` always renders, never errors);
 - an unterminated construct yields an **inline error node spanning to EOF** rather than aborting the parse —
   the error renders at its opener and the conspicuously missing downstream content is itself the signal;
-- a website slug collision **warns** and degrades only the dependent link / ref / menu-item, never the build
+- a website slug collision **warns** and degrades only the dependent link / cross-reference / menu-item, never the build
   (see *Page slug is identity* below).
 
 Subsystem specs hold the *mechanics* of each and defer up to this entry for the *why*. The fullest mechanical
@@ -239,7 +239,7 @@ A slug collision is governed by **Always renders** (above), not by a build failu
 from a title (tier 2 or 3) that collide are **uniquified** (a suffix is appended) so both pages still get
 working URLs, with a **warning**. A **hard duplicate** the engine can't cleanly resolve — two pages
 **pinned** to the same explicit `<meta slug>` — is **not** a build error: the engine never silently renames a
-pinned identity, so instead whatever **depends** on that slug (an `<a {slug}>` link, a cross-ref, a menu
+pinned identity, so instead whatever **depends** on that slug (an `<a {slug}>` link, a cross-reference, a menu
 item) **warns and doesn't resolve**, while the page itself **still renders and the build completes**. (A link
 to a derived, un-pinned slug also warns — the cue to pin it before a title rename breaks the link.) All
 warnings are logged to the console / CLI but never halt rendering. Full model:
@@ -254,11 +254,11 @@ every direction. (The static build's earlier cross-page
 decision stands; the live path has caught up to it (composition + identity), bar the `<a {slug}>` link slice.*
 
 **A website page is an article or book plus chrome — one render path, composed over a merged site
-cross-ref registry (#300 slice 2).** The website is not a second renderer, and it is not a flattening
+cross-reference registry (#300 slice 2).** The website is not a second renderer, and it is not a flattening
 assembly. Each page renders through the *same* single-document build that produces a standalone article or
 book — an article in **article** scope, a book in **book** scope (a book figure stays "2.1", a section
 keeps its chapter prefix); nothing is collapsed to a page scope. The website layer orchestrates in two
-phases. **Phase 1** numbers every page in its OWN native scope and harvests each page's cross-ref registry,
+phases. **Phase 1** numbers every page in its OWN native scope and harvests each page's cross-reference registry,
 **merging** them into ONE site registry: `anchor → { native number, the page/chapter-page that owns it }`.
 **Phase 2** renders each page natively with its numbering registry pre-seeded to a *read-through* over that
 site registry, so a cross-page `<xref>` resolves to its target's **native** number and links to the page (or
@@ -397,7 +397,7 @@ route**: hand-authored, imported from JATS/another format, or emitted by another
 **Current state (as coded).** Resolution runs at **shorthand-compile / build time**: the interpreter plugins
 (library-load → build-citation-index → notes → note-placement → numbering → xref-resolution → cite-resolution →
 bibliography) resolve over an intermediate tree and bake **resolved** HTML. There is already a marker stage
-(`__cite-marker`/`__xref-marker` internal nodes) and a browser path that defers *cross-page* refs to navigation
+(`__cite-marker`/`__xref-marker` internal nodes) and a browser path that defers *cross-page* cross-references to navigation
 time — so partial live resolution already exists. But single-document resolution is eager/build-time, and the
 resolution logic is bound to the compile, so **eHTML not produced by the shorthand compiler does not currently
 self-resolve.**
@@ -418,10 +418,10 @@ addition to the build entry point. Do **not** build a separate live resolver —
 
 **The guard against drift.** The correctness invariant becomes: *a document resolved live, then snapshotted, is
 byte-identical to the same document resolved at build.* This generalizes the existing `live≡static` invariant
-from cross-page refs to all dynamic elements, and is the design constraint the implementation must hold.
+from cross-page cross-references to all dynamic elements, and is the design constraint the implementation must hold.
 
 **What the queued audit must find** (read-only, verify-against-code): per resolver (numbering, note-placement,
-citation-index, ref/cite-resolution, bibliography) — (1) does it operate on the eHTML element tree, or on a
+citation-index, cross-reference and cite resolution, bibliography) — (1) does it operate on the eHTML element tree, or on a
 compile-only intermediate?; (2) does it read parse/build state (file objects, compile-populated registries,
 assets dir) that a raw browser-loaded eHTML file wouldn't have?; (3) how much does the existing browser bundle
 already resolve client-side?; (4) is the bibliography/citation-js path loadable client-side (cf. the DSL
@@ -436,7 +436,7 @@ class of **derivations** that the eHTML runtime must *also* be able to perform o
 imported / externally-emitted eHTML document is inert (missing its numbers, ToC, labels). The full set the
 origin-agnostic resolver must eventually cover:
 
-- **Reference resolution** — cites, refs, notes, bibliography (partially built; browser path exists).
+- **Reference resolution** — cites, cross-references, notes, bibliography (partially built; browser path exists).
 - **Counter-based numbering** — **section numbers**, equation numbers, figure/table numbers, theorem-family
   numbers. Today these are computed at build and *baked in*; the runtime cannot currently derive them.
 - **ToC / nav construction** — built from document structure at build; the runtime must be able to construct it.

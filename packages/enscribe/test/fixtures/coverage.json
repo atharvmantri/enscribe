@@ -7,9 +7,8 @@
   },
   "byStatus": {
     "gap": 291,
-    "pass": 57,
+    "pass": 66,
     "deferred": 18,
-    "divergent:?": 9,
     "needs-review": 2
   },
   "byDisposition": {
@@ -2063,7 +2062,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "corollary/form:long",
@@ -2371,7 +2370,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "definition/form:long",
@@ -2891,7 +2890,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "example/form:long",
@@ -4404,7 +4403,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "lemma/form:long",
@@ -5341,7 +5340,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "proposition/base",
@@ -5418,7 +5417,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "proposition/form:long",
@@ -5561,7 +5560,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "remark/form:long",
@@ -7372,7 +7371,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "theorem/form:pipe",
@@ -7389,7 +7388,7 @@
       "coveredBy": [
         "sweep/swp-theorem.emd"
       ],
-      "status": "divergent:?"
+      "status": "pass"
     },
     {
       "key": "theorem/form:long",

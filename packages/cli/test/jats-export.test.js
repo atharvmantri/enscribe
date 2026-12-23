@@ -372,14 +372,14 @@ function validateWithXmllint(fixtureName, jatsXml) {
   validateWithXmllint('doc40', jats);
 }
 
-// ─── Integration: doc-41 cross-refs + footnotes + table rows (slice 5c) ──
+// ─── Integration: doc-41 cross-references + footnotes + table rows (slice 5c) ──
 //
 // Article-shaped fixture exercising the slice 5c added surface:
 //   - <xref @id> resolves to <xref ref-type="..." rid="...">text</xref>
 //   - <note> resolves to <xref ref-type="fn"> inline + collects into
 //     a per-section / article-back <fn-group>
 //   - <table csv | data> renders inner <thead>/<tbody> rows
-//   - Theorem / equation / figure refs round-trip through their
+//   - Theorem / equation / figure cross-references round-trip through their
 //     respective ref-types.
 
 {
@@ -400,15 +400,15 @@ function validateWithXmllint(fixtureName, jatsXml) {
   // Spot-checks per slice 5c's added surface.
 
   // Cross-references — one per discriminator type.
-  check('doc41: <xref ref-type="fig"> for figure ref',
+  check('doc41: <xref ref-type="fig"> for a cross-reference to a figure',
     /<xref ref-type="fig" rid="fig:elephant">/.test(jats));
-  check('doc41: <xref ref-type="disp-formula"> for equation ref',
+  check('doc41: <xref ref-type="disp-formula"> for a cross-reference to an equation',
     /<xref ref-type="disp-formula" rid="eqn:euler">/.test(jats));
-  check('doc41: <xref ref-type="table"> for table ref',
+  check('doc41: <xref ref-type="table"> for a cross-reference to a table',
     /<xref ref-type="table" rid="tab:demo">/.test(jats));
-  check('doc41: <xref ref-type="sec"> for section ref',
+  check('doc41: <xref ref-type="sec"> for a cross-reference to a section',
     /<xref ref-type="sec" rid="sec:intro">/.test(jats));
-  check('doc41: <xref ref-type="statement"> for theorem ref',
+  check('doc41: <xref ref-type="statement"> for a cross-reference to a theorem',
     /<xref ref-type="statement" rid="thm:pyth">/.test(jats));
   check('doc41: xref text uses pre-computed display text (e.g. "figure 1")',
     /<xref[^>]*rid="fig:elephant">figure 1<\/xref>/.test(jats));
@@ -483,12 +483,12 @@ function validateWithXmllint(fixtureName, jatsXml) {
     /<book-part book-part-type="chapter"[\s\S]*<book-part-meta>[\s\S]*<contrib-group>[\s\S]*<string-name>Guest Author/.test(jats));
   check('doc42: chapter-scope footnotes collected per book-part (in <back>)',
     /<book-part[\s\S]*?<back>\s*<fn-group/.test(jats));
-  // Chapter-prefixed cross-ref text. The exact chapter number depends
+  // Chapter-prefixed cross-reference text. The exact chapter number depends
   // on how the numbering registry counts book-parts (current behavior
   // counts preface as chapter 1 — see drift finding noted in the
   // slice commit message). Pattern-match the chapter-prefixed shape
   // rather than the specific number.
-  check('doc42: chapter-prefixed cross-ref text (figure N.M)',
+  check('doc42: chapter-prefixed cross-reference text (figure N.M)',
     /<xref[^>]*rid="fig:intro">figure \d+\.\d+<\/xref>/.test(jats));
 
   // Book-part titles lifted from pipe content.
@@ -538,7 +538,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
     (jats.match(/<book-part book-part-type="chapter"/g) || []).length === 2);
   check('master-book: <book-back> with appendix book-part',
     jats.includes('<book-back>') && /<book-part book-part-type="appendix"/.test(jats));
-  check('master-book: per-chapter cross-ref text (figure N.M)',
+  check('master-book: per-chapter cross-reference text (figure N.M)',
     /<xref[^>]*rid="fig:transect">figure \d+\.\d+<\/xref>/.test(jats));
 
   // DTD validation: the assembled book is valid BITS 2.0.
@@ -554,7 +554,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
 //     structured citation (author/title/source/year/volume/page/doi)
 //   - <mermaid> / <abc> → <fig specific-use="enscribe-dsl-*"> with
 //     <alt-text> + <preformat> source preservation
-//   - cross-refs to mermaid/abc figures resolve through the figure
+//   - cross-references to mermaid/abc figures resolve through the figure
 //     numbering counter shared with other frameables.
 
 {
@@ -615,7 +615,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
   check('doc43: <publisher-loc> emitted',
     /<publisher-loc>New York<\/publisher-loc>/.test(jats));
 
-  // Citation cross-refs from body resolve to bibliography entry ids.
+  // Citations from the body resolve to bibliography entry ids.
   check('doc43: <xref ref-type="bibr" rid="ref-Smith2020"> in body',
     /<xref ref-type="bibr" rid="ref-Smith2020">/.test(jats));
   check('doc43: <xref ref-type="bibr" rid="ref-Brown2021"> in body',
@@ -637,7 +637,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
   check('doc43: abc <preformat preformat-type="abc-source"> (#4)',
     /<preformat preformat-type="abc-source">[\s\S]*Twinkle[\s\S]*<\/preformat>/.test(jats));
 
-  // Cross-refs to DSL figures resolve through the figure counter.
+  // Cross-references to DSL figures resolve through the figure counter.
   check('doc43: <xref ref-type="fig" rid="fig:flow"> resolves',
     /<xref ref-type="fig" rid="fig:flow">/.test(jats));
   check('doc43: <xref ref-type="fig" rid="fig:tune"> resolves',
@@ -652,7 +652,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
 // The alpha integration check's cross-feature artifact, exported via the BITS
 // book path. In one book it combines the surface no other fixture exercises
 // together: BITS book structure (preface / chapters / appendix + edited-volume
-// per-book-part author), a <library> bibliography with <cite> cross-refs
+// per-book-part author), a <library> bibliography with citations (`<cite>`)
 // resolving INSIDE a book (Phase 6 book-bibliography fix — buildCitationIndex
 // finds <data> nested in book-body, and the <ref-list> is emitted in
 // <book-back>), external DSLs (mermaid + abc), the theorem family, math,
@@ -728,9 +728,9 @@ function validateWithXmllint(fixtureName, jatsXml) {
     /<preformat preformat-type="abc-source">/.test(jats));
 
   // Chapter-prefixed cross-references (per-chapter counter resets).
-  check('doc44: chapter-prefixed figure cross-ref (figure N.M)',
+  check('doc44: chapter-prefixed figure cross-reference (figure N.M)',
     /<xref[^>]*rid="fig:circle">figure \d+\.\d+<\/xref>/.test(jats));
-  check('doc44: chapter-prefixed table cross-ref (table N.M)',
+  check('doc44: chapter-prefixed table cross-reference (table N.M)',
     /<xref[^>]*rid="tab:ratios">table \d+\.\d+<\/xref>/.test(jats));
 
   // Per-chapter footnotes: chapter-scope notes collected per book-part.
@@ -813,7 +813,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
 {
   const src = readFileSync(join(FIXTURES_DIR, 'document-55-table-cell-parse.emd'), 'utf8');
 
-  // The real pipeline assembly, so the table-cell-parse plugin + cite/ref
+  // The real pipeline assembly, so the table-cell-parse plugin + cite/xref
   // resolution run in their proper order — the test can't drift from the shipped
   // pipeline (#144).
   const proc = buildEnscribePipeline({ assetsDir: FIXTURES_DIR });
@@ -828,10 +828,10 @@ function validateWithXmllint(fixtureName, jatsXml) {
   }
 
   // #21: a parsed column parses in JATS as well as HTML — the archival channel
-  // carries the semantics (a link is an <ext-link>, a cross-ref an <xref>, a cite
+  // carries the semantics (a link is an <ext-link>, a cross-reference an <xref>, a cite
   // an <xref ref-type="bibr">, inline code <monospace>, inline math <inline-formula>).
   check('doc55: parsed cell link → <ext-link>', /<ext-link[^>]*>the site<\/ext-link>/.test(jats));
-  check('doc55: cross-ref in cell → <xref ref-type="fig">',
+  check('doc55: cross-reference in cell → <xref ref-type="fig">',
     jats.includes('<xref ref-type="fig" rid="fig:plot">figure 1</xref>'));
   check('doc55: cite in cell → <xref ref-type="bibr">',
     /<xref ref-type="bibr"[^>]*>smith2020<\/xref>/.test(jats));
@@ -1034,7 +1034,7 @@ function validateWithXmllint(fixtureName, jatsXml) {
   check('doc57: header spans preserved in re-export',
     /<th[^>]*rowspan="2"/.test(jats) && /<th[^>]*colspan="2"/.test(jats));
   check('doc57: cell formula → <inline-formula> in re-export', jats.includes('<inline-formula>'));
-  check('doc57: cell cross-ref → <xref ref-type="table"> in re-export', /<xref ref-type="table"/.test(jats));
+  check('doc57: cell cross-reference → <xref ref-type="table"> in re-export', /<xref ref-type="table"/.test(jats));
   check('doc57: cell citation → <xref ref-type="bibr"> in re-export', /<xref ref-type="bibr"/.test(jats));
   validateWithXmllint('doc57', jats);
 }

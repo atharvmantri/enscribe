@@ -8,7 +8,7 @@
 // A leading-colon id (`:foo`) is NOT a valid colon-id: it lacks the
 // type prefix that the convention depends on. The registry does not
 // index leading-colon ids in its label index; xref-resolution does not
-// resolve a ref against one.
+// resolve a cross-reference against one.
 //
 // This helper consolidates two pre-existing ad-hoc checks that
 // disagreed: registry.js used `id.includes(':')` (which accepted

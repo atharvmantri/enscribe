@@ -232,12 +232,12 @@ export function run_tests() {
     const tree = convertPandoc(structuredClone(ast), { table: 'quarto', onDropped: (m) => said.push(m) });
     assert.equal(tagged(tree, 'section')[0].id, 'sec:methods', 'a heading\'s label is renamed by the table\'s labels');
     assert.equal(tagged(tree, 'fig')[0].id, 'fig:river', 'a figure\'s label is renamed');
-    const refs = tagged(tree, 'xref');
+    const xrefs = tagged(tree, 'xref');
     // The last citation mixes forms (`[*see* @fig-river; -@sec-methods]`): each key keeps its own, as Quarto builds it.
     // `[@fig-river; @knuth1984]` mixes a label and a work: its label is a reference too (#638), the eighth here.
-    assert.deepEqual(refs.map((r) => r.atRefs[0]), ['sec:methods', 'fig:river', 'fig:river', 'fig:river', 'fig:river', 'sec:methods', 'fig:river', 'fig:river', 'fig:river', 'fig:river', 'sec:methods'],
-      `each citation of labels is a reference, one for each key, its target renamed: ${JSON.stringify(refs.map((r) => r.atRefs))}`);
-    assert.deepEqual(refs.map((r) => r.kwargs.format ?? null), [null, null, 'number', null, null, null, 'number', null, 'number', 'number', 'number'],
+    assert.deepEqual(xrefs.map((r) => r.atRefs[0]), ['sec:methods', 'fig:river', 'fig:river', 'fig:river', 'fig:river', 'sec:methods', 'fig:river', 'fig:river', 'fig:river', 'fig:river', 'sec:methods'],
+      `each citation of labels is a reference, one for each key, its target renamed: ${JSON.stringify(xrefs.map((r) => r.atRefs))}`);
+    assert.deepEqual(xrefs.map((r) => r.kwargs.format ?? null), [null, null, 'number', null, null, null, 'number', null, 'number', 'number', 'number'],
       '[-@x] prints the number alone; so does a key with the author\'s words before it, which are its word (Quarto: "Fig. 1")');
     const para = tree.children.find((n) => n.type === 'paragraph');
     const two = para.children.findIndex((n) => n.tagname === 'xref' && n.atRefs[0] === 'sec:methods' && para.children.indexOf(n) > 0);
@@ -345,16 +345,16 @@ export function run_tests() {
       const tree = convertPandoc({ meta: {}, blocks }, { table: 'quarto', onDropped: (m) => said.push(m) });
       const file = renderArticleTreeFile(structuredClone(tree), {});
       return { said, ids: [...tagged(tree, 'section'), ...tagged(tree, 'fig')].map((t) => `${t.tagname} ${t.id}`),
-        link: tagged(tree, 'a')[0]?.kwargs.href, ref: tagged(tree, 'xref')[0]?.atRefs[0], warnings: file.messages.map((m) => m.reason) };
+        link: tagged(tree, 'a')[0]?.kwargs.href, xref: tagged(tree, 'xref')[0]?.atRefs[0], warnings: file.messages.map((m) => m.reason) };
     };
     const headingFirst = run([heading, figure, pointers]);
     assert.deepEqual(headingFirst.ids, ['section fig:a', 'fig fig:fig-a'], `the figure, second, keeps its whole label after its prefix: ${JSON.stringify(headingFirst)}`);
-    assert.deepEqual([headingFirst.link, headingFirst.ref], ['#fig:a', 'fig:fig-a'], 'the link follows the heading, the reference the figure');
+    assert.deepEqual([headingFirst.link, headingFirst.xref], ['#fig:a', 'fig:fig-a'], 'the link follows the heading, the reference the figure');
     assert.deepEqual(headingFirst.said, ['Two labels, fig:a and fig-a, would both become the id fig:a; fig-a becomes fig:fig-a.'], `one line, in the LaTeX table's words: ${JSON.stringify(headingFirst.said)}`);
     assert.ok(!headingFirst.warnings.some((w) => /duplicate id/.test(w)), `no duplicate id on the page: ${JSON.stringify(headingFirst.warnings)}`);
     const figureFirst = run([figure, heading, pointers]);
     assert.deepEqual(figureFirst.ids, ['section sec:fig:a', 'fig fig:a'], `the heading, second, keeps its whole label after its prefix: ${JSON.stringify(figureFirst)}`);
-    assert.deepEqual([figureFirst.link, figureFirst.ref], ['#sec:fig:a', 'fig:a'], 'the link follows the heading, the reference the figure');
+    assert.deepEqual([figureFirst.link, figureFirst.xref], ['#sec:fig:a', 'fig:a'], 'the link follows the heading, the reference the figure');
     assert.deepEqual(figureFirst.said, ['Two labels, fig-a and fig:a, would both become the id fig:a; fig:a becomes sec:fig:a.'], `one line: ${JSON.stringify(figureFirst.said)}`);
     const apart = run([{ t: 'Header', c: [1, ['sec-one', [], []], [S('One')]] }, figure, { t: 'Para', c: [{ t: 'Link', c: [A(), [S('one')], ['#sec-one', '']] }, SP, { t: 'Cite', c: [[cit('fig-a')], [S('@fig-a')]] }, SP, { t: 'Cite', c: [[cit('fig-gone')], [S('@fig-gone')]] }] }]);
     assert.deepEqual([apart.ids, apart.link, apart.said], [['section sec:one', 'fig fig:a'], '#sec:one', []], 'with no two ids made one, the map renames as before, and nothing is said');
@@ -374,7 +374,7 @@ export function run_tests() {
     const three = run([fig('fig-a', 'One.'), fig('fig-a', 'Two.'), fig('fig-a', 'Three.'), pointers]);
     assert.deepEqual(three.said, ['Two labels, fig-a and fig-a, would both become the id fig:a; fig-a becomes fig:fig-a.', 'Two labels, fig-a and fig-a, would both become the id fig:a; fig-a becomes fig:fig-a-2.'],
       `each after the first said, naming the first: ${JSON.stringify(three.said)}`);
-    assert.equal(three.ref, 'fig:fig-a-2', 'a reference to a label given twice follows the last, as the engine resolves an id given twice');
+    assert.equal(three.xref, 'fig:fig-a-2', 'a reference to a label given twice follows the last, as the engine resolves an id given twice');
     // An element with no prefix of its own keeps the renamed id with a number, which a reference can reach.
     const plain = run([figure, { t: 'Para', c: [{ t: 'Link', c: [['fig-a', [], []], [S('a'), SP, S('link')], ['https://example.org', '']] }] }, pointers]);
     assert.ok(plain.said.some((m) => /fig-a becomes fig:a-2\.$/.test(m)), `the second, with no prefix, is fig:a-2: ${JSON.stringify(plain.said)}`);
@@ -843,9 +843,9 @@ export function run_tests() {
         xref('ref+label', 'sec:m,eq:a', '[sec:m,eq:a]'), str(','), sp, str('Section '), xref('ref', 'sec:nowhere', '[sec:nowhere]'), str('.')] },
     ] }, { table: 'latex', onDropped: (m) => said.push(m) });
     const para = tree.children.filter((c) => c.type === 'paragraph').pop();
-    const refs = tagged(para, 'xref').map((r) => [r.atRefs[0], r.kwargs.format ?? null]);
-    assert.deepEqual(refs, [['sec:m', 'number'], ['eqn:a', 'number'], ['sec:m', null], ['sec:m', null], ['sec:m', null], ['eqn:a', null], ['sec:nowhere', 'number']],
-      `each reference: its target renamed with its element, the number alone where the author typed the word: ${JSON.stringify(refs)}`);
+    const xrefs = tagged(para, 'xref').map((r) => [r.atRefs[0], r.kwargs.format ?? null]);
+    assert.deepEqual(xrefs, [['sec:m', 'number'], ['eqn:a', 'number'], ['sec:m', null], ['sec:m', null], ['sec:m', null], ['eqn:a', null], ['sec:nowhere', 'number']],
+      `each reference: its target renamed with its element, the number alone where the author typed the word: ${JSON.stringify(xrefs)}`);
     assert.ok(!tagged(para, 'a').length, 'no reference is left a link with frozen words');
     const capital = INTERCHANGE.latex.import.find((r) => r.id === 'latex-autoref-capital').message;
     assert.deepEqual(said, [capital], `the one loss is \\Cref's capital: ${JSON.stringify(said)}`);
@@ -1483,7 +1483,7 @@ export function run_tests() {
 
   // ── `labels: target` (notes/specs/interchange.md, "`labels: target`"): a label renamed by the element it names ──
   {
-    const ref = (target, kwargs = {}) => ({ ...makeTag('xref', [], { kwargs }), atRefs: [target], content: null });
+    const xrefTag = (target, kwargs = {}) => ({ ...makeTag('xref', [], { kwargs }), atRefs: [target], content: null });
     const tree = { type: 'root', children: [
       makeTag('section', [{ type: 'text', value: 'Intro' }], { id: 'intro' }),
       makeOpaqueTag('display-math', 'a = b', { contentHandler: 'math-display', id: 'eq:newton' }),
@@ -1492,7 +1492,7 @@ export function run_tests() {
       makeTag('fig', [], { id: 'fig:river', kwargs: { src: 'r.png' } }),
       makeTag('p', [{ type: 'text', value: 'Kept.' }], { id: 'note-a' }),
       { type: 'paragraph', children: [
-        ref('eq:newton', { format: 'number' }), ref('thm1'), ref('intro'), ref('nowhere'),
+        xrefTag('eq:newton', { format: 'number' }), xrefTag('thm1'), xrefTag('intro'), xrefTag('nowhere'),
         makeTag('a', [{ type: 'text', value: 'the theorem' }], { kwargs: { href: '#thm1' } }),
         makeTag('a', [{ type: 'text', value: 'elsewhere' }], { kwargs: { href: 'https://example.org/#thm1' } }),
       ] },
@@ -1520,7 +1520,7 @@ export function run_tests() {
       makeOpaqueTag('display-math', 'a', { contentHandler: 'math-display', id: 'w:q:x' }),
       makeOpaqueTag('display-math', 'b', { contentHandler: 'math-display', id: 'p:x' }),
       makeOpaqueTag('display-math', 'c', { contentHandler: 'math-display', id: 'q:x' }),
-      { type: 'paragraph', children: [ref('w:q:x'), ref('p:x'), ref('q:x')] },
+      { type: 'paragraph', children: [xrefTag('w:q:x'), xrefTag('p:x'), xrefTag('q:x')] },
     ] };
     const said = [];
     renameLabels(three, 'target', (m) => said.push(m));
@@ -1533,7 +1533,7 @@ export function run_tests() {
     const odd = { type: 'root', children: [
       makeTag('theorem', [{ type: 'text', value: 'One.' }], { id: 'thm:a|b' }),
       makeOpaqueTag('display-math', 'x', { contentHandler: 'math-display', id: 'eq:a b' }),
-      { type: 'paragraph', children: [ref('thm:a|b'), ref('eq:a b')] },
+      { type: 'paragraph', children: [xrefTag('thm:a|b'), xrefTag('eq:a b')] },
     ] };
     const saidOdd = [];
     renameLabels(odd, 'target', (m) => saidOdd.push(m));
@@ -2241,10 +2241,10 @@ export function run_tests() {
         const text = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
         return { said, parts, text, marks: html.match(/\?\?[a-z]+:[^?]*\?\?/g) ?? [] };
       };
-      const refFirst = run(bracket(item('fig-a'), item('smith2020')));
-      assert.deepEqual(refFirst.parts, ['xref fig:a', '"; "', 'cite smith2020'], `the reference first, then the work: ${JSON.stringify(refFirst.parts)}`);
-      assert.deepEqual([refFirst.marks, refFirst.said], [[], []], `no mark, and nothing said: ${JSON.stringify(refFirst)}`);
-      assert.ok(/See Figure 1; \(?Smith/.test(refFirst.text), `the page reads both: ${refFirst.text.slice(refFirst.text.indexOf('See'), refFirst.text.indexOf('See') + 60)}`);
+      const xrefFirst = run(bracket(item('fig-a'), item('smith2020')));
+      assert.deepEqual(xrefFirst.parts, ['xref fig:a', '"; "', 'cite smith2020'], `the reference first, then the work: ${JSON.stringify(xrefFirst.parts)}`);
+      assert.deepEqual([xrefFirst.marks, xrefFirst.said], [[], []], `no mark, and nothing said: ${JSON.stringify(xrefFirst)}`);
+      assert.ok(/See Figure 1; \(?Smith/.test(xrefFirst.text), `the page reads both: ${xrefFirst.text.slice(xrefFirst.text.indexOf('See'), xrefFirst.text.indexOf('See') + 60)}`);
       const workFirst = run(bracket(item('smith2020'), item('fig-a')));
       assert.deepEqual(workFirst.parts, ['cite smith2020', '"; "', 'xref fig:a'], `the work first, then the reference: ${JSON.stringify(workFirst.parts)}`);
       const twoWorks = run(bracket(item('smith2020'), item('jones2021'), item('fig-a')));
@@ -2268,7 +2268,7 @@ export function run_tests() {
       const commaAlone = run(bracket(item('smith2020', [S('see,')]), item('fig-a'), item('jones2021')));
       assert.deepEqual(commaAlone.said, [], `a prefix that ends with a comma on a run of one work is kept, so nothing is said: ${JSON.stringify(commaAlone.said)}`);
       const twoLabels = run(bracket(item('fig-a'), item('fig-a'), item('smith2020')));
-      assert.deepEqual(twoLabels.parts, ['xref fig:a', '", "', 'xref fig:a', '"; "', 'cite smith2020'], `a run of labels is a reference as the row ref builds one: ${JSON.stringify(twoLabels.parts)}`);
+      assert.deepEqual(twoLabels.parts, ['xref fig:a', '", "', 'xref fig:a', '"; "', 'cite smith2020'], `a run of labels is a reference as the row \`xref\` builds one: ${JSON.stringify(twoLabels.parts)}`);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -2310,9 +2310,9 @@ export function run_tests() {
     const html2 = { t: 'MetaInlines', c: [S('bookdown::html_document2')] };
     const said = [];
     const tree = convertPandoc(structuredClone(doc(html2)), { table: 'rmarkdown', onDropped: (m) => said.push(String(m)) });
-    const refs = tagged(tree, 'xref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
-    assert.deepEqual(refs, [['eqn:cooling', 'number'], ['fig:curve', 'number'], ['tab:counts', 'number'], ['sec:intro', 'number']],
-      `each \\@ref(…) is a reference that prints the number, its target renamed by the element it names: ${JSON.stringify(refs)}`);
+    const xrefs = tagged(tree, 'xref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
+    assert.deepEqual(xrefs, [['eqn:cooling', 'number'], ['fig:curve', 'number'], ['tab:counts', 'number'], ['sec:intro', 'number']],
+      `each \\@ref(…) is a reference that prints the number, its target renamed by the element it names: ${JSON.stringify(xrefs)}`);
     assert.equal(tagged(tree, 'section')[0]?.id, 'sec:intro', 'a section\'s id, which bookdown gives no prefix, takes the section\'s');
     const words = JSON.stringify(tree);
     assert.ok(!words.includes('@ref('), 'no `@ref(` is left as words');
@@ -2457,8 +2457,8 @@ export function run_tests() {
     assert.equal(figs.length, 2, `each chunk with a caption draws a figure: ${JSON.stringify(figs)}`);
     assert.ok(figs.every((f) => f.numbered !== false && f.numbered !== 'false'), `both figures are numbered: ${JSON.stringify(figs)}`);
     assert.ok(figs[0].caption.includes('The flow in one pipe.') && figs[1].caption.includes('A cup, cooling.'), `each with its caption: ${JSON.stringify(figs)}`);
-    const refs = tagged(tree, 'xref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
-    assert.deepEqual(refs, [[figs[0].id, 'number'], [figs[1].id, 'number']], `each \\@ref(fig:…) reaches its chunk's figure and prints its number: ${JSON.stringify({ refs, figs })}`);
+    const xrefs = tagged(tree, 'xref').map((r) => [r.atRefs?.[0], r.kwargs?.format]);
+    assert.deepEqual(xrefs, [[figs[0].id, 'number'], [figs[1].id, 'number']], `each \\@ref(fig:…) reaches its chunk's figure and prints its number: ${JSON.stringify({ xrefs, figs })}`);
     // A chunk named fig-… with no caption is no figure to bookdown ("By default, figures have no captions"; with fig.cap a
     // plot is "automatically labeled and numbered": bookdown's own book, "Figures"), so the figures after it keep the
     // numbers bookdown prints (ruled 2026-12-22, reply 60). It holds on `main` before #838, and after.
@@ -2548,18 +2548,18 @@ export function run_tests() {
       return {
         figs: tagged(tree, 'fig').map((f) => [f.id, f.booleans?.numbered ?? f.kwargs?.numbered ?? null]),
         displays: tagged(tree, 'display-math').map((d) => d.id ?? null),
-        refs: tagged(tree, 'xref').map((r) => r.atRefs?.[0]),
+        xrefs: tagged(tree, 'xref').map((r) => r.atRefs?.[0]),
         cites: tagged(tree, 'cite').length,
         sections: tagged(tree, 'section').map((s) => s.id),
       };
     };
     const rmd = read('rmarkdown', quartoForms());
     assert.deepEqual(rmd, read('quarto', quartoForms()), `an .Rmd written in Quarto's way comes in as the same .qmd does: ${JSON.stringify(rmd)}`);
-    assert.deepEqual(rmd, { figs: [['fig:cup', null], ['fig:x', null]], displays: ['eqn:own'], refs: ['fig:cup', 'eqn:own'], cites: 0, sections: [] },
+    assert.deepEqual(rmd, { figs: [['fig:cup', null], ['fig:x', null]], displays: ['eqn:own'], xrefs: ['fig:cup', 'eqn:own'], cites: 0, sections: [] },
       `the figures numbered, their labels renamed by Quarto's map; @fig-cup and @eq-own references, no citation: ${JSON.stringify(rmd)}`);
     // bookdown's forms beside them keep their meaning: a chunk's figure by its fig.cap, a section's id by its element.
     const both = read('rmarkdown', [...quartoForms(), ...bookdownForms()]);
-    assert.deepEqual(both, { figs: [['fig:cup', null], ['fig:x', null], ['fig:cars', null]], displays: ['eqn:own'], refs: ['fig:cup', 'eqn:own', 'fig:cars', 'sec:methods'], cites: 0, sections: ['sec:methods'] },
+    assert.deepEqual(both, { figs: [['fig:cup', null], ['fig:x', null], ['fig:cars', null]], displays: ['eqn:own'], xrefs: ['fig:cup', 'eqn:own', 'fig:cars', 'sec:methods'], cites: 0, sections: ['sec:methods'] },
       `bookdown's forms in the same file: ${JSON.stringify(both)}`);
     // A chunk labelled fig-… with no caption: a figure in a .qmd, as Quarto renders it; a listing in an .Rmd, as bookdown
     // reads it, so a bookdown paper keeps bookdown's figure numbers (reply 60).

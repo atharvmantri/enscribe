@@ -689,7 +689,7 @@ async function readMaster(source, options) {
   const { numbered, file, loaded } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
   Object.assign(file.data, data);
   // The run file carries the files read through BOTH the global pass (library-load resolves the
-  // bibliographies; numbering and ref/cite resolution) AND stringify (the table handler reads the data
+  // bibliographies; numbering and cross-reference/cite resolution) AND stringify (the table handler reads the data
   // via the compiler, which has the file — handlers do not), so config set during the pass is
   // consistent at stringify too. Mirrors the CLI build path, fetched instead of read from disk.
   const html = String(proc.stringify(numbered, file));
@@ -729,7 +729,7 @@ function currentRoute() {
 }
 
 /** Bind the shared query-nav click interceptor on `root`: a `<a href="?…">` (a chapter route, the cover
- *  link, or a cross-chapter / cross-page ref) → pushState the MERGED URL — preserve the current query
+ *  link, or a cross-chapter / cross-page cross-reference) → pushState the MERGED URL — preserve the current query
  *  (notably `&edit`, and in a website `&page`), overlay the link's `page`/`chapter` (a link without
  *  `chapter` CLEARS it → the cover), carry the link's hash — then `route()`. Without this a `?chapter=`
  *  href would reload the page. `onNav` runs after the pushState (the website closes an open nav dropdown
@@ -760,7 +760,7 @@ function bindRouteNav(root, route, onNav) {
  * Mount a multi-file BOOK master as a LIVE, hash-routed reading app (live track, L2 —
  * #208). The live counterpart of `enscribe build`'s separate-pages output (P1, #205):
  * where P1 pre-bakes one standalone `.html` per chapter, this fetches the master + its
- * chapter `.emd` children, runs the cheap GLOBAL pass ONCE (numbering + cross-ref
+ * chapter `.emd` children, runs the cheap GLOBAL pass ONCE (numbering + cross-reference
  * resolution — L1, #204; no DOM), then renders + mounts the current VIEW via the SAME
  * renderChapter projection P1 publishes, wrapped in C's reading chrome (#202). The URL
  * hash routes between the cover and the chapters; each view is rendered LAZILY on first
@@ -775,7 +775,7 @@ function bindRouteNav(root, route, onNav) {
  * the cover exactly as a P1 chapter page round-trips to `index.html`.
  *
  * EDITING (#203): pass an `editorFactory` (or an `editor`) and a chapter has the one control (#718). Editing a
- * chapter's source re-parses ONLY that chapter, re-runs the cheap global pass (so cross-chapter refs stay
+ * chapter's source re-parses ONLY that chapter, re-runs the cheap global pass (so cross-chapter cross-references stay
  * consistent), and renders ONLY the chapter shown — never the whole book (liveBook). Edits live in memory and
  * are lost on reload (no save). Without one, the view is
  * read-only and byte-identical to #209. Served over HTTP (the shell fetches; `file://` won't):
@@ -1329,7 +1329,7 @@ function masterType(proc, source) {
  */
 function siteLinks({ seedRegistry, idToOwner, pageOf }) {
   // A `<xref>` whose owner is ANOTHER page becomes `?page=slug[&chapter=stem]#anchor`; an intra-page or
-  // same-book-chapter ref stays a bare `#anchor` (live-book's own cross-chapter rewrite handles same-book chapter
+  // same-book-chapter cross-reference stays a bare `#anchor` (live-book's own cross-chapter rewrite handles same-book chapter
   // switches). Reuses rewriteCrossPageHrefs, the browser-safe string rewriter the static build uses.
   const pageSlugOfOwner = (owner) => String(owner).split('::')[0];
   const chapterQueryOfOwner = (owner) => {
@@ -1482,7 +1482,7 @@ function resolveWebsitePageAssets(container, pageSrcDir) {
   if (!pageSrcDir || !container || typeof container.querySelectorAll !== 'function') return;
   const base = `${String(pageSrcDir).replace(/\/+$/, '')}/`;
   // A PAGE-RELATIVE reference gets the page-dir prefix; a scheme (data:/http:), a root or protocol-relative
-  // path, an in-page `#anchor`, a `?page=` route/ref query, or an unresolved `@id` is left exactly as
+  // path, an in-page `#anchor`, a `?page=` route/cross-reference query, or an unresolved `@id` is left exactly as
   // authored. Covers EVERY page-relative content reference the copy side (pageDirAssets) moves per-folder —
   // a figure `<img src>`, a `<source src>`, a local `<a href>` download, an inline-SVG `<image>/<use href>`
   // — so the live content matches the static per-page-dir layout (#352). `?`/`#` are skipped so a content
@@ -1652,7 +1652,7 @@ function pageMasterName(pageSrc) {
  *
  * Composition is the SHARED browser-pure core composeSiteRegistry (#300/#320 — the SAME core the static
  * build calls): Pass 1 harvests the S1 nav model (the page list), then each external page is fetched FRESH
- * (base-relative) and numbered in its OWN native scope, merged into ONE site cross-ref registry — a book
+ * (base-relative) and numbered in its OWN native scope, merged into ONE site cross-reference registry — a book
  * page keeps BOOK numbering ("figure 2.1"), an article its own — so a cross-page `<xref>` resolves to the
  * target's native number, its href rewritten to `?page=owner#anchor`. (The page-scope flatten that once
  * assembled every page under a synthetic `<book>` was DELETED by #320; there is no flatten.)
@@ -1738,7 +1738,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     // A book page's chapter children are fetched up front; we cache the LOADED child sources (not an
     // assembled tree) and re-assemble a FRESH tree per use — runSync mutates the tree in place, and the
     // book is numbered TWICE (Phase 1 native, then Phase 2 over the seed), so a shared tree would bake
-    // Phase 1's results (incl. unresolved cross-page refs) into Phase 2. Same as the static build, which
+    // Phase 1's results (incl. unresolved cross-page cross-references) into Phase 2. Same as the static build, which
     // re-reads + re-assembles per phase. The children load MASTER-RELATIVE (the loadSource seam).
     // #424: fetch-assemble for ANY src-bearing page (a book's chapter children, or an
     // article page carrying <include>/src entries — every file its assembly reads is
@@ -1826,7 +1826,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   });
 
   // PHASE 1 — number each page NATIVELY (article as an article; a book as a book, chapters intact), harvest,
-  // and MERGE one site cross-ref registry + the read-through seed: the SAME browser-pure composition core the
+  // and MERGE one site cross-reference registry + the read-through seed: the SAME browser-pure composition core the
   // static build calls (master-document/compose-site.js, #324 step 1). The book branch's assembleAndNumber
   // re-assembles a fresh tree from the cached children (the fetch-based reader where the static caller fs-reads).
   const { idToOwner, seedRegistry } = composeSiteRegistry({
@@ -2035,7 +2035,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     // article's `#anchor` deep-link scroll; route() is a no-op when neither applies.
     window.addEventListener('hashchange', route);
     // Delegated internal nav: any `?…` route link (a `?page=` page link, a `?page=…&chapter=…` chapter route,
-    // a cross-page/cross-chapter ref) → pushState (preserving &edit) + route. The shared bindRouteNav owns the
+    // a cross-page/cross-chapter cross-reference) → pushState (preserving &edit) + route. The shared bindRouteNav owns the
     // merge; the rider closes an open dropdown after the nav.
     bindRouteNav(root, route, closeOpenDropdowns);
   }
