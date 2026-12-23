@@ -112,7 +112,7 @@ The docs page's two pictures, `first-page.png` and `after.png`, stand beside the
 
 It passes every check a docs page passes.
 
-**Out of the tests.** `samples/` is under none of the folders the register round trip, the export check and the import guards read (`CORPUS_ROOTS`, the test fixtures), so no test reads a paper. Every test input is still one we wrote.
+**Out of the tests.** `samples/` is under none of the folders the register round trip, the export check and the import guards read (`CORPUS_ROOTS`, the test fixtures), so no test takes a paper as its input. Only `docs:check` imports each paper again, to check that its docs page is fresh. Every test input is still one we wrote.
 
 ## Every page in signs (#772)
 
