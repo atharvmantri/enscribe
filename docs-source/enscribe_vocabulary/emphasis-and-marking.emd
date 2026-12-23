@@ -12,7 +12,7 @@ Registers:
 <li> Canonical: <`<abbr>`>
 </list>
 
-<code #code:sh-abbr-1>
+<code #code:sh-abbr-1 language=enscribe>
 The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 </code>
 
@@ -23,7 +23,7 @@ The <abbr title="Document Object Model" | DOM> is the browser API for HTML.
 <i | Standard pattern — abbreviation with its expansion as the title
 kwarg. Browsers show the expansion in a hover tooltip.>
 
-<code #code:sh-abbr-2>
+<code #code:sh-abbr-2 language=enscribe>
 Using <abbr | CSS> selectors.
 </code>
 
@@ -55,7 +55,7 @@ Registers:
 <li> Markdown: <`**…**`>
 </list>
 
-<code #code:sh-b-1>
+<code #code:sh-b-1 language=enscribe>
 The keyword <b type=keyword | recursion> is fundamental.
 </code>
 
@@ -63,7 +63,7 @@ The keyword <b type=keyword | recursion> is fundamental.
 The keyword <b type=keyword | recursion> is fundamental.
 </minipage>
 
-<code #code:sh-b-2>
+<code #code:sh-b-2 language=enscribe>
 Use <b type=product-name | Acrobat> to read the file.
 </code>
 
@@ -91,7 +91,7 @@ Registers:
 <li> Canonical: <`<em>`>
 </list>
 
-<code #code:sh-em-1>
+<code #code:sh-em-1 language=enscribe>
 This has *emphasized* content.
 </code>
 
@@ -103,7 +103,7 @@ This has *emphasized* content.
 visual \<i\>, not the semantic \<em\> — markdown emphasis maps to the visual
 tag. \<em\> is reached only by the explicit form.>
 
-<code #code:sh-em-2>
+<code #code:sh-em-2 language=enscribe>
 <em | emphasized>
 </code>
 
@@ -113,7 +113,7 @@ tag. \<em\> is reached only by the explicit form.>
 
 <i | The explicit form is reached for when attributes are needed.>
 
-<code #code:sh-em-3>
+<code #code:sh-em-3 language=enscribe>
 <em #key-term .highlighted | distinguishing feature>
 </code>
 
@@ -134,7 +134,7 @@ Registers:
 <li> Markdown: <`*…*`> (or <`_…_`>)
 </list>
 
-<code #code:sh-i-1>
+<code #code:sh-i-1 language=enscribe>
 The species is <i type=taxonomic | Loxodonta africana>.
 </code>
 
@@ -142,7 +142,7 @@ The species is <i type=taxonomic | Loxodonta africana>.
 The species is <i type=taxonomic | Loxodonta africana>.
 </minipage>
 
-<code #code:sh-i-2>
+<code #code:sh-i-2 language=enscribe>
 The French <i type=foreign | tour de force> is impressive.
 </code>
 
@@ -150,7 +150,7 @@ The French <i type=foreign | tour de force> is impressive.
 The French <i type=foreign | tour de force> is impressive.
 </minipage>
 
-<code #code:sh-i-3>
+<code #code:sh-i-3 language=enscribe>
 The technical term <i type=technical | mitochondria> refers to organelles.
 </code>
 
@@ -178,7 +178,7 @@ Registers:
 <li> Canonical: <`<kbd>`>
 </list>
 
-<code #code:sh-kbd-1>
+<code #code:sh-kbd-1 language=enscribe>
 Press <kbd | Ctrl+C> to copy.
 </code>
 
@@ -190,7 +190,7 @@ Press <kbd | Ctrl+C> to copy.
 monospace font by default, distinguishing it from surrounding
 prose.>
 
-<code #code:sh-kbd-2>
+<code #code:sh-kbd-2 language=enscribe>
 Press <kbd | <kbd | Ctrl>+<kbd | C>> to copy.
 </code>
 
@@ -214,7 +214,7 @@ Registers:
 <li> Canonical: <`<lost>`>
 </list>
 
-<code #code:sh-lost-1>
+<code #code:sh-lost-1 language=enscribe>
 Alpha <i | bravo <lost what=RawInline(html) | Raw content written for one output format is not imported.> delta> echo.
 </code>
 
@@ -246,7 +246,7 @@ Registers:
 <li> Canonical: <`<output>`>
 </list>
 
-<code #code:sh-output-1>
+<code #code:sh-output-1 language=enscribe>
 The function returns <output | 42> for the test input.
 </code>
 
@@ -272,7 +272,7 @@ Registers:
 <li> Markdown: <`~~…~~`>
 </list>
 
-<code #code:sh-s-1>
+<code #code:sh-s-1 language=enscribe>
 The price is ~~\$50~~ now \$40.
 </code>
 
@@ -285,7 +285,7 @@ authoring path for casual strikethrough. A dollar sign is written
 <`\$`> here: two in one sentence are mathematics, in Enscribe as in
 Markdown.>
 
-<code #code:sh-s-2>
+<code #code:sh-s-2 language=enscribe>
 The claim <s type=retracted | was unsupported> has been corrected.
 </code>
 
@@ -313,7 +313,7 @@ Registers:
 <li> Canonical: <`<samp>`>
 </list>
 
-<code #code:sh-samp-1>
+<code #code:sh-samp-1 language=enscribe>
 The command prints <samp | Hello, world!> to stdout.
 </code>
 
@@ -325,7 +325,7 @@ The command prints <samp | Hello, world!> to stdout.
 monospace font by default, distinguishing it from surrounding
 prose.>
 
-<code #code:sh-samp-2>
+<code #code:sh-samp-2 language=enscribe>
 Set <var | threshold> to <samp | 0.05>.
 </code>
 
@@ -349,7 +349,7 @@ Registers:
 <li> Canonical: <`<strong>`>
 </list>
 
-<code #code:sh-strong-1>
+<code #code:sh-strong-1 language=enscribe>
 This is **strongly emphasized** content.
 </code>
 
@@ -361,7 +361,7 @@ This is **strongly emphasized** content.
 visual \<b\>, not the semantic \<strong\> — markdown emphasis maps to the
 visual tag. \<strong\> is reached only by the explicit form.>
 
-<code #code:sh-strong-2>
+<code #code:sh-strong-2 language=enscribe>
 <strong | important>
 </code>
 
@@ -369,7 +369,7 @@ visual tag. \<strong\> is reached only by the explicit form.>
 <strong | important>
 </minipage>
 
-<code #code:sh-strong-3>
+<code #code:sh-strong-3 language=enscribe>
 <strong #critical .warning | This is critical.>
 </code>
 
@@ -389,7 +389,7 @@ Registers:
 <li> Canonical: <`<sub>`>
 </list>
 
-<code #code:sh-sub-1>
+<code #code:sh-sub-1 language=enscribe>
 Water is H<sub | 2>O.
 </code>
 
@@ -397,7 +397,7 @@ Water is H<sub | 2>O.
 Water is H<sub | 2>O.
 </minipage>
 
-<code #code:sh-sub-2>
+<code #code:sh-sub-2 language=enscribe>
 The vector x<sub | i> represents the i-th component.
 </code>
 
@@ -417,7 +417,7 @@ Registers:
 <li> Canonical: <`<sup>`>
 </list>
 
-<code #code:sh-sup-1>
+<code #code:sh-sup-1 language=enscribe>
 The 1<sup | st> edition of the work.
 </code>
 
@@ -425,7 +425,7 @@ The 1<sup | st> edition of the work.
 The 1<sup | st> edition of the work.
 </minipage>
 
-<code #code:sh-sup-2>
+<code #code:sh-sup-2 language=enscribe>
 The function f(x) = x<sup | 2>.
 </code>
 
@@ -433,7 +433,7 @@ The function f(x) = x<sup | 2>.
 The function f(x) = x<sup | 2>.
 </minipage>
 
-<code #code:sh-sup-3>
+<code #code:sh-sup-3 language=enscribe>
 The isotope <sup | 12>C is abundant.
 </code>
 
@@ -453,7 +453,7 @@ Registers:
 <li> Canonical: <`<term>`>
 </list>
 
-<code #code:sh-term-1>
+<code #code:sh-term-1 language=enscribe>
 An <term | eigenvector> is a non-zero vector that scales under a linear transformation.
 </code>
 
@@ -465,7 +465,7 @@ An <term | eigenvector> is a non-zero vector that scales under a linear transfor
 "this is a term being introduced," typically rendered in italic
 or bold by default CSS.>
 
-<code #code:sh-term-2>
+<code #code:sh-term-2 language=enscribe>
 An <term #term:eigenvector | eigenvector> is a non-zero vector that scales under a linear transformation. Later we generalize <term | eigenvector>s to operators.
 </code>
 
@@ -490,7 +490,7 @@ Registers:
 <li> Canonical: <`<u>`>
 </list>
 
-<code #code:sh-u-1>
+<code #code:sh-u-1 language=enscribe>
 The author wrote <u type=misspelling | recieve> in the original.
 </code>
 
@@ -498,7 +498,7 @@ The author wrote <u type=misspelling | recieve> in the original.
 The author wrote <u type=misspelling | recieve> in the original.
 </minipage>
 
-<code #code:sh-u-2>
+<code #code:sh-u-2 language=enscribe>
 The Chinese name <u type=proper-name | 王明> appears here.
 </code>
 
@@ -526,7 +526,7 @@ Registers:
 <li> Canonical: <`<var>`>
 </list>
 
-<code #code:sh-var-1>
+<code #code:sh-var-1 language=enscribe>
 The function takes a parameter <var | n> and returns <var | n>²+1.
 </code>
 
@@ -537,7 +537,7 @@ The function takes a parameter <var | n> and returns <var | n>²+1.
 <i | Variable names in prose. Browsers render \<var\> in italic by
 default, distinguishing it from surrounding prose.>
 
-<code #code:sh-var-2>
+<code #code:sh-var-2 language=enscribe>
 Set <var | threshold> to <samp | 0.05>.
 </code>
 

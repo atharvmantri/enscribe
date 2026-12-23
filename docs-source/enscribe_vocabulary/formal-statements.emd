@@ -12,7 +12,7 @@ Registers:
 <li> Canonical: <`<corollary>`>
 </list>
 
-<code #code:sh-corollary-1>
+<code #code:sh-corollary-1 language=enscribe>
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </code>
 
@@ -20,7 +20,7 @@ Registers:
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
-<``` #code:sh-corollary-2 |
+<``` #code:sh-corollary-2 enscribe |
 <corollary #cor:bounded>
 Any continuous function on a closed interval is bounded.
 </corollary>
@@ -53,7 +53,7 @@ Registers:
 <li> Canonical: <`<dd>`>
 </list>
 
-<code #code:sh-dd-1>
+<code #code:sh-dd-1 language=enscribe>
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </code>
 
@@ -64,7 +64,7 @@ Registers:
 <i | A definition-list description. Appears as a child of \<dl\>,
 following the term it defines.>
 
-<``` #code:sh-dd-2 |
+<``` #code:sh-dd-2 enscribe |
 <dd |
 A multi-paragraph definition.
 
@@ -95,7 +95,7 @@ Registers:
 <li> Canonical: <`<definition>`>
 </list>
 
-<code #code:sh-definition-1>
+<code #code:sh-definition-1 language=enscribe>
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </code>
 
@@ -103,7 +103,7 @@ Registers:
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
-<``` #code:sh-definition-2 |
+<``` #code:sh-definition-2 enscribe |
 <definition name="Group" #def:group>
 A *group* is a set $G$ together with a binary operation
 $\cdot$ satisfying associativity, identity, and inverses.
@@ -138,7 +138,7 @@ Registers:
 <li> Canonical: <`<dl>`>
 </list>
 
-<``` #code:sh-dl-1 |
+<``` #code:sh-dl-1 enscribe |
 <dl>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -163,7 +163,7 @@ Registers:
 <i | Long-form \<dl\> with short-form \<dt\>/\<dd\> children. The natural
 authoring pattern.>
 
-<``` #code:sh-dl-2 |
+<``` #code:sh-dl-2 enscribe |
 <dl .compact>
   <dt | term-1>
   <dd | First definition of term-1.>
@@ -193,7 +193,7 @@ Registers:
 <li> Canonical: <`<dt>`>
 </list>
 
-<code #code:sh-dt-1>
+<code #code:sh-dt-1 language=enscribe>
 <dt | enscribe>
 </code>
 
@@ -203,7 +203,7 @@ Registers:
 
 <i | A definition-list term. Appears as a child of \<dl\>.>
 
-<code #code:sh-dt-2>
+<code #code:sh-dt-2 language=enscribe>
 <dt | <code | strict-mode>>
 </code>
 
@@ -226,7 +226,7 @@ Registers:
 <li> Canonical: <`<example>`>
 </list>
 
-<code #code:sh-example-1>
+<code #code:sh-example-1 language=enscribe>
 <example #ex:addition | The integers under addition form a group.>
 </code>
 
@@ -234,7 +234,7 @@ Registers:
 <example #ex:addition | The integers under addition form a group.>
 </minipage>
 
-<``` #code:sh-example-2 |
+<``` #code:sh-example-2 enscribe |
 <example #ex:integers>
 The integers $\mathbb{Z}$ under addition form a group: the
 operation is associative, $0$ is the identity, and every
@@ -271,7 +271,7 @@ Registers:
 <li> Canonical: <`<glossary>`>
 </list>
 
-<``` #code:sh-glossary-1 |
+<``` #code:sh-glossary-1 enscribe |
 <glossary #project-terms>
   <glossary-entry>
     <dt | enscribe>
@@ -301,7 +301,7 @@ Registers:
 for its term and definition (the same shapes \<dl\> uses), wrapped
 in the entry's own envelope for cross-reference / styling.>
 
-<``` #code:sh-glossary-2 |
+<``` #code:sh-glossary-2 enscribe |
 <meta type=book title="A Book" />
 
 <chapter | Origins>
@@ -337,7 +337,7 @@ Registers:
 <li> Canonical: <`<glossary-entry>`>
 </list>
 
-<``` #code:sh-glossary-entry-1 |
+<``` #code:sh-glossary-entry-1 enscribe |
 <glossary-entry #term:enscribe>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -367,7 +367,7 @@ Registers:
 <li> Canonical: <`<lemma>`>
 </list>
 
-<code #code:sh-lemma-1>
+<code #code:sh-lemma-1 language=enscribe>
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </code>
 
@@ -375,7 +375,7 @@ Registers:
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
-<``` #code:sh-lemma-2 |
+<``` #code:sh-lemma-2 enscribe |
 <lemma name="Zorn" #lem:zorn>
 Every non-empty partially-ordered set in which every chain has
 an upper bound contains a maximal element.
@@ -410,7 +410,7 @@ Registers:
 <li> Canonical: <`<proof>`>
 </list>
 
-<``` #code:sh-proof-1 |
+<``` #code:sh-proof-1 enscribe |
 <theorem | The sum of two even integers is even.>
 
 <proof>
@@ -431,7 +431,7 @@ even. $\square$
 <i | The canonical pattern: \<theorem\> followed by sibling \<proof\>.
 The proof is NOT nested inside the theorem.>
 
-<``` #code:sh-proof-2 |
+<``` #code:sh-proof-2 enscribe |
 <proof name="of Theorem 1.2">
 The argument follows from the preceding lemma.
 </proof>
@@ -468,7 +468,7 @@ Registers:
 <li> Canonical: <`<proposition>`>
 </list>
 
-<code #code:sh-proposition-1>
+<code #code:sh-proposition-1 language=enscribe>
 <proposition #prop:even | The sum of two even integers is even.>
 </code>
 
@@ -476,7 +476,7 @@ Registers:
 <proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
-<``` #code:sh-proposition-2 |
+<``` #code:sh-proposition-2 enscribe |
 <proposition name="Cauchy-Schwarz">
 For any vectors $u$, $v$ in an inner-product space,
 $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
@@ -511,7 +511,7 @@ Registers:
 <li> Canonical: <`<remark>`>
 </list>
 
-<code #code:sh-remark-1>
+<code #code:sh-remark-1 language=enscribe>
 <remark | The converse does not hold in general.>
 </code>
 
@@ -519,7 +519,7 @@ Registers:
 <remark | The converse does not hold in general.>
 </minipage>
 
-<``` #code:sh-remark-2 |
+<``` #code:sh-remark-2 enscribe |
 <remark>
 The hypothesis of compactness is essential here; without it
 the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
@@ -554,7 +554,7 @@ Registers:
 <li> Canonical: <`<theorem>`>
 </list>
 
-<code #code:sh-theorem-1>
+<code #code:sh-theorem-1 language=enscribe>
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </code>
 
@@ -564,7 +564,7 @@ Registers:
 
 <i | Short-form with pipe content. The body is parsed normally.>
 
-<``` #code:sh-theorem-2 |
+<``` #code:sh-theorem-2 enscribe |
 <theorem name="Pythagoras" #thm:pyth>
 If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$
 is right-angled.
@@ -584,7 +584,7 @@ is right-angled.
 head, as the "(Pythagoras)" after "Theorem N", in
 \<theorem-name\>. (Each <$…$> stands for KaTeX's markup.)>
 
-<code #code:sh-theorem-3>
+<code #code:sh-theorem-3 language=enscribe>
 <theorem #thm:bound name="Bound on $x$" | For every $n$, $x_n \le 1$.>
 </code>
 

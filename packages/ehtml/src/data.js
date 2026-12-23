@@ -1920,6 +1920,14 @@ const _code_block = Object.freeze({
       "notes": "The vocabulary entry key is \"code-block\", but the rendered HTML does NOT\nuse a <code-block> wrapping element. The handler emits <pre><code ...>\ndirectly. A Markdown fence is this element too: the gate makes it one, its\nfirst line read as the sign's opener (notes/specs/interpreter.md, \"Fenced\ncode: one node in three spellings\"; #480). The element field is used only\nas a dispatch key for the interpreter. A code block has no caption and no\ntitle (#820: a listing with a caption is a figure that holds its code,\n`<fig caption=\"…\" | <code-block …>>`): a `caption=` or `title=` written on\none is not shown, and the run says so, and how to write one (#857).\n",
     },
     "enscribe_attributes": {
+      "positional": [
+        {
+          "name": "language",
+          "kind": "word",
+          "role": "language",
+          "notes": "The language the code is written in, emitted as a `language-X` class on the <code>.\n`enscribe` (or `emd`, the file's extension: the same) says the box holds Enscribe's\nown source: the page shows it in the colours the editor shows it in, and the class\nis `language-enscribe`. A box with no language, or another's, stays plain.\n",
+        },
+      ],
       "id": {
         "maps_to": {
           "html": "id",
@@ -1959,6 +1967,11 @@ const _code_block = Object.freeze({
         "source": "```python #code:fence\nprint(1)\n```",
         "ehtml": "<pre><code class=\"language-python\" id=\"code:fence\">print(1)\n</code></pre>",
         "notes": "A Markdown fence is the same code block. Its first line is read as the\nsign's opener, so it takes an id, classes and attributes as the sign does.\nIts text is the lines between the fences. (#480)\n",
+      },
+      {
+        "source": "```enscribe\nA <b | bold> word.\n```",
+        "ehtml": "<pre><code class=\"language-enscribe\">A <span class=\"enscribe-source-tag\"><span class=\"enscribe-source-bracket\">&#x3C;</span><span class=\"enscribe-source-tag-name\">b</span> <span class=\"enscribe-source-bar\">|</span><span class=\"enscribe-source-tag-words\"> bold</span><span class=\"enscribe-source-bracket\">></span></span> word.\n</code></pre>",
+        "notes": "A box whose language is `enscribe` (or `emd`, the file's extension) holds\nEnscribe's own source: the page shows it in the colours the editor shows it\nin, in your own documents as on these pages. A box with no language, or\nanother language's, stays plain. (#17)\n",
       },
       {
         "source": "<``` this is all content ```>",
@@ -2001,7 +2014,8 @@ const _code = Object.freeze({
           "maps_to": {
             "html": "class (as language-X)",
           },
-          "notes": "The programming language of the code. Maps to a class like\n\"language-python\" for syntax highlighting via shiki/prism.\n",
+          "role": "language",
+          "notes": "The programming language of the code. Maps to a class like\n\"language-python\". `enscribe` (or `emd`) is Enscribe's own source, shown\nin the editor's colours, with the class `language-enscribe`.\n",
         },
         "src": {
           "notes": "An @id reference (#313 consumer wiring) that pulls a stored <dataset>\ndeclared in <data> and renders its opaque bytes as the verbatim code body\n— e.g. <code src=\"@snippet\"> renders the <dataset #snippet python>…</dataset>\nas a code listing. The bytes render verbatim (opaque end to end — a #, *, or\n< in the stored code is never markdown-parsed); the dataset's format hint,\nwhen the <code> names no language, seeds the language-X highlight class (a\ndisplay hint only). An unresolved id — or a wrong-kind id (an image or\nexternal asset, not a <dataset>) — is a visible asset-error. Inline body\n(<code | …>) is unaffected. A file-path src is not read here (the code\nhandler reads no files); source a <dataset> instead.\n",
@@ -2040,9 +2054,9 @@ const _code = Object.freeze({
     "handler_module": "./handlers/code.js",
     "handler_responsibilities": [
       "Pull the opaque content string from `node.content`.",
-      "Honor the `language` kwarg (mapped to a `language-X` class for downstream syntax highlighters).",
+      "Honor the `language` kwarg (mapped to a `language-X` class for downstream syntax highlighters). Enscribe's own source (`enscribe`, `emd`) is `language-enscribe`, written in its parts' spans (#17).",
       "Apply id / classes on the rendered `<code>` element.",
-      "Emit a `<code>` element with the code text as a single text child.",
+      "Emit a `<code>` element with the code text as a single text child; an example of Enscribe's own source is written in its parts' spans (#17).",
       "Mirrors the inline-code handler's shape so long-form and sigil forms produce consistent output.",
     ],
     "_sourceFile": "code.md",
@@ -3854,6 +3868,14 @@ const _inline_code = Object.freeze({
       "notes": "The vocabulary entry key is \"inline-code\", but the rendered HTML does NOT\nuse an <inline-code> wrapping element. The handler emits <code ...>\ndirectly, matching the output of markdown backtick spans. The element\nfield is used only as a dispatch key for the interpreter.\n",
     },
     "enscribe_attributes": {
+      "positional": [
+        {
+          "name": "language",
+          "kind": "word",
+          "role": "language",
+          "notes": "The language of the code, emitted as a `language-X` class. `enscribe` (or `emd`) is\nEnscribe's own source, shown in the editor's colours.\n",
+        },
+      ],
       "id": {
         "maps_to": {
           "html": "id",
@@ -3879,7 +3901,7 @@ const _inline_code = Object.freeze({
       {
         "source": "Call <` python | factorial(n) `> to recurse.",
         "ehtml": "<p>Call <code class=\"language-python\">factorial(n) </code>to recurse.</p>",
-        "notes": "The first positional token before the pipe is the language, emitted\nas a `language-X` class on the <code> (discoverable by highlighters;\nthe interpreter applies no highlighting itself).\n",
+        "notes": "The first positional token before the pipe is the language, emitted\nas a `language-X` class on the <code> (discoverable by highlighters).\nThe interpreter colours one language itself: Enscribe's own, `enscribe`\nor `emd`, in the colours the editor gives it (#17).\n",
       },
       {
         "source": "The code sign is <inline-code><` … `></inline-code>.",

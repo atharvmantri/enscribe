@@ -29,7 +29,7 @@ Produced by: canonical <`<diagram>`>.
 
 <## Examples ##>
 
-<``` #code:eh-diagram-1 |
+<``` #code:eh-diagram-1 enscribe |
 <diagram mermaid>
 graph LR
   A[Start] --> B{Decision}
@@ -51,7 +51,7 @@ graph LR
 emits the same <`<pre class="mermaid" data-enscribe-dsl="mermaid">`>
 contract as the legacy <`<mermaid>`> shorthand expands to.>
 
-<``` #code:eh-diagram-2 |
+<``` #code:eh-diagram-2 enscribe |
 <diagram abc>
 X:1
 T:Scale
@@ -95,7 +95,7 @@ Produced by: canonical <`<fig>`>.
 
 <## Examples ##>
 
-<code #code:eh-fig-1>
+<code #code:eh-fig-1 language=enscribe>
 <fig #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
@@ -110,7 +110,7 @@ element is HTML-native \<figure\> (not the custom-element \<fig\>)
 because the HTML rendering surface is the HTML5 native element
 while the enscribe canonical name follows JATS's shorter \<fig\>.>
 
-<code #code:eh-fig-2>
+<code #code:eh-fig-2 language=enscribe>
 <figure #fig:elephant src=elephant.jpg | An adult African elephant.>
 </code>
 
@@ -121,7 +121,7 @@ while the enscribe canonical name follows JATS's shorter \<fig\>.>
 <i | <`<figure>`> is the authoring alias. The normalize-to-canonical gate rewrites the
 tagname to <`fig`> early; the rendered output is the same.>
 
-<code #code:eh-fig-3>
+<code #code:eh-fig-3 language=enscribe>
 <fig #elephant src=elephant.jpg align=right alt="A photograph of an elephant" | An adult African elephant photographed in Tanzania.>
 </code>
 
@@ -133,7 +133,7 @@ tagname to <`fig`> early; the rendered output is the same.>
 canonical <`<ref @fig:elephant>`> colon-prefix form). Numbered by its
 label; the figcaption gets a "Figure N." label span prepended.>
 
-<code #code:eh-fig-4>
+<code #code:eh-fig-4 language=enscribe>
 <fig src=elephant.jpg width=50% | An adult African elephant, half as wide as the column.>
 </code>
 
@@ -146,7 +146,7 @@ keeps the column's. The width rides the \<img\> as one custom property,
 which the stylesheet applies; <`data-width`> keeps the document's word.
 With no label it has no number.>
 
-<``` #code:eh-fig-5 |
+<``` #code:eh-fig-5 enscribe |
 <fig #revenue-table type=table |
 <table>
   <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -173,7 +173,7 @@ holds is its caption, the table included. To make the table the
 figure's body and the line its caption, give the caption apart
 (<`caption=`> or a \<caption\> child).>
 
-<code #code:eh-fig-6>
+<code #code:eh-fig-6 language=enscribe>
 <fig #fig:herd src=elephant.jpg caption="An adult African elephant." | Photographed in Tanzania in the dry season.>
 </code>
 
@@ -206,7 +206,7 @@ Produced by: canonical <`<frame>`>.
 
 <## Examples ##>
 
-<code #code:eh-frame-1>
+<code #code:eh-frame-1 language=enscribe>
 <frame | A short callout.>
 </code>
 
@@ -219,7 +219,7 @@ html\_output.element <`frame`> is only the lookup key for handler-strategy
 entries — the handler controls the actual element). +border is default on
 for \<frame\>, so the class appears automatically.>
 
-<``` #code:eh-frame-2 |
+<``` #code:eh-frame-2 enscribe |
 <frame type=note title="Important" |
 Make sure to read this carefully.
 >
@@ -233,7 +233,7 @@ Make sure to read this carefully.
 
 <i | With a title rendered at the top.>
 
-<``` #code:eh-frame-3 |
+<``` #code:eh-frame-3 enscribe |
 <frame #fig:method-box caption="Workflow steps" |
 1. Collect data.
 2. Clean.
@@ -271,7 +271,7 @@ Produced by: canonical <`<minipage>`>.
 
 <## Examples ##>
 
-<code #code:eh-minipage-1>
+<code #code:eh-minipage-1 language=enscribe>
 <minipage | Two panels side by side.>
 </code>
 
@@ -285,7 +285,7 @@ entries — the handler controls the actual element). +border is default on
 for \<minipage\>, so the class appears automatically. The body renders as
 sealed eHTML.>
 
-<``` #code:eh-minipage-2 |
+<``` #code:eh-minipage-2 enscribe |
 <minipage #mp:compare caption="Side-by-side comparison" |
 A figure here counts privately.
 
@@ -310,7 +310,7 @@ the document's: a document \<fig\> elsewhere is unaffected, and an outside
 <`<ref @fig:left>`> is a normal not-found ref-error (the seal forbids inbound
 references to the body).>
 
-<``` #code:eh-minipage-3 |
+<``` #code:eh-minipage-3 enscribe |
 <minipage |
 <config number-figures />
 
@@ -354,7 +354,7 @@ Produced by: canonical <`<svg>`>.
 
 <## Examples ##>
 
-<``` #code:eh-svg-1 |
+<``` #code:eh-svg-1 enscribe |
 <svg viewBox="0 0 100 100" width=200 height=200 |
   <circle cx="50" cy="50" r="40" fill="blue" />
 >
@@ -370,7 +370,7 @@ Produced by: canonical <`<svg>`>.
 framed, a purely inline graphic. The source is opaque pipe content; the
 attributes pass through to the rendered \<svg\> element.>
 
-<``` #code:eh-svg-2 |
+<``` #code:eh-svg-2 enscribe |
 <svg #fig:diagram viewBox="0 0 100 100" caption="A simple circle" |
   <circle cx="50" cy="50" r="40" />
 >
@@ -412,7 +412,7 @@ Produced by: canonical <`<table>`>.
 
 <## Examples ##>
 
-<``` #code:eh-table-1 |
+<``` #code:eh-table-1 enscribe |
 | Name | Price |
 |------|-------|
 | foo  | 1     |
@@ -431,7 +431,7 @@ authoring path for simple tables. No explicit enscribe tags needed.
 Every cell reads inline markup, and a header cell is a cell like any
 other: a column heading can hold emphasis, code or math.>
 
-<``` #code:eh-table-2 |
+<``` #code:eh-table-2 enscribe |
 <table #prices md caption="Prices">
 | Name | Price |
 |------|-------|
@@ -454,7 +454,7 @@ other: a column heading can hold emphasis, code or math.>
 cells, header cells included, read inline markup the same way. Write the
 long form shown here.>
 
-<``` #code:eh-table-3 |
+<``` #code:eh-table-3 enscribe |
 <csv | name,price
 foo,1
 bar,2
@@ -476,7 +476,7 @@ handler's csv engine. <`<csv | ... >`> and the qualifying form
 shorthand differs. JSON data uses the qualifying <`<table json | ... >`> form
 — there is no standalone <`<json>`> shorthand.>
 
-<``` #code:eh-table-4 |
+<``` #code:eh-table-4 enscribe |
 <table csv #tab:yields>
 <caption | Yields by crop>
 crop,yield
@@ -497,7 +497,7 @@ its body, the rows after it; so does a Markdown table (ruled
 2026-12-22, #676). The caption is content, as every caption is.
 <`caption=`> works too, and a table has one caption.>
 
-<``` #code:eh-table-5 |
+<``` #code:eh-table-5 enscribe |
 <table #revenue type=results>
   <caption | Quarterly revenue>
   <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -519,7 +519,7 @@ its body, the rows after it; so does a Markdown table (ruled
 or attributes is needed. Its body is content, so the \<caption\> that
 opens it is its caption, read as content (#515).>
 
-<``` #code:eh-table-6 |
+<``` #code:eh-table-6 enscribe |
 <table md #tab:cost caption="Cost in $\alpha$ *units*">
 | Item | Cost |
 |------|------|

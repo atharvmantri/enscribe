@@ -49,6 +49,20 @@ export async function detectDriver() {
   return null;
 }
 
+/**
+ * The one rule for a browser test that finds no browser (#874): with no driver, or with a driver that needs a browser
+ * and none is found, there is nothing to run in, and the test skips, saying so. Otherwise, the driver and the browser
+ * to give `openBrowser`.
+ *
+ * @returns {Promise<{ driver: object, executable: string|undefined }|null>}
+ */
+export async function browserToUse() {
+  const driver = await detectDriver();
+  const chromium = findChromium();
+  if (!driver || (/-core$/.test(driver.name) && !chromium)) return null;
+  return { driver, executable: /-core$/.test(driver.name) ? chromium : undefined };
+}
+
 // A tiny uniform page adapter over the two driver families, so the checks below are written once.
 // `keepsPages`: as a reader's browser does, keep a page as it stood for the way back (both drivers turn that off).
 export async function openBrowser(driver, executablePath, { keepsPages = false } = {}) {

@@ -1438,7 +1438,7 @@ toc-num {
    the first theme (Ariel, 18 December; "E", 21 December): a grey behind each tag, the brackets darker than the text,
    signs, names, settings, the bar and Markdown's own marks in one colour, a tag's name bold and its settings italic, a
    tag's words in the text's colour, code no different. */
-.enscribe-source-tag-back { background: var(--enscribe-source-tag-bg); }
+.enscribe-source-tag-back, code.language-enscribe .enscribe-source-tag { background: var(--enscribe-source-tag-bg); }
 .enscribe-source-bracket { color: var(--enscribe-source-bracket); font-weight: 700; }
 .enscribe-source-sign, .enscribe-source-tag-name, .enscribe-source-id, .enscribe-source-class, .enscribe-source-flag,
 .enscribe-source-setting-name, .enscribe-source-setting-value, .enscribe-source-reference-key, .enscribe-source-format-word,
@@ -1454,6 +1454,11 @@ toc-num {
 .enscribe-source-comment { color: var(--enscribe-source-comment); font-style: italic; }
 .enscribe-source-error { text-decoration: wavy underline var(--enscribe-source-error); }
 .enscribe-source-warning, .enscribe-source-shown-as-typed { text-decoration: dotted underline var(--enscribe-source-warning); }
+/* An example of Enscribe source on a page (#17; source-constructs.md, "Enscribe's source on a page") has the same looks,
+   and is drawn as the editor is (Ariel, 22 December): on the page's own background, with its border. The grey behind a
+   tag is the background of the tag's pieces (the first rule above). */
+pre:has(> code.language-enscribe), code.language-enscribe { background: var(--enscribe-bg); }
+:not(pre) > code.language-enscribe { border: 1px solid var(--enscribe-border); }
 
 /* ── BEGIN generated: dark variant (scripts/gen-dark-variants.mjs) — do not edit; derived per the contract's per-role rules from the light tokens above. Hand overrides go in your own :root[data-theme-variant="dark"] block; the generator folds them in. ── */
 @media (prefers-color-scheme: dark) {

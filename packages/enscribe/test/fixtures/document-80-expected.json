@@ -1,0 +1,1074 @@
+{
+  "type": "root",
+  "children": [
+    {
+      "type": "element",
+      "tagName": "article",
+      "properties": {},
+      "children": [
+        {
+          "type": "element",
+          "tagName": "article-front",
+          "properties": {},
+          "children": [
+            {
+              "type": "element",
+              "tagName": "meta",
+              "properties": {
+                "data-document-type": "article"
+              },
+              "children": [
+                {
+                  "type": "element",
+                  "tagName": "article-title",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "element",
+                      "tagName": "h1",
+                      "properties": {},
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "Enscribe's own source in code boxes",
+                          "position": {
+                            "start": {
+                              "line": 2,
+                              "column": 10,
+                              "offset": 29
+                            },
+                            "end": {
+                              "line": 2,
+                              "column": 45,
+                              "offset": 64
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "element",
+          "tagName": "article-body",
+          "properties": {},
+          "children": [
+            {
+              "type": "element",
+              "tagName": "section",
+              "properties": {
+                "id": "sec:examples-of-enscribe"
+              },
+              "children": [
+                {
+                  "type": "element",
+                  "tagName": "section-title",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "element",
+                      "tagName": "h2",
+                      "properties": {},
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "Examples of Enscribe",
+                          "position": {
+                            "start": {
+                              "line": 5,
+                              "column": 12,
+                              "offset": 86
+                            },
+                            "end": {
+                              "line": 5,
+                              "column": 32,
+                              "offset": 106
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:examples-of-enscribe",
+                        "ariaLabel": "Link to this heading: Examples of Enscribe"
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "type": "element",
+                  "tagName": "p",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "A box marked ",
+                      "position": {
+                        "start": {
+                          "line": 7,
+                          "column": 1,
+                          "offset": 109
+                        },
+                        "end": {
+                          "line": 7,
+                          "column": 14,
+                          "offset": 122
+                        }
+                      }
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "code",
+                      "properties": {},
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "enscribe"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "value": " holds Enscribe's own source. The page draws it in the\ncolours the editor gives it (#17):",
+                      "position": {
+                        "start": {
+                          "line": 7,
+                          "column": 24,
+                          "offset": 132
+                        },
+                        "end": {
+                          "line": 8,
+                          "column": 35,
+                          "offset": 221
+                        }
+                      }
+                    }
+                  ],
+                  "position": {
+                    "start": {
+                      "line": 7,
+                      "column": 1,
+                      "offset": 109
+                    },
+                    "end": {
+                      "line": 8,
+                      "column": 35,
+                      "offset": 221
+                    }
+                  }
+                },
+                {
+                  "type": "element",
+                  "tagName": "pre",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "element",
+                      "tagName": "code",
+                      "properties": {
+                        "className": [
+                          "language-enscribe"
+                        ],
+                        "id": "code:aside"
+                      },
+                      "children": [
+                        {
+                          "type": "element",
+                          "tagName": "span",
+                          "properties": {
+                            "className": [
+                              "enscribe-source-tag"
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-bracket"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "<"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-tag-name"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "aside"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-setting-name"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "type"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-setting-value"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "=note"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-bar"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "|"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-tag-words"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": " A "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-mark"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "*"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-emphasis"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "note"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-mark"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "*"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " with "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-tag"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "enscribe-source-bracket"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "<"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "enscribe-source-tag-name"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "b"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "text",
+                                      "value": " "
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "enscribe-source-bar"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "|"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "enscribe-source-tag-words"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": " bold"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "enscribe-source-bracket"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": ">"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": ", "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-mark"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "`"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-code"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "code"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-mark"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "`"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": " and "
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-mark"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "$"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-math"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "x"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "enscribe-source-md-mark"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "text",
+                                      "value": "$"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "value": "."
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-bracket"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": ">"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": "\n"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "element",
+                  "tagName": "p",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "A Markdown fence says the same with the file's extension:",
+                      "position": {
+                        "start": {
+                          "line": 14,
+                          "column": 1,
+                          "offset": 334
+                        },
+                        "end": {
+                          "line": 14,
+                          "column": 58,
+                          "offset": 391
+                        }
+                      }
+                    }
+                  ],
+                  "position": {
+                    "start": {
+                      "line": 14,
+                      "column": 1,
+                      "offset": 334
+                    },
+                    "end": {
+                      "line": 14,
+                      "column": 58,
+                      "offset": 391
+                    }
+                  }
+                },
+                {
+                  "type": "element",
+                  "tagName": "pre",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "element",
+                      "tagName": "code",
+                      "properties": {
+                        "className": [
+                          "language-enscribe"
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "A "
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "span",
+                          "properties": {
+                            "className": [
+                              "enscribe-source-tag"
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-bracket"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "<"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-tag-name"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "b"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-bar"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "|"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-tag-words"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": " bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-bracket"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": ">"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": " word in a paragraph, and a [link](https://example.org).\n"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "element",
+                  "tagName": "p",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "A one-line example: ",
+                      "position": {
+                        "start": {
+                          "line": 20,
+                          "column": 1,
+                          "offset": 474
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 21,
+                          "offset": 494
+                        }
+                      }
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "code",
+                      "properties": {
+                        "className": [
+                          "language-enscribe"
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "element",
+                          "tagName": "span",
+                          "properties": {
+                            "className": [
+                              "enscribe-source-tag"
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-bracket"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "<"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-tag-name"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "ref"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-reference-key"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "@fig:one"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "enscribe-source-bracket"
+                                ]
+                              },
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": ">"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "value": ".",
+                      "position": {
+                        "start": {
+                          "line": 20,
+                          "column": 66,
+                          "offset": 539
+                        },
+                        "end": {
+                          "line": 20,
+                          "column": 67,
+                          "offset": 540
+                        }
+                      }
+                    }
+                  ],
+                  "position": {
+                    "start": {
+                      "line": 20,
+                      "column": 1,
+                      "offset": 474
+                    },
+                    "end": {
+                      "line": 20,
+                      "column": 67,
+                      "offset": 540
+                    }
+                  }
+                },
+                {
+                  "type": "element",
+                  "tagName": "p",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "A mistake shown on purpose is marked as the editor marks it:",
+                      "position": {
+                        "start": {
+                          "line": 22,
+                          "column": 1,
+                          "offset": 542
+                        },
+                        "end": {
+                          "line": 22,
+                          "column": 61,
+                          "offset": 602
+                        }
+                      }
+                    }
+                  ],
+                  "position": {
+                    "start": {
+                      "line": 22,
+                      "column": 1,
+                      "offset": 542
+                    },
+                    "end": {
+                      "line": 22,
+                      "column": 61,
+                      "offset": 602
+                    }
+                  }
+                },
+                {
+                  "type": "element",
+                  "tagName": "pre",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "element",
+                      "tagName": "code",
+                      "properties": {
+                        "className": [
+                          "language-enscribe"
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "Some text "
+                        },
+                        {
+                          "type": "element",
+                          "tagName": "span",
+                          "properties": {
+                            "className": [
+                              "enscribe-source-error"
+                            ]
+                          },
+                          "children": [
+                            {
+                              "type": "text",
+                              "value": "<b |"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "value": " that is never closed\n\nThe next paragraph.\n"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "data": {
+                "computedAddress": true
+              }
+            },
+            {
+              "type": "element",
+              "tagName": "section",
+              "properties": {
+                "id": "sec:other-code-stays-plain"
+              },
+              "children": [
+                {
+                  "type": "element",
+                  "tagName": "section-title",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "element",
+                      "tagName": "h2",
+                      "properties": {},
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "Other code stays plain",
+                          "position": {
+                            "start": {
+                              "line": 30,
+                              "column": 12,
+                              "offset": 709
+                            },
+                            "end": {
+                              "line": 30,
+                              "column": 34,
+                              "offset": 731
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "element",
+                      "tagName": "a",
+                      "properties": {
+                        "className": [
+                          "enscribe-heading-link"
+                        ],
+                        "href": "#sec:other-code-stays-plain",
+                        "ariaLabel": "Link to this heading: Other code stays plain"
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "type": "element",
+                  "tagName": "p",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "text",
+                      "value": "A box in another language, or with no language, is drawn as before:",
+                      "position": {
+                        "start": {
+                          "line": 32,
+                          "column": 1,
+                          "offset": 734
+                        },
+                        "end": {
+                          "line": 32,
+                          "column": 68,
+                          "offset": 801
+                        }
+                      }
+                    }
+                  ],
+                  "position": {
+                    "start": {
+                      "line": 32,
+                      "column": 1,
+                      "offset": 734
+                    },
+                    "end": {
+                      "line": 32,
+                      "column": 68,
+                      "offset": 801
+                    }
+                  }
+                },
+                {
+                  "type": "element",
+                  "tagName": "pre",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "element",
+                      "tagName": "code",
+                      "properties": {
+                        "className": [
+                          "language-python"
+                        ]
+                      },
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "print(\"<b | not Enscribe>\")\n"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "element",
+                  "tagName": "pre",
+                  "properties": {},
+                  "children": [
+                    {
+                      "type": "element",
+                      "tagName": "code",
+                      "properties": {},
+                      "children": [
+                        {
+                          "type": "text",
+                          "value": "<b | no language>\n"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "data": {
+                "computedAddress": true
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "position": {
+    "start": {
+      "line": 1,
+      "column": 1,
+      "offset": 0
+    },
+    "end": {
+      "line": 41,
+      "column": 1,
+      "offset": 892
+    }
+  }
+}

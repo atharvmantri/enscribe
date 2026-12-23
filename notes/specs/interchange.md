@@ -193,6 +193,11 @@ paper.emd
   it in every writer (Pandoc's LaTeX writer writes the id as a `\label`). A node that
   becomes its words (`text`) keeps its id the same way, round them; a node that becomes
   nothing (a `none` row) keeps none, and its row reports it.
+- **A code's language is its first class** (`CodeBlock`, `Code`), as Pandoc's readers
+  give it. The exporter reads it by the vocabulary's rule, the one the page reads it by
+  (`languageOf`): the argument a code's entry marks `role: language`, which is a code
+  box's first word, the code sign's first word, or `<code>`'s `language=`. A diagram's
+  is its engine's word.
 - **A reference.** Pandoc's tree has no cross-reference. A `<ref>` becomes a link to
   its target's id, holding the words the render prints for it, and its row says that
   the format does not keep it up to date. A format with references of its own states

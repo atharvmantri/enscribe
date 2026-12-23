@@ -78,7 +78,8 @@ Legend: `[x]` works and is tested · `[ ]` planned, not started.
 - [x] DSL rendering modes — `skip` default, `live-link` / `live-inline`, and `static` (build-time SVG) for ABC
 - [x] DSL "See source" disclosure — opt-in `<config show-source=true />` reveals the authored Mermaid/ABC source behind a rendered block in a native `<details>` control (no JavaScript); off by default, theme styles the control
 - [x] Client-side rendering — browser library (`render` / `renderInto` / `executeAssets`), `enscribe.browser` bundle
-- [ ] Code syntax highlighting (not yet wired in)
+- [x] Enscribe's own source in code: a code box or a one-line code marked `enscribe` (or `emd`) is drawn in the colours the editor gives it, from the parser's own parts, in a built page and a live one; the editor colours it the same way inside the box, a Markdown fence included; the docs generator marks its examples so; exports are unchanged (`notes/specs/source-constructs.md`, "Enscribe's source on a page"; [#17](https://github.com/enscribejs/enscribe/issues/17))
+- [ ] Code syntax highlighting for other languages (not yet wired in; [#17](https://github.com/enscribejs/enscribe/issues/17))
 - [ ] eHTML written by hand — a document written in HTML (`emd-` tags, strict and loose), shown as a custom element in a browser and as a built file; the spelling is specified in `notes/specs/ehtml-spelling.md`, and each tag's HTML name is in the vocabulary (`html_name`); nothing reads it yet
 - [ ] The page in plain HTML — once the shorthand takes the eHTML path, the page's own tags give way, and render-mode lowering is not built separately (`notes/specs/ehtml-spelling.md`, "While both forms make pages")
 - [x] Table-of-contents sidebar (opt-in, build-time, responsive) — for an article a single nested sidebar; for a book the left chapter rail of the three-column reading interface (below)

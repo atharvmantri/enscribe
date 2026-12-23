@@ -12,7 +12,7 @@ Produced by: canonical <`<data>`>.
 
 <## Examples ##>
 
-<``` #code:eh-data-1 |
+<``` #code:eh-data-1 enscribe |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -49,7 +49,7 @@ Produced by: canonical <`<dataset>`>.
 
 <## Examples ##>
 
-<``` #code:eh-dataset-1 |
+<``` #code:eh-dataset-1 enscribe |
 <data>
   <dataset #sales csv>
 quarter,revenue
@@ -86,7 +86,7 @@ Produced by: canonical <`<library>`>.
 
 <## Examples ##>
 
-<``` #code:eh-library-1 |
+<``` #code:eh-library-1 enscribe |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -114,7 +114,7 @@ entries and registers goodall2024 and darwin1859 in the citation
 registry. Citations elsewhere (e.g., \<cite goodall2024\>) resolve
 against these entries. The block itself produces no rendered output.>
 
-<``` #code:eh-library-2 |
+<``` #code:eh-library-2 enscribe |
 <data>
   <library format=csl-json>
     [

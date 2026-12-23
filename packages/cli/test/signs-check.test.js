@@ -75,6 +75,21 @@ export function run_tests() {
     console.log('PASS: signs check — a table\'s cells, an example\'s box, code and Try It!\'s Markdown section pass');
   }
 
+  // Code marked as Enscribe is code too. The walk gives the parts of the example inside it, for its colours (#17),
+  // and the Markdown the example shows stays: a box written as a sign or as a tag, and a one-line code.
+  {
+    const examples = [
+      '<``` #code:sample enscribe |\n# A heading\n**bold**\n```>',
+      '<code-block #code:sample enscribe>\n<frame #fig:x |\n1. Collect data.\n2. Clean.\n>\n</code-block>',
+      '<code #code:sample language=enscribe>\nSome **bold** words.\n</code>',
+      'Some <code language=emd | *slanted*> words.',
+    ];
+    for (const text of examples) assert.deepEqual(markdownOnPage(PAGE, `${text}\n`), [], `passes: ${JSON.stringify(text)}`);
+    assert.deepEqual(linesNamed(PAGE, 'Some <code language=enscribe | *slanted*> and **bold** words.\n'), [1],
+      'Markdown beside a code marked as Enscribe, on the same line, fails');
+    console.log('PASS: signs check — the Markdown an example of Enscribe shows in code stays; Markdown beside it fails');
+  }
+
   // Only the cells of a table, and only an example's box: not the tag around them, and not a sign that holds one.
   {
     assert.deepEqual(linesNamed(PAGE, '<table md caption="A **bold** caption">\n| a |\n|---|\n| b |\n</table>\n'), [1],

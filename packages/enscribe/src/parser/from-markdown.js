@@ -68,6 +68,8 @@ export function enscribeFromMarkdown() {
       // closing of some of them itself (a heading's `#` sets its depth).
       ...Object.fromEntries(MARKDOWN_MARK_TOKENS.map((type) => [type, enterMarkdownMark])),
       escapeMarker: enterEscapeMarker,
+      // Where each line of a fence's code stands (#17), then the tree builder's own reading of the line.
+      codeFlowValue: enterCodeFlowValue,
     },
     exit: {
       enscribeItemPrefix: exitEnscribeItemPrefix,
@@ -325,6 +327,30 @@ function enterEscapeMarker(token) {
   const node = openNode(this)
   const end = point(token.end)
   ;(node.constructs ??= []).push({ kind: 'escape', start: point(token.start), end: { ...end, column: end.column + 1, offset: end.offset + 1 } })
+}
+
+// ─── Where a fence's code stands (#17) ─────────────────────────────────────
+// recursive-content-spec.md, "Where a node stands": a fence's code carries `contentPlaces`, as a tag's words do, so the
+// editor can read an example of Enscribe in it where it stands. The tree builder reads the code into a buffer it opens
+// after the opening fence, a line's text and a line ending at a time; each is recorded on the fence as it is read, at
+// the index the buffer has reached. The first is the line ending after the opening fence, which the tree builder takes
+// out of the code: it has no entry, and the index is counted after it.
+
+/** A line of a fence's code: where it stands, then the tree builder's own reading of it (its `data` handler). */
+function enterCodeFlowValue(token) {
+  if (this.data.flowCodeInside) placeFencePiece(this, { text: this.sliceSerialize(token), start: token.start, end: token.end })
+  this.config.enter.data.call(this, token)
+}
+
+/** Record where a piece of a fence's code stands, on the fence, before the tree builder reads it into its buffer. */
+function placeFencePiece(context, piece) {
+  const buffer = context.stack[context.stack.length - 1].children
+  const read = buffer.reduce((length, child) => length + (child.value ?? '').length, 0)
+  if (!read) return
+  // The tree builder takes out the line ending after the opening fence, if there is one; the code is counted after it.
+  const at = read - (/^(\r?\n|\r)/.exec(buffer[0].value ?? '')?.[0].length ?? 0)
+  const fence = openNode(context)
+  ;(fence.contentPlaces ??= []).push(...recordOf([piece], false).map((entry) => ({ ...entry, at: entry.at + at })))
 }
 
 /**
@@ -672,6 +698,9 @@ function exitLineEnding(token) {
     node._pieces.push({ text: this.sliceSerialize(token), start: token.start, lineEnding: true })
     return
   }
+
+  // Case 1c: inside a fence's code — where the line ending stands (#17); it is read into the code below.
+  if (node?.type === 'fragment' && this.data.flowCodeInside) placeFencePiece(this, { text: this.sliceSerialize(token), start: token.start, lineEnding: true })
 
   // Case 2: replicate built-in onexitlineending for all other node types.
   //

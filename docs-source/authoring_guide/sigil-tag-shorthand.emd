@@ -4,7 +4,7 @@ Code a DSL owns, and the sigil shorthand forms — each of these tags has a sigi
 
 Compiles to eHTML <`<code>`>.
 
-<code #code:ag-code-1>
+<code #code:ag-code-1 language=enscribe>
 The function is `factorial`.
 </code>
 
@@ -19,7 +19,7 @@ authoring path.>
 
 Compiles to eHTML <`<code-block>`>.
 
-<code #code:ag-code-block-1>
+<code #code:ag-code-block-1 language=enscribe>
 <``` python | print("hello, world") ```>
 </code>
 
@@ -37,7 +37,7 @@ whitespace in code is significant and visible to the reader. (#327)>
 
 Compiles to eHTML <`<inline-code>`>.
 
-<code #code:ag-inline-code-1>
+<code #code:ag-inline-code-1 language=enscribe>
 Assign with <` x = 1 `> at the top of the function.
 </code>
 
@@ -57,7 +57,7 @@ the sigil's own closer, or begins with a backtick, goes in the long form,
 The sigil shorthand forms have one sibling from another chapter: the footnote sigil. It is
 listed here because this chapter is where the sigil forms live side by side.
 
-<code #code:ag-caret-1>
+<code #code:ag-caret-1 language=enscribe>
 A claim<^ A footnote written with the sigil.>.
 </code>
 

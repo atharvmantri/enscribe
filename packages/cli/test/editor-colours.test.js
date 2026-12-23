@@ -19,7 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readSourceConstructs } from '@enscribejs/enscribe';
 import { buildSingleFile } from '../src/build-live.js';
-import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
+import { browserToUse, openBrowser } from './delivery-browser.mjs';
 
 // One sample, also the pictures' (reply 32): a heading in its sign, a figure with an id and two settings, mathematics bare
 // and as a sign, emphasis, a code span, a tag inside a tag, a table with a format word and rows, a link with an address,
@@ -93,10 +93,9 @@ const luminance = (rgb) => {
 };
 
 export async function run_tests() {
-  // Skipped as heading-below-bar is: with no driver, or with a driver that needs a browser and none is there.
-  const driver = await detectDriver();
-  const chromium = findChromium();
-  if (!driver || (/-core$/.test(driver.name) && !chromium)) {
+  // Skipped by the one rule for a test with no browser (#874; delivery-browser.mjs, browserToUse).
+  const use = await browserToUse();
+  if (!use) {
     console.log('SKIP: the colours of the source in the editor — no headless browser driver importable, or no browser for it.');
     console.log('      Human check: open a page in the editor; tags, Markdown\'s marks and words are coloured by the theme.');
     return;
@@ -107,7 +106,7 @@ export async function run_tests() {
     const master = join(dir, 'sample.emd'); const file = join(dir, 'sample.html');
     writeFileSync(master, SAMPLE, 'utf8');
     writeFileSync(file, buildSingleFile({ master, delivery: 'inlined', warn: () => {} }).html, 'utf8');
-    browser = await openBrowser(driver, /-core$/.test(driver.name) ? chromium : undefined);
+    browser = await openBrowser(use.driver, use.executable);
     const p = await browser.page(true);
     await p.setViewport({ width: 1400, height: 1600 });
     const wait = (ms) => p.eval((t) => new Promise((r) => setTimeout(r, t)), ms);
