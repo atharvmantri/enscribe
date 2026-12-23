@@ -12,6 +12,9 @@ and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- On a website, a link or a cross-reference to an id that its own page's author wrote stays on that page, also when
+  the author of a later page wrote the same id (the build warns of that id as a duplicate anchor). Before, it went to
+  the later page. A link from a third page still goes to the later page.
 - A cross-reference is written `<xref @fig:cup>`, and in HTML `<emd-xref>`. `<ref>`, `<emd-ref>` and the setting
   `ref-prefix-<kind>` stop working: `<ref @fig:cup>` gets the warning for a tag Enscribe does not know, and
   `ref-prefix-fig` the warning for a setting it does not know. Write `<xref @fig:cup>` and `xref-prefix-fig` instead;
@@ -79,6 +82,10 @@ and the date. The commit log is the record of every change.
   accepted in silence; the page shows APA, as it did. The default's name is `apa` where it was `chicago-author-date`,
   and the settings gear offers the three. The LaTeX export writes the style the page shows: biblatex's `apa` for a
   document with no style, or with a name citation-js does not have, where it wrote `authoryear`, `ieee` or `numeric`.
+- Enscribe needs Node.js 22.12 or later. Before, it asked for Node.js 22. On an older Node 22, npm warns at install that
+  the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
+- A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
+  read. Before, the entry was fetched while the page was made.
 
 ### New
 
@@ -111,6 +118,10 @@ and the date. The commit log is the record of every change.
 - `enscribe build paper.html` writes the built file of an article written in HTML: the file as written, with
   Enscribe's parts written into its tags, and `default.css` beside it. A browser shows it whole with no JavaScript.
   `--fragment` gives the page the same document written in `.emd` gives.
+- A document written in HTML loads Enscribe's library with two lines: `dist/default.css` in its head and
+  `dist/enscribe-elements.js`, which loads the library and calls `enscribe.defineElements()`. Before, an author copied
+  the library and the stylesheet from two folders of the package and wrote the call. The package's `dist/` now holds
+  `default.css`, and a one-file page, and a live folder built with `--assets cdn`, load the stylesheet from there.
 - The class `.visually-hidden` hides words from the eye only. A picture marked `.logo`, and a website's icon when its
   `<meta>` is marked `.logo`, is drawn light on a dark page.
 - Importing a Quarto or an R Markdown file reads Quarto's blocks. A block labelled `#fig-…` or `#tbl-…` becomes the
@@ -133,6 +144,12 @@ and the date. The commit log is the record of every change.
   of `<img>` and `<h1>` to `<h3>`, for which Enscribe has tags of its own, and of a code block opened
   ```` ```{r} ````. In a strict document, the mark on such a form gives the same words. Before, the page showed the
   characters, and nothing said why.
+- A link can go to a place on another page of a website: `<a install#sec:windows | the Windows steps>` goes to the
+  page `install`, at its heading or element `sec:windows`. A link written `<a href=#sec:windows>` goes there too when
+  another page holds the place, and in a book cut into pages it goes to the chapter that holds it, as it does in the
+  book built as one page. A link to a place that no page holds gets a warning, `link:place-missing`, in a lone document
+  too. Before, `<a install#sec:windows>` was written out as the address `install#sec:windows`, which a built site does
+  not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
 
 ### Changed
 
@@ -218,6 +235,19 @@ and the date. The commit log is the record of every change.
   written with the code sign; before, a width went into the file as typed, and the language was lost. Exporting to
   JATS writes the code of a Markdown fence and the rows of a table that loads a file or is written in JSON or YAML;
   before, both were missing.
+- Importing a LaTeX file brings in a theorem, lemma, corollary, proposition, definition, example or remark whose
+  environment the author named otherwise, by the English word its `\newtheorem` line gives it:
+  `\newtheorem{thm}[prop]{Theorem}` comes in as a theorem, unnumbered where the line is starred, and a reference to it
+  reaches it. Before, it came in as plain words, and each reference to it showed as missing. Where the document's
+  `\newtheorem` lines number the statements otherwise than Enscribe does (again in each section, with another kind, or
+  in other series), the import says so once, naming the lines.
+- A link inside a minipage to an id of the box (`<a href=#section-2>` beside `<section #section-2>`) leads to it.
+  Before, the box renamed the id for the page, as it does every id in it, and the link led nowhere.
+- Commands no longer end with Node's two warning lines about `punycode`, which Node 22 before 22.14 printed after every
+  command. Before, they came from an old program citation-js used to fetch from the web, which Enscribe does not load
+  any more.
+- In APA, the default style, a citation with a section locator spells the word out:
+  `<cite @smith2023, sec. 3.4.1, p. 24>` shows "(Smith, 2023, Section 3.4.1, p. 24)". Before, it showed "sec. 3.4.1".
 - When a library file that a document names is not there, the run and the page say
   `could not load library source "refs.bib": no such file or directory`. Before, they said Node's error code and the
   file's full path on the author's computer, and a published page showed that path.

@@ -27,7 +27,7 @@
 // __cite-marker.keys = all keys (found+missing when mixed; found-only when all found).
 // __cite-error.keys  = only the missing keys (or all if all missing).
 
-import Cite from 'citation-js';
+import { plugins } from '../lib/citation-js.js';
 import { makeInternalMarker } from '../../core/tag.js';
 import { walkReplace } from '../../core/walkers/walk-replace.js';
 import { ENSCRIBE_CITATIONS, ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
@@ -133,7 +133,7 @@ export function citationForm(styleRaw, count) {
 
 /**
  * Format citations together, in the order given, with the engine citation-js's own `citation` output uses, over the
- * data as that output prepares it (#763; interpreter.md, "The citations are formatted together"). One
+ * same data, as Enscribe's calls of that output give it (#763; interpreter.md, "The citations are formatted together"). One
  * `rebuildProcessorState` for them all: citeproc numbers each work where it is first cited, and Enscribe keeps no
  * counter beside it. Each marker takes the words of its citations (the narrative form's two, joined by a space).
  * @param {object} cite - the document's citation index (citation-js)
@@ -141,7 +141,7 @@ export function citationForm(styleRaw, count) {
  * @param {{ marker: object, clusters: object[] }[]} pending - in the document's order
  */
 function formatTogether(cite, style, pending) {
-  const engine = Cite.plugins.config.get('@csl').engine(Cite.util.downgradeCsl(cite.data), style, 'en-US', 'html');
+  const engine = plugins.config.get('@csl').engine(cite.data, style, 'en-US', 'html');
   const clusters = pending.flatMap((p) => p.clusters);
   clusters.forEach((c, i) => { c.citationID = `citation-${i}`; });   // citeproc's name for each, in this one call
   const output = engine.rebuildProcessorState(clusters, 'html', []);

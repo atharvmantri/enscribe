@@ -238,7 +238,8 @@ The coherence check gates a slice; the release audit gates a `.x.0` milestone â€
 
 **A version is set in one place.** `npm version <x.y.z>` at the repository root sets it there, and npm then runs
 `scripts/follow-version.mjs`, which writes it everywhere else it stands: the packages, what they ask of each
-other, the engine's web address, `CITATION.cff` and the lock file. Nobody writes a version by hand:
+other, the engine's web address, the library's web address on the docs page "Writing in HTML", `CITATION.cff` and
+the lock file. Nobody writes a version by hand:
 `npm run check:versions` fails, naming the place, when one does not follow, and `npm run version` makes them
 follow again. Setting a version makes no commit and no tag (`.npmrc`), and leaves the release date in
 `CITATION.cff` to be set on the day.
@@ -246,6 +247,11 @@ follow again. Setting a version makes no commit and no tag (`.npmrc`), and leave
 **The packages are published together and name each other exactly.** The command asks for its own version of the
 engine and of the vocabulary, and the engine for its own version of the vocabulary, so an install never mixes two.
 They are published in that order reversed: the vocabulary, the engine, the command.
+
+**The Node floor is set in one place too:** `engines.node` in the root `package.json`. The same script writes it into
+each package's `engines`, into each "Node.js â€¦ or later" of the README and of the page "Bring your own document",
+and into `node-version` of the two workflows, so that CI tries the Node that is promised. `npm run check:versions`
+fails, naming the place, when one does not follow; `npm run version` makes them follow.
 
 **The changelog is written with each change and named at the release.** A branch that changes something a person who
 installs Enscribe would notice adds one line under "Unreleased" in `CHANGELOG.md`: what changes for that person, and

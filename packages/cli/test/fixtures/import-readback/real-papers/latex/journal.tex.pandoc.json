@@ -2,7 +2,7 @@
  "pandoc": "3.10",
  "from": "latex-auto_identifiers",
  "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
- "source-sha256": "695851b1b99f98fb18f9185980e473aab9d319900e9d959293f2ee7c67a45898",
+ "source-sha256": "8ecb9a68eb7b8bc41a4ac04c17f18c454cec1d8cadc52c5cedcf85ea512d9f3c",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -273,6 +273,467 @@
     ]
    },
    {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Results"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "p:warm",
+      [
+       "prop"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Strong",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Proposition"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "1"
+          }
+         ]
+        },
+        {
+         "t": "Str",
+         "c": "."
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Emph",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "warm"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "cup"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "loses"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "heat"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "to"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "the"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "air"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "PRJ1."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "t:cool",
+      [
+       "thm"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Strong",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Theorem"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "2"
+          }
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "(Cooling"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "THJ1)."
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Emph",
+         "c": [
+          {
+           "t": "Str",
+           "c": "A"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "cup"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "cools"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "at"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "a"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "rate"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "set"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "by"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "how"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "much"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "warmer"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "it"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "is"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "than"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "the"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "air"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "THJ2."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "By"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Theorem "
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "reference-type",
+          "ref"
+         ],
+         [
+          "reference",
+          "t:cool"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "2"
+        }
+       ],
+       [
+        "#t:cool",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cup"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cools"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "REFJ1,"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Proposition "
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "reference-type",
+          "ref"
+         ],
+         [
+          "reference",
+          "p:warm"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "1"
+        }
+       ],
+       [
+        "#p:warm",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "says"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "where"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "heat"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "goes"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "REFJ2."
+     }
+    ]
+   },
+   {
     "t": "Div",
     "c": [
      [
@@ -377,112 +838,121 @@
     "pretty": "Could not load include file graphicx.sty at journal.tex line 3 column 22"
    },
    {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "amsthm.sty",
+    "source": "journal.tex",
+    "line": 4,
+    "column": 20,
+    "pretty": "Could not load include file amsthm.sty at journal.tex line 4 column 20"
+   },
+   {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\journal{Journal of Warm Drinks}",
     "source": "journal.tex",
-    "line": 4,
+    "line": 7,
     "column": 33,
-    "pretty": "Skipped '\\journal{Journal of Warm Drinks}' at journal.tex line 4 column 33"
+    "pretty": "Skipped '\\journal{Journal of Warm Drinks}' at journal.tex line 7 column 33"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\corref{cor1}",
     "source": "journal.tex",
-    "line": 10,
+    "line": 13,
     "column": 34,
-    "pretty": "Skipped '\\corref{cor1}' at journal.tex line 10 column 34"
+    "pretty": "Skipped '\\corref{cor1}' at journal.tex line 13 column 34"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\ead{ada@example.org}",
     "source": "journal.tex",
-    "line": 11,
+    "line": 14,
     "column": 22,
-    "pretty": "Skipped '\\ead{ada@example.org}' at journal.tex line 11 column 22"
+    "pretty": "Skipped '\\ead{ada@example.org}' at journal.tex line 14 column 22"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\cortext[cor1]{Corresponding author CORJ1.}",
     "source": "journal.tex",
-    "line": 12,
+    "line": 15,
     "column": 44,
-    "pretty": "Skipped '\\cortext[cor1]{Corresponding author CORJ1.}' at journal.tex line 12 column 44"
+    "pretty": "Skipped '\\cortext[cor1]{Corresponding author CORJ1.}' at journal.tex line 15 column 44"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\affiliation[a]{organization={Northfield University AFFJ1}, city={Northfield}, country={UK}}",
     "source": "journal.tex",
-    "line": 13,
+    "line": 16,
     "column": 93,
-    "pretty": "Skipped '\\affiliation[a]{organization={Northfield University AFFJ1}, city={Northfield}, country={UK}}' at journal.tex line 13 column 93"
+    "pretty": "Skipped '\\affiliation[a]{organization={Northfield University AFFJ1}, city={Northfield}, country={UK}}' at journal.tex line 16 column 93"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\begin{keyword}",
     "source": "journal.tex",
-    "line": 19,
+    "line": 22,
     "column": 16,
-    "pretty": "Skipped '\\begin{keyword}' at journal.tex line 19 column 16"
+    "pretty": "Skipped '\\begin{keyword}' at journal.tex line 22 column 16"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\end{keyword}",
     "source": "journal.tex",
-    "line": 21,
+    "line": 24,
     "column": 14,
-    "pretty": "Skipped '\\end{keyword}' at journal.tex line 21 column 14"
+    "pretty": "Skipped '\\end{keyword}' at journal.tex line 24 column 14"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\begin{frontmatter}",
     "source": "journal.tex",
-    "line": 8,
+    "line": 11,
     "column": 20,
-    "pretty": "Skipped '\\begin{frontmatter}' at journal.tex line 8 column 20"
+    "pretty": "Skipped '\\begin{frontmatter}' at journal.tex line 11 column 20"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\end{frontmatter}",
     "source": "journal.tex",
-    "line": 22,
+    "line": 25,
     "column": 18,
-    "pretty": "Skipped '\\end{frontmatter}' at journal.tex line 22 column 18"
+    "pretty": "Skipped '\\end{frontmatter}' at journal.tex line 25 column 18"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\bibitem{newton1701}",
     "source": "journal.tex",
-    "line": 28,
+    "line": 42,
     "column": 21,
-    "pretty": "Skipped '\\bibitem{newton1701}' at journal.tex line 28 column 21"
+    "pretty": "Skipped '\\bibitem{newton1701}' at journal.tex line 42 column 21"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\begin{thebibliography}",
     "source": "journal.tex",
-    "line": 27,
+    "line": 41,
     "column": 24,
-    "pretty": "Skipped '\\begin{thebibliography}' at journal.tex line 27 column 24"
+    "pretty": "Skipped '\\begin{thebibliography}' at journal.tex line 41 column 24"
    },
    {
     "type": "SkippedContent",
     "verbosity": "INFO",
     "contents": "\\end{thebibliography}",
     "source": "journal.tex",
-    "line": 29,
+    "line": 43,
     "column": 22,
-    "pretty": "Skipped '\\end{thebibliography}' at journal.tex line 29 column 22"
+    "pretty": "Skipped '\\end{thebibliography}' at journal.tex line 43 column 22"
    }
   ]
  }

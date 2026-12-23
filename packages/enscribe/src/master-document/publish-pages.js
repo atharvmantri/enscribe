@@ -35,7 +35,9 @@ import {
   entryLabel,
 } from '../interpreter/lib/toc.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
-import { rewriteCrossPageHrefs } from './cross-page-links.js';
+import { rewriteCrossPageHrefs, bookChapterOf } from './cross-page-links.js';
+import { placesOfRun } from '../interpreter/lib/places.js';
+import { ENSCRIBE_SITE_PLACES } from '../core/file-data-keys.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
 import { isEnscribeTag } from '../interpreter/lib/ast-helpers.js';
 import { makeTag } from '../core/tag.js';
@@ -82,25 +84,28 @@ function computeSlugs(parts, addresses) {
   for (const p of parts) p.slug = `${p.stem}.html`;
 }
 
-/** Rewrite cross-CHAPTER cross-reference hrefs in a rendered chapter fragment to cross-PAGE links — the
- *  separate-pages book case of the ONE shared cross-page resolver (cross-page-links.js). Only a
- *  `<xref>` anchor (`… class="xref"`, via `xrefsOnly`) is a candidate, so a chapter's footnote/section
- *  anchors stay in-page; the owning chapter comes from the cross-reference registry and maps to its
- *  `<stem>.html` (null when it has no page URL → left in-page). The website composition + the live
- *  SPA call the SAME resolver with their own owner/href injection — no second rewriter. */
-function rewriteCrossPageXrefs(html, currentChapterId, registry, idToUrl, onUnowned) {
+/** Rewrite cross-CHAPTER hrefs in a rendered chapter fragment to cross-PAGE links — the
+ *  separate-pages book case of the ONE shared cross-page resolver (cross-page-links.js). A `<xref>`'s target and an
+ *  authored `<a href=#place>`'s place (spec-internal-links.md, "A link to a place") go to the chapter that holds them:
+ *  the cross-reference registry's owning chapter, else the chapter that holds the place (the book's places, which the
+ *  address pass learned, `places`), mapped to its `<stem>.html` (null when it has no page URL → left in-page). A
+ *  chapter's note links are no places and stay in-page, so the same link lands where it does on the book's one page.
+ *  The website composition + the live SPA call the SAME resolver with their own owner/href injection — no second
+ *  rewriter. */
+function rewriteCrossPageXrefs(html, currentChapterId, registry, idToUrl, onUnowned, file) {
+  const book = { registry, places: placesOfRun(file), site: file?.data?.[ENSCRIBE_SITE_PLACES] };
   return rewriteCrossPageHrefs(html, currentChapterId, {
-    xrefsOnly: true,
     // #404 total ownership. A registered cross-reference target's owning page is a TOTAL function of assembled
     // tree position: the nearest <book-part> (its chapter page), else the COVER (index.html) — which
     // is where the assembly slice renders front-region loose content, so the anchor is really there.
     // `chapter: null` no longer means "give up" (the old bare-#anchor dead link at cross-page-links.js
     // line 69); it means "owned by the cover." A NON-registered anchor (a footnote/section local id,
-    // absent from the cross-reference registry) is not a cross-page target → null → left in-page, correctly.
+    // absent from the cross-reference registry) is a cross-page target only when it is a place of a chapter (a place outside
+    // every chapter is the cover's); otherwise null → left in-page, correctly.
+    // The one rule for a book's links (bookChapterOf), which a website's book follows as one page of its website.
     ownerOf: (anchor) => {
-      const e = registry.get(anchor);
-      if (!e) return null;
-      return e.chapter ?? INDEX_PAGE;
+      const chapter = bookChapterOf(book, anchor);
+      return chapter === undefined ? null : chapter ?? INDEX_PAGE;
     },
     // The URL is a pure function of (owner page, anchor) — never consults emitted output. Every
     // collected book-part is in idToUrl and front-region content maps to the cover, so this is total
@@ -230,7 +235,7 @@ function renderPageBody(part, parts, idx, registry, idToUrl, opts) {
   const chapterHref = (p) => p.slug;
 
   let content = renderChapter(part.node, registry, { proc, file, numbered });
-  content = rewriteCrossPageXrefs(content, part.id, registry, idToUrl, opts.onUnowned);
+  content = rewriteCrossPageXrefs(content, part.id, registry, idToUrl, opts.onUnowned, file);
 
   const home = { href: homeHref, title: bookTitle };
   // separate-pages section links are cross-page (`page#id`); only built at depth >= 2.
@@ -295,7 +300,7 @@ function renderFrontLoose(nodes, proc, file, registry, idToUrl, onUnowned) {
   // them with the COVER as the current owner, so front→chapter resolves to the chapter page while
   // front→front stays in-page — total ownership leaves no bare dead #anchor on the cover either. When
   // registry/idToUrl aren't threaded (older callers), the fragment is returned unrewritten (unchanged).
-  return registry && idToUrl ? rewriteCrossPageXrefs(inner, INDEX_PAGE, registry, idToUrl, onUnowned) : inner;
+  return registry && idToUrl ? rewriteCrossPageXrefs(inner, INDEX_PAGE, registry, idToUrl, onUnowned, file) : inner;
 }
 
 /** The landing/index page: the book title + the chapter rail linking to every chapter

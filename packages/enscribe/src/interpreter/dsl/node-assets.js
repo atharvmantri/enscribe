@@ -66,12 +66,11 @@ export function getAbcjsJs() {
 // unlike mermaid, whose only no-browser path is async and young (findings §Q2),
 // which is why mermaid stays live-only and its staticRenderer is permanently null.
 //
-// jsdom version pin (^25). jsdom is held at v25 — the last major requireable
-// under CommonJS `require()`. jsdom 26+ pulls in @asamuzakjp/css-color, which
-// eagerly `require()`s the ESM-only @csstools/css-calc; under Node's CommonJS
-// loader (before require(esm) is unflagged) that throws ERR_REQUIRE_ESM at load.
-// A synchronous renderer needs a synchronous `require`, so v25 is the pin.
-// Revisit when the toolchain's Node makes require(esm) the default.
+// jsdom 28 and the Node floor. jsdom 26 and later `require()` ES modules (for
+// example html-encoding-sniffer's @exodus/bytes), which Node allows from 22.12,
+// where require(esm) needs no flag. That is one reason the Node floor is 22.12
+// (`engines.node` in the root package.json, #738): below it this `require`
+// throws ERR_REQUIRE_ESM, and a page whose music is drawn at build time stops.
 //
 // jsdom scoping. One jsdom window + one abcjs module are created lazily and
 // memoized (the cost is paid once, on first static render — skip / live never
@@ -118,17 +117,7 @@ export function renderAbcStatic(source) {
   const prevWindow = globalThis.window;
   globalThis.document = window.document;
   globalThis.window = window;
-  // abcjs reads the GLOBAL `navigator` at call time (as it reads the global `document`). Node 21+ ships
-  // a global `navigator`, but Node 20 — the CI runtime — does NOT, so without this shim abcjs throws
-  // `navigator is not defined` there (green on newer local Node, red in CI). jsdom's window carries a
-  // real Navigator; install it for the render and restore it in `finally`.
-  //
-  // `navigator` needs defineProperty, not plain assignment: on Node 21+ it is a getter-only global, so
-  // `globalThis.navigator = …` throws in this (strict, ESM) module. It is `configurable`, so we redefine
-  // it as a data property and restore the original descriptor (or delete it, on Node 20 where there was
-  // none) afterwards. document/window are ordinary (non-accessor) globals, so their assignment is fine.
-  const prevNavDesc = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
-  Object.defineProperty(globalThis, 'navigator', { value: window.navigator, configurable: true, writable: true });
+  // abcjs also reads the global `navigator`; every Node Enscribe runs on has one of its own (#709).
   let html;
   try {
     const el = window.document.createElement('div');
@@ -142,8 +131,6 @@ export function renderAbcStatic(source) {
   } finally {
     globalThis.document = prevDocument;
     globalThis.window = prevWindow;
-    if (prevNavDesc) Object.defineProperty(globalThis, 'navigator', prevNavDesc);
-    else delete globalThis.navigator;
   }
   if (!/<svg[\s>]/i.test(html)) {
     throw new Error(`abc static render produced no SVG for source:\n${String(source)}`);

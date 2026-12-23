@@ -250,7 +250,7 @@ Worked forms (with the document's citation style rendering the result):
 <cite @smith2023, 42>                        →  (Smith, 2023, p. 42)   (bare number ⇒ page)
 <cite @smith2023, pp. 85, 110>               →  (Smith, 2023, pp. 85, 110)   (a list)
 <cite @smith2023, pp. 1--3>                  →  (Smith, 2023, pp. 1–3)   (a range)
-<cite @smith2023, sec. 3.4.1, p. 24>         →  (Smith, 2023, sec. 3.4.1, p. 24)   (the suffix keeps its comma)
+<cite @smith2023, sec. 3.4.1, p. 24>         →  (Smith, 2023, Section 3.4.1, p. 24)   (the suffix keeps its comma)
 <cite @smith2023, Theorem 2.2>               →  (Smith, 2023, Theorem 2.2)   (no locator: all of it is suffix)
 ```
 
