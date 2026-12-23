@@ -111,6 +111,10 @@ and the date. The commit log is the record of every change.
 - `enscribe build paper.html` writes the built file of an article written in HTML: the file as written, with
   Enscribe's parts written into its tags, and `default.css` beside it. A browser shows it whole with no JavaScript.
   `--fragment` gives the page the same document written in `.emd` gives.
+- A document written in HTML loads Enscribe's library with two lines: `dist/default.css` in its head and
+  `dist/enscribe-elements.js`, which loads the library and calls `enscribe.defineElements()`. Before, an author copied
+  the library and the stylesheet from two folders of the package and wrote the call. The package's `dist/` now holds
+  `default.css`, and a one-file page loads its stylesheet from there.
 - The class `.visually-hidden` hides words from the eye only. A picture marked `.logo`, and a website's icon when its
   `<meta>` is marked `.logo`, is drawn light on a dark page.
 - Importing a Quarto or an R Markdown file reads Quarto's blocks. A block labelled `#fig-…` or `#tbl-…` becomes the
