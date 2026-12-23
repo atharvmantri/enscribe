@@ -1510,14 +1510,24 @@ importer's; tries four sources in order):
 - All keys missing → one `__cite-error` with `kwargs.keys`.
 - Mixed → `[__cite-marker, __cite-error]` (both visible in output).
 
-Citation-js `format('citation', ...)` is called with `template: style`,
-`format: 'html'`, `lang: 'en-US'`, and as `entry` the found keys — or, when an item
-carries a locator, a prefix or a suffix, one citeproc citation item per key
-(`{id, locator, label, prefix, suffix}`). The suffix is passed as the reader returned
-it, with its own leading comma or space; nothing is added to it here.
+**The citations are formatted together, in the document's order (#763).** The walk makes each citation's
+marker and records its citation, as citeproc takes one (a cluster: one item per key, `{id, locator, label, prefix,
+suffix}`); the narrative form records two, its author part (`author-only`) and its year part (`suppress-author`,
+#418). The suffix is passed as the reader returned it, with its own leading comma or space; nothing is added to it
+here. Once the walk is done, citation-js's own engine formats every recorded citation at once
+(`Cite.plugins.config.get('@csl').engine(data, style, 'en-US', 'html')`, the engine its `citation` output uses, over
+the data as that output prepares it, `util.downgradeCsl`; one `rebuildProcessorState`), and each marker takes its
+words. So a numbered style numbers each work by the place where it is first cited, as the list of references
+orders it, and Enscribe keeps no counter beside citeproc's. A book whose chapters have lists of their own
+(`bibliography.js`, split_bib) formats each such chapter's citations apart, so its numbering starts again with the
+chapter's list. Why the engine once, not the `citation` output's `citationsPre`: called once for each citation, that
+formats every earlier citation again; measured, 200 citations took 9.3 s that way and 1.1 s at once, with the same
+words (2026-12-23, citation-js 0.7.22; 0.9.0 keeps both the engine and the option).
 
 **Citation order tracking:** First-cited order is recorded in `citations.order`
-as keys are resolved. This list drives bibliography assembly.
+as keys are resolved, in the document's order: a box's citations count where the box stands, for the document
+resolves them there (`minipage.md`, "Citations"); a box's own run resolves none. This list drives bibliography
+assembly.
 
 **CSL-driven ordering.** Multi-key citations are sorted by the CSL processor
 (usually alphabetically for author-date styles), not in the authored key

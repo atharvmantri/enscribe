@@ -1148,7 +1148,7 @@ See <cite @Smith2020>.
 - `extractCiteKeys(node)` → `['Smith2020']` from `node.atRefs`
 - `cite.data.find(e => e.id === 'Smith2020')` → found
 - `order.push('Smith2020')` → `citations.order = ['Smith2020']`
-- `cite.format('citation', { entry: ['Smith2020'], template: 'apa', format: 'html', lang: 'en-US' })` → `'(Smith, 2020)'`
+- the citation `{ citationItems: [{ id: 'Smith2020' }] }` is recorded; once the walk is done, citation-js's engine formats every recorded citation at once (`engine.rebuildProcessorState(...)`) → `'(Smith, 2020)'`
 - `<cite>` replaced with `__cite-marker { keys: 'Smith2020', html: '(Smith, 2020)' }`
 
 **Stage 3 — enscribeBibliography:**

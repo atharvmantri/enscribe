@@ -337,6 +337,10 @@ citation-js has three:
 | `vancouver` | NLM citation-sequence, a numbered style | `(1)` |
 | `harvard1` | Cite Them Right, an author-date style | `(Goodall, 2024)` |
 
+In a numbered style, each work's number is the place where the document first cites it, and the list of references
+holds the works in that order; a citation in a box counts where the box stands. A book whose chapters have lists of
+their own numbers each chapter's works apart.
+
 The document-level style is set in `<config>`:
 
 ```
