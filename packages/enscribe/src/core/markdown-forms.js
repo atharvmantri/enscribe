@@ -23,6 +23,8 @@
 //
 // Every example below was written for this table.
 
+import { VOCABULARY } from '@enscribejs/ehtml';
+
 const row = (fields) => Object.freeze({ ...fields, type: Object.freeze([].concat(fields.type)) });
 
 export const MARKDOWN_FORMS = Object.freeze([
@@ -131,10 +133,10 @@ export const MARKDOWN_FORMS = Object.freeze([
     says: 'a section whose title holds `{#sec-methods}`. Enscribe\'s form is `<# #sec:methods | Methods #>`.' }),
   row({ id: 'code-braces', from: 'Pandoc', type: ['```{r}\nx <- 1\n```', '```{.python #b}\nx = 1\n```'],
     shown: '```` ```{r} ```` or ```` ```{.python #b} ````', happens: 'differs', becomes: ['code-block'],
-    html: ['class="language-{r}"', 'class="language-{.python" id="b}"'],
+    warns: ['fence-braces'], html: ['class="language-{r}"', 'class="language-{.python" id="b}"'],
     says: 'a code block whose language is `{r}`, or `{.python` with the id `b}`' }),
   row({ id: 'math-label', from: 'Pandoc', type: '$$\nE = mc^2 \\label{eq:e}\n$$', shown: '`\\label{eq:e}` in the mathematics',
-    happens: 'differs', becomes: ['display-math'], says: 'the formula, with no number and no label' }),
+    happens: 'differs', becomes: ['display-math'], warns: ['label-inside'], says: 'the formula, with no number and no label' }),
   row({ id: 'math-backslash', from: 'Pandoc', type: 'Energy \\(E = mc^2\\) here.', shown: '`\\(E = mc^2\\)`',
     happens: 'differs', shows: ['Energy (E = mc^2) here.'],
     says: 'the words `(E = mc^2)`: each backslash is an escape, as in CommonMark' }),
@@ -153,15 +155,15 @@ export const MARKDOWN_FORMS = Object.freeze([
 
   // ── Shown as typed ───────────────────────────────────────────────────────────────────────────────────
   row({ id: 'link', from: 'CommonMark', type: ['See [my site](https://example.com).', 'See [my site](https://example.com "The title").'],
-    shown: '`[my site](https://example.com)`, with or without a title', happens: 'as-typed',
+    shown: '`[my site](https://example.com)`, with or without a title', happens: 'as-typed', warns: ['markdown-as-typed'],
     says: 'shown as typed, the address inside a link' }),
   row({ id: 'named-link', from: 'CommonMark', type: ['See [my site][site].\n\n[site]: https://example.com', 'See [site].\n\n[site]: https://example.com'],
-    shown: '`[my site][site]` or `[site]`, and the line `[site]: https://example.com`', happens: 'as-typed',
+    shown: '`[my site][site]` or `[site]`, and the line `[site]: https://example.com`', happens: 'as-typed', warns: ['markdown-as-typed'],
     says: 'shown as typed, the address in the line a link' }),
-  row({ id: 'picture', from: 'CommonMark', type: '![A cup](cup.png)', shown: '`![A cup](cup.png)`', happens: 'as-typed',
+  row({ id: 'picture', from: 'CommonMark', type: '![A cup](cup.png)', shown: '`![A cup](cup.png)`', happens: 'as-typed', warns: ['markdown-as-typed'],
     says: 'shown as typed' }),
   row({ id: 'footnote', from: 'GitHub', type: 'A claim.[^1]\n\n[^1]: The note.', shown: '`[^1]`, and the line `[^1]: The note.`',
-    happens: 'as-typed', says: 'shown as typed' }),
+    happens: 'as-typed', warns: ['markdown-as-typed'], says: 'shown as typed' }),
   row({ id: 'note-inline', from: 'Pandoc', type: 'A claim.^[The note.]', shown: '`^[The note.]`', happens: 'as-typed',
     says: 'shown as typed. Enscribe\'s note is `<^ The note.>`.' }),
   row({ id: 'superscript', from: 'Pandoc', type: 'It is 2^10^.', shown: '`2^10^`', happens: 'as-typed',
@@ -189,3 +191,66 @@ export const MARKDOWN_FORMS = Object.freeze([
     warns: ['unknown-tag'], says: 'shown as typed, with the warning that `br` is no tag', ruled: 481 }),
 ]);
 
+// ── The tips (#817; notes/specs/idioms.md, "What the run says where a form is not read") ──────────────────
+//
+// The words, as Ariel approved them (2026-12-18, with <fig>; the braces tip 2026-12-22), written in Markdown, the
+// codes in backticks: the chapter "What Markdown works" shows them so. `%name%` stands for a word of the author's own
+// text, filled from it. The terminal, the browser's console, a strict mark's hover and the page's error box show the
+// same words in plain text, without the backticks (tipText's `plain`).
+
+export const MARKDOWN_TIPS = Object.freeze({
+  link: 'Enscribe does not read Markdown links, so `%typed%` shows as typed. Write `<a %address% | %words%>`.',
+  picture: 'Enscribe does not read Markdown pictures, so `%typed%` shows as typed. Write `<fig src=%address% | %words%>`.',
+  footnote: 'Enscribe does not read Markdown footnotes, so `%typed%` and its line `%line%` show as typed. Write the note where it belongs: `<^ %note%>`.',
+  // A footnote whose line is not in sight (a strict mark on the reference alone): the same words, without the line.
+  'footnote-alone': 'Enscribe does not read Markdown footnotes, so `%typed%` shows as typed. Write the note where it belongs: `<^ …>`.',
+  'named-link': 'Enscribe does not read Markdown\'s named links, so the line `%typed%` shows as typed. Write the address where the link stands: `<a %address% | …>`.',
+  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%sign% #%label% | … %sign%>`.',
+  'html-tag': 'unknown tag `<%tag%>`. %counterpart%.',
+  'html-counterpart': 'Enscribe\'s tag for %what% is `<%element%>`: `%write%`',
+  braces: 'Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```` %typed% ```` gives the code the language `%language%`. Write ```` %write% ````.',
+  'braces-id': 'Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```` %typed% ```` gives the code the language `%language%` and the id `%id%`. Write ```` %write% ````.',
+});
+
+/** Words in plain text: each code without its backticks (a code span as CommonMark reads it, one space each side). */
+export const plainWords = (text) => text.replace(/(`+)( ?)([\s\S]*?)\2\1(?!`)/g, '$3');
+
+/**
+ * The words of a tip, filled from the author's own text.
+ *
+ * @param {string} kind - a key of MARKDOWN_TIPS
+ * @param {Record<string, string>} fields - the words each `%name%` stands for
+ * @param {{ plain?: boolean }} [o] - plain text (the default), or Markdown with the codes in backticks
+ * @returns {string}
+ */
+export function tipText(kind, fields, { plain = true } = {}) {
+  const template = MARKDOWN_TIPS[kind];
+  if (!template) throw new Error(`markdown-forms: no tip of the kind "${kind}"`);
+  const words = template.replace(/%(\w+)%/g, (_, name) => {
+    if (fields[name] === undefined) throw new Error(`markdown-forms: the tip "${kind}" needs %${name}%`);
+    return fields[name];
+  });
+  return plain ? plainWords(words) : words;
+}
+
+/** The HTML tags an element stands for (the vocabulary's `html_counterparts`, packages/ehtml/SPEC.md): tag → entry. */
+const COUNTERPARTS = new Map();
+for (const [element, spec] of Object.entries(VOCABULARY)) {
+  for (const [tag, { what, write }] of Object.entries(spec?.html_counterparts ?? {})) {
+    if (!COUNTERPARTS.has(tag)) COUNTERPARTS.set(tag, { element, what, write });   // an alias comes after its element
+  }
+}
+
+/**
+ * The tip for an HTML tag Enscribe has a tag of its own for, built from the tag as written: its `src` and its words.
+ * Null for any other tag. Plain text, with no full stop, for a message to end with.
+ *
+ * @param {{ tagname: string, kwargs?: object, words?: string }} tag
+ * @returns {string|null}
+ */
+export function counterpartTip({ tagname, kwargs, words }) {
+  const entry = COUNTERPARTS.get(String(tagname).toLowerCase());
+  if (!entry) return null;
+  const write = entry.write.replace('{src}', kwargs?.src ?? '…').replace('{words}', words?.trim() || '…');
+  return tipText('html-counterpart', { what: entry.what, element: entry.element, write });
+}

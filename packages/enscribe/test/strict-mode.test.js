@@ -58,9 +58,9 @@ export async function run() {
     const h = html(cfg('sigil') + 'A plain ! mark, a [text](http://l) link, and an ![alt](http://i) image.');
     // markdown register OFF — neither the image nor the link renders; both are flagged would-be-markdown.
     assert.ok(!h.includes('<img'), 'sigil: the markdown image is NOT rendered (markdown register off)');
-    assert.ok(/<md-flag[^>]*>!\[alt\]\(/.test(h),
+    assert.ok(/<md-flag(?: title="[^"]*")?>!\[alt\]\(/.test(h),
       'sigil: the image ![…](…) is wrapped in a flag span (2-F: the new pattern)');
-    assert.ok(/<md-flag[^>]*>\[text\]\(/.test(h),
+    assert.ok(/<md-flag(?: title="[^"]*")?>\[text\]\(/.test(h),
       'sigil: a plain link […](…) is still flagged (the optional ! did not break the link form)');
     console.log('PASS: #317/2-F — strict mode flags the markdown image ![…](…), not just links');
   }
@@ -72,9 +72,9 @@ export async function run() {
     // render literally in every mode (#407); in strict mode they are flagged toward <note>/<^>/<a>.
     assert.ok(!h.includes('user-content-fn'), 'sigil: no live footnote marker is minted (#407)');
     assert.ok(h.includes('Wilcoxon, p = 0.003.'), 'sigil: the footnote body is preserved, not lost (#407)');
-    assert.ok(/<md-flag[^>]*>\[\^1\]</.test(h), 'sigil: the footnote reference [^1] is flagged');
-    assert.ok(/<md-flag[^>]*>\[\^1\]: </.test(h), 'sigil: the footnote definition line [^1]: is flagged');
-    assert.ok(/<md-flag[^>]*>\[ref\]: </.test(h), 'sigil: the reference-link definition line [ref]: is flagged');
+    assert.ok(/<md-flag(?: title="[^"]*")?>\[\^1\]</.test(h), 'sigil: the footnote reference [^1] is flagged');
+    assert.ok(/<md-flag(?: title="[^"]*")?>\[\^1\]: </.test(h), 'sigil: the footnote definition line [^1]: is flagged');
+    assert.ok(/<md-flag(?: title="[^"]*")?>\[ref\]: </.test(h), 'sigil: the reference-link definition line [ref]: is flagged');
     console.log('PASS: #407 — strict mode flags GFM footnote references + definition lines toward <note>/<^>/<a>');
   }
 
@@ -110,7 +110,7 @@ export async function run() {
   {
     const h = html(cfg('canonical') + 'See <# Heading #> and <$ math $> below.');
     // the flag span wraps the sigil source (escaped <… in HTML).
-    assert.ok(/<md-flag[^>]*>(&#x3C;|&lt;)#/.test(h), 'canonical: <# … #> is wrapped in a flag span');
+    assert.ok(/<md-flag(?: title="[^"]*")?>(&#x3C;|&lt;)#/.test(h), 'canonical: <# … #> is wrapped in a flag span');
     console.log('PASS: #36 — canonical flags would-be-sigil text (<# … #>, <$ … $>)');
   }
 

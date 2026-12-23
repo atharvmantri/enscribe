@@ -26,6 +26,7 @@ import { mapAttributes } from '../core/map-attributes.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { htmlEmit, aggregateHtmlProps } from './lib/html-emit.js';
 import { warnUnknownTag, warnHandlerError } from './lib/errors.js';
+import { counterpartTip, tipText } from '../core/markdown-forms.js';
 // Suppressed apparatus — derived from the apparatus set (the single source — F13).
 import { SUPPRESSED_APPARATUS } from './lib/apparatus-allowlists.js';
 // HANDLER_REGISTRY (the host/role dispatch table) is derived from its registration
@@ -91,6 +92,14 @@ const vocabulary = new Map(Object.entries(VOCABULARY));
  * @param {object} [opts] - interpreter options (e.g. { assetsDir })
  * @returns {(state: object, node: object) => object|null}
  */
+/** A tag's words as plain text: its text kept as written, or the text of what it holds. */
+function wordsOf(node) {
+  if (typeof node.content === 'string') return node.content;
+  let out = '';
+  (function walk(n) { if (typeof n?.value === 'string' && n.type === 'text') out += n.value; for (const c of n?.children ?? []) walk(c); if (Array.isArray(n?.content)) for (const c of n.content) walk(c); })({ children: node.content ?? node.children ?? [] });
+  return out;
+}
+
 export function createEnscribeTagHandler(opts = {}) {
   // #412: when the per-compile factory call supplies the vfile (index.js's
   // compileToHtml has it in scope), the unknown-tag / handler-error warnings join
@@ -115,7 +124,11 @@ export function createEnscribeTagHandler(opts = {}) {
     const vocab = vocabulary.get(node.tagname);
 
     if (!vocab) {
-      if (!say(`unknown tag <${node.tagname}>`, node, 'unknown-tag')) warnUnknownTag(node.tagname);
+      // #817: an HTML tag Enscribe has a tag of its own for ends its warning with the tip (the vocabulary's
+      // `html_counterparts`); any other keeps today's words.
+      const counterpart = counterpartTip({ tagname: node.tagname, kwargs: node.kwargs, words: wordsOf(node) });
+      const warning = counterpart ? tipText('html-tag', { tag: node.tagname, counterpart }) : `unknown tag <${node.tagname}>`;
+      if (!say(warning, node, 'unknown-tag')) warnUnknownTag(node.tagname);
       return makeUnknownElement(state, node);
     }
 

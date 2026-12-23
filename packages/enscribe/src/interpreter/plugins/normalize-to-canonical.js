@@ -80,6 +80,7 @@ import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.j
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
 import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
+import { tipText } from '../../core/markdown-forms.js';
 import { defaultEnscribeTagAttrs } from '../lib/default-tag-attrs.js';
 import remarkRecursiveContent from '../../parser/recursive-content.js';
 import { SECTION_TAGNAMES } from '../lib/section-kinds.js';
@@ -331,6 +332,7 @@ function fenceOpener(node, file, run) {
     );
   }
   const { attributes, unread } = readFenceLine(node, run.processor);
+  sayFenceBraces(node, attributes, file);
   if (!unread) return attributes;
   const line = node.meta ? `${node.lang} ${node.meta}` : node.lang;
   const language = unread === 'meta' ? attributes : null;
@@ -341,6 +343,23 @@ function fenceOpener(node, file, run) {
       'A fence\'s first line is read as the opener of the code sign <``` … |>.',
     node, 'code-block:fence-words');
   return attributes;
+}
+
+/**
+ * #817 (idioms.md, "What the run says where a form is not read"): a fence opened the Quarto way, with Pandoc's
+ * braces (```` ```{r} ````, ```` ```{.python #b} ````), whose first word begins with `{`. Enscribe reads the line as
+ * the code sign's opener, so the braces become part of the language and the id; the tip says what each became, and
+ * what to write, keeping the author's own id.
+ */
+function sayFenceBraces(node, attributes, file) {
+  if (typeof file?.message !== 'function' || !String(node.lang ?? '').startsWith('{')) return;
+  const bare = (word) => String(word).replace(/^\{?\.?/, '').replace(/\}$/, '');
+  const language = languageOf({ tagname: 'code-block', positional: [], kwargs: {}, ...attributes }) ?? node.lang;
+  const typed = '```' + (node.meta ? `${node.lang} ${node.meta}` : node.lang);
+  const id = attributes.id ? String(attributes.id) : null;
+  const write = '```' + bare(language).replace(/,$/, '') + (id ? ` #${bare(id)}` : '');
+  file.message(id ? tipText('braces-id', { typed, language, id, write }) : tipText('braces', { typed, language, write }),
+    node, 'code-block:fence-braces');
 }
 
 /**
@@ -1495,6 +1514,17 @@ export function hostFormatWord(node) {
  * that is not a width, and a width beside align=full-width (the column's width), which is not used. No-op without a
  * `file`, as the format-word check below.
  */
+// #817 (idioms.md, "What the run says where a form is not read"): a `\label{…}` in a formula's words is LaTeX's, and
+// Enscribe does not read it: in Enscribe a label goes on the tag. The formula is drawn as before; the tip names the
+// label and the form to write, with the formula's own sign.
+function sayLabelInMath(node, file) {
+  if (typeof file?.message !== 'function' || typeof node.content !== 'string') return;
+  for (const [, label] of node.content.matchAll(/\\label\{([^}\n]*)\}/g)) {
+    const sign = node.tagname === 'display-math' ? '$$' : '$';
+    file.message(tipText('math-label', { label, sign }), node, 'math:label-inside');
+  }
+}
+
 function validatePicturePlace(node, file) {
   if (!file || typeof file.message !== 'function') return;
   const { width, align, src } = node.kwargs ?? {};
@@ -1794,6 +1824,11 @@ export function enscribeNormalizeToCanonical(options = {}) {
         // #832: a figure's width and align, checked in the same walk (a figure has no format word).
         ['fig', (node) => validatePicturePlace(node, file)],
       ]);
+      // #817: a label typed inside the mathematics is not a label; the tip says so, in the same walk.
+      for (const math of ['display-math', 'inline-math']) {
+        const before = hostValidators.get(math);
+        hostValidators.set(math, (node) => { before?.(node); sayLabelInMath(node, file); });
+      }
       discover(tree, hostValidators);
     } finally {
       _bookContextFlag.isBook = false;

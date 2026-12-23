@@ -233,6 +233,7 @@ import { TOC_CONFIG_CSS } from './assets/toc-config-css.js';
 // non-`off` (the sidenote-injection model).
 import { resolveStrictMode, applyStrictModeReparse, disableMarkdownIdioms, flagStrictText, detectStrictMode, buildStrictOffProcessor } from './lib/strict-mode.js';
 import { STRICT_FLAG_CSS } from './assets/strict-flag-css.js';
+import { sayMarkdownTips } from './lib/markdown-finder.js';
 import { createLazyAsset } from './lib/lazy-asset.js';
 // Phase 8 Slice 3: chapter-navigation client script (a string constant — no fs
 // read — so the browser bundle stays fs-free). Now an OPT-IN paging escape hatch
@@ -1311,6 +1312,9 @@ export function enscribeRendering(options = {}) {
 
     injectMarginLayout(hast, assets, configMap, file);
 
+    // #817: the tips for the Markdown forms no register reads, in every mode, read from the page's words before the
+    // strict lint marks them (idioms.md, "What the run says where a form is not read").
+    sayMarkdownTips(hast, file);
     injectStrictFlag(hast, file);
 
     injectBookScripts(hast, tocType, configTocShape, tocBookNav);
