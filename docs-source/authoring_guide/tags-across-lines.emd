@@ -9,7 +9,7 @@ paragraph going. The next line is part of the tag even when it would otherwise s
 something else, such as a line that begins with <`>`>, <`#`>, <`-`>, <`$$`> or three
 backticks:
 
-<``` #code:tal-span |
+<``` #code:tal-span enscribe |
 The energy is <$$
 E = m c^2,
 $$> where m is the mass.
@@ -29,7 +29,7 @@ line of its own.
 An open tag holds its paragraph across a blank line too, so one tag can hold more
 than one paragraph. Here is a footnote of two paragraphs, written inside a sentence:
 
-<``` #code:tal-blank |
+<``` #code:tal-blank enscribe |
 A claim.<note | The first paragraph of the note.
 
 The second paragraph of the note.> The sentence goes on.
@@ -59,7 +59,7 @@ sentence never changes the page. To set something apart, leave a blank line.
 So this is one sentence, in one paragraph, though the citation stands on a line of its
 own:
 
-<``` #code:tal-sentence |
+<``` #code:tal-sentence enscribe |
 This was first shown by
 <cite @knuth84 />
 and later confirmed by two other groups.
@@ -68,7 +68,7 @@ and later confirmed by two other groups.
 A footnote on the line under its sentence belongs to that sentence. With a blank line
 before it, it stands alone, as a paragraph of its own:
 
-<``` #code:tal-own-line |
+<``` #code:tal-own-line enscribe |
 The result holds for every prime.
 <note | Proved in the appendix.>
 
@@ -90,7 +90,7 @@ A list item is read the same way. What follows its marker is read as a line of i
 so the item's first paragraph goes on over the lines under it, and a tag opened on the
 marker's line may close on a later one:
 
-<``` #code:tal-list-item |
+<``` #code:tal-list-item enscribe |
 <list>
 <li> The first item, whose sentence
 goes on over a second line.
@@ -120,7 +120,7 @@ A tag written in the long form, <`<tag>`> … <`</tag>`>, closes at its closing 
 middle of a line, it closes anywhere later in its paragraph, as a tag in its pipe form does: a
 line break inside a paragraph means nothing.
 
-<``` #code:tal-long-form-wrap |
+<``` #code:tal-long-form-wrap enscribe |
 before <b>some bold words
 that wrap to the next line</b> and after.
 ```>
@@ -134,7 +134,7 @@ Opened at the start of a line, it may also reach past blank lines: start a later
 closing tag; words may follow it there. At the start of a block, the opening tag may stand alone on its line or have words
 after it, and everything up to the closing tag is the tag's, blank lines included:
 
-<``` #code:tal-long-form |
+<``` #code:tal-long-form enscribe |
 <details><summary>Click to open</summary>
 
 The hidden text.
@@ -157,7 +157,7 @@ opening tag says what it means (<`<cite @key>`>, <`<a https://example.org>`>) ho
 does in a sentence; an opening tag with nothing after its name (<`<b>`>, <`<note>`>) is unfinished,
 and is flagged where it opens.
 
-<``` #code:tal-long-form-line |
+<``` #code:tal-long-form-line enscribe |
 Before.
 
 <b>
@@ -191,7 +191,7 @@ holds. The build prints a warning with the lines where the tag opens and where t
 <`>`> that closed it stands, and says that a closing <`>`> is probably missing. The bold
 still shows how far it ran:
 
-<``` #code:tal-runs-on |
+<``` #code:tal-runs-on enscribe |
 Some <b | bold text whose closer was forgotten.
 
 The bold runs on to the next closer, which here is the one in 3 > 2.
@@ -207,7 +207,7 @@ A tag that is never closed is flagged where it opens, and the rest of the docume
 renders after the flag. Inside another tag's content, such as an <`<aside>`>, the rest
 of that content renders after the flag:
 
-<``` #code:tal-unclosed |
+<``` #code:tal-unclosed enscribe |
 Some text <b | that is never closed
 
 The next paragraph still renders.

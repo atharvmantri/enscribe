@@ -2,7 +2,7 @@
 
 Meta, sections, inline + display math, a theorem, a numbered figure, and a cross-reference, in one document. (Citations are authored with <`<cite>`> + <`<library>`>; they resolve via the build / async render path, not shown live here — see issue #273.)
 
-<``` #code:sh-showcase-1 |
+<``` #code:sh-showcase-1 enscribe |
 <meta type=article>
 <title | On the Convergence of Iterative Maps>
 <author | A. Researcher>
@@ -52,7 +52,7 @@ The schematic in <ref @fig:map> sketches the iteration, and equation <ref @eqn:f
 
 A definition, a list, a table, and a callout — the everyday block constructs together.
 
-<``` #code:sh-showcase-2 |
+<``` #code:sh-showcase-2 enscribe |
 <section #sec:method | Method>
 
 <definition #def:residual | The *residual* is the difference between observed and predicted values.>

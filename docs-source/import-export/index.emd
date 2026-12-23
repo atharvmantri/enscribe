@@ -25,7 +25,7 @@ Nothing runs. A code cell comes in as a listing of its code, and an inline expre
 
 <`enscribe export`> writes an Enscribe document as Quarto or LaTeX, through Pandoc: it turns the document into Pandoc's tree by the export rows of <a interchange | What translates> for the format, and Pandoc's own writer writes the file. The works it cites go in a <`.bib`> file named after the output, beside it.
 
-<```
+<``` bash |
 enscribe export cups.emd --to quarto -o cups-back.qmd
 enscribe export cups.emd --to latex -o cups-back.tex
 ```>
@@ -47,7 +47,7 @@ A round trip keeps a construct when the same construct comes back and the page l
 
 An import of the LaTeX document prints:
 
-<``` #code:ie-said |
+<``` #code:ie-said text |
 cups.tex
  warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle{plain}` (line 35). noted pandoc-import
  warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). noted pandoc-import

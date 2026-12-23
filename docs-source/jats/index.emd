@@ -88,7 +88,7 @@ re-display it on the open web without a JATS viewer, or to build on it.
 
 Concrete beats abstract. Here is a short Enscribe fragment:
 
-<```
+<``` enscribe |
 <meta type=article>
   <title | Calibrating Predicted Probabilities>
   <author | Dana Okonkwo>

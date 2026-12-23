@@ -23,7 +23,7 @@ The project separates two things:
 
 The shape of the system:
 
-```
+```text
                  ┌─────────────────────────────┐
                  │  display targets            │
                  │  · eHTML + CSS              │
@@ -169,7 +169,7 @@ One honest caveat belongs here. Custom elements styled with CSS carry no built-i
 
 Some content cannot be rendered by HTML alone — LaTeX math, ABC music notation, Mermaid diagrams, CSV tables, executable code. Enscribe handles this through a uniform mechanism: tag content the browser cannot render natively is routed, by a tag-to-processor registry, to a specialized processor that returns something the browser *can* render — HTML, SVG, or a rendered code block. The processor delegates the lexer (and the rendering); enscribe owns the tag identity and the routing.
 
-The model is in production. Math content inside `<$ … $>` or `<$$ … $$>` is handed to KaTeX, which returns HTML. Fenced code inside `` <` … `> `` and `` <``` … ``` > `` is handed to a syntax highlighter. The tag-to-processor mapping is the DSL registry; a new processor (Mermaid, ABC, executable code) is added by extending the registry — the parser and interpreter do not need to know about the new content type. Each tag's content stays as a verbatim string through the recursive-content pass (its content handler is not `default`), so the processor receives the source exactly as the author wrote it.
+The model is in production. Math content inside `<$ … $>` or `<$$ … $$>` is handed to KaTeX, which returns HTML. Code inside `` <` … `> `` and `` <``` … ``` > `` is meant to be routed the same way, to a processor that colours its language. Enscribe's own source is the first language coloured: in a box marked `enscribe` (or `emd`), the code's render asks the parser for the example's parts and writes them in the colours the editor gives them. No outside highlighter is used for it. Code in any other language still renders as plain `<pre><code>`, with a `language-X` class that a highlighter can find; a highlighter for those languages is not yet wired in (tracked in [#17](https://github.com/enscribejs/enscribe/issues/17)). The tag-to-processor mapping is the DSL registry; a new processor (Mermaid, ABC, executable code) is added by extending the registry — the parser and interpreter do not need to know about the new content type. Each tag's content stays as a verbatim string through the recursive-content pass (its content handler is not `default`), so the processor receives the source exactly as the author wrote it.
 
 Each processor has its own attribute vocabulary. CSV uses `align`, `header`; Mermaid uses `theme`, `layout`; executable Python uses `+eval`, `+echo`, `+output`. There is no global "valid processor attribute" list — what each tag accepts is what its processor accepts. A small set of attributes converges by convention because they describe the *output* rather than the engine: `caption`, `id`, `class`, `align`, `width`, `height`. Engines free-pass options they do not apply.
 
@@ -227,7 +227,7 @@ Paragraphs, emphasis, lists, fenced code and headings work as an author types th
 
 For anything requiring attributes or academic semantics, enscribe uses a uniform tag form:
 
-```
+```text
 <tagname #id .class1 .class2 attribute=value +flag -flag | content>
 ```
 
@@ -258,7 +258,7 @@ Block-level tags don't require explicit closing. A new peer-level tag implicitly
 
 For example:
 
-```
+```enscribe
 <# #intro | Introduction #>
 Some text.
 
@@ -285,7 +285,7 @@ Inline tags (citations, references, inline math) are typically authored in pipe 
 
 The two registers mix freely. Use markdown for prose, drop into tag shorthand when you need attributes or academic constructs:
 
-```
+```enscribe
 # Introduction
 
 Standard markdown paragraph with *emphasis* and a <a https://example.org | link>.
@@ -470,13 +470,13 @@ The lift gate consumes the spec generically in `normalize-to-canonical.js`'s `li
 
 Authored kwarg form (self-closing — see *Kwarg-form authoring* below):
 
-```
+```enscribe
 <author name="Jane Goodall" affiliation="Cambridge University" orcid=0000-0001-2345-6789 +corresponding />
 ```
 
 Authored child-tag form (equivalent after lift):
 
-```
+```enscribe
 <author>
   <name | Jane Goodall>
   <affiliation | Cambridge University>

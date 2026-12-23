@@ -14,7 +14,7 @@ Theming is a ladder — pick the rung that fits the effort you want to spend. Th
 
 <b | 2\. Retune tokens — a few lines of CSS, no compiler.> Every knob in the token reference is a CSS custom property. Override any subset in your own stylesheet (a <`:root { … }`> block) cascaded after the default:
 
-<```
+<``` css |
 :root {
   --enscribe-font-body:     "Iowan Old Style", Georgia, serif;
   --enscribe-content-width: 46rem;
@@ -163,7 +163,7 @@ Every derived palette must pass the <b | contrast gate> before it can be baked: 
 
 Auto-dark is the zero-effort default; when one derived value isn't what your theme wants, override <b | that token only> — never fork a palette. In your theme file, add one block:
 
-<```
+<``` css |
 :root[data-theme-variant="dark"] {
   --enscribe-link: #8ab4f8;
 }

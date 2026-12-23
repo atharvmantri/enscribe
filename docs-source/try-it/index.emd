@@ -28,7 +28,7 @@ it there again; in Firefox and Safari, Save downloads a copy.
 An Enscribe document opens with a metadata block, like the one at the top of
 this page:
 
-<```
+<``` enscribe |
 <meta type=article>
   <title | Getting Started with Enscribe>
   <author | The Enscribe Project>
@@ -78,7 +78,7 @@ of this page does; the <a authoring-guide | Authoring Guide> shows each.
 A heading can be written three ways, and all three compile to the <i | same> thing —
 an eHTML <`<section>`> wrapping a <`<section-title>`>:
 
-<```
+<``` enscribe |
 <# Methods #>           — sigil form: the fewest keystrokes
 <section | Methods>     — canonical form: explicit; what the others become
 # Methods               — Markdown form: familiar, and it works
@@ -173,7 +173,7 @@ mostly <i | data>. Enscribe lets you write the rows as CSV and supplies the tabl
 scaffolding — the element, the header row, the cells — for you. The source below
 produced <ref @tab:layers>:
 
-<```
+<``` enscribe |
 <table #tab:layers csv caption="...">
 Form,Keystrokes,Carries an id,Round-trips from eHTML
 Canonical,most,yes,yes
