@@ -1,6 +1,7 @@
 ---
 semantic_role: diagram
 html_name: emd-diagram
+html_words: source
 category: frameables
 id_prefix: fig
 semantic_family: exhibit

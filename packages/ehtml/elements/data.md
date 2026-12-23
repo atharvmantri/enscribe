@@ -1,6 +1,7 @@
 ---
 semantic_role: data
 html_name: emd-data
+html_words: data
 category: storage-hosts
 semantic_family: stores
 html_output:

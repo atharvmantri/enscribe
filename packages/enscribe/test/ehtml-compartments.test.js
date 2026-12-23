@@ -3,7 +3,7 @@
 //
 // One function, compartmentsOf, reads the page Enscribe makes for tea.html together with the file's numbered nodes,
 // and says for each Enscribe tag what goes in its compartment and which of its children each slot shows. The
-// library calls it in a browser; a built file will write its result into the file. Here it runs in Node:
+// library calls it in a browser; a built file writes its result into the file. Here it runs in Node:
 //
 //   - its whole result for tea.html is a stored tree, ehtml-examples/tea.compartments.json, written as HTML and
 //     tag names so that a person can read it (`ENSCRIBE_UPDATE_SNAPSHOTS=1` writes it again);
@@ -11,7 +11,10 @@
 //     figure shows its caption through the slot with no name; the theorem's name and body go to two named slots;
 //     a note and a citation show none of their words; the list of notes and the list of references, whose tags the
 //     author did not place, each get a list tag that Enscribe adds to the root, and the root shows them through a
-//     slot.
+//     slot;
+//   - each tag's `html_words` in the vocabulary holds on the page: a tag whose entry declares it has no slot for its
+//     words, and a tag whose words no slot shows declares it (packages/ehtml/SPEC.md; the stylesheet hides those tags
+//     until the library defines them).
 //
 // Tags are named by their start tag as the file writes it, so this test types no tag's HTML name.
 
@@ -69,6 +72,21 @@ export function run() {
   // Since the page writes its title block in <title-block> (#878), every compartment of tea.html can be written.
   assert.deepEqual(result.unwritable.map(({ link, why }) => `<${nodes[link]?.tagName}>: ${why}`), [], 'every compartment of tea.html can be written in a built file');
   assert.deepEqual(result.twoPlaces, [], 'no tag of tea.html stands in two places');
+
+  // Each tag's html_words holds on the page: declared exactly where no slot shows the tag's own words.
+  const entryOf = (el) => Object.entries(VOCABULARY).find(([key, e]) => e._sourceFile === `${key}.md` && e.html_name === el.tagName)?.[1];
+  const claims = [];
+  for (const [link, { slots }] of result.tags) {
+    const el = nodes[link];
+    const words = (el.children ?? []).filter((c) => c.type === 'text' && c.value.trim()).map((c) => nodes.indexOf(c));
+    if (!words.length) continue;
+    const shown = words.some((w) => slots.some((slot) => slot.shows.includes(w)));
+    const declares = entryOf(el)?.html_words !== undefined;
+    claims.push(`<${el.tagName}>`);
+    assert.equal(declares, !shown, `<${el.tagName}>: its words ${shown ? 'are' : 'are not'} shown by a slot, and its entry ${declares ? 'declares' : 'does not declare'} html_words`);
+  }
+  const declared = [...new Set(claims)].filter((name) => entryOf({ tagName: name.slice(1, -1) })?.html_words !== undefined);
+  console.log(`PASS: html_words holds on tea's page for ${new Set(claims).size} kinds of tag with words: declared by ${declared.join(', ')}, whose words no slot shows`);
 
   const [[, fig]] = tagOf(VOCABULARY.fig.html_name);
   assert.equal(fig.slots.length, 1, 'the figure has one slot');
