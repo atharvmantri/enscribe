@@ -1129,11 +1129,21 @@ function doBuild(opts, diag) {
     // browser shows with no JavaScript (ehtml-spelling.md, "A built file"; reply 7, answer 1). It links Enscribe's
     // stylesheet, which the build writes beside it. A book written in HTML is not built so yet (STATUS.md).
     if (html && !isBook && !opts.fragment) {
-      return {
-        mode: 'single',
-        html: writeBuiltFile({ hast: html.hast, nodes: html.nodes, page: file.data[ENSCRIBE_PAGE_TREE] }, { stylesheet: 'default.css', katexCss: KATEX_CDN_URL, fontsCss: DOCUMENT_FONTS_CDN_URL }),
-        beside: [['default.css', readDefaultCss()]],
-      };
+      // The built file is the author's file: the flags that shape today's page do not reach it, and are refused (#414).
+      const shaping = [['--css', opts.css], ['--title', opts.title], ['--theme', opts.theme], ['--toc', opts.toc],
+        ['--embed or --no-embed', opts.embed], ['--dsl-mode', opts.dslMode]].filter(([, set]) => set !== undefined).map(([flag]) => flag);
+      if (shaping.length) {
+        throw new CliError(`${shaping.join(', ')} ${shaping.length === 1 ? 'does' : 'do'} not apply to the built file of an article written in HTML, which is the file as written: give --fragment for the page`);
+      }
+      const before = file.messages.length;
+      if ((file.data?.[ENSCRIBE_CONFIG]?.get('theme') ?? 'default') !== 'default') {
+        file.message('the built file shows the default theme: a theme set in the document is not written into a built file yet', undefined, 'built-file:theme');
+      }
+      const built = writeBuiltFile({ hast: html.hast, nodes: html.nodes, page: file.data[ENSCRIBE_PAGE_TREE] },
+        { stylesheet: 'default.css', katexCss: KATEX_CDN_URL, fontsCss: DOCUMENT_FONTS_CDN_URL },
+        { unwritable: (el, why) => file.message(`<${el.tagName}> is written into the built file, but a browser will not show it as Enscribe made it: ${why}`, el.position, 'built-file:unwritable') });
+      diag?.reportLate?.(file, before);
+      return { mode: 'single', html: built, beside: [['default.css', readDefaultCss()]] };
     }
     return {
       mode: 'single',
@@ -1420,8 +1430,15 @@ export function run(argv, io = {}) {
         const result = doBuild(opts, diag);
         if (result.mode === 'single') {
           emit(result.html, opts, out);
-          // The files a built file links, beside it: Enscribe's stylesheet (ehtml-spelling.md, "A built file").
-          if (writtenToFile(opts)) for (const [name, text] of result.beside ?? []) writeFileGuarded(join(dirname(resolve(opts.output)), name), text);
+          // The files a built file links, beside it: Enscribe's stylesheet (ehtml-spelling.md, "A built file"). A file
+          // of that name that is not Enscribe's is the author's, and stays; a built file sent to standard output has
+          // nothing beside it.
+          for (const [name, text] of result.beside ?? []) {
+            const at = writtenToFile(opts) ? join(dirname(resolve(opts.output)), name) : null;
+            if (!at) { if (!opts.quiet) console.warn(`the built file links ${name}, which is not written when the file goes to standard output`); continue; }
+            if (existsSync(at) && readFileSync(at, 'utf8') !== text) { if (!opts.quiet) console.warn(`${name} beside the built file is not Enscribe's: it was left as it is, and the built file links it`); continue; }
+            writeFileGuarded(at, text);
+          }
           if (writtenToFile(opts)) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
           diag.summary();
           return 0;

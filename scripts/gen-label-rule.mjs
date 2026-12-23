@@ -12,7 +12,7 @@
 //   node scripts/gen-label-rule.mjs            # write the selectors
 //   node scripts/gen-label-rule.mjs --check    # the gate: each selector is the one the code gives (root `check:labels`)
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeMarkedLists } from './lib/marked-lists.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXHIBIT_LABELS } from '../packages/enscribe/src/interpreter/lib/frameable.js';
@@ -39,35 +39,11 @@ const RULES = [
   },
 ];
 
-/** The stylesheet with one rule's selector made again, or a reason it cannot be. */
-function written(css, rule) {
-  const from = css.indexOf(rule.begin);
-  const to = css.indexOf(rule.end);
-  if (from < 0 || to < 0 || to < from) return { error: `default.css holds no ${rule.what} marker lines ("${rule.begin.slice(0, 48)}…" and "${rule.end}"), in that order` };
-  if (css.indexOf(rule.begin, from + 1) >= 0 || css.indexOf(rule.end, to + 1) >= 0) return { error: `default.css holds the ${rule.what} marker lines more than once` };
-  return { css: `${css.slice(0, from)}${rule.begin}\n${rule.names.join(',\n')}\n${css.slice(to)}` };
-}
-
-const check = process.argv.includes('--check');
-const css = readFileSync(DEFAULT_CSS, 'utf8');
-let made = css;
-const stale = [];
-for (const rule of RULES) {
-  const next = written(made, rule);
-  if (next.error) {
-    console.error(`gen-label-rule: ${next.error}`);
-    process.exit(1);
-  }
-  if (next.css !== made) stale.push(rule);
-  made = next.css;
-}
-if (check) {
-  if (stale.length) {
-    for (const rule of stale) console.error(`gen-label-rule: the ${rule.what}' selector in default.css is not the one the code gives (${rule.source}). Run \`node scripts/gen-label-rule.mjs\`.`);
-    process.exit(1);
-  }
-  console.log(`gen-label-rule: ${RULES.map((rule) => `the ${rule.what}' rule names the ${rule.names.length} label elements the code makes`).join('; ')}`);
-} else {
-  if (made !== css) writeFileSync(DEFAULT_CSS, made);
-  console.log(`gen-label-rule: ${made === css ? 'unchanged' : `written (${stale.map((rule) => rule.what).join(', ')})`}`);
-}
+writeMarkedLists({
+  who: 'gen-label-rule',
+  path: DEFAULT_CSS,
+  rules: RULES,
+  check: process.argv.includes('--check'),
+  stale: (rule) => `the ${rule.what}' selector in default.css is not the one the code gives (${rule.source}). Run \`node scripts/gen-label-rule.mjs\`.`,
+  fresh: () => RULES.map((rule) => `the ${rule.what}' rule names the ${rule.names.length} label elements the code makes`).join('; '),
+});

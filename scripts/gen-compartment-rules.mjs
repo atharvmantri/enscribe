@@ -6,14 +6,14 @@
 // the vocabulary, and are written into default.css between marker lines:
 //   - the tags that stand in a line of text, which keep no block box when a link points to them (content-model.js
 //     INLINE_TAGNAMES, by each tag's HTML name);
-//   - the tags whose words a reader never sees as written (each entry that declares `html_words`), hidden until the
-//     library has defined them, so their words do not flash before it runs.
+//   - the tags whose words a reader never sees as written (each entry that declares `html_words`), hidden in a file
+//     written by hand until the library has defined them, so their words do not flash before it runs.
 // The declarations stay written in the stylesheet, after each END line, where a theme author reads them:
 //
 //   node scripts/gen-compartment-rules.mjs            # write the lists
 //   node scripts/gen-compartment-rules.mjs --check    # the gate: each list is the one the vocabulary gives (root `check:compartments`)
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeMarkedLists } from './lib/marked-lists.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VOCABULARY } from '@enscribejs/ehtml';
@@ -37,42 +37,18 @@ const RULES = [
   },
   {
     what: 'tags hidden until defined',
-    names: htmlNames(([, entry]) => entry.html_words !== undefined).map((name) => `${name}:not(:defined)`),
+    names: htmlNames(([, entry]) => entry.html_words !== undefined),
     source: 'the vocabulary\'s html_words',
-    begin: '/* ── BEGIN generated: tags hidden until defined (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (each entry that declares html_words). The rule follows the END line. ── */',
+    begin: '/* ── BEGIN generated: tags hidden until defined (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (each entry that declares html_words). ── */',
     end: '/* ── END generated: tags hidden until defined ── */',
   },
 ];
 
-/** The stylesheet with one list made again, or a reason it cannot be. */
-function written(css, rule) {
-  const from = css.indexOf(rule.begin);
-  const to = css.indexOf(rule.end);
-  if (from < 0 || to < 0 || to < from) return { error: `default.css holds no ${rule.what} marker lines ("${rule.begin.slice(0, 48)}…" and "${rule.end}"), in that order` };
-  if (css.indexOf(rule.begin, from + 1) >= 0 || css.indexOf(rule.end, to + 1) >= 0) return { error: `default.css holds the ${rule.what} marker lines more than once` };
-  return { css: `${css.slice(0, from)}${rule.begin}\n${rule.names.join(',\n')}\n${css.slice(to)}` };
-}
-
-const check = process.argv.includes('--check');
-const css = readFileSync(DEFAULT_CSS, 'utf8');
-let made = css;
-const stale = [];
-for (const rule of RULES) {
-  const next = written(made, rule);
-  if (next.error) {
-    console.error(`gen-compartment-rules: ${next.error}`);
-    process.exit(1);
-  }
-  if (next.css !== made) stale.push(rule);
-  made = next.css;
-}
-if (check) {
-  if (stale.length) {
-    for (const rule of stale) console.error(`gen-compartment-rules: the list of ${rule.what} in default.css is not the one the vocabulary gives (${rule.source}). Run \`node scripts/gen-compartment-rules.mjs\`.`);
-    process.exit(1);
-  }
-  console.log(`gen-compartment-rules: ${RULES.map((rule) => `the list of ${rule.what} names the ${rule.names.length} the vocabulary gives`).join('; ')}`);
-} else {
-  if (made !== css) writeFileSync(DEFAULT_CSS, made);
-  console.log(`gen-compartment-rules: ${made === css ? 'unchanged' : `written (${stale.map((rule) => rule.what).join(', ')})`}`);
-}
+writeMarkedLists({
+  who: 'gen-compartment-rules',
+  path: DEFAULT_CSS,
+  rules: RULES,
+  check: process.argv.includes('--check'),
+  stale: (rule) => `the list of ${rule.what} in default.css is not the one the vocabulary gives (${rule.source}). Run \`node scripts/gen-compartment-rules.mjs\`.`,
+  fresh: () => RULES.map((rule) => `the list of ${rule.what} names the ${rule.names.length} the vocabulary gives`).join('; '),
+});

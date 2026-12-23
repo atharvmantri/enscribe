@@ -12,7 +12,7 @@
 // The example files are the engine's, in packages/enscribe/test/ehtml-examples.
 
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,7 +59,7 @@ export function run_tests() {
   assert.equal(builtFile.err, '', `tea.html builds with no message:\n${builtFile.err}`);
   const file = readFileSync(join(builtDir, 'tea.html'), 'utf8');
   assert.ok(file.includes(`<${VOCABULARY.article.html_name}>`), 'the built file holds the author\'s root');
-  assert.ok(file.includes('<template shadowrootmode="open">'), 'the built file holds written compartments');
+  assert.ok(file.includes('<template shadowrootmode="open"'), 'the built file holds written compartments');
   assert.ok(!/<script[\s>]/.test(file), 'the built file holds no script');
   assert.ok(existsSync(join(builtDir, 'default.css')), 'Enscribe\'s stylesheet is written beside the built file');
   assert.equal(readFileSync(join(builtDir, 'default.css'), 'utf8'), readFileSync(DEFAULT_CSS, 'utf8'), 'the stylesheet beside it is Enscribe\'s');
@@ -67,4 +67,16 @@ export function run_tests() {
   assert.equal(again.code, 0, again.err);
   assert.equal(readFileSync(join(builtDir, 'again.html'), 'utf8'), file, 'a built file built again gives the same bytes');
   console.log('PASS: enscribe build tea.html writes its built file, with Enscribe\'s stylesheet beside it; built again, the same bytes');
+
+  // The flags that shape today's page do not reach a built file: refused, not ignored.
+  const flagged = invoke(['build', join(EHTML, 'tea.html'), '--theme', 'tufte', '-o', join(builtDir, 'themed.html')]);
+  assert.notEqual(flagged.code, 0, 'a flag the built file cannot honour is refused');
+  assert.match(flagged.err, /--theme does not apply to the built file of an article written in HTML/, flagged.err);
+  // A default.css beside the output that is not Enscribe's is the author's, and stays.
+  const theirs = mkdtempSync(join(tmpdir(), 'enscribe-ehtml-theirs-'));
+  writeFileSync(join(theirs, 'default.css'), '/* the author\'s own */\n');
+  const kept = invoke(['build', join(EHTML, 'tea.html'), '-o', join(theirs, 'tea.html')]);
+  assert.equal(kept.code, 0, kept.err);
+  assert.equal(readFileSync(join(theirs, 'default.css'), 'utf8'), '/* the author\'s own */\n', 'an author\'s own default.css is left as it is');
+  console.log('PASS: a flag the built file cannot honour is refused, and an author\'s own default.css beside it is left as it is');
 }

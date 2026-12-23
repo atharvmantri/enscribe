@@ -7,7 +7,10 @@
 //   - every compartment the function works out is written into its tag, first, as <template shadowrootmode>, with
 //     Enscribe's stylesheet linked inside it; the file holds no script, and no compartment holds a <style>;
 //   - the built file reads back to the tree the author's file reads to;
-//   - built again, it gives the same bytes.
+//   - built again, it gives the same bytes;
+//   - a slot attribute the author wrote outside an Enscribe tag stays, in the built file and when it is read back;
+//   - a compartment an HTML parser would not keep as it stands is written all the same, and the writer says so, with
+//     the author's element (here, tea's figure, whose page is given a paragraph that holds a block).
 //
 // No test types a tag's HTML name: the example files spell them; the test asks the vocabulary.
 
@@ -73,4 +76,25 @@ export function run() {
 
     console.log(`PASS: the built file of ${name} — ${templates.length} compartments written, no script; it reads back to the author's tree, and built again gives the same bytes`);
   }
+
+  // An author's own slot attribute, outside Enscribe's tags (a web component of the author's), stays.
+  const own = readFixture('tea.html').replace('<emd-article>', '<my-panel><span slot="summary">Tea</span></my-panel>\n<emd-article>');
+  const { built: withOwn } = build(own, join(EHTML, 'tea.html'));
+  assert.ok(withOwn.includes('<span slot="summary">Tea</span>'), 'an author\'s own slot attribute stays in the built file');
+  assert.equal(build(withOwn, join(EHTML, 'tea.html')).built, withOwn, 'and the built file built again keeps it, with the same bytes');
+  console.log('PASS: an author\'s own slot attribute, outside Enscribe\'s tags, stays in the built file, built again too');
+
+  // A compartment a parser would not keep as it stands: written, and said.
+  const file = new VFile({ path: join(EHTML, 'tea.html'), value: readFixture('tea.html') });
+  const { tree, nodes, hast } = readHtmlDocument(String(file.value), { file });
+  const proc = buildRenderingPipeline({ assetsDir: EHTML });
+  proc.stringify(proc.runSync(tree, file), file);
+  const page = file.data[ENSCRIBE_PAGE_TREE];
+  const [figure] = all(page, (n) => n.type === 'element' && n.tagName === 'figure');
+  figure.children.push({ type: 'element', tagName: 'p', properties: {}, children: [{ type: 'element', tagName: 'div', properties: {}, children: [] }] });
+  const said = [];
+  writeBuiltFile({ hast, nodes, page }, { stylesheet: STYLESHEET }, { unwritable: (el, why) => said.push(`<${el.tagName}>: ${why}`) });
+  const fig = nodes.find((n) => n.type === 'element' && n.properties?.id === 'fig:cup');
+  assert.deepEqual(said, [`<${fig.tagName}>: an HTML parser would not keep it as it stands, written as text inside <template>`], 'the writer says which compartment a parser would not keep');
+  console.log(`PASS: a compartment a parser would not keep is written, and the writer says so: ${said[0]}`);
 }

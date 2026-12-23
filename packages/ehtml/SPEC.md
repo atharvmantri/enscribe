@@ -166,8 +166,11 @@ names what they are:
 
 Only `arguments` changes how the reader reads the words. Every value hides the element, in Enscribe's
 stylesheet, until the library has defined it, so its words do not flash before the library runs
-(`notes/specs/ehtml-spelling.md`, "Where Enscribe's added parts go"). A test holds each element's claim to the
-page: an element that declares `html_words` has no slot for its words in its compartment.
+(`notes/specs/ehtml-spelling.md`, "Where Enscribe's added parts go"). A test holds the claims on the pages of
+the example documents (`ehtml-compartments.test.js`): an element that declares `html_words` has no slot for its
+words, and an element whose words neither a slot nor its compartment shows declares it. The examples hold a
+formula, a note, a citation and a library; `display-math`, `diagram`, `data`, `dataset` and `config` are not on
+them yet.
 
 ### Where a list tag's list stands on today's page (`list_element`)
 

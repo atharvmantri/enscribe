@@ -23,8 +23,8 @@ import { VOCABULARY } from '@enscribejs/ehtml';
 import { buildRenderingPipeline, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../interpreter/index.js';
 import { ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
 import { readElements, enscribeNames, rootNames } from './read-elements.js';
-import { compartmentsOf } from './compartments.js';
-import { compartmentStylesheets } from './built-file.js';
+import { compartmentsOf, compartmentStylesheets } from './compartments.js';
+
 
 // Where the bundle was loaded from, when it is loaded: Enscribe's stylesheet stands beside it, as in a live folder.
 const LOADED_FROM = typeof document !== 'undefined' ? document.currentScript?.src ?? null : null;
@@ -162,26 +162,16 @@ class Library {
       held.forEach((el) => el.remove());
       host.append(...next);
     }
-    // Each compartment: kept when the page holds it as this reading makes it (its stylesheet links aside), else written.
+    // Each compartment: kept when the page holds it as this reading makes it (its stylesheet links aside), else
+    // written. Either way, each child is placed in its slot: a kept compartment can show children it did not show.
     for (const [link, { compartment, slots }] of result.tags) {
       const host = element(link);
       const made = compartment.map((n) => this.build(n));
-      if (host.shadowRoot && sameHtml(this.doc, withoutLinks(host.shadowRoot), made)) continue;
-      const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open', slotAssignment: 'manual' });
-      shadow.replaceChildren(...this.links(compartment), ...made);
-      for (const slot of slots) {
-        const place = shadow.querySelector(slot.name ? `slot[name="${slot.name}"]` : 'slot:not([name])');
-        // A compartment a built file wrote places its children by their slot attribute; one the library made, by hand.
-        if (shadow.slotAssignment === 'manual') {
-          place.assign(...slot.shows.map(element));
-          continue;
-        }
-        for (const shown of slot.shows.map(element)) {
-          if (shown?.nodeType !== 1) continue;
-          if (slot.name) shown.setAttribute('slot', slot.name);
-          else shown.removeAttribute('slot');
-        }
+      if (!host.shadowRoot || !sameHtml(this.doc, withoutLinks(host.shadowRoot), made)) {
+        const shadow = host.shadowRoot ?? host.attachShadow({ mode: 'open', slotAssignment: 'manual' });
+        shadow.replaceChildren(...this.links(compartment), ...made);
       }
+      this.place(host.shadowRoot, slots, element);
     }
     // 5. The messages, each with the tag as the author wrote it and the element itself.
     for (const message of file.messages) {
@@ -189,6 +179,26 @@ class Library {
       const el = link === undefined ? null : element(link);
       if (el?.nodeType === 1) console.warn(`${startTag(el)}: ${message.reason}`, el);
       else console.warn(message.reason);
+    }
+  }
+
+  /**
+   * Put each child into its slot. A compartment the library made places them by hand; one a built file wrote, by each
+   * child's slot attribute, which is set only where it is not already the one wanted, so a page that holds its
+   * compartments as they should be is not touched.
+   */
+  place(shadow, slots, element) {
+    for (const slot of slots) {
+      const shown = slot.shows.map(element);
+      if (shadow.slotAssignment === 'manual') {
+        shadow.querySelector(slot.name ? `slot[name="${slot.name}"]` : 'slot:not([name])').assign(...shown);
+        continue;
+      }
+      for (const el of shown) {
+        if (el?.nodeType !== 1) continue;
+        if (slot.name && el.getAttribute('slot') !== slot.name) el.setAttribute('slot', slot.name);
+        if (!slot.name && el.hasAttribute('slot')) el.removeAttribute('slot');
+      }
     }
   }
 
@@ -243,7 +253,8 @@ function sameHtml(doc, nodes, others) {
   const html = (list) => {
     const holder = doc.createElement('template');
     holder.content.append(...list.map((n) => n.cloneNode(true)));
-    return holder.innerHTML.replace(/ slot="[^"]*"/g, '');
+    for (const el of holder.content.children) el.removeAttribute('slot');
+    return holder.innerHTML;
   };
   return html(nodes) === html(others);
 }

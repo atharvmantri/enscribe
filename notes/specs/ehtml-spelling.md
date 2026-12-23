@@ -282,15 +282,21 @@ its other words, and not these; its built file shows everything.
 author's file, every tag, attribute and word as written, with each compartment written into its tag as
 `<template shadowrootmode="open">`, the tag's first child. A child that a named slot shows carries
 `slot="slot-1"`, and so on (see "A built file names the same slots", below). The two lists are written as
-children marked `data-emd-added`, inside the list tags Enscribe adds, which are marked too. The head links
-Enscribe's stylesheet, and KaTeX's when the document holds mathematics, each link marked `data-emd-added`.
-A built file holds no script. A browser builds the compartments while it reads the file, with no
-JavaScript. Building a built file again gives the same bytes, because the writer leaves out the written
-compartments, the marked children and the `slot` attributes of an earlier build.
+children marked `data-emd-added`, inside the list tags Enscribe adds, which are marked too. Each written
+compartment is marked too. The head links the stylesheets the library links there, Enscribe's, KaTeX's and
+the document fonts', each marked `data-emd-added`, even when the author's head links them as well: the mark
+tells Enscribe's stylesheet that the file is built. The build adds no script. A browser builds the
+compartments while it reads the file, with no JavaScript. Building a built file again gives the same bytes,
+because the writer leaves out what an earlier build added: everything marked, and the `slot` attribute of
+each child of an Enscribe tag. A `slot` attribute anywhere else is the author's, and stays.
+
+A compartment that `compartmentsOf` says cannot be written as it stands is written all the same, and the
+build says so at the tag's line: a browser reading the file would not build it as Enscribe made it.
 
 **Reading a built file** leaves out the same three things, and gives the tree the author's file gives. The
 reader leaves out every `<template>`: a built file's compartments, and an author's own, whose content a
-browser does not show either. HTML's `slot` attribute is not a setting of the tag: the reader drops it.
+browser does not show either. A `slot` attribute on a child of an Enscribe tag is a built file's, not a
+setting: the reader drops it.
 
 **When the library runs on a built file,** it takes over the written compartments. It works out each
 compartment and each list as it would write them, and keeps one that the page already holds as it is, with
@@ -303,7 +309,9 @@ stylesheet, where `:host` matches nothing outside a compartment: the host's own 
 (`display: contents`), and a tag a link can point to keeps a block box, because a browser scrolls to no
 element without one. A tag that stands in a line of text needs no such box. These rules, and the rule that
 hides the tags of `html_words`, are made from the vocabulary into the stylesheet, as the rule for every
-exhibit's label is. No compartment holds a `<style>`.
+exhibit's label is. No compartment holds a `<style>`. The rule that hides tags applies only to a page whose
+head holds no stylesheet marked as Enscribe's, a file written by hand before the library runs, so a built
+file shows its written compartments, and a page's own rules for the tags still apply.
 
 These browsers build written compartments, by their own documentation. A built file is tested in Chrome, by
 Enscribe's tests, and in Firefox, opened by hand; Safari is expected to build it from 16.4, by WebKit's

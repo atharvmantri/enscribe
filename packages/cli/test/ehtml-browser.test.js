@@ -22,7 +22,9 @@
 //      page or in any compartment is written again, and no element moves;
 //   g. before the library runs, a file written by hand, with Enscribe's stylesheet in its head, draws none of the
 //      words of a tag whose words a reader never sees as written (each tag whose file declares `html_words`), and
-//      draws the others.
+//      draws the others;
+//   h. after the library has taken a page over, a change of the author's tags shows: a paragraph added to the section,
+//      and a note's new words in the list of notes, on the built file and on the page the library made.
 //
 // The root's name, and every other, comes from the vocabulary. The test asks the one rule (browserToUse, #874) and
 // skips with one line on a computer with no browser.
@@ -81,6 +83,7 @@ window.addEventListener('load', () => {
   s.onload = () => {
     // The addresses the build linked: Enscribe's stylesheet beside the file, KaTeX's and the fonts' by default.
     const emd = enscribe.defineElements({ stylesheet: 'default.css' });
+    window.emd = emd;
     emd.whenRead().then(() => setTimeout(() => {
       const after = where();
       window.taken = { compartments, elements: after.length, moved: after.filter((x, i) => x !== before[i]).length + Math.abs(after.length - before.length), changes: changed.length, changed: changed.slice(0, 8) };
@@ -283,6 +286,24 @@ export async function run_tests() {
     assert.deepEqual(drawn.drawn, [], `before the library runs, these tags are drawn: ${drawn.drawn.join(', ')}`);
     assert.ok(drawn.rootDrawn, 'the other words are drawn');
     console.log(`PASS: before the library runs, none of the ${drawn.tags} tags of tea.html whose words a reader never sees as written is drawn, and the other words are`);
+
+    // h. A change after the takeover shows.
+    const section = VOCABULARY.section.html_name;
+    const note = VOCABULARY.note.html_name;
+    for (const [what, page] of [['the built file', takeover], ["the library's page", library]]) {
+      await page.eval((sectionName, noteName) => {
+        const p = document.createElement('p');
+        p.textContent = 'Added later.';
+        document.querySelector(sectionName).append(p);
+        document.querySelector(noteName).textContent = 'Measured twice.';
+      }, section, note);
+      await page.eval(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      await page.eval(() => window.emd.whenRead());
+      const shown = await page.eval(wordsShown, root);
+      assert.ok(shown.includes('Added later.'), `${what}: the paragraph added after the takeover is shown`);
+      assert.ok(shown.includes('Measured twice.') && !shown.includes('Measured with a probe'), `${what}: the note's new words are shown in the list of notes, and the old ones are gone`);
+    }
+    console.log('PASS: after the takeover, a paragraph added to the section and a note\'s new words show, on the built file and on the library\'s page');
   } finally {
     await browser?.close();
     server?.close();

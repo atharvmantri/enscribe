@@ -12,9 +12,9 @@
 //     a note and a citation show none of their words; the list of notes and the list of references, whose tags the
 //     author did not place, each get a list tag that Enscribe adds to the root, and the root shows them through a
 //     slot;
-//   - each tag's `html_words` in the vocabulary holds on the page: a tag whose entry declares it has no slot for its
-//     words, and a tag whose words no slot shows declares it (packages/ehtml/SPEC.md; the stylesheet hides those tags
-//     until the library defines them).
+//   - each tag's `html_words` in the vocabulary holds on the pages of tea.html and settings.html: a tag that declares
+//     it has no slot for its words, and a tag whose words neither a slot nor its compartment shows declares it
+//     (packages/ehtml/SPEC.md; the stylesheet hides those tags until the library defines them).
 //
 // Tags are named by their start tag as the file writes it, so this test types no tag's HTML name.
 
@@ -73,20 +73,29 @@ export function run() {
   assert.deepEqual(result.unwritable.map(({ link, why }) => `<${nodes[link]?.tagName}>: ${why}`), [], 'every compartment of tea.html can be written in a built file');
   assert.deepEqual(result.twoPlaces, [], 'no tag of tea.html stands in two places');
 
-  // Each tag's html_words holds on the page: declared exactly where no slot shows the tag's own words.
+  // Each tag's html_words holds on the pages of both examples (packages/ehtml/SPEC.md, html_words): a tag that declares
+  // it has no slot for its words; and a tag whose words no slot shows, and whose compartment does not hold them as
+  // written (as a code block's <pre> does), declares it.
   const entryOf = (el) => Object.entries(VOCABULARY).find(([key, e]) => e._sourceFile === `${key}.md` && e.html_name === el.tagName)?.[1];
-  const claims = [];
-  for (const [link, { slots }] of result.tags) {
-    const el = nodes[link];
-    const words = (el.children ?? []).filter((c) => c.type === 'text' && c.value.trim()).map((c) => nodes.indexOf(c));
-    if (!words.length) continue;
-    const shown = words.some((w) => slots.some((slot) => slot.shows.includes(w)));
-    const declares = entryOf(el)?.html_words !== undefined;
-    claims.push(`<${el.tagName}>`);
-    assert.equal(declares, !shown, `<${el.tagName}>: its words ${shown ? 'are' : 'are not'} shown by a slot, and its entry ${declares ? 'declares' : 'does not declare'} html_words`);
+  const textOf = (n) => (n.type === 'text' ? n.value : (n.children ?? []).map(textOf).join(''));
+  const squash = (t) => t.replace(/\s+/g, ' ').trim();
+  const kinds = new Map();
+  for (const name of ['tea.html', 'settings.html']) {
+    const { nodes: own, page: made } = renderHtmlFixture(name);
+    for (const [link, { compartment, slots }] of compartmentsOf(own, made).tags) {
+      const el = own[link];
+      const words = (el.children ?? []).filter((c) => c.type === 'text' && c.value.trim());
+      if (!words.length) continue;
+      const slotted = words.some((w) => slots.some((slot) => slot.shows.includes(own.indexOf(w))));
+      const asWritten = squash(compartment.map(textOf).join('')).includes(squash(words.map((w) => w.value).join('')));
+      const declares = entryOf(el)?.html_words !== undefined;
+      if (declares) assert.ok(!slotted, `${name}: <${el.tagName}> declares html_words, and a slot shows its words`);
+      if (!slotted && !asWritten) assert.ok(declares, `${name}: no slot shows the words of <${el.tagName}>, nor its compartment, and its entry does not declare html_words`);
+      kinds.set(el.tagName, declares ? 'declares' : slotted ? 'slot' : 'as written');
+    }
   }
-  const declared = [...new Set(claims)].filter((name) => entryOf({ tagName: name.slice(1, -1) })?.html_words !== undefined);
-  console.log(`PASS: html_words holds on tea's page for ${new Set(claims).size} kinds of tag with words: declared by ${declared.join(', ')}, whose words no slot shows`);
+  const by = (what) => [...kinds].filter(([, how]) => how === what).map(([name]) => `<${name}>`).join(', ');
+  console.log(`PASS: html_words holds on the pages of tea.html and settings.html, for ${kinds.size} kinds of tag with words: declared by ${by('declares')}; shown by a slot: ${by('slot')}; shown as written: ${by('as written') || 'none'}`);
 
   const [[, fig]] = tagOf(VOCABULARY.fig.html_name);
   assert.equal(fig.slots.length, 1, 'the figure has one slot');
