@@ -96,6 +96,25 @@ a minified one. (Inlined third-party machinery — the hover-preview / KaTeX / D
 `<script>`/`<style>` blobs — is left verbatim by design; it is not eHTML
 output and is not reformatted.)
 
+### 0.5 A page reads back as it was written
+
+A browser reads every page Enscribe writes as the page was written: the same
+elements, nested the same way. HTML's parser repairs some trees as it reads
+them. It ends a void element such as `<meta>` at once, and moves what was
+written inside it out (#878). It reads the words of `<title>` or `<textarea>`
+as text. It ends a `<p>` at a block, and moves a table's misplaced children out
+of the table. A page whose tree a browser repairs shows otherwise than Enscribe
+made it, so no page may need a repair.
+
+A test holds the rule (`packages/enscribe/test/page-reads-back.test.js`). It
+reads each page twice: once nesting the elements exactly as their tags are
+written, where a void element with no closing tag of its own holds nothing, and
+once as a browser reads it (`hast-util-from-html`). It compares the two by the
+elements' names and nesting. It reads the page of each example in the vocabulary
+and each stored page of the fixtures. A difference names the page and the place.
+It needs no list of HTML's elements: the parser knows which it repairs, and the
+pages show what Enscribe writes (#909).
+
 ---
 
 ## 1. The predicate model
