@@ -40,7 +40,7 @@ import { exportPandocTree, exportTableFor, writerOptions, ExportRefusal, LIBRARY
 const require = createRequire(import.meta.url);
 const PKG = require('../package.json');
 
-// CliError (user-facing message → one clean line; anything else → printed with its stack) lives in
+// CliError (the command's own failure, said in one line, as every other error is) lives in
 // ./lib/cli-error.js so build-live.js can throw it too without a circular import. Imported above.
 
 const TOP_HELP = `enscribe — command-line tools for the Enscribe authoring system
@@ -1537,12 +1537,9 @@ export function run(argv, io = {}) {
         return 1;
     }
   } catch (e) {
-    if (e instanceof CliError) {
-      err.write(`enscribe: ${e.message}\n`);
-    } else {
-      // Unexpected — surface the message (and stack, which aids bug reports).
-      err.write(`enscribe: ${e?.message ?? e}\n${e?.stack ?? ''}\n`);
-    }
+    // One line, what happened, whoever threw it: the command's own CliError, or an error the engine, an
+    // importer or a fault threw. Never a stack (principles.md, "No CLI path leaks a stack"; #579).
+    err.write(`enscribe: ${e?.message ?? e}\n`);
     return 1;
   }
 }

@@ -208,7 +208,8 @@ export function run_tests() {
         writeFileSync(join(bibDir, 'probe.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64'));
         const paper = join(bibDir, 'paper.md');
         const said = (r) => r.err.split('\n').filter((l) => l.includes('gone.bib')).length;
-        const engineWords = (r, src) => r.err.includes(`library-load: could not load library source "${src}": ENOENT`);
+        const engineWords = (r, src) => r.err.includes(`library-load: could not load library source "${src}": no such file or directory`)
+          && !r.err.includes('ENOENT') && !r.err.includes(bibDir);   // #713: the reason in plain words, with no code and no folder path
         // Another folder: rebased; the missing file written as named, and said once in the engine's words.
         mkdirSync(join(bibDir, 'out'));
         const other = invoke(['import', paper, '--emd', '-o', join(bibDir, 'out', 'paper.emd')]);

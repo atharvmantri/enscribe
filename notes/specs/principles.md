@@ -103,8 +103,8 @@ The rules that follow from it:
   command did not make itself, thrown by the engine, an importer or a fault, is said the same way:
   `enscribe: <its message>`, one line, and the command exits 1 (#579). When whoever reads the
   command's output stops reading, as `enscribe render paper.emd | head -1` does, the command stops
-  writing and ends with no line of its own, and exits 0: what was read is what was asked for. A
-  standing guard (`packages/cli/test/no-stack.test.js`) keeps this true.
+  writing and ends with no line of its own: what was read is what was asked for, and the exit code
+  is the one its work gave. A standing guard (`packages/cli/test/no-stack.test.js`) keeps this true.
 
 - **A file that cannot be read is said in plain words.** Every reader of a file that a document
   names gives the reason without Node's error code and without the path Node tried: `no such file

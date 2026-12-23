@@ -17,6 +17,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_FILES_READ } from '../../core/file-data-keys.js';
+import { readFailureReason } from '../../core/read-failure.js';
 
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
 
@@ -36,6 +37,7 @@ export function filesReadRecord(file) {
  * @param {object} [opts.loaded] - the given files, when no run file carries them.
  * @param {string|null} [opts.assetsDir] - the folder the names resolve in (Node only).
  * @returns {{ content: string } | { error: string, from: 'given'|'disk', notFound?: true } | { missing: true, url: boolean }}
+ *   `error`: why it could not be read, in plain words, with no error code and no path (core/read-failure.js).
  *   `notFound`: the file is not there (the disk's ENOENT; a fetch's HTTP 404), so a message can say so.
  *   `missing`: nobody could read it here — not given, and no disk to read it from (a browser, before
  *   its fetch; a URL, before the command line fetches it).
@@ -51,7 +53,7 @@ export function readNamedFile(src, { file = null, loaded = file?.data?.[ENSCRIBE
       : { content: typeof entry?.content === 'string' ? entry.content : '' };
   } else if (assetsDir && !URL_SCHEME.test(src)) {
     try { result = { content: readFileSync(resolve(assetsDir, src), 'utf8') }; }
-    catch (err) { result = { error: err.message, from: 'disk', ...(err.code === 'ENOENT' ? { notFound: true } : {}) }; }
+    catch (err) { result = { error: readFailureReason(err), from: 'disk', ...(err.code === 'ENOENT' ? { notFound: true } : {}) }; }
   } else {
     result = { missing: true, url: URL_SCHEME.test(src) };
   }
