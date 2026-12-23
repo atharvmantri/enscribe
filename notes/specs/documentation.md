@@ -261,7 +261,12 @@ through `enscribe lower`'s own step. No count and no date on the page is typed b
   - the date someone read that page.
 - **Enscribe's cells.** An Enscribe cell holds a grade and a reason. In place of a source and a date, it
   names the row of "What Works Today" that shows it (`works:`, the row's address). Every Enscribe cell
-  names a row, a "no" too: that page says what is planned, and names the issue.
+  names a row, a "no" too: that page says what is planned, and names the issue. A cell graded `partly` or `no`
+  also says what is planned (`planned:`): the issues that plan it, by number, or `none` (Ariel, reply 17 to session
+  41: "Anything marked as partial or no (x) for Enscribe should indicate whether or not it is planned").
+- **The marks.** The sign for each grade (`marks:`): ✓ for yes, ◐ for partly, ✗ for no. They stand in the data file,
+  so another sign is a change of data. Ariel chooses the sign for partly among the proposals of
+  `slice-report-comparison-planned-1.md` (he read ◐ as the switch between light and dark).
 
 **The grades.** The page states each rule in one sentence (reply 14 to session 41).
 - `yes`: the tool does it itself, as its own documentation shows.
@@ -277,15 +282,21 @@ through `enscribe lower`'s own step. No count and no date on the page is typed b
 and `<!-- END generated: comparison -->`:
 - one sentence that says when the tools' documentation was read: the earliest and the latest date of
   the cells;
-- the main table. Each need is a row, and each tool a column, Enscribe first. Each cell holds a mark,
-  ✓ for yes, ◐ for partly and ✗ for no, and the mark links to its need's reasons under the table. The
-  last row counts each tool's ✓ marks. A cell holds no note, so it carries no number. The marks keep
-  the table inside the reading column on a laptop, Stencila included; on a phone's width the table
-  slides sideways, and the words above it say so;
+- the main table, written as CSV (Ariel, reply 17: "Don't use markdown for the table. Use CSV."), in a minipage. Each
+  need is a row, and each tool a column, Enscribe first. Each cell holds its grade's mark, and the mark links to its
+  need's reasons under the table. Each Enscribe cell graded `partly` or `no` carries a note: "Planned: #N." with a
+  link to each issue, or "Not planned.". The minipage collects the notes at its own foot, directly under the table
+  (`minipage.md`). The last row counts each tool's ✓ marks. The marks keep the table inside the reading column on a
+  laptop, Stencila included; on a phone's width the table slides sideways, and the words above it say so. The CSV
+  stands in the page, as `<table csv +parse-text>` with its rows, not in a file the table reads: its cells hold
+  Enscribe's markup (links and notes), which is not data, and the page between the marked lines is the one thing the
+  check compares, the register guards read and the exports take; a file would be a second written file, beside the
+  page, to ship and to check;
 - under it, for each need, a heading with an address (`cmp-` and the need's id), and a table of three
   columns: the tool, its grade in words, and its reason with its source and the date. Enscribe's
   reason names its row of "What Works Today" in words, and links the row itself,
-  `<a what-works#ww-… | What Works Today>` (`spec-internal-links.md`, "A link to a place").
+  `<a what-works#ww-… | What Works Today>` (`spec-internal-links.md`, "A link to a place"). An Enscribe reason graded
+  `partly` or `no` ends with the words of its note, from the same `planned:` field, so the two cannot disagree.
 
 **The check (`npm run check:comparison`: the root `test` chain and the CI `test.yml` step).** On every
 commit, with no network, it holds that:
@@ -296,6 +307,9 @@ commit, with no network, it holds that:
 - every tool has a cell for every need, and no cell for a need the file does not list;
 - every grade is `yes`, `partly` or `no`;
 - every tool's cell has a reason, a source that is a web address, and a date that is a day of the calendar;
+- every Enscribe cell graded `partly` or `no` says what is planned: `none`, or one or more issue numbers; a cell
+  graded `yes` says nothing of it;
+- the marks are three, one for each grade, each a few characters with no `,`, `"`, `|`, `<` or `>`;
 - every Enscribe cell has a reason and names a row of "What Works Today" that exists: an address the check
   finds on that page (`docs-source/what-works/index.emd`), at the start of a row the page shows, as the engine
   renders it (a row inside a comment is no row); no two rows hold one address;
