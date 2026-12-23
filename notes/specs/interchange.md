@@ -1853,12 +1853,14 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   stays in it as written. A cell's options are its header's and its option lines'
   ("Code cells"). The row reads an `.Rmd` too, as Quarto renders one (ruled 2026-12-22,
   #838), with one more condition, a caption (ruled 2026-12-22, reply 60): a `fig-` label
-  makes a chunk a figure there where its options give a caption (`fig-cap`, or bookdown's
-  `fig.cap`, as words or as R code); one with no caption stays a listing, as bookdown reads
+  makes a chunk a figure there only where its options give a caption (`fig-cap`, or
+  bookdown's `fig.cap`, as words or as R code), as every chunk with a caption is a figure
+  there (`bookdown-figure-chunk`); one with no caption stays a listing, as bookdown reads
   it. bookdown numbers a chunk's figure only when it has a caption ("By default, figures have
   no captions"; with `fig.cap` they are "automatically labeled and numbered": bookdown's own
-  book, "Figures"), so a bookdown paper keeps bookdown's figure numbers. A chunk with
-  `fig.cap` and no such label is bookdown's figure ("The R Markdown table"). A cell with a caption and no figure's label is not changed: Quarto shows it as
+  book, "Figures"), so a bookdown paper keeps bookdown's figure numbers. A chunk with a
+  caption and no such label is bookdown's figure, whatever its caption is written as ("The
+  R Markdown table"). A cell with a caption and no figure's label is not changed: Quarto shows it as
   a figure with no number, and the import keeps the listing with its options, as before.
 - **A callout** (`::: {.callout-note}`, labelled or not) is an `<aside>` with its kind and
   its title (ruled 2026-12-17, #820): two rows for each of Quarto's five kinds, one with
@@ -2247,29 +2249,50 @@ stay as typed, as Quarto shows them.
   reaches the display and prints its number (#541).
 - **A chunk that draws a figure** (the row `bookdown-figure-chunk`). A chunk whose
   options, its header's or its option lines' (`#| fig.cap: "…"`, `#| label: curve`;
-  "Code cells", #740), give `fig.cap` as a string is a figure: numbered, labelled `fig:` and the
-  chunk's label, with that caption, its words as written, and holding the chunk's
-  listing where the picture would be (ruled on #187, 2026-12-13), one element. The row
-  maps: the chunk also takes the Quarto table's `cell`, which adds to the listing, and
-  its line says what is lost (the code is not run, so what it draws is not on the page),
-  once, as for every chunk. A chunk with no label is labelled as knitr labels it,
-  `unnamed-chunk-` and its number among the document's chunks with no label, so that it
-  is numbered as bookdown numbers it. A chunk whose `fig.cap` is R code that computes it
-  stays a listing. The label and the caption read from its option lines leave the
-  listing, as its header's are not shown. A chunk named as Quarto names a figure as well
-  (`fig-flow, fig.cap="…"`) meets the Quarto table's `quarto-cell-fig` too: the two rows
-  make one figure, and are taken together. The figure is Quarto's, `fig:flow` by Quarto's
-  map, and bookdown's label for it, `fig:fig-flow`, is its other label, so that
-  `\@ref(fig:fig-flow)` and `@fig-flow` reach the one figure (ruled 2026-12-22, reply 59:
-  a bookdown paper that names its chunks `fig-…` keeps its references). The R Markdown table
-  states Quarto's row in its own words (`rmarkdown-cell-fig`, which overrides
-  `quarto-cell-fig`): a chunk labelled `fig-…` is a figure there only where it has a caption,
-  so a chunk with none stays a listing and takes no number bookdown does not print (ruled
-  2026-12-22, reply 60). bookdown's label is the other label of every
-  figure a chunk makes in an `.Rmd`, whichever row makes it: bookdown labels each so,
-  whatever its caption is written as (a `fig.cap` that is R code, which bookdown's row does
-  not read, too; found by the review). A reference to it is to a label the document gives,
+  "Code cells", #740), give a caption, `fig.cap` (`fig-cap` is the same option), is a
+  figure, whatever the caption is written as, words or R code, and whatever the chunk is
+  named (ruled 2026-12-22, reply 61, #883). bookdown numbers every chunk with a caption,
+  so a bookdown paper keeps bookdown's figure numbers. The figure is numbered, labelled
+  `fig:` and the chunk's label, and holds the chunk's listing where the picture would be
+  (ruled on #187, 2026-12-13), one element. A caption in words is its caption, its words
+  as written. A caption written as R code gives no words, since the import runs no code:
+  the figure has its number and no caption, and the code stays where it is written,
+  among the chunk's kept options, so that an export writes it back. The run says so
+  (`bookdown-caption-code`, below). The row maps: the chunk also takes the Quarto table's
+  `cell`, which adds to the listing, and its line says what is lost (the code is not run,
+  so what it draws is not on the page), once, as for every chunk. A chunk with no label is
+  labelled as knitr labels it, `unnamed-chunk-` and its number among the document's chunks
+  with no label, so that it is numbered as bookdown numbers it. The label and the caption
+  read from its option lines leave the listing, as its header's are not shown. A chunk
+  named as Quarto names a figure as well (`fig-flow, fig.cap="…"`) meets the R Markdown
+  table's `rmarkdown-cell-fig` too: the two rows make one figure, and are taken together.
+  The figure is Quarto's, `fig:flow` by Quarto's map, and bookdown's label for it,
+  `fig:fig-flow`, is its other label, so that `\@ref(fig:fig-flow)` and `@fig-flow` reach
+  the one figure (ruled 2026-12-22, reply 59: a bookdown paper that names its chunks
+  `fig-…` keeps its references). `rmarkdown-cell-fig` states the Quarto table's
+  `quarto-cell-fig` in R Markdown's words, and overrides it: a chunk labelled `fig-…` is a
+  figure only where `bookdown-figure-chunk` makes it one, so a chunk with no caption stays
+  a listing and takes no number bookdown does not print (ruled 2026-12-22, reply 60). Its
+  case is `bookdown-figure-chunk`'s, and the label: one row decides whether a chunk is a
+  figure (reply 61). It stays a row of its own because only a row with the `from` and the
+  `variant` of Quarto's keeps Quarto's rule, that a figure's label alone makes a figure,
+  out of an `.Rmd` ("`extends`"). bookdown's label reaches every figure a chunk makes in
+  an `.Rmd`, whatever its caption is written as: it is the figure's id, or its other label
+  where Quarto's map names the figure. A reference to it is to a label the document gives,
   not to what code makes.
+- **A caption written as R code** (the row `bookdown-caption-code`; ruled 2026-12-22,
+  reply 61, #883). The import runs no code, so it cannot know the words such a caption
+  gives. The run says so once for each chunk, and names the chunk by its label and the
+  line the caption is written on. That line is the chunk's first line for a caption in
+  its header (`fig.cap=paste(…)`), and the option's own line for a caption in its option
+  lines (`#| fig-cap: !expr paste(…)`). A chunk with no label is named by its line alone.
+  Pandoc's tree holds no lines, so the importer notes each such caption where it reads
+  the file, as it notes option lines YAML cannot read ("Code cells"): an entry of the
+  run's log, `CellCaptionCode`, for each cell whose options give its caption as R code,
+  the cell found in the file by its code. It makes the entry only for a table with a row
+  that reads it. The R Markdown table's row says it and makes nothing (`none`): the figure
+  is `bookdown-figure-chunk`'s. The Quarto table has no such row, so a `.qmd` says nothing
+  of such a caption.
 - **A reference to what code makes** (the row `bookdown-ref-to-code`, decided with
   `bookdown-ref`). A table that code makes (`knitr::kable(…, caption = "…")`) has its
   rows and its caption in R code, out of reach without running it: no element carries

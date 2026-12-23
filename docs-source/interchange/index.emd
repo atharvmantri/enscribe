@@ -2256,7 +2256,7 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 |---|---|---|
 | `Str` | holding bookdown's reference, `@ref(…)`, which Pandoc gives for `\@ref(…)` | `ref[format=number]` |
 | `Str` | holding bookdown's reference to an equation, a label a display's `(\#…)` gives | `ref[format=number]` |
-| `CodeBlock.cell` | whose options give a caption as a string, `fig.cap` | `fig` |
+| `CodeBlock.cell` | whose options give a caption, `fig.cap`, as words or as R code | `fig` |
 | `CodeBlock.cell` | whose options give a figure's label (`label: fig-…`) | `fig[id]` |
 </table>
 
