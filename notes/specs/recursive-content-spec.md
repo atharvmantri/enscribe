@@ -99,7 +99,8 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   what the body is, but it is set aside: it goes on the tag in `setAside`, not in `parts`, so no
   walker finds a note or a citation in it and the page does not show it. The gate flags it
   (`frameable.md`, "What a frameable holds beside its caption"), and `lower` writes it back where
-  it was, first in the body. A drawing, a diagram and a minipage keep #668's rule: no child is taken
+  it was, first in the body, in its author's words (`writtenAs`): the gate does not read a child no
+  page shows. A drawing, a diagram and a minipage keep #668's rule: no child is taken
   from their bodies, and a `<caption>` written at the start of one is flagged.
 - **Places.** A node read from an attribute stands where the file has it ("Where a node stands",
   below): the parse records where each setting's value stands (`valuePlaces`), and this plugin

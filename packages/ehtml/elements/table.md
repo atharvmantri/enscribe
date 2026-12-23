@@ -335,25 +335,30 @@ would without it.
 **The first thing in the body.** Only the first thing in the body, past blank lines, is the
 caption, and only when it is a whole caption tag on lines of its own. In a table of data, a first
 row that begins with `<caption` is written with that cell in quotes: `"<caption is a word",2` is a
-row. JSON and YAML rows begin with `[`, `{` or `-`, never with `<`.
+row. JSON and YAML write their rows as a list, which does not begin with `<`.
 
 **One caption.** A table has one caption. With `caption=` written too, the attribute's is its
 caption. The `<caption>` that opens the body is then taken out of the body all the same, so the
 rows stay rows, but it is not shown. It is flagged on both channels: a mark after the caption, and
 a warning, both saying "the <caption> in its body is not shown: caption= already gives the table its
-caption" (`table:two-captions`). `lift` and `lower` keep it, first in the body.
+caption" (`table:two-captions`). `lift` and `lower` keep it, first in the body, as its author wrote it.
+A table that holds two captions, one after the other, keeps the first in its body when it is written back, so that
+the second is still a row of data.
 
-**A caption below the first thing** is not the caption. What it is depends on the format:
+**A caption below the first thing** is not the caption, and nor is one with data after it on its line. What it
+is depends on the format:
 
 - In CSV and TSV it is a row of data, kept as written. It is said twice, in the same words, as every
-  problem of the read is ("Reading a data table", below): "Table: the `<caption>` on line 7 is a row
-  of data. A caption comes first, above the rows." The line is the line in the document. The
-  row-length rule does not count that row.
+  problem of the read is ("Reading a data table", below): "Table: the `<caption>` in row 2 is a row
+  of data. A caption comes first, on lines of its own." The words name its row, as the read's other
+  words do, so that the page does not change when the source's lines do; the message in the run
+  stands at the caption's line and column. The row-length rule does not count that row.
 - In a Markdown table it is content beside the rows, which is not rendered and is flagged, as any
   such content is: "content beside the rows is not rendered — a <table md> holds one Markdown table
-  (a caption comes first, above the rows)".
-- In JSON and YAML it makes the data unreadable, and the reader's message says so ("Table: Enscribe
-  cannot read the JSON: …"). That one message is all the table says: nothing of the data is shown.
+  (a caption comes first, on lines of its own)".
+- In JSON and YAML it is read as JSON or YAML. Mostly that makes the data unreadable: the reader's
+  message is the one message ("Table: Enscribe cannot read the JSON: …"), and no row is shown. Inside a
+  YAML block of text (`|`) it is a cell's words, as any words there are.
 
 A table's data in a file or a dataset holds rows only. No tag is read in a file: a line of a file
 that begins with `<caption` is data like any other. A `<caption>` in a dataset is a row of data, and
@@ -513,7 +518,7 @@ table keeps its caption, its label and its number. The words:
 - data that holds nothing at all, no header and no rows (JSON's `[[]]` and `[{}]` too): "Table: the file data/yields.csv holds no rows." (or "the dataset harvest", or "the table"). A header with no rows shows the header and is not flagged: nothing is lost.
 - no format: the words under "Its format" above.
 - a `src=` and words of the table's own: the words above.
-- a `<caption>` below the first thing in a CSV or TSV table's own words: "Table: the `<caption>` on line 7 is a row of data. A caption comes first, above the rows." ("Captions", above.)
+- a `<caption>` below the first thing in a CSV or TSV table's own words: "Table: the `<caption>` in row 2 is a row of data. A caption comes first, on lines of its own.", the message at its line ("Captions", above).
 - a `<caption>` in a CSV or TSV dataset the table shows: "Table: the dataset harvest holds a `<caption>` in row 1, which is a row of data. Write the caption on the table." (`dataset.md`.)
 
 **One fault, one message.** A row the reader cannot read is not shown, so its cells are not

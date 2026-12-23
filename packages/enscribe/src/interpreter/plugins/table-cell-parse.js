@@ -110,8 +110,8 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
   const data = dataOf(node, word, src, { assets, assetsDir, file });
   if (data === null) return;                           // the store's asset warning took the table's place
   // Words of its own beside a src= (rows written in HTML, or data): src= gives the rows, and the read says the
-  // words are not shown. A <caption> inside is the gate's to flag (`_captionFlag`).
-  if (src && typeof node.content === 'string' && node.content.trim() !== '' && !node._captionFlag) {
+  // words are not shown. A <caption> that opened them was taken out by the reading (its caption, or set aside).
+  if (src && typeof node.content === 'string' && node.content.trim() !== '') {
     say('Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `<caption | …>` first in its words, or `caption="…"`.', 'table:src-and-words');
   }
   if (data.problem) { say(data.problem, data.kind); unread(); return; }
@@ -137,10 +137,10 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
       say(`Table: ${data.from} holds a \`<caption>\` in row ${index + 1}, which is a row of data. Write the caption on the table.`, 'table:caption-row');
       continue;
     }
-    // Its line in the document, from where the table's words stand (`at` is counted after a byte-order mark).
+    // The words name its row, as the read's other words do, so the page does not change with the source's layout; the
+    // message in the run stands at its line, from where the table's words stand (`at` is after a byte-order mark).
     const place = node.contentPlaces?.length ? placeAt(node.contentPlaces, at + (data.text.startsWith('\ufeff') ? 1 : 0)) : null;
-    const where = place ? `on line ${place.line}` : `in row ${index + 1}`;
-    say(`Table: the \`<caption>\` ${where} is a row of data. A caption comes first, above the rows.`, 'table:caption-row', place && { start: place, end: place });
+    say(`Table: the \`<caption>\` in row ${index + 1} is a row of data. A caption comes first, on lines of its own.`, 'table:caption-row', place && { start: place, end: place });
   }
   const notCounted = new Set(captionRows.map(({ index }) => index));
   const lengths = [...(read.headers ? [read.headers] : []), ...read.rows].map((row, index) => (notCounted.has(index) ? null : row.length));

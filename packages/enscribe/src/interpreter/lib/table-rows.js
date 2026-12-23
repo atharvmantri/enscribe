@@ -29,14 +29,3 @@ export function rowLengthFlags(lengths, { hasHeaders }) {
   return out;
 }
 
-/**
- * Does this text open with a `<caption>` tag, past blank lines and spaces? A table's caption is the first thing in its
- * body (table.md, "Captions"); a row of data that opens with one is said as that. A value in quotes
- * (`"<caption is a word",2`) does not open with one.
- *
- * @param {string} text
- * @returns {boolean}
- */
-export function opensWithCaption(text) {
-  return /^\s*<caption[\s|>/]/.test(text);
-}

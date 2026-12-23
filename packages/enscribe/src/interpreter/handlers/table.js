@@ -26,7 +26,7 @@ import yaml from 'js-yaml';
 import { parse as readCsvRecords } from 'csv-parse/browser/esm/sync';
 import { extractFrameableChildren, renderFrameable } from '../lib/frameable.js';
 import { convertChildren } from '../lib/ast-helpers.js';
-import { opensWithCaption } from '../lib/table-rows.js';
+import { opensWithTag } from '../../core/tag.js';
 
 // ─── Format parsers ───────────────────────────────────────────────────────────
 
@@ -190,7 +190,8 @@ const BYTE_ORDER_MARK = '\ufeff';
  *
  * Each record's own text (`raw`) says whether it opens with a `<caption>`: such a row is a row of data, which the
  * one read says as that (table.md, "Captions"); its place is where the `<` stands in `text`. A value in quotes does not
- * open with one.
+ * open with one. The place comes from the line csv-parse says the record ends on (`info.lines`), less the line breaks
+ * inside it: `raw` keeps only the `\r` of a CRLF, so its length is not the record's length in `text`.
  *
  * @param {string} text
  * @param {string} delimiter
@@ -209,15 +210,20 @@ function readDelimited(text, delimiter) {
     skip_records_with_error: true,
     on_skip: (error) => problems.push(stopProblem(error, (error.records ?? 0) + 1)),
     raw: true,
+    info: true,
   });
-  // A record's text takes in the blank lines before it, so the records' texts, end to end, are `text` up to the last.
+  const lineStarts = [0];
+  for (const ending of text.matchAll(/\r\n|\r|\n/g)) lineStarts.push(ending.index + ending[0].length);
   const rows = [];
   const captionRows = [];
-  let at = 0;
-  records.forEach(({ record, raw }, index) => {
-    if (opensWithCaption(raw)) captionRows.push({ index, at: at + raw.length - raw.trimStart().length });
+  records.forEach(({ record, raw, info }, index) => {
     rows.push(record);
-    at += raw.length;
+    if (!opensWithTag(raw, 'caption')) return;
+    // The record's own words (past the blank lines before it), and the line they start on.
+    const own = raw.trimStart();
+    const inside = (own.match(/\r\n|\r|\n/g) ?? []).length - (/(\r\n|\r|\n)$/.test(own) ? 1 : 0);
+    const start = lineStarts[info.lines - 1 - inside] ?? 0;
+    captionRows.push({ index, at: start + /^[ \t]*/.exec(text.slice(start, start + 256))[0].length });
   });
   return { rows, problems, captionRows };
 }

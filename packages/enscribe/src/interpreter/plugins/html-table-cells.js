@@ -29,7 +29,6 @@
 import { fromHtml } from 'hast-util-from-html';
 import { discover } from '../../core/walkers/discover.js';
 import { parseInlineCellToMdast } from '../lib/parse-inline.js';
-import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { isHtmlGridTable } from '../handlers/table.js';
 
 /**
@@ -65,9 +64,9 @@ export function stampHtmlTable(node, file = null) {
   if (!isHtmlGridTable(node)) return;
   if (node._htmlTable || node._parsedCells) return; // already structured
 
-  // A <caption> inside a table that took one (from caption=, or the leading-child step) is the gate's to flag.
-  const captionTaken = Boolean(node._captionFlag) || (node.parts ?? []).some((part) => isEnscribeTag(part, 'caption'));
-  const grid = parseHtmlGrid(node.content, { captionTaken });
+  // The <caption> that opened the body was taken out of it by the reading (its caption, or set aside and the gate's to
+  // flag); a <caption> still in it is one the reading could not take, which this reader says it does not show.
+  const grid = parseHtmlGrid(node.content);
   if (!grid.rows.length) return;
   node._htmlTable = grid.flags.length ? grid : { rows: grid.rows };
   for (const words of grid.flags) file?.message?.(words, node, 'table:html');
@@ -77,7 +76,7 @@ export function stampHtmlTable(node, file = null) {
 // `{ rows, flags? }`: the rows and cells the grid reader keeps, and what it skips that holds words, in the words the
 // spec lists (table.md, "Reading a data table"; LIFESPAN: until #865's design reads these tables itself).
 
-function parseHtmlGrid(content, { captionTaken = false } = {}) {
+function parseHtmlGrid(content) {
   // Wrap in <table> so parse5 keeps thead/tbody/tr/td structure (a bare <thead>
   // fragment would be reparented). Offsets below index into this wrapped string.
   const W = `<table>${content}</table>`;
@@ -101,7 +100,7 @@ function parseHtmlGrid(content, { captionTaken = false } = {}) {
       else if (child.tagName === 'tr') pushRow(child, 'body', W, rows, say);
       // A <caption> the leading-child step did not take (its words start on its line and hold a blank line,
       // #869): the grid has no place for it.
-      else if (child.tagName === 'caption' && !captionTaken && textOf(child).trim()) say('Table: the words of its `<caption>` are not shown.');
+      else if (child.tagName === 'caption' && textOf(child).trim()) say('Table: the words of its `<caption>` are not shown.');
     }
   }
   return { rows, flags };

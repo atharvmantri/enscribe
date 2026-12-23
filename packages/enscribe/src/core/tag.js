@@ -174,3 +174,18 @@ export function makeInternalMarker(
     selfClosing: false,
   };
 }
+
+/**
+ * Does this text open with a tag of this name, past blank lines and spaces: `<name` and then a space, a `|`, a `>` or
+ * a `/`? The one test for a child a body opens with (parser/recursive-content.js, takeLeadingChild), a row of data that
+ * opens with a `<caption>` (handlers/table.js), a `<caption>` at the start of a drawing's body (the gate's #668 flag),
+ * and the writer's choice of where a table's caption goes (serialize-canonical.js). A value in quotes
+ * (`"<caption is a word",2`) does not open with one.
+ *
+ * @param {string} text
+ * @param {string} tagname
+ * @returns {boolean}
+ */
+export function opensWithTag(text, tagname) {
+  return typeof text === 'string' && text.trimStart().startsWith(`<${tagname}`) && /^[\s|>/]/.test(text.trimStart().slice(tagname.length + 1));
+}

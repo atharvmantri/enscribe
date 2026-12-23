@@ -136,7 +136,8 @@ dataset reads all of its words as rows. A line of a CSV or TSV dataset that begi
 is a row of data, and the table that shows it says so, twice, in the same words, as every problem
 of its read is (table.md, "Reading a data table"): "Table: the dataset harvest holds a `<caption>`
 in row 1, which is a row of data. Write the caption on the table." That row is not counted for its
-length. In a JSON or YAML dataset, such a line makes the data unreadable, and the reader's message
+length. In a JSON or YAML dataset, such a line is read as JSON or YAML; mostly it makes the data
+unreadable, and the reader's message
 says so. A `<code>` or a `<diagram>` reads the line as it reads any other.
 
 To caption a table that shows a dataset, write the caption on the table:

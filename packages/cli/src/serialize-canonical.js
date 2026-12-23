@@ -61,6 +61,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
 import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
+import { opensWithTag } from '@enscribejs/enscribe/core/tag';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
 // of remark-stringify). See writeText.
@@ -370,8 +371,11 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     // What is left of the body already begins with the line ending that followed the child (the reading takes the
     // child and no more), so a line ending is written after it only where the rest has none: lift and lower write the
     // same text each time they run.
-    const opening = bodyChildSource(node);
-    if (opening) node = { ...node, content: opening + (/^(\r\n|\n|\r)/.test(node.content) ? '' : '\n') + node.content };
+    // Which parts go in the body is decided once, from the body as read, and kept (`partsInBody`): with the opening
+    // written in, the body itself opens with a child.
+    const inside = (node.parts ?? []).filter((p) => inBody(node, p));
+    const opening = bodyChildSource(node, inside);
+    if (opening) node = { ...node, content: opening + (/^(\r\n|\n|\r)/.test(node.content) ? '' : '\n') + node.content, partsInBody: new Set(inside) };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
     // content as attributes (signReadsWhole asks it).
@@ -644,16 +648,27 @@ function partSource(part) {
   if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
   return noSourceForm(part);
 }
-/** A part written back at the head of the body, not as an attribute: a child the body may open with, which an attribute cannot hold. */
-const inBody = (node, part) => part?.tagname != null && leadingChildOf(node) === part.tagname && !fitsAnAttribute(part);
+/**
+ * A part written back at the head of the body, not as an attribute: a child the body may open with, which an attribute
+ * cannot hold, or one whose body goes on to open with another of its name (two `<caption>`s, the second a row of data):
+ * written as an attribute, it would leave the second first, to be read as the child next time.
+ */
+function inBody(node, part) {
+  if (node.partsInBody) return node.partsInBody.has(part);
+  if (part?.tagname == null || leadingChildOf(node) !== part.tagname) return false;
+  if (!fitsAnAttribute(part)) return true;
+  // Not where a child was set aside: it is written first, and keeps that place, so the next one is a row of data again.
+  return !(node.setAside?.length) && opensWithTag(node.content, part.tagname);
+}
 /**
  * The child a body opens with, written back where the reading took it from (its long form), or ''. A child the reading
  * set aside, because an attribute gave one already (recursive-content-spec.md, "One of each"), opened the body too: it
  * is written back there, so that the document keeps what its author wrote, and reads back to the same page.
  */
-function bodyChildSource(node) {
-  const children = [...(node.setAside ?? []), ...(node.parts ?? []).filter((p) => inBody(node, p))];
-  return children.map((child) => `<${child.tagname}>\n${serializeBlocks(child.content, PROSE)}\n</${child.tagname}>`).join('\n');
+function bodyChildSource(node, inside) {
+  // A child set aside is written as its author wrote it (`writtenAs`): the gate does not read a child no page shows.
+  const children = [...(node.setAside ?? []), ...inside];
+  return children.map((child) => child.writtenAs ?? `<${child.tagname}>\n${serializeBlocks(child.content, PROSE)}\n</${child.tagname}>`).join('\n');
 }
 
 const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;

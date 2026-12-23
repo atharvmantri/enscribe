@@ -210,10 +210,11 @@ A,B,C
 **What a line that begins with `<caption` is.** Only the first thing in the body, past blank lines, is
 read as the caption, and only when it is a whole caption tag on lines of its own. A first row of data
 that begins with `<caption` is written with that cell in quotes (`"<caption is a word",2`); JSON and
-YAML rows begin with `[`, `{` or `-`, never with `<`. A caption written anywhere else in a CSV or TSV
-body is a row of data, kept as it is, and Enscribe says so in a message that names its line: a caption
-comes first. In a Markdown table it is content beside the rows, flagged as such content is; in JSON
-and YAML it makes the data unreadable, and the reader's message says so (`table.md`, "Captions"). A
+YAML write their rows as a list, which does not begin with `<`. A caption written anywhere else in a CSV or TSV
+body is a row of data, kept as it is, and Enscribe says so in a message that stands at its line: a
+caption comes first. In a Markdown table it is content beside the rows, flagged as such content is; in JSON
+and YAML it is read as JSON or YAML, which mostly makes the data unreadable, and the reader's message
+says so (`table.md`, "Captions"). A
 dataset holds rows only: a `<caption>` in one is a row of data, and the table that shows it says so
 (`dataset.md`). In HTML, an `<emd-caption>` that is not the first child of a data table is flagged,
 and is neither the caption nor part of the data.

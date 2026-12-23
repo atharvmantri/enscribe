@@ -144,26 +144,56 @@ test('one caption, in a Markdown table too', () => {
 
 // ── A caption below the first thing ─────────────────────────────────────────────────────────────────
 
-const lateCaption = (line) => `Table: the \`<caption>\` on line ${line} is a row of data. A caption comes first, above the rows.`;
+const lateCaption = (row) => `Table: the \`<caption>\` in row ${row} is a row of data. A caption comes first, on lines of its own.`;
 
 for (const [word, sep] of [['csv', ','], ['tsv', '\t']]) {
-  test(`${word}: a <caption> below the rows is a row of data, said once at its line, and not counted for its length`, () => {
+  test(`${word}: a <caption> below the rows is a row of data, said once by its row and at its line, and not counted for its length`, () => {
     const r = render(`<table ${word} #tab:a>\nA${sep}B\n<caption | Late>\n1${sep}2\n</table>\n`);
     const t = r.tables[0];
     assert.deepEqual(t.headers, ['A', 'B']);
     assert.deepEqual(t.rows, [['<caption | Late>'], ['1', '2']], 'the row is kept as written');
     assert.equal(t.caption, 'Table 1.', 'it is not the caption');
-    saidTwice(r, lateCaption(TABLE_LINE + 2), { line: TABLE_LINE + 2 });
+    saidTwice(r, lateCaption(2), { line: TABLE_LINE + 2 });
     assert.deepEqual(r.messages.filter((m) => /row \d+ has/.test(m.reason)), [], 'no row-length message for it');
   });
 }
+
+test('with CRLF line ends, the line said is the caption\'s line in the document (review 2)', () => {
+  const source = `<table csv #tab:a>\nA,B\n\n<caption | Late>\n1,2\n</table>\n`;
+  const file = buildEnscribePipeline({}).processSync(new VFile({ value: (HEAD + source).replace(/\n/g, '\r\n') }));
+  const said = file.messages.filter((m) => /is a row of data/.test(m.reason));
+  assert.deepEqual(said.map((m) => [m.reason, m.line, m.column]), [[lateCaption(2), TABLE_LINE + 3, 1]]);
+});
+
+test('a bare flag before the format word: the caption that opens the body is still the caption (review 3)', () => {
+  const r = render('<table numbered csv #tab:a>\n<caption | Flag first>\nA,B\n1,2\n</table>\n');
+  assert.equal(r.tables[0].caption, 'Table 1. Flag first');
+  assert.deepEqual([r.tables[0].headers, r.tables[0].rows], [['A', 'B'], [['1', '2']]]);
+  assert.deepEqual(captionAndTableMessages(r), []);
+  const html = render('<table numbered #tab:h>\n<caption | HTML, flag first>\n<tr><td>1</td></tr>\n</table>\n');
+  assert.equal(html.tables[0].caption, 'Table 1. HTML, flag first');
+});
+
+test('a format word the host does not take: the caption is taken as caption= is, and no table hears the old advice (review 8)', () => {
+  // The table of an unknown format shows its error and no caption, from either form (as on main for caption=).
+  const child = render('<table CSV #tab:a>\n<caption | Upper case>\nA,B\n</table>\n');
+  const attribute = render('<table CSV #tab:a caption="Upper case">\nA,B\n</table>\n');
+  assert.equal(child.html, attribute.html, 'the same page from either form');
+  assert.deepEqual(child.messages.filter((m) => /caption attribute/.test(m.reason)), [], JSON.stringify(child.messages.map((m) => m.reason)));
+});
+
+test('src=, caption= and a <caption> in its words, with other words after it: both are said (review 4)', () => {
+  const r = render('<table #tab:a src=yields.csv caption="From the attribute">\n<caption | From the child>\nC,D\n9,9\n</table>\n', { files: { 'yields.csv': 'crop,yield\nWheat,3.1\n' } });
+  assert.equal(r.messages.filter((m) => m.reason === TWO_CAPTIONS).length, 1);
+  saidTwice(r, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `<caption | …>` first in its words, or `caption="…"`.');
+});
 
 test('a caption with data after it on its line is a row of data, said at its line; the rows below are counted from the next row', () => {
   const r = render('<table csv #tab:a>\n<caption | Same line>,x\nA,B,C\n1,2,3\n</table>\n');
   const t = r.tables[0];
   assert.deepEqual(t.headers, ['<caption | Same line>', 'x'], 'it is the first row, kept as written');
   assert.equal(t.caption, 'Table 1.');
-  saidTwice(r, lateCaption(TABLE_LINE + 1), { line: TABLE_LINE + 1 });
+  saidTwice(r, lateCaption(1), { line: TABLE_LINE + 1 });
   assert.deepEqual(r.messages.filter((m) => /row \d+ has/.test(m.reason)), [], 'the rows below agree with each other');
 });
 
@@ -177,7 +207,7 @@ test('a first row that begins with <caption, written in quotes, is a row, and no
 
 test('Markdown: a <caption> below the rows is content beside them, in words that say a caption comes first', () => {
   const r = render('<table md #tab:a>\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<caption | Late>\n</table>\n');
-  const words = 'content beside the rows is not rendered — a <table md> holds one Markdown table (a caption comes first, above the rows)';
+  const words = 'content beside the rows is not rendered — a <table md> holds one Markdown table (a caption comes first, on lines of its own)';
   assert.ok(r.tables[0].flags.includes(words), JSON.stringify(r.tables[0].flags));
   assert.deepEqual(r.messages.filter((m) => /content beside/.test(m.reason)).map((m) => m.reason), [`<table md>: ${words}.`]);
 });

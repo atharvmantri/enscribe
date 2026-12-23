@@ -52,8 +52,24 @@ test('lift writes a caption of two paragraphs back first in the body, and it rea
 test('lift keeps a caption that was set aside, first in the body, beside caption=, and it reads back to the same page', () => {
   const written = lift(BOTH);
   assert.match(written, /caption="Yields from a file"/, written);
-  assert.match(written, /<caption>\nSet aside\n<\/caption>\nA,B/, written);
+  assert.match(written, /<caption \| Set aside>\nA,B/, written);
   assert.equal(page(written), page(BOTH));
+});
+
+test('lift keeps a set-aside caption that holds mathematics and emphasis as written, and writes the same text each run (review 1)', () => {
+  const source = `${HEAD}<table csv #tab:a caption="Yields from a file">\n<caption | Area $r$ in *hectares*>\nA,B\n1,2\n</table>\n`;
+  const once = lift(source);
+  assert.match(once, /<caption \| Area \$r\$ in \*hectares\*>\nA,B/, once);
+  assert.equal(lift(once), once, 'the same text the second time');
+  assert.equal(page(once), page(source));
+});
+
+test('lift keeps two leading captions apart: the first stays first in the body, the second a row of data (review 5)', () => {
+  const source = `${HEAD}<table csv #tab:a>\n<caption | First>\n<caption | Second>\nA,B\n1,2\n</table>\n`;
+  const once = lift(source);
+  assert.doesNotMatch(once, /caption=/, once);
+  assert.equal(lift(once), once, 'the same text the second time');
+  assert.equal(page(once), page(source));
 });
 
 test('the JATS export writes the caption once, from either form, and never one set aside', () => {

@@ -57,7 +57,7 @@
 
 import { pictureWidth } from '../lib/picture-width.js';
 import { getContentHandler } from '../../core/dsl-registry.js';
-import { makeTag, makeOpaqueTag, isEnscribeTag } from '../../core/tag.js';
+import { makeTag, makeOpaqueTag, isEnscribeTag, opensWithTag } from '../../core/tag.js';
 import { ENSCRIBE_DOC_TYPE } from '../../core/file-data-keys.js';
 import { walkNormalize } from '../../core/walkers/walk-normalize.js';
 import { discover } from '../../core/walkers/discover.js';
@@ -78,7 +78,7 @@ import { createShorthandRegistry } from '../lib/shorthand-expansions.js';
 import { FLOW_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../lib/content-model.js';
 import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.js';
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
-import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC, TABLE_FORMATS, isHtmlGridTable } from '../handlers/table.js';
+import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC, isHtmlGridTable } from '../handlers/table.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
 import { defaultEnscribeTagAttrs } from '../lib/default-tag-attrs.js';
 import remarkRecursiveContent from '../../parser/recursive-content.js';
@@ -230,20 +230,23 @@ export function contentAttributesOf(tagname) {
  * `<caption>` (recursive-content-spec.md, "A table"; packages/ehtml/elements/table.md, "Captions"; #515, and #676 as
  * ruled 2026-12-22): a table written in HTML, a table of data and a Markdown table, whose rows follow it. Handed to the
  * reading beside contentAttributesOf (parser/recursive-content.js names no tag), and asked by the gate, which flags a
- * second caption, and by the writer, which writes such a caption back there when an attribute cannot hold it. A tag
- * written under a shorthand of the table (`<csv>`) is seen as its host, as contentAttributesOf sees it: the reading
- * runs before the gate rewrites it. Null for any other tag, and for a table whose format word the host does not take.
+ * second caption, and by the writer, which writes such a caption back there when an attribute cannot hold it. The
+ * reading runs before the gate rewrites a tag, so the tag is seen as the gate will make it: a shorthand of the table
+ * (`<csv>`) as its host, as contentAttributesOf sees it, and its format word as written, its bare flags set apart
+ * (`<table numbered csv>` is a CSV table; writtenFormatWord). A table with a format word the host does not take has a
+ * warning of its own, and takes its caption too. Null for any other tag, and for a table with no format word, no rows
+ * written in HTML and no `src=` (other raw HTML, passed through).
  *
  * @param {object} node
  * @returns {string|null}
  */
 export function leadingChildOf(node) {
   const host = shorthandRegistry.map.get(node?.tagname);
-  if ((host?.tagname ?? node?.tagname) !== 'table') return null;
-  const word = host?.positional?.[0] ?? node.positional?.[0] ?? null;
-  if (word) return TABLE_FORMATS.includes(word) ? 'caption' : null;
-  const src = node.kwargs?.src;
-  return isHtmlGridTable(node) || (typeof src === 'string' && src !== '') ? 'caption' : null;
+  const table = host ? { ...node, tagname: host.tagname, positional: [...host.positional, ...(node.positional ?? [])] } : node;
+  if (table?.tagname !== 'table') return null;
+  if (writtenFormatWord(table)) return 'caption';
+  const src = table.kwargs?.src;
+  return isHtmlGridTable({ ...table, positional: [] }) || (typeof src === 'string' && src !== '') ? 'caption' : null;
 }
 
 // Math-environment family (#543): `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` are loadable
@@ -555,7 +558,7 @@ function readMarkdownRows(rows, run, places) {
 const NO_MARKDOWN_TABLE =
   'no Markdown table found — a Markdown table needs a header row and, under it, a delimiter row of dashes';
 const CONTENT_BESIDE_ROWS =
-  'content beside the rows is not rendered — a <table md> holds one Markdown table (a caption comes first, above the rows)';
+  'content beside the rows is not rendered — a <table md> holds one Markdown table (a caption comes first, on lines of its own)';
 
 /**
  * The tagged spelling: `<table md>…</table>` (or the one-tag form). The node already holds
@@ -993,17 +996,12 @@ function settleFrameable(node, file) {
 // A table has one caption (packages/ehtml/elements/table.md, "Captions"): with caption= written too, the <caption> that
 // opened its body was taken out of it and set aside by the reading (recursive-content.js, "One of each"), so its rows
 // stay rows. It is not shown, and it is flagged on both channels, as #668's flag is: the warning here, and the mark
-// the shared caption step places after the caption (lib/frameable.js extractFrameableChildren). A table written in
-// HTML whose leading <caption> the reading could not take (its words held a blank line, so Markdown took them for raw
-// HTML) is flagged the same way, since its grid reader leaves such a caption to this step. Plain words: a flag is
+// the shared caption step places after the caption (lib/frameable.js extractFrameableChildren). Plain words: a flag is
 // rendered as text.
 const TWO_CAPTIONS = 'the <caption> in its body is not shown: caption= already gives the table its caption';
 const TWO_CAPTIONS_RULE = 'table:two-captions';
 function flagSecondCaption(node, file) {
-  const setAside = (node.setAside ?? []).some((child) => isEnscribeTag(child, 'caption'));
-  const leftInHtml = isHtmlGridTable(node) && CAPTION_OPENER_FIRST.test(node.content)
-    && (node.parts ?? []).some((part) => isEnscribeTag(part, 'caption'));
-  if (!setAside && !leftInHtml) return;
+  if (!(node.setAside ?? []).some((child) => isEnscribeTag(child, 'caption'))) return;
   file?.message?.(`<${node.tagname}>: ${TWO_CAPTIONS}.`, node, TWO_CAPTIONS_RULE);
   node._captionFlag = { type: 'enscribeTagError', source: `<${node.tagname}>`, error: TWO_CAPTIONS, warnedAs: TWO_CAPTIONS_RULE };
 }
@@ -1015,9 +1013,8 @@ function flagSecondCaption(node, file) {
 // rendered as text.
 const CAPTION_INSIDE = 'a <caption> written inside is not its caption (write its caption in the caption attribute)';
 const CAPTION_INSIDE_RULE = 'frameable:caption-inside';
-const CAPTION_OPENER_FIRST = /^\s*<caption[\s|>/]/;
 function flagCaptionInside(node, file) {
-  if (!CAPTION_OPENER_FIRST.test(node.content)) return;
+  if (!opensWithTag(node.content, 'caption')) return;
   file?.message?.(`<${node.tagname}>: ${CAPTION_INSIDE}.`, node, CAPTION_INSIDE_RULE);
   node._captionFlag = { type: 'enscribeTagError', source: `<${node.tagname}>`, error: CAPTION_INSIDE, warnedAs: CAPTION_INSIDE_RULE };
 }
