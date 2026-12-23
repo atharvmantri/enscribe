@@ -161,9 +161,9 @@ article-back {
   border-top: 1px solid var(--enscribe-border);
 }
 
-/* Front-matter metadata container. display:contents lets children flow as
- * direct descendants of article-front for styling purposes. */
-meta[data-document-type] {
+/* The title block (RQ-DOC-S4): the shorthand's <meta>, as the page writes it. display:contents lets its
+ * children flow as direct descendants of article-front (or book-front, or a book part) for styling purposes. */
+title-block {
   display: contents;
 }
 
@@ -221,12 +221,11 @@ author + author::before {
 
 /* RQ-DOC-S8 (#829): a page's head that shows nothing draws no line and takes no room. The line parts
  * the head from the body; with nothing seen above it, it would stand above nothing. A head shows
- * nothing when it holds no element but its <meta> that the eye sees: no title, subtitle or author, or
- * only what is hidden from the eye. Every element of the head is looked at, so the rule holds whether
- * the fields stand inside <meta> (as the engine writes them) or beside an empty one (as a browser reads
- * HTML, where <meta> holds nothing). Not display:none: what the head holds stays in the page's outline. */
-article-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))),
-book-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))) {
+ * nothing when it holds no element but its <title-block> that the eye sees: no title, subtitle or
+ * author, or only what is hidden from the eye. Every element of the head is looked at, the fields
+ * inside the title block included. Not display:none: what the head holds stays in the page's outline. */
+article-front:not(:has(:not(title-block, .visually-hidden, .visually-hidden *))),
+book-front:not(:has(:not(title-block, .visually-hidden, .visually-hidden *))) {
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none;
@@ -1535,12 +1534,12 @@ pre:has(> code.language-enscribe), code.language-enscribe { background: var(--en
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400;1,700&#x26;family=Source+Code+Pro:wght@400&#x26;display=swap">
 <article>
   <article-front>
-    <meta data-document-type="article">
+    <title-block data-document-type="article">
       <article-title>
         <h1>Inline math and code spans in pipe-form content</h1>
       </article-title>
       <author>Test Author</author>
-    </meta>
+    </title-block>
   </article-front>
   <article-body>
     <section id="sec:inline-math-in-pipe-form-statement-bodies">

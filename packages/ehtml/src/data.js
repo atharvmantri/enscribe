@@ -589,12 +589,12 @@ const _article = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta type=article>\n  <title | The Effect of Elephants on Climate>\n  <author | Jane Goodall>\n  <date | 2024-03-15>\n</meta>\n\n<section | Introduction>\nThe paper begins here.\n\n<section | Conclusion>\nThe paper concludes here.\n",
-        "ehtml": "<article>\n  <article-front>\n    <meta data-document-type=\"article\">\n      <article-title><h1>The Effect of Elephants on Climate</h1></article-title>\n      <author>Jane Goodall</author>\n      <date>2024-03-15</date>\n    </meta>\n  </article-front>\n  <article-body>\n    <section>\n      <section-title><h2>Introduction</h2></section-title>\n      <p>The paper begins here.</p>\n    </section>\n    <section>\n      <section-title><h2>Conclusion</h2></section-title>\n      <p>The paper concludes here.</p>\n    </section>\n  </article-body>\n</article>\n",
+        "ehtml": "<article>\n  <article-front>\n    <title-block data-document-type=\"article\">\n      <article-title><h1>The Effect of Elephants on Climate</h1></article-title>\n      <author>Jane Goodall</author>\n      <date>2024-03-15</date>\n    </title-block>\n  </article-front>\n  <article-body>\n    <section>\n      <section-title><h2>Introduction</h2></section-title>\n      <p>The paper begins here.</p>\n    </section>\n    <section>\n      <section-title><h2>Conclusion</h2></section-title>\n      <p>The paper concludes here.</p>\n    </section>\n  </article-body>\n</article>\n",
         "notes": "Typical authoring path: <meta type=article> at the top with no\n<article> wrapper. The structural plugin generates the <article>\ncontainer and the three region wrappers. <title> in <meta> is\npromoted to <article-title>; <meta> itself survives inside\n<article-front>.\n",
       },
       {
         "source": "<article | The Effect of Elephants on Climate>\n<meta>\n  <author | Jane Goodall>\n</meta>\n\n<section | Introduction>\nThe paper begins here.\n",
-        "ehtml": "<article>\n  <article-front>\n    <meta>\n      <article-title><h1>The Effect of Elephants on Climate</h1></article-title>\n      <author>Jane Goodall</author>\n    </meta>\n  </article-front>\n  <article-body>\n    <section>\n      <section-title><h2>Introduction</h2></section-title>\n      <p>The paper begins here.</p>\n    </section>\n  </article-body>\n</article>\n",
+        "ehtml": "<article>\n  <article-front>\n    <title-block>\n      <article-title><h1>The Effect of Elephants on Climate</h1></article-title>\n      <author>Jane Goodall</author>\n    </title-block>\n  </article-front>\n  <article-body>\n    <section>\n      <section-title><h2>Introduction</h2></section-title>\n      <p>The paper begins here.</p>\n    </section>\n  </article-body>\n</article>\n",
         "notes": "Explicit-form escape hatch: <article | Title>. The structural plugin\nrespects the explicit wrapper. Pipe content from <article> becomes\n<article-title>, placed as the first child of <meta> (creating\n<meta> if absent, or appending if present).\n",
       },
       {
@@ -805,7 +805,7 @@ const _author = Object.freeze({
       },
       {
         "source": "<meta>\n  <author | Jane Goodall>\n  <author | David Attenborough>\n  <author +corresponding | Charles Darwin>\n</meta>\n",
-        "ehtml": "<meta><author>Jane Goodall</author><author>David Attenborough</author><author corresponding>Charles Darwin</author></meta>",
+        "ehtml": "<title-block><author>Jane Goodall</author><author>David Attenborough</author><author corresponding>Charles Darwin</author></title-block>",
         "notes": "Multiple authors are sibling <author> elements inside <meta>.\nThe third is the corresponding author. JATS export groups them\nas <contrib-group>.\n",
       },
     ],
@@ -1562,20 +1562,20 @@ const _book_part = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<chapter | Origins>\nContent of the chapter.\n",
-        "ehtml": "<book-part book-part-type=\"chapter\">\n  <meta>\n    <book-part-title><h2>Origins</h2></book-part-title>\n  </meta>\n  <p>Content of the chapter.</p>\n</book-part>\n",
+        "ehtml": "<book-part book-part-type=\"chapter\">\n  <title-block>\n    <book-part-title><h2>Origins</h2></book-part-title>\n  </title-block>\n  <p>Content of the chapter.</p>\n</book-part>\n",
       },
       {
         "source": "<part | Part I: Foundations>\n<chapter | First Chapter>\nContent.\n\n<chapter | Second Chapter>\nContent.\n",
-        "ehtml": "<book-part book-part-type=\"part\">\n  <meta>\n    <book-part-title><h2>Part I: Foundations</h2></book-part-title>\n  </meta>\n  <book-part book-part-type=\"chapter\">\n    <meta>\n      <book-part-title>First Chapter</book-part-title>\n    </meta>\n    <p>Content.</p>\n  </book-part>\n  <book-part book-part-type=\"chapter\">\n    <meta>\n      <book-part-title>Second Chapter</book-part-title>\n    </meta>\n    <p>Content.</p>\n  </book-part>\n</book-part>\n",
+        "ehtml": "<book-part book-part-type=\"part\">\n  <title-block>\n    <book-part-title><h2>Part I: Foundations</h2></book-part-title>\n  </title-block>\n  <book-part book-part-type=\"chapter\">\n    <title-block>\n      <book-part-title>First Chapter</book-part-title>\n    </title-block>\n    <p>Content.</p>\n  </book-part>\n  <book-part book-part-type=\"chapter\">\n    <title-block>\n      <book-part-title>Second Chapter</book-part-title>\n    </title-block>\n    <p>Content.</p>\n  </book-part>\n</book-part>\n",
       },
       {
         "source": "<preface | A Note from the Author>\nI wrote this book because...\n\n<chapter | Chapter One>\nBody content.\n\n<appendix | Notation>\nNotation conventions used in this book.\n",
-        "ehtml": "<book-part book-part-type=\"preface\">\n  <meta>\n    <book-part-title>A Note from the Author</book-part-title>\n  </meta>\n  <p>I wrote this book because...</p>\n</book-part>\n\n<book-part book-part-type=\"chapter\">\n  <meta>\n    <book-part-title>Chapter One</book-part-title>\n  </meta>\n  <p>Body content.</p>\n</book-part>\n\n<book-part book-part-type=\"appendix\">\n  <meta>\n    <book-part-title>Notation</book-part-title>\n  </meta>\n  <p>Notation conventions used in this book.</p>\n</book-part>\n",
+        "ehtml": "<book-part book-part-type=\"preface\">\n  <title-block>\n    <book-part-title>A Note from the Author</book-part-title>\n  </title-block>\n  <p>I wrote this book because...</p>\n</book-part>\n\n<book-part book-part-type=\"chapter\">\n  <title-block>\n    <book-part-title>Chapter One</book-part-title>\n  </title-block>\n  <p>Body content.</p>\n</book-part>\n\n<book-part book-part-type=\"appendix\">\n  <title-block>\n    <book-part-title>Notation</book-part-title>\n  </title-block>\n  <p>Notation conventions used in this book.</p>\n</book-part>\n",
         "notes": "The structural plugin places the preface in book-front, the chapter\nin book-body, and the appendix in book-back based on book-part-type.\n",
       },
       {
         "source": "<chapter #ch:start />\nThe chapter content begins here.\n",
-        "ehtml": "<book-part id=\"ch:start\" book-part-type=\"chapter\">\n  <meta>\n    <book-part-title><h2></h2></book-part-title>\n  </meta>\n  <p>The chapter content begins here.</p>\n</book-part>\n",
+        "ehtml": "<book-part id=\"ch:start\" book-part-type=\"chapter\">\n  <title-block>\n    <book-part-title><h2></h2></book-part-title>\n  </title-block>\n  <p>The chapter content begins here.</p>\n</book-part>\n",
         "notes": "A chapter with no title. The tag holds nothing; the chapter's text\nfollows it, because a chapter tag never encloses the chapter (its long\nform encloses the title, as the pipe does). The chapter gets an empty\ntitle, and with number-sections on, its number is its heading.\n",
       },
     ],
@@ -1734,12 +1734,12 @@ const _book = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta type=book>\n  <title | A Natural History of Elephants>\n  <author | Jane Goodall>\n</meta>\n\n<chapter | Origins>\n<section | Early ancestors>\nContent here.\n\n<chapter | Modern populations>\n<section | African elephants>\nContent here.\n",
-        "ehtml": "<book>\n  <book-front>\n    <meta data-document-type=\"book\">\n      <book-title><h1>A Natural History of Elephants</h1></book-title>\n      <author>Jane Goodall</author>\n    </meta>\n  </book-front>\n  <book-body>\n    <book-part book-part-type=\"chapter\">\n      <meta>\n        <book-part-title><h2>Origins</h2></book-part-title>\n      </meta>\n      <section>\n        <section-title><h3>Early ancestors</h3></section-title>\n        <p>Content here.</p>\n      </section>\n    </book-part>\n    <book-part book-part-type=\"chapter\">\n      <meta>\n        <book-part-title><h2>Modern populations</h2></book-part-title>\n      </meta>\n      <section>\n        <section-title><h3>African elephants</h3></section-title>\n        <p>Content here.</p>\n      </section>\n    </book-part>\n  </book-body>\n</book>\n",
+        "ehtml": "<book>\n  <book-front>\n    <title-block data-document-type=\"book\">\n      <book-title><h1>A Natural History of Elephants</h1></book-title>\n      <author>Jane Goodall</author>\n    </title-block>\n  </book-front>\n  <book-body>\n    <book-part book-part-type=\"chapter\">\n      <title-block>\n        <book-part-title><h2>Origins</h2></book-part-title>\n      </title-block>\n      <section>\n        <section-title><h3>Early ancestors</h3></section-title>\n        <p>Content here.</p>\n      </section>\n    </book-part>\n    <book-part book-part-type=\"chapter\">\n      <title-block>\n        <book-part-title><h2>Modern populations</h2></book-part-title>\n      </title-block>\n      <section>\n        <section-title><h3>African elephants</h3></section-title>\n        <p>Content here.</p>\n      </section>\n    </book-part>\n  </book-body>\n</book>\n",
         "notes": "Typical authoring path: <meta type=book> at the top with no <book>\nwrapper. The structural plugin generates <book> + the three region\nwrappers. Each book-part contains its own <meta> with the promoted\n<book-part-title>; no <book-part-meta> wrapper.\n",
       },
       {
         "source": "<meta type=book>\n  <title | The Comprehensive Guide>\n  <author | Author Name>\n</meta>\n\n<part | Part I: Foundations>\n<chapter | First Principles>\nContent.\n\n<chapter | Background>\nContent.\n\n<part | Part II: Applications>\n<chapter | Practical Examples>\nContent.\n",
-        "ehtml": "<book><book-front><meta data-document-type=\"book\"><book-title><h1>The Comprehensive Guide</h1></book-title><author>Author Name</author></meta></book-front><book-body><book-part book-part-type=\"part\"><meta><book-part-title><h2>Part I: Foundations</h2></book-part-title></meta></book-part><book-part book-part-type=\"chapter\"><meta><book-part-title><h2>First Principles</h2></book-part-title></meta><p>Content.</p></book-part><book-part book-part-type=\"chapter\"><meta><book-part-title><h2>Background</h2></book-part-title></meta><p>Content.</p></book-part><book-part book-part-type=\"part\"><meta><book-part-title><h2>Part II: Applications</h2></book-part-title></meta></book-part><book-part book-part-type=\"chapter\"><meta><book-part-title><h2>Practical Examples</h2></book-part-title></meta><p>Content.</p></book-part></book-body></book>",
+        "ehtml": "<book><book-front><title-block data-document-type=\"book\"><book-title><h1>The Comprehensive Guide</h1></book-title><author>Author Name</author></title-block></book-front><book-body><book-part book-part-type=\"part\"><title-block><book-part-title><h2>Part I: Foundations</h2></book-part-title></title-block></book-part><book-part book-part-type=\"chapter\"><title-block><book-part-title><h2>First Principles</h2></book-part-title></title-block><p>Content.</p></book-part><book-part book-part-type=\"chapter\"><title-block><book-part-title><h2>Background</h2></book-part-title></title-block><p>Content.</p></book-part><book-part book-part-type=\"part\"><title-block><book-part-title><h2>Part II: Applications</h2></book-part-title></title-block></book-part><book-part book-part-type=\"chapter\"><title-block><book-part-title><h2>Practical Examples</h2></book-part-title></title-block><p>Content.</p></book-part></book-body></book>",
       },
     ],
     "interpreter_strategy": "schema",
@@ -2454,7 +2454,7 @@ const _date = Object.freeze({
       },
       {
         "source": "<meta>\n  <date type=submission | 2023-11-01>\n  <date type=acceptance | 2024-02-10>\n  <date type=publication | 2024-03-15>\n</meta>\n",
-        "ehtml": "<meta>\n  <date data-date-type=\"submission\">2023-11-01</date>\n  <date data-date-type=\"acceptance\">2024-02-10</date>\n  <date data-date-type=\"publication\">2024-03-15</date>\n</meta>\n",
+        "ehtml": "<title-block>\n  <date data-date-type=\"submission\">2023-11-01</date>\n  <date data-date-type=\"acceptance\">2024-02-10</date>\n  <date data-date-type=\"publication\">2024-03-15</date>\n</title-block>\n",
         "notes": "Multiple dates of different types. The publication date is the\nprimary; submission, acceptance, etc., go in JATS history.\n",
       },
       {
@@ -2992,12 +2992,12 @@ const _doi = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <doi | 10.1234/example.2024>\n</meta>\n",
-        "ehtml": "<meta>\n  <doi>10.1234/example.2024</doi>\n</meta>\n",
+        "ehtml": "<title-block>\n  <doi>10.1234/example.2024</doi>\n</title-block>\n",
         "notes": "Bare DOI as the typical authoring form.\n",
       },
       {
         "source": "<meta doi=\"10.5555/test\" />",
-        "ehtml": "<meta>\n  <doi>10.5555/test</doi>\n</meta>\n",
+        "ehtml": "<title-block>\n  <doi>10.5555/test</doi>\n</title-block>\n",
         "notes": "Kwarg-form authoring lifts to the child-tag form at the\nnormalize-to-canonical gate (per the apparatus-tag reconciliation,\nDESIGN.md §\"Apparatus-tag positioning\").\n",
       },
     ],
@@ -3751,7 +3751,7 @@ const _glossary = Object.freeze({
       },
       {
         "source": "<meta type=book title=\"A Book\" />\n\n<chapter | Origins>\n\nText.\n\n<glossary #gl:terms>\n<title | Glossary of Terms>\n<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n</glossary>\n",
-        "ehtml": "<book>\n  <book-front>\n    <meta data-document-type=\"book\">\n      <book-title><h1>A Book</h1></book-title>\n    </meta>\n  </book-front>\n  <book-body>\n    <book-part book-part-type=\"chapter\">\n      <meta>\n        <book-part-title><h2>Origins</h2></book-part-title>\n      </meta>\n      <p>Text.</p>\n    </book-part>\n  </book-body>\n  <book-back>\n    <book-part id=\"gl:terms\" book-part-type=\"glossary\">\n      <meta>\n        <book-part-title><h2>Glossary of Terms</h2></book-part-title>\n      </meta>\n      <glossary-entry id=\"term:alpha\">\n        <dt>Alpha</dt>\n        <dd><p>The first letter.</p></dd>\n      </glossary-entry>\n    </book-part>\n  </book-back>\n</book>\n",
+        "ehtml": "<book>\n  <book-front>\n    <title-block data-document-type=\"book\">\n      <book-title><h1>A Book</h1></book-title>\n    </title-block>\n  </book-front>\n  <book-body>\n    <book-part book-part-type=\"chapter\">\n      <title-block>\n        <book-part-title><h2>Origins</h2></book-part-title>\n      </title-block>\n      <p>Text.</p>\n    </book-part>\n  </book-body>\n  <book-back>\n    <book-part id=\"gl:terms\" book-part-type=\"glossary\">\n      <title-block>\n        <book-part-title><h2>Glossary of Terms</h2></book-part-title>\n      </title-block>\n      <glossary-entry id=\"term:alpha\">\n        <dt>Alpha</dt>\n        <dd><p>The first letter.</p></dd>\n      </glossary-entry>\n    </book-part>\n  </book-back>\n</book>\n",
         "notes": "In a book a glossary is a book part, placed in the back matter, and it\nstill holds its entries: what its long form encloses is its body, as in\nan article, except a phrase alone, which is its title. A <title> among\nthe entries is its title too, and so is `<glossary | Glossary of Terms>`\nfollowed by its entries. With none of these it has no title.\n",
       },
     ],
@@ -4140,12 +4140,12 @@ const _keywords = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <keywords | elephants, conservation, climate, carbon storage>\n</meta>\n",
-        "ehtml": "<meta>\n  <keywords>elephants, conservation, climate, carbon storage</keywords>\n</meta>\n",
+        "ehtml": "<title-block>\n  <keywords>elephants, conservation, climate, carbon storage</keywords>\n</title-block>\n",
         "notes": "Comma-separated keyword list — the simpler and more common\nauthoring form. The exporter splits on commas when emitting JATS.\n",
       },
       {
         "source": "<meta keywords=\"elephants, conservation, climate\" />",
-        "ehtml": "<meta>\n  <keywords>elephants, conservation, climate</keywords>\n</meta>\n",
+        "ehtml": "<title-block>\n  <keywords>elephants, conservation, climate</keywords>\n</title-block>\n",
         "notes": "Kwarg-form authoring lifts to the child-tag form at the gate.\n",
       },
     ],
@@ -4191,12 +4191,12 @@ const _lang = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <lang | en-US>\n</meta>\n",
-        "ehtml": "<meta>\n  <lang>en-US</lang>\n</meta>\n",
+        "ehtml": "<title-block>\n  <lang>en-US</lang>\n</title-block>\n",
         "notes": "BCP 47 language tag. The eHTML form preserves the value as a\nchild element of <meta>; downstream consumers (the JATS exporter,\nthe render-mode lowering) project it where each format expects.\n",
       },
       {
         "source": "<meta lang=\"fr\" />",
-        "ehtml": "<meta>\n  <lang>fr</lang>\n</meta>\n",
+        "ehtml": "<title-block>\n  <lang>fr</lang>\n</title-block>\n",
         "notes": "Kwarg-form authoring lifts to the child-tag form at the gate.\n",
       },
     ],
@@ -4411,12 +4411,12 @@ const _license = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <license href=\"https://creativecommons.org/licenses/by/4.0/\" | CC BY 4.0>\n</meta>\n",
-        "ehtml": "<meta>\n  <license href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</license>\n</meta>\n",
+        "ehtml": "<title-block>\n  <license href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</license>\n</title-block>\n",
         "notes": "License name with canonical URL.\n",
       },
       {
         "source": "<meta license=\"MIT License\" />",
-        "ehtml": "<meta>\n  <license>MIT License</license>\n</meta>\n",
+        "ehtml": "<title-block>\n  <license>MIT License</license>\n</title-block>\n",
         "notes": "Kwarg-form authoring (license name only) lifts to the child-tag\nform at the normalize-to-canonical gate.\n",
       },
     ],
@@ -4493,10 +4493,10 @@ const _meta = Object.freeze({
     "category": "structured-data-containers",
     "semantic_family": "declarations-and-metadata",
     "html_output": {
-      "element": "meta",
+      "element": "title-block",
       "is_html_native": false,
       "default_attributes": {},
-      "notes": "Enscribe's <meta> is a custom element distinct from HTML's <meta>\n(which is a void element used for character encoding, viewport, etc.).\nEnscribe's <meta> is a structured container for descriptive metadata —\ninformation about what the document is. Operational and configuration\ncontent lives in <data> and <config>, respectively.\n",
+      "notes": "The page writes <meta> as <title-block>, the document's or the book\npart's title block (#878). HTML's own <meta> is a void element, used for\ncharacter encoding and the like: a browser ends it at once and moves the\ntitle out of it. <meta> is a structured container for descriptive\nmetadata — information about what the document is. Operational and\nconfiguration content lives in <data> and <config>, respectively.\n",
     },
     "enscribe_attributes": {
       "id": {
@@ -4614,12 +4614,12 @@ const _meta = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta type=article>\n  <title | The Effect of Elephants on Climate>\n  <author | Jane Goodall>\n  <date | 2024-03-15>\n</meta>\n\n<section | Introduction>\nThe paper begins.\n",
-        "ehtml": "<article>\n  <article-front>\n    <meta data-document-type=\"article\">\n      <article-title><h1>The Effect of Elephants on Climate</h1></article-title>\n      <author>Jane Goodall</author>\n      <date>2024-03-15</date>\n    </meta>\n  </article-front>\n  <article-body>\n    <section>\n      <section-title><h2>Introduction</h2></section-title>\n      <p>The paper begins.</p>\n    </section>\n  </article-body>\n</article>\n",
-        "notes": "Author writes <meta type=article> at the top with no <article>\nwrapper. The structural plugin reads type=article and generates:\n  - the <article> container\n  - <article-front> wrapping the original <meta>\n  - <article-body> wrapping the section content\n<title> is promoted to <article-title> as the first child of <meta>.\n<meta> itself survives in the output, inside <article-front>.\n",
+        "ehtml": "<article>\n  <article-front>\n    <title-block data-document-type=\"article\">\n      <article-title><h1>The Effect of Elephants on Climate</h1></article-title>\n      <author>Jane Goodall</author>\n      <date>2024-03-15</date>\n    </title-block>\n  </article-front>\n  <article-body>\n    <section>\n      <section-title><h2>Introduction</h2></section-title>\n      <p>The paper begins.</p>\n    </section>\n  </article-body>\n</article>\n",
+        "notes": "Author writes <meta type=article> at the top with no <article>\nwrapper. The structural plugin reads type=article and generates:\n  - the <article> container\n  - <article-front> wrapping the original <meta>\n  - <article-body> wrapping the section content\n<title> is promoted to <article-title> as the first child of <meta>.\n<meta> itself survives in the output, inside <article-front>; the page\nwrites it as <title-block>.\n",
       },
       {
         "source": "<meta type=book>\n  <title | A Natural History of Elephants>\n  <author | Jane Goodall>\n</meta>\n\n<chapter | Origins>\nContent.\n",
-        "ehtml": "<book>\n  <book-front>\n    <meta data-document-type=\"book\">\n      <book-title><h1>A Natural History of Elephants</h1></book-title>\n      <author>Jane Goodall</author>\n    </meta>\n  </book-front>\n  <book-body>\n    <book-part book-part-type=\"chapter\">\n      <meta>\n        <book-part-title><h2>Origins</h2></book-part-title>\n      </meta>\n      <p>Content.</p>\n    </book-part>\n  </book-body>\n</book>\n",
+        "ehtml": "<book>\n  <book-front>\n    <title-block data-document-type=\"book\">\n      <book-title><h1>A Natural History of Elephants</h1></book-title>\n      <author>Jane Goodall</author>\n    </title-block>\n  </book-front>\n  <book-body>\n    <book-part book-part-type=\"chapter\">\n      <title-block>\n        <book-part-title><h2>Origins</h2></book-part-title>\n      </title-block>\n      <p>Content.</p>\n    </book-part>\n  </book-body>\n</book>\n",
         "notes": "type=book generates the book-shaped wrapper instead. Changing the\nsingle kwarg switches the entire output structure. Each book-part\ncontains its own <meta> with <book-part-title>; no <book-part-meta>\nwrapper.\n",
       },
     ],
@@ -5406,12 +5406,12 @@ const _publication_date = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <publication-date | 2024-03-15>\n</meta>\n",
-        "ehtml": "<meta>\n  <publication-date>2024-03-15</publication-date>\n</meta>\n",
+        "ehtml": "<title-block>\n  <publication-date>2024-03-15</publication-date>\n</title-block>\n",
         "notes": "ISO 8601 publication date — the preferred form.\n",
       },
       {
         "source": "<meta>\n  <publication-date | March 15, 2024>\n</meta>\n",
-        "ehtml": "<meta>\n  <publication-date>March 15, 2024</publication-date>\n</meta>\n",
+        "ehtml": "<title-block>\n  <publication-date>March 15, 2024</publication-date>\n</title-block>\n",
         "notes": "Free-form publication date. Acceptable but ISO 8601 is preferred\nfor predictable JATS export and machine readability.\n",
       },
     ],
@@ -6403,12 +6403,12 @@ const _subject = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <subject | Ecology of large mammals>\n</meta>\n",
-        "ehtml": "<meta>\n  <subject>Ecology of large mammals</subject>\n</meta>\n",
+        "ehtml": "<title-block>\n  <subject>Ecology of large mammals</subject>\n</title-block>\n",
         "notes": "Free-form subject. Common for general-interest documents.\n",
       },
       {
         "source": "<meta>\n  <subject scheme=MSC2020 | 92D40>\n  <subject scheme=MSC2020 | 92D25>\n</meta>\n",
-        "ehtml": "<meta>\n  <subject data-subject-scheme=\"MSC2020\">92D40</subject>\n  <subject data-subject-scheme=\"MSC2020\">92D25</subject>\n</meta>\n",
+        "ehtml": "<title-block>\n  <subject data-subject-scheme=\"MSC2020\">92D40</subject>\n  <subject data-subject-scheme=\"MSC2020\">92D25</subject>\n</title-block>\n",
         "notes": "Multiple subjects from a controlled vocabulary. The scheme\nidentifies the classification system; the JATS exporter\ngenerates the appropriate <subj-group subj-group-type=\"...\"> wrapper.\n",
       },
     ],
@@ -6453,7 +6453,7 @@ const _subtitle = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <title | The Effect of Elephants on Climate>\n  <subtitle | A Multi-Year Field Study in Tanzania>\n</meta>\n",
-        "ehtml": "<article><article-front><meta><article-title><h1>The Effect of Elephants on Climate</h1></article-title><article-subtitle>A Multi-Year Field Study in Tanzania</article-subtitle></meta></article-front></article>",
+        "ehtml": "<article><article-front><title-block><article-title><h1>The Effect of Elephants on Climate</h1></article-title><article-subtitle>A Multi-Year Field Study in Tanzania</article-subtitle></title-block></article-front></article>",
       },
     ],
     "interpreter_strategy": "schema",
@@ -6966,17 +6966,17 @@ const _title = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <title | The Effect of Elephants on Climate>\n</meta>\n",
-        "ehtml": "<article><article-front><meta><article-title><h1>The Effect of Elephants on Climate</h1></article-title></meta></article-front></article>",
+        "ehtml": "<article><article-front><title-block><article-title><h1>The Effect of Elephants on Climate</h1></article-title></title-block></article-front></article>",
         "notes": "Inside <article>, <title> in <meta> becomes <article-title>.\n",
       },
       {
         "source": "<book>\n  <meta>\n    <title | A Comprehensive Guide>\n  </meta>\n</book>\n",
-        "ehtml": "<book><meta><title>A Comprehensive Guide</title></meta></book>",
+        "ehtml": "<book><title-block><title>A Comprehensive Guide</title></title-block></book>",
         "notes": "Inside <book>, <title> in <meta> becomes <book-title>.\n",
       },
       {
         "source": "<meta>\n  <title | The role of <i type=taxonomic | Loxodonta africana> in ecosystem dynamics>\n</meta>\n",
-        "ehtml": "<article><article-front><meta><article-title><h1>The role of <i data-italic-type=\"taxonomic\">Loxodonta africana</i> in ecosystem dynamics</h1></article-title></meta></article-front></article>",
+        "ehtml": "<article><article-front><title-block><article-title><h1>The role of <i data-italic-type=\"taxonomic\">Loxodonta africana</i> in ecosystem dynamics</h1></article-title></title-block></article-front></article>",
         "notes": "Titles can contain inline elements. The recursive content parsing\nhandles nested constructs.\n",
       },
     ],
@@ -7136,12 +7136,12 @@ const _version = Object.freeze({
     "shorthand_examples": [
       {
         "source": "<meta>\n  <version | 1.0.0>\n</meta>\n",
-        "ehtml": "<meta>\n  <version>1.0.0</version>\n</meta>\n",
+        "ehtml": "<title-block>\n  <version>1.0.0</version>\n</title-block>\n",
         "notes": "Semantic version. Other formats are equally valid as a free-form\nstring.\n",
       },
       {
         "source": "<meta version=\"draft-2\" />",
-        "ehtml": "<meta>\n  <version>draft-2</version>\n</meta>\n",
+        "ehtml": "<title-block>\n  <version>draft-2</version>\n</title-block>\n",
         "notes": "Kwarg-form authoring lifts to the child-tag form at the gate.\n",
       },
     ],

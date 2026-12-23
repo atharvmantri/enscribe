@@ -73,23 +73,23 @@ shorthand_examples:
     ehtml: |
       <book>
         <book-front>
-          <meta data-document-type="book">
+          <title-block data-document-type="book">
             <book-title><h1>A Book</h1></book-title>
-          </meta>
+          </title-block>
         </book-front>
         <book-body>
           <book-part book-part-type="chapter">
-            <meta>
+            <title-block>
               <book-part-title><h2>Origins</h2></book-part-title>
-            </meta>
+            </title-block>
             <p>Text.</p>
           </book-part>
         </book-body>
         <book-back>
           <book-part id="gl:terms" book-part-type="glossary">
-            <meta>
+            <title-block>
               <book-part-title><h2>Glossary of Terms</h2></book-part-title>
-            </meta>
+            </title-block>
             <glossary-entry id="term:alpha">
               <dt>Alpha</dt>
               <dd><p>The first letter.</p></dd>

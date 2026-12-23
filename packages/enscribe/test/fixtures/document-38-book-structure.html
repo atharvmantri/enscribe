@@ -161,9 +161,9 @@ article-back {
   border-top: 1px solid var(--enscribe-border);
 }
 
-/* Front-matter metadata container. display:contents lets children flow as
- * direct descendants of article-front for styling purposes. */
-meta[data-document-type] {
+/* The title block (RQ-DOC-S4): the shorthand's <meta>, as the page writes it. display:contents lets its
+ * children flow as direct descendants of article-front (or book-front, or a book part) for styling purposes. */
+title-block {
   display: contents;
 }
 
@@ -221,12 +221,11 @@ author + author::before {
 
 /* RQ-DOC-S8 (#829): a page's head that shows nothing draws no line and takes no room. The line parts
  * the head from the body; with nothing seen above it, it would stand above nothing. A head shows
- * nothing when it holds no element but its <meta> that the eye sees: no title, subtitle or author, or
- * only what is hidden from the eye. Every element of the head is looked at, so the rule holds whether
- * the fields stand inside <meta> (as the engine writes them) or beside an empty one (as a browser reads
- * HTML, where <meta> holds nothing). Not display:none: what the head holds stays in the page's outline. */
-article-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))),
-book-front:not(:has(:not(meta, .visually-hidden, .visually-hidden *))) {
+ * nothing when it holds no element but its <title-block> that the eye sees: no title, subtitle or
+ * author, or only what is hidden from the eye. Every element of the head is looked at, the fields
+ * inside the title block included. Not display:none: what the head holds stays in the page's outline. */
+article-front:not(:has(:not(title-block, .visually-hidden, .visually-hidden *))),
+book-front:not(:has(:not(title-block, .visually-hidden, .visually-hidden *))) {
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none;
@@ -1863,19 +1862,19 @@ note-list > ol > li {
 </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.47/dist/katex.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,600;0,700;1,400;1,700&#x26;family=Source+Code+Pro:wght@400&#x26;display=swap">
 <book>
   <book-front>
-    <meta data-document-type="book">
+    <title-block data-document-type="book">
       <book-title>
         <h1>A Short Book on Enscribe</h1>
       </book-title>
       <book-subtitle>Demonstrating Phase 4 Book Structuring</book-subtitle>
       <author>The Enscribe Team</author>
-    </meta>
+    </title-block>
     <book-part book-part-type="preface" id="sec:about-this-book">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2>About this Book</h2><a class="enscribe-heading-link" href="#sec:about-this-book" aria-label="Link to this heading: About this Book"></a>
         </book-part-title>
-      </meta>
+      </title-block>
       <p>This preface introduces the book.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup></p>
       <note-list class="endnotes">
         <ol>
@@ -1888,11 +1887,11 @@ note-list > ol > li {
   </book-front>
   <book-body>
     <book-part book-part-type="chapter" id="sec:introduction">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2><section-number>1</section-number>Introduction</h2><a class="enscribe-heading-link" href="#sec:introduction" aria-label="Link to this heading: Introduction"></a>
         </book-part-title>
-      </meta>
+      </title-block>
       <p>
         This is the introduction chapter. It contains some figures, equations,
         and footnotes that should collect at the chapter’s end.
@@ -1922,12 +1921,12 @@ note-list > ol > li {
       </note-list>
     </book-part>
     <book-part book-part-type="chapter" id="sec:methods">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2><section-number>2</section-number>Methods</h2><a class="enscribe-heading-link" href="#sec:methods" aria-label="Link to this heading: Methods"></a>
         </book-part-title>
         <author>Guest Author</author>
-      </meta>
+      </title-block>
       <p>
         This chapter has its own author distinct from the book-level author.
         The chapter contains its own figure and equation, which should be
@@ -1958,11 +1957,11 @@ note-list > ol > li {
   </book-body>
   <book-back>
     <book-part book-part-type="appendix" id="sec:notation">
-      <meta>
+      <title-block>
         <book-part-title>
           <h2><section-number>A</section-number>Notation</h2><a class="enscribe-heading-link" href="#sec:notation" aria-label="Link to this heading: Notation"></a>
         </book-part-title>
-      </meta>
+      </title-block>
       <p>
         This appendix appears in book-back. Its footnotes also collect per-
         chapter (per-book-part, more precisely).<sup id="noteref-5" data-note-id="note-5"><a href="#note-5">5</a></sup>

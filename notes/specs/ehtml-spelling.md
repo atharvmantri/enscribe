@@ -357,10 +357,9 @@ tag, and reading a built file drops it. In a browser, the library puts each chil
 the author's tags carry no added attribute. The function says when a compartment cannot be written this
 way: when the tag's words go to two slots, when a child no slot shows stands beside a slot with no name, or
 when an HTML parser, reading the compartment written as text inside `<template>`, would not keep it as it
-stands. Today's page gives one such compartment, the root's: it writes the title inside `<meta>`, which a
-parser closes at once (#878), so the title's slot would land outside it. The library builds each compartment
-element by element and is not hit; a built file is, so #878 is fixed before the built file is made. The tests
-hold the tea document to having no other such compartment.
+stands. Today's page writes a title block in `<title-block>`, which holds its title (#878); HTML's own `<meta>`
+would be closed at once, and the title's slot would land outside it. The tests hold the tea document to having no
+such compartment.
 
 ## Strict and loose
 

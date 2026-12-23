@@ -59,13 +59,13 @@
       "id": "RQ-DOC-M1",
       "area": "RQ-DOC",
       "kind": "M",
-      "asserts": "the document is wrapped in `<article>`; front-matter (`<meta>`) is inside `<article-front>`, body content inside `<article-body>`, back-matter (`<note-list>`, `<bibliography>`, `<config>`) inside `<article-back>`. Empty regions are suppressed (a document with no back-matter has no `<article-back>`)."
+      "asserts": "the document is wrapped in `<article>`; front-matter (the title block, `<title-block>`) is inside `<article-front>`, body content inside `<article-body>`, back-matter (`<note-list>`, `<bibliography>`, `<config>`) inside `<article-back>`. Empty regions are suppressed (a document with no back-matter has no `<article-back>`)."
     },
     {
       "id": "RQ-DOC-M2",
       "area": "RQ-DOC",
       "kind": "M",
-      "asserts": "`<meta>` in the front carries `data-document-type=\"article\"`; the document title is an `<article-title>` and the subtitle an `<article-subtitle>`, both inside `<meta>`."
+      "asserts": "the title block, `<title-block>` in the front, carries `data-document-type=\"article\"`; the document title is an `<article-title>` and the subtitle an `<article-subtitle>`, both inside it. The shorthand's `<meta>` is written so on the page: HTML's own `<meta>` holds nothing, and a browser reading the page would move the title out of it (#878)."
     },
     {
       "id": "RQ-DOC-M3",
@@ -107,7 +107,7 @@
       "id": "RQ-DOC-S4",
       "area": "RQ-DOC",
       "kind": "S",
-      "asserts": "`<meta data-document-type>` is `display: contents`, so its children flow as direct descendants of `<article-front>` for layout."
+      "asserts": "`<title-block>` is `display: contents`, so its children flow as direct descendants of `<article-front>` for layout."
     },
     {
       "id": "RQ-DOC-S5",
@@ -131,7 +131,7 @@
       "id": "RQ-DOC-S8",
       "area": "RQ-DOC",
       "kind": "S",
-      "asserts": "a page's head that shows nothing draws no line and takes no room. The rule under `article-front` (and under `book-front`, `RQ-BOOK`) parts the head from the body; with nothing seen above it, it would stand above nothing. A head shows nothing when it holds no element other than its `<meta>` that the eye sees: no title, subtitle or author, or only fields hidden from the eye (`.visually-hidden`, `RQ-DOC-S9`). Such a head has no `border-bottom`, no `padding-bottom` and no `margin-bottom`; it is not `display: none`, so what it holds stays in the page's outline and its accessibility tree. The rule is the stylesheet's, for every page, and it holds whether the fields stand inside `<meta>` (as the engine writes them) or beside an empty `<meta>` (as a browser reads HTML, where `<meta>` holds nothing)."
+      "asserts": "a page's head that shows nothing draws no line and takes no room. The rule under `article-front` (and under `book-front`, `RQ-BOOK`) parts the head from the body; with nothing seen above it, it would stand above nothing. A head shows nothing when it holds no element other than its `<title-block>` that the eye sees: no title, subtitle or author, or only fields hidden from the eye (`.visually-hidden`, `RQ-DOC-S9`). Such a head has no `border-bottom`, no `padding-bottom` and no `margin-bottom`; it is not `display: none`, so what it holds stays in the page's outline and its accessibility tree. The rule is the stylesheet's, for every page; the fields stand inside the `<title-block>`, which a browser keeps as the engine writes it."
     },
     {
       "id": "RQ-DOC-S9",
@@ -143,7 +143,7 @@
       "id": "RQ-META-M1",
       "area": "RQ-META",
       "kind": "M",
-      "asserts": "each author renders as an `<author>` element; multiple authors are sibling `<author>` elements inside `<meta>`."
+      "asserts": "each author renders as an `<author>` element; multiple authors are sibling `<author>` elements inside the `<title-block>`."
     },
     {
       "id": "RQ-META-M2",
@@ -161,7 +161,7 @@
       "id": "RQ-META-M3",
       "area": "RQ-META",
       "kind": "M",
-      "asserts": "`<meta>`, `<config>`, and `<data>`/`<library>` produce no rendered body output. `<meta>` is `display: contents` (its styled children show; the container does not); `<config>`, `<data>`, and `<library>` are suppressed by the handler (render to `null`)."
+      "asserts": "`<meta>`, `<config>`, and `<data>`/`<library>` produce no rendered body output. `<meta>`, written `<title-block>` on the page, is `display: contents` (its styled children show; the container does not); `<config>`, `<data>`, and `<library>` are suppressed by the handler (render to `null`)."
     },
     {
       "id": "RQ-BLK-M1",
@@ -581,13 +581,13 @@
       "id": "RQ-BOOK-M2",
       "area": "RQ-BOOK",
       "kind": "M",
-      "asserts": "the book title renders `<book-title>`; each book-part's title renders `<book-part-title>` inside a synthesised per-part `<meta>`."
+      "asserts": "the book title renders `<book-title>`; each book-part's title renders `<book-part-title>` inside a synthesised per-part `<title-block>`."
     },
     {
       "id": "RQ-BOOK-M3",
       "area": "RQ-BOOK",
       "kind": "M",
-      "asserts": "an `<author>` at the top of a book-part is absorbed into that book-part's synthesised `<meta>`, distinct from the book-level author — so a chapter can carry its own author."
+      "asserts": "an `<author>` at the top of a book-part is absorbed into that book-part's synthesised `<title-block>`, distinct from the book-level author — so a chapter can carry its own author."
     },
     {
       "id": "RQ-BOOK-M4",
