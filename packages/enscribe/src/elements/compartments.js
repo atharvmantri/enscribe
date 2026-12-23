@@ -15,6 +15,7 @@ import { fromHtml } from 'hast-util-from-html';
 import { toHtml } from 'hast-util-to-html';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { linkOf } from '../core/emd-from.js';
+import { placeOfHref, spellingsOf } from '../interpreter/lib/places.js';
 import { enscribeKeyOf } from './read-elements.js';
 
 /** The list tags (`list_element`), by the element of today's page that holds each list. */
@@ -36,11 +37,11 @@ const isBlank = (node) => node?.type === 'text' && /^[ \t\n\f\r]*$/.test(node.va
  * @property {object[]} compartment - the hast that goes in the tag's compartment, with a `<slot>` for each slot
  * @property {Slot[]} slots
  *
- * @typedef {object} Added - a list tag Enscribe adds, for a list the author placed no tag for
+ * @typedef {object} Added - a child Enscribe adds to a tag, because a link leads into it (ehtml-spelling.md, "In the
+ *   page, what a link leads to"): a list tag, for a list the author placed no tag for, or HTML a link leads to
  * @property {number} link - the number it goes by in `shows` (one past the file's own)
  * @property {number} into - the tag it is added to, as its last child
- * @property {string} tag - the vocabulary's key of the list tag
- * @property {object[]} children - its children, each element marked `data-emd-added`
+ * @property {object} node - the child, as hast, marked `data-emd-added`; a list tag holds its list, marked too
  */
 
 /**
@@ -54,6 +55,7 @@ const isBlank = (node) => node?.type === 'text' && /^[ \t\n\f\r]*$/.test(node.va
 export function compartmentsOf(nodes, page) {
   const file = fileRelations(nodes);
   const pieces = piecesOf(page);
+  const reached = linkTargets(page);
   const result = { tags: new Map(), lists: new Map(), added: [], twoPlaces: [], unwritable: [] };
   let nextLink = nodes.length;
 
@@ -82,12 +84,13 @@ export function compartmentsOf(nodes, page) {
       const shown = file.children(link).filter(hasHtml);
       compartment = shown.length ? [slotMark(shown)] : [];
     } else {
-      const added = (list) => {
-        const made = { link: nextLink++, into: link, tag: LIST_TAGS.get(list.tagName), children: [addedCopy(list)] };
+      const added = (node) => {
+        const made = { link: nextLink++, into: link, node };
         result.added.push(made);
         return made.link;
       };
-      compartment = mine.map((piece) => copyOf(piece, link, { file, own, added }));
+      const ownId = el.properties?.id === undefined ? undefined : String(el.properties.id);
+      compartment = mine.map((piece) => copyOf(piece, link, { file, own, added, reached, ownId }));
     }
     result.tags.set(link, slotsOf(link, compartment, file, result));
   }
@@ -144,7 +147,9 @@ function piecesOf(page) {
  * child's own HTML stands, becomes a slot that shows the child; so does HTML that carries the link of something inside
  * a child that has no HTML of its own. HTML for something written elsewhere, or for something inside a child away from
  * the child's own HTML, is a copy, and stays as Enscribe made it. A list the author placed no tag for becomes a slot
- * that shows the list tag Enscribe adds.
+ * that shows the list tag Enscribe adds. HTML that a link leads to, by an id the author's tag does not carry, and that
+ * holds only what Enscribe made, becomes a slot that shows it, added to the tag: a link reaches nothing inside a
+ * compartment (a note's marker, which the note's link back leads to).
  */
 function copyOf(node, tag, at) {
   const link = linkOf(node);
@@ -155,9 +160,36 @@ function copyOf(node, tag, at) {
     if (childsOwn ? childsOwn.includes(node) : true) return slotMark([child]);
     return plain(node);
   }
-  if (link === undefined && node.type === 'element' && LIST_TAGS.has(node.tagName)) return slotMark([at.added(node)]);
+  if (link === undefined && node.type === 'element' && LIST_TAGS.has(node.tagName)) return slotMark([at.added(listTag(node))]);
+  if (leadsHere(node, at) && onlyEnscribes(node, tag)) return slotMark([at.added(addedCopy(node))]);
   if (node.type !== 'element' && node.type !== 'root') return plain(node);
   return { ...plainShell(node), children: (node.children ?? []).map((c) => copyOf(c, tag, at)) };
+}
+
+/** Whether a link on the page leads to this element, by an id the author's tag does not carry. */
+function leadsHere(node, at) {
+  const id = node.type === 'element' ? node.properties?.id : undefined;
+  return id !== undefined && at.reached.has(String(id)) && String(id) !== at.ownId;
+}
+
+/** Whether HTML holds only what Enscribe made for the tag: nothing of a child's, and no list. */
+function onlyEnscribes(node, tag) {
+  const link = linkOf(node);
+  if (link !== undefined && link !== tag) return false;
+  if (node.type === 'element' && LIST_TAGS.has(node.tagName)) return false;
+  return (node.children ?? []).every((c) => onlyEnscribes(c, tag));
+}
+
+/** The ids the page's links lead to (`href="#…"`), each as the link writes it and with its `%` escapes read. */
+function linkTargets(page) {
+  const ids = new Set();
+  const walk = (node) => {
+    const place = node.type === 'element' && node.tagName === 'a' ? placeOfHref(node.properties?.href) : null;
+    if (place !== null) for (const spelling of spellingsOf(place)) ids.add(spelling);
+    for (const c of node.children ?? []) walk(c);
+  };
+  walk(page);
+  return ids;
 }
 
 /** A copy of HTML as Enscribe made it, without the links. */
@@ -188,11 +220,16 @@ export function compartmentStylesheets(compartment, { stylesheet, katexCss }) {
   return [stylesheet, ...(katexCss && holdsMath(compartment) ? [katexCss] : [])];
 }
 
-/** A copy of a list, each element at its top marked as Enscribe's (`data-emd-added`), so a second reading skips it. */
-function addedCopy(list) {
-  const copy = plain(list);
+/** A copy of HTML Enscribe adds as a child, marked as Enscribe's (`data-emd-added`), so a second reading skips it. */
+function addedCopy(node) {
+  const copy = plain(node);
   copy.properties = { ...copy.properties, dataEmdAdded: '' };
   return copy;
+}
+
+/** The list tag Enscribe adds for a list the author placed no tag for, marked, holding the list. */
+function listTag(list) {
+  return { type: 'element', tagName: VOCABULARY[LIST_TAGS.get(list.tagName)].html_name, properties: { dataEmdAdded: '' }, children: [addedCopy(list)] };
 }
 
 /** A place in a compartment where a slot stands, showing these children; neighbours become one slot (slotsOf). */

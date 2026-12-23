@@ -122,6 +122,9 @@ and the date. The commit log is the record of every change.
 - `enscribe build paper.html` writes the built file of an article written in HTML: the file as written, with
   Enscribe's parts written into its tags, and `default.css` beside it. A browser shows it whole with no JavaScript.
   `--fragment` gives the page the same document written in `.emd` gives.
+- In a document written in HTML, a note's arrow back in the list of notes leads to the note's number in the text, in a
+  browser and in a built file with JavaScript off. Before, it led nowhere. A theme styles that number with an ordinary
+  rule, `sup[data-note-id]`, as on a page made from the shorthand.
 - A document written in HTML loads Enscribe's library with two lines: `dist/default.css` in its head and
   `dist/enscribe-elements.js`, which loads the library and calls `enscribe.defineElements()`. Before, an author copied
   the library and the stylesheet from two folders of the package and wrote the call. The package's `dist/` now holds
