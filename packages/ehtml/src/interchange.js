@@ -10069,7 +10069,7 @@ export const INTERCHANGE = deepFreeze({
       "choices": {
         "citation-style": {
           "follows": "citation-style",
-          "default": "authoryear",
+          "default": "apa",
           "unmatched": "authoryear",
           "message": "The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written.",
           "options": {
@@ -10093,31 +10093,6 @@ export const INTERCHANGE = deepFreeze({
                       "name": "biblio-style",
                       "op": "=",
                       "value": "apa",
-                    },
-                  ],
-                },
-              },
-            },
-            "ieee": {
-              "description": "biblatex-ieee's style (`ieee`)",
-              "for": [
-                "ieee",
-              ],
-              "writes": "Meta[key=biblio-style][biblio-style=ieee]",
-              "selectors": {
-                "writes": {
-                  "name": "Meta",
-                  "classes": [],
-                  "attrs": [
-                    {
-                      "name": "key",
-                      "op": "=",
-                      "value": "biblio-style",
-                    },
-                    {
-                      "name": "biblio-style",
-                      "op": "=",
-                      "value": "ieee",
                     },
                   ],
                 },
@@ -10149,13 +10124,8 @@ export const INTERCHANGE = deepFreeze({
               },
             },
             "authoryear": {
-              "description": "biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load",
-              "for": [
-                "chicago-author-date",
-                "chicago",
-                "author-year",
-                "inline-author-year",
-              ],
+              "description": "biblatex's own author-year style (`authoryear`), written for a style biblatex has none of",
+              "for": [],
               "writes": "Meta[key=biblio-style][biblio-style=authoryear]",
               "selectors": {
                 "writes": {
@@ -10171,31 +10141,6 @@ export const INTERCHANGE = deepFreeze({
                       "name": "biblio-style",
                       "op": "=",
                       "value": "authoryear",
-                    },
-                  ],
-                },
-              },
-            },
-            "numeric": {
-              "description": "biblatex's own numeric style (`numeric`)",
-              "for": [
-                "numbered",
-              ],
-              "writes": "Meta[key=biblio-style][biblio-style=numeric]",
-              "selectors": {
-                "writes": {
-                  "name": "Meta",
-                  "classes": [],
-                  "attrs": [
-                    {
-                      "name": "key",
-                      "op": "=",
-                      "value": "biblio-style",
-                    },
-                    {
-                      "name": "biblio-style",
-                      "op": "=",
-                      "value": "numeric",
                     },
                   ],
                 },
