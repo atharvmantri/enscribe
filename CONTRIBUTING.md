@@ -37,7 +37,7 @@ recording it in the spec.
 | `notes/audits/deep-drift-audit-design.md` | Governance/Spec (process) | The deep-drift-audit method — how to run a whole-repo, read-only, verify-against-code, report-only three-way (code ⇄ spec ⇄ taxonomy) drift audit. |
 | `ROADMAP.md` | Roadmap | The high-level plan: the releases the work moves through and what each aims at, plus current position. No per-item detail — individual items live in GitHub Issues. |
 | `STATUS.md` | Status | Capability checklist: what works today, what is planned. No changelog. |
-| `CHANGELOG.md` | Release notes | What each published version changes for someone who installs it, one entry per version, written when it is published. The commit log stays the record of every change. |
+| `CHANGELOG.md` | Release notes | What each version changes for someone who installs it. A change adds its line under "Unreleased" when it is made; at a release, that section gets the version and the date. The commit log stays the record of every change. |
 | `docs-source/*.emd` | User docs | User-facing how-to, rendered to the docs site by `docs-site/build.js`: the Quickstart, the Authoring Guide, and the Enscribe HTML (eHTML) Reference. Working examples, each demonstrated by a test fixture. The specs hold *intended design*; this tier holds *how-to*. |
 | Coverage gallery (`docs-site/gen-gallery.js` + `gallery-non-vocab.js`) | Completeness | The project's *completeness* surface and authoring catalog. **Inclusion rule: every construct an author writes, and only those** — "would an author ever write this?" Vocab elements via their `shorthand_examples`, plus the curated non-vocabulary supplement (`gallery-non-vocab.js`, for Enscribe shorthand constructs like `<list>` with no vocab entry). **Generated output an author never writes is excluded** (`authoring: output-only`, e.g. `<note-list>` — notes auto-collect into it). A new construct isn't done until it has a gallery cell; a non-authored output element must not appear. |
 | GitHub Issues | Open work | ALL open work — bugs, enhancements, features, open questions — grouped by milestone and label. The home for open-work detail. (Not a repo file.) |
@@ -145,7 +145,7 @@ Each subsystem's blueprint:
 - Open work of any kind, with detail → [GitHub Issues](https://github.com/enscribejs/enscribe/issues), by milestone and label. Nowhere else.
 - The build sequence and current position → `ROADMAP.md`. Nowhere else.
 - What is true now / what is built → `STATUS.md` checklist.
-- What a published version changed for someone who installs it → `CHANGELOG.md`.
+- What a version changes for someone who installs it → `CHANGELOG.md`, under "Unreleased" until the release.
 - What is being worked on now → the active GitHub milestone.
 - Test count, vocabulary count, etc. → no document. Run `npm run verify`.
 
@@ -196,7 +196,9 @@ slice is not done until code and documentation agree.
 >
 > 3. **STATUS.** Flip the relevant `STATUS.md` checkbox for any capability that
 >    shipped, and confirm the checklist still matches reality. STATUS is a
->    capability checklist, not a changelog — the commit log is the changelog.
+>    capability checklist, not a changelog — the commit log records every change. A change
+>    that a person who installs Enscribe would notice adds its line under "Unreleased" in
+>    `CHANGELOG.md` (see "Versions").
 >
 > 4. **User docs.** Did this slice ship or change a *user-facing* feature or add a
 >    new authoring construct? It is not done until a docs-site page covers it (the
@@ -244,6 +246,13 @@ follow again. Setting a version makes no commit and no tag (`.npmrc`), and leave
 **The packages are published together and name each other exactly.** The command asks for its own version of the
 engine and of the vocabulary, and the engine for its own version of the vocabulary, so an install never mixes two.
 They are published in that order reversed: the vocabulary, the engine, the command.
+
+**The changelog is written with each change and named at the release.** A branch that changes something a person
+who installs Enscribe would notice adds one line under "Unreleased" in `CHANGELOG.md`: what changes for that person,
+and what it was before. At a release, the person who publishes reads that section, corrects it, and gives it the
+version and the date; a new, empty "Unreleased" section then goes above it. `.gitattributes` gives `CHANGELOG.md` the
+`merge=union` attribute, so two branches that add lines under one heading merge without stopping. Where two branches
+change the same line, the merge keeps both versions of it, one after the other, and the release's reading keeps one.
 
 ## Maintenance
 

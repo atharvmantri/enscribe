@@ -1,8 +1,15 @@
 # Changelog
 
-What each published version of `@enscribejs/cli`, `@enscribejs/enscribe` and `@enscribejs/ehtml` changes
-for someone who installs it: one entry per version, written when the version is published. The commit
-log is the record of every change.
+What each version of `@enscribejs/cli`, `@enscribejs/enscribe` and `@enscribejs/ehtml` changes for
+someone who installs it. A change that such a person would notice adds its line under "Unreleased", in the
+same branch as the change. At a release, the person who publishes reads that section, corrects it, and
+gives it the version and the date. The commit log is the record of every change.
+
+## Unreleased
+
+### New
+
+### Changed
 
 ## 0.5.1 — 2026-12-15
 

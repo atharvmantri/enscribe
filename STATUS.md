@@ -4,8 +4,9 @@ A capability checklist: what enscribe can do today, and what is planned
 but not yet built. Checked items work and are tested; unchecked items are
 intended but not started.
 
-This file records **state, not history**. It is not a changelog — the
-commit log is the changelog (`git log`). It is not an explanation — for
+This file records **state, not history**. It is not a changelog: the
+commit log records every change (`git log`), and `CHANGELOG.md` says what each
+version changes for someone who installs it. It is not an explanation — for
 *why* the project exists read `README.md` and `DESIGN.md`; for the
 architecture, `notes/specs/`. Open work is tracked in
 [GitHub Issues](https://github.com/enscribejs/enscribe/issues); the release
