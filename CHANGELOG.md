@@ -212,6 +212,8 @@ change.
   written with the code sign; before, a width went into the file as typed, and the language was lost. Exporting to
   JATS writes the code of a Markdown fence and the rows of a table that loads a file or is written in JSON or YAML;
   before, both were missing.
+- A link inside a minipage to an id of the box (`<a href=#section-2>` beside `<section #section-2>`) leads to it.
+  Before, the box renamed the id for the page, as it does every id in it, and the link led nowhere.
 
 ## 0.5.1 — 2026-12-15
 
