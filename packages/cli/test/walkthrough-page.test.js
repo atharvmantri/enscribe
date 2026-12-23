@@ -14,9 +14,9 @@
 // command itself also runs, in process, and must print and write the same: the path here cannot drift
 // from the command's in a run of the gate.
 //
-// The page also says which Node.js the command needs, and so does the README; both are held to the
-// minimum the three packages state (`engines`), as are the workflows that test and deploy. GitHub's test
-// run is held to the Pandoc that made the stored trees.
+// The page also says which Node.js the command needs, and so does the README: scripts/follow-version.mjs
+// writes the floor there, and check:versions holds it (#709, #738). GitHub's test run is held to the Pandoc
+// that made the stored trees.
 //
 // A listing is held whole, or, marked `excerpt`, line by line: each of its lines is a line of the
 // output, in order. Printed lines are compared line by line with their spacing collapsed (the reporter

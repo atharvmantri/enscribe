@@ -500,7 +500,8 @@ export function buildCitationIndex(tree, file, options = {}) {
     }
     const configured = file?.data?.[ENSCRIBE_CONFIG]?.get('citation-style');
     // C1 (#436, #492): a style is one citation-js has (lib/citation-styles.js asks its register). A name it does not
-    // have would otherwise render the default with no word; it is warned through the seam like every warned-default
+    // have would make citation-js throw (since 0.8; before, it rendered the default with no word); it is warned through
+    // the seam like every warned-default
     // (#401), naming the styles citation-js has, and the default applies: the bibliography still renders. An unset
     // value is never "wrong", so only an explicit `configured` is checked.
     if (configured != null && !isCitationStyle(configured)) {

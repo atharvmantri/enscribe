@@ -59,7 +59,7 @@ for (const path of packages) {
 follow('packages/enscribe/src/shell/emit-shell.js', /(\/npm\/@enscribejs\/enscribe@)([^/']*)(\/')/g, "the engine's web address");
 follow('CITATION.cff', /^(version: )(.*)()$/gm, 'the version to cite');
 for (const path of ['README.md', 'docs-source/bring-your-document/index.emd']) follow(path, /(Node\.js )(\d+(?:\.\d+)*)( or later)/g, 'the Node it asks for', floorInWords);
-for (const path of ['.github/workflows/test.yml', '.github/workflows/static.yml']) follow(path, /^(\s*node-version: *')([^'\s]*)(')$/gm, 'the Node it runs on, quoted (YAML would read 22.10 as 22.1)', floorInWords);
+for (const path of ['.github/workflows/test.yml', '.github/workflows/static.yml']) follow(path, /^(\s*node-version:\s*)(\S+)()$/gm, 'the Node it runs on, quoted (YAML would read 22.10 as 22.1)', `'${floorInWords}'`);
 
 // The lock file repeats each package's version and what it asks for. npm writes it, from the files above.
 if (!CHECK) {

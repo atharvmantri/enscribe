@@ -66,12 +66,11 @@ export function getAbcjsJs() {
 // unlike mermaid, whose only no-browser path is async and young (findings §Q2),
 // which is why mermaid stays live-only and its staticRenderer is permanently null.
 //
-// jsdom version pin (^25). jsdom is held at v25 — the last major requireable
-// under CommonJS `require()`. jsdom 26+ pulls in @asamuzakjp/css-color, which
-// eagerly `require()`s the ESM-only @csstools/css-calc; under Node's CommonJS
-// loader (before require(esm) is unflagged) that throws ERR_REQUIRE_ESM at load.
-// A synchronous renderer needs a synchronous `require`, so v25 is the pin.
-// Revisit when the toolchain's Node makes require(esm) the default.
+// jsdom 28 and the Node floor. jsdom 26 and later `require()` ES modules (for
+// example html-encoding-sniffer's @exodus/bytes), which Node allows from 22.12,
+// where require(esm) needs no flag. That is one reason the Node floor is 22.12
+// (`engines.node` in the root package.json, #738): below it this `require`
+// throws ERR_REQUIRE_ESM, and a page whose music is drawn at build time stops.
 //
 // jsdom scoping. One jsdom window + one abcjs module are created lazily and
 // memoized (the cost is paid once, on first static render — skip / live never

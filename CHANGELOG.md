@@ -79,8 +79,8 @@ and the date. The commit log is the record of every change.
   accepted in silence; the page shows APA, as it did. The default's name is `apa` where it was `chicago-author-date`,
   and the settings gear offers the three. The LaTeX export writes the style the page shows: biblatex's `apa` for a
   document with no style, or with a name citation-js does not have, where it wrote `authoryear`, `ieee` or `numeric`.
-- Enscribe needs Node.js 22.12 or later. Before, it asked for Node.js 22; on an older Node 22, npm now warns at install
-  that the packages ask for a newer one.
+- Enscribe needs Node.js 22.12 or later. Before, it asked for Node.js 22. On an older Node 22, npm warns at install that
+  the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
 - A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
   read. Before, the entry was fetched while the page was made.
 
