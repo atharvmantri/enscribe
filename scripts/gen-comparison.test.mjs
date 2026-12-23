@@ -125,7 +125,7 @@ test('under the table, each need has a heading with its address and a table of t
   assert.match(region, /\| Tool \| Grade \| Why, and where we read it \|/);
   assert.match(region, /\| Alpha \| Yes \| You write \.alpha files\. <a https:\/\/alpha\.example\/docs\/text \\\| Its documentation>, read 18 December 2026\. \|/);
   assert.match(region, /\| Beta \| Partly \| Its text format is marked beta\./);
-  assert.match(region, /\| Enscribe \| Partly \| You export to LaTeX, and LaTeX makes the PDF\. See <a what-works#ww-pdf \\\| What Works Today>, row “PDF”\. \|/);
+  assert.match(region, /\| Enscribe \| Partly \| You export to LaTeX, and LaTeX makes the PDF\. Not planned\. See <a what-works#ww-pdf \\\| What Works Today>, row “PDF”\. \|/);
 });
 
 test('the region goes between the marked lines, and the page outside them is kept as written', () => {
@@ -201,7 +201,7 @@ test('the addresses are those of the rows the page shows: none from a row in a c
 });
 
 test('each mark says whose mark it is, for a reader who hears the page (review E5)', () => {
-  assert.match(regionOf(readComparison(GOOD)), /<a href=#cmp-pdf title="Beta: yes" \\\| ✓>/);
+  assert.match(regionOf(readComparison(GOOD)), /"<a href=#cmp-pdf title=""Beta: yes"" \| ✓>"/);
 });
 
 test('a stale page is told with its first difference (review A11)', () => {

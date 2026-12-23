@@ -36,7 +36,11 @@ export const BEGIN = '<!-- BEGIN generated: comparison (scripts/gen-comparison.m
 export const END = '<!-- END generated: comparison -->';
 
 const ENSCRIBE = 'Enscribe';
-const GRADES = { yes: { mark: '✓', word: 'Yes' }, partly: { mark: '◐', word: 'Partly' }, no: { mark: '✗', word: 'No' } };
+// Each grade's word. Its mark stands in the data file (`marks:`), so another sign is a change of data (reply 17).
+const GRADES = { yes: { word: 'Yes' }, partly: { word: 'Partly' }, no: { word: 'No' } };
+// A character that would end a mark's CSV cell or the tag it stands in.
+const ENDS_A_CELL = /[,"|<>]/;
+const ISSUES = 'https://github.com/enscribejs/enscribe/issues/';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const IS_ID = /^[a-z0-9-]+$/;
 const IS_WEB_ADDRESS = /^https?:\/\/[^\s|<>]+$/;
@@ -58,6 +62,7 @@ const isDate = (d) => {
 export function readComparison(text) {
   const data = yaml.load(text, { schema: yaml.CORE_SCHEMA }) ?? {};
   return {
+    marks: data.marks && typeof data.marks === 'object' ? data.marks : null,
     needs: Array.isArray(data.needs) ? data.needs : [],
     tools: (Array.isArray(data.tools) ? data.tools : []).map((t) => ({ ...t, cells: t.cells ?? {} })),
   };
@@ -100,6 +105,13 @@ const inOrder = (tools) => [...tools.filter((t) => t.name === ENSCRIBE), ...tool
  */
 export function problemsOf(data, addresses) {
   const problems = [];
+  if (!Object.keys(GRADES).every((g) => typeof data.marks?.[g] === 'string' && data.marks[g] !== '')) {
+    problems.push('the file gives no mark for yes, partly or no (`marks:`)');
+  } else {
+    for (const g of Object.keys(GRADES)) {
+      if (ENDS_A_CELL.test(data.marks[g])) problems.push(`the mark for ${g} holds a character that would end its cell or its tag: ${data.marks[g]}`);
+    }
+  }
   if (!data.needs.length) problems.push('the file lists no needs');
   const ids = new Set();
   for (const need of data.needs) {
@@ -132,6 +144,13 @@ export function problemsOf(data, addresses) {
       if (tool.name === ENSCRIBE) {
         if (!cell.works) problems.push(`${at}: the cell names no row of "What Works Today"`);
         else if (!addresses.has(cell.works)) problems.push(`${at}: "What Works Today" has no row with the address ${cell.works}`);
+        const graded = cell.grade === 'partly' || cell.grade === 'no';
+        if (graded && cell.planned === undefined) {
+          problems.push(`${at}: a cell graded ${cell.grade} says what is planned: \`planned: none\`, or the issues by number`);
+        } else if (graded && cell.planned !== 'none' && !(Array.isArray(cell.planned) && cell.planned.length && cell.planned.every((n) => Number.isInteger(n) && n > 0))) {
+          problems.push(`${at}: \`planned\` is \`none\`, or issue numbers: ${[].concat(cell.planned).join(', ')}`);
+        }
+        if (cell.grade === 'yes' && cell.planned !== undefined) problems.push(`${at}: a cell graded yes says nothing of what is planned`);
         continue;
       }
       if (!cell.source) problems.push(`${at}: the cell has no source`);
@@ -176,24 +195,42 @@ const inCell = (words) => String(words).replace(/\|/g, '\\|');
  * @param {Map<string, string>} [rows] - the rows of "What Works Today", whose words an Enscribe reason names
  * @returns {string}
  */
+/**
+ * What is planned for an Enscribe cell graded partly or no, in words (documentation.md, "The comparison page"): the
+ * one source of the cell's note and of its reason's words, so the two cannot disagree. null for any other cell.
+ * @param {object} cell
+ * @param {string} bar - the bar of each link, as its place needs it (`\\|` in a Markdown table's cell)
+ */
+function plannedWords(cell, bar) {
+  if (cell?.grade !== 'partly' && cell?.grade !== 'no') return null;
+  if (!Array.isArray(cell.planned) || cell.planned.length === 0) return 'Not planned.';
+  return `Planned: ${cell.planned.map((n) => `<a ${ISSUES}${n} ${bar} #${n}>`).join(', ')}.`;
+}
+
+/** A CSV cell: quoted when it holds a quote, a comma or a line break, its quotes doubled, as in any CSV file. */
+const csvCell = (text) => (/[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text);
+
 export function regionOf(data, rows = new Map()) {
   const tools = inOrder(data.tools);
   const out = [datesSentence(readDates(data))].filter(Boolean);
   const versions = tools.filter((t) => t.version).map((t) => t.version);
   if (versions.length) out.push(`The versions we read: ${versions.join('; ')}.`);
 
-  const link = (need, words, title) => `<a href=#cmp-${need.id}${title ? ` title="${title}"` : ''} \\| ${words}>`;
-  const table = [
-    `| What you need | ${tools.map((t) => t.name).join(' | ')} |`,
-    `|---|${tools.map(() => '---').join('|')}|`,
-    ...data.needs.map((need) => `| ${link(need, need.row)} | ${tools.map((t) => {
+  // The main table, in CSV, in a minipage, which collects the notes of Enscribe's cells at its own foot (reply 17).
+  const mark = (grade) => (grade ? data.marks?.[grade] ?? '?' : '?');
+  const link = (need, words, title) => `<a href=#cmp-${need.id}${title ? ` title="${title}"` : ''} | ${words}>`;
+  const tableRows = [
+    ['What you need', ...tools.map((t) => t.name)],
+    ...data.needs.map((need) => [link(need, need.row), ...tools.map((t) => {
       // The mark is a sign; its title says, to a reader who hears the page, whose mark it is and what it means.
-      const grade = Object.hasOwn(GRADES, t.cells[need.id]?.grade) ? t.cells[need.id].grade : null;
-      return link(need, grade ? GRADES[grade].mark : '?', grade ? `${t.name}: ${grade}` : null);
-    }).join(' | ')} |`),
-    `| Number of ✓ | ${tools.map((t) => data.needs.filter((n) => t.cells[n.id]?.grade === 'yes').length).join(' | ')} |`,
+      const cell = t.cells[need.id];
+      const grade = Object.hasOwn(GRADES, cell?.grade) ? cell.grade : null;
+      const planned = t.name === ENSCRIBE ? plannedWords(cell, '|') : null;
+      return link(need, mark(grade), grade ? `${t.name}: ${grade}` : null) + (planned ? `<note | ${planned}>` : '');
+    })]),
+    [`Number of ${mark('yes')}`, ...tools.map((t) => String(data.needs.filter((n) => t.cells[n.id]?.grade === 'yes').length))],
   ];
-  out.push(table.join('\n'));
+  out.push(['<minipage #mp:comparison -numbered>', '<table csv +parse-text>', ...tableRows.map((r) => r.map(csvCell).join(',')), '</table>', '</minipage>'].join('\n'));
 
   out.push('<# Why each tool has its mark #>');
   for (const need of data.needs) {
@@ -204,7 +241,9 @@ export function regionOf(data, rows = new Map()) {
       const where = tool.name === ENSCRIBE
         ? `See <a what-works#${cell.works} \\| What Works Today>, row “${inCell(rows.get(cell.works) ?? cell.works)}”.`
         : `<a ${cell.source} \\| Its documentation>, read ${inWords(cell.read)}.`;
-      lines.push(`| ${tool.name} | ${GRADES[cell.grade]?.word ?? '?'} | ${inCell(cell.reason)} ${where} |`);
+      // An Enscribe cell graded partly or no: the words of its note, from the same field (plannedWords).
+      const planned = tool.name === ENSCRIBE ? plannedWords(cell, '\\|') : null;
+      lines.push(`| ${tool.name} | ${GRADES[cell.grade]?.word ?? '?'} | ${inCell(cell.reason)} ${planned ? `${planned} ` : ''}${where} |`);
     }
     out.push(lines.join('\n'));
   }
