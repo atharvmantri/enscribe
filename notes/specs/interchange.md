@@ -864,22 +864,24 @@ without it, with the attribute `starred` (`true`); from any other reader a class
 in `*` stays as it is. A selector names no class with a `*` in it, which would read as a
 wildcard. So `Div.remark` meets a starred `remark` too, and `starred` says it is one:
 the attribute is a fact, and each row gives it its meaning (`numbered=false`).
-A table whose reader prints, at the head of a theorem-like environment's block, the word
-the author's `\newtheorem` gives it declares it, `statement-words: true` (the LaTeX
-table; Pandoc's LaTeX reader prints the word and the number in bold). Read by such a
-table, a block of one class that is no statement of Enscribe's (seen without its star),
-whose first paragraph opens, in bold or in italics, with the word one of Enscribe's
-statements prints (the engine's statement words: `Theorem`, `Lemma`, `Corollary`,
-`Proposition`, `Definition`, `Example`, `Remark`), is seen with that statement's name as
-its class: `\newtheorem{thm}[prop]{Theorem}` gives a block of class `thm` headed
-"**Theorem 2.**", seen as `Div.theorem`, so the statement's rows read it as they read an
-environment of that name (#905). A block of a statement's own name is seen by its name,
-whatever it prints: a proof's title takes the place of its word (amsthm prints
+A table whose reader gives a theorem-like environment's block the environment's name as its
+class, and prints at its head the word the author's `\newtheorem` line gives it, declares
+it, `statement-words: true` (the LaTeX table; Pandoc's LaTeX reader prints the word and a
+number in bold). Read by such a table, a block of one class that is no statement of
+Enscribe's (seen without its star) is seen with a statement's name as its class where the
+source declares that environment with that statement's word (the engine's statement words:
+`Theorem`, `Lemma`, `Corollary`, `Proposition`, `Definition`, `Example`, `Remark`), and with
+`starred` where its `\newtheorem` line is starred, as LaTeX numbers no such statement:
+`\newtheorem{thm}[prop]{Theorem}` gives a block of class `thm`, seen as `Div.theorem`, so
+the statement's rows read it as they read an environment of that name (#905). The view reads
+the declaration, not the head: a box an author opens with `\textbf{Example.}` is the box it
+is. The source's lines are those of the main file and the files it reads in ("The LaTeX
+table"); an environment declared in a package of the author's own (`\usepackage{mymacros}`),
+which the importer does not read, is not seen so. A block of a statement's own name is seen
+by its name, whatever it prints: a proof's title takes the place of its word (amsthm prints
 "*Of the claim.*"), and an author may print a word of another language under Enscribe's
-names. Only Enscribe's English words are read (reply 29-67). So the rows that know a
-kind by its environment's name stay: a titled proof prints no word of its kind, and the
-word is a second way to see a kind, not the only one (measured on the stored trees, the
-report of `latex-theorem-word`).
+names. Only Enscribe's English words are read (reply 29-67). So the rows that know a kind by
+its environment's name stay, and the word is a second way to see a kind, not the only one.
 An entry of the document's metadata is a node named `Meta` whose attribute `key` is
 the entry's key (`Meta[key=title]`), and whose value, where it is one word or one
 line, is the attribute of the entry's own name (`Meta[key=biblio-style][biblio-style=apa]`),
@@ -2451,16 +2453,22 @@ entry of Pandoc's log (below).
   a number for an author's `\newtheorem*{remark}` too, and gives the same tree as for
   `\newtheorem{remark}` (measured), so such a remark comes back numbered.
   Enscribe counts theorems, lemmas, corollaries and propositions in one series, and
-  definitions and examples each in a series of its own, through the whole document (the
-  engine's counters). An author's `\newtheorem` lines say how LaTeX counts them:
+  definitions, examples and remarks each in a series of its own, through the whole document
+  (the engine's counters). An author's `\newtheorem` lines say how LaTeX counts them:
   `\newtheorem{thm}[prop]{Theorem}` in the series of `prop`, `\newtheorem{thm}{Theorem}`
   in a series of its own, `\newtheorem{thm}{Theorem}[section]` again in each section. The
-  importer reads those lines from the source, with the parser of "Restated forms", and
-  each one's kind by its word, as the view does. Where they count the kinds they declare
-  otherwise than Enscribe does, the run says so once, naming the lines
-  (`latex-statement-counters`): a statement's number on the page can then differ from
-  the one LaTeX printed. A starred declaration counts nothing, and a word that is no
-  statement's is no kind. How an author could choose the counters is #528.
+  importer reads those lines from the source, with the parser of "Restated forms", and with
+  them aliascnt's `\newaliascnt{lemma}{theorem}`, by which `\newtheorem{lemma}[lemma]{Lemma}`
+  counts in the theorems' series. A line's kind is its environment's name, where that is a
+  statement's, else its word's; a line of any other word is no kind, but it counts in its
+  series all the same, and a starred line counts nothing. A series differs from Enscribe's
+  when it starts again in each section, when it counts with a counter that is no line's
+  (`[equation]`), when it holds a line of no kind (a claim in the theorems' series: LaTeX's
+  next theorem is one higher), when its kinds are not all of one of Enscribe's series, or
+  when a kind of it shares Enscribe's series with a kind of another. The run says so once,
+  naming each line of a series that differs (`latex-statement-counters`): a statement's
+  number on the page can then differ from the one LaTeX printed. How an author could choose
+  the counters is #528.
   A starred environment (`theorem*`) is one LaTeX does not number; the export writes one
   for a statement the page does not number (a `remark`, by default). Its block is seen as
   its element's class with `starred` ("Selectors"), and its row, a case of its element's
