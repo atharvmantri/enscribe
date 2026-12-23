@@ -755,6 +755,7 @@ extends: pandoc              # optional; see "extends" below
 reader: markdown-smart                    # optional, with extends; see "reader" below
 labels: { 'fig-': 'fig:', … }             # optional, with extends; see "labels" below
 starred: true                             # optional, with extends; see "Selectors" below
+statement-words: true                     # optional, with extends; see "Selectors" below
 numbered-outputs: [ … ]                   # optional, with extends; see "The R Markdown table" below
 text: [Str, Space, SoftBreak]             # optional, without extends: the kinds of the format's text, which need no row
 frames:                      # where an example sits, per direction; {example} occurs once
@@ -863,6 +864,24 @@ without it, with the attribute `starred` (`true`); from any other reader a class
 in `*` stays as it is. A selector names no class with a `*` in it, which would read as a
 wildcard. So `Div.remark` meets a starred `remark` too, and `starred` says it is one:
 the attribute is a fact, and each row gives it its meaning (`numbered=false`).
+A table whose reader gives a theorem-like environment's block the environment's name as its
+class, and prints at its head the word the author's `\newtheorem` line gives it, declares
+it, `statement-words: true` (the LaTeX table; Pandoc's LaTeX reader prints the word and a
+number in bold). Read by such a table, a block of one class that is no statement of
+Enscribe's (seen without its star) is seen with a statement's name as its class where the
+source declares that environment with that statement's word (the engine's statement words:
+`Theorem`, `Lemma`, `Corollary`, `Proposition`, `Definition`, `Example`, `Remark`), and with
+`starred` where its `\newtheorem` line is starred, as LaTeX numbers no such statement:
+`\newtheorem{thm}[prop]{Theorem}` gives a block of class `thm`, seen as `Div.theorem`, so
+the statement's rows read it as they read an environment of that name (#905). The view reads
+the declaration, not the head: a box an author opens with `\textbf{Example.}` is the box it
+is. The source's lines are those of the main file and the files it reads in ("The LaTeX
+table"); an environment declared in a package of the author's own (`\usepackage{mymacros}`),
+which the importer does not read, is not seen so (#922). A block of a statement's own name is seen
+by its name, whatever it prints: a proof's title takes the place of its word (amsthm prints
+"*Of the claim.*"), and an author may print a word of another language under Enscribe's
+names. Only Enscribe's English words are read (reply 29-67). So the rows that know a kind by
+its environment's name stay, and the word is a second way to see a kind, not the only one.
 An entry of the document's metadata is a node named `Meta` whose attribute `key` is
 the entry's key (`Meta[key=title]`), and whose value, where it is one word or one
 line, is the attribute of the entry's own name (`Meta[key=biblio-style][biblio-style=apa]`),
@@ -879,8 +898,10 @@ with it. A `SkippedContent` also has `contents`, the whole of what it holds, tri
 keyed by it matches one exact line (`\setcounter{secnumdepth}{-\maxdimen}`, Pandoc's
 template's). A `MacroAlreadyDefined` has `command` too, the command it names. A comment of a
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
-named `Comment`, and the words of a `\footnotetext` Pandoc drops, which the importer finds by
-Pandoc's own count, a node named `NoteWordsDropped` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
+named `Comment`, the words of a `\footnotetext` Pandoc drops, which the importer finds by
+Pandoc's own count, a node named `NoteWordsDropped`, and each `\newtheorem` line whose series
+is not Enscribe's, which the importer reads from the source, a node named `StatementCounters`
+(its `contents` the line as written; "The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
 log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
 `UnreadDrawing`, `LostParagraph`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
@@ -1136,11 +1157,11 @@ written once, and a convention of Quarto's once. The rules:
   file keeps that file's frames, and the compiled row names the file it comes from;
 - `limit: reader` is allowed only in a file that extends another or is extended:
   a format with a direct converter (JATS) has no outside reader;
-- `reader`, `labels`, `starred` and `numbered-outputs` are a file's own: only a file
+- `reader`, `labels`, `starred`, `statement-words` and `numbered-outputs` are a file's own: only a file
   that extends another has them, and none is inherited, from the file it extends or
   any further: a file that reads as another does names its reader again. `labels` is a
   map ("`labels`"), the word `target`, or a list of the two in that order, the map named
-  by its table (`[quarto, target]`); `starred` is `true` ("Selectors").
+  by its table (`[quarto, target]`); `starred` and `statement-words` are `true` ("Selectors").
 - `text`, the kinds of a format's text, is the base file's: it is inherited along the
   chain, since a format read through Pandoc's tree has Pandoc's text ("The table of
   Pandoc's tree").
@@ -2464,9 +2485,12 @@ entry of Pandoc's log (below).
   title its name, as content (#850); what
   Pandoc printed is taken in, and the italics Pandoc gives a statement in amsthm's plain
   style. `proof` is `<proof>`, its title its name, and Pandoc's closing box taken in;
-  a title holding a reference keeps it. An environment of a name no
-  row knows (a theorem-like block: Pandoc prints a name and a number in bold at its
-  head) keeps its printed text, as any block Pandoc's table does not keep, and loses its
+  a title holding a reference keeps it. An environment the author named otherwise is
+  read by the word Pandoc printed at its head ("Selectors", `statement-words`; #905):
+  `\newtheorem{thm}[prop]{Theorem}` makes a `<theorem>`, its label its id, and a
+  reference to it reaches it. An environment of a name no
+  row knows, whose head prints no statement's word (a theorem-like block: Pandoc prints a name and a number in bold at its
+  head), keeps its printed text, as any block Pandoc's table does not keep, and loses its
   label; its row's line names the environment (`conjecture`), so a reference to it,
   which shows Enscribe's missing-target mark, is explained. A name Enscribe has no element
   for joins the table only where real papers use it (ruled 2026-12-12).
@@ -2477,6 +2501,23 @@ entry of Pandoc's log (below).
   point in its text), so the rule leaves it unnumbered. Pandoc prints
   a number for an author's `\newtheorem*{remark}` too, and gives the same tree as for
   `\newtheorem{remark}` (measured), so such a remark comes back numbered.
+  Enscribe counts theorems, lemmas, corollaries and propositions in one series, and
+  definitions, examples and remarks each in a series of its own, through the whole document
+  (the engine's counters). An author's `\newtheorem` lines say how LaTeX counts them:
+  `\newtheorem{thm}[prop]{Theorem}` in the series of `prop`, `\newtheorem{thm}{Theorem}`
+  in a series of its own, `\newtheorem{thm}{Theorem}[section]` again in each section. The
+  importer reads those lines from the source, with the parser of "Restated forms", and with
+  them aliascnt's `\newaliascnt{lemma}{theorem}`, by which `\newtheorem{lemma}[lemma]{Lemma}`
+  counts in the theorems' series. A line's kind is its environment's name, where that is a
+  statement's, else its word's; a line of any other word is no kind, but it counts in its
+  series all the same, and a starred line counts nothing. A series differs from Enscribe's
+  when it starts again in each section, when it counts with a counter that is no line's
+  (`[equation]`), when it holds a line of no kind (a claim in the theorems' series: LaTeX's
+  next theorem is one higher), when its kinds are not all of one of Enscribe's series, or
+  when a kind of it shares Enscribe's series with a kind of another. The run says so once,
+  naming each line of a series that differs (`latex-statement-counters`): a statement's
+  number on the page can then differ from the one LaTeX printed. How an author could choose
+  the counters is #528.
   A starred environment (`theorem*`) is one LaTeX does not number; the export writes one
   for a statement the page does not number (a `remark`, by default). Its block is seen as
   its element's class with `starred` ("Selectors"), and its row, a case of its element's
@@ -2819,9 +2860,9 @@ importer, and the one function that writes an imported tree as source (what `imp
 row of a table that extends Pandoc's (the Quarto table) is run the same way, through
 the importer reading by that table; the guard runs the table's own rows, and the rows
 it inherits in the table they come from ("`extends`"). A row keyed by an entry of
-Pandoc's log is run from the log stored with its tree. A row keyed by `Comment` or
-`NoteWordsDropped` is run on its framed example's text, which is the file whose comments
-are counted and whose notes are read, and the
+Pandoc's log is run from the log stored with its tree. A row keyed by `Comment`,
+`NoteWordsDropped` or `StatementCounters` is run on its framed example's text, which is the
+file whose comments are counted, whose notes are read and whose `\newtheorem` lines are read, and the
 log's rows read the same text for where an entry stands ("The LaTeX table"). An export row of Pandoc's tree
 is run through the exporter's first two steps, which give the tree `enscribe export`
 hands Pandoc's writer, and an export row of a table that extends Pandoc's (LaTeX's)

@@ -182,6 +182,8 @@ export function compileInterchange(files, vocabulary) {
     if (typeof src?.reader === 'string') table.reader = src.reader;
     // Its reader names a starred environment's block with a `*` ("Selectors").
     if (src?.starred === true) table.starred = true;
+    // Its reader prints at a statement's head the word the author's `\newtheorem` gives it ("Selectors", #905).
+    if (src?.['statement-words'] === true) table['statement-words'] = true;
     // What the export writes as typed and the format's tools decide, said once on the page ("`export-note`").
     if (typeof src?.['export-note'] === 'string') table['export-note'] = src['export-note'];
     // What no import row can say, being about the reading of the file, said once on the page ("`import-note`").
@@ -241,7 +243,7 @@ function chainOf(file, files) {
 
 /** A Pandoc reader as `-f` takes it: a name (a word, or a path to a custom reader), then extensions. */
 const READER_FORM = /^[A-Za-z0-9_./-]+(?:[+-][A-Za-z0-9_]+)*$/;
-const FILE_KEYS = new Set(['format', 'name', 'extends', 'reader', 'labels', 'starred', 'numbered-outputs', 'text', 'frames', 'choices', 'export-note', 'import-note', 'export', 'import']);
+const FILE_KEYS = new Set(['format', 'name', 'extends', 'reader', 'labels', 'starred', 'statement-words', 'numbered-outputs', 'text', 'frames', 'choices', 'export-note', 'import-note', 'export', 'import']);
 const ROW_FIELDS = {
   export: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'back', 'round-trip', 'vocabulary']),
   import: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'word', 'macro']),
@@ -394,7 +396,7 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
   // one, so that it reads in both directions ("labels"): no empty prefix, no two Enscribe prefixes
   // the same, no prefix that begins with another of its side, and each Enscribe prefix a label's
   // form, ending with ":". (A map's keys are different by construction.)
-  for (const key of ['reader', 'labels', 'starred', 'numbered-outputs']) {
+  for (const key of ['reader', 'labels', 'starred', 'statement-words', 'numbered-outputs']) {
     if (src[key] !== undefined && typeof src.extends !== 'string') err(13, `"${key}" is in a file that extends no other`);
   }
   const outputs = src['numbered-outputs'];
@@ -402,6 +404,7 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
     err(13, `"numbered-outputs" must be a list of output formats, each one word, not ${JSON.stringify(outputs)}`);
   }
   if (src.starred !== undefined && src.starred !== true) err(13, `"starred" is \`true\` or absent, not ${JSON.stringify(src.starred)}`);
+  if (src['statement-words'] !== undefined && src['statement-words'] !== true) err(13, `"statement-words" is \`true\` or absent, not ${JSON.stringify(src['statement-words'])}`);
   if (src.reader !== undefined && (typeof src.reader !== 'string' || !READER_FORM.test(src.reader))) {
     err(13, `"reader" must be a reader as Pandoc's -f takes it (a name, then +ext or -ext), not ${JSON.stringify(src.reader)}`);
   }

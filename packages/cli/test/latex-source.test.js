@@ -301,7 +301,7 @@ export function run_tests() {
     assert.deepEqual(at('A\n').begin, null);
     assert.deepEqual(at('\\documentclass{a}\n% \\begin{document}\n  \\begin{document}\n\\end{document}\n').begin, { line: 3, column: 3 });
     assert.deepEqual(at('\\documentclass{a}\n\\begin{document}\nno end\n').begin, { line: 2, column: 1 }, 'one that is never closed');
-    assert.deepEqual(at('\\documentclass{a}\r\n\\begin{document}\r\n% in it\r\n\\end{document}\r\n% after it\r\n'), { begin: { line: 2, column: 1 }, stands: new Map(), comments: [{ line: 3 }], notes: [] }, 'lines that end in two characters');
+    assert.deepEqual(at('\\documentclass{a}\r\n\\begin{document}\r\n% in it\r\n\\end{document}\r\n% after it\r\n'), { begin: { line: 2, column: 1 }, stands: new Map(), comments: [{ line: 3 }], notes: [], theorems: { lines: [], aliases: new Map() } }, 'lines that end in two characters');
     assert.deepEqual(at('\\documentclass{a}\n\\begin {document}\n').begin, { line: 2, column: 1 }, 'one with a space');
     const main = '\\input{defs}\n\\begin{document}\n\\include{sections/one} % why\n\\input{"a b"}\n% \\input{not}\n\\verb|\\input{nor}|\n\\subfile{two.tex}\n\\end{document}\n';
     const files = [{ name: 'defs.tex', text: '\\input{more}\n% in the preamble\n' }, { name: 'more.tex', text: '% too\n' }, { name: 'sections/one.tex', text: 'x\n% here\n\\input{deep}\n' }, { name: 'deep.tex', text: '% deep\n' }];
@@ -311,6 +311,18 @@ export function run_tests() {
     assert.deepEqual(at('\\documentclass{a}\n\\input defs\n\\begin{document}\n\\input "one.tex"\n\\input\\x\n').stands, new Map([['defs.tex', 'preamble'], ['one.tex', 'body']]), 'names with no braces');
     const commented = (text) => at(text).comments.map((c) => c.line);
     assert.deepEqual(commented('a % one\n% two\n\n  % four\nFifty \\% of it.\n\\href{http://a.b/%20}{x} \\url|a%b| \\url{a{b}%c} % six\n\\path{a%b}\n\\mintinline{c}|%d| \\lstinline{%}\n\\begin{Verbatim}\n% no\n\\end{Verbatim} % eleven\n\\\\% twelve\n'), [1, 2, 4, 6, 11, 12]);
+    // The `\newtheorem` lines (#905): a starred one, one in another's series, one again in each section, with blanks and a
+    // comment between its parts; not one in a comment or in literal text; aliascnt's aliases; a file read in's, named.
+    const declared = at('\\newtheorem{thm}{Theorem}[section]\n\\newtheorem*{rem}{Remark}\n\\newtheorem {lem} [thm] % why\n  {Lemma}\n% \\newtheorem{no}{No}\n\\newaliascnt{cor}{thm}\n\\begin{document}\n\\verb|\\newtheorem{nor}{Nor}|\n\\end{document}\n',
+      [{ name: 'defs.tex', text: '\\newtheorem{defn}{Definition}\n' }]).theorems;
+    assert.deepEqual(declared.lines.map(({ env, word, shared, within, starred, line, source }) => [env, word, shared, within, starred, line, source ?? null]), [
+      ['thm', 'Theorem', null, 'section', false, 1, null],
+      ['rem', 'Remark', null, null, true, 2, null],
+      ['lem', 'Lemma', 'thm', null, false, 3, null],
+      ['defn', 'Definition', null, null, false, 1, 'defs.tex'],
+    ], 'each line, its parts as written');
+    assert.equal(declared.lines[2].written, '\\newtheorem {lem} [thm] % why\n  {Lemma}', 'the line as written, to its last group');
+    assert.deepEqual([...declared.aliases], [['cor', 'thm']], "aliascnt's alias");
   });
 
   check('Pandoc misreads each form as an author writes it, and reads it right restated', true, () => inFolder(BESIDE, (dir) => {
