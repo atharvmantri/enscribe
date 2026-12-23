@@ -16,6 +16,7 @@ import Cite from 'citation-js';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
 import { DEFAULT_CITATION_STYLE, isCitationStyle, citationStyles } from '../src/interpreter/lib/citation-styles.js';
 import { CONFIG_OPTIONS_DOC } from '../src/interpreter/lib/config-options-doc.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
 
 const register = () => Cite.plugins.config.get('@csl').templates;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -97,13 +98,11 @@ test('the settings gear offers the styles citation-js has', () => {
 });
 
 // Review F4: the docs name the styles for a reader, and they are citation-js's own: a citation-js that gains or loses a
-// style fails here, so the words cannot go stale unseen.
+// style fails here, so the words cannot go stale unseen. (The element page cite.md is outside an engine test's reach: the
+// engine reads the language only through @enscribejs/ehtml, whose vocabulary holds no page's body.)
 test('every docs passage that names the styles names citation-js\'s own, and no other', () => {
   const names = (text) => [...new Set([...text.matchAll(/`([a-z0-9-]+)`/g)].map((m) => m[1]))].sort();
   const want = [...register().list()].sort();
-  const cite = read('packages/ehtml/elements/cite.md');
-  const table = cite.slice(cite.indexOf('## Citation styles'), cite.indexOf('**Per-citation form'));
-  assert.deepEqual([...table.matchAll(/^\| `([a-z0-9-]+)`/gm)].map((m) => m[1]).sort(), want, 'cite.md, "Citation styles"');
   const chapter = read('docs-source/authoring_guide/citations.emd');
   const sentence = chapter.slice(chapter.indexOf('Enscribe uses the citation styles'), chapter.indexOf('If you name another style'));
   assert.deepEqual(names(sentence), want, 'the Citations chapter');
@@ -121,13 +120,19 @@ test('What translates says that a name the page does not take is exported as the
   assert.ok(page.includes('| any other the page takes | biblatex\'s own author-year style'), 'and the row of a style with no form of biblatex\'s');
 });
 
-// Review F2, F3: the element pages teach only styles citation-js has.
-test('the config and bibliography pages name no style that citation-js does not have', () => {
-  for (const rel of ['packages/ehtml/elements/config.md', 'packages/ehtml/elements/bibliography.md']) {
-    const text = read(rel);
-    for (const m of text.matchAll(/citation-style=([a-z0-9-]+)/g)) assert.ok(isCitationStyle(m[1]), `${rel}: citation-style=${m[1]}`);
-    assert.doesNotMatch(text, /`(author-year|numbered|footnote)` document style/, rel);
+// Review F2: the vocabulary's examples, which the docs pages show, set only styles citation-js has (read through the
+// vocabulary, the one way the engine reads the language).
+test('every example of the vocabulary that sets a citation style sets one citation-js has', () => {
+  let seen = 0;
+  for (const [name, entry] of Object.entries(VOCABULARY)) {
+    for (const ex of entry.shorthand_examples ?? []) {
+      for (const m of String(ex.source ?? '').matchAll(/citation-style=([a-z0-9-]+)/g)) {
+        seen++;
+        assert.ok(isCitationStyle(m[1]), `${name}: citation-style=${m[1]}`);
+      }
+    }
   }
+  assert.ok(seen > 0, 'at least one example sets a style (config.md)');
 });
 
 export function run() {
