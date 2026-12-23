@@ -578,7 +578,9 @@ function cellEntries(tree, placesOf, read) {
     const cell = cellOptions(n);
     const code = captionCode(cell);
     if (code === null) continue;
-    const line = where.line === undefined ? undefined : code === 'header' ? where.line - 1 : where.line + cell.lines.linesOf.get('fig.cap')[0];
+    // The option's line is not known where the option lines are one map in braces: then the chunk is named with no line.
+    const at = code === 'header' ? -1 : cell.lines.linesOf.get('fig.cap')?.[0];
+    const line = where.line === undefined || at === undefined ? undefined : where.line + at;
     entries.push({ type: 'CellCaptionCode', ...(cell.label ? { contents: cell.label } : {}), ...(line === undefined ? {} : { line }) });
   }
   return entries;
