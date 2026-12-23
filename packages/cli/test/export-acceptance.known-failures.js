@@ -51,8 +51,8 @@ export const KNOWN_FAILURES = {
   'docs-source/authoring_guide/tables.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/authoring_guide/tags-across-lines.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/bring-your-document/index.emd': { latex: ['Q1'] },
-  // The main table stands in a minipage (reply 17 to session 41), which the export refuses until step 2c; behind it,
-  // the marks ✓ ◐ ✗, which Latin Modern lacks (Q1), come back for LaTeX.
+  // The main table stands in a minipage (reply 17 to session 41), which the export refuses until step 2c (#536). When
+  // that step lands this entry goes; behind it, the marks ✓ ◐ ✗, which Latin Modern lacks (Q1), come back for LaTeX.
   'docs-source/compare/index.emd': { latex: ['N1'], quarto: ['N1'] },
   'docs-source/design/index.emd': { latex: ['Q1'] },
   'docs-source/ehtml/aside.emd': { latex: ['N1'], quarto: ['N1'] },
