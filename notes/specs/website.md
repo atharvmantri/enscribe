@@ -245,6 +245,13 @@ resolves each marker against the site's slug → page map:
 The `<a {slug}>` form, the slug-source tiers, and the degrade marker are owned by
 `spec-internal-links.md`; this section describes the website path's use of them.
 
+**Places** (`spec-internal-links.md`, "A link to a place"; reply 16 to session 41). Phase 1, which numbers every page,
+also harvests each page's places: the ids and the heading addresses of its numbered tree. The site keeps them as one
+map, place → the page that holds it. A link `<a page#place>` resolves its page as above and keeps `#place`; a link
+`<a href=#place>` to a place another page holds is rewritten to that page, by the one cross-page resolver
+(`rewriteCrossPageHrefs`), which reads this map where it read only the cross-reference registry before. A link to a
+place that its page does not hold, or that no page holds, warns once, and still goes to the page (or stays).
+
 ## The routing invariant (all multi-page projections)
 
 *(Decided 2026-07-11 with the transclusion model — `notes/specs/master-document.md` §Transclusion,

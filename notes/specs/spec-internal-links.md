@@ -61,7 +61,34 @@ cue to pin it with `<meta slug=…>`.
 - `<a {slug} | {label}>` — a link to the page with that slug; the pipe is the visible text.
 - `<a {slug}>` — no pipe; the visible text defaults to the target page's title. (Any other link with no words shows its address: `packages/ehtml/elements/a.md`.)
 - External links keep the explicit-href form `<a href="https://…" | label>`, unchanged.
-- A link to a place on another page has no form yet: the slug is taken whole, so `<a what-works#ww-pdf>` names a page that does not exist, and is flagged as broken (`resolvePageSlugLinksInTree`). A page that points to a row of another page links the page and names the row in words (`documentation.md`, "The comparison page").
+- `<a {slug}#{place} | {label}>` — a link to a place on the page with that slug (below, "A link to a place"). Until 2026-12-23 it had no form: the whole target was not a slug, so it was written out as an ordinary address, unresolved, and nothing warned (this file said, wrongly, that it was flagged as broken).
+
+## A link to a place
+
+A link can land on a **place**: an element that has an id (a section, a figure, a table's row that starts with an empty
+link `<a #id />`, any tag with `#id`) or a heading's address (`toc-and-numbering.md`, "A heading's address"). Design:
+`design-link-to-place-1.md`, accepted in reply 16 to session 41 (2026-12-23). Ariel, 22 December: "no fragile or local
+rules. It should be something global and consistent." So there is one rule for every link to a place, on this page or
+on another.
+
+- **`<a page#place | words>`** (a website): the part before `#` is a page's slug, resolved as `<a page>` is; the part
+  after it is kept. The static build writes `page/#place`, at the page's path; the live surface writes its route and
+  the place.
+- **`<a href=#place | words>`**: a place on this page. On a website, a place that another page holds: the link goes to
+  that page, as a cross-reference to it already does. In a book cut into pages, a place in another chapter: the link
+  goes to that chapter's page. In a book built as one page, every chapter is on the page.
+- **Where the places come from.** The build learns them where it already numbers each page: the website's Phase 1
+  (`website.md`) and a book's harvest (`master-document.md`). Each page's places are the ids and the heading addresses
+  of its numbered tree. No page is read a second time.
+- **A place that is not there.** The link still goes to its page (or stays in its page), and the build says so once:
+  "the link to `#place` (on the page `page`) finds no such place". The same warning for both forms: a place missing on
+  another page and a place missing on this one.
+- **A lone document** (not a website, not a book cut into pages) has only its own places: a link to a place it does not
+  hold warns.
+- **A cross-reference** (`<xref @id>`) keeps its own job and its own warnings (`xref:target-not-found`); this rule is for
+  `<a>`.
+- **In a book**, a chapter is not a page with a slug: `<a page#place>` is a website's form. A book's author writes
+  `<a href=#place>`, which lands both when the book is one page and when it is cut into pages.
 
 ## Output URLs — path-style, from nav position
 The source tree stays **flat** (one directory per page); the *output* mirrors the nav
