@@ -1,4 +1,4 @@
-// The real papers, imported (notes/specs/documentation.md, "Real papers, imported"; ruled 2026-12-23, replies 64 to 67).
+// The real papers, imported (notes/specs/documentation.md, "Real papers, imported"; ruled 2026-12-23, replies 64 to 68).
 //
 // Each sample is a paper other authors published, under a licence that allows it to be shown with its authors named
 // (samples/README.md). Its files live in samples/<name>/, outside docs-source/ and outside every folder a test reads.
@@ -8,15 +8,16 @@
 //   node scripts/gen-samples.mjs --check      verify both are fresh; non-zero, naming what is out of date
 //   node scripts/gen-samples.mjs --pictures   make each docs page's two pictures, beside it (Poppler's pdftocairo; the
 //                                             tests' browser)
-//   node scripts/gen-samples.mjs --site <dir> build each sample's paper.emd as a document of its own, into the folder
-//                                             paper/ beside its docs page in the built site <dir>
+//   node scripts/gen-samples.mjs --site <dir> build each sample's paper.emd as a document of its own, with its licence's
+//                                             notice at its top, into the folder paper/ beside its docs page in the
+//                                             built site <dir>
 //
 // The import is the command's own step (importAst, in packages/cli/src/cli.js), given the paper's stored Pandoc tree
 // (make-pandoc-trees) in place of a run of Pandoc, and the lines are printed by the command's own printer
 // (createDiagnostics). So the "after" and the lines need no Pandoc, and --check, in docs:check, fails when the import
 // would now write otherwise, or when the stored tree is stale by the import read-back guard's own test (staleBecause).
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, unlinkSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -35,8 +36,9 @@ const CLI = join(ROOT, 'packages/cli/bin/enscribe.js');
 const DOCS = join(ROOT, 'docs-source');
 
 /**
- * The samples. Each passage is the author's source, by its lines in the main file, beside the one part of paper.emd
- * that the import made of it: the element with that id, or the innermost element whose text holds those words.
+ * The samples. `credit` holds the words of the licence's notice on the paper's own page. Each passage is the author's
+ * source, by its lines in the main file, beside the one part of paper.emd that the import made of it: the element with
+ * that id, or the innermost element whose text holds those words.
  */
 export const SAMPLES = [
   {
@@ -44,6 +46,12 @@ export const SAMPLES = [
     source: 'samples/longevity/source/RJ-2025-034.Rmd',
     language: 'markdown',
     pdf: 'samples/longevity/source/RJ-2025-034.pdf',
+    credit: {
+      title: 'longevity: An R Package for Modelling Excess Lifetimes',
+      authors: 'Léo R. Belzile',
+      published: { in: 'the R Journal', url: 'https://journal.r-project.org/articles/RJ-2025-034/' },
+      licence: { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },
+    },
     passages: [
       { title: 'A figure that R code includes', lines: [264, 270], after: { id: 'fig:nesting' } },
       { title: 'A package name in a sentence', lines: [58, 58], after: { words: 'package also includes several parametric models' } },
@@ -148,10 +156,52 @@ function pictures(sample) {
   }
 }
 
-/** A sample's paper.emd, built by itself into <out>/index.html, as `enscribe build` builds any document. */
+/**
+ * The licence's notice at the top of the paper's own page, in the sample's words: a visitor may come to that page from a
+ * search, and never see the docs page. `../` is the docs page, beside which the page is built (`paper/`).
+ */
+function notice(sample) {
+  const { title, authors, published, licence } = sample.credit;
+  const docs = docsPage(sample).title;
+  return `<aside type=info | “${title}”, by ${authors}, <a ${published.url} | as published in ${published.in}>, is licensed under `
+    + `<a ${licence.url} | ${licence.name}>. This page is Enscribe's import of the author's source; <a href="../" | ${docs}> says what the import changed.>`;
+}
+
+/** paper.emd with the notice after its `<meta>`, where the page's body starts. */
+function withNotice(emd, note) {
+  const at = emd.indexOf('\n</meta>\n');
+  if (at < 0) throw new Error('gen-samples: paper.emd has no `</meta>` line, after which the licence\'s notice stands');
+  const end = at + '\n</meta>\n'.length;
+  return `${emd.slice(0, end)}\n${note}\n${emd.slice(end)}`;
+}
+
+/**
+ * The paper's page, built by itself into <out>/index.html, as `enscribe build` builds any document: paper.emd with the
+ * notice, written in a folder of its own that links to the sample's other files, so that its paths resolve as beside
+ * paper.emd. The build runs in that folder and names the file `paper.emd`, as an author runs it, so the page names no
+ * path of this machine.
+ */
 function build(sample, out) {
-  const run = spawnSync(process.execPath, [CLI, 'build', paperFile(sample), '-o', join(out, 'index.html')], { encoding: 'utf8' });
-  if (run.status !== 0) throw new Error(`gen-samples: the build of ${sample.name}'s paper failed:\n${run.stderr}`);
+  const from = dirname(paperFile(sample));
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-sample-page-'));
+  try {
+    for (const name of readdirSync(from)) if (name !== 'paper.emd') symlinkSync(join(from, name), join(dir, name));
+    writeFileSync(join(dir, 'paper.emd'), withNotice(readFileSync(paperFile(sample), 'utf8'), notice(sample)));
+    const run = spawnSync(process.execPath, [CLI, 'build', 'paper.emd', '-o', join(out, 'index.html')], { cwd: dir, encoding: 'utf8' });
+    if (run.status !== 0) throw new Error(`gen-samples: the build of ${sample.name}'s paper failed:\n${run.stderr}`);
+  } finally {
+    // The links and the file, then the folder: a link is taken away, never what it names.
+    for (const name of readdirSync(dir)) unlinkSync(join(dir, name));
+    rmdirSync(dir);
+  }
+}
+
+/** A sample's docs page as the site's menu names it (pageAddresses): its title and its path on the built site. */
+function docsPage(sample) {
+  const pages = pageAddresses({ masterSource: readFileSync(join(DOCS, 'index.emd'), 'utf8'), masterDir: DOCS });
+  const page = pages.find((p) => p.slug === pageSlug(sample));
+  if (!page) throw new Error(`gen-samples: the site's menu has no page ${pageSlug(sample)}, which the paper's page links to`);
+  return page;
 }
 
 /**
@@ -159,10 +209,7 @@ function build(sample, out) {
  * so the page's link `paper/` reaches the paper. The site must be built, and the page must be in its menu.
  */
 function builtPageFolder(sample, site) {
-  const pages = pageAddresses({ masterSource: readFileSync(join(DOCS, 'index.emd'), 'utf8'), masterDir: DOCS });
-  const page = pages.find((p) => p.slug === pageSlug(sample));
-  if (!page) throw new Error(`gen-samples: the site's menu has no page ${pageSlug(sample)}, whose folder the paper is built into`);
-  const folder = join(site, page.path);
+  const folder = join(site, docsPage(sample).path);
   if (!existsSync(join(folder, 'index.html'))) throw new Error(`gen-samples: ${join(folder, 'index.html')} is not there: build the site first`);
   return folder;
 }

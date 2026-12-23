@@ -27,7 +27,9 @@
 //   node packages/cli/test/make-pandoc-trees.mjs --rows
 //       makes the trees of the table of Pandoc's tree, and the round trips of LaTeX's export rows (below);
 //   node packages/cli/test/make-pandoc-trees.mjs
-//       remakes every stored tree, each with the reader written in it, and the table's.
+//       remakes every stored tree, each with the reader written in it, and the table's: the test fixtures',
+//       and the real papers' under samples/ (notes/specs/documentation.md, "Real papers, imported"), which
+//       no test reads, so that a new Pandoc reaches the docs site's papers as it reaches the fixtures.
 //
 // THE TABLE OF PANDOC'S TREE (packages/ehtml/interchange/pandoc.yaml, #187 slice 3). Each row's
 // example, in its frame, is made into a tree the same way, and stored in one file beside the guard
@@ -67,6 +69,8 @@ export { pandocVersion };
 
 export const TREE_SUFFIX = '.pandoc.json';
 export const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
+/** The real papers the docs site shows (documentation.md, "Real papers, imported"): their trees are remade here, and no guard reads them. */
+const SAMPLES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'samples');
 
 export function sourceSha256(source) {
   return createHash('sha256').update(readFileSync(source)).digest('hex');
@@ -475,7 +479,7 @@ function main(args) {
   const sources = at >= 0 ? [...args.slice(0, at), ...args.slice(at + 2)] : args;
   const jobs = sources.length > 0
     ? sources.map((source) => ({ source, from: detectFormat(source, from) }))
-    : storedTrees().map((tree) => ({
+    : [...storedTrees(), ...storedTrees(SAMPLES_DIR)].map((tree) => ({
       source: tree.slice(0, -TREE_SUFFIX.length),
       from: JSON.parse(readFileSync(tree, 'utf8')).from,
     }));
