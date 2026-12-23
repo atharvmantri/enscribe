@@ -28,7 +28,7 @@
   "author": "Ariel Balter <ariel@arielbalter.com>",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "browser": {
     "./src/interpreter/assets/hover-preview-assets.js": "./src/interpreter/assets/hover-preview-assets.browser.js",
@@ -84,17 +84,20 @@
     "demo": "node test/demo.js"
   },
   "dependencies": {
+    "@citation-js/core": "^0.9.0",
+    "@citation-js/plugin-bibtex": "^0.9.0",
+    "@citation-js/plugin-csl": "^0.9.0",
+    "@citation-js/plugin-ris": "^0.9.0",
     "@enscribejs/ehtml": "0.6.0",
     "@popperjs/core": "^2.11.8",
     "abcjs": "^6.6.3",
-    "citation-js": "^0.7.22",
     "codemirror": "^6.0.2",
     "csv-parse": "7.0.3",
     "hast-util-from-dom": "5.0.1",
     "hast-util-from-html": "^2.1.0",
     "hast-util-to-html": "^9.0.0",
     "js-yaml": "^4.3.2",
-    "jsdom": "^25.0.1",
+    "jsdom": "^28.1.0",
     "katex": "^0.16.47",
     "mdast-util-gfm": "^3.1.0",
     "mdast-util-phrasing": "^4.1.0",

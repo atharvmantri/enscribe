@@ -79,6 +79,10 @@ and the date. The commit log is the record of every change.
   accepted in silence; the page shows APA, as it did. The default's name is `apa` where it was `chicago-author-date`,
   and the settings gear offers the three. The LaTeX export writes the style the page shows: biblatex's `apa` for a
   document with no style, or with a name citation-js does not have, where it wrote `authoryear`, `ieee` or `numeric`.
+- Enscribe needs Node.js 22.12 or later. Before, it asked for Node.js 22; on an older Node 22, npm now warns at install
+  that the packages ask for a newer one.
+- A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
+  read. Before, the entry was fetched while the page was made.
 
 ### New
 
@@ -209,6 +213,11 @@ and the date. The commit log is the record of every change.
   written with the code sign; before, a width went into the file as typed, and the language was lost. Exporting to
   JATS writes the code of a Markdown fence and the rows of a table that loads a file or is written in JSON or YAML;
   before, both were missing.
+- Commands no longer end with Node's two warning lines about `punycode`, which Node 22 before 22.14 printed after every
+  command. Before, they came from an old program citation-js used to fetch from the web, which Enscribe does not load
+  any more.
+- In APA, the default style, a citation with a section locator spells the word out:
+  `<cite @smith2023, sec. 3.4.1, p. 24>` shows "(Smith, 2023, Section 3.4.1, p. 24)". Before, it showed "sec. 3.4.1".
 
 ## 0.5.1 — 2026-12-15
 

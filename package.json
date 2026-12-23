@@ -1,6 +1,9 @@
 {
   "name": "enscribe-monorepo",
   "version": "0.6.0",
+  "engines": {
+    "node": ">=22.12"
+  },
   "private": true,
   "description": "Academic publishing on HTML+CSS+JS, with a shorthand authoring syntax. Workspace root (private); the published packages live under packages/ (enscribe, @enscribejs/cli, @enscribejs/ehtml).",
   "type": "module",

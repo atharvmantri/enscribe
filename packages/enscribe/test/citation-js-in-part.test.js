@@ -9,7 +9,7 @@ import { readLibrary } from '../src/interpreter/plugins/library-load.js';
 
 export function run() {
   const types = plugins.input.list();
-  for (const reads of ['@bibtex/text', '@ris/file', '@csl/object']) assert.ok(types.includes(reads), `${reads} is read (types: ${types.join(', ')})`);
+  for (const reads of ['@bibtex/text', '@ris/file']) assert.ok(types.includes(reads), `${reads} is read (types: ${types.join(', ')})`);
   assert.deepEqual(types.filter((t) => /doi|wikidata/.test(t)), [], 'no reader of a DOI or a Wikidata id is loaded');
   assert.ok(plugins.config.get('@csl').styles.has('apa'), "the CSL plugin's register of styles is loaded");
 
@@ -17,5 +17,6 @@ export function run() {
     assert.throws(() => readLibrary(text), /This format is not supported or recognized/, `${text}: not recognized, so not fetched`);
   }
   assert.equal(new Cite('@misc{a, title={A}}').data.length, 1, 'BibTeX is read');
+  assert.equal(new Cite('[{"id": "b", "type": "book", "title": "B"}]').data[0].id, 'b', 'CSL-JSON is read, by the core itself');
   console.log('PASS: citation-js in part — core + BibTeX, RIS and CSL; no DOI or Wikidata reader, so nothing is fetched (#738)');
 }
