@@ -23,6 +23,7 @@ import { fromHtml } from 'hast-util-from-html';
 import { readHtmlDocument, buildRenderingPipeline, canonicalizeTree, ENSCRIBE_PAGE_TREE } from '../src/interpreter/index.js';
 import { compartmentsOf } from '../src/elements/compartments.js';
 import { writeBuiltFile } from '../src/elements/built-file.js';
+import { placeOfHref, spellingsOf } from '../src/interpreter/lib/places.js';
 import { EHTML, readFixture, withoutSpellingAndPlaces } from './ehtml-helpers.js';
 
 const STYLESHEET = 'default.css';
@@ -78,7 +79,7 @@ export function run() {
     };
     const ids = outside(read);
     const hrefs = all(read, (n) => n.type === 'element' && n.tagName === 'a' && String(n.properties?.href ?? '').startsWith('#')).map((a) => a.properties.href);
-    const missed = hrefs.filter((href) => !ids.has(decodeURIComponent(href.slice(1))));
+    const missed = hrefs.filter((href) => !spellingsOf(placeOfHref(href)).some((place) => ids.has(place)));
     assert.deepEqual(missed, [], `${name}: links that lead to no element outside the compartments`);
 
     // Read back: the author's file's tree.

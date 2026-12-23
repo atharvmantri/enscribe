@@ -15,6 +15,7 @@ import { fromHtml } from 'hast-util-from-html';
 import { toHtml } from 'hast-util-to-html';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { linkOf } from '../core/emd-from.js';
+import { placeOfHref, spellingsOf } from '../interpreter/lib/places.js';
 import { enscribeKeyOf } from './read-elements.js';
 
 /** The list tags (`list_element`), by the element of today's page that holds each list. */
@@ -179,12 +180,12 @@ function onlyEnscribes(node, tag) {
   return (node.children ?? []).every((c) => onlyEnscribes(c, tag));
 }
 
-/** The ids the page's links lead to (`href="#…"`). */
+/** The ids the page's links lead to (`href="#…"`), each as the link writes it and with its `%` escapes read. */
 function linkTargets(page) {
   const ids = new Set();
   const walk = (node) => {
-    const href = node.type === 'element' && node.tagName === 'a' ? String(node.properties?.href ?? '') : '';
-    if (href.startsWith('#')) ids.add(decodeURIComponent(href.slice(1)));
+    const place = node.type === 'element' && node.tagName === 'a' ? placeOfHref(node.properties?.href) : null;
+    if (place !== null) for (const spelling of spellingsOf(place)) ids.add(spelling);
     for (const c of node.children ?? []) walk(c);
   };
   walk(page);

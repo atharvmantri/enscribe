@@ -13,6 +13,8 @@
 //     that the note's link back reaches it, through one named slot; the list of notes and the list of references,
 //     whose tags the author did not place, each get a list tag that Enscribe adds to the root, and the root shows
 //     them through a slot;
+//   - two notes in one paragraph, written here, the second with an id of the author's: each gets its own marker,
+//     added to its own tag and shown by its own slot, and each link back on the page leads to one of them;
 //   - each tag's `html_words` in the vocabulary holds on the pages of tea.html and settings.html: a tag that declares
 //     it has no slot for its words, and a tag whose words neither a slot nor its compartment shows declares it
 //     (packages/ehtml/SPEC.md; the stylesheet hides those tags until the library defines them).
@@ -24,7 +26,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { toHtml } from 'hast-util-to-html';
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { compartmentsOf } from '../src/interpreter/index.js';
+import { VFile } from 'vfile';
+import { compartmentsOf, readHtmlDocument, buildRenderingPipeline, ENSCRIBE_PAGE_TREE } from '../src/interpreter/index.js';
 import { renderHtmlFixture, EHTML } from './ehtml-helpers.js';
 
 const STORED = join(EHTML, 'tea.compartments.json');
@@ -140,4 +143,34 @@ export function run() {
   }
   assert.deepEqual(described, JSON.parse(readFileSync(STORED, 'utf8')), 'tea.html\'s compartments differ from the stored tree');
   console.log('PASS: compartmentsOf — tea.html\'s compartments are the stored tree');
+
+  // Two notes in one paragraph, the second with an id of the author's: each note's marker is added to its own tag and
+  // shown by its own slot, and each link back on the page leads to one of the added markers.
+  const [article, meta, title, note] = ['article', 'meta', 'title', 'note'].map((key) => VOCABULARY[key].html_name);
+  const two = `<!DOCTYPE html><html><head><title>Two notes</title></head><body><${article}>
+<${meta}><${title}>Two notes</${title}></${meta}>
+<p>We waited.<${note}>Ten minutes.</${note}> Then we poured.<${note} id="probe">Measured.</${note}></p>
+</${article}></body></html>`;
+  const file = new VFile({ path: join(EHTML, 'two-notes.html'), value: two });
+  const read = readHtmlDocument(two, { file });
+  const proc = buildRenderingPipeline({ assetsDir: EHTML });
+  proc.stringify(proc.runSync(read.tree, file), file);
+  const twoPage = file.data[ENSCRIBE_PAGE_TREE];
+  const twoNotes = compartmentsOf(read.nodes, twoPage);
+  const noteLinks = [...twoNotes.tags.keys()].filter((link) => read.nodes[link]?.tagName === note);
+  assert.equal(noteLinks.length, 2, 'the document holds two notes');
+  const markers = noteLinks.map((link) => {
+    const added = twoNotes.added.filter((a) => a.into === link);
+    assert.equal(added.length, 1, 'each note gets one added marker');
+    assert.deepEqual(twoNotes.tags.get(link).slots.map((s) => [s.name, s.shows]), [['slot-1', [added[0].link]]], 'each note\'s one named slot shows its own marker');
+    return String(added[0].node.properties.id);
+  });
+  const backs = [];
+  const walk = (node) => {
+    if (node.type === 'element' && node.tagName === 'a' && String(node.properties?.href ?? '').startsWith('#noteref-')) backs.push(node.properties.href.slice(1));
+    for (const c of node.children ?? []) walk(c);
+  };
+  walk(twoPage);
+  assert.deepEqual(backs.sort(), [...markers].sort(), 'each link back on the page leads to one of the added markers');
+  console.log(`PASS: compartmentsOf — two notes in one paragraph, one with an id of the author's: each marker (${markers.join(', ')}) is added to its own note and shown by its own slot, and the links back lead to them`);
 }

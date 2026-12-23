@@ -146,7 +146,7 @@ class Library {
     for (const part of result.added) want(element(part.into), [added.get(part.link)]);
     for (const [link, children] of result.lists) want(element(link), children.map((n) => this.build(n)));
     // A host keeps the marked children it holds when they are the ones wanted (a built file's, or an earlier
-    // reading's); else they go, and the wanted ones take their place. A kept list tag stands for the one made.
+    // reading's); else they go, and the wanted ones take their place. A kept child stands for the one made.
     const holding = new Set([...root.querySelectorAll('[data-emd-added]')].map((el) => el.parentElement).filter((p) => !this.isOwn(p)));
     for (const host of new Set([...holding, ...wanted.keys()])) {
       const held = [...host.children].filter((c) => c.hasAttribute('data-emd-added'));

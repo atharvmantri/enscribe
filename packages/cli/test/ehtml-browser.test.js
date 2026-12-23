@@ -198,23 +198,25 @@ export async function run_tests() {
     const linksA = await library.eval(linksShown, root);
     const linksB = await builtPage.eval(linksShown, article);
     assert.deepEqual(linksA.map((l) => l.href).sort(), linksB.map((l) => l.href).sort(), 'the two pages hold the same links');
-    const unreached = linksA.filter((l) => !l.reaches).map((l) => l.href);
-    assert.deepEqual(unreached, [], `links of the library's page that reach no element: ${unreached.join(', ')}`);
-    const backLinks = linksA.filter((l) => /^#noteref-/.test(l.href)).length;
-    assert.ok(backLinks > 0, 'the library\'s page holds a note\'s link back to its marker');
-    console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, a note's link back to its marker included (${backLinks})`);
     // The marker stands in the page, so a theme's ordinary rule reaches it, as on a page made from the shorthand.
-    const back = linksA.find((l) => /^#noteref-/.test(l.href)).href;
+    const back = linksA.find((l) => /^#noteref-/.test(l.href))?.href;
+    assert.ok(back, 'the library\'s page holds a note\'s link back to its marker');
     const themed = await library.eval((href) => {
       const rule = document.createElement('style');
       rule.textContent = 'sup[data-note-id] { color: rgb(1, 2, 3); }';
       document.head.append(rule);
-      const color = getComputedStyle(document.getElementById(decodeURIComponent(href.slice(1)))).color;
+      const marker = document.getElementById(decodeURIComponent(href.slice(1)));
+      const color = marker ? getComputedStyle(marker).color : 'no element in the page';
       rule.remove();
       return color;
     }, back);
     assert.equal(themed, 'rgb(1, 2, 3)', 'a rule in the page\'s own stylesheet reaches a note\'s marker');
     console.log('PASS: a rule in the page\'s own stylesheet, sup[data-note-id], reaches a note\'s marker');
+    const unreached = linksA.filter((l) => !l.reaches).map((l) => l.href);
+    assert.deepEqual(unreached, [], `links of the library's page that reach no element: ${unreached.join(', ')}`);
+    const backLinks = linksA.filter((l) => /^#noteref-/.test(l.href)).length;
+    assert.ok(backLinks > 0, 'the library\'s page holds a note\'s link back to its marker');
+    console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, a note's link back to its marker included (${backLinks})`);
     // Following a link scrolls to its target: the target's box comes to the top of the window, or the page scrolls as
     // far as it goes. A tag with no box of its own is scrolled to by no browser.
     await library.setViewport({ width: 760, height: 300 });
@@ -323,8 +325,13 @@ export async function run_tests() {
       const shown = await page.eval(wordsShown, root);
       assert.ok(shown.includes('Added later.'), `${what}: the paragraph added after the takeover is shown`);
       assert.ok(shown.includes('Measured twice.') && !shown.includes('Measured with a probe'), `${what}: the note's new words are shown in the list of notes, and the old ones are gone`);
+      // Setting the note's words took its marker out with them; the library adds it again, and the link back reaches it.
+      const after = await page.eval(linksShown, root);
+      const dead = after.filter((l) => !l.reaches || !l.boxed).map((l) => l.href);
+      assert.deepEqual(dead, [], `${what}: after the change, links that reach no element with a box`);
+      assert.ok(after.some((l) => /^#noteref-/.test(l.href)), `${what}: after the change, the note's link back to its marker is there`);
     }
-    console.log('PASS: after the takeover, a paragraph added to the section and a note\'s new words show, on the built file and on the library\'s page');
+    console.log('PASS: after the takeover, a paragraph added to the section and a note\'s new words show, on the built file and on the library\'s page, and the note\'s link back still reaches its marker');
   } finally {
     await browser?.close();
     server?.close();

@@ -262,9 +262,9 @@ A theme reaches the compartments through its colour and size tokens (`--enscribe
 them, and through the parts they name: `emd-caption::part(label)`. A rule that names a tag inside a
 compartment does not reach it.
 
-**In the page, what a link leads to.** A link cannot reach an element inside a compartment. So each part
-Enscribe adds that a link leads to stands in the page, as an ordinary child of a tag, marked as Enscribe's
-(`data-emd-added`) so that reading the document again skips it:
+**In the page, what a link leads to.** A link cannot reach an element inside a compartment. So the parts
+Enscribe adds that a link leads to stand in the page, as ordinary children of a tag, marked as Enscribe's
+(`data-emd-added`) so that reading the document again skips them:
 
 - the list of notes and the list of references, in `<emd-endnotes>` and `<emd-bibliography>`. The author may
   place either tag; where the author places neither, Enscribe adds it, near the end of the root (see "The two
@@ -309,9 +309,9 @@ browser does not show either. A `slot` attribute on a child of an Enscribe tag i
 setting: the reader drops it.
 
 **When the library runs on a built file,** it takes over the written compartments. It works out each
-compartment and each list as it would write them, and keeps one that the page already holds as it is, with
-its slots: nothing is written again, and nothing on the page moves. A compartment or a list that differs,
-because the author's tags changed since the build, is written again.
+compartment and each marked child (a list, a note's marker) as it would write them, and keeps one that the page
+already holds as it is, with its slots: nothing is written again, and nothing on the page moves. A compartment or a
+marked child that differs, because the author's tags changed since the build, is written again.
 
 **One stylesheet for every compartment.** Each compartment links Enscribe's stylesheet, and KaTeX's when it
 holds mathematics; a browser fetches each once. The rules for a compartment's host are in Enscribe's
@@ -355,12 +355,15 @@ page; a built file writes the same result into the file.
   in the list of notes are such a copy.
 - **What Enscribe adds alone.** HTML with no link stays: a label, a number, a picture.
 - **What a link leads to.** HTML in that copy that a link on the page leads to, by an id the author's tag
-  does not carry, and that holds no slot, goes into the page instead: Enscribe adds it as the tag's last
-  child, marked `data-emd-added`, and a slot shows it where it stood. A note's marker is such HTML: the
-  note's "↩" in the list of notes leads to it. A figure's `<figure id="fig:cup">` is not, because the
-  author's `<emd-fig id="fig:cup">` carries the id, so a link to `#fig:cup` reaches the tag. HTML that a
-  link leads to and that holds a slot stays in the compartment, because a slot works only there; a link
-  to it reaches nothing.
+  does not carry, and that holds only what Enscribe made (nothing of the author's, and no list), goes into the
+  page instead: Enscribe adds it as the tag's last child, marked `data-emd-added`, and a slot shows it where it
+  stood. A link's address is read as a browser reads it, as written and with its `%` escapes read. A note's
+  marker is such HTML: the note's "↩" in the list of notes leads to it. A figure's `<figure id="fig:cup">` is
+  not, because the author's `<emd-fig id="fig:cup">` carries the id, so a link to `#fig:cup` reaches the tag.
+  HTML that a link leads to and that holds the author's words stays in the compartment, because a slot works
+  only there, and a link to it reaches nothing. A section the author gave no id is such HTML: the address
+  Enscribe makes from its title stands on the `<section>` in its compartment, so the section's "#" link
+  reaches nothing yet ([#926](https://github.com/enscribejs/enscribe/issues/926)).
 - **A child no slot shows is not shown** in that place: a formula's TeX, a note's words where the note
   stands, a citation's keys.
 - **A tag with no HTML of its own** gets one slot, which shows each of its children that has HTML on the
