@@ -6761,7 +6761,7 @@ const _table = Object.freeze({
         "caption": {
           "role": "content",
           "lifts_to_child": "caption",
-          "notes": "The table's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).\n`caption=\"Cost in $\\alpha$ units\"` sets α (notes/specs/recursive-content-spec.md, \"Attributes that are content\"). It renders as <caption> inside the table element; when\nnumbered, a \"Table N.\" label span is prepended. A table written as data or in\nMarkdown takes its caption from this attribute only, carried beside its rows:\na <caption> written inside it is flagged, with a warning (#668). In a table\nwritten in HTML (no format word), whose body is content, a <caption> that\nopens the body is its caption, read the same way.\n",
+          "notes": "The table's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).\n`caption=\"Cost in $\\alpha$ units\"` sets α (notes/specs/recursive-content-spec.md, \"Attributes that are content\"). It renders as <caption> inside the table element; when\nnumbered, a \"Table N.\" label span is prepended. Every table also takes its\ncaption from a <caption> that opens its body, read the same way: a table\nwritten in HTML, a table of data (CSV, TSV, JSON, YAML) and a Markdown table\n(ruled 2026-12-22, #676). A table has one caption: with this attribute\nwritten too, a <caption> that opens the body is not shown, and is flagged.\n",
         },
         "title": {
           "role": "content",

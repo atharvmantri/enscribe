@@ -76,11 +76,11 @@ enscribe_attributes:
       notes: |
         The table's caption; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference (#515).
         `caption="Cost in $\alpha$ units"` sets α (notes/specs/recursive-content-spec.md, "Attributes that are content"). It renders as <caption> inside the table element; when
-        numbered, a "Table N." label span is prepended. A table written as data or in
-        Markdown takes its caption from this attribute only, carried beside its rows:
-        a <caption> written inside it is flagged, with a warning (#668). In a table
-        written in HTML (no format word), whose body is content, a <caption> that
-        opens the body is its caption, read the same way.
+        numbered, a "Table N." label span is prepended. Every table also takes its
+        caption from a <caption> that opens its body, read the same way: a table
+        written in HTML, a table of data (CSV, TSV, JSON, YAML) and a Markdown table
+        (ruled 2026-12-22, #676). A table has one caption: with this attribute
+        written too, a <caption> that opens the body is not shown, and is flagged.
     title:
       role: content
       lifts_to_child: title
@@ -298,20 +298,54 @@ For most use cases, authors don't need to think about these — markdown produce
 
 ## Captions
 
-A table's caption is written in `caption=` (the `caption` keyword above), and is content, as the
-words of the text are: mathematics, emphasis, a reference, a citation or a note work in it (#515).
-In a table written in HTML (no format word), a `<caption>` that opens its body is its caption, read
-the same way:
+A table's caption is written in `caption=` (the `caption` keyword above), or as a `<caption>` that
+opens its body. Either way it is content, as the words of the text are: mathematics, emphasis, a
+reference, a citation or a note work in it (#515). The child form works in every table: one written
+in HTML, one of data, and a Markdown table (ruled 2026-12-22; `notes/specs/ehtml-spelling.md`,
+"Tables"; #676).
 
 ```
 <table>
   <caption | Quarterly revenue>
   <tr>...</tr>
 </table>
+
+<table csv #tab:a>
+<caption | Yields from a file>
+A,B,C
+1,2,3
+</table>
 ```
 
-The `<caption>` is the table's own caption, rendered with the table. A table has one caption: with
-`caption=` written too, the attribute's is its caption, and a `<caption>` in its body is flagged.
+The `<caption>` is the table's own caption, rendered with the table. The rows follow it, as they
+would without it.
+
+**The first thing in the body.** Only the first thing in the body, past blank lines, is the
+caption, and only when it is a whole caption tag on lines of its own. In a table of data, a first
+row that begins with `<caption` is written with that cell in quotes: `"<caption is a word",2` is a
+row. JSON and YAML rows begin with `[`, `{` or `-`, never with `<`.
+
+**One caption.** A table has one caption. With `caption=` written too, the attribute's is its
+caption. The `<caption>` that opens the body is then taken out of the body all the same, so the
+rows stay rows, but it is not shown. It is flagged on both channels: a mark after the caption, and
+a warning, both saying "the <caption> in its body is not shown: caption= already gives the table its
+caption" (`table:two-captions`). `lift` and `lower` keep it, first in the body.
+
+**A caption below the first thing** is not the caption. What it is depends on the format:
+
+- In CSV and TSV it is a row of data, kept as written. It is said twice, in the same words, as every
+  problem of the read is ("Reading a data table", below): "Table: the `<caption>` on line 7 is a row
+  of data. A caption comes first, above the rows." The line is the line in the document. The
+  row-length rule does not count that row.
+- In a Markdown table it is content beside the rows, which is not rendered and is flagged, as any
+  such content is: "content beside the rows is not rendered — a <table md> holds one Markdown table
+  (a caption comes first, above the rows)".
+- In JSON and YAML it makes the data unreadable, and the reader's message says so ("Table: Enscribe
+  cannot read the JSON: …"). That one message is all the table says: nothing of the data is shown.
+
+A table's data in a file or a dataset holds rows only. No tag is read in a file: a line of a file
+that begins with `<caption` is data like any other. A `<caption>` in a dataset is a row of data, and
+the table that shows the dataset says so (`dataset.md`, "A dataset holds no caption").
 
 A table needs no `<figure>` around it to be captioned or numbered. It is a frameable element of its
 own: a numbered table counts in the table sequence and carries "Table N." in its caption. The
@@ -405,8 +439,16 @@ Enscribe cannot tell the format of yields.dat. Write it on the table: `<table cs
 
 A table that has a `src=` and words of its own shows the rows `src=` names, and says so: "Table: the
 table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give
-the table a caption, write `caption="…"`." The words after the bar are a table's data, as in any
-data table; a caption is written `caption="…"` (Ariel, 2026-12-22).
+the table a caption, write `<caption | …>` first in its words, or `caption="…"`." The words after
+the bar are a table's data, as in any data table (Ariel, 2026-12-22). A `<caption>` that opens them
+is the table's caption ("Captions", above), so a table that loads a file may hold its caption and
+nothing else, and says nothing:
+
+```
+<table #tab:a src=yields.csv>
+<caption | Yields from a file>
+</table>
+```
 
 **Its readers.** CSV and TSV are read by `csv-parse` (the delegation principle,
 `notes/specs/idioms.md`; ruled 2026-12-22, reply 7): a value in double quotes may hold the delimiter, a
@@ -459,9 +501,13 @@ table keeps its caption, its label and its number. The words:
 - data that holds nothing at all, no header and no rows (JSON's `[[]]` and `[{}]` too): "Table: the file data/yields.csv holds no rows." (or "the dataset harvest", or "the table"). A header with no rows shows the header and is not flagged: nothing is lost.
 - no format: the words under "Its format" above.
 - a `src=` and words of the table's own: the words above.
+- a `<caption>` below the first thing in a CSV or TSV table's own words: "Table: the `<caption>` on line 7 is a row of data. A caption comes first, above the rows." ("Captions", above.)
+- a `<caption>` in a CSV or TSV dataset the table shows: "Table: the dataset harvest holds a `<caption>` in row 1, which is a row of data. Write the caption on the table." (`dataset.md`.)
 
 **One fault, one message.** A row the reader cannot read is not shown, so its cells are not
-counted: the row-length rule speaks only of rows that are shown. Each different message is said
+counted: the row-length rule speaks only of rows that are shown. A row that is a `<caption>` (below
+the first thing in the table's words, or anywhere in a dataset's) is said as that, and its cells are
+not counted either. Each different message is said
 once. A flag's words are shown on the page as the run says them: smart typography leaves them (they
 hold file names and readers' reasons).
 
