@@ -62,7 +62,7 @@ const MEANING = {
   'border-accent': 'Frameable `border=accent` look — border colour.',
   'border-thick': 'Frameable `border=thick` look — border width.',
   'border-subtle': 'Frameable `border=subtle` look — border colour.',
-  'error': 'Error / flag colour — unresolved `??ref??` / `??cite??` markers.',
+  'error': 'Error / flag colour — unresolved `??xref??` / `??cite??` markers.',
   'source-tag-bg': 'The source in the editor: the grey behind each whole tag.',
   'source-bracket': 'The source in the editor: a tag\'s brackets, darker than the text (brighter in dark).',
   'source-sign': 'The source in the editor: signs, tag names, settings, the bar and Markdown\'s own marks.',

@@ -279,14 +279,14 @@ Citations, cross-references, and notes are first-class elements with their own s
 | `<code>` | `<monospace>` | Inline code. |
 | `<a>` | `<ext-link>` | Hyperlink. |
 | `<cite>` | `<xref ref-type="bibr">` | Citation reference (to a bibliography entry). |
-| `<ref>` | `<xref ref-type="fig|sec|eq|...">` | Cross-reference (to a numbered element). |
+| `<xref>` | `<xref ref-type="fig|sec|eq|...">` | Cross-reference (to a numbered element). |
 | `<note>` | `<fn>` (position `end`/`foot`) or `<boxed-text content-type="marginnote">` (position `margin`) | Footnote / endnote / margin note. One note type, three positions (foot, end, margin); position drives the JATS element, numbering is independent (#333). A `<note position=margin>` is projected into the page margin beside its marker. |
 
 **The vocabulary keys by authoring name, decoupled from the HTML element it renders to.** Each vocabulary entry is keyed by its authoring tagname (its filename stem under `elements/`), not by the HTML element it lowers to — so an element whose authoring name differs from the HTML element it renders can coexist with a distinct entry for that HTML element, no collision. This is the contract the data generator (`build/generate-data-module.js`) enforces.
 | `<abbr>` | `<abbrev>` | Abbreviation. *(Deferred — to be specified when the relevant slice arrives.)* |
 | `<term>` | `<named-content>` | A term being introduced. *(Deferred — to be specified when the relevant slice arrives.)* |
 
-`<cite>` and `<ref>` are kept as separate elements (rather than unified under JATS-style `<xref ref-type>`) because they have distinct authoring intent and behavior. JATS export converts both to `<xref>` with the appropriate `ref-type`.
+`<cite>` and `<xref>` are kept as separate elements (rather than unified under JATS-style `<xref ref-type>`) because they have distinct authoring intent and behavior. JATS export converts both to `<xref>` with the appropriate `ref-type`.
 
 ### Apparatus (lives in `<article-back>`)
 
@@ -298,7 +298,7 @@ Citations, cross-references, and notes are first-class elements with their own s
 | `<glossary>` | `<glossary>` | Glossary. *(Deferred — to be specified when the relevant slice arrives.)* |
 | `<glossary-entry>` | `<glossary>/<def-item>` | Single glossary entry. *(Deferred — to be specified when the relevant slice arrives.)* |
 
-`<bib-entry>` is the bibliography entry name, despite the verbosity, to avoid collision with the cross-reference `<ref>` element (which JATS unfortunately uses for both bibliography entries and cross-references).
+`<bib-entry>` is the bibliography entry name, despite the verbosity, because JATS names a bibliography entry `<ref>`. Enscribe's cross-reference is `<xref>`, as JATS's is.
 
 ### Theorem-family (deferred but reserved)
 
@@ -350,7 +350,7 @@ For future readers and contributors, the load-bearing decisions:
 
 1. **Distinct container elements (Option Y).** `<article>`, `<book>`, and `<book-part>` are separate elements rather than a single recursive `<article>` with `document-type` distinctions. This matches BITS, makes JATS export simpler, and gives authors a more discoverable vocabulary. The cost is a slightly larger element list; the cost is bounded. Chapters, parts, appendices, etc. are `<book-part>` instances disambiguated by the `type` kwarg, not separate eHTML elements; the parser exposes them as authoring shorthands (`<chapter>`, `<part>`, `<appendix>`).
 
-2. **Citations and cross-refs as separate first-class elements.** `<cite>` and `<ref>` are distinct rather than unified under `<xref ref-type>`. They have distinct authoring intent and behavior. JATS export reunifies them.
+2. **Citations and cross-refs as separate first-class elements.** `<cite>` and `<xref>` are distinct rather than unified under `<xref ref-type>`. They have distinct authoring intent and behavior. JATS export reunifies them.
 
 3. **Notes as first-class with positioning on two axes.** `<note>` and `<note-list>` are first-class elements. The document-level `note-position` attribute selects the render mode (`bottom`/`margin`); the per-note `placement` kwarg (`end`/`foot`/`side`) with `note-scope` chooses how notes collect. Per-note placement is implemented, not deferred.
 

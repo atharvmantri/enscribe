@@ -169,9 +169,9 @@
     if (keys.length === 0) return '';
 
     var items = keys.map(function(key) {
-      var xrefEl = document.getElementById('ref-' + key);
-      if (xrefEl) {
-        return '<li>' + xrefEl.innerHTML + '</li>';
+      var refEl = document.getElementById('ref-' + key);
+      if (refEl) {
+        return '<li>' + refEl.innerHTML + '</li>';
       }
       return '<li class="cite-missing"><em>' + key + '</em> (not in bibliography)</li>';
     });

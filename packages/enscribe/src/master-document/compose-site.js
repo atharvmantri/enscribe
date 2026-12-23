@@ -67,7 +67,7 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
   const mergeAnchor = (anchor, entry, owner, sourcePath) => {
     const prev = idToOwner.get(anchor);
     if (prev != null && prev !== owner) {
-      warn(`site-registry: duplicate anchor "${anchor}" — "${owner}" (${sourcePath}) overrides "${prev}"; cross-page refs now resolve to the later page (site-registry:duplicate-anchor)`);
+      warn(`site-registry: duplicate anchor "${anchor}" — "${owner}" (${sourcePath}) overrides "${prev}"; cross-references between pages now resolve to the later page (site-registry:duplicate-anchor)`);
     }
     siteHarvest.set(anchor, entry);
     idToOwner.set(anchor, owner);

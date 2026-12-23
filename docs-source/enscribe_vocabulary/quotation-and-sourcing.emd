@@ -458,7 +458,7 @@ See <xref @fig:scatter> for details.
 </minipage>
 
 <i | Canonical form: @id prefix (@ references; # would declare an id on the
-\<xref\> itself). A \<xref\> resolves only against a target in scope, so the
+\<xref\> itself). An \<xref\> resolves only against a target in scope, so the
 demo declares \<fig #fig:scatter\> first; the xref-resolution plugin then
 replaces the \<xref\> node with a \_\_xref-marker before hast conversion, and
 the handler renders an \<a\> whose text ("figure 1") is computed from the
@@ -512,8 +512,8 @@ deliberate exception — it teaches the error form on purpose.>
 | `target` | kwarg |  | The id of the element being referenced. |
 | `type` | kwarg | `auto` `figure` `table` `equation` `section` `sub-section` `note` `listing` `theorem` `other` (default `auto`) | Writes a `data-xref-type` attribute on the rendered link, for a stylesheet or script, and does not change the text the reference prints. |
 | `format` | kwarg | `number` `default` (default `default`) | `number` prints the target's number alone (`1`, `2.3`, `A`) for a sentence where the author writes the word, and `default` prints the word and the number (`equation 1`). |
-| `+link` / `-link` | flag | default on | Controls whether the rendered ref is a navigable hyperlink. |
-| `+preview` / `-preview` | flag | default on | Controls the hover preview that attaches to the rendered ref by default. |
+| `+link` / `-link` | flag | default on | Controls whether the rendered cross-reference is a navigable hyperlink. |
+| `+preview` / `-preview` | flag | default on | Controls the hover preview that attaches to the rendered cross-reference by default. |
 | `+title` / `-title` | flag | default on | Reserved / unimplemented. |
 </table>
 

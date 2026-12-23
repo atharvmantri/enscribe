@@ -198,7 +198,7 @@ paper.emd
   (`languageOf`): the argument a code's entry marks `role: language`, which is a code
   box's first word, the code sign's first word, or `<code>`'s `language=`. A diagram's
   is its engine's word.
-- **A reference.** Pandoc's tree has no cross-reference. A `<xref>` becomes a link to
+- **A reference.** Pandoc's tree has no cross-reference. An `<xref>` becomes a link to
   its target's id, holding the words the render prints for it, and its row says that
   the format does not keep it up to date. A format with references of its own states
   them in its table.
@@ -1284,7 +1284,7 @@ prefix is written as the last of them the map lists (`fig:` as `fig-`, `box:` as
 the export has always read the map.
 So Enscribe's ids read back as themselves, and a label of the format's second kind reads
 back as the first's (`lst-a` as `fig-a`), its reference with it. The guard holds each of Enscribe's prefixes to the
-prefixes a `<xref>` knows (`xref.md`), since the compiler does not read the engine.
+prefixes an `<xref>` knows (`xref.md`), since the compiler does not read the engine.
 
 A format's prefix may map to nothing (`'cnj-': ~`): a kind the format names and Enscribe
 has no element for. A key with that prefix is a reference whose id is written as it

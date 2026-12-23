@@ -52,7 +52,7 @@ To add a caption, or a label so that you can refer to the table, put the Markdow
 | Rice  | 4.5   |
 </table>
 
-Rice gives more than wheat, as <ref @tab:yield> shows.
+Rice gives more than wheat, as <xref @tab:yield> shows.
 ```>
 
 <minipage #mp:tb-caption -numbered>
@@ -63,7 +63,7 @@ Rice gives more than wheat, as <ref @tab:yield> shows.
 | Rice  | 4.5   |
 </table>
 
-Rice gives more than wheat, as <ref @tab:yield> shows.
+Rice gives more than wheat, as <xref @tab:yield> shows.
 </minipage>
 
 <list>
@@ -72,7 +72,7 @@ Rice gives more than wheat, as <ref @tab:yield> shows.
 refer to the table.
 <li> Because the label starts with <`tab:`>, Enscribe writes the word "table" when you refer to it.
 <li> <`caption="Yield by crop"`> is the caption. Enscribe shows it above the table.
-<li> <`<ref @tab:yield>`> is a reference to the table: <`@`> and then the label. Enscribe replaces
+<li> <`<xref @tab:yield>`> is a reference to the table: <`@`> and then the label. Enscribe replaces
 it with "table 1", linked to the table.
 </list>
 

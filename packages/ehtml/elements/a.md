@@ -181,7 +181,7 @@ For external URLs, `<a>` is the natural element. For internal references to numb
 
 - `<xref>` carries semantic meaning ("this is a cross-reference").
 - `<xref>` resolves through the cross-reference plugin, generating appropriate link text and number.
-- `<ref>` exports to JATS as `<xref>`, which has cross-reference semantics.
+- `<xref>` exports to JATS as JATS's own `<xref>`, which has cross-reference semantics.
 
 Use `<a href=#id>` when you want a generic link that doesn't participate in the numbering or cross-reference system. Use `<xref id>` when the link is a scholarly cross-reference to a numbered element.
 

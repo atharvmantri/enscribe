@@ -120,7 +120,7 @@ To change the heading of the list, add <`<config bibliography-heading="Works cit
 
 With no setting, Enscribe writes citations and the list in the APA style. To choose another style,
 add a setting such as <`<config citation-style=harvard1 />`>. The settings are listed in
-<ref @sec:config-options>.
+<xref @sec:config-options>.
 
 Enscribe knows three styles so far: <`apa`>, <`vancouver`> and <`harvard1`>. It writes the other
 styles it accepts, such as <`chicago`> or <`ieee`>, as APA, and does not warn you

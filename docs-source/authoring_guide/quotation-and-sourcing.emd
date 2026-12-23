@@ -103,7 +103,7 @@ See <xref @fig:scatter> for details.
 </minipage>
 
 <i | Canonical form: @id prefix (@ references; # would declare an id on the
-\<xref\> itself). A \<xref\> resolves only against a target in scope, so the
+\<xref\> itself). An \<xref\> resolves only against a target in scope, so the
 demo declares \<fig #fig:scatter\> first; the xref-resolution plugin then
 replaces the \<xref\> node with a \_\_xref-marker before hast conversion, and
 the handler renders an \<a\> whose text ("figure 1") is computed from the

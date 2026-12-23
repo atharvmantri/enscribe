@@ -1418,7 +1418,7 @@ elements have `computedNumber` set and their colon-ids are in the label index.
 **Resolution:** Calls `registry.findByLabel(targetId)`. Only colon-ids (ids
 containing `:`) are in the label index — the design intentionally uses the
 colon-id convention as the cross-reference namespace (see DESIGN.md, "Design
-tensions and accepted tradeoffs"). A `<xref>` targeting a non-colon id always
+tensions and accepted tradeoffs"). An `<xref>` targeting a non-colon id always
 produces `__xref-error`.
 
 **Reference text computation:**
