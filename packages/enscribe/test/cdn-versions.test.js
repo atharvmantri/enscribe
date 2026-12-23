@@ -13,11 +13,13 @@
 // No other test repeats the version (#711).
 //
 // When this fails: open the named source file and update the version literal to
-// the installed version printed in the failure message.
-//   katex   → src/interpreter/assets/font-loader.js  (_katexVersion)
+// the installed version printed in the failure message. The engine's own version is
+// the one exception: it moves with `npm version <x.y.z>` at the repository's root,
+// never by hand (CONTRIBUTING.md, "Versions").
+//   katex   → src/interpreter/assets/font-loader.js (_katexVersion)
 //   mermaid → src/core/dsl-registrations.js (_mermaidVersion)
 //   abcjs   → src/core/dsl-registrations.js (_abcjsVersion)
-//   engine  → src/shell/emit-shell.js (SINGLE_FILE_CDN_ROOT)
+//   engine  → src/shell/emit-shell.js (SINGLE_FILE_CDN_ROOT), through npm version
 
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -41,13 +43,16 @@ export function run() {
     // The place a failure names is where the literal is: a file that exists, and holds it (#396: it named a folder
     // that had gone).
     const [, file, literal] = /^(\S+) \((\w+)\)$/.exec(where);
-    assert.ok(existsSync(PACKAGE + file) && readFileSync(PACKAGE + file, 'utf8').includes(`const ${literal} =`),
+    const sets = new RegExp(`^\\s*(export\\s+)?(const|let|var)\\s+${literal}\\s*=`, 'm');
+    assert.ok(existsSync(PACKAGE + file) && sets.test(readFileSync(PACKAGE + file, 'utf8')),
       `${pkg}: the message names ${file} for ${literal}, and ${literal} is not set there`);
     const installed = require(`${pkg}/package.json`).version;
     assert.ok(
       url.includes(`${pkg}@${installed}/`),
       `${pkg} CDN URL must pin installed version ${installed}; got "${url}". ` +
-        `Update the version literal in ${where}.`,
+        (pkg === '@enscribejs/enscribe'
+          ? `Set the version with \`npm version <x.y.z>\` at the repository's root, which moves ${where} (CONTRIBUTING.md, "Versions").`
+          : `Update the version literal in ${where}.`),
     );
     console.log(`PASS: cdn-versions: ${pkg} CDN URL pins installed ${installed}`);
   }
