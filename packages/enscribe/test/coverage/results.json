@@ -151,15 +151,63 @@
     "kind": "S",
     "pass": true
   },
+  "RQ-DOC-M1": {
+    "kind": "M",
+    "pass": true
+  },
   "RQ-DOC-M2": {
     "kind": "M",
     "pass": null,
     "status": "untested"
   },
+  "RQ-DOC-M3": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-DOC-M4": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-DOC-M5": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-META-M1": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-META-M2": {
+    "kind": "M",
+    "pass": true
+  },
   "RQ-META-M3": {
     "kind": "M",
     "pass": null,
     "status": "untested"
+  },
+  "RQ-BLK-M1": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-BLK-M2": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-INL-M1": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-INL-M2": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-FRM-M1": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-FRM-M2": {
+    "kind": "M",
+    "pass": true
   },
   "RQ-FRM-M3": {
     "kind": "M",
@@ -206,6 +254,18 @@
     "pass": null,
     "status": "untested"
   },
+  "RQ-DSL-M1": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-DSL-M2": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-DSL-M3": {
+    "kind": "M",
+    "pass": true
+  },
   "RQ-DSL-SKIP-M1": {
     "kind": "M",
     "pass": null,
@@ -236,7 +296,32 @@
     "pass": null,
     "status": "untested"
   },
+  "RQ-MATH-M1": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-MATH-M2": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-MATH-M3": {
+    "kind": "M",
+    "pass": true
+  },
   "RQ-MATH-M4": {
+    "kind": "M",
+    "pass": null,
+    "status": "untested"
+  },
+  "RQ-THM-M1": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-THM-M2": {
+    "kind": "M",
+    "pass": true
+  },
+  "RQ-XREF-M1": {
     "kind": "M",
     "pass": null,
     "status": "untested"
@@ -252,6 +337,11 @@
     "status": "untested"
   },
   "RQ-XREF-M4": {
+    "kind": "M",
+    "pass": null,
+    "status": "untested"
+  },
+  "RQ-NOTE-M1": {
     "kind": "M",
     "pass": null,
     "status": "untested"
@@ -285,6 +375,10 @@
     "kind": "M",
     "pass": null,
     "status": "untested"
+  },
+  "RQ-BOOK-M1": {
+    "kind": "M",
+    "pass": true
   },
   "RQ-BOOK-M2": {
     "kind": "M",
@@ -330,98 +424,6 @@
     "kind": "M",
     "pass": null,
     "status": "untested"
-  },
-  "RQ-DOC-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-DOC-M3": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-DOC-M4": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-DOC-M5": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-META-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-META-M2": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-FRM-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-FRM-M2": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-MATH-M2": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-NOTE-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-XREF-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-BOOK-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-INL-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-INL-M2": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-THM-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-THM-M2": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-MATH-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-MATH-M3": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-BLK-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-BLK-M2": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-DSL-M1": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-DSL-M2": {
-    "kind": "M",
-    "pass": true
-  },
-  "RQ-DSL-M3": {
-    "kind": "M",
-    "pass": true
   },
   "RQ-DSL-LIVE-O1": {
     "kind": "O",

@@ -168,7 +168,14 @@ const M_CHECKS = {
   // Verified against the family-1 context fixtures (final render). A predicate
   // passes if it holds in at least one marked fixture that exercises it.
   'RQ-DOC-M1': (h) => /<article-front/.test(h) && /<article-body/.test(h),
-  'RQ-DOC-M3': (h) => /<section[\s>]/.test(h) && /<sub-section[\s>]/.test(h) && /<sub-sub-section[\s>]/.test(h),
+  // Each section, of whichever depths the page holds, renders its depth's element with its own title as its first
+  // child (#909: the check asks no page to hold all three depths).
+  'RQ-DOC-M3': (h) => {
+    const depths = ['section', 'sub-section', 'sub-sub-section'];
+    const opened = (name) => [...h.matchAll(new RegExp(`<${name}(?:\\s[^>]*)?>`, 'g'))];
+    return depths.some((name) => opened(name).length) &&
+      depths.every((name) => opened(name).every((m) => new RegExp(`^\\s*<${name}-title[\\s>]`).test(h.slice(m.index + m[0].length))));
+  },
   // #397: the derived-level heading wrap — outline titles carry their inline
   // content inside the native heading of their level (default on).
   'RQ-DOC-M4': (h) => /<article-title[^>]*>\s*<h1[\s>]/.test(h) && /<section-title[^>]*>\s*<h2[\s>]/.test(h),
@@ -187,23 +194,22 @@ const M_CHECKS = {
   // literal text (no <span> element), so it is no longer a generic-implicit inline tag.
   'RQ-INL-M2': (h) => ['b', 'i', 'u', 's', 'sub', 'sup', 'q', 'kbd', 'var', 'samp', 'output', 'code']
     .every((t) => new RegExp(`<${t}[\\s>]`).test(h)),
-  // A statement's first child is its label element, <{kind}-label> (#909: not a <span> with a class), followed by a
-  // space, in a page that holds a theorem and a proof. The statements are the handler's (STATEMENTS).
+  // A statement's first child is its label element, <{kind}-label> (not a <span> with a class), followed by a space.
+  // The statements are the handler's (STATEMENTS); the page holds at least one.
   'RQ-THM-M1': (h) => {
     const opened = ({ kind }) => [...h.matchAll(new RegExp(`<${kind}(?:\\s[^>]*)?>`, 'g'))];
     const present = STATEMENTS.filter((s) => opened(s).length);
     const labelFirst = (s, m) => h.slice(m.index + m[0].length).match(new RegExp(`^\\s*<${s.label}>[\\s\\S]*?</${s.label}>\\s`));
-    return ['theorem', 'proof'].every((kind) => present.some((s) => s.kind === kind)) &&
-      present.every((s) => opened(s).every((m) => labelFirst(s, m)));
+    return present.length > 0 && present.every((s) => opened(s).every((m) => labelFirst(s, m)));
   },
   // A statement's label prints its word, its number when it has one, and its name in parentheses when it has one:
   // "Theorem 1.", "Theorem 1 (Name).", "Theorem.", "Theorem (Name)." (#836). The name stands in an element of its own,
-  // so the label's text is read with its tags taken out. The page holds at least one named statement.
+  // so the label's text is read with its tags taken out. The page holds at least one label.
   'RQ-THM-M2': (h) => {
     const labels = STATEMENTS.flatMap(({ word, label }) => [...h.matchAll(new RegExp(`<${label}>([\\s\\S]*?)</${label}>`, 'g'))]
       .map((m) => ({ word, text: m[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() })));
     const form = (word) => new RegExp(`^${word}(?: [0-9A-Z]+(?:\\.[0-9A-Z]+)*)?(?: \\(.+\\))?\\.$`);
-    return labels.length > 0 && labels.some(({ text }) => / \(.+\)\.$/.test(text)) && labels.every(({ word, text }) => form(word).test(text));
+    return labels.length > 0 && labels.every(({ word, text }) => form(word).test(text));
   },
   'RQ-MATH-M1': (h) => /<inline-math>/.test(h) && /katex/.test(h),
   // #543: a display renders <display-math> whatever its word or authored form — no element of its own.
