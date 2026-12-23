@@ -150,6 +150,7 @@ import { run as runValidityHtml } from './validity-html.test.js';
 import { run as runSectionNumberPlacement } from './section-number-placement.test.js';
 import { run as runUntitledBookPart } from './untitled-book-part.test.js';
 import { run as runConfigNoRegion } from './config-no-region.test.js';
+import { run as runXrefName } from './xref-name.test.js';
 
 const suites = [
   ['plugins/doc-type',             runDocType],
@@ -299,6 +300,7 @@ const suites = [
   ['notes-one-run',                runNotesOneRun],   // #816
   ['validity-html',                runValidityHtml],
   ['section-number-placement',     runSectionNumberPlacement],
+  ['xref-name',                    runXrefName],
 ];
 
 let failed = 0;
