@@ -72,16 +72,18 @@ rules. It should be something global and consistent." So there is one rule for e
 on another.
 
 - **`<a page#place | words>`** (a website): the part before `#` is a page's slug, resolved as `<a page>` is; the part
-  after it is kept. The static build writes `page/#place`, at the page's path; the live surface writes its route and
+  after it is kept. `<a page#>` is `<a page>`: `#` alone is the page's top. The static build writes `page/#place`, at the page's path; the live surface writes its route and
   the place.
 - **`<a href=#place | words>`**: a place on this page. On a website, a place that another page holds: the link goes to
   that page, as a cross-reference to it already does. In a book cut into pages, a place in another chapter: the link
   goes to that chapter's page. In a book built as one page, every chapter is on the page.
 - **Where the places come from.** The build learns them where it already numbers each page: the website's Phase 1
   (`website.md`) and a book's harvest (`master-document.md`). Each page's places are the ids and the heading addresses
-  of its numbered tree, a table row's anchor (`<a #id />` in a cell) included; a book's are kept by chapter. The walk
-  that makes the heading addresses learns them (`heading-addresses.js`), so no page is read a second time, and no walk
-  is added. `#` and `#top` are a place on every page: a browser goes to the page's top for them.
+  of its numbered tree, a table row's anchor (`<a #id />` in a cell) and the id a placed asset gives its figure
+  (`<fig src="@fig:map">`) included; a book's are kept by chapter. The walk that makes the heading addresses learns
+  them (`heading-addresses.js`), after the assets are placed, so no page is read a second time, and no walk is added.
+  The page being rendered knows its own places from its own run, which an edit in a live editor keeps fresh; the other
+  pages', from the website's Phase 1. `#` and `#top` are a place on every page: a browser goes to the page's top for them.
 - **What is not a place.** What the render makes after the places are learned: a note's link and its way back
   (`#note-1`, `#noteref-1`), which stay on their page. A heading inside a box (a figure, an aside) has no address
   (`toc-and-numbering.md`). What stands in a minipage is a document of its own, read in its own run, whose ids the box
@@ -100,6 +102,9 @@ on another.
   heading of its own page has the same address from its words". The places keep each one's kind for this. In a book
   cut into pages, a link lands on the chapter that holds the place, the first in the book's order, as a browser lands
   on the first element with the id on the book's one page; in one book an address is never an id an author wrote.
+  A book on a website is one page of it, its chapters together: a link to a place the book holds only as an address
+  goes to another page whose author wrote that id, from every chapter of the book alike, and otherwise to the
+  chapter that holds it.
 - **A place that is not there.** The link still goes to its page (or stays in its page), and the build says so, once
   for each link, as it says a cross-reference to a missing target: "the link to `#place` (on the page `page`) finds no
   such place" (`link:place-missing`). The same warning for both forms: a place missing on another page and a place
