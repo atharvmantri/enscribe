@@ -11,7 +11,8 @@
 //   c. the page's own tags are the file's: the root, as the library leaves it, with the children Enscribe marked
 //      `data-emd-added` taken out, is the root the browser reads from the file;
 //   d. a message names the tag as the author wrote it and hands the element itself to the console: tea-typo.html's
-//      reference to `fig:cpu` gives one warning, whose second argument is that `<emd-xref>`.
+//      reference to `fig:cpu` gives one warning, whose second argument is that `<emd-xref>`; and tea.html with its
+//      table given the figure's id gives one warning about the id, whose second argument is the table.
 //
 // The built file (ehtml-spelling.md, "A built file" and "When the library runs on a built file"; built-file design
 // note 1, sections 4 and 5; reply 7):
@@ -277,6 +278,21 @@ export async function run_tests() {
     assert.ok(aboutTypo[0].text.startsWith(`<${xref} `), `the warning names the tag as written: ${aboutTypo[0].text}`);
     assert.ok(aboutTypo[0].element?.startsWith(`<${xref} `), `the warning hands the element to the console: ${aboutTypo[0].element}`);
     console.log(`PASS: in a browser, a broken reference's message names the tag as written and hands the element to the console: "${aboutTypo[0].text}"`);
+    // Two tags with one id: the message names the second, which the id now stands for, and hands it to the console.
+    const fig = VOCABULARY.fig.html_name;
+    const table = VOCABULARY.table.html_name;
+    const twice = withLibrary('tea.html').replace(new RegExp(`(<${table}) id="[^"]*"`), '$1 id="fig:cup"');
+    assert.ok(twice.includes(`<${fig} id="fig:cup"`) && twice.includes(`<${table} id="fig:cup"`), 'the figure and the table share an id');
+    writeFileSync(join(dir, 'twice.html'), twice);
+    const twicePage = await browser.page(false);
+    await twicePage.goto(`${base}/twice.html`);
+    await twicePage.eval(() => window.emd.whenRead());
+    const saidTwice = await twicePage.eval(() => window.warned.map(([text, el]) => ({ text: String(text), element: el instanceof Element ? el.outerHTML.slice(0, el.outerHTML.indexOf('>') + 1) : null })));
+    const aboutId = saidTwice.filter((m) => m.text.includes('duplicate id "#fig:cup"'));
+    assert.equal(aboutId.length, 1, `one warning about the id fig:cup (${JSON.stringify(saidTwice)})`);
+    assert.ok(aboutId[0].text.startsWith(`<${table} `), `the warning names the second tag as written: ${aboutId[0].text}`);
+    assert.ok(aboutId[0].element?.startsWith(`<${table} `), `the warning hands the second tag to the console: ${aboutId[0].element}`);
+    console.log(`PASS: in a browser, the message about two tags with one id names the second tag and hands it to the console: "${aboutId[0].text}"`);
 
     // e. The built file, with JavaScript off, shows the words the page built from tea.emd shows.
     const off = await browser.page(false, { script: false });
