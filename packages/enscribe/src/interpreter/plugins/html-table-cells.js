@@ -30,6 +30,7 @@ import { fromHtml } from 'hast-util-from-html';
 import { discover } from '../../core/walkers/discover.js';
 import { parseInlineCellToMdast } from '../lib/parse-inline.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
+import { isHtmlGridTable } from '../handlers/table.js';
 
 /**
  * mdast-transform plugin. Stamps `node._htmlTable` on a no-format raw-HTML
@@ -47,30 +48,6 @@ export function enscribeHtmlTableCells() {
   return function htmlTableCells(tree) {
     discover(tree, new Map([['table', stampHtmlTable]]));
   };
-}
-
-/**
- * A table written in HTML: no format word (a data-format table is #21's job), and a body that holds rows (`<tr>`; a
- * no-format table of other raw HTML is raw passthrough).
- *
- * @param {object} node
- * @returns {boolean}
- */
-export function isHtmlGridTable(node) {
-  return node?.tagname === 'table' && !node.positional?.[0] && typeof node.content === 'string' && /<tr[\s/>]/i.test(node.content);
-}
-
-/**
- * The child a tag's body may open with, read as the tag's content attribute of that name: a table written in HTML
- * opens with its `<caption>`, where HTML puts it (recursive-content-spec.md, "A table written in HTML"; #515). Handed
- * to the reading (parser/recursive-content.js, which names no tag) and asked by the writer, which writes such a
- * caption back there when an attribute cannot hold it. Null for any other tag.
- *
- * @param {object} node
- * @returns {string|null}
- */
-export function leadingChildOf(node) {
-  return isHtmlGridTable(node) ? 'caption' : null;
 }
 
 /**

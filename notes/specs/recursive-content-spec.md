@@ -90,8 +90,9 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   Markdown table, whose rows follow the caption as text (ruled 2026-12-22, #676). What is left of
   the body is the rows, and the table's one read, or the gate for Markdown rows, reads them.
   Which tag's body may open with which child, the caller says (`leadingChildOf`, handed in beside
-  `contentAttributesOf`, and kept by the table host, `handlers/table.js`): this plugin names no
-  tag. The child is taken only when it is the first thing in the body, past blank lines, and a
+  `contentAttributesOf` and kept beside it in the gate's module, which sees a tag written under a
+  shorthand, `<csv>`, as its host, since the reading runs before the gate rewrites it): this plugin
+  names no tag. The child is taken only when it is the first thing in the body, past blank lines, and a
   whole tag on lines of its own.
 - **One of each.** An element has one child of each name. Where one was read from its attribute,
   the child that opens its body is taken out of the body all the same, so that the body holds only

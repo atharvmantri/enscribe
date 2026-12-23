@@ -42,6 +42,7 @@ import { stampHtmlTable } from './html-table-cells.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_ASSETS } from '../../core/file-data-keys.js';
 import { resolveAssetReference, assetError } from './asset-load.js';
 import { readNamedFile } from '../lib/named-files.js';
+import { placeAt } from '../../core/content-places.js';
 
 const DATA_FORMAT_SET = new Set(DATA_TABLE_FORMATS);
 
@@ -85,11 +86,12 @@ export function enscribeTableCellParse(options = {}) {
  * @param {string[]} flags - the table's flags so far
  * @param {string} words  - what is said
  * @param {string} kind   - the message's kind, `table:<rule>`
+ * @param {object} [place] - where in the document the message stands, when not at the table's tag (a line in its words)
  */
-function reportTableProblem(node, file, flags, words, kind) {
+function reportTableProblem(node, file, flags, words, kind, place = null) {
   if (flags.includes(words)) return;
   flags.push(words);
-  file?.message?.(words, node, kind);
+  file?.message?.(words, place ?? node, kind);
 }
 
 /** Read one data table and carry its cells; anything else is left as it is. */
@@ -102,7 +104,7 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
   if (!word && !src) return;                           // a table written in HTML: its grid reader's
 
   const flags = [];
-  const say = (words, kind) => reportTableProblem(node, file, flags, words, kind);
+  const say = (words, kind, place) => reportTableProblem(node, file, flags, words, kind, place);
   const unread = () => { node._parsedCells = { headers: null, rows: [], flags, unread: true }; };
 
   const data = dataOf(node, word, src, { assets, assetsDir, file });
@@ -110,7 +112,7 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
   // Words of its own beside a src= (rows written in HTML, or data): src= gives the rows, and the read says the
   // words are not shown. A <caption> inside is the gate's to flag (`_captionFlag`).
   if (src && typeof node.content === 'string' && node.content.trim() !== '' && !node._captionFlag) {
-    say('Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `caption="…"`.', 'table:src-and-words');
+    say('Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `<caption | …>` first in its words, or `caption="…"`.', 'table:src-and-words');
   }
   if (data.problem) { say(data.problem, data.kind); unread(); return; }
 
@@ -127,7 +129,21 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
     return;
   }
 
-  const lengths = [...(read.headers ? [read.headers.length] : []), ...read.rows.map((row) => row.length)];
+  // A row that opens with a <caption> is a row of data, said as that, and not counted for its length (table.md,
+  // "Captions"; dataset.md, "A dataset holds no caption"). A file holds data only: no tag is read in it.
+  const captionRows = data.whose === 'file' ? [] : (read.captionRows ?? []);
+  for (const { index, at } of captionRows) {
+    if (data.whose === 'dataset') {
+      say(`Table: ${data.from} holds a \`<caption>\` in row ${index + 1}, which is a row of data. Write the caption on the table.`, 'table:caption-row');
+      continue;
+    }
+    // Its line in the document, from where the table's words stand (`at` is counted after a byte-order mark).
+    const place = node.contentPlaces?.length ? placeAt(node.contentPlaces, at + (data.text.startsWith('\ufeff') ? 1 : 0)) : null;
+    const where = place ? `on line ${place.line}` : `in row ${index + 1}`;
+    say(`Table: the \`<caption>\` ${where} is a row of data. A caption comes first, above the rows.`, 'table:caption-row', place && { start: place, end: place });
+  }
+  const notCounted = new Set(captionRows.map(({ index }) => index));
+  const lengths = [...(read.headers ? [read.headers] : []), ...read.rows].map((row, index) => (notCounted.has(index) ? null : row.length));
   for (const { words } of rowLengthFlags(lengths, { hasHeaders: Boolean(read.headers) })) say(`Table: ${words}.`, 'table:row-length');
 
   // The opt-in: parse-text (per-table > config > literal) and parse-columns (named columns, on top).
@@ -153,7 +169,7 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
  *   the table has become the store's asset warning.
  */
 function dataOf(node, word, src, { assets, assetsDir, file }) {
-  if (!src) return { text: typeof node.content === 'string' ? node.content : '', format: word, from: 'the table' };
+  if (!src) return { text: typeof node.content === 'string' ? node.content : '', format: word, from: 'the table', whose: 'words' };
 
   // The form it suggests quotes the value, so that it works for any name (a space in it; an @id, #849).
   const noFormat = (of) => ({
@@ -192,13 +208,13 @@ function dataOf(node, word, src, { assets, assetsDir, file }) {
   const named = word ?? (DATA_FORMAT_SET.has(entry.format) ? entry.format : null) ?? formatOfFile(path);
   if (!named) return noFormat(path ?? `the dataset ${id}`);
   if (path != null) return fromFile(path, named, { file, assetsDir });
-  return { text: entry.content, format: named, from: `the dataset ${id}` };
+  return { text: entry.content, format: named, from: `the dataset ${id}`, whose: 'dataset' };
 }
 
 /** A data file's text, through the one reader of named files; or the problem that says why there is none. */
 function fromFile(name, format, { file, assetsDir }) {
   const got = readNamedFile(name, { file, assetsDir });
-  if (typeof got.content === 'string') return { text: got.content, format, from: `the file ${name}` };
+  if (typeof got.content === 'string') return { text: got.content, format, from: `the file ${name}`, whose: 'file' };
   if (got.missing && got.url) {
     return { problem: `Table: Enscribe did not fetch ${name}: a web address is read by \`enscribe render\` and by a live page.`, kind: 'table:file' };
   }

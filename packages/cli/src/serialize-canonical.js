@@ -365,10 +365,13 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // first other form that reads back. Any other tag goes in the long form, the one form a `>` in
   // the content does not end.
   if (typeof node.content === 'string') {
-    // A body that may open with a child gives it to the reading (`leadingChildOf`: a table written in HTML, its
-    // <caption>): one an attribute cannot hold goes back there.
+    // A body that may open with a child gives it to the reading (`leadingChildOf`: a table, its <caption>): one an
+    // attribute cannot hold goes back there, and so does one the reading set aside (a second caption).
+    // What is left of the body already begins with the line ending that followed the child (the reading takes the
+    // child and no more), so a line ending is written after it only where the rest has none: lift and lower write the
+    // same text each time they run.
     const opening = bodyChildSource(node);
-    if (opening) node = { ...node, content: opening + node.content };
+    if (opening) node = { ...node, content: opening + (/^(\r\n|\n|\r)/.test(node.content) ? '' : '\n') + node.content };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
     // content as attributes (signReadsWhole asks it).
@@ -626,7 +629,7 @@ function genericAttrs(node) {
 /**
  * The source of a part's content, on one line, as an attribute holds it: a phrasing part's words, or the one paragraph
  * of a caption. A part of more than one block has no such form. The one reading that makes one is a body that opens
- * with such a child (`leadingChildOf`: a table written in HTML, its <caption>), and that child is written back there
+ * with such a child (`leadingChildOf`: a table, its <caption>), and that child is written back there
  * (inBody, bodyChildSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it
  * is the marker of a node with no source form (noSourceForm).
  */
@@ -643,10 +646,14 @@ function partSource(part) {
 }
 /** A part written back at the head of the body, not as an attribute: a child the body may open with, which an attribute cannot hold. */
 const inBody = (node, part) => part?.tagname != null && leadingChildOf(node) === part.tagname && !fitsAnAttribute(part);
-/** The child a body opens with, written back where the reading took it from (its long form), or ''. */
+/**
+ * The child a body opens with, written back where the reading took it from (its long form), or ''. A child the reading
+ * set aside, because an attribute gave one already (recursive-content-spec.md, "One of each"), opened the body too: it
+ * is written back there, so that the document keeps what its author wrote, and reads back to the same page.
+ */
 function bodyChildSource(node) {
-  const part = (node.parts ?? []).find((p) => inBody(node, p));
-  return part ? `<${part.tagname}>\n${serializeBlocks(part.content, PROSE)}\n</${part.tagname}>\n` : '';
+  const children = [...(node.setAside ?? []), ...(node.parts ?? []).filter((p) => inBody(node, p))];
+  return children.map((child) => `<${child.tagname}>\n${serializeBlocks(child.content, PROSE)}\n</${child.tagname}>`).join('\n');
 }
 
 const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;

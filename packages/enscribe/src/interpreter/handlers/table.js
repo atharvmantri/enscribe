@@ -26,6 +26,7 @@ import yaml from 'js-yaml';
 import { parse as readCsvRecords } from 'csv-parse/browser/esm/sync';
 import { extractFrameableChildren, renderFrameable } from '../lib/frameable.js';
 import { convertChildren } from '../lib/ast-helpers.js';
+import { opensWithCaption } from '../lib/table-rows.js';
 
 // ─── Format parsers ───────────────────────────────────────────────────────────
 
@@ -144,6 +145,17 @@ export const DATA_TABLE_FORMATS = Object.freeze(
   TABLE_FORMATS.filter((format) => TABLE_LANGUAGES[format].rows === 'data'),
 );
 
+/**
+ * A table written in HTML: no format word (a data-format table is the one read's), and a body that holds rows (`<tr>`;
+ * a no-format table of other raw HTML is raw passthrough).
+ *
+ * @param {object} node
+ * @returns {boolean}
+ */
+export function isHtmlGridTable(node) {
+  return node?.tagname === 'table' && !node.positional?.[0] && typeof node.content === 'string' && /<tr[\s/>]/i.test(node.content);
+}
+
 /** Does this format word name Markdown pipe rows? (An absent or unknown word does not.) */
 export function isMarkdownTableFormat(format) {
   return TABLE_LANGUAGES[format]?.rows === 'markdown';
@@ -176,13 +188,17 @@ const BYTE_ORDER_MARK = '\ufeff';
  * (data-table-read.test.js pins it). So packages/enscribe/package.json names 7.0.3 exactly: a newer csv-parse is a
  * decision taken with its tests, not one an install takes.
  *
+ * Each record's own text (`raw`) says whether it opens with a `<caption>`: such a row is a row of data, which the
+ * one read says as that (table.md, "Captions"); its place is where the `<` stands in `text`. A value in quotes does not
+ * open with one.
+ *
  * @param {string} text
  * @param {string} delimiter
- * @returns {{ rows: string[][], problems: string[] }}
+ * @returns {{ rows: string[][], problems: string[], captionRows: { index: number, at: number }[] }}
  */
 function readDelimited(text, delimiter) {
   const problems = [];
-  const rows = readCsvRecords(text, {
+  const records = readCsvRecords(text, {
     delimiter,
     ltrim: true,
     rtrim: true,
@@ -192,8 +208,18 @@ function readDelimited(text, delimiter) {
     record_delimiter: ['\r\n', '\n', '\r'],
     skip_records_with_error: true,
     on_skip: (error) => problems.push(stopProblem(error, (error.records ?? 0) + 1)),
+    raw: true,
   });
-  return { rows, problems };
+  // A record's text takes in the blank lines before it, so the records' texts, end to end, are `text` up to the last.
+  const rows = [];
+  const captionRows = [];
+  let at = 0;
+  records.forEach(({ record, raw }, index) => {
+    if (opensWithCaption(raw)) captionRows.push({ index, at: at + raw.length - raw.trimStart().length });
+    rows.push(record);
+    at += raw.length;
+  });
+  return { rows, problems, captionRows };
 }
 
 /**
@@ -216,13 +242,13 @@ function headerAndRows(allRows, hasHeaders) {
 }
 
 function readCsvText(text, { hasHeaders }) {
-  const { rows, problems } = readDelimited(text, ',');
-  return { ...headerAndRows(rows, hasHeaders), problems };
+  const { rows, problems, captionRows } = readDelimited(text, ',');
+  return { ...headerAndRows(rows, hasHeaders), problems, captionRows };
 }
 
 function readTsvText(text, { hasHeaders }) {
-  const { rows, problems } = readDelimited(text, '\t');
-  return { ...headerAndRows(rows, hasHeaders), problems };
+  const { rows, problems, captionRows } = readDelimited(text, '\t');
+  return { ...headerAndRows(rows, hasHeaders), problems, captionRows };
 }
 
 /**
@@ -275,7 +301,9 @@ function readYamlText(text, { hasHeaders }) {
  * @param {string} format - a data format (DATA_TABLE_FORMATS)
  * @param {string} text
  * @param {{ hasHeaders: boolean }} opts
- * @returns {{ headers: string[]|null, rows: string[][], problems: string[] }}
+ * @returns {{ headers: string[]|null, rows: string[][], problems: string[], captionRows?: { index: number, at: number }[] }}
+ *   `captionRows` (CSV and TSV): the rows, counted header first from 0, that open with a `<caption>`, and where the `<`
+ *   stands in `text` after the byte-order mark
  */
 export function readTableText(format, text, { hasHeaders }) {
   const read = TABLE_LANGUAGES[format]?.read;

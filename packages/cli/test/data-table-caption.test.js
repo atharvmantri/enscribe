@@ -31,7 +31,7 @@ function jats(source) {
   return enscribeToJats(proc.runSync(proc.parse(new VFile({ path: '/x/captions.emd', value: source }))));
 }
 const count = (text, words) => text.split(words).length - 1;
-const wordsOf = (tree) => JSON.stringify(tree).match(/"Str","c":"[^"]*"/g)?.map((s) => s.slice(13, -1)).join(' ') ?? '';
+const wordsOf = (tree) => JSON.stringify(tree).match(/"Str","c":"[^"]*"/g)?.map((s) => s.slice(11, -1)).join(' ') ?? '';
 
 const CASES = [];
 const test = (name, fn) => CASES.push([name, fn]);
