@@ -98,8 +98,10 @@ The rules that follow from it:
   book with a clearly-flagged hole, not a "compilation failed" with no output.
 
 - **No CLI path leaks a stack.** At the CLI boundary a filesystem failure surfaces as one clean,
-  named line, never a raw Node stack: every write routes through the shared guarded writer
-  (`packages/cli/src/lib/safe-write.js`), and every throw in the command's own files is a `CliError`.
+  named line, never a raw Node stack: every write, and every folder the command makes, routes through
+  the shared guarded writer (`packages/cli/src/lib/safe-write.js`), the temporary folder of a call to
+  Pandoc included. Every throw in `cli.js`, `build-live.js` and `static-website.js` is a `CliError`.
+  The command reads the document it is given through one reader, which says a name that is not there.
   An error that stops a command is said as the next rule says (#579, #918). When whoever reads the
   command's output stops reading, as `enscribe render paper.emd | head -1` does, the command says
   nothing of it: what it writes after that is dropped, what was read is what was asked for, and the
@@ -131,7 +133,7 @@ The rules that follow from it:
   says it at the file and line of the mistake, the page shows a flag where it stood ("Always both
   channels", above), and the command goes on, makes its output and exits 0. An `<xref>` to an id that
   no element has is one such mistake. A message at a line never stops the run. A refusal is for a
-  command that cannot go on at all, and it makes nothing. `enscribe import-jats shelf.xml`, where
+  command that cannot go on at all. `enscribe import-jats shelf.xml`, where
   `shelf.xml` holds a book in BITS, which the importer does not read yet, is one. A mistake that still
   leaves a page to make is a message at a line, never a refusal.
 
