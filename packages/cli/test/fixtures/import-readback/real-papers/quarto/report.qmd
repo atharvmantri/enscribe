@@ -1,0 +1,54 @@
+---
+title: "A Jupyter report"
+author: "Ada Quill"
+bibliography: refs.bib
+jupyter: python3
+format: html
+---
+
+## Data {#sec-data}
+
+```{python}
+#| label: lst-load
+#| lst-cap: "Loading the data LSTQ2."
+#| echo: true
+import pandas as pd  # CODEQ2
+```
+
+@lst-load loads the data.
+
+```{python}
+#| label: fig-scatter
+#| fig-cap: "A scatter plot CAPQ3."
+#| fig-subcap:
+#|   - "First panel SUBCQ2"
+#|   - "Second panel SUBCQ3"
+#| layout-ncol: 2
+plot_a(); plot_b()
+```
+
+::: {#tip-cups .callout-tip}
+## Cups TIPQ2
+Use a lid CWQ3.
+:::
+
+See @tip-cups and @fig-scatter-1.
+
++-----------+-----------+
+| Grid A    | Grid B    |
++===========+===========+
+| GRIDQ2    | Two lines |
+|           | in a cell |
++-----------+-----------+
+
+: A grid table GTCAPQ2. {#tbl-grid}
+
+{{< include _part.qmd >}}
+
+{{< video https://example.org/v.mp4 >}}
+
+$$ E = mc^2 $$ {#eq-energy}
+
+The energy is in @eq-energy, and the note[^n] too.
+
+[^n]: A note with a citation [@newton1701] FNCQ2.

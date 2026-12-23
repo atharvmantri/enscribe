@@ -1,0 +1,2910 @@
+{
+ "pandoc": "3.10",
+ "from": "latex-auto_identifiers",
+ "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
+ "source-sha256": "4fc510e5a88bc9cbe81a18a05ea601634989adf223d13c8caa0b934c22a47b79",
+ "tree": {
+  "pandoc-api-version": [
+   1,
+   23,
+   1,
+   2
+  ],
+  "meta": {
+   "abstract": {
+    "t": "MetaBlocks",
+    "c": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "We"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "measured"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "how"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "fast"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "coffee"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "cools"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "in"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "four"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "cup"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "types"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ABSL1."
+       }
+      ]
+     }
+    ]
+   },
+   "author": {
+    "t": "MetaList",
+    "c": [
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Ada"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Quill"
+       },
+       {
+        "t": "Note",
+        "c": [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Str",
+            "c": "Northfield"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "University"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "AFFL1"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Ben"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Okafor"
+       }
+      ]
+     }
+    ]
+   },
+   "bibliography": {
+    "t": "MetaList",
+    "c": [
+     {
+      "t": "MetaInlines",
+      "c": [
+       {
+        "t": "Str",
+        "c": "refs.bib"
+       }
+      ]
+     }
+    ]
+   },
+   "date": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "14"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "March"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "2026"
+     }
+    ]
+   },
+   "title": {
+    "t": "MetaInlines",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Thermal"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "decay"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "of"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "coffee"
+     },
+     {
+      "t": "Note",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Funded"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "by"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "a"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "small"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "grant"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "THXL1."
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "blocks": [
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "sec:intro",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Introduction"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Newton"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "described"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cooling"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "newton1701",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "NormalCitation"
+         },
+         "citationNoteNum": 0,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "RawInline",
+         "c": [
+          "latex",
+          "\\citep{newton1701}"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "fourier1822",
+         "citationPrefix": [],
+         "citationSuffix": [],
+         "citationMode": {
+          "t": "AuthorInText"
+         },
+         "citationNoteNum": 0,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "RawInline",
+         "c": [
+          "latex",
+          "\\citet{fourier1822}"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "gave"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "heat"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "equation"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Cite",
+      "c": [
+       [
+        {
+         "citationId": "newton1701",
+         "citationPrefix": [],
+         "citationSuffix": [
+          {
+           "t": "Str",
+           "c": "p. 4"
+          }
+         ],
+         "citationMode": {
+          "t": "NormalCitation"
+         },
+         "citationNoteNum": 0,
+         "citationHash": 0
+        }
+       ],
+       [
+        {
+         "t": "RawInline",
+         "c": [
+          "latex",
+          "\\cite[p.~4]{newton1701}"
+         ]
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "reference-type",
+          "ref+Label"
+         ],
+         [
+          "reference",
+          "sec:methods"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "2"
+        }
+       ],
+       [
+        "#sec:methods",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "says"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "how,"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "reference-type",
+          "ref+label"
+         ],
+         [
+          "reference",
+          "fig:cup"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "1"
+        }
+       ],
+       [
+        "#fig:cup",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "shows"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cup,"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "reference-type",
+          "eqref"
+         ],
+         [
+          "reference",
+          "eq:newton"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "[eq:newton]"
+        }
+       ],
+       [
+        "#eq:newton",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "model"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "Table "
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "reference-type",
+          "ref"
+         ],
+         [
+          "reference",
+          "tab:data"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "1"
+        }
+       ],
+       [
+        "#tab:data",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "lists"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "rates."
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "A"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "note"
+     },
+     {
+      "t": "Note",
+      "c": [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Footnote"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "words"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "FNL1."
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "goes"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "here."
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "in"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Emph",
+      "c": [
+       {
+        "t": "Str",
+        "c": "emphasis"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "EML1"
+       }
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Strong",
+      "c": [
+       {
+        "t": "Str",
+        "c": "bold"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "BFL1"
+       }
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Code",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       "type TTL1"
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "SmallCaps",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Small"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "Caps"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "SCL1"
+       }
+      ]
+     },
+     {
+      "t": "Str",
+      "c": ","
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Underline",
+      "c": [
+       {
+        "t": "Str",
+        "c": "underlined"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "ULL1"
+       }
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Span",
+      "c": [
+       [
+        "",
+        [],
+        [
+         [
+          "style",
+          "color: red"
+         ]
+        ]
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "red"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "RCL1"
+        }
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "The"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "room"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "was"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "at"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "20 °C"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "SIL1"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "the"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "run"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "took"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "1.5 × 10"
+     },
+     {
+      "t": "Superscript",
+      "c": [
+       {
+        "t": "Str",
+        "c": "3"
+       }
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "seconds"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "NUML1."
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "See"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [
+         "uri"
+        ],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "https://example.org"
+        }
+       ],
+       [
+        "https://example.org",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Link",
+      "c": [
+       [
+        "",
+        [],
+        []
+       ],
+       [
+        {
+         "t": "Str",
+         "c": "the"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "project"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "page"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "HRL1"
+        }
+       ],
+       [
+        "https://example.org",
+        ""
+       ]
+      ]
+     },
+     {
+      "t": "Str",
+      "c": "."
+     }
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "sec:methods",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Methods"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     2,
+     [
+      "",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Setup"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     4,
+     [
+      "",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Cups"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "PHL1"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "We"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "used"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "four"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "cups."
+     }
+    ]
+   },
+   {
+    "t": "Figure",
+    "c": [
+     [
+      "fig:cup",
+      [],
+      [
+       [
+        "latex-placement",
+        "htbp"
+       ]
+      ]
+     ],
+     [
+      null,
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "The"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "cup"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "we"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "used"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "CAPL1."
+         }
+        ]
+       }
+      ]
+     ],
+     [
+      {
+       "t": "Plain",
+       "c": [
+        {
+         "t": "Image",
+         "c": [
+          [
+           "",
+           [],
+           [
+            [
+             "width",
+             "60%"
+            ]
+           ]
+          ],
+          [],
+          [
+           "cup.png",
+           ""
+          ]
+         ]
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Figure",
+    "c": [
+     [
+      "fig:pair",
+      [],
+      [
+       [
+        "latex-placement",
+        "t"
+       ]
+      ]
+     ],
+     [
+      null,
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Two"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "cups"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "side"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "by"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "side"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "PAIRL1."
+         }
+        ]
+       }
+      ]
+     ],
+     [
+      {
+       "t": "Figure",
+       "c": [
+        [
+         "fig:a",
+         [],
+         []
+        ],
+        [
+         null,
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "Left"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "cup"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "SUBL1"
+            }
+           ]
+          }
+         ]
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Image",
+            "c": [
+             [
+              "",
+              [],
+              [
+               [
+                "width",
+                "\\linewidth"
+               ]
+              ]
+             ],
+             [],
+             [
+              "a.png",
+              ""
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       ]
+      },
+      {
+       "t": "Figure",
+       "c": [
+        [
+         "fig:b",
+         [],
+         []
+        ],
+        [
+         null,
+         [
+          {
+           "t": "Plain",
+           "c": [
+            {
+             "t": "Str",
+             "c": "Right"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "cup"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "SUBL2"
+            }
+           ]
+          }
+         ]
+        ],
+        [
+         {
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Image",
+            "c": [
+             [
+              "",
+              [],
+              [
+               [
+                "width",
+                "\\linewidth"
+               ]
+              ]
+             ],
+             [],
+             [
+              "b.png",
+              ""
+             ]
+            ]
+           }
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Table",
+    "c": [
+     [
+      "tab:data",
+      [],
+      []
+     ],
+     [
+      null,
+      [
+       {
+        "t": "Plain",
+        "c": [
+         {
+          "t": "Str",
+          "c": "Measured"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "rates"
+         },
+         {
+          "t": "Space"
+         },
+         {
+          "t": "Str",
+          "c": "TCAPL1."
+         }
+        ]
+       }
+      ]
+     ],
+     [
+      [
+       {
+        "t": "AlignLeft"
+       },
+       {
+        "t": "ColWidthDefault"
+       }
+      ],
+      [
+       {
+        "t": "AlignRight"
+       },
+       {
+        "t": "ColWidthDefault"
+       }
+      ],
+      [
+       {
+        "t": "AlignRight"
+       },
+       {
+        "t": "ColWidthDefault"
+       }
+      ]
+     ],
+     [
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       [
+        [
+         "",
+         [],
+         []
+        ],
+        [
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Str",
+              "c": "Cup"
+             }
+            ]
+           }
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Math",
+              "c": [
+               {
+                "t": "InlineMath"
+               },
+               "T_0"
+              ]
+             }
+            ]
+           }
+          ]
+         ],
+         [
+          [
+           "",
+           [],
+           []
+          ],
+          {
+           "t": "AlignDefault"
+          },
+          1,
+          1,
+          [
+           {
+            "t": "Plain",
+            "c": [
+             {
+              "t": "Math",
+              "c": [
+               {
+                "t": "InlineMath"
+               },
+               "k"
+              ]
+             }
+            ]
+           }
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      [
+       [
+        "",
+        [],
+        []
+       ],
+       0,
+       [],
+       [
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           2,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Steel"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "MRL1"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "90"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "0.02"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "85"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "0.03"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        ],
+        [
+         [
+          "",
+          [],
+          []
+         ],
+         [
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignCenter"
+           },
+           1,
+           2,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "Spanned"
+              },
+              {
+               "t": "Space"
+              },
+              {
+               "t": "Str",
+               "c": "MCL1"
+              }
+             ]
+            }
+           ]
+          ],
+          [
+           [
+            "",
+            [],
+            []
+           ],
+           {
+            "t": "AlignDefault"
+           },
+           1,
+           1,
+           [
+            {
+             "t": "Plain",
+             "c": [
+              {
+               "t": "Str",
+               "c": "0.04"
+              }
+             ]
+            }
+           ]
+          ]
+         ]
+        ]
+       ]
+      ]
+     ],
+     [
+      [
+       "",
+       [],
+       []
+      ],
+      []
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "The"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "model"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "is"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Math",
+      "c": [
+       {
+        "t": "DisplayMath"
+       },
+       "\\begin{equation}\n  T(t) = T_{\\mathrm{a}}+ (T_0 - T_{\\mathrm{a}})\\, e^{-kt}\n  \\label{eq:newton}\n\\end{equation}"
+      ]
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Str",
+      "c": "and"
+     },
+     {
+      "t": "SoftBreak"
+     },
+     {
+      "t": "Math",
+      "c": [
+       {
+        "t": "DisplayMath"
+       },
+       "\\begin{align}\n  a &= b \\label{eq:a} \\\\\n  c &= d \\nonumber\n\\end{align}"
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "thm:decay",
+      [
+       "theorem"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Strong",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Theorem"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "1"
+          }
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "(Decay"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "THL1)."
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Emph",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Every"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "cup"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "cools"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "toward"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "the"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "room"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "THL2."
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "proof"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Emph",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Proof."
+          }
+         ]
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "The"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "proof"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "PRL1."
+        },
+        {
+         "t": "Str",
+         "c": " ◻"
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "definition"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Strong",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Definition"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "1"
+          }
+         ]
+        },
+        {
+         "t": "Str",
+         "c": "."
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "A"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "cup"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "is"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "insulated"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "when"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "DFL1."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "BulletList",
+    "c": [
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "First"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "item"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ITL1"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Second"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "item"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "ITL2"
+        }
+       ]
+      },
+      {
+       "t": "OrderedList",
+       "c": [
+        [
+         1,
+         {
+          "t": "DefaultStyle"
+         },
+         {
+          "t": "DefaultDelim"
+         }
+        ],
+        [
+         [
+          {
+           "t": "Para",
+           "c": [
+            {
+             "t": "Str",
+             "c": "Nested"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "item"
+            },
+            {
+             "t": "Space"
+            },
+            {
+             "t": "Str",
+             "c": "ENL1"
+            }
+           ]
+          }
+         ]
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "DefinitionList",
+    "c": [
+     [
+      [
+       {
+        "t": "Str",
+        "c": "Term"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "DTL1"
+       }
+      ],
+      [
+       [
+        {
+         "t": "Para",
+         "c": [
+          {
+           "t": "Str",
+           "c": "Description"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "words"
+          },
+          {
+           "t": "Space"
+          },
+          {
+           "t": "Str",
+           "c": "DDL1."
+          }
+         ]
+        }
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "t": "BlockQuote",
+    "c": [
+     {
+      "t": "Para",
+      "c": [
+       {
+        "t": "Str",
+        "c": "Quoted"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "words"
+       },
+       {
+        "t": "Space"
+       },
+       {
+        "t": "Str",
+        "c": "QUL1."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [
+       "python"
+      ],
+      [
+       [
+        "language",
+        "Python"
+       ],
+       [
+        "caption",
+        "Fitting code CCL1"
+       ]
+      ]
+     ],
+     "def fit(t): return t  # CODEL1"
+    ]
+   },
+   {
+    "t": "CodeBlock",
+    "c": [
+     [
+      "",
+      [],
+      []
+     ],
+     "verbatim words VBL1"
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "algorithm"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Div",
+       "c": [
+        [
+         "",
+         [
+          "algorithmic"
+         ],
+         []
+        ],
+        [
+         {
+          "t": "Para",
+          "c": [
+           {
+            "t": "Math",
+            "c": [
+             {
+              "t": "InlineMath"
+             },
+             "x \\gets 0"
+            ]
+           }
+          ]
+         }
+        ]
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "center"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Centred"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "CEL1."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Div",
+    "c": [
+     [
+      "",
+      [
+       "minipage"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "in"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "a"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "minipage"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "MPL1."
+        }
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "",
+      [
+       "unnumbered"
+      ],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Acknowledgements"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Thanks"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "ACKL1."
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Span",
+      "c": [
+       [
+        "enscribe:appendix",
+        [],
+        [
+         [
+          "label",
+          "enscribe:appendix"
+         ]
+        ]
+       ],
+       []
+      ]
+     }
+    ]
+   },
+   {
+    "t": "Header",
+    "c": [
+     1,
+     [
+      "app:extra",
+      [],
+      []
+     ],
+     [
+      {
+       "t": "Str",
+       "c": "Extra"
+      }
+     ]
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Str",
+      "c": "Appendix"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "words"
+     },
+     {
+      "t": "Space"
+     },
+     {
+      "t": "Str",
+      "c": "APL1."
+     }
+    ]
+   },
+   {
+    "t": "Para",
+    "c": [
+     {
+      "t": "Span",
+      "c": [
+       [
+        "enscribe:bibliography",
+        [],
+        [
+         [
+          "label",
+          "enscribe:bibliography"
+         ]
+        ]
+       ],
+       []
+      ]
+     }
+    ]
+   }
+  ],
+  "log": [
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "inputenc.sty",
+    "source": "paper.tex",
+    "line": 2,
+    "column": 28,
+    "pretty": "Could not load include file inputenc.sty at paper.tex line 2 column 28"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "amsmath.sty",
+    "source": "paper.tex",
+    "line": 3,
+    "column": 36,
+    "pretty": "Could not load include file amsmath.sty at paper.tex line 3 column 36"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "amssymb.sty",
+    "source": "paper.tex",
+    "line": 3,
+    "column": 36,
+    "pretty": "Could not load include file amssymb.sty at paper.tex line 3 column 36"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "amsthm.sty",
+    "source": "paper.tex",
+    "line": 3,
+    "column": 36,
+    "pretty": "Could not load include file amsthm.sty at paper.tex line 3 column 36"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "graphicx.sty",
+    "source": "paper.tex",
+    "line": 4,
+    "column": 22,
+    "pretty": "Could not load include file graphicx.sty at paper.tex line 4 column 22"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "booktabs.sty",
+    "source": "paper.tex",
+    "line": 5,
+    "column": 31,
+    "pretty": "Could not load include file booktabs.sty at paper.tex line 5 column 31"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "multirow.sty",
+    "source": "paper.tex",
+    "line": 5,
+    "column": 31,
+    "pretty": "Could not load include file multirow.sty at paper.tex line 5 column 31"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "subcaption.sty",
+    "source": "paper.tex",
+    "line": 6,
+    "column": 24,
+    "pretty": "Could not load include file subcaption.sty at paper.tex line 6 column 24"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "siunitx.sty",
+    "source": "paper.tex",
+    "line": 7,
+    "column": 21,
+    "pretty": "Could not load include file siunitx.sty at paper.tex line 7 column 21"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "natbib.sty",
+    "source": "paper.tex",
+    "line": 8,
+    "column": 29,
+    "pretty": "Could not load include file natbib.sty at paper.tex line 8 column 29"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "xcolor.sty",
+    "source": "paper.tex",
+    "line": 9,
+    "column": 20,
+    "pretty": "Could not load include file xcolor.sty at paper.tex line 9 column 20"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "enumitem.sty",
+    "source": "paper.tex",
+    "line": 10,
+    "column": 22,
+    "pretty": "Could not load include file enumitem.sty at paper.tex line 10 column 22"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "listings.sty",
+    "source": "paper.tex",
+    "line": 11,
+    "column": 22,
+    "pretty": "Could not load include file listings.sty at paper.tex line 11 column 22"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "algorithm.sty",
+    "source": "paper.tex",
+    "line": 12,
+    "column": 37,
+    "pretty": "Could not load include file algorithm.sty at paper.tex line 12 column 37"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "algpseudocode.sty",
+    "source": "paper.tex",
+    "line": 12,
+    "column": 37,
+    "pretty": "Could not load include file algpseudocode.sty at paper.tex line 12 column 37"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "hyperref.sty",
+    "source": "paper.tex",
+    "line": 13,
+    "column": 22,
+    "pretty": "Could not load include file hyperref.sty at paper.tex line 13 column 22"
+   },
+   {
+    "type": "CouldNotLoadIncludeFile",
+    "verbosity": "INFO",
+    "path": "cleveref.sty",
+    "source": "paper.tex",
+    "line": 14,
+    "column": 22,
+    "pretty": "Could not load include file cleveref.sty at paper.tex line 14 column 22"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\maketitle",
+    "source": "paper.tex",
+    "line": 27,
+    "column": 11,
+    "pretty": "Skipped '\\maketitle' at paper.tex line 27 column 11"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\centering",
+    "source": "paper.tex",
+    "line": 52,
+    "column": 13,
+    "pretty": "Skipped '\\centering' at paper.tex line 52 column 13"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\centering",
+    "source": "paper.tex",
+    "line": 59,
+    "column": 13,
+    "pretty": "Skipped '\\centering' at paper.tex line 59 column 13"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\textwidth",
+    "source": "paper.tex",
+    "line": 60,
+    "column": 35,
+    "pretty": "Skipped '\\textwidth' at paper.tex line 60 column 35"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\hfill",
+    "source": "paper.tex",
+    "line": 63,
+    "column": 24,
+    "pretty": "Skipped '\\hfill' at paper.tex line 63 column 24"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\textwidth",
+    "source": "paper.tex",
+    "line": 64,
+    "column": 35,
+    "pretty": "Skipped '\\textwidth' at paper.tex line 64 column 35"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\centering",
+    "source": "paper.tex",
+    "line": 73,
+    "column": 13,
+    "pretty": "Skipped '\\centering' at paper.tex line 73 column 13"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "[label=(\\alph*)]",
+    "source": "paper.tex",
+    "line": 113,
+    "column": 36,
+    "pretty": "Skipped '[label=(\\alph*)]' at paper.tex line 113 column 36"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\State ",
+    "source": "paper.tex",
+    "line": 137,
+    "column": 12,
+    "pretty": "Skipped '\\State ' at paper.tex line 137 column 12"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\State ",
+    "source": "paper.tex",
+    "line": 137,
+    "column": 12,
+    "pretty": "Skipped '\\State ' at paper.tex line 137 column 12"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\Comment{start ALSL1}",
+    "source": "paper.tex",
+    "line": 137,
+    "column": 45,
+    "pretty": "Skipped '\\Comment{start ALSL1}' at paper.tex line 137 column 45"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\begin{algorithmic}",
+    "source": "paper.tex",
+    "line": 136,
+    "column": 22,
+    "pretty": "Skipped '\\begin{algorithmic}' at paper.tex line 136 column 22"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\end{algorithmic}",
+    "source": "paper.tex",
+    "line": 138,
+    "column": 20,
+    "pretty": "Skipped '\\end{algorithmic}' at paper.tex line 138 column 20"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\begin{algorithm}",
+    "source": "paper.tex",
+    "line": 134,
+    "column": 18,
+    "pretty": "Skipped '\\begin{algorithm}' at paper.tex line 134 column 18"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\end{algorithm}",
+    "source": "paper.tex",
+    "line": 139,
+    "column": 16,
+    "pretty": "Skipped '\\end{algorithm}' at paper.tex line 139 column 16"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\noindent",
+    "source": "paper.tex",
+    "line": 145,
+    "column": 10,
+    "pretty": "Skipped '\\noindent' at paper.tex line 145 column 10"
+   },
+   {
+    "type": "SkippedContent",
+    "verbosity": "INFO",
+    "contents": "\\bibliographystyle{plainnat}",
+    "source": "paper.tex",
+    "line": 156,
+    "column": 29,
+    "pretty": "Skipped '\\bibliographystyle{plainnat}' at paper.tex line 156 column 29"
+   }
+  ]
+ }
+}
