@@ -67,7 +67,7 @@ const valued = (status = 'live', accepts = null) => ({ status, type: 'valued', a
 
 export const CONFIG_KWARGS = new Map([
   // Live (consumed by current plugins).
-  ['citation-style',          valued()],    // library-load.js:253 (builds the styled index; default chicago-author-date)
+  ['citation-style',          valued()],    // library-load.js (builds the styled index; a style citation-js has, default apa, #492)
   ['number-equations',        boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js
   ['number-figures',          boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js
   ['number-tables',           boolean('live', RETIRED_NUMBERING_WORDS)],   // numbering.js

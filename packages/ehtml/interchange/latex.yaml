@@ -99,20 +99,19 @@ frames:
 
 choices:
   # The document's citation style (`<config citation-style>`), as biblatex's style where TeX Live has one
-  # (reply 28-7): Pandoc's template hands biblatex the metadata's `biblio-style`.
+  # (reply 28-7): Pandoc's template hands biblatex the metadata's `biblio-style`. A style is one citation-js has (#492):
+  # apa, the default, vancouver and harvard1; the export follows the style the page shows.
   citation-style:
     follows: citation-style
-    default: authoryear
+    default: apa
     unmatched: authoryear
     message: "The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written."
     options:
       apa: { description: "biblatex-apa's style (`apa`)", for: [apa], writes: "Meta[key=biblio-style][biblio-style=apa]" }
-      ieee: { description: "biblatex-ieee's style (`ieee`)", for: [ieee], writes: "Meta[key=biblio-style][biblio-style=ieee]" }
       vancouver: { description: "biblatex-vancouver's style (`vancouver`)", for: [vancouver], writes: "Meta[key=biblio-style][biblio-style=vancouver]" }
-      # biblatex-chicago's `chicago-authordate` is right only when loaded through its own package; Pandoc's
-      # template loads biblatex itself, where it defines no \autocite and prints no year (measured, TeX Live 2023).
-      authoryear: { description: "biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load", for: [chicago-author-date, chicago, author-year, inline-author-year], writes: "Meta[key=biblio-style][biblio-style=authoryear]" }
-      numeric: { description: "biblatex's own numeric style (`numeric`)", for: [numbered], writes: "Meta[key=biblio-style][biblio-style=numeric]" }
+      # Harvard (citation-js's `harvard1`) is an author-date style, which biblatex has no style of in TeX Live: it is
+      # said, and written as biblatex's own author-year style, the closest form.
+      authoryear: { description: "biblatex's own author-year style (`authoryear`), written for a style biblatex has none of", for: [], writes: "Meta[key=biblio-style][biblio-style=authoryear]" }
 
   # The document's section numbering (`<config number-sections>`), which the format numbers by its own
   # setting (reply 28-12): the render's value, false unless the document sets it.

@@ -92,11 +92,11 @@ Compiles to eHTML <`<book-title>`>.
 Compiles to eHTML <`<config>`>.
 
 <code #code:ag-config-1 language=enscribe>
-<config citation-style=author-year number-sections=true />
+<config citation-style=vancouver number-sections=true />
 </code>
 
 <minipage #mp:ag-config-1 -numbered>
-<config citation-style=author-year number-sections=true />
+<config citation-style=vancouver number-sections=true />
 </minipage>
 
 <i | The authoring form for \<config\> is kwargs. Settings are read at the

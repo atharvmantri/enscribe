@@ -470,8 +470,8 @@ const FALSE_ROWS = [
   { label: 'X5', format: 'latex', direction: 'export', id: 'table-html', check: 'to', what: 'a table written in HTML said to degrade to its words in LaTeX',
     change: withRow({ disposition: 'degrades', to: 'text', message: 'x', back: 'text', 'round-trip': 'degrades' }) },
   // A choice that follows a setting: the option for the render's default value is the default.
-  { label: 'X6', format: 'latex', direction: 'export', id: 'cite', check: 'choice', what: 'the citation-style default changed to `apa`',
-    change: (table, row) => [{ ...table, choices: { ...table.choices, 'citation-style': { ...table.choices['citation-style'], default: 'apa' } } }, row] },
+  { label: 'X6', format: 'latex', direction: 'export', id: 'cite', check: 'choice', what: 'the citation-style default changed to `authoryear`',
+    change: (table, row) => [{ ...table, choices: { ...table.choices, 'citation-style': { ...table.choices['citation-style'], default: 'authoryear' } } }, row] },
 ];
 
 const PNG = PROBE_PNG;
