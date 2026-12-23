@@ -411,7 +411,8 @@ document, and every step after the reading is the same for both forms.
   shorthand writes `<section #sec:method | Method>` before the section's paragraphs. Enscribe's tree ends a
   section only where the next one starts, so two things an author can write in HTML have no place there, and
   the reader says each where it stands: words or tags after a section's end tag and before the next
-  section, which join the section before them; and a section written inside a section of its own depth,
+  section, which join the section before them (the document's apparatus, such as `<emd-data>`, and its
+  back matter stand apart, as structuring sets them aside); and a section written inside a section of its own depth,
   which becomes the next section, not a part of that one (a part of a section is `<emd-sub-section>`).
 - **Words written directly in a tag** that holds blocks become one paragraph, exactly where the shorthand
   makes one (`recursive-content-spec.md`, "Single-paragraph unwrap").
