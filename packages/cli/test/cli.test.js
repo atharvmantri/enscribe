@@ -392,7 +392,7 @@ export function run_tests() {
     assert.ok(html.out.includes('katex'), 'imported math renders via KaTeX in HTML');
     // figure, table, and cross-references render; footnote inlined.
     assert.ok(html.out.includes('src="plot.png"'), 'imported figure image rendered');
-    assert.ok(!/\?\?ref/.test(html.out), 'imported cross-references resolve');
+    assert.ok(!/\?\?xref/.test(html.out), 'imported cross-references resolve');
     // theorem family + DSL block render.
     assert.ok(/Theorem/i.test(html.out) && html.out.includes('Main Result'), 'imported theorem renders');
     assert.ok(/data-enscribe-dsl="mermaid"|class="mermaid/.test(html.out), 'imported mermaid DSL renders');

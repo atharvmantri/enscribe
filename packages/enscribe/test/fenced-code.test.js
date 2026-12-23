@@ -94,7 +94,7 @@ export function run() {
     assert.deepEqual(words.positional, ['python', 'linenos'], 'words the page does not show are kept as the sign keeps them');
     assert.equal(words.kwargs.title, 'demo.py', 'an attribute the page does not show is kept');
     const { html } = render('```python #code:a\nx = 1\n```\n\nSee <xref @code:a>.\n');
-    assert.ok(!/xref-error|\?\?ref/.test(html), 'a fence with an id is a target for <xref>');
+    assert.ok(!/xref-error|\?\?xref/.test(html), 'a fence with an id is a target for <xref>');
     console.log('PASS: fenced-code — a fence\'s first line is read as the sign\'s opener: language, id, classes, attributes and words kept; an id is a <xref> target');
   }
 
