@@ -164,7 +164,7 @@ The content is the engine's source, preserved verbatim — enscribe doesn't pars
 `engine` (positional) — the diagram engine: `mermaid`, `abc`.
 `id` — cross-reference target; preserved on the rendered wrapper.
 `class` — author-supplied classes; added to the wrapper alongside the engine class.
-`caption` — optional caption text; rendered as a sibling `<figcaption>`. A `<caption>` written first in the body, on lines of its own, is the caption too, and the source follows it.
+`caption` — optional caption text; rendered as a sibling `<figcaption>`. A `<caption>` written first in the body is the caption too, and the source follows it.
 
 ## See also
 

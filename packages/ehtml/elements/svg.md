@@ -172,13 +172,17 @@ The handler is needed because:
 
 The id enables `<ref @fig:phase-diagram>` cross-references resolving to "Figure N".
 
-**The caption first in the body.** A `<caption>` written first in the body, on lines of its own, is the drawing's caption, and the SVG follows it. It gives the same drawing as `caption=`.
+**The caption first in the body.** A `<caption>` written first in the body is the drawing's caption, and the SVG follows it, on the caption's line or below it. It gives the same drawing as `caption=`.
 
 ```
 <svg #fig:phase-diagram |
 <caption | Water's phase diagram>
   <!-- ... SVG source ... -->
 >
+```
+
+```
+<svg #fig:dot viewBox="0 0 10 10" | <caption | A dot><circle cx="5" cy="5" r="4" />>
 ```
 
 ## Attributes

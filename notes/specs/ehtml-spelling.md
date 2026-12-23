@@ -208,7 +208,8 @@ A,B,C
 `<data>` keeps its one meaning, the block that holds datasets (`data-store.md`); no tag wraps the rows.
 
 **What a line that begins with `<caption` is.** Only the first thing in the body, past blank lines, is
-read as the caption, and only when it is a whole caption tag on lines of its own. A first row of data
+read as the caption, when it is a whole caption tag; what follows it on its line is the first row
+(ruled 2026-12-22, #676). A first row of data
 that begins with `<caption` is written with that cell in quotes (`"<caption is a word",2`); JSON and
 YAML write their rows as a list, which does not begin with `<`. A caption written anywhere else in a CSV or TSV
 body is a row of data, kept as it is, and Enscribe says so in a message that stands at its line: a

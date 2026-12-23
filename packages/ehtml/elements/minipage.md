@@ -165,7 +165,7 @@ The body is sealed inline content with no outward pulls. `@src` / `<data>` (the 
 ## Attributes
 
 - `title` — optional title at the top of the box.
-- `caption` — optional caption at the bottom (with "Minipage N." prefix when numbered). A `<caption>` written first in the body, on lines of its own, is the caption too, and the box's document follows it.
+- `caption` — optional caption at the bottom (with "Minipage N." prefix when numbered). A `<caption>` written first in the body is the caption too, and the box's document follows it, on the caption's line or below it: `<minipage | <caption | Panels> Two panels.>`.
 - `+border` / `-border` — the frameable surface. **Default: on.**
 - `border=<name>` — a named border look (`accent` / `thick` / `dashed` / `subtle`); implies the border on (#58).
 - `+numbered` / `-numbered` — the frameable surface. With neither, the one rule decides (`notes/specs/interpreter.md` §3.7): the document's `number-minipages`, then the box's label. A layout-only box has no label and no number.

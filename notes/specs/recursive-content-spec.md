@@ -99,7 +99,8 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   A shorthand the gate rewrites later (`<csv>`, `<mermaid>`) is such an element under its own
   name, so the reading, which runs before the gate, needs no rewrite to see it. This plugin names
   no tag. The child is taken only when it is the first thing in the body, past blank lines, and a
-  whole tag on lines of its own.
+  whole tag; what follows it on its line is the body's (ruled 2026-12-22, #676):
+  `<svg | <caption | A dot><circle r="4" />>` is the caption "A dot" and a drawing of the circle.
 - **One of each.** An element has one child of each name. Where one was read from its attribute,
   the child that opens its body is taken out of the body all the same, so that the body holds only
   what the body is, but it is set aside: it goes on the tag in `setAside`, not in `parts`, so no

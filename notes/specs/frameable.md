@@ -112,7 +112,8 @@ holding the table and the line. To make a table a figure's body and a line
 its caption, give the caption apart: `<fig caption="A line." | <table …>…</table>>`.
 
 A member whose body is **kept as written** takes its caption from `caption=`
-or from a `<caption>` written first in its body, read as content: a table
+or from a `<caption>` written first in its body, a whole tag, whatever
+follows it on its line, read as content: a table
 (its rows, written in HTML, as data or in Markdown), a drawing (`<svg>`, its
 SVG), a diagram (`<diagram>`, `<mermaid>`, `<abc>`, its source) and a minipage
 (its own small document). A table took it first (#515, and its data and
