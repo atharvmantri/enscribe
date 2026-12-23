@@ -15,7 +15,8 @@
 //                                                 each address, so it needs the network). It never fails a test.
 //
 // The page is written in signs, as every docs page is (documentation.md, "Every page in signs", #772): the part is built
-// as Markdown, then written through `enscribe lower`'s own step (rewriteSource), as gen-theme-tokens.mjs does.
+// as source, its tables in CSV, then written through `enscribe lower`'s own step (rewriteSource), as
+// gen-theme-tokens.mjs does.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
@@ -42,6 +43,8 @@ const GRADES = { yes: { word: 'Yes' }, partly: { word: 'Partly' }, no: { word: '
 // tag's edge) or a backtick (shorthand-syntax.md). A comma or a quote is quoted as CSV quotes it (csvField).
 const ENDS_A_TAG_IN_A_MARK = /[|<>\\`]/;
 const ISSUES = 'https://github.com/enscribejs/enscribe/issues/';
+// An Enscribe cell's words for what is not planned (documentation.md, "Enscribe's cells"; reply 19 to session 41).
+const NOT_PLANNED = 'not-planned';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const IS_ID = /^[a-z0-9-]+$/;
 const IS_WEB_ADDRESS = /^https?:\/\/[^\s|<>]+$/;
@@ -177,23 +180,33 @@ export function problemsOf(data, addresses, { issues = null, legend = null } = {
         if (!cell.works) problems.push(`${at}: the cell names no row of "What Works Today"`);
         else if (!addresses.has(cell.works)) problems.push(`${at}: "What Works Today" has no row with the address ${cell.works}`);
         const graded = cell.grade === 'partly' || cell.grade === 'no';
-        if (graded && cell.planned === undefined) {
-          problems.push(`${at}: a cell graded ${cell.grade} says what is planned: \`planned: none\`, or the issues by number`);
-        } else if (graded && cell.planned !== 'none' && !(Array.isArray(cell.planned) && cell.planned.length && cell.planned.every((n) => Number.isInteger(n) && n > 0))) {
-          problems.push(`${at}: \`planned\` is \`none\`, or issue numbers: ${[].concat(cell.planned).join(', ')}`);
-        } else if (graded && Array.isArray(cell.planned)) {
-          // Each planned issue is one "What Works Today" links in the row the cell names, so the pages agree (review 2).
-          const seen = new Set();
-          for (const n of cell.planned) {
-            if (seen.has(n)) problems.push(`${at}: the issue #${n} is named twice`);
-            seen.add(n);
-            if (issues && cell.works && !issues.get(cell.works)?.has(n)) problems.push(`${at}: "What Works Today", row ${cell.works}, links no issue #${n}`);
+        const notPlanned = cell[NOT_PLANNED];
+        const saysPlans = cell.planned !== undefined || notPlanned !== undefined;
+        if (graded && !saysPlans) {
+          problems.push(`${at}: a cell graded ${cell.grade} says what is planned (\`planned:\`, the issues by number), what is not (\`not-planned:\`, in words), or both`);
+        }
+        if (graded && cell.planned !== undefined) {
+          if (!(Array.isArray(cell.planned) && cell.planned.length && cell.planned.every((n) => Number.isInteger(n) && n > 0))) {
+            problems.push(`${at}: \`planned\` is one or more issue numbers: ${[].concat(cell.planned).join(', ')}`);
+          } else {
+            // Each planned issue is one "What Works Today" links in the row the cell names, so the pages agree (review 2).
+            const seen = new Set();
+            for (const n of cell.planned) {
+              if (seen.has(n)) problems.push(`${at}: the issue #${n} is named twice`);
+              seen.add(n);
+              if (issues && cell.works && !issues.get(cell.works)?.has(n)) problems.push(`${at}: "What Works Today", row ${cell.works}, links no issue #${n}`);
+            }
           }
         }
-        if (cell.grade === 'yes' && cell.planned !== undefined) problems.push(`${at}: a cell graded yes says nothing of what is planned`);
+        // What is not planned, in words: the note writes them after "Not planned:" and ends them (reply 19).
+        if (graded && notPlanned !== undefined) {
+          if (typeof notPlanned !== 'string' || notPlanned.trim() === '') problems.push(`${at}: \`not-planned\` says in words what is not planned`);
+          else if (/\.\s*$/.test(notPlanned)) problems.push(`${at}: \`not-planned\` ends with a full stop, which the note writes: ${notPlanned}`);
+        }
+        if (cell.grade === 'yes' && saysPlans) problems.push(`${at}: a cell graded yes says nothing of what is planned`);
         continue;
       }
-      if (cell.planned !== undefined) problems.push(`${at}: only an Enscribe cell says what is planned`);
+      if (cell.planned !== undefined || cell[NOT_PLANNED] !== undefined) problems.push(`${at}: only an Enscribe cell says what is planned`);
       if (!cell.source) problems.push(`${at}: the cell has no source`);
       else if (!IS_WEB_ADDRESS.test(cell.source)) problems.push(`${at}: the source "${cell.source}" is not a web address`);
       if (!cell.read) problems.push(`${at}: the cell has no date it was read`);
@@ -226,27 +239,30 @@ function datesSentence({ earliest, latest }) {
   return `We read each tool's own documentation between ${sameYear ? dayMonth(earliest) : inWords(earliest)} and ${inWords(latest)}.`;
 }
 
-// A bar in a cell's words would end the cell: it is written `\|`, as in every Markdown table.
-const inCell = (words) => String(words).replace(/\|/g, '\\|');
+/**
+ * What is planned for an Enscribe cell graded partly or no, and what is not, in words (documentation.md, "The
+ * comparison page"): the one source of the cell's note and of its reason's words, so the two cannot disagree. null
+ * for any other cell.
+ * @param {object} cell
+ */
+function plannedWords(cell) {
+  if (cell?.grade !== 'partly' && cell?.grade !== 'no') return null;
+  const words = [];
+  if (Array.isArray(cell.planned) && cell.planned.length) words.push(`Planned: ${cell.planned.map((n) => `<a ${ISSUES}${n} | #${n}>`).join(', ')}.`);
+  if (typeof cell[NOT_PLANNED] === 'string') words.push(`Not planned: ${cell[NOT_PLANNED]}.`);
+  return words.join(' ') || null;
+}
+
+/** A table in CSV, each field written by the engine's one CSV writer: the one form of every table of the part (reply 19). */
+const csvTable = (rows) => ['<table csv +parse-text>', ...rows.map((r) => r.map(csvField).join(',')), '</table>'].join('\n');
 
 /**
- * The generated part, as Markdown, before `enscribe lower` writes it in signs.
+ * The generated part, before `enscribe lower` writes it in signs.
  *
  * @param {ReturnType<typeof readComparison>} data
  * @param {Map<string, string>} [rows] - the rows of "What Works Today", whose words an Enscribe reason names
  * @returns {string}
  */
-/**
- * What is planned for an Enscribe cell graded partly or no, in words (documentation.md, "The comparison page"): the
- * one source of the cell's note and of its reason's words, so the two cannot disagree. null for any other cell.
- * @param {object} cell
- */
-function plannedWords(cell) {
-  if (cell?.grade !== 'partly' && cell?.grade !== 'no') return null;
-  if (!Array.isArray(cell.planned) || cell.planned.length === 0) return 'Not planned.';
-  return `Planned: ${cell.planned.map((n) => `<a ${ISSUES}${n} | #${n}>`).join(', ')}.`;
-}
-
 export function regionOf(data, rows = new Map()) {
   const tools = inOrder(data.tools);
   const out = [datesSentence(readDates(data))].filter(Boolean);
@@ -267,22 +283,20 @@ export function regionOf(data, rows = new Map()) {
     })]),
     [`Number of ${mark('yes')}`, ...tools.map((t) => String(data.needs.filter((n) => t.cells[n.id]?.grade === 'yes').length))],
   ];
-  out.push(['<minipage #mp:comparison -numbered -border>', '<table csv +parse-text>', ...tableRows.map((r) => r.map(csvField).join(',')), '</table>', '</minipage>'].join('\n'));
+  out.push(['<minipage #mp:comparison -numbered -border>', csvTable(tableRows), '</minipage>'].join('\n'));
 
   out.push('<# Why each tool has its mark #>');
   for (const need of data.needs) {
     out.push(`<## #cmp-${need.id} | ${need.heading} ##>`);
-    const lines = ['| Tool | Grade | Why, and where we read it |', '|---|---|---|'];
-    for (const tool of tools) {
+    out.push(csvTable([['Tool', 'Grade', 'Why, and where we read it'], ...tools.map((tool) => {
       const cell = tool.cells[need.id] ?? {};
       const where = tool.name === ENSCRIBE
-        ? `See <a what-works#${cell.works} \\| What Works Today>, row “${inCell(rows.get(cell.works) ?? cell.works)}”.`
-        : `<a ${cell.source} \\| Its documentation>, read ${inWords(cell.read)}.`;
-      // An Enscribe cell graded partly or no: the words of its note, from the same field (plannedWords).
-      const planned = tool.name === ENSCRIBE && plannedWords(cell) ? inCell(plannedWords(cell)) : null;
-      lines.push(`| ${tool.name} | ${GRADES[cell.grade]?.word ?? '?'} | ${inCell(cell.reason)} ${planned ? `${planned} ` : ''}${where} |`);
-    }
-    out.push(lines.join('\n'));
+        ? `See <a what-works#${cell.works} | What Works Today>, row “${rows.get(cell.works) ?? cell.works}”.`
+        : `<a ${cell.source} | Its documentation>, read ${inWords(cell.read)}.`;
+      // An Enscribe cell graded partly or no: the words of its note, from the same fields (plannedWords).
+      const planned = tool.name === ENSCRIBE ? plannedWords(cell) : null;
+      return [tool.name, GRADES[cell.grade]?.word ?? '?', [cell.reason, planned, where].filter(Boolean).join(' ')];
+    })]));
   }
   return out.join('\n\n') + '\n';
 }

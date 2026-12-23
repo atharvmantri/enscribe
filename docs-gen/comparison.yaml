@@ -63,11 +63,11 @@ tools:
       theorems: { grade: yes, reason: "Theorems, definitions and proofs are built in. Enscribe numbers them, and you refer to one by its label.", works: ww-theorems }
       books-websites: { grade: partly, reason: "A book from chapter files, and a website of many pages, as this site is. In a book built as separate pages, the list of references shows on no page.", works: ww-books-websites, planned: [764] }
       web-page: { grade: yes, reason: "A web page is its main output.", works: ww-source-file }
-      pdf: { grade: partly, reason: "Enscribe makes no PDF itself. You export to LaTeX or Quarto, and run that tool to make the PDF.", works: ww-pdf, planned: none }
+      pdf: { grade: partly, reason: "Enscribe makes no PDF itself. You export to LaTeX or Quarto, and run that tool to make the PDF.", works: ww-pdf, not-planned: "making a PDF without LaTeX or Quarto" }
       edit-in-browser: { grade: yes, reason: "The page opens in a browser, and you edit it there, with nothing installed and no account. In Firefox and Safari, Save downloads a copy.", works: ww-one-file }
       one-file: { grade: yes, reason: "One HTML file that you open in a browser, read, edit and save. Built with `--assets inlined`, it needs no network.", works: ww-one-file }
       jats-export: { grade: partly, reason: "`enscribe export-jats` writes JATS, and its tests check it against the JATS DTD. A citation's text is its raw key.", works: ww-export, planned: [496] }
-      import: { grade: partly, reason: "From Word, LaTeX, Quarto, R Markdown and JATS. All but JATS go through Pandoc 3.10, which you install.", works: ww-import, planned: none }
+      import: { grade: partly, reason: "From Word, LaTeX, Quarto, R Markdown and JATS. All but JATS go through Pandoc 3.10, which you install.", works: ww-import, not-planned: "importing without Pandoc" }
       run-code: { grade: no, reason: "Not built yet.", works: ww-running-code, planned: [39, 353] }
       open-source: { grade: yes, reason: "Free and open source, under the MIT licence.", works: ww-licence }
 
