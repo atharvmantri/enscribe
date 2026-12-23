@@ -1,5 +1,5 @@
 // Enscribe's library for a document written in HTML, in one script line (notes/specs/ehtml-spelling.md, "Loading the
-// library"). A page loads it from the package's dist/ folder, after linking dist/default.css in its head:
+// library"). A page links dist/default.css in its head, and loads this file at the end of its body:
 //
 //   <script src="…/dist/enscribe-elements.js"></script>
 //
@@ -11,9 +11,13 @@
 // script too. The build copies this file into dist/ as it stands (build/copy-dist-files.mjs), so it imports nothing.
 (function () {
   var self = document.currentScript;
+  if (!self) {
+    console.warn('Enscribe: load enscribe-elements.js with a plain <script src>, not as a module.');
+    return;
+  }
   var engine = document.createElement('script');
-  engine.src = new URL('enscribe.browser.global.js', (self && self.src) || document.baseURI).href;
+  engine.src = new URL('enscribe.browser.global.js', self.src).href;
   engine.onload = function () { window.enscribe.defineElements(); };
   engine.onerror = function () { console.warn('Enscribe: the library could not be loaded from ' + engine.src); };
-  (self && self.parentNode ? self.parentNode : document.head).insertBefore(engine, self ? self.nextSibling : null);
+  self.after(engine);
 })();

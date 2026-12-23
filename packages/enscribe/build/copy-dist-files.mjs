@@ -1,8 +1,7 @@
-// After the bundler, the build puts beside the engine in dist/ what a document written in HTML loads
-// (notes/specs/ehtml-spelling.md, "Loading the library"): Enscribe's stylesheet and the small file that loads the
-// engine. Each is copied from its one source as it stands, so dist/ holds no second version of either.
-//
-//   npm run build:lib      # tsup, then this file
+// What a document written in HTML loads from dist/, beside the engine (notes/specs/ehtml-spelling.md, "Loading the
+// library"): Enscribe's stylesheet and the small file that loads the engine. Each is copied from its one source as it
+// stands, so dist/ holds no second version of either. The bundler calls this after each build of the engine
+// (tsup.config.js, onSuccess), in `build:lib`, `build:lib:watch` and `prepare` alike.
 
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,6 +13,8 @@ const FILES = [
   ['src/elements/enscribe-elements.js', 'enscribe-elements.js'],
 ];
 
-mkdirSync(join(PKG, 'dist'), { recursive: true });
-for (const [source, name] of FILES) copyFileSync(join(PKG, source), join(PKG, 'dist', name));
-console.log(`copy-dist-files: ${FILES.map(([, name]) => `dist/${name}`).join(', ')}`);
+/** Copy each file into dist/, beside the engine. */
+export function copyDistFiles() {
+  mkdirSync(join(PKG, 'dist'), { recursive: true });
+  for (const [source, name] of FILES) copyFileSync(join(PKG, source), join(PKG, 'dist', name));
+}

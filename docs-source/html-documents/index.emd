@@ -91,7 +91,7 @@ The folder <`site`> then holds the built file <`tea.html`>, the picture, and Ens
 </body>
 ```>
 
-The two files come from the package <`@enscribejs/enscribe`>, at its version, on npm's web address. To work with no network, copy the package's folder <`dist`> beside your file, and write <`dist/`> for the address: <`dist/default.css`> and <`dist/enscribe-elements.js`>.
+The two files come from the package <`@enscribejs/enscribe`>, at its version, on npm's web address. To keep the library beside your file, copy three files from the package's folder <`dist`> into a folder <`dist`> beside it: <`default.css`>, <`enscribe-elements.js`> and <`enscribe.browser.global.js`>. Then write <`dist/default.css`> and <`dist/enscribe-elements.js`> for the two addresses. KaTeX's stylesheet and the fonts still come from the web.
 
 The script loads the library beside it, <`enscribe.browser.global.js`>, and makes your Enscribe tags its elements. To give the library options, load <`enscribe.browser.global.js`> in its place, and call <`enscribe.defineElements({…})`> in a script after it.
 

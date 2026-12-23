@@ -71,4 +71,4 @@ if (CHECK && behind.length > 0) {
   console.error('\n  `npm run version` makes them follow. To set a new version: `npm version <x.y.z>` at the repository root.\n');
   process.exit(1);
 }
-if (!CHECK) console.log(`Version ${version}: ${packages.length} packages, what they ask of each other, the engine's web address, CITATION.cff and the lock file follow.`);
+if (!CHECK) console.log(`Version ${version}: ${packages.length} packages, what they ask of each other, the engine's web address, the library's web address on the docs page, CITATION.cff and the lock file follow.`);

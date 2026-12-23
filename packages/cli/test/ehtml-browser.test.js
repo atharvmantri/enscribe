@@ -26,19 +26,20 @@
 //   h. after the library has taken a page over, a change of the author's tags shows: a paragraph added to the section,
 //      and a note's new words in the list of notes, on the built file and on the page the library made;
 //   i. two lines load the library (ehtml-spelling.md, "Loading the library"): tea.html with Enscribe's stylesheet in its
-//      head and the small file at the end of its body, both from a copy of the built dist/, shows the words the page of
-//      tea.emd shows, numbers included, and draws none of its hidden tags before the library has defined them.
+//      head and the small file at the end of its body, in a folder that holds only a copy of the built dist/, opened
+//      from the server and from disk, shows the words the page of tea.emd shows, numbers included; its head links the
+//      stylesheet once, the engine comes from that dist/, and no hidden tag is drawn before it has its compartment.
 //
 // The root's name, and every other, comes from the vocabulary. The test asks the one rule (browserToUse, #874) and
 // skips with one line on a computer with no browser.
 
 import assert from 'node:assert/strict';
-import { copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { browserToUse, openBrowser } from './delivery-browser.mjs';
 import { buildEngineFromTree, ENGINE_BUNDLE } from '../../enscribe/test/engine-bundle.mjs';
@@ -98,8 +99,8 @@ window.addEventListener('load', () => {
 }
 
 /**
- * A script for the head of a page: at each frame, until the test stops it, whether the library has defined its tags,
- * and which of the tags the stylesheet hides until then are drawn.
+ * A script for the head of a page: at each frame, until the test stops it, whether the library has read the page (its
+ * root has a compartment), and which of the tags the stylesheet hides are drawn with no compartment of their own.
  */
 function frameRecorder(names) {
   return `<script>
@@ -108,7 +109,7 @@ const hiddenNames = ${JSON.stringify(names)};
 const isDrawn = (el) => { const r = document.createRange(); r.selectNodeContents(el); return [...r.getClientRects()].some((x) => x.width > 0 && x.height > 0); };
 const frame = () => {
   const tags = document.body ? [...document.querySelectorAll(hiddenNames.join(','))] : [];
-  window.frames_.push({ defined: hiddenNames.every((n) => !document.querySelector(n) || customElements.get(n)), drawn: tags.filter((el) => !customElements.get(el.localName) && isDrawn(el)).map((el) => el.localName) });
+  window.frames_.push({ read: Boolean(document.querySelector(${JSON.stringify(VOCABULARY.article.html_name)})?.shadowRoot), drawn: tags.filter((el) => !el.shadowRoot && isDrawn(el)).map((el) => el.localName) });
   if (!window.stopFrames) requestAnimationFrame(frame);
 };
 requestAnimationFrame(frame);
@@ -187,10 +188,13 @@ export async function run_tests() {
     assert.equal(builtFile, 0, 'enscribe build tea.html');
     writeFileSync(join(dir, 'takeover.html'), withTakeover(readFileSync(join(dir, 'tea.built.html'), 'utf8')));
     writeFileSync(join(dir, 'unread.html'), readFileSync(join(EHTML, 'tea.html'), 'utf8').replace('</head>', '<link rel="stylesheet" href="default.css">\n</head>'));
-    // The two lines, from a copy of dist/ as a build leaves it; before them, the test's own recorder of frames.
-    cpSync(dirname(ENGINE_BUNDLE), join(dir, 'dist'), { recursive: true });
+    // The two lines, in a folder of their own beside a copy of dist/ as a build leaves it (so no file at the folder's
+    // top can stand in for one in dist/); before them, the test's own recorder of frames.
+    mkdirSync(join(dir, 'two'));
+    cpSync(dirname(ENGINE_BUNDLE), join(dir, 'two', 'dist'), { recursive: true });
+    copyFileSync(join(EHTML, 'cup.png'), join(dir, 'two', 'cup.png'));
     const hiddenNames = [...new Set(Object.values(VOCABULARY).filter((entry) => entry.html_words && entry.html_name).map((entry) => entry.html_name))];
-    writeFileSync(join(dir, 'two-lines.html'), readFileSync(join(EHTML, 'tea.html'), 'utf8')
+    writeFileSync(join(dir, 'two', 'two-lines.html'), readFileSync(join(EHTML, 'tea.html'), 'utf8')
       .replace('<head>', `<head>\n${frameRecorder(hiddenNames)}`)
       .replace('</head>', '<link rel="stylesheet" href="dist/default.css">\n</head>')
       .replace('</body>', '<script src="dist/enscribe-elements.js"></script>\n</body>'));
@@ -333,19 +337,30 @@ export async function run_tests() {
     }
     console.log('PASS: after the takeover, a paragraph added to the section and a note\'s new words show, on the built file and on the library\'s page');
 
-    // i. Two lines load the library.
-    const two = await browser.page(false);
-    await two.goto(`${base}/two-lines.html`);
-    let wordsTwo = '';
-    for (let tries = 0; tries < 160 && wordsTwo !== wordsB; tries++) {
-      wordsTwo = await two.eval(wordsShown, root);
-      if (wordsTwo !== wordsB) await two.eval(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    // i. Two lines load the library, from the server and from disk.
+    for (const [how, url] of [['from the server', `${base}/two/two-lines.html`], ['from disk', pathToFileURL(join(dir, 'two', 'two-lines.html')).href]]) {
+      const two = await browser.page(false);
+      await two.goto(url);
+      let wordsTwo = '';
+      for (let tries = 0; tries < 160 && wordsTwo !== wordsB; tries++) {
+        wordsTwo = await two.eval(wordsShown, root);
+        if (wordsTwo !== wordsB) await two.eval(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      }
+      assert.equal(wordsTwo, wordsB, `${how}: a file that loads the library with the two lines shows the words the page of tea.emd shows`);
+      const loaded = await two.eval(() => ({
+        sheets: [...document.head.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.href).filter((h) => h.endsWith('/default.css')),
+        engine: [...document.querySelectorAll('script[src]')].map((sc) => sc.src).filter((src) => src.endsWith('/enscribe.browser.global.js')),
+      }));
+      assert.equal(loaded.sheets.length, 1, `${how}: the head links Enscribe's stylesheet once: ${loaded.sheets.join(', ')}`);
+      assert.ok(loaded.sheets[0].endsWith('/two/dist/default.css'), `${how}: the stylesheet is the one in the page's dist/: ${loaded.sheets[0]}`);
+      assert.deepEqual(loaded.engine.map((src) => src.endsWith('/two/dist/enscribe.browser.global.js')), [true], `${how}: the engine comes from the page's dist/: ${loaded.engine.join(', ')}`);
+      const frames = await two.eval(() => { window.stopFrames = true; return window.frames_; });
+      const before = frames.filter((f) => !f.read);
+      assert.ok(before.length > 0, `${how}: the recorder saw frames before the library had read the page`);
+      const early = frames.filter((f) => f.drawn.length);
+      assert.deepEqual(early.map((f) => f.drawn.join(' ')), [], `${how}: no hidden tag is drawn before it has its compartment`);
+      console.log(`PASS: two lines load the library ${how}, from the page's own dist/: tea.html shows the ${wordsTwo.split(' ').length} words of the page of tea.emd, the head links the stylesheet once, and of ${before.length} frames before the library read the page, none draws a hidden tag`);
     }
-    assert.equal(wordsTwo, wordsB, 'a file that loads the library with the two lines shows the words the page of tea.emd shows');
-    const frames = await two.eval(() => { window.stopFrames = true; return window.frames_; });
-    const early = frames.filter((f) => !f.defined && f.drawn.length);
-    assert.deepEqual(early.map((f) => f.drawn.join(' ')), [], 'no hidden tag is drawn before the library defines it');
-    console.log(`PASS: two lines load the library from a copy of dist/: tea.html shows the ${wordsTwo.split(' ').length} words of the page of tea.emd, and of ${frames.filter((f) => !f.defined).length} frames before the library, none draws a hidden tag`);
   } finally {
     await browser?.close();
     server?.close();

@@ -270,7 +270,9 @@ root (see "The two lists", below). Each entry Enscribe adds there is marked as E
 (`data-emd-added`), so reading the document again skips it.
 
 **Loading the library.** A file written by hand loads Enscribe's library with two lines: Enscribe's
-stylesheet in its head, and one script.
+stylesheet in its head, and one script at the end of its body. The script goes last because the library
+defines the tags at once when it loads: from the head, a cached engine could define them while the page is
+still being read, before the library has written their compartments, and their raw words would show.
 
 ```html
 <link rel="stylesheet" href="…/dist/default.css">
@@ -285,8 +287,8 @@ script, not a module, because a browser loads no module from a file opened from 
 classic script too. The engine defines nothing by itself, because it also runs the live pages and the editor. A
 page that gives the library options loads the engine and calls `enscribe.defineElements({…})` itself. The library
 finds `default.css` beside its own file, which is the address the head links, so a browser fetches it once. The
-one-file pages load the stylesheet from `dist/` too. A release gives the two lines their integrity hashes, made
-from the published files (`notes/audits/release-audits.md`).
+one-file pages load the stylesheet from `dist/` too, and so do the live folders built with `--assets cdn`. The two
+lines carry no integrity hashes yet (`notes/audits/release-audits.md`, §6).
 
 **Before the library runs, or with JavaScript turned off,** a file written by hand shows the author's tags
 with Enscribe's stylesheet, which the file links in its head. Nothing numbers or labels them then: Enscribe

@@ -85,10 +85,14 @@ A document written in HTML loads Enscribe's library from npm's web address, at t
 `dist/enscribe-elements.js`, which loads `dist/enscribe.browser.global.js` beside it. Before the
 release is published:
 
-- `npm pack` in `packages/enscribe`, after `npm run build:lib`, lists the three files under `dist/`.
+- `npm pack` in `packages/enscribe` (its `prepare` builds `dist/`) lists the three files under `dist/`.
 - The docs page "Writing in HTML" gives the two lines at the release's version (`npm version` writes it;
   `check:versions` holds it).
 
-Once the release is published, the two lines get their integrity hashes (`integrity="sha384-…"`
-`crossorigin="anonymous"`), made from the files npm's web address serves, as KaTeX's documentation gives
-its own. A hash is made from the published file, so it belongs to the release, not to a branch.
+**Integrity hashes.** The two lines carry none yet. A hash typed onto the page by hand would go stale at the
+next `npm version`, which rewrites the version and not the hash, and a browser then refuses both files. So
+when hashes come, the place that writes the version writes them too: `follow-version.mjs` makes each from the
+file it names (`dist/default.css` is `src/interpreter/assets/default.css`, `dist/enscribe-elements.js` is
+`src/elements/enscribe-elements.js`, as they stand at the release), and `check:versions` checks them. The small
+file loads the engine with no hash of its own; covering the engine means writing its hash into the small
+file's copy in `dist/` at the build. Whether to do either is Ariel's decision.
