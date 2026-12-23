@@ -377,8 +377,9 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
     engine holds, the generator reads that list: the `<config>` reference from
     `config-options-doc.js` (rule 9), the math environments from `core/math-environments.js`,
     in the `<xref>` section of both reference surfaces, "The word each kind prints" from
-    `core/xref-prefixes.js` (#559), and the chapter "What Markdown works" from the rows of
-    `core/markdown-forms.js` (#817). A spec points to the page or the module instead of copying
+    `core/xref-prefixes.js` (#559), and the chapter "What Markdown works" and each element's "Markdown:" line in
+    the Enscribe vocabulary's Registers lists from the rows of `core/markdown-forms.js` (#817; `idioms.md`, "The
+    rows"). A spec points to the page or the module instead of copying
     the list, and the freshness guard holds the page.
 
 11. **An element's entry can be referred to from another page.** Each element's section in the

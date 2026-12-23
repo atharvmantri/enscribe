@@ -76,7 +76,11 @@ does (`core/math-environments.js`). Three things read them:
 - **the guard** (`packages/enscribe/test/markdown-forms.test.js`), which renders each row's example alone and
   holds what happens to the row;
 - **the docs generator**, which writes the Authoring Guide's chapter "What Markdown works" from them
-  (`documentation.md`, the page table);
+  (`documentation.md`, the page table), and, on the Enscribe vocabulary's pages, each element's "Markdown:" line in
+  its Registers list. An element's line is the "You type" words of the first row, in the table's order, that works,
+  is written in Markdown (not an HTML tag), is not ruled to change, and whose examples the gate makes into that one
+  tag of the vocabulary. The tags the gate makes of a row's examples are said by one function (`tagsOfRow`, the
+  gate's lift handed to it), which the coverage generator asks too, so the two cannot disagree;
 - **the tips**, whose words are in the rows.
 
 A row says what Enscribe does today, not what it should do. When Enscribe changes, the guard fails, and the same
