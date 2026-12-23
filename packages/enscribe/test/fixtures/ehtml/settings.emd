@@ -1,0 +1,9 @@
+<fig #fig:q src=cup.png alt="A cup, still hot">
+<caption | A cup of tea.>
+</fig>
+
+<code-block>
+if (a < b) {
+  run("tea");
+}
+</code-block>

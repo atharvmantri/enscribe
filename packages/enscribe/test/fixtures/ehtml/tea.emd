@@ -1,0 +1,30 @@
+<meta type=article>
+<title | Tea and temperature>
+</meta>
+
+<# #sec:method | Method #>
+
+We kept the water below $T < 90$ degrees.<^ Measured with a probe thermometer.>
+The cup is shown in <ref @fig:cup>, as <cite @lee2020> suggests.
+
+<fig #fig:cup src=cup.png>
+<caption | A cup of <i | green> tea.>
+</fig>
+
+<table #tab:steep>
+<caption | Steeping times.>
+<tr><th>Tea</th><th>Minutes</th></tr>
+<tr><td>Green</td><td>2</td></tr>
+<tr><td>Black</td><td>4</td></tr>
+</table>
+
+<theorem #thm:cool>
+<name | Cooling>
+A cup at $T_0$ cools as $T(t) = T_a + (T_0 - T_a)\,e^{-kt}$.
+</theorem>
+
+<data>
+<library bibtex>
+@article{lee2020, author={Lee, Ana}, title={Steeping and heat}, journal={Journal of Tea}, year={2020}}
+</library>
+</data>

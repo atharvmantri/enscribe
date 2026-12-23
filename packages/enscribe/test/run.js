@@ -38,6 +38,7 @@ import { run as runAssetWarnings } from './plugins/asset-warnings.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
 import { run as runHtmlReaderReadings } from './html-reader-readings.test.js';
 import { run as runDataTableRead } from './data-table-read.test.js';
+import { run as runEhtmlSameTree } from './ehtml-same-tree.test.js';
 import { run as runCiteResolution } from './plugins/cite-resolution.test.js';
 import { run as runMinipageCites } from './plugins/minipage-cites.test.js';
 import { run as runMinipageConfig } from './plugins/minipage-config.test.js';
@@ -188,6 +189,7 @@ const suites = [
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
   ['plugins/html-table-skips',     runHtmlTableSkips],   // #865 #869
   ['html-reader-readings',         runHtmlReaderReadings], // how parse5 builds five kinds of HTML, and its fault (reply 9 to session 41)
+  ['ehtml-same-tree',              runEhtmlSameTree],      // a document read from HTML is the shorthand's tree (first eHTML slice, test 6)
   ['plugins/cite-resolution',      runCiteResolution],
   ['plugins/minipage-cites',       runMinipageCites],
   ['plugins/minipage-config',      runMinipageConfig],
