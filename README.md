@@ -50,6 +50,8 @@ Enscribe supports a growing list of features and will eventually run code inside
 
 Read more details in the [authoring guide][authoring-guide], or [try it now!][try-it].
 
+If you try Enscribe, you can say what you think, or ask a question, in [the project's Discussions](https://github.com/enscribejs/enscribe/discussions).
+
 [^1]: Diagrams in Mermaid and music in ABC notation are drawn today; other drawing languages are planned. [What works today][what-works].
 
 [^2]: Showing code kept in a file of its own is planned; today a listing's code is written in the document. [What works today][what-works].
