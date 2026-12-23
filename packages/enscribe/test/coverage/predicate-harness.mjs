@@ -13,8 +13,10 @@
 //   S (stylesheet) — document-independent: grep src/interpreter/assets/default.css
 //                    for the predicate's selector + property. Runs without fixtures.
 //   M (markup)     — render a fixture and inspect the final HTML for the
-//                    predicate's element/class/attr/label. Runs against the
-//                    fixtures whose cells name the predicate. This is the layer
+//                    predicate's element/class/attr/label. Runs against each
+//                    fixture whose cells name an element of the predicate's
+//                    area (render-quality.md §2, the coverage map), and holds
+//                    only when it holds on every one of them (#909). This is the layer
 //                    whose absence let the #54 curl bug ship (asserted .json
 //                    snapshots stop before the render stage; M predicates assert
 //                    the FINAL render).
@@ -33,7 +35,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from '
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative } from 'node:path';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
-import { PREDICATES } from './spec-data.mjs';
+import { PREDICATES, DISPOSITION } from './spec-data.mjs';
 import { EXHIBIT_LABELS } from '../../src/interpreter/lib/frameable.js';
 import { STATEMENT_LABELS, STATEMENTS } from '../../src/interpreter/handlers/theorem.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
@@ -252,27 +254,30 @@ export function runHarness({ checks = {}, filed = FILED_BUGS } = {}) {
       ? { kind: 'S', pass: true }
       : { kind: 'S', pass: false, bug: filed[p.id] ?? '?' };
   }
-  // M predicates — run against the fixtures marked with cells. Each marked fixture is
-  // rendered once, and every M check runs on it.
-  const fixtures = walkEmd(FIXTURES_DIR);
-  const mImplemented = Object.keys(mChecks);
-  for (const p of PREDICATES.filter((p) => p.kind === 'M')) {
-    if (!mChecks[p.id]) { results[p.id] = { kind: 'M', pass: null, status: 'untested' }; continue; }
-  }
-  for (const f of fixtures) {
+  // M predicates — each runs on every marked fixture whose cells name an element of its area (the coverage map,
+  // DISPOSITION), and holds when it holds on all of them; with no such fixture it is untested. A failing verdict
+  // names the fixtures it fails on. A fixture's page is rendered once; one that does not render fails its areas' checks.
+  const exercised = new Map();   // predicate id → { failed: fixture paths }
+  for (const f of walkEmd(FIXTURES_DIR)) {
     const src = readFileSync(f, 'utf8');
-    if (!/<!--\s*cell:/.test(src)) continue; // only marked (systematic) fixtures
-    let html;
-    try { html = render(src); } catch (e) { continue; }
-    for (const id of mImplemented) {
-      try {
-        const pass = !!mChecks[id](html, f);
-        // a predicate passes if its check passes in any marked fixture; once passed, it stays passed
-        if (!(id in results) || results[id].pass !== true) {
-          results[id] = pass ? { kind: 'M', pass: true } : { kind: 'M', pass: false, bug: filed[id] ?? '?' };
-        }
-      } catch { /* skip */ }
+    const areas = new Set([...src.matchAll(/<!--\s*cell:\s*([a-z0-9-]+)\//g)].map((m) => DISPOSITION[m[1]]?.area).filter(Boolean));
+    if (!areas.size) continue;   // only marked (systematic) fixtures
+    let html = null;
+    try { html = render(src); } catch { /* fails below */ }
+    for (const p of PREDICATES) {
+      if (p.kind !== 'M' || !mChecks[p.id] || !areas.has(p.area)) continue;
+      let pass = false;
+      try { pass = html !== null && !!mChecks[p.id](html, f); } catch { pass = false; }
+      const seen = exercised.get(p.id) ?? { failed: [] };
+      if (!pass) seen.failed.push(relative(FIXTURES_DIR, f));
+      exercised.set(p.id, seen);
     }
+  }
+  for (const p of PREDICATES.filter((p) => p.kind === 'M')) {
+    const seen = exercised.get(p.id);
+    if (!seen) results[p.id] = { kind: 'M', pass: null, status: 'untested' };
+    else if (seen.failed.length) results[p.id] = { kind: 'M', pass: false, bug: filed[p.id] ?? '?', on: seen.failed };
+    else results[p.id] = { kind: 'M', pass: true };
   }
   // O predicates — visual-only.
   for (const p of PREDICATES.filter((p) => p.kind === 'O')) {
@@ -316,7 +321,7 @@ export function run() {
 export function judge(results, { filed = FILED_BUGS, stored = JSON.parse(readFileSync(RESULTS_PATH, 'utf8')) } = {}) {
   const problems = [];
   for (const [id, v] of Object.entries(results)) {
-    if (v.pass === false && !filed[id]) problems.push(`${id} fails, and FILED_BUGS lists no issue for it: mend the page or the check, or file the gap and list it`);
+    if (v.pass === false && !filed[id]) problems.push(`${id} fails${v.on ? ` on ${v.on.join(', ')}` : ''}, and FILED_BUGS lists no issue for it: mend the page or the check, or file the gap and list it`);
   }
   for (const [id, bug] of Object.entries(filed)) {
     if (results[id]?.pass !== false) problems.push(`${id} is listed in FILED_BUGS (${bug}), and its check does not fail: take it off the list`);

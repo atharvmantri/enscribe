@@ -1331,7 +1331,10 @@ the target; the Issues track the distance to it.
 
 The predicate harness (`packages/enscribe/test/coverage/predicate-harness.mjs`)
 runs a check for each predicate that has one: an `S` check against
-`default.css`, an `M` check against the fixtures marked with cells. Its test
+`default.css`, an `M` check against each fixture marked with a cell for an
+element of the predicate's area (by the coverage map, §2). An `M` predicate
+holds when its check holds on every such fixture, and is untested when there
+is none (#909). Its test
 fails when a check fails and the predicate is not listed with the issue that
 records the gap (`FILED_BUGS`). It also fails when a listed predicate's check
 passes, so the list holds only open gaps. The harness's results are stored in
