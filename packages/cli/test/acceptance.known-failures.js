@@ -11,10 +11,8 @@
 export const FAULTS = {
   // A Quarto cell labelled as a listing (`lst-load`) loses its label (#900); a reference to a sub-figure a cell draws (#901).
   'packages/cli/test/fixtures/import-readback/real-papers/quarto/report.qmd': { marks: { '??xref: fig:load??': '#900', '??xref: fig:scatter-1??': '#901' } },
-  // A table made by code has no element until code runs (#353; the run says why); bookdown's theorem block is code (#700).
-  'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/paper.Rmd': { marks: { '??xref: tab:rates??': '#353', '??xref: thm:cool??': '#700' }, gone: { THR1: '#700' } },
-  // bookdown's table label in a caption, `Table: (\#tab:cups) …`, is not read (#700).
-  'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/report.Rmd': { marks: { '??xref: tab:cups??': '#700' } },
+  // A table made by code has no element until code runs (#353; the run says why).
+  'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/paper.Rmd': { marks: { '??xref: tab:rates??': '#353' } },
   // A listing's caption (`lstlisting`, `caption={…}`) is lost; the run's line does not name it (#903).
   'packages/cli/test/fixtures/import-readback/real-papers/latex/paper.tex': { gone: { CCL1: '#903' } },
   // A label on a list item is lost, so the reference to the item finds nothing (#902).

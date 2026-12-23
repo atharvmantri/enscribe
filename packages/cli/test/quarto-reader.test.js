@@ -436,7 +436,8 @@ export function run_tests() {
     const tree = read('bookdown/forms.Rmd');
     const paras = nodes(tree, 'Para').map((p) => textOf(p.c));
     assert.ok(!paras.some((p) => p.startsWith('(ref:')), `the defining paragraph is gone: ${JSON.stringify(paras)}`);
-    assert.ok(paras.includes('As the figure shows, A cup that holds hot coffee.'), `written in a sentence, its Markdown read: ${JSON.stringify(paras)}`);
+    // (textOf leaves out emphasis: its words are checked just below.)
+    assert.ok(paras.includes('As the figure shows, A cup that holds  coffee.'), `written in a sentence: ${JSON.stringify(paras)}`);
     assert.ok(nodes(tree, 'Emph').some((e) => textOf(e.c) === 'hot'), 'its emphasis is read');
     const options = codeBlocks(tree).map((b) => (b.attrs.find(([k]) => k === 'options') ?? [])[1]);
     assert.deepEqual(options, ['cupfig, fig.cap="A cup that holds *hot* coffee."', 'echo-me'], 'in a chunk\'s caption');

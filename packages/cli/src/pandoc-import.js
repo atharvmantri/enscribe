@@ -2982,6 +2982,8 @@ export function quartoStatementParts(n) {
 
 /** How each format gives a statement's parts, by the name of the table that reads the file. */
 const STATEMENT_PARTS = { latex: latexStatementParts, quarto: quartoStatementParts };
+/** A table's step for a statement's parts: its own, or else that of the table it extends (R Markdown's is Quarto's). */
+const statementParts = (table) => STATEMENT_PARTS[table] ?? (INTERCHANGE[table]?.extends ? statementParts(INTERCHANGE[table].extends) : undefined);
 
 /**
  * The blocks of a statement of a kind Enscribe has no element for, as the Quarto table keeps them: its text,
@@ -2989,7 +2991,7 @@ const STATEMENT_PARTS = { latex: latexStatementParts, quarto: quartoStatementPar
  * its row's (`word`); the title is the format's step's, taken in.
  */
 function headedByItsWord(n, word) {
-  const parts = STATEMENT_PARTS[_table]?.(n) ?? { title: null, blocks: blocksOf(n) };
+  const parts = statementParts(_table)?.(n) ?? { title: null, blocks: blocksOf(n) };
   // Its title, a heading's or what its name= reads as, keeps its markup in the bold head; a heading's classes do not.
   if (parts.heading) sayHeadingAttributes(parts.heading);
   const head = { t: 'Strong', c: [{ t: 'Str', c: word }, ...(parts.title ? [{ t: 'Space' }, { t: 'Str', c: '(' }, ...parts.title, { t: 'Str', c: ').' }] : [{ t: 'Str', c: '.' }])] };
@@ -3086,7 +3088,7 @@ function replaceInlines(x, inlines) {
 // The theorem-like elements and the proof, as the LaTeX table's rows name them.
 for (const name of LATEX_STATEMENTS) {
   BUILDERS[name] = (n, at, taken, attrs) => {
-    const parts = STATEMENT_PARTS[_table]?.(n, name) ?? { title: null, blocks: blocksOf(n) };
+    const parts = statementParts(_table)?.(n, name) ?? { title: null, blocks: blocksOf(n) };
     // A heading taken in as the title keeps no id: the step says so where a link or reference points at it. Its classes
     // and attributes are not kept, and the run says so.
     if (parts.headingId) _titleIds.push(parts.headingId);

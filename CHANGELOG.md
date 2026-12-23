@@ -246,6 +246,11 @@ and the date. The commit log is the record of every change.
   (a stack trace) followed it.
 - When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
   quietly. Before, it ended with a page of program detail about a broken pipe.
+- Importing an R Markdown file reads more of bookdown's forms. A theorem, lemma, corollary, proposition, definition or
+  example written as a block (`::: {.theorem #pyth name="…"}`) or as a chunk (```` ```{theorem, pyth} ````) comes in as
+  that statement, and `\@ref(thm:pyth)` reaches it. A table's label in its caption (`Table: (\#tab:x) …`) is the
+  table's id. A text reference, `(ref:label)`, is written where it is used, a chunk's caption included. The headings
+  after `# (APPENDIX) …` are appendices. Before, each came in as typed, and a reference to it showed as missing.
 
 ## 0.5.1 — 2026-12-15
 

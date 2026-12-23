@@ -1,7 +1,7 @@
 {
  "pandoc": "3.10",
  "from": "quarto.lua-smart",
- "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+ "reader-sha256": "8433594fe7f8d16ff5235daf8d1449bd3d5b671cbe0bad80bda9fb9214ab14b0",
  "source-sha256": "1de9bed623a86ff3d3282402662b9b899bbed4b5560fdbf9b0629ff91f90bf79",
  "pieces-sha256": "9d75683e8b7acf4aaef89a5b17869d42a655bc5e94d2d16c89cfe71cb17dc001",
  "tree": {
@@ -477,78 +477,6 @@
     ]
    },
    {
-    "t": "Para",
-    "c": [
-     {
-      "t": "Str",
-      "c": "(ref:cupcap)"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "The"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "cup"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "we"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "used,"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "in"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "a"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "text"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "reference"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "TRR1."
-     }
-    ]
-   },
-   {
     "t": "CodeBlock",
     "c": [
      [
@@ -560,7 +488,7 @@
       [
        [
         "options",
-        "cup, fig.cap=\"(ref:cupcap)\", out.width=\"60%\""
+        "cup, fig.cap=\"The cup we used, in a text reference TRR1.\", out.width=\"60%\""
        ]
       ]
      ],
@@ -794,36 +722,117 @@
     ]
    },
    {
-    "t": "CodeBlock",
+    "t": "Div",
     "c": [
      [
-      "",
+      "thm:cool",
       [
-       "theorem",
-       "cell"
+       "theorem"
       ],
       [
        [
-        "options",
-        "cool, name=\"Decay THR1\""
+        "name",
+        "Decay THR1"
        ]
       ]
      ],
-     "Every cup cools toward the room THR2."
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "Every"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "cup"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "cools"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "toward"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "the"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "room"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "THR2."
+        }
+       ]
+      }
+     ]
     ]
    },
    {
-    "t": "CodeBlock",
+    "t": "Div",
     "c": [
      [
       "",
       [
-       "proof",
-       "cell"
+       "proof"
       ],
       []
      ],
-     "The proof words PRR1."
+     [
+      {
+       "t": "Para",
+       "c": [
+        {
+         "t": "Str",
+         "c": "The"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "proof"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "words"
+        },
+        {
+         "t": "Space"
+        },
+        {
+         "t": "Str",
+         "c": "PRR1."
+        }
+       ]
+      }
+     ]
     ]
    },
    {
@@ -1130,34 +1139,10 @@
     "c": [
      1,
      [
-      "appendix-appendix",
-      [
-       "unnumbered"
-      ],
-      []
-     ],
-     [
-      {
-       "t": "Str",
-       "c": "(APPENDIX)"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "Appendix"
-      }
-     ]
-    ]
-   },
-   {
-    "t": "Header",
-    "c": [
-     1,
-     [
       "extra",
-      [],
+      [
+       "appendix"
+      ],
       []
      ],
      [
@@ -1194,10 +1179,66 @@
   ],
   "log": [],
   "markdown": {
-   "(ref:cupcap)": [
+   "The cup we used, in a text reference TRR1.": [
     {
      "t": "Str",
-     "c": "(ref:cupcap)"
+     "c": "The"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "cup"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "we"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "used,"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "in"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "a"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "text"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "reference"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "TRR1."
     }
    ],
    "Cooling curves CAPR1.": [
@@ -1218,6 +1259,19 @@
     {
      "t": "Str",
      "c": "CAPR1."
+    }
+   ],
+   "Decay THR1": [
+    {
+     "t": "Str",
+     "c": "Decay"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "THR1"
     }
    ]
   }
