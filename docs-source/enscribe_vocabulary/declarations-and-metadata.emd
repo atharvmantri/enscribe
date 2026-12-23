@@ -313,11 +313,11 @@ Registers:
 </list>
 
 <code #code:sh-config-1 language=enscribe>
-<config citation-style=author-year number-sections=true />
+<config citation-style=vancouver number-sections=true />
 </code>
 
 <minipage #mp:sh-config-1 -numbered>
-<config citation-style=author-year number-sections=true />
+<config citation-style=vancouver number-sections=true />
 </minipage>
 
 <i | The authoring form for \<config\> is kwargs. Settings are read at the

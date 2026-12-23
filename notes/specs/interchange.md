@@ -137,8 +137,8 @@ paper.emd
   comment, each of its lines after a `%` (Pandoc's LaTeX writer leaves an HTML comment
   out, #644). A document that holds a library is written to LaTeX with Pandoc's
   `--biblatex`: a citation is biblatex's (`\autocite`, `\textcite`), which Pandoc's
-  LaTeX reader reads back, in biblatex's author-year style, the form of Enscribe's
-  default style (`chicago-author-date`); a style the document sets is a setting, and is
+  LaTeX reader reads back, in the biblatex style that follows the
+  document's (below, "The citation style"); a style the document sets is a setting, and is
   not written (the row of `<config>`).
 - **What is read.** The canonical tree, as `lift` reads it: the gate's steps over the
   parsed document (`canonicalizeTree`), so the rows' `from` selectors see the tree the
@@ -419,15 +419,13 @@ paper.emd
     digits and `_-+=:;.`, and each other character as `ux` and its code, so that a
     `\label` and a `\ref` the export writes meet those Pandoc writes.
   - **The citation style** is a choice of LaTeX's table, `citation-style`, which
-    follows the document's style (`<config citation-style>`, Enscribe's default
-    `chicago-author-date`): biblatex's style where TeX Live has one Pandoc's LaTeX can
-    load (`apa`, `ieee` and `vancouver`; `numeric` for `numbered`; biblatex's own
-    `authoryear` for `author-year`, `inline-author-year`, and Chicago's author-date,
-    `chicago-author-date` and its alias `chicago`, since biblatex-chicago's own style is
-    right only through its own package, which Pandoc's template, loading biblatex itself,
-    cannot load), written in the metadata (`biblio-style`), which Pandoc's template hands
-    biblatex, where the document cites. A style with none (`harvard1`,
-    `footnote`, `endnote`) is said, and biblatex's `authoryear` is written.
+    follows the style the page shows (`<config citation-style>`, a style citation-js has;
+    Enscribe's default `apa`, #492): biblatex's style where TeX Live has one Pandoc's LaTeX
+    can load (`apa` and `vancouver`), written in the metadata (`biblio-style`), which
+    Pandoc's template hands biblatex, where the document cites. A style with none
+    (`harvard1`) is said, and biblatex's own `authoryear` is written, the closest form of an
+    author-date style. A name citation-js does not have is no style: the page shows the
+    default, and so does the export.
   - **An SVG picture** is LaTeX's `\includesvg`, which needs Inkscape where the file is
     compiled: its row says so, once a run.
   - **A character** is written as typed; whether it prints depends on the LaTeX

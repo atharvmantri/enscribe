@@ -35,7 +35,7 @@
 //   {
 //     cite: Cite,                    // citation-js instance with all entries (possibly none)
 //     order: [],                     // keys in first-cited order (filled by cite-resolution)
-//     style: 'chicago-author-date',  // from config or default
+//     style: 'apa',  // from config (a style citation-js has) or the default
 //     incomplete: boolean,           // a declared source, or an entry of one, was not read
 //   }
 
@@ -46,7 +46,7 @@ import Cite from 'citation-js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_LOADED_SOURCES } from '../../core/file-data-keys.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { makeErrorNode, injectBodyErrors } from '../lib/error-injection.js';
-import { DEFAULT_CITATION_STYLE, KNOWN_CITATION_STYLES } from '../lib/citation-styles.js';
+import { DEFAULT_CITATION_STYLE, isCitationStyle, citationStyles } from '../lib/citation-styles.js';
 import { libraryErrorText } from '../handlers/cite.js';
 import { readNamedFile } from '../lib/named-files.js';
 import { placeAt } from '../../core/content-places.js';
@@ -499,20 +499,18 @@ export function buildCitationIndex(tree, file, options = {}) {
       incomplete = true;
     }
     const configured = file?.data?.[ENSCRIBE_CONFIG]?.get('citation-style');
-    // C1 (#436): an explicitly-configured style outside the accepted vocabulary is a typo that
-    // otherwise renders a wrong-style bibliography with ZERO warning — the one true silent survivor
-    // of the always-render contract. Warn through the seam like every warned-default (#401) and fall
-    // to the default; the bibliography still renders (always-renders). An unset/default value is
-    // never "wrong", so only an explicit `configured` is checked.
-    if (configured != null && !KNOWN_CITATION_STYLES.has(String(configured))) {
+    // C1 (#436, #492): a style is one citation-js has (lib/citation-styles.js asks its register). A name it does not
+    // have would otherwise render the default with no word; it is warned through the seam like every warned-default
+    // (#401), naming the styles citation-js has, and the default applies: the bibliography still renders. An unset
+    // value is never "wrong", so only an explicit `configured` is checked.
+    if (configured != null && !isCitationStyle(configured)) {
       file?.message?.(
         `config: citation-style="${configured}" is not a recognized citation style — ` +
-          `expected one of: ${[...KNOWN_CITATION_STYLES].join(', ')}; the default applies`,
+          `citation-js has ${citationStyles().join(', ')}; the default, ${DEFAULT_CITATION_STYLE}, applies`,
         undefined, 'cite:unknown-style',
       );
     }
-    const style = (configured != null && KNOWN_CITATION_STYLES.has(String(configured)))
-      ? configured : DEFAULT_CITATION_STYLE;
+    const style = (configured != null && isCitationStyle(configured)) ? String(configured) : DEFAULT_CITATION_STYLE;
     file.data = file.data ?? {};
     file.data[ENSCRIBE_CITATIONS] = {
       cite: mergedCite,

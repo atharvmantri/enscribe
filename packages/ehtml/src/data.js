@@ -2122,7 +2122,7 @@ const _config = Object.freeze({
     },
     "shorthand_examples": [
       {
-        "source": "<config citation-style=author-year number-sections=true />",
+        "source": "<config citation-style=vancouver number-sections=true />",
         "ehtml": "",
         "notes": "The authoring form for <config> is kwargs. Settings are read at the\ndiscovery pass into the configuration registry; the element itself\nproduces no output: it renders nothing, on the page or in an export.\n",
       },
