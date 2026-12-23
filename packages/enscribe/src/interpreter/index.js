@@ -837,17 +837,19 @@ export function enscribeRendering(options = {}) {
   //     Render path only: liftToCanonicalMdast does not run it.
   this.use(enscribeContentModel);
 
-  // 5.7 (#643): each heading's address, and the sign that shows it (toc-and-numbering.md, "A heading's address"):
-  //     the one step that makes an address, before any list. After 5.5, so that an id the author wrote in a table
-  //     cell counts, and after 5.6, which makes a line of a heading that may not stand where it does.
-  this.use(enscribeHeadingAddresses);
-
-  // 5.8 (#190): Asset resolution: a body <fig src="@id"> pulls in an embedded asset —
+  // 5.7 (#190): Asset resolution: a body <fig src="@id"> pulls in an embedded asset —
   //     rewrite its src to a data: URI and adopt the asset id onto the placed figure
   //     (so it is the numbered cross-reference anchor). An unresolved @id becomes a
   //     visible __asset-error. Runs BEFORE numbering so the placed figure registers
-  //     under the adopted id and the error node is not counted as a figure.
+  //     under the adopted id and the error node is not counted as a figure; and before 5.8, so that the adopted id
+  //     is among the ids and the places that step learns (spec-internal-links.md, "A link to a place").
   this.use(enscribeAssetResolution);
+
+  // 5.8 (#643): each heading's address, and the sign that shows it (toc-and-numbering.md, "A heading's address"):
+  //     the one step that makes an address, before any list, and the step that learns the run's places. After 5.5,
+  //     so that an id the author wrote in a table cell counts; after 5.6, which makes a line of a heading that may not
+  //     stand where it does; and after 5.7, so that the id a placed asset gives its figure counts.
+  this.use(enscribeHeadingAddresses);
 
   // 6+7, ONE walk (wave-1 merge M6+M7): register note elements AND the numbered
   //    element/section families (both record-only; pending data stored for the
@@ -1668,7 +1670,7 @@ export { fileOfChapter } from '../master-document/book-scaffold.js';
 // website) and the structural <a {slug}> page-link resolver (resolvePageSlugLinksInTree — #318, a
 // render-time hast tree-pass; the compiler above runs it, both surfaces inject the resolver on
 // file.data). See cross-page-links.js.
-export { rewriteCrossPageHrefs, routesToAddresses, resolvePageSlugLinksInTree, siteOwnerOf, ownerOfPlace } from '../master-document/cross-page-links.js';
+export { rewriteCrossPageHrefs, routesToAddresses, resolvePageSlugLinksInTree, siteOwnerOf, ownerOfPlace, sitePlacesOf } from '../master-document/cross-page-links.js';
 // Website nav CHROME (#246 S2b) — the sticky top bar, the left sidebar, and the chrome CSS.
 // Exported so the STATIC website build (cli/src/static-website.js, #278) can inject the same chrome
 // the live shell mounts. The live shell's interactive helpers (injectWebsiteNavStyles needs a DOM;

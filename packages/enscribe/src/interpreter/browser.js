@@ -1324,7 +1324,8 @@ function masterType(proc, source) {
  * @param {() => object} o.seedRegistry - compose-site.js `seedOf`
  * @param {Map<string, string>} o.idToOwner - a target → the page that owns it: `slug`, or in a book `slug::<stem>.html`
  *   (its cover `slug::index.html`)
- * @param {ReturnType<typeof sitePlacesOf>} o.places - every page's places (spec-internal-links.md, "A link to a place")
+ * @param {Map<string, Map<string, {owner: string, kind: string}>>} o.places - every page's places, as Phase 1 learned
+ *   them (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf)
  * @param {(slug: string) => ({title: string, isDerived: boolean}|undefined)} o.pageOf
  * @returns {{ data: (slug: string) => object, finish: (html: string, slug: string) => string }} `data`: what a run file
  *   of the page `slug` starts with; `finish`: its rendered HTML with the references to other pages resolved
@@ -1351,13 +1352,14 @@ function siteLinks({ seedRegistry, idToOwner, places, pageOf }) {
     if (page.isDerived) warn(`"${currentSlug}": <a ${slug}> resolves to a DERIVED slug — pin <meta slug="${slug}"> so a title rename does not silently break the link`);
     // `<a page#place>`: the page's route, a book's chapter that holds the place, and the place (the engine says one the
     // page does not hold).
-    const owner = place != null ? ownerOfPlace(places, place, slug) : undefined;
+    const owner = place != null ? ownerOfPlace(sitePlacesOf(places), place, slug) : undefined;
     return { href: `?page=${slug}${owner != null ? chapterQueryOfOwner(owner) : ''}${place != null ? `#${place}` : ''}`, label: empty ? page.title : undefined };
   };
   return {
-    data: (slug) => ({ ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: linkFrom(slug), [ENSCRIBE_SITE_PLACES]: places }),
+    data: (slug) => ({ ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: linkFrom(slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug) }),
+    // The rendered page's own places are what Phase 1 learned of it here: these paths keep only its HTML (#920).
     finish: (html, slug) => rewriteCrossPageHrefs(html, null, {
-      ownerOf: siteOwnerOf({ idToOwner, places }, slug),
+      ownerOf: siteOwnerOf({ idToOwner, site: sitePlacesOf(places, slug) }),
       hrefFor: (owner, anchor) => `?page=${pageOfOwner(owner)}${chapterQueryOfOwner(owner)}#${anchor}`,
     }),
   };
@@ -1561,7 +1563,7 @@ const publishedAt = (site, slug, stem = null) => {
 function builtSiteLinks(references, addressOf) {
   const targets = new Map(Object.entries(references.targets));
   // Each page's places; a site built before they were written has none, and its links to places stay as they were.
-  const places = sitePlacesOf(new Map(Object.entries(references.places ?? {}).map(([slug, held]) => [slug, new Map(Object.entries(held))])));
+  const places = new Map(Object.entries(references.places ?? {}).map(([slug, held]) => [slug, new Map(Object.entries(held))]));
   const site = siteLinks({
     seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), places, pageOf: (slug) => references.pages[slug],
   });

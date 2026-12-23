@@ -5,8 +5,9 @@
 // number: the render shows them, no export and no written source reads them, and every list, rail and page of a book only
 // reads them (addressOf).
 //
-// Runs once the table cells are read (step 5.5) and the content model has made lines of the headings that may not stand
-// where they do (5.6): an id the author wrote counts wherever it stands, in a cell too.
+// Runs once the table cells are read (step 5.5), the content model has made lines of the headings that may not stand
+// where they do (5.6) and the assets are placed (5.7): an id the author wrote counts wherever it stands, in a cell too,
+// and so does the id a placed asset gives its figure.
 //
 // The same walk learns the run's places (spec-internal-links.md, "A link to a place"): every id, and every heading's
 // address, each under the chapter that holds it. It keeps them on the run's file (ENSCRIBE_PLACES), where the link

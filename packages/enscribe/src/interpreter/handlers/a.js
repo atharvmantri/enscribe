@@ -38,7 +38,8 @@ export function pagePlaceOf(href) {
   const hash = href.indexOf('#');
   const slug = hash < 0 ? href : href.slice(0, hash);
   const place = hash < 0 ? null : href.slice(hash + 1);
-  return PAGE_SLUG_RE.test(slug) && place !== '' ? { slug, place } : null;
+  // `page#` is the page: `#` alone is the page's top.
+  return PAGE_SLUG_RE.test(slug) ? { slug, place: place === '' ? null : place } : null;
 }
 
 /**
@@ -51,18 +52,18 @@ export function pageSlugOf(href) {
 }
 
 /**
- * Say a link to a place that is not there (spec-internal-links.md, "A link to a place"). The places are the run's (a
- * book's: every chapter's) and, on a website, every page's (`<a page#place>`: that page's). A run that learned no
- * places (a minipage's own run) checks nothing; nor does `<a page#place>` off a website, where no page has a name, or
- * to a page the website does not have, which its builder says.
+ * Say a link to a place that is not there (spec-internal-links.md, "A link to a place"). This page's places are its own
+ * run's (a book's: every chapter's); on a website, the other pages' are those Phase 1 learned (`<a page#place>`: that
+ * page's). A run that learned no places (a pipeline without the address pass) checks nothing; nor does `<a page#place>`
+ * off a website, where no page has a name (#917), or to a page the website does not have, which its builder says.
  */
 function sayMissingPlace(file, node, place, slug) {
   const own = placesOfRun(file);
   if (!own) return;
   const site = file.data[ENSCRIBE_SITE_PLACES];
-  const found = slug != null
-    ? !site?.pages.has(slug) || siteHoldsPlace(site, place, slug)
-    : holdsPlace(own, place) || (site != null && siteHoldsPlace(site, place));
+  const found = slug == null ? holdsPlace(own, place) || siteHoldsPlace(site, place)
+    : slug === site?.self ? holdsPlace(own, place)
+      : !site?.pages?.has(slug) || siteHoldsPlace(site, place, slug);
   if (found) return;
   const where = slug != null ? ` (on the page \`${slug}\`)` : '';
   file.message(`the link to \`#${place}\`${where} finds no such place`, node, 'link:place-missing');

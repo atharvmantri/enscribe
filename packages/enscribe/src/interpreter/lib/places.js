@@ -32,20 +32,21 @@ export function placeOfHref(href) {
 export const placesOfRun = (file) => file?.data?.[ENSCRIBE_PLACES];
 
 /**
- * The chapter that holds a place: its address, or null outside every chapter; undefined when no chapter holds it. The
- * first in the document's order, as a browser lands on the first element that has the id.
+ * Where a run holds a place: the chapter (its address, or null outside every chapter) and the place's kind; undefined
+ * when the run does not hold it. The first in the document's order, as a browser lands on the first element that has
+ * the id.
  * @param {Places|undefined} places
  * @param {string} place
- * @returns {string|null|undefined}
+ * @returns {{ chapter: string|null, kind: 'id'|'address' }|undefined}
  */
-export function chapterOfPlace(places, place) {
+export function placeIn(places, place) {
   for (const spelling of spellingsOf(place)) {
-    for (const [chapter, held] of places ?? []) if (held.has(spelling)) return chapter;
+    for (const [chapter, held] of places ?? []) if (held.has(spelling)) return { chapter, kind: held.get(spelling) };
   }
   return undefined;
 }
 
 /** Whether a run holds a place: the page's top, or a place of one of its chapters. */
 export function holdsPlace(places, place) {
-  return isPageTop(place) || chapterOfPlace(places, place) !== undefined;
+  return isPageTop(place) || placeIn(places, place) !== undefined;
 }

@@ -30,8 +30,9 @@ import { toHtml } from 'hast-util-to-html';
 import { buildChapterRail, buildCombinedNav, buildOnThisPage, buildContentsListing, chapterNavBar, chapterNavArrows } from '../interpreter/lib/toc.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
-import { rewriteCrossPageHrefs } from './cross-page-links.js';
-import { chapterOfPlace, placesOfRun } from '../interpreter/lib/places.js';
+import { rewriteCrossPageHrefs, bookChapterOf } from './cross-page-links.js';
+import { placesOfRun } from '../interpreter/lib/places.js';
+import { ENSCRIBE_SITE_PLACES } from '../core/file-data-keys.js';
 import { assembleMasterDocument, spliceBookInterstitial } from './assemble.js';
 import { collectFrontLoose } from './publish-pages.js';
 import { buildWebsiteDslHead, collectDslNames } from './website-shell.js';
@@ -175,7 +176,7 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
   const bookNav = resolveBookNavConfig(file);
   tellListedAddresses(file, parts, bookNav);
   bookNav.margin = isMarginBook(numbered, file);   // #467 — composeBookBody stamps --margin + injectBookNavStyles ships MARGIN_CSS
-  return { parts, bookTitle, registry, places, numbered, stemToIndex, idToStem, pageSlug, bookNav, contents: resolveBookContentsConfig(file), frontLoose: withItsNotes(collectFrontLoose(bookEl), numbered) };
+  return { parts, bookTitle, registry, places, site: file?.data?.[ENSCRIBE_SITE_PLACES], numbered, stemToIndex, idToStem, pageSlug, bookNav, contents: resolveBookContentsConfig(file), frontLoose: withItsNotes(collectFrontLoose(bookEl), numbered) };
 }
 
 /**
@@ -242,10 +243,10 @@ function rewriteCrossChapterXrefs(html, currentOwnerId, model) {
     // there). A NON-registered anchor goes to the chapter that holds it when it is a place of the book (an authored
     // `<a href=#place>`, spec-internal-links.md); otherwise it stays null → left bare (a cross-PAGE website cross-reference for
     // resolveRefs, or a note's link, which is no place).
+    // The one rule for a book's links (bookChapterOf), which a website's book follows as one page of its website.
     ownerOf: (anchor) => {
-      const e = model.registry.get(anchor);
-      const chapter = e ? e.chapter : chapterOfPlace(model.places, anchor);
-      if (!e && chapter === undefined) return null;
+      const chapter = bookChapterOf(model, anchor);
+      if (chapter === undefined) return null;
       return (chapter != null && byId.has(chapter)) ? chapter : COVER_STEM;
     },
     hrefFor: (owner, anchor) => {

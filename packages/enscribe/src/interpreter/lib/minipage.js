@@ -9,6 +9,7 @@
 // circular import).
 
 import { isEnscribeTag } from './ast-helpers.js';
+import { placeOfHref } from './places.js';
 
 // Nesting bound for a minipage-in-a-minipage chain. recursive-content's
 // MAX_DEPTH does NOT bound this — each sealed sub-run starts a fresh parse with
@@ -181,7 +182,7 @@ export function qualifyScopeIds(bodyMdast, slug) {
     // its place, and marked (`placeInBox`), a computed fact like a heading's address, so that the link handler knows it
     // lands in the box, whose places are not the page's. A link to a place of the page stays bare, as an outbound
     // reference does.
-    const place = e.tagname === 'a' && typeof e.kwargs?.href === 'string' && e.kwargs.href.startsWith('#') ? e.kwargs.href.slice(1) : null;
+    const place = e.tagname === 'a' ? placeOfHref(e.kwargs?.href) : null;
     if (place != null && localIds.has(place)) {
       e.kwargs.href = `#${q(place)}`;
       e.placeInBox = true;

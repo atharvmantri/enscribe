@@ -32,7 +32,7 @@
 
 import { visit } from 'unist-util-visit';
 import { TAGS } from '../core/html-tag.js';
-import { isPageTop, spellingsOf } from '../interpreter/lib/places.js';
+import { isPageTop, placeIn, spellingsOf } from '../interpreter/lib/places.js';
 
 /**
  * Rewrite a rendered fragment's CROSS-page anchor hrefs (`href="#anchor"` whose anchor is owned by
@@ -75,73 +75,97 @@ export function rewriteCrossPageHrefs(
 }
 
 /**
- * A website's places (spec-internal-links.md, "A link to a place"; website.md, "Places"), from each page's, which Phase
- * 1 learns (compose-site.js): `pages`, a page's slug → its places, each → `{ owner, kind }`, the owner it renders on
- * (the page's slug, or a book's chapter page `slug::<stem>.html`) and its kind (`'id'` the author wrote, `'address'`
- * made from a heading's words; lib/places.js). `ids` and `addresses`: a place → the owner of the page that holds it, of
- * each kind, a later page winning, as for a cross-reference (#403).
+ * What a page of a website is told of the website's places (spec-internal-links.md, "A link to a place"; website.md,
+ * "Places"): `pages`, which Phase 1 learns (compose-site.js), a page's slug → its places, each → `{ owner, kind }`, the
+ * owner it renders on (the page's slug, or a book's chapter page `slug::<stem>.html`) and its kind (`'id'` the author
+ * wrote, `'address'` made from a heading's words; lib/places.js); and `self`, the page being rendered, whose own places
+ * are its run's (an edit in a live editor keeps those fresh), so every lookup of "elsewhere" passes it by.
  * @param {Map<string, Map<string, {owner: string, kind: 'id'|'address'}>>} pages
+ * @param {string|null} [self]
  */
-export function sitePlacesOf(pages) {
-  const ids = new Map();
-  const addresses = new Map();
-  for (const held of pages.values()) {
-    for (const [place, { owner, kind }] of held) (kind === 'id' ? ids : addresses).set(place, owner);
-  }
-  return { pages, ids, addresses };
-}
+export const sitePlacesOf = (pages, self = null) => ({ pages, self });
 
 /** The page an owner key names: `slug`, or a book's chapter page `slug::<stem>.html`. */
 export const pageOfOwner = (owner) => String(owner).split('::')[0];
 
-/** What a page holds of a place, `{ owner, kind }`, or undefined; tried as written and with its escapes read. */
+/** What the page `slug` holds of a place, as Phase 1 learned it, `{ owner, kind }`, or undefined. */
 function heldOn(site, slug, place) {
-  const held = site?.pages.get(slug);
+  const held = site?.pages?.get(slug);
   for (const spelling of spellingsOf(place)) if (held?.has(spelling)) return held.get(spelling);
   return undefined;
 }
 
-/** The owner a place of one kind renders on, on the website; undefined when no page holds it so. */
-function ownerOfKind(site, kind, place) {
-  const owners = kind === 'id' ? site?.ids : site?.addresses;
-  for (const spelling of spellingsOf(place)) if (owners?.has(spelling)) return owners.get(spelling);
-  return undefined;
+/** The owner of a place on a page of the website other than the one being rendered, of one kind or of any: the last
+ *  such page in the website's order, as for a cross-reference (#403); undefined when none holds it. */
+function ownerElsewhere(site, place, kind = null) {
+  let owner;
+  for (const [slug, held] of site?.pages ?? []) {
+    if (slug === site.self) continue;
+    for (const spelling of spellingsOf(place)) {
+      const entry = held.get(spelling);
+      if (entry && (kind == null || entry.kind === kind)) { owner = entry.owner; break; }
+    }
+  }
+  return owner;
 }
 
-/** The owner a place renders on: on the page `slug`, or (no slug) on the website, an id an author wrote first. */
-export function ownerOfPlace(site, place, slug = null) {
-  if (slug != null) return heldOn(site, slug, place)?.owner;
-  return ownerOfKind(site, 'id', place) ?? ownerOfKind(site, 'address', place);
+/** The owner a place renders on, on the page `slug`; undefined when the page does not hold it. */
+export function ownerOfPlace(site, place, slug) {
+  return heldOn(site, slug, place)?.owner;
 }
 
-/** Whether a website holds a place: on the page `slug`, or (no slug) on any page; every page holds its top. */
+/** Whether a website holds a place: on the page `slug`, or (no slug) on a page other than the one being rendered. */
 export function siteHoldsPlace(site, place, slug = null) {
-  return isPageTop(place) || ownerOfPlace(site, place, slug) !== undefined;
+  if (isPageTop(place)) return true;
+  return (slug != null ? heldOn(site, slug, place) : ownerElsewhere(site, place)) !== undefined;
 }
 
 /**
- * Where a link `#anchor` written on the page `slug` of a website lands (spec-internal-links.md, "A link to a place"),
- * in one order for every link, a cross-reference's too: an id this page's author wrote; else an id another page's
- * author wrote (the cross-reference registry's target, then any other id); else an address this page made from a
+ * Where a link `#anchor` written on the page being rendered (`site.self`) lands (spec-internal-links.md, "A link to a
+ * place"), in one order for every link, a cross-reference's too: an id this page's author wrote; else an id another
+ * page's author wrote (the cross-reference registry's target, then any other id); else an address this page made from a
  * heading's words; else such an address on another page. An address made from words is no label
  * (toc-and-numbering.md, "A heading's address"), so an id an author wrote outranks it. A book's page has sent a link to
- * its own chapters already (publish-pages.js). The one answer for the static build and the live one.
- * @param {{ idToOwner: Map<string, string>, places?: ReturnType<typeof sitePlacesOf> }} site
- * @param {string} slug - the page the link is written on
+ * its own chapters already (publish-pages.js, bookChapterOf). The one answer for the static build and the live one.
+ * @param {{ idToOwner: Map<string, string>, site: ReturnType<typeof sitePlacesOf> }} o
+ * @param {Map<string|null, Map<string, 'id'|'address'>>} [own] - this page's places, from its own run; without it, what
+ *   Phase 1 learned of this page (the live surface's editors, which keep only the page's HTML: #920)
  * @returns {(anchor: string) => string|null} null leaves the link as written, on its page
  */
-export function siteOwnerOf({ idToOwner, places }, slug) {
-  const elsewhere = (owner) => (owner != null && pageOfOwner(owner) !== slug ? owner : null);
+export function siteOwnerOf({ idToOwner, site }, own) {
+  const self = site?.self;
+  const elsewhere = (owner) => (owner != null && pageOfOwner(owner) !== self ? owner : null);
+  const kindHere = own ? (anchor) => placeIn(own, anchor)?.kind : (anchor) => heldOn(site, self, anchor)?.kind;
   return (anchor) => {
     if (isPageTop(anchor)) return null;
-    const mine = heldOn(places, slug, anchor);
-    if (mine?.kind === 'id') return null;
+    const mine = kindHere(anchor);
+    if (mine === 'id') return null;
     const registered = idToOwner?.get(anchor);
     if (registered != null) return elsewhere(registered);   // a cross-reference's target: on its page (this one: stays)
-    const theirs = elsewhere(ownerOfKind(places, 'id', anchor));
-    if (theirs != null || mine != null) return theirs;
-    return elsewhere(ownerOfKind(places, 'address', anchor));
+    const theirs = ownerElsewhere(site, anchor, 'id');
+    if (theirs !== undefined || mine !== undefined) return elsewhere(theirs);
+    return elsewhere(ownerElsewhere(site, anchor, 'address'));
   };
+}
+
+/**
+ * The chapter a link `#anchor` in a book goes to (spec-internal-links.md, "Where it lands"): a cross-reference's
+ * target's (the book's registry), else the chapter that holds the place (the book's places, the first in its order).
+ * null: outside every chapter, the cover. undefined: the link stays as written, for the book does not hold the place,
+ * or holds it only as an address made from a heading's words while another page of its website holds it as an id an
+ * author wrote; the book is one page of its website, and the website's step (siteOwnerOf) sends that link there, from
+ * every chapter alike. The one answer for the static pages (publish-pages.js) and the live book (live-book.js).
+ * @param {{ registry: Map, places?: Map, site?: ReturnType<typeof sitePlacesOf> }} book
+ * @param {string} anchor
+ * @returns {string|null|undefined}
+ */
+export function bookChapterOf({ registry, places, site }, anchor) {
+  const registered = registry?.get(anchor);
+  if (registered) return registered.chapter ?? null;
+  const held = placeIn(places, anchor);
+  if (held === undefined) return undefined;
+  if (held.kind === 'address' && ownerElsewhere(site, anchor, 'id') !== undefined) return undefined;
+  return held.chapter;
 }
 
 /** An `<a>` has an empty label when it has no element children and no non-whitespace text: a page-slug

@@ -31,7 +31,6 @@ import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { makeReadThroughRegistry } from '../core/registry.js';
 import { ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
 import { placesOfRun } from '../interpreter/lib/places.js';
-import { sitePlacesOf } from './cross-page-links.js';
 
 /**
  * Number every page in its native scope, harvest, and merge into one site cross-reference registry; build the
@@ -52,7 +51,7 @@ import { sitePlacesOf } from './cross-page-links.js';
  *   siteHarvest: anchor → { number(native), title, type } (backs the read-through, the cross-reference TEXT);
  *   idToOwner: anchor → ownerKey (the page/chapter-page that OWNS it, for the href);
  *   ownerToUrl: ownerKey → site-relative URL; bookFnameOwner: a chapter-page outPath → its ownerKey;
- *   places: every page's places (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf), each
+ *   places: a page's slug → its places (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf), each
  *   → the owner it renders on and its kind, learned from the run that numbers the page, so no page is read again;
  *   seedRegistry: () => fresh VFile.data seeding a read-through over the merged registry (one per render).
  */
@@ -138,7 +137,7 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
     }
   }
 
-  return { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places: sitePlacesOf(pagePlaces), seedRegistry: seedOf(siteHarvest) };
+  return { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places: pagePlaces, seedRegistry: seedOf(siteHarvest) };
 }
 
 /**
