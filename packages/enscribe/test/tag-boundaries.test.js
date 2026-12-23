@@ -331,8 +331,10 @@ const noErrors = (html, what) => {
     ['code in a bold in a footnote', 'Text<note | see <b | <code>a > b</code>> here> after.', ['</sup> after.', '<b><code>a > b</code></b> here']],
     ['an escaped backtick does not quote', 'Text <b | a \\`<code>x > y</code> b> after.', ['<code>x > y</code> b</b> after.']],
   ];
+  // The whole page: a footnote's words stand in the list of notes, after the body.
+  const page = (src) => String(proc.processSync(src)).replace(/\s*\n\s*/g, ' ');
   for (const [what, src, holds] of cases) {
-    const html = body(src);
+    const html = page(src);
     noErrors(html, what);
     for (const h of holds) assert.ok(html.includes(h), `${what}: holds ${JSON.stringify(h)} — ${html}`);
   }
@@ -352,8 +354,7 @@ const noErrors = (html, what) => {
       ['data-note-id="note-1"', 'data-note-id="note-2"', '</sup> end.']],
   ];
   for (const [what, src, holds] of prose) {
-    // The whole page: a footnote's words stand in the list of notes, after the body.
-    const html = String(proc.processSync(src)).replace(/\s*\n\s*/g, ' ');
+    const html = page(src);
     noErrors(html, what);
     for (const h of holds) assert.ok(html.includes(h), `${what}: holds ${JSON.stringify(h)} — ${html}`);
   }

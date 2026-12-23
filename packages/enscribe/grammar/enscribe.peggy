@@ -38,6 +38,11 @@
 {{
   // ─── Global initializer — runs once when the module is loaded ───────────
 
+  // The tags that keep their words as written (#812): those whose content handler is not `default`, the parser's one
+  // statement of them. NestedLongForm reads their long form whole in a tag's words; the tag finder asks the same
+  // (src/parser/syntax.js, LONG_FORM_IN_WORDS).
+  import { getContentHandler } from '../../core/dsl-registry.js'
+
   function makeNode(tagname, extra) {
     return {
       type: 'enscribeTag',
@@ -415,6 +420,8 @@ Here = "" { return location().start }
 //   - `\X` is one unit: X never opens, closes or balances anything;
 //   - an opaque span (OpaqueSpan) is read whole, never across a `>`;
 //   - a nested math or code sigil (NestedSigil) is read to its mirrored closer, its content opaque;
+//   - the long form of a tag that keeps its words as written (NestedLongForm) is read to the first closer of its name
+//     on its line, its content opaque (#812); not right after a backtick that opens no span (QuotedTag);
 //   - any other `<` + letter / # / $ / ` / ^ / / opens a nested construct, which a `>` closes.
 //
 // An escape is read ONCE (#482, Q4; #553). In prose content the parse that reads the content as
@@ -432,8 +439,10 @@ ContentItem
   / SuperscriptShortcut
   / SubscriptShortcut
   / NestedSigil
+  / NestedLongForm
   / $("<" [a-zA-Z#$`/^] ContentChar* ">")
   / OpaqueSpan
+  / QuotedTag
   / $[^>\\]
 
 // ContentChar: the raw text of a nested construct, read by the same rule (no escape is
@@ -442,9 +451,39 @@ ContentItem
 ContentChar
   = $("\\" AnyChar)
   / NestedSigil
+  / NestedLongForm
   / "<" [a-zA-Z#$`/^] ContentChar* ">"
   / OpaqueSpan
+  / QuotedTag
   / [^>]
+
+// The long form of a tag that keeps its words as written, read to the first closer of its name as one unit, its content
+// opaque, as a nested sign is (#812; shorthand-syntax.md, "Closing rules — Short form"): `<code>a > b</code>`. The
+// opener is read as a long form's opener is (LongFormOpener); the closer is on the opener's line. The tag finder reads
+// the same (src/parser/syntax.js, LONG_FORM_IN_WORDS).
+NestedLongForm
+  = $("<" name:TagName &{ return getContentHandler(name) !== 'default' } LongFormOpener ">"
+      (!("</" end:TagName ">" &{ return end === name }) [^\n\r])*
+      "</" close:TagName &{ return close === name } ">")
+
+// A long form's settings, up to its `>`, as the finder reads them (`scanOpenAttrs`): a quoted value is one unit (in it,
+// a backslash and the quote mark or a backslash after it are one unit), and so are `\|` and `\\`; no `|`, no line
+// ending, and no `/` before the `>` with only spaces or tabs between (that is the self-closing form).
+LongFormOpener
+  = settings:$(LongFormOpenerUnit*) &{ return !/\/[ \t]*$/.test(settings) }
+
+LongFormOpenerUnit
+  = '"' ("\\" ["\\] / "\\" / [^"\\\n\r])* '"'
+  / "'" ("\\" ['\\] / "\\" / [^'\\\n\r])* "'"
+  / "\\" [|\\]
+  / "\\"
+  / [^|>"'\\\n\r]
+
+// A backtick that opens no span quotes the tag right after it (#812): the `<` opens a nested construct, read as any
+// other, never a long form read whole (`` `<code>` ``). Tried after OpaqueSpan, so the backtick opens no span. The
+// finder reads the same (`literalGrave` in `tagContent`).
+QuotedTag
+  = $("`" (NestedSigil / "<" [a-zA-Z#$`/^] ContentChar* ">"))
 
 // A nested math or code sigil, read to its mirrored closer (its content is opaque).
 NestedSigil
@@ -553,6 +592,7 @@ BraceContentItem
   / SuperscriptShortcut
   / SubscriptShortcut
   / NestedSigil
+  / NestedLongForm
   / $("<" [a-zA-Z#$`/^] ContentChar* ">")
   / $[^>}\\]
 

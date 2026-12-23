@@ -8,6 +8,7 @@ import { makeHeldParagraph } from './held-paragraph.js'
 import { SIGIL_TO_TAGNAME, TAGNAME_TO_SIGIL, FOOTNOTE_SIGN, ITEM_SIGNS, SHORTCUT_SIGNS, SHORTCUT_BRACES } from '../core/tagname-sigil-map.js'
 import { FOOTNOTE_SIGIL_TAGNAME } from './from-markdown.js'
 import { VOID_ELEMENTS, SELF_NESTABLE_CONTAINERS } from '../core/tag-forms.js'
+import { getContentHandler } from '../core/dsl-registry.js'
 
 /**
  * The one close rule of every construct the finder claims: its source ends at its closer
@@ -324,6 +325,9 @@ const SIGN_SETTINGS = { tokenize: tokenizeSignSettings, partial: true }
 //     shortcut at the top of the content, spans are not recognised (as in the grammar);
 //   - a nested math or code sigil (`<$`, `<$$`, `` <` ``, `` <``` ``) is read to its mirrored
 //     closer, its content opaque;
+//   - the long form of a tag that keeps its words as written (`<code>…</code>`) is read to the first closer of its
+//     name, when that closer is on the opener's line (#812, LONG_FORM_IN_WORDS); not where its `<` comes right after
+//     a backtick that opens no span, which quotes it (`` `<code>` ``);
 //   - any other `<` followed by a letter, `#`, `^` or `/` opens a nested construct, which a `>`
 //     closes.
 // A heading sign's body is read by the same rule with the sign's closer (`#>`, `##>`, `###>`) in
@@ -484,6 +488,116 @@ const NESTED_GRAVE_3 = nestedSigil(GRAVE, 3)
 const NESTED_GRAVE_1 = nestedSigil(GRAVE, 1)
 
 /**
+ * After a `<` in a tag's words, at a letter: the long form of a tag that keeps its words as written, read to the first
+ * closer of its name as one unit, as a nested sign is (#812; shorthand-syntax.md, "Closing rules — Short form"). The
+ * tags are those whose content handler is not `default` (`getContentHandler`, the one statement of them). The opener
+ * is read as a long form's opener is (`scanOpenAttrs` in makeLongFormTokenizer): a quoted value is one unit, and so
+ * are `\|` and `\\`; a `|` makes it no long form, and so does a `/` before the `>` with only spaces or tabs between.
+ * The content runs to the first `</name>`, on the opener's line: a line ending, or the end of the input, before it
+ * makes it no long form, so the reading never looks past its line. Anything else steps back, and the `<` opens a
+ * nested construct (`nestedConstruct`). The grammar reads the same (`NestedLongForm`).
+ * @type {import('micromark-util-types').Construct}
+ */
+const LONG_FORM_IN_WORDS = { tokenize: tokenizeLongFormInWords, partial: true }
+
+/** @type {Tokenizer} */
+function tokenizeLongFormInWords(effects, ok, nok) {
+  /** @type {number[]} */ const name = []
+  let prevWasSlash = false
+  return readName
+
+  /** @param {Code} code */
+  function readName(code) {
+    if (code !== null && (name.length === 0 ? isAsciiAlphaCode(code) : isTagNameContinueCode(code))) {
+      name.push(code)
+      effects.consume(code)
+      return readName
+    }
+    return name.length > 0 && getContentHandler(String.fromCharCode(...name)) !== 'default' ? opener(code) : nok(code)
+  }
+
+  /** @param {Code} code — in the opener's settings */
+  function opener(code) {
+    if (code === null || markdownLineEnding(code) || code === PIPE) return nok(code)
+    if (code === GT) {
+      if (prevWasSlash) return nok(code)
+      effects.consume(code)
+      return content
+    }
+    if (code === DQUOTE || code === SQUOTE) {
+      effects.consume(code)
+      prevWasSlash = false
+      return quotedValue(effects, code, opener, nok)
+    }
+    if (code === BACKSLASH) {
+      effects.consume(code)
+      prevWasSlash = false
+      return afterBackslash
+    }
+    effects.consume(code)
+    if (code === SLASH) prevWasSlash = true
+    else if (!markdownSpace(code)) prevWasSlash = false
+    return opener
+  }
+
+  /** @param {Code} code — the char after a backslash in the opener's settings: `\|` and `\\` are one unit */
+  function afterBackslash(code) {
+    if (code === PIPE || code === BACKSLASH) {
+      effects.consume(code)
+      return opener
+    }
+    return opener(code)
+  }
+
+  /** @param {Code} code — the tag's content, up to its closer on this line */
+  function content(code) {
+    if (code === null || markdownLineEnding(code)) return nok(code)
+    if (code === LT) return effects.attempt({ tokenize: closer, partial: true }, ok, contentChar)(code)
+    effects.consume(code)
+    return content
+  }
+
+  /** @param {Code} code */
+  function contentChar(code) {
+    effects.consume(code)
+    return content
+  }
+
+  /** @type {Tokenizer} — `</name>`, the name exactly */
+  function closer(closeEffects, closeOk, closeNok) {
+    let at = 0
+    return lt
+
+    /** @param {Code} code */
+    function lt(code) {
+      if (code !== LT) return closeNok(code)
+      closeEffects.consume(code)
+      return slash
+    }
+
+    /** @param {Code} code */
+    function slash(code) {
+      if (code !== SLASH) return closeNok(code)
+      closeEffects.consume(code)
+      return nameChar
+    }
+
+    /** @param {Code} code */
+    function nameChar(code) {
+      if (at < name.length) {
+        if (code !== name[at]) return closeNok(code)
+        closeEffects.consume(code)
+        at++
+        return nameChar
+      }
+      if (code !== GT) return closeNok(code)
+      closeEffects.consume(code)
+      return closeOk
+    }
+  }
+}
+
+/**
  * The content state of a named tag's pipe form, of the footnote sigil, and of a heading sign's body,
  * by the one rule above. Depth counts the nested constructs open; `braces` counts the `^{` / `_{`
  * shortcut braces open at the top of the content, inside which (as in the grammar's
@@ -512,8 +626,8 @@ function tagContent(effects, { close, eof, closer }) {
       return escaped
     }
     if ((code === DOLLAR || code === GRAVE) && !(depth === 0 && braces > 0)) {
-      const [two, one] = code === DOLLAR ? [SPAN_DOLLAR_2, SPAN_DOLLAR_1] : [SPAN_GRAVE_2, SPAN_GRAVE_1]
-      return effects.attempt(two, content, effects.attempt(one, content, literal))(code)
+      if (code === DOLLAR) return effects.attempt(SPAN_DOLLAR_2, content, effects.attempt(SPAN_DOLLAR_1, content, literal))(code)
+      return effects.attempt(SPAN_GRAVE_2, content, effects.attempt(SPAN_GRAVE_1, content, literalGrave))(code)
     }
     if (SHORTCUT_CHARS.has(code) && depth === 0) {
       effects.consume(code)
@@ -547,6 +661,23 @@ function tagContent(effects, { close, eof, closer }) {
     return content
   }
 
+  /**
+   * A backtick that opens no span (#812): a character, and it quotes the tag right after it, whose `<` then opens a
+   * nested construct, never a long form read whole (`` `<code>` ``; the grammar's `QuotedTag`).
+   * @param {Code} code
+   */
+  function literalGrave(code) {
+    effects.consume(code)
+    return afterLiteralGrave
+  }
+
+  /** @param {Code} code — the char after a backtick that opens no span */
+  function afterLiteralGrave(code) {
+    if (code !== LT) return content(code)
+    effects.consume(code)
+    return afterQuotedLt
+  }
+
   /** @param {Code} code — the char after a backslash: one unit with it */
   function escaped(code) {
     if (code === null || markdownLineEnding(code)) return content(code)
@@ -566,6 +697,12 @@ function tagContent(effects, { close, eof, closer }) {
 
   /** @param {Code} code — the char after a `<` in content */
   function afterLt(code) {
+    if (isAsciiAlphaCode(code)) return effects.attempt(LONG_FORM_IN_WORDS, content, nestedConstruct)(code)
+    return afterQuotedLt(code)
+  }
+
+  /** @param {Code} code — the char after a `<` in content, where no long form is read whole (a quoted tag) */
+  function afterQuotedLt(code) {
     if (code === DOLLAR) return effects.attempt(NESTED_DOLLAR_2, content, effects.attempt(NESTED_DOLLAR_1, content, nestedConstruct))(code)
     if (code === GRAVE) return effects.attempt(NESTED_GRAVE_3, content, effects.attempt(NESTED_GRAVE_1, content, nestedConstruct))(code)
     if (
