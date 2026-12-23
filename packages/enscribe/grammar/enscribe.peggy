@@ -118,7 +118,7 @@
    * The parts of a tag's arguments. A setting gives three: its name; its `=` and value, which carries the setting's
    * name and where each character of the value was read (`chars`, for its record; from-markdown.js takes it off once
    * it has made the record); and the value's words between its quotes (`setting-words`), which the walk of the
-   * source's parts draws as a tag's words where the setting is content.
+   * source's parts draws as a tag's words where the setting is content. Each escape in a quoted value is a part too.
    */
   function argumentConstructs(attrList) {
     const parts = []
@@ -134,6 +134,8 @@
         parts.push(part('setting-name', start, along(start, a.k.length)))
         parts.push(part('setting-value', along(start, a.k.length), end, { name: a.k, chars: a.at }))
         parts.push(part('setting-words', a.inside.start, a.inside.end, { name: a.k }))
+        // Each escape in a quoted value: Enscribe reads its backslash as an escape (reply 35).
+        for (const e of a.escapes) parts.push(part('escape', e.start, e.end))
       }
     }
     return parts
@@ -629,7 +631,7 @@ AtRef     = "@" v:Identifier      { return { t: 'atref', v, loc: location() } }
 Class     = "." v:TagName         { return { t: 'class', v, loc: location() } }
 BoolTrue  = "+" k:TagName         { return { t: 'bool', k, v: true, loc: location() } }
 BoolFalse = "-" k:TagName         { return { t: 'bool', k, v: false, loc: location() } }
-Keyword   = k:TagName "=" v:Value { return { t: 'kwarg', k, v: v.text, at: v.at, inside: v.inside, loc: location() } }
+Keyword   = k:TagName "=" v:Value { return { t: 'kwarg', k, v: v.text, at: v.at, inside: v.inside, escapes: v.escapes ?? [], loc: location() } }
 
 BracketedList
   = "[" _ items:ListItems _ "]"   { return { t: 'pos', v: items, loc: location() } }
@@ -695,11 +697,12 @@ SingleQuotedChar = "\\" c:['\\] { return c } / c:[^'\n] { return c }
 // A setting's quoted value, read by the same characters as QuotedStringValue, with where each was read: the character
 // an escape stands for stands where the file has it, after its backslash (escape-rules-spec.md, "Escapes in attributes").
 QuotedValue
-  = '"' v:DoubleQuotedUnit* '"' { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()) } }
-  / "'" v:SingleQuotedUnit* "'" { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()) } }
+  = '"' v:DoubleQuotedUnit* '"' { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()), escapes: v.filter((u) => u.escape).map((u) => u.escape) } }
+  / "'" v:SingleQuotedUnit* "'" { return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()), escapes: v.filter((u) => u.escape).map((u) => u.escape) } }
 
-DoubleQuotedUnit = c:DoubleQuotedChar { return { c, at: location().end.offset - 1 } }
-SingleQuotedUnit = c:SingleQuotedChar { return { c, at: location().end.offset - 1 } }
+// A unit of two characters is an escape: where it stands is kept, for its part (source-constructs.md).
+DoubleQuotedUnit = c:DoubleQuotedChar { const loc = location(); return { c, at: loc.end.offset - 1, escape: loc.end.offset - loc.start.offset === 2 ? loc : null } }
+SingleQuotedUnit = c:SingleQuotedChar { const loc = location(); return { c, at: loc.end.offset - 1, escape: loc.end.offset - loc.start.offset === 2 ? loc : null } }
 
 // ─── Identifier ────────────────────────────────────────────────────────────
 //

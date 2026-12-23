@@ -13,8 +13,8 @@
 //   d. a message names the tag as the author wrote it and hands the element itself to the console: tea-typo.html's
 //      reference to `fig:cpu` gives one warning, whose second argument is that `<emd-ref>`.
 //
-// The root's name, and every other, comes from the vocabulary. The test asks the one rule (browserOrSkip) and skips
-// with one line on a computer with no browser.
+// The root's name, and every other, comes from the vocabulary. The test asks the one rule (browserToUse, #874) and
+// skips with one line on a computer with no browser.
 
 import assert from 'node:assert/strict';
 import { copyFileSync, cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -24,7 +24,7 @@ import { tmpdir } from 'node:os';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { browserOrSkip, openBrowser } from './delivery-browser.mjs';
+import { browserToUse, openBrowser } from './delivery-browser.mjs';
 import { buildEngineFromTree, ENGINE_BUNDLE } from '../../enscribe/test/engine-bundle.mjs';
 import { run as cli } from '../src/cli.js';
 
@@ -97,8 +97,12 @@ function serve(dir) {
 }
 
 export async function run_tests() {
-  const got = await browserOrSkip('the eHTML library on tea.html in a browser, against the page built from tea.emd (first eHTML slice, test 1; conditions c and d)');
-  if (!got) return;
+  // Skipped by the one rule for a test with no browser (#874; delivery-browser.mjs, browserToUse).
+  const use = await browserToUse();
+  if (!use) {
+    console.log('SKIP: the eHTML library on tea.html in a browser, against the page built from tea.emd — no headless browser driver importable, or no browser for it.');
+    return;
+  }
   buildEngineFromTree('ehtml-browser');
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-ehtml-browser-'));
   let browser;
@@ -115,7 +119,7 @@ export async function run_tests() {
 
     server = await serve(dir);
     const base = `http://127.0.0.1:${server.address().port}`;
-    browser = await openBrowser(got.driver, got.executablePath);
+    browser = await openBrowser(use.driver, use.executable);
     console.log(`  (browser: ${await browser.version()})`);
     const root = VOCABULARY.article.html_name;
     const article = VOCABULARY.article.html_output.element;

@@ -336,17 +336,47 @@ function fenceOpener(node, file, run) {
       'to read it with. Pass the document\'s inner parser: .use(enscribeNormalizeToCanonical, { processor }).',
     );
   }
+  const { attributes, unread } = readFenceLine(node, run.processor);
+  if (!unread) return attributes;
   const line = node.meta ? `${node.lang} ${node.meta}` : node.lang;
-  const read = signOpener(line, run);
-  if (read) return read;
-  const language = node.meta ? signOpener(node.lang, run) : null;
+  const language = unread === 'meta' ? attributes : null;
   file?.message?.(language
     ? `the words after this fence's language are not read, and are not kept: ${node.meta}. ` +
       'A fence\'s first line is read as the opener of the code sign <``` … |>.'
     : `this fence's first line is not read, so the code has no language: ${line}. ` +
       'A fence\'s first line is read as the opener of the code sign <``` … |>.',
     node, 'code-block:fence-words');
-  return language ?? {};
+  return attributes;
+}
+
+/**
+ * What a fence's first line is read as: the whole line as the opener of the code sign; else its first word alone, and
+ * the rest is not read (`unread: 'meta'`); else nothing (`unread: 'line'`).
+ *
+ * @param {object} node - a Markdown `code` node with a first line (`lang`)
+ * @param {import('unified').Processor} processor - the document's inner parser
+ * @returns {{ attributes: object, unread?: 'meta'|'line' }}
+ */
+function readFenceLine(node, processor) {
+  const run = { processor };
+  const read = signOpener(node.meta ? `${node.lang} ${node.meta}` : node.lang, run);
+  if (read) return { attributes: read };
+  const language = node.meta ? signOpener(node.lang, run) : null;
+  return language ? { attributes: language, unread: 'meta' } : { attributes: {}, unread: 'line' };
+}
+
+/**
+ * A fence's language, as the gate reads it (#17): its first line read as the opener of the code sign, then the
+ * argument the vocabulary marks `role: language` (languageOf). The walk of the source's parts asks it, so the editor
+ * reads a fence's language as the page does. Null for a fence with no first line.
+ *
+ * @param {object} node - a Markdown `code` node
+ * @param {import('unified').Processor} processor - the document's inner parser
+ * @returns {string|null}
+ */
+export function fenceLanguage(node, processor) {
+  if (node.lang == null) return null;
+  return languageOf({ tagname: 'code-block', positional: [], kwargs: {}, ...readFenceLine(node, processor).attributes });
 }
 
 /**
@@ -1622,6 +1652,28 @@ export function readLinkTarget(node) {
  */
 export function isBareFlag(node, word) {
   return typeof word === 'string' && word !== linkTarget(node) && isKnownBoolean(node.tagname, word);
+}
+
+/**
+ * A tag's language, as the gate reads it: the argument its vocabulary entry marks `role: language` (a code box's first
+ * word after its flags, a `<code>`'s `language` setting), on a tag as written or as the gate leaves it. The code renders
+ * and the walk of the source's parts ask it (source-constructs.md, "Enscribe's source on a page"); it names no tag.
+ *
+ * @param {object} node - an enscribeTag
+ * @returns {string|null}
+ */
+export function languageOf(node) {
+  const entry = VOCABULARY[canonicalTagname(node.tagname)]?.enscribe_attributes;
+  if (!entry) return null;
+  const at = (entry.positional ?? []).findIndex((p) => p?.role === 'language');
+  if (at >= 0) {
+    const word = (node.positional ?? []).filter((w) => !isBareFlag(node, w))[at];
+    if (typeof word === 'string') return word;
+  }
+  for (const [name, def] of Object.entries(entry.kwargs ?? {})) {
+    if (def?.role === 'language' && typeof node.kwargs?.[name] === 'string') return node.kwargs[name];
+  }
+  return null;
 }
 
 /**

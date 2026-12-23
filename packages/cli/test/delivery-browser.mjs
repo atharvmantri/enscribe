@@ -50,28 +50,18 @@ export async function detectDriver() {
 }
 
 /**
- * The one rule for a browser test on a computer with no browser (#874): the test asks for a driver and a browser for
- * it; when there is no driver, or the driver needs a browser it does not bring (a `-core` driver) and none is found,
- * the test skips, with one line that says what it checks and why it skipped. Otherwise it gets the driver and the
- * browser's path.
+ * The one rule for a browser test that finds no browser (#874): with no driver, or with a driver that needs a browser
+ * and none is found, there is nothing to run in, and the test skips, saying so. Otherwise, the driver and the browser
+ * to give `openBrowser`. A test of the rule gives it finders that say what a computer has.
  *
- * @param {string} what - what the test checks, for the line it prints when it skips
- * @param {{ detect?: Function, find?: Function, say?: Function }} [how] - the finders and the printer (a test of the
- *   rule gives its own)
- * @returns {Promise<{ driver: object, executablePath: string|undefined } | null>}
+ * @param {{ detect?: Function, find?: Function }} [finders] - how to find the driver and the browser
+ * @returns {Promise<{ driver: object, executable: string|undefined }|null>}
  */
-export async function browserOrSkip(what, { detect = detectDriver, find = findChromium, say = console.log } = {}) {
+export async function browserToUse({ detect = detectDriver, find = findChromium } = {}) {
   const driver = await detect();
-  const executablePath = find() ?? undefined;
-  if (!driver) {
-    say(`SKIP: ${what} — no headless browser driver (playwright, puppeteer) is importable.`);
-    return null;
-  }
-  if (/-core$/.test(driver.name) && !executablePath) {
-    say(`SKIP: ${what} — ${driver.name} is importable, but no browser was found for it to drive.`);
-    return null;
-  }
-  return { driver, executablePath };
+  const chromium = find();
+  if (!driver || (/-core$/.test(driver.name) && !chromium)) return null;
+  return { driver, executable: /-core$/.test(driver.name) ? chromium : undefined };
 }
 
 // A tiny uniform page adapter over the two driver families, so the checks below are written once.

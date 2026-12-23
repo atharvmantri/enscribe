@@ -12,7 +12,7 @@ Registers:
 <li> Canonical: <`<article>`>
 </list>
 
-<``` #code:sh-article-1 |
+<``` #code:sh-article-1 enscribe |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -46,7 +46,7 @@ container and the three region wrappers. \<title\> in \<meta\> is
 promoted to \<article-title\>; \<meta\> itself survives inside
 \<article-front\>.>
 
-<``` #code:sh-article-2 |
+<``` #code:sh-article-2 enscribe |
 <article | The Effect of Elephants on Climate>
 <meta>
   <author | Jane Goodall>
@@ -71,7 +71,7 @@ respects the explicit wrapper. Pipe content from \<article\> becomes
 \<article-title\>, placed as the first child of \<meta\> (creating
 \<meta\> if absent, or appending if present).>
 
-<``` #code:sh-article-3 |
+<``` #code:sh-article-3 enscribe |
 <section | Introduction>
 The introduction.
 
@@ -148,7 +148,7 @@ Registers:
 <li> Canonical: <`<book>`>
 </list>
 
-<``` #code:sh-book-1 |
+<``` #code:sh-book-1 enscribe |
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -170,7 +170,7 @@ wrapper. The structural plugin generates \<book\> + the three region
 wrappers. Each book-part contains its own \<meta\> with the promoted
 \<book-part-title\>; no \<book-part-meta\> wrapper.>
 
-<``` #code:sh-book-2 |
+<``` #code:sh-book-2 enscribe |
 <meta type=book>
   <title | The Comprehensive Guide>
   <author | Author Name>
@@ -247,14 +247,14 @@ Registers:
 <li> Canonical: <`<book-part>`>
 </list>
 
-<``` #code:sh-book-part-1 |
+<``` #code:sh-book-part-1 enscribe |
 <chapter | Origins>
 Content of the chapter.
 ```>
 
 <i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<``` #code:sh-book-part-2 |
+<``` #code:sh-book-part-2 enscribe |
 <part | Part I: Foundations>
 <chapter | First Chapter>
 Content.
@@ -265,7 +265,7 @@ Content.
 
 <i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
-<``` #code:sh-book-part-3 |
+<``` #code:sh-book-part-3 enscribe |
 <preface | A Note from the Author>
 I wrote this book because...
 
@@ -281,7 +281,7 @@ Notation conventions used in this book.
 <i | The structural plugin places the preface in book-front, the chapter
 in book-body, and the appendix in book-back based on book-part-type.>
 
-<``` #code:sh-book-part-4 |
+<``` #code:sh-book-part-4 enscribe |
 <chapter #ch:start />
 The chapter content begins here.
 ```>
@@ -317,7 +317,7 @@ Registers:
 <li> Canonical: <`<hr>`>
 </list>
 
-<code #code:sh-hr-1>
+<code #code:sh-hr-1 language=enscribe>
 <hr>
 </code>
 
@@ -325,7 +325,7 @@ Registers:
 <hr>
 </minipage>
 
-<code #code:sh-hr-2>
+<code #code:sh-hr-2 language=enscribe>
 <hr type=scene-break>
 </code>
 
@@ -333,7 +333,7 @@ Registers:
 <hr type=scene-break>
 </minipage>
 
-<``` #code:sh-hr-3 |
+<``` #code:sh-hr-3 enscribe |
 <p | First paragraph.>
 
 <hr type=ornamental>
@@ -421,7 +421,7 @@ Registers:
 <li> Canonical: <`<section>`>
 </list>
 
-<``` #code:sh-section-1 |
+<``` #code:sh-section-1 enscribe |
 <section | Introduction>
 The paper begins here.
 ```>
@@ -431,7 +431,7 @@ The paper begins here.
 The paper begins here.
 </minipage>
 
-<``` #code:sh-section-2 |
+<``` #code:sh-section-2 enscribe |
 <section #methods sec-type=methods | Methods>
 <section-subtitle | A description of our experimental approach>
 The methods used in this study were as follows.
@@ -443,7 +443,7 @@ The methods used in this study were as follows.
 The methods used in this study were as follows.
 </minipage>
 
-<``` #code:sh-section-3 |
+<``` #code:sh-section-3 enscribe |
 <section | Results>
 Results paragraph.
 
@@ -488,7 +488,7 @@ Registers:
 <li> Canonical: <`<sub-section>`>
 </list>
 
-<``` #code:sh-sub-section-1 |
+<``` #code:sh-sub-section-1 enscribe |
 <sub-section | Quantitative analysis>
 Sub-section content.
 ```>
@@ -498,7 +498,7 @@ Sub-section content.
 Sub-section content.
 </minipage>
 
-<``` #code:sh-sub-section-2 |
+<``` #code:sh-sub-section-2 enscribe |
 <section | Results>
 <sub-section | Statistical methods>
 Sub-section content.
@@ -545,7 +545,7 @@ Registers:
 <li> Canonical: <`<sub-sub-section>`>
 </list>
 
-<``` #code:sh-sub-sub-section-1 |
+<``` #code:sh-sub-sub-section-1 enscribe |
 <sub-sub-section | Regression analysis>
 Detailed methods for the regression.
 ```>
@@ -555,7 +555,7 @@ Detailed methods for the regression.
 Detailed methods for the regression.
 </minipage>
 
-<``` #code:sh-sub-sub-section-2 |
+<``` #code:sh-sub-sub-section-2 enscribe |
 <section | Methods>
 <sub-section | Statistical methods>
 <sub-sub-section | Regression>

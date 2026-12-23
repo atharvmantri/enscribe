@@ -12,11 +12,12 @@
 //
 // Id and classes go directly on <code>. The language class ("language-X") is
 // prepended to any sigil-provided classes. When no language is given, no
-// language class is added.
+// language class is added. An example of Enscribe (`enscribe` or `emd`) is
+// `language-enscribe`, written in its parts' spans (#17; lib/code-props.js).
 //
 // No-pipe form: entire body is opaque content; no language extraction occurs.
 
-import { buildCodeProperties } from '../lib/code-props.js';
+import { codeElementOf } from '../lib/code-props.js';
 
 /**
  * Inline code handler. Called by the interpret-plugin dispatcher when
@@ -28,15 +29,13 @@ import { buildCodeProperties } from '../lib/code-props.js';
  * @returns {import('hast').Element} <code> element
  */
 export function inlineCodeHandler(_state, node) {
-  const code = typeof node.content === 'string' ? node.content : '';
-  const language = node.positional?.[0] ?? null;
-  // Shared <code> property building (language class + classes + id) — #170.
-  const properties = buildCodeProperties(node, language);
+  // The shared <code> element (language class + classes + id, and its text) — #170, #17.
+  const { properties, children } = codeElementOf(node);
 
   return {
     type: 'element',
     tagName: 'code',
     properties,
-    children: [{ type: 'text', value: code }],
+    children,
   };
 }

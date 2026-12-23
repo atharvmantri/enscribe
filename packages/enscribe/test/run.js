@@ -132,6 +132,7 @@ import { run as runFormatNeutrality } from './format-neutrality.test.js';
 import { run as runShellAssets } from './shell-assets.test.js';
 import { run as runContentPlaces } from './content-places.test.js';
 import { run as runSourceConstructs } from './source-constructs.test.js';
+import { run as runCodeBoxColours } from './code-box-colours.test.js';
 import { run as runEmitShell } from './emit-shell.test.js';
 import { runForTest as runPredicateHarness } from './coverage/predicate-harness.mjs';
 import { run as runSpecDataDrift } from './coverage/spec-data.test.js';
@@ -284,6 +285,7 @@ const suites = [
   ['shell-assets',                 runShellAssets],
   ['content-places',               runContentPlaces],
   ['source-constructs',            runSourceConstructs],
+  ['code-box-colours',             runCodeBoxColours],
   ['emit-shell',                   runEmitShell],
   ['coverage/spec-data-drift',     runSpecDataDrift],
   ['coverage/predicate-harness',   runPredicateHarness],

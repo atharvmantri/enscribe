@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { readSourceConstructs, liftToCanonicalMdast } from '../src/interpreter/index.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const constructsOf = (text) => readSourceConstructs(text);
+const constructsOf = (text, strictMode) => readSourceConstructs(text, strictMode ? { strictMode } : {});
 const WORDS = new Set(['tag-words', 'tag-code', 'tag-math', 'tag-data', 'tag-language']);
 
 /**
@@ -232,7 +232,82 @@ export async function run() {
     assert.deepEqual(parts('| h |\n|---|\n| <fig src=a.png caption="A"\\| x> |\n', kinds2),
       ['bracket:<', 'setting-value:=a.png', 'setting-value:="', 'tag-words:A', 'setting-value:"', 'bar:\\|', 'tag-words: x', 'bracket:>'], 'a caption in a table\'s cell, before its bar');
     assert.ok(!parts('<fig src=a.png caption="He wrote \\"<b | yes>\\" twice" />', kinds2).includes('bracket:>\\'), 'a tag\'s > just before an escaped quote is the > alone');
-    console.log('PASS: source-constructs — inside a setting that is content, a tag\'s words: its marks and tags as anywhere, its = and quotes as the setting');
+    // An escape in a quoted value is an escape: Enscribe reads that backslash as one (reply 35).
+    assert.deepEqual(parts('<fig src=a.png caption="The \\"best\\" cup" | x>', new Set(['escape'])), ['escape:\\"', 'escape:\\"'], 'the escapes in a caption setting');
+    assert.deepEqual(parts("<fig src=a.png caption='Smith\\'s \\\\ cup' | x>", new Set(['escape'])), ["escape:\\'", 'escape:\\\\'], 'in single quotes, and a backslash escaped');
+    console.log('PASS: source-constructs — inside a setting that is content, a tag\'s words: its marks and tags as anywhere, its = and quotes as the setting, its escapes as escapes');
+  }
+
+  // ── An example of Enscribe in a code box (#17): its words are read as a document of their own, so the editor shows
+  // them as the page will; a box with no word, or another language's, holds code ──
+  {
+    const box = '<code-block enscribe>\n<b | bold> and *x*\n</code-block>\n';
+    const inside = parts(box, new Set(['tag-words', 'tag-code', 'bracket', 'tag-name', 'md-mark']));
+    assert.ok(inside.includes('tag-name:b') && inside.includes('md-mark:*'), `the example's parts are there: ${inside.join(' / ')}`);
+    assert.ok(!inside.some((p) => p.startsWith('tag-code:')), 'and its words are not code');
+    for (const [what, text] of [['no word', '<code-block>\n<b | bold>\n</code-block>\n'], ['python', '<code-block python>\n<b | bold>\n</code-block>\n']]) {
+      const got = parts(text, new Set(['tag-code', 'tag-name']));
+      assert.deepEqual(got.filter((p) => p.startsWith('tag-name:')), ['tag-name:code-block', 'tag-name:code-block'], `${what}: only the box's own name`);
+      assert.ok(got.some((p) => p.startsWith('tag-code:')), `${what}: its words are code`);
+    }
+    assert.ok(parts('A line: <code language=emd><b | x></code>.\n', new Set(['tag-name'])).includes('tag-name:b'), 'a one-line <code> marked emd');
+    console.log('PASS: source-constructs — an example in a box marked enscribe is read as Enscribe; a box with no word, or another language\'s, holds code');
+  }
+
+  // ── An example of Enscribe in a Markdown fence (#17): read where its lines stand, at the top, in a quotation, inside
+  // a tag's words, with no closer yet, with Windows line endings; a fence with no word, or another language's, is code ──
+  {
+    const kinds = new Set(['tag-name', 'md-mark', 'md-emphasis', 'md-code', 'bar']);
+    for (const [what, text] of [
+      ['at the top', '```enscribe\n<b | bold> and *x*\n```\n'],
+      ['a blank first line', '```enscribe\n\n<b | bold> and *x*\n```\n'],
+      ['in a quotation', '> ```enscribe\n> A line.\n> <b | bold> and *x*\n> ```\n'],
+      ['in a list item', '- An item:\n\n  ```enscribe\n  A line.\n  <b | bold> and *x*\n  ```\n'],
+      ['inside a tag\'s words', '<aside | Before.\n\n```enscribe\nA line.\n<b | bold> and *x*\n```\n>\n'],
+      ['with no closer yet', 'Before.\n\n```enscribe\n<b | bold> and *x*\n'],
+      ['emd', '```emd\n<b | bold> and *x*\n```\n'],
+      ['Windows line endings', '```enscribe\r\nA line.\r\n<b | bold> and *x*\r\n```\r\n'],
+    ]) {
+      const got = parts(text, kinds);
+      for (const want of ['tag-name:b', 'bar:|', 'md-mark:*', 'md-emphasis:x']) assert.ok(got.includes(want), `${what}: ${want} is there (${got.join(' / ')})`);
+      assert.ok(got.includes('md-mark:```'), `${what}: the fence's mark is a mark (${got.join(' / ')})`);
+      assert.ok(!got.some((p) => p.startsWith('md-code:')), `${what}: the example is not code (${got.join(' / ')})`);
+    }
+    for (const [what, text] of [['no word', '```\n<b | bold>\n```\n'], ['python', '```python\n<b | bold>\n```\n']]) {
+      const got = parts(text, kinds);
+      assert.ok(got.some((p) => p.startsWith('md-code:') && p.includes('<b | bold>')), `${what}: its code is code (${got.join(' / ')})`);
+      assert.ok(!got.includes('tag-name:b'), `${what}: nothing in it is read (${got.join(' / ')})`);
+    }
+    console.log('PASS: source-constructs — an example in a fence marked enscribe is read where its lines stand; a fence with no word, or another language\'s, holds code');
+  }
+
+  // ── A fence's language is the gate's: its first line read as the code sign's opener, in any order (#17, review) ──
+  {
+    for (const text of ['```#ex enscribe\n<b | bold>\n```\n', '```.demo emd\n<b | bold>\n```\n']) {
+      assert.ok(parts(text, new Set(['tag-name'])).includes('tag-name:b'), `${JSON.stringify(text)}: read as Enscribe, as the page reads it`);
+    }
+    console.log('PASS: source-constructs — a fence\'s language is read as the gate reads its first line');
+  }
+
+  // ── An example is read as the page reads it, whatever the document's strict mode, each part where it stands ──
+  {
+    // A strict document reads no Markdown fence, so its second example is a box too.
+    const text = '<config strict-mode=sigil />\n\nWords *here*.\n\n<code-block enscribe>\nA *note* and <b | bold>.\n</code-block>\n\n<code-block enscribe>\n> A <i | quote>.\n</code-block>\n';
+    for (const strictMode of [undefined, 'sigil']) {
+      const got = constructsOf(text, strictMode).filter((c) => ['md-mark', 'md-emphasis', 'tag-name'].includes(c.kind)).map((c) => `${c.kind}:${text.slice(c.from, c.to)}`);
+      for (const want of ['md-mark:*', 'md-emphasis:note', 'tag-name:b', 'md-mark:>', 'tag-name:i']) assert.ok(got.includes(want), `strict ${strictMode}: ${want} (${got.join(' / ')})`);
+      assert.ok(!got.includes('md-emphasis:here'), `strict ${strictMode}: the document's own Markdown is not read in its strict mode`);
+    }
+    console.log('PASS: source-constructs — an example is read as the page reads it, as a document of its own, in a strict document too');
+  }
+
+  // ── Tags a step reads before the vocabulary is asked are known (#873): no warning under include or list ──
+  {
+    const kinds = new Set(['warning']);
+    assert.deepEqual(parts('Before.\n\n<include src=methods.emd />\n\nAfter.\n', kinds), [], 'include is known');
+    assert.deepEqual(parts('<list>\n<li> one\n</list>\n', kinds), [], 'list is known');
+    assert.deepEqual(parts('A <bogus | x>.\n', kinds), ['warning:bogus'], 'a tag nothing knows still is not');
+    console.log('PASS: source-constructs — include and list are known, by the steps that read them');
   }
 
   // ── A tag's words as the gate reads the tag as written (the second review, hand-over 4) ──

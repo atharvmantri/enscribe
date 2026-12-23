@@ -7,7 +7,7 @@ import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE, labelRules } from '@enscribejs/ehtml/interchange';
-import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/ref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
@@ -1210,10 +1210,11 @@ function markRow(row, mark, first) {
 
 /** A node's text as it stands: a tag's opaque content, or a Markdown node's value (raw HTML's). */
 const codeText = (n) => String(typeof n.content === 'string' ? n.content : n.value ?? '');
-// A code block's language is its format word (its first positional, as the render reads it); inline
-// `<code>` takes `language=` only (a positional word there is not read).
+// A code block's language is its format word (its first positional, as the render reads it). A one-line
+// code's is the argument the vocabulary marks `role: language`, by the rule the page reads it by
+// (languageOf, #17): the code sign's first word, `<code>`'s `language=`.
 const codeLanguage = (n) => (n.tagname === 'code-block' || n.tagname === 'diagram' ? n.positional?.[0] ?? n.kwargs?.language ?? n.kwargs?.engine
-  : n.kwargs?.language) ?? null;
+  : languageOf(n)) ?? null;
 
 /** An entry of the metadata, built from the element its row names. */
 function metaValue(n, at, key) {

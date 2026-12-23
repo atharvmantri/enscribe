@@ -17,7 +17,7 @@ Produced by: canonical <`<abstract>`>.
 
 <## Examples ##>
 
-<``` #code:eh-abstract-1 |
+<``` #code:eh-abstract-1 enscribe |
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
@@ -35,7 +35,7 @@ role in shaping vegetation and carbon storage.
 
 <i | Unstructured abstract (the default). Single paragraph of summary prose.>
 
-<``` #code:eh-abstract-2 |
+<``` #code:eh-abstract-2 enscribe |
 <abstract type=structured |
 **Background:** Elephant populations have declined significantly.
 
@@ -63,7 +63,7 @@ role in shaping vegetation and carbon storage.
 Common in medical and scientific journals. The structure is
 visible in the rendered output via the bold prefixes.>
 
-<``` #code:eh-abstract-3 |
+<``` #code:eh-abstract-3 enscribe |
 <abstract word-limit=250 |
 This paper presents...
 >
@@ -87,7 +87,7 @@ Produced by: canonical <`<affiliation>`>.
 
 <## Examples ##>
 
-<``` #code:eh-affiliation-1 |
+<``` #code:eh-affiliation-1 enscribe |
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
@@ -105,7 +105,7 @@ Produced by: canonical <`<affiliation>`>.
 of \<author\>, parallel to other rich-author-metadata elements
 (\<orcid\>, \<email\>).>
 
-<``` #code:eh-affiliation-2 |
+<``` #code:eh-affiliation-2 enscribe |
 <author>
   <name | Jane Goodall>
   <affiliation #aff1 | Anthropic, San Francisco, USA>
@@ -172,7 +172,7 @@ Produced by: canonical <`<author>`>.
 
 <## Examples ##>
 
-<code #code:eh-author-1>
+<code #code:eh-author-1 language=enscribe>
 <author | Jane Goodall>
 </code>
 
@@ -187,7 +187,7 @@ authors who want the structured shape use the kwarg form below
 or the child-tag form. JATS export reads the name string either
 way.>
 
-<code #code:eh-author-2>
+<code #code:eh-author-2 language=enscribe>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
 </code>
 
@@ -199,7 +199,7 @@ way.>
 +corresponding stays as a boolean kwarg on the canonical
 eHTML \<author\>.>
 
-<``` #code:eh-author-3 |
+<``` #code:eh-author-3 enscribe |
 <author +corresponding>
   <name | Jane Goodall>
   <affiliation | Cambridge University>
@@ -220,7 +220,7 @@ eHTML \<author\>.>
 <i | Child-tag form. The canonical eHTML shape. Both this form and
 the equivalent kwarg form above produce the same eHTML output.>
 
-<``` #code:eh-author-4 |
+<``` #code:eh-author-4 enscribe |
 <meta>
   <author | Jane Goodall>
   <author | David Attenborough>
@@ -296,7 +296,7 @@ Produced by: canonical <`<config>`>.
 
 <## Examples ##>
 
-<code #code:eh-config-1>
+<code #code:eh-config-1 language=enscribe>
 <config citation-style=author-year number-sections=true />
 </code>
 
@@ -308,7 +308,7 @@ Produced by: canonical <`<config>`>.
 discovery pass into the configuration registry; the element itself
 produces no output: it renders nothing, on the page or in an export.>
 
-<code #code:eh-config-2>
+<code #code:eh-config-2 language=enscribe>
 <config number-figures=true number-tables=true show-source=true />
 </code>
 
@@ -320,7 +320,7 @@ produces no output: it renders nothing, on the page or in an export.>
 (citation-style, number-sections, number-figures, number-tables,
 number-equations, show-source, parse-data-tables, ref-prefix->).\*
 
-<code #code:eh-config-3>
+<code #code:eh-config-3 language=enscribe>
 <config number-theorems number-figures=false />
 </code>
 
@@ -352,7 +352,7 @@ Produced by: canonical <`<date>`>.
 
 <## Examples ##>
 
-<code #code:eh-date-1>
+<code #code:eh-date-1 language=enscribe>
 <date | 2024-03-15>
 </code>
 
@@ -365,7 +365,7 @@ Produced by: canonical <`<date>`>.
 date (cf. Quarto/Pandoc/Bookdown preamble date slots). Use an explicit
 type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 
-<code #code:eh-date-2>
+<code #code:eh-date-2 language=enscribe>
 <date type=submission | 2023-11-01>
 </code>
 
@@ -373,7 +373,7 @@ type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 <date type=submission | 2023-11-01>
 </minipage>
 
-<``` #code:eh-date-3 |
+<``` #code:eh-date-3 enscribe |
 <meta>
   <date type=submission | 2023-11-01>
   <date type=acceptance | 2024-02-10>
@@ -392,7 +392,7 @@ type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 <i | Multiple dates of different types. The publication date is the
 primary; submission, acceptance, etc., go in JATS history.>
 
-<code #code:eh-date-4>
+<code #code:eh-date-4 language=enscribe>
 <date | March 15, 2024>
 </code>
 
@@ -423,7 +423,7 @@ Produced by: canonical <`<editor>`>.
 
 <## Examples ##>
 
-<code #code:eh-editor-1>
+<code #code:eh-editor-1 language=enscribe>
 <editor | The Editor>
 </code>
 
@@ -434,7 +434,7 @@ Produced by: canonical <`<editor>`>.
 <i | Casual form — the pipe content is the editor's name (text content,
 not lifted to a \<name\> child), mirroring \<author | ...\>.>
 
-<code #code:eh-editor-2>
+<code #code:eh-editor-2 language=enscribe>
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
 </code>
 
@@ -458,7 +458,7 @@ Produced by: canonical <`<email>`>.
 
 <## Examples ##>
 
-<``` #code:eh-email-1 |
+<``` #code:eh-email-1 enscribe |
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
@@ -476,7 +476,7 @@ Produced by: canonical <`<email>`>.
 the corresponding author (see also the +corresponding boolean
 kwarg on \<author\>).>
 
-<code #code:eh-email-2>
+<code #code:eh-email-2 language=enscribe>
 <author name="Jane Goodall" email=jane@example.org />
 </code>
 
@@ -499,7 +499,7 @@ Produced by: canonical <`<keywords>`>.
 
 <## Examples ##>
 
-<``` #code:eh-keywords-1 |
+<``` #code:eh-keywords-1 enscribe |
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
@@ -514,7 +514,7 @@ Produced by: canonical <`<keywords>`>.
 <i | Comma-separated keyword list — the simpler and more common
 authoring form. The exporter splits on commas when emitting JATS.>
 
-<code #code:eh-keywords-2>
+<code #code:eh-keywords-2 language=enscribe>
 <meta keywords="elephants, conservation, climate" />
 </code>
 
@@ -536,7 +536,7 @@ Produced by: canonical <`<lang>`>.
 
 <## Examples ##>
 
-<``` #code:eh-lang-1 |
+<``` #code:eh-lang-1 enscribe |
 <meta>
   <lang | en-US>
 </meta>
@@ -552,7 +552,7 @@ Produced by: canonical <`<lang>`>.
 child element of \<meta\>; downstream consumers (the JATS exporter,
 the render-mode lowering) project it where each format expects.>
 
-<code #code:eh-lang-2>
+<code #code:eh-lang-2 language=enscribe>
 <meta lang="fr" />
 </code>
 
@@ -578,7 +578,7 @@ Produced by: canonical <`<license>`>.
 
 <## Examples ##>
 
-<``` #code:eh-license-1 |
+<``` #code:eh-license-1 enscribe |
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
@@ -592,7 +592,7 @@ Produced by: canonical <`<license>`>.
 
 <i | License name with canonical URL.>
 
-<code #code:eh-license-2>
+<code #code:eh-license-2 language=enscribe>
 <meta license="MIT License" />
 </code>
 
@@ -624,7 +624,7 @@ Produced by: canonical <`<meta>`>.
 
 <## Examples ##>
 
-<``` #code:eh-meta-1 |
+<``` #code:eh-meta-1 enscribe |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -657,7 +657,7 @@ wrapper. The structural plugin reads type=article and generates:
 \<meta> itself survives in the output, inside \<article-front>.\*
 </list>
 
-<``` #code:eh-meta-2 |
+<``` #code:eh-meta-2 enscribe |
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -686,7 +686,7 @@ Produced by: canonical <`<name>`>.
 
 <## Examples ##>
 
-<``` #code:eh-name-1 |
+<``` #code:eh-name-1 enscribe |
 <author>
   <name | Jane Goodall>
 </author>
@@ -700,7 +700,7 @@ Produced by: canonical <`<name>`>.
 
 <i | The common case. Pipe content becomes the name string.>
 
-<code #code:eh-name-2>
+<code #code:eh-name-2 language=enscribe>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
 </code>
 
@@ -726,7 +726,7 @@ Produced by: canonical <`<orcid>`>.
 
 <## Examples ##>
 
-<``` #code:eh-orcid-1 |
+<``` #code:eh-orcid-1 enscribe |
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
@@ -742,7 +742,7 @@ Produced by: canonical <`<orcid>`>.
 
 <i | Bare 16-digit ORCID — the canonical form.>
 
-<``` #code:eh-orcid-2 |
+<``` #code:eh-orcid-2 enscribe |
 <author>
   <name | Jane Goodall>
   <orcid | https://orcid.org/0000-0002-1825-0097>
@@ -774,7 +774,7 @@ Produced by: canonical <`<publication-date>`>.
 
 <## Examples ##>
 
-<``` #code:eh-publication-date-1 |
+<``` #code:eh-publication-date-1 enscribe |
 <meta>
   <publication-date | 2024-03-15>
 </meta>
@@ -788,7 +788,7 @@ Produced by: canonical <`<publication-date>`>.
 
 <i | ISO 8601 publication date — the preferred form.>
 
-<``` #code:eh-publication-date-2 |
+<``` #code:eh-publication-date-2 enscribe |
 <meta>
   <publication-date | March 15, 2024>
 </meta>
@@ -879,7 +879,7 @@ Produced by: canonical <`<subject>`>.
 
 <## Examples ##>
 
-<``` #code:eh-subject-1 |
+<``` #code:eh-subject-1 enscribe |
 <meta>
   <subject | Ecology of large mammals>
 </meta>
@@ -893,7 +893,7 @@ Produced by: canonical <`<subject>`>.
 
 <i | Free-form subject. Common for general-interest documents.>
 
-<``` #code:eh-subject-2 |
+<``` #code:eh-subject-2 enscribe |
 <meta>
   <subject scheme=MSC2020 | 92D40>
   <subject scheme=MSC2020 | 92D25>
@@ -923,7 +923,7 @@ Produced by: canonical <`<subtitle>`>.
 
 <## Examples ##>
 
-<``` #code:eh-subtitle-1 |
+<``` #code:eh-subtitle-1 enscribe |
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
@@ -949,7 +949,7 @@ Produced by: canonical <`<title>`>.
 
 <## Examples ##>
 
-<``` #code:eh-title-1 |
+<``` #code:eh-title-1 enscribe |
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
@@ -963,7 +963,7 @@ Produced by: canonical <`<title>`>.
 
 <i | Inside \<article\>, \<title\> in \<meta\> becomes \<article-title\>.>
 
-<``` #code:eh-title-2 |
+<``` #code:eh-title-2 enscribe |
 <book>
   <meta>
     <title | A Comprehensive Guide>
@@ -981,7 +981,7 @@ Produced by: canonical <`<title>`>.
 
 <i | Inside \<book\>, \<title\> in \<meta\> becomes \<book-title\>.>
 
-<``` #code:eh-title-3 |
+<``` #code:eh-title-3 enscribe |
 <meta>
   <title | The role of <i type=taxonomic | Loxodonta africana> in ecosystem dynamics>
 </meta>
@@ -1008,7 +1008,7 @@ Produced by: canonical <`<version>`>.
 
 <## Examples ##>
 
-<``` #code:eh-version-1 |
+<``` #code:eh-version-1 enscribe |
 <meta>
   <version | 1.0.0>
 </meta>
@@ -1023,7 +1023,7 @@ Produced by: canonical <`<version>`>.
 <i | Semantic version. Other formats are equally valid as a free-form
 string.>
 
-<code #code:eh-version-2>
+<code #code:eh-version-2 language=enscribe>
 <meta version="draft-2" />
 </code>
 

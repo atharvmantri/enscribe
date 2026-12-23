@@ -86,7 +86,7 @@
    * The parts of a tag's arguments. A setting gives three: its name; its `=` and value, which carries the setting's
    * name and where each character of the value was read (`chars`, for its record; from-markdown.js takes it off once
    * it has made the record); and the value's words between its quotes (`setting-words`), which the walk of the
-   * source's parts draws as a tag's words where the setting is content.
+   * source's parts draws as a tag's words where the setting is content. Each escape in a quoted value is a part too.
    */
   function argumentConstructs(attrList) {
     const parts = []
@@ -102,6 +102,8 @@
         parts.push(part('setting-name', start, along(start, a.k.length)))
         parts.push(part('setting-value', along(start, a.k.length), end, { name: a.k, chars: a.at }))
         parts.push(part('setting-words', a.inside.start, a.inside.end, { name: a.k }))
+        // Each escape in a quoted value: Enscribe reads its backslash as an escape (reply 35).
+        for (const e of a.escapes) parts.push(part('escape', e.start, e.end))
       }
     }
     return parts
@@ -605,7 +607,7 @@ function peg$parse(input, options) {
   function peg$f55(v) {    return { t: 'class', v, loc: location() }  }
   function peg$f56(k) {    return { t: 'bool', k, v: true, loc: location() }  }
   function peg$f57(k) {    return { t: 'bool', k, v: false, loc: location() }  }
-  function peg$f58(k, v) {    return { t: 'kwarg', k, v: v.text, at: v.at, inside: v.inside, loc: location() }  }
+  function peg$f58(k, v) {    return { t: 'kwarg', k, v: v.text, at: v.at, inside: v.inside, escapes: v.escapes ?? [], loc: location() }  }
   function peg$f59(items) {    return { t: 'pos', v: items, loc: location() }  }
   function peg$f60(v) {    return { t: 'pos', v, loc: location() }  }
   function peg$f61(head, tail) {
@@ -624,10 +626,10 @@ function peg$parse(input, options) {
   function peg$f70(c) {    return c  }
   function peg$f71(c) {    return c  }
   function peg$f72(c) {    return c  }
-  function peg$f73(v) {    return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()) }  }
-  function peg$f74(v) {    return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()) }  }
-  function peg$f75(c) {    return { c, at: location().end.offset - 1 }  }
-  function peg$f76(c) {    return { c, at: location().end.offset - 1 }  }
+  function peg$f73(v) {    return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()), escapes: v.filter((u) => u.escape).map((u) => u.escape) }  }
+  function peg$f74(v) {    return { text: v.map((u) => u.c).join(''), at: v.map((u) => u.at), inside: between(location()), escapes: v.filter((u) => u.escape).map((u) => u.escape) }  }
+  function peg$f75(c) {    const loc = location(); return { c, at: loc.end.offset - 1, escape: loc.end.offset - loc.start.offset === 2 ? loc : null }  }
+  function peg$f76(c) {    const loc = location(); return { c, at: loc.end.offset - 1, escape: loc.end.offset - loc.start.offset === 2 ? loc : null }  }
   let peg$currPos = options.peg$currPos | 0;
   let peg$savedPos = peg$currPos;
   const peg$posDetailsCache = [{ line: 1, column: 1 }];

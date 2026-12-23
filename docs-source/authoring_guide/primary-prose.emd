@@ -4,7 +4,7 @@ The running-text unit — the paragraph.
 
 Compiles to eHTML <`<p>`>.
 
-<code #code:ag-p-1>
+<code #code:ag-p-1 language=enscribe>
 <p | A simple paragraph.>
 </code>
 

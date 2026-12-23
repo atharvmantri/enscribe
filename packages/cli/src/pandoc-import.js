@@ -560,10 +560,13 @@ function markdownTextsOf(tree) {
  */
 const readMarkdown = (text) => (_ast?.markdown && Object.hasOwn(_ast.markdown, text) ? _ast.markdown[text] : [{ t: 'Str', c: text }]);
 /**
- * The entries of the log for the cells of a tree whose option lines YAML cannot read ("Code cells"): what YAML said, at
- * the line of the author's file it names, where the cell is found there (`placesOf`, by its code).
+ * The entries of the log for a tree's cells, each cell found in the author's file by its code (`placesOf`): for a cell
+ * whose option lines YAML cannot read ("Code cells"), what YAML said, at the line it names; and, for a table that reads
+ * them (`read`, the kinds its rows read), for each chunk bookdown's row makes a figure of whose caption is R code ("A
+ * caption written as R code"; #883), the chunk's label, at the line its caption is written on: its header's, the line
+ * before its code, or its option line's.
  */
-function unreadOptionLines(tree, placesOf) {
+function cellEntries(tree, placesOf, read) {
   const cells = [...pandocNodes({ blocks: tree.blocks ?? [] })].map(({ node }) => node).filter(isCell);
   const placeOf = placesOf(cells.map((n) => n.c[1]));
   const entries = [];
@@ -571,6 +574,14 @@ function unreadOptionLines(tree, placesOf) {
     const where = placeOf(n.c[1]);
     const { unread } = cellLineOptions(classesOf(n)[0] ?? '', n.c[1]);
     if (unread) entries.push({ type: 'QuartoCellOptionsUnread', contents: unread.reason, ...(where.line === undefined ? {} : { line: where.line + unread.line }) });
+    if (!read.has('CellCaptionCode') || !CASES['bookdown-figure-chunk'](n)) continue;
+    const cell = cellOptions(n);
+    const code = captionCode(cell);
+    if (code === null) continue;
+    // The option's line is not known where the option lines are one map in braces: then the chunk is named with no line.
+    const at = code === 'header' ? -1 : cell.lines.linesOf.get('fig.cap')?.[0];
+    const line = where.line === undefined || at === undefined ? undefined : where.line + at;
+    entries.push({ type: 'CellCaptionCode', ...(cell.label ? { contents: cell.label } : {}), ...(line === undefined ? {} : { line }) });
   }
   return entries;
 }
@@ -629,7 +640,7 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
   // Of a file the Quarto reader read (it hands on its options): the Markdown written in its attributes, and its cells'
   // option lines that YAML cannot read, each said at its line ("Code cells").
   const quarto = readerOptions !== null && readerFile !== null;
-  if (quarto) tree.log = [...(tree.log ?? []), ...unreadOptionLines(tree, placesOf)];
+  if (quarto) tree.log = [...(tree.log ?? []), ...cellEntries(tree, placesOf, rowKindsOf(table))];
   // The call loads the reader by its path, from the input's folder; one Pandoc found only in its own data folder it cannot
   // load: its texts keep their words, said once, and the LaTeX is read all the same.
   const loadable = quarto && existsSync(isAbsolute(readerFile) ? readerFile : join(folder, readerFile));
@@ -1514,6 +1525,28 @@ const chunkMakesFigure = (n) => ['bookdown-figure-chunk', ...CHUNK_FIGURE_ROWS].
 const CHUNK_FIGURE_ROWS = ['quarto-cell-fig', 'rmarkdown-cell-fig'];
 /** Whether a chunk's options give a caption, as words or as R code (`fig-cap` and `fig.cap` are one option). */
 const hasCaption = (cell) => Object.hasOwn(cell.lines.values, 'fig.cap') || cell.header.options['fig.cap'] !== undefined;
+/**
+ * Where a chunk's caption is written as R code ("A caption written as R code"; #883): `header` where its header's
+ * `fig.cap` is not one R string (`paste(…)`, `c(…)`), `line` where its option line's has the tag `!expr`; null for words, a
+ * list of them, or no caption. The option line's wins, as knitr reads them.
+ */
+function captionCode(cell) {
+  if (Object.hasOwn(cell.lines.values, 'fig.cap')) return cell.lines.values['fig.cap']?.expr !== undefined ? 'line' : null;
+  const code = cell.header.options['fig.cap'];
+  return code !== undefined && rString(code) === null ? 'header' : null;
+}
+/**
+ * Whether a chunk's options say that no picture is shown (Ariel's addition to reply 61, #883): `eval` or `include` false
+ * (`FALSE` or `F` in its header, `false` in its option lines), or `fig.show` `hide`, the option line's winning, as knitr
+ * reads them. knitr shows no plot of such a chunk. Whether the code of any other draws one, or how many, cannot be known
+ * without running it.
+ */
+function showsNoPicture(cell) {
+  const says = (name, inHeader, inLine) => (Object.hasOwn(cell.lines.values, name) ? inLine(cell.lines.values[name])
+    : cell.header.options[name] !== undefined && inHeader(cell.header.options[name]));
+  const no = (name) => says(name, (code) => code === 'FALSE' || code === 'F', (value) => value === false);
+  return no('eval') || no('include') || says('fig.show', (code) => rString(code) === 'hide', (value) => value === 'hide');
+}
 /** The labels of the chunks that stay listings: chunks of the table's `cell` row that no figure row takes. */
 function listingChunks() {
   if (_listingChunks) return _listingChunks;
@@ -1732,12 +1765,16 @@ const CASES = {
   'raw-inline-comment': (n) => onlyComment(n.c[0], n.c[1]),
   // bookdown's forms (the R Markdown table): a chunk's figure, and its reference, decided together with a reference to
   // what a chunk that stays a listing makes.
-  'bookdown-figure-chunk': (n) => optionText(cellOptions(n), 'fig.cap') !== null,
+  // A chunk with a caption, whatever it is written as and whatever the chunk is named, unless its options say that no
+  // picture is shown (reply 61 and Ariel's addition to it, #883): the one case of whether a chunk is a figure in an `.Rmd`.
+  // A cell's options are read once: the listing made inside the figure they frame is no figure again, though a caption
+  // written as R code stays among its options.
+  'bookdown-figure-chunk': (n) => { if (_listingOfCell.has(n)) return false; const cell = cellOptions(n); return hasCaption(cell) && !showsNoPicture(cell); },
   // The Quarto table's cell labelled by its own options (#740), as Quarto's cross-references name a figure and a table
   // (`fig-`, `tbl-`): the label is the cell's own option, which no row's `from` reads.
   'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? ''),
-  // R Markdown's words for it: a figure only where the chunk has a caption, as bookdown numbers one (reply 60, #838).
-  'rmarkdown-cell-fig': (n) => CASES['quarto-cell-fig'](n) && hasCaption(cellOptions(n)),
+  // R Markdown's words for it: a figure only where bookdown's row makes one, by its caption (replies 60 and 61, #838, #883).
+  'rmarkdown-cell-fig': (n) => CASES['quarto-cell-fig'](n) && CASES['bookdown-figure-chunk'](n),
   'quarto-cell-tbl': (n) => !_listingOfCell.has(n) && /^tbl-/.test(cellOptions(n).label ?? ''),
   'bookdown-ref bookdown-ref-to-code bookdown-ref-equation': (n) => {
     const targets = bookdownRefs(n.c);
@@ -2656,9 +2693,12 @@ const BUILDERS = {
       const chunk = withoutOptions(n, options, ['label', 'fig.cap']);
       const { id: _own, ...listingAttrs } = cell ? attributesFor(chunk, { deciding: cell, also: [], adding: [] }, 'code-block') : {};
       const listing = BUILDERS['code-block'](chunk, at, taken, listingAttrs);
-      // Its caption, read as Markdown, as bookdown reads it ("Markdown written in an attribute").
+      // Its caption, read as Markdown, as bookdown reads it ("Markdown written in an attribute"); one written as R code
+      // gives no words (#883), and the caption is given apart, empty, so the listing is not read as one, as every figure
+      // with a body has it.
       const caption = optionText(options, 'fig.cap');
-      const given = caption ? [{ ...makeTag('caption', mapBlocks([{ t: 'Plain', c: readMarkdown(caption) }], { ...FLOW, container: 'figure' })), form: 'short' }] : [];
+      const given = caption ? [{ ...makeTag('caption', mapBlocks([{ t: 'Plain', c: readMarkdown(caption) }], { ...FLOW, container: 'figure' })), form: 'short' }]
+        : [{ ...makeTag('caption', []), selfClosing: true }];
       return { ...makeTag('fig', [listing, ...given], placed('fig', attrs)), form: 'long' };
     }
     if (n.t === 'Image') {

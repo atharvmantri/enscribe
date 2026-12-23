@@ -40,6 +40,7 @@
 // the spec scopes the forbid to the `@src`/`<data>`/`<library>` mechanisms. A
 // plain external image inside a minipage is allowed.
 
+import { INCLUDE_TAGNAME } from '../../master-document/assemble.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { assetError, makeAssetError } from './asset-load.js';
 import { libraryError, minipageLibraryMessage, countCites } from './library-load.js';
@@ -90,7 +91,7 @@ function neutralize(node, errors, boxCites, file) {
     blankNode(node);
     return;
   }
-  if (isEnscribeTag(node, 'include')) {
+  if (isEnscribeTag(node, INCLUDE_TAGNAME)) {
     // #424: an <include src> is an outward pull — the sealed sub-document must not
     // reach external files. In-place visible rejection (body-flow position survives
     // the projection), same reject-not-resolve guarantee as the other pulls.

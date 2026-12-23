@@ -13,6 +13,13 @@ html_output:
     directly, matching the output of markdown backtick spans. The element
     field is used only as a dispatch key for the interpreter.
 enscribe_attributes:
+  positional:
+    - name: language
+      kind: word
+      role: language
+      notes: |
+        The language of the code, emitted as a `language-X` class. `enscribe` (or `emd`) is
+        Enscribe's own source, shown in the editor's colours.
   id:
     maps_to: id
     notes: |
@@ -39,8 +46,9 @@ shorthand_examples:
     ehtml: '<p>Call <code class="language-python">factorial(n) </code>to recurse.</p>'
     notes: |
       The first positional token before the pipe is the language, emitted
-      as a `language-X` class on the <code> (discoverable by highlighters;
-      the interpreter applies no highlighting itself).
+      as a `language-X` class on the <code> (discoverable by highlighters).
+      The interpreter colours one language itself: Enscribe's own, `enscribe`
+      or `emd`, in the colours the editor gives it (#17).
   - source: 'The code sign is <inline-code><` … `></inline-code>.'
     ehtml: '<p>The code sign is <code>&#x3C;` … `></code>.</p>'
     notes: |
@@ -91,8 +99,9 @@ element for direct eHTML authoring.
 
 ## Notes
 
-- Inline code is not subject to syntax highlighting by default. The
-  `language-X` class makes the element discoverable by shiki/prism if
-  desired, but no highlighting is applied by the interpreter.
+- Inline code in another language is not coloured. The `language-X`
+  class makes the element discoverable by shiki/prism if desired.
+- Inline code marked `enscribe` (or `emd`) holds Enscribe's own source. The
+  interpreter writes it in the colours the editor gives it (#17).
 - Inline code does not have a block-level counterpart in this entry;
   use the code-block sigil or markdown fenced code blocks for multi-line code.
