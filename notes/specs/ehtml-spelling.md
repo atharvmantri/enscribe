@@ -149,6 +149,29 @@ words in the shorthand (`recursive-content-spec.md`, "Single-paragraph unwrap").
 `<emd-p>` only for a paragraph that holds a block; in the strict mode an `<emd-p>` that holds none is
 flagged, so each paragraph has one spelling.
 
+`<emd-p>` is the paragraph's second name in the vocabulary (`html_name_whole` in `p.md`; `packages/ehtml/SPEC.md`
+says when an element has one). It is a `<p>` under another name: Enscribe reads it into the same paragraph, adds
+nothing to it, and gives it no compartment. Enscribe's stylesheet styles it as a `<p>`: the same space below it, in
+a quote too, before the library runs, with JavaScript turned off, and in a built file.
+
+An `<emd-p>` holds what a `<p>` holds: words and the tags of a line, whose own words may hold blocks. A block
+written directly inside it (`<emd-p>We used <ul><li>green</li></ul> and waited.</emd-p>`) is not a paragraph the
+shorthand can write. Enscribe says so at its line ("a list stands between paragraphs, not inside one") and keeps the
+block as written.
+
+**When a `<p>` was cut short.** Every element is closed with its closing tag (see "What a tag carries"). An HTML
+parser that ends a paragraph early also closes the Enscribe tag it was in, and that tag then has no closing tag of
+its own. The reader of the command line finds each Enscribe tag the parser closed for the author, from the
+parser's record of the closing tags it read, and says so at the tag's line:
+
+- inside a `<p>`: "the paragraph ended inside `<emd-note>`, where a block starts; a paragraph whose note holds a
+  block is written `<emd-p>`";
+- anywhere else: "`<emd-note>` has no closing tag", for a closing tag the author forgot.
+
+This is the rule the HTML-validity gate keeps for Enscribe's own pages, that an element is closed by its own
+closing tag, applied to the author's file. In a browser the library sees only the page the parser repaired, and
+says nothing of it.
+
 ## Quotes and dashes
 
 In the shorthand, straight quotes and runs of hyphens are a shorter way to write the real characters,
