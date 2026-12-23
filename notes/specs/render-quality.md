@@ -492,16 +492,21 @@ for the admonition types; see §8, `RQ-FRM-S7`.)
   of its surroundings — in running text, a table cell, a heading, a caption
   alike — never one size fixed to the page. (Code in a code block keeps the code
   block's own size.)
-- **`RQ-INL-S3`** (#705) — inline `code` that cannot fit on a line of its own
-  breaks where it reaches the edge of the column (`overflow-wrap: break-word`),
-  so a long path or address in a sentence never makes the page scroll sideways
-  on a phone. The rule adds a break only where nothing else lets the line break:
+- **`RQ-INL-S3`** (#705) — inline `code` too long for a line of its own
+  starts a new line and breaks where it reaches the edge of the column
+  (`overflow-wrap: break-word`). So a long path or address in a sentence does
+  not run past the edge on a phone, where it is cut off or makes the page scroll
+  sideways. The rule adds a break only where nothing else lets the line break:
   code that fits on a line of its own is not broken by it, and a line still
-  breaks where a browser already breaks it, such as after a hyphen. It breaks no
-  code in a table: `break-word`, unlike `anywhere`, leaves a column's narrowest
-  width as it is, so a table too wide for the column scrolls inside its own box
-  (`RQ-FRM-S3`), as before. (Code in a code block keeps its lines, and its box
-  scrolls.)
+  breaks where a browser already breaks it, such as after a hyphen. It breaks
+  no code in a table's cells: `break-word`, unlike `anywhere`, leaves a box's
+  narrowest width as it is, so a table too wide for the column scrolls inside
+  its own box (`RQ-FRM-S3`), as before. Code in a table's caption or title
+  breaks as in a sentence, since a caption is as wide as the column. And since
+  the rule leaves a box's narrowest width as it is, code in a box that takes its
+  contents' width (a flex item, such as the link to the next chapter) keeps its
+  width. (Code in a code block keeps
+  its lines, and its box scrolls.)
 
 ### 7.2 Generic-implicit inline elements
 
