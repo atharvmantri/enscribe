@@ -43,7 +43,7 @@ import { XREF_ELEMENT } from '../handlers/xref.js';
  *
  * The DERIVED-DISPLAY elements below were formerly emitted as inline `<span class="…">` (the
  * span→custom-element conversion). They flow inline exactly where their span did — a number/label
- * prepended to a title or caption, a diagnostic/flag/ref marker in prose, a ToC number/title/arrow
+ * prepended to a title or caption, a diagnostic/flag/cross-reference marker in prose, a ToC number/title/arrow
  * inside a link, a margin sidenote after its marker. rehype-format classifies unknown custom
  * elements as BLOCK (hast-util-phrasing has a fixed inline set), so WITHOUT this list it would
  * insert a newline+indent around each — a render-changing whitespace regression. Listing them keeps
@@ -58,7 +58,7 @@ export const ENSCRIBE_INLINE_ELEMENTS = new Set([
   ...STATEMENT_LABELS,
   // ToC / nav chrome (lib/toc.js), the margin sidenote (lib/sidenotes.js)
   'toc-num', 'toc-title', 'nav-label', 'book-home-title', 'chapter-arrow', 'sidenote',
-  // diagnostics (parser-errors.js, strict-mode.js) and the unlinked cross-ref (xref.js)
+  // diagnostics (parser-errors.js, strict-mode.js) and the unlinked cross-reference (xref.js)
   'parse-error', 'tag-error', 'md-flag', XREF_ELEMENT,
 ]);
 

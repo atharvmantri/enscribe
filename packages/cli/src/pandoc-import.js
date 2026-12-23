@@ -2803,8 +2803,8 @@ const BUILDERS = {
       for (const m of n.c.matchAll(BOOKDOWN_REF)) {
         if (m.index > last) out.push(text(n.c.slice(last, m.index)));
         const kwargs = attrs.format ? { format: attrs.format } : {};
-        const ref = { ...makeTag('xref', [], { kwargs }), atRefs: [m[1]], rawArgs: ` @${m[1]}${attrs.format ? ` format=${attrs.format}` : ''}`, content: null };
-        out.push(...(displayLabels().has(m[1]) ? [text('('), ref, text(')')] : [ref]));
+        const xref = { ...makeTag('xref', [], { kwargs }), atRefs: [m[1]], rawArgs: ` @${m[1]}${attrs.format ? ` format=${attrs.format}` : ''}`, content: null };
+        out.push(...(displayLabels().has(m[1]) ? [text('('), xref, text(')')] : [xref]));
         last = m.index + m[0].length;
       }
       if (last < n.c.length) out.push(text(n.c.slice(last)));
@@ -2823,12 +2823,12 @@ const BUILDERS = {
       const target = keyAsLookedUp(it.citationId);
       const format = it.citationPrefix.length || it.citationMode?.t === 'SuppressAuthor' ? 'number' : attrs.format;
       const kwargs = format ? { format } : {};
-      const ref = { ...makeTag('xref', [], { kwargs }), atRefs: [target], rawArgs: ` @${target}${format ? ` format=${format}` : ''}`, content: null };
+      const xref = { ...makeTag('xref', [], { kwargs }), atRefs: [target], rawArgs: ` @${target}${format ? ` format=${format}` : ''}`, content: null };
       const before = it.citationPrefix.length ? [...mapInlines(it.citationPrefix, inLine), text(' ')] : [];
       const after = mapInlines(it.citationSuffix, inLine);
       // A suffix that starts with a word stands apart from the reference; one that starts with a comma does not.
       if (after[0]?.type === 'text' && /^[\p{L}\p{N}]/u.test(after[0].value)) after.unshift(text(' '));
-      return [...(i ? [text(', ')] : []), ...before, ref, ...after];
+      return [...(i ? [text(', ')] : []), ...before, xref, ...after];
     });
   },
   // An abstract: built from the entry's blocks (or its line, as one paragraph), which take rows of

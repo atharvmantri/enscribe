@@ -224,7 +224,7 @@ export function run() {
     const file = { data: {}, message: () => {} };
     file.data.enscribeCitations = { cite: citeInstance, order: [], style: 'apa' };
 
-    // Run without xref-resolution (no refs here); run cite-resolution before placement.
+    // Run without xref-resolution (no cross-references here); run cite-resolution before placement.
     enscribeNotes()(tree, file);
     ensureRegistry(file).numberRegistry();
     enscribeCiteResolution()(tree, file);
@@ -313,7 +313,7 @@ export function run() {
 
   {
     // Two notes: the first has id 'note:galton' (labeled); the second's content
-    // includes <xref #note:galton>. The ref should resolve to __xref-marker with
+    // includes <xref #note:galton>. The cross-reference should resolve to __xref-marker with
     // text 'note 1' (DEFAULT_PREFIXES['note'] = 'note'; note:galton is number 1).
 
     const note1 = makeNote('The Galton board observation.', { id: 'note:galton' });
@@ -342,7 +342,7 @@ export function run() {
     // note1 (note:galton) is item[0]; note2 is item[1].
     assert.equal(items[0].id, 'note:galton', 'first item id is note:galton');
 
-    // The ref inside note2 should be resolved.
+    // The cross-reference inside note2 should be resolved.
     const xrefMarkers = findAllTags(items[1].content, '__xref-marker');
     assert.equal(xrefMarkers.length, 1, '<xref #note:galton> inside note2 resolved');
     assert.equal(xrefMarkers[0].kwargs.targetId, 'note:galton');

@@ -1,11 +1,11 @@
-// Static separate-pages book build — parity + cross-page refs (publishing, P1 — #205).
+// Static separate-pages book build — parity + cross-page cross-references (publishing, P1 — #205).
 //
 // Chains off the L1 chapter-granularity proof (render-chapter-parity.test.js): each
 // separate-pages page's CHAPTER CONTENT is L1's renderChapter, so the ONLY content
 // difference from the single-page render is the in-page → cross-PAGE href rewrite.
 // Asserted by reverting the rewrite and matching renderChapter exactly. Also pins:
-// each page is a standalone HTML document with the chrome; a cross-chapter ref links
-// to the owning chapter's PAGE + anchor; a same-page ref stays an in-page anchor.
+// each page is a standalone HTML document with the chrome; a cross-chapter cross-reference links
+// to the owning chapter's PAGE + anchor; a same-page cross-reference stays an in-page anchor.
 
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
@@ -32,7 +32,7 @@ const BOOK_DIR = join(FIXTURES_DIR, 'master-book');
 // to write the committed page goldens, so this suite can byte-compare against them.
 const DEFAULT_CSS = readFileSync(join(__dirname, '..', 'src', 'interpreter', 'assets', 'default.css'), 'utf8');
 
-// Revert a cross-page ref href (`owner-slug.html#anchor`) back to its in-page form
+// Revert a cross-page cross-reference href (`owner-slug.html#anchor`) back to its in-page form
 // (`#anchor`); the chapter content's only `.html#` hrefs are the cross-page rewrites,
 // so this isolates renderChapter's pre-rewrite output.
 const revertCrossPage = (s) => s.replace(/href="[a-z0-9-]+\.html#/g, 'href="#');
@@ -136,12 +136,12 @@ export async function run() {
     const ch2 = pages.get('estimating-browse-pressure.html'); // references it (cross-chapter)
     assert.ok(ch1.includes('id="fig:transect"'), 'fig:transect lives on chapter 1\'s page');
     assert.ok(ch1.includes('<a href="#fig:transect" class="xref">'),
-      'a same-page ref to fig:transect stays an in-page anchor on chapter 1\'s page');
+      'a same-page cross-reference to fig:transect stays an in-page anchor on chapter 1\'s page');
     assert.ok(ch2.includes('<a href="counting-elephants.html#fig:transect" class="xref">figure 1.1</a>'),
-      'a cross-chapter ref in chapter 2 links to chapter 1\'s PAGE + anchor, with the registry number');
+      'a cross-chapter cross-reference in chapter 2 links to chapter 1\'s PAGE + anchor, with the registry number');
     assert.ok(ch2.includes('<a href="#fig:browse" class="xref">'),
-      'a same-page ref in chapter 2 (to its own fig:browse) stays an in-page anchor');
-    console.log('PASS: P1 — cross-chapter refs link cross-page (owner-url#anchor); same-page refs stay #anchor');
+      'a same-page cross-reference in chapter 2 (to its own fig:browse) stays an in-page anchor');
+    console.log('PASS: P1 — cross-chapter cross-references link cross-page (owner-url#anchor); same-page cross-references stay #anchor');
   }
 
   // ── return-to-cover masthead (#206): every page round-trips to the cover ─────

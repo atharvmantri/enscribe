@@ -37,7 +37,7 @@ function makeXrefError(targetId) {
 
 export function run() {
 
-  // --- equation ref renders as "equation N" with href ---
+  // --- equation cross-reference renders as "equation N" with href ---
   {
     const node = makeXrefMarker('eqn:newton', 'equation 3');
     const el = xrefMarkerHandler(null, node);
@@ -46,10 +46,10 @@ export function run() {
     assert.equal(el.properties.href, '#eqn:newton');
     assert.ok(el.properties.className.includes('xref'), 'class is "xref"');
     assert.equal(el.children[0].value, 'equation 3', 'equation label is "equation N"');
-    console.log('PASS: ref handler: equation ref renders "equation N" with href');
+    console.log('PASS: cross-reference handler: equation cross-reference renders "equation N" with href');
   }
 
-  // --- figure ref renders as "figure N" ---
+  // --- figure cross-reference renders as "figure N" ---
   {
     const node = makeXrefMarker('fig:scatter', 'figure 1');
     const el = xrefMarkerHandler(null, node);
@@ -57,16 +57,16 @@ export function run() {
     assert.equal(el.tagName, 'a');
     assert.equal(el.children[0].value, 'figure 1', 'figure label is "figure N"');
     assert.equal(el.properties.href, '#fig:scatter');
-    console.log('PASS: ref handler: figure ref renders "figure N"');
+    console.log('PASS: cross-reference handler: figure cross-reference renders "figure N"');
   }
 
-  // --- note ref renders as "note N" ---
+  // --- note cross-reference renders as "note N" ---
   {
     const node = makeXrefMarker('note:galton', 'note 2');
     const el = xrefMarkerHandler(null, node);
 
     assert.equal(el.children[0].value, 'note 2', 'note label is "note N"');
-    console.log('PASS: ref handler: note ref renders "note N"');
+    console.log('PASS: cross-reference handler: note cross-reference renders "note N"');
   }
 
   // --- config-overridden prefix: handler just uses the pre-computed text ---
@@ -77,10 +77,10 @@ export function run() {
     const el = xrefMarkerHandler(null, node);
 
     assert.equal(el.children[0].value, 'Eq. 1', 'config-overridden prefix rendered verbatim');
-    console.log('PASS: ref handler: config-overridden prefix rendered verbatim');
+    console.log('PASS: cross-reference handler: config-overridden prefix rendered verbatim');
   }
 
-  // --- unnumbered labeled ref uses label-tail text ---
+  // --- unnumbered labeled cross-reference uses label-tail text ---
   {
     // entry.number was null — xref-resolution computed label-tail as text.
     const node = makeXrefMarker('eqn:energy', 'energy');
@@ -88,11 +88,11 @@ export function run() {
 
     assert.equal(el.tagName, 'a');
     assert.equal(el.properties.href, '#eqn:energy');
-    assert.equal(el.children[0].value, 'energy', 'unnumbered labeled ref uses label-tail');
-    console.log('PASS: ref handler: unnumbered labeled ref renders label-tail');
+    assert.equal(el.children[0].value, 'energy', 'unnumbered labeled cross-reference uses label-tail');
+    console.log('PASS: cross-reference handler: unnumbered labeled cross-reference renders label-tail');
   }
 
-  // --- error ref renders as ??xref: id?? anchor ---
+  // --- error cross-reference renders as ??xref: id?? anchor ---
   {
     const node = makeXrefError('eqn:missing');
     const el = xrefErrorHandler(null, node);
@@ -101,17 +101,17 @@ export function run() {
     assert.ok(el.properties.className.includes('xref-error'), 'class is "xref-error"');
     assert.equal(el.properties.href, '#eqn:missing');
     assert.equal(el.children[0].value, '??xref: eqn:missing??');
-    console.log('PASS: ref handler: error ref renders "??xref: id??" anchor');
+    console.log('PASS: cross-reference handler: error cross-reference renders "??xref: id??" anchor');
   }
 
-  // --- error ref with no target id uses fallback ---
+  // --- error cross-reference with no target id uses fallback ---
   {
     const node = makeXrefError('(none)');
     const el = xrefErrorHandler(null, node);
 
     assert.equal(el.tagName, 'a');
     assert.equal(el.children[0].value, '??xref: (none)??');
-    console.log('PASS: ref handler: no-target error renders with fallback id');
+    console.log('PASS: cross-reference handler: no-target error renders with fallback id');
   }
 }
 

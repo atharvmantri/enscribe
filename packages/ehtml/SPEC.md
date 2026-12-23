@@ -350,13 +350,13 @@ For future readers and contributors, the load-bearing decisions:
 
 1. **Distinct container elements (Option Y).** `<article>`, `<book>`, and `<book-part>` are separate elements rather than a single recursive `<article>` with `document-type` distinctions. This matches BITS, makes JATS export simpler, and gives authors a more discoverable vocabulary. The cost is a slightly larger element list; the cost is bounded. Chapters, parts, appendices, etc. are `<book-part>` instances disambiguated by the `type` kwarg, not separate eHTML elements; the parser exposes them as authoring shorthands (`<chapter>`, `<part>`, `<appendix>`).
 
-2. **Citations and cross-refs as separate first-class elements.** `<cite>` and `<xref>` are distinct rather than unified under `<xref ref-type>`. They have distinct authoring intent and behavior. JATS export reunifies them.
+2. **Citations and cross-references as separate first-class elements.** `<cite>` and `<xref>` are distinct rather than unified under `<xref ref-type>`. They have distinct authoring intent and behavior. JATS export reunifies them.
 
 3. **Notes as first-class with positioning on two axes.** `<note>` and `<note-list>` are first-class elements. The document-level `note-position` attribute selects the render mode (`bottom`/`margin`); the per-note `placement` kwarg (`end`/`foot`/`side`) with `note-scope` chooses how notes collect. Per-note placement is implemented, not deferred.
 
 4. **HTML-native `<figure>` and `<figcaption>` for captioned content.** Tables, figures, listings, and equations that need a caption all wrap in HTML's standard `<figure>` element, with the caption supplied via `<figcaption>`. This applies Rule 2 (defer to HTML where HTML suffices) — no eHTML custom element is introduced for captioned content. Numbering is per-domain based on content type. See `elements/figure.md` for per-element details.
 
-5. **Captions as a sibling element inside `<figure>`.** `<figcaption>` is a child of `<figure>`, not an attribute on the captioned content. This allows rich content (cross-refs, citations, math) inside captions.
+5. **Captions as a sibling element inside `<figure>`.** `<figcaption>` is a child of `<figure>`, not an attribute on the captioned content. This allows rich content (cross-references, citations, math) inside captions.
 
 6. **Simple `<author>`.** Content is a single name string. Rich author metadata is a future extension.
 

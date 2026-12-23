@@ -70,7 +70,7 @@ function theSentenceOf540() {
     assert.ok(html.includes('See <a href="#eqn:x" class="xref">equation 1</a>'), 'a reference without format is unchanged');
     assert.ok(html.includes('<a href="#fig:f" class="xref">figure 1</a>'), 'a figure reference without format is unchanged');
     assert.ok(html.includes('Section <a href="#sec:m" class="xref">Methods</a>'), 'a section reference without format is unchanged');
-    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'no cross-reference warning');
     console.log('PASS: #540 — "Equation <xref @eqn:x format=number>" reads "Equation 1"; references without format are unchanged');
   }
 }
@@ -102,7 +102,7 @@ function everyKindPrintsItsNumberAlone() {
       xrefLines(cases), '',
     ].join('\n'));
     checkKinds(html, cases, 'article');
-    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'article: no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'article: no cross-reference warning');
     for (const c of cases) covered.add(c.counter);
     console.log(`PASS: #540 — format=number in an article, every kind (${cases.length} targets): the default text without its word`);
   }
@@ -135,7 +135,7 @@ function everyKindPrintsItsNumberAlone() {
       '<section #sec:app | Symbols>', '',
     ].join('\n'));
     checkKinds(html, cases, 'book');
-    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'book: no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], 'book: no cross-reference warning');
     for (const c of cases) covered.add(c.counter);
     console.log(`PASS: #540 — format=number in a book (${cases.length} targets): 2.1, A, A.1 and the book-wide note count`);
   }
@@ -220,10 +220,10 @@ function aValueThatIsNotAccepted() {
       const registry = ensureRegistry(file);
       registry.assign('equation', 'eqn:x', { numbered: true, data: {} });
       registry.numberRegistry();
-      const ref = { ...makeTag('xref', null), atRefs: ['eqn:x'], kwargs: { format: 'numbr' }, booleans: {} };
-      const tree = { type: 'root', children: [{ type: 'paragraph', children: [ref] }] };
+      const xref = { ...makeTag('xref', null), atRefs: ['eqn:x'], kwargs: { format: 'numbr' }, booleans: {} };
+      const tree = { type: 'root', children: [{ type: 'paragraph', children: [xref] }] };
       enscribeXrefResolution()(tree, file);
-      assert.deepEqual(ref.kwargs, { format: 'numbr' }, 'the authored node keeps format=numbr');
+      assert.deepEqual(xref.kwargs, { format: 'numbr' }, 'the authored node keeps format=numbr');
       const marker = tree.children[0].children[0];
       assert.equal(marker.tagname, '__xref-marker');
       assert.equal(marker.kwargs.xrefFormat, null, 'the marker carries no format for a value that is not accepted');
@@ -238,7 +238,7 @@ function linkOffAndAMissingTarget() {
   {
     const { html, messages } = render('<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=number -link>.\n');
     assert.ok(html.includes('Equation <xref data-xref-format="number">1</xref>'), '-link with format=number: the number alone, in a <xref> with no href');
-    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], '-link: no ref warning');
+    assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], '-link: no cross-reference warning');
   }
   {
     const { html, messages } = render('Equation <xref @eqn:missing format=number>.\n');
@@ -272,10 +272,10 @@ function theWordsAnExportWrites() {
   const html = String(file);
   const registry = ensureRegistry(file);
   const config = file.data[ENSCRIBE_CONFIG];
-  const refs = [];
-  (function walk(n) { if (n?.type === 'enscribeTag' && n.tagname === 'xref') refs.push(n); for (const k of ['children', 'content']) if (Array.isArray(n?.[k])) n[k].forEach(walk); })(liftToCanonicalMdast(src));
-  assert.equal(refs.length, 4, 'the canonical tree holds the four references');
-  const words = refs.map((r) => referenceText(r, registry, config));
+  const xrefs = [];
+  (function walk(n) { if (n?.type === 'enscribeTag' && n.tagname === 'xref') xrefs.push(n); for (const k of ['children', 'content']) if (Array.isArray(n?.[k])) n[k].forEach(walk); })(liftToCanonicalMdast(src));
+  assert.equal(xrefs.length, 4, 'the canonical tree holds the four references');
+  const words = xrefs.map((r) => referenceText(r, registry, config));
   assert.deepEqual(words.slice(0, 2), [linkText(html, 'eqn:x', 'plain'), linkText(html, 'fig:a', 'number')],
     'the words of a reference are the words on the page, with the word <config> sets and with format=number');
   assert.equal(words[0], 'Eq. 1', 'xref-prefix-eqn sets the word');

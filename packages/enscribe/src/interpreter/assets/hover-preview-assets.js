@@ -31,7 +31,7 @@ import { EXHIBIT_LABELS } from '../lib/frameable.js';
 
 // Deferred into an accessor (not computed at module load) so this file's mere
 // import is side-effect-free; the fs read happens only when a document actually
-// contains notes/refs/citations and hover assets are requested.
+// contains notes/cross-references/citations and hover assets are requested.
 const assetsDir = createLazyAsset(() => dirname(fileURLToPath(import.meta.url)));
 
 export const getHoverPreviewCss = createLazyAsset(() => readFileSync(join(assetsDir(), 'hover-preview.css'), 'utf8'));

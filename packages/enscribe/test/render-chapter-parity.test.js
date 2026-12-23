@@ -7,12 +7,12 @@
 //
 // It mirrors render-parity.test.js (the live≡static invariant) at chapter
 // granularity. Expected GREEN on landing — it is a standing regression guard for an
-// invariant that already holds by construction (the global runSync bakes refs /
+// invariant that already holds by construction (the global runSync bakes cross-references /
 // per-chapter numbering / per-chapter notes into the tree, so a <book-part> subtree
 // is self-contained; renderChapter is a pure projection of it).
 //
 // Also exercises harvestXrefRegistry: the harvested anchor -> {number,title,type}
-// is the L3 cross-chapter preview data, and a harvested number EQUALS the cross-ref
+// is the L3 cross-chapter preview data, and a harvested number EQUALS the cross-reference
 // text the full render bakes (e.g. fig:transect -> "1.1", and chapter 2's cross-
 // chapter <xref> renders "figure 1.1").
 
@@ -46,7 +46,7 @@ function firstDiff(a, b) {
 }
 
 export async function run() {
-  // ── the cheap GLOBAL pass: assemble + runSync (numbers + resolves refs, no render).
+  // ── the cheap GLOBAL pass: assemble + runSync (numbers + resolves cross-references, no render).
   // An explicit VFile is REQUIRED so file.data.enscribeRegistry is reachable (the
   // no-VFile path drops the registry).
   const proc = buildEnscribePipeline({});
@@ -70,7 +70,7 @@ export async function run() {
       'fig:transect harvested with per-chapter number, caption title, type, and the owning chapter, by its address');
     assert.deepStrictEqual(browse, { number: '2.1', title: 'A browse-damage scoring rubric.', type: 'figure', chapter: 'sec:estimating-browse-pressure' },
       'fig:browse harvested as chapter 2 figure 2.1');
-    console.log('PASS: L1 — cross-ref registry harvested (anchor -> {number, title, type}) from the numbered tree');
+    console.log('PASS: L1 — cross-reference registry harvested (anchor -> {number, title, type}) from the numbered tree');
   }
 
   // ── the full-book render: each chapter's in-context content fragment ──────────
@@ -100,13 +100,13 @@ export async function run() {
     console.log('PASS: L1 — concatenated per-chapter render is byte-identical to the full-book chapter content');
   }
 
-  // ── (4) consistency: the registry number IS the cross-ref text the render bakes ─
+  // ── (4) consistency: the registry number IS the cross-reference text the render bakes ─
   {
     const ch2 = renderChapter(parts[2], registry, { proc, file }); // "Estimating Browse Pressure"
     assert.ok(/<a href="#fig:transect" class="xref">figure 1\.1<\/a>/.test(ch2),
       'chapter 2 cross-chapter <xref> renders "figure 1.1" (resolved from the registry in the global pass)');
     assert.strictEqual(registry.get('fig:transect').number, '1.1',
-      'the harvested registry number equals the cross-ref display number — one source of truth');
+      'the harvested registry number equals the cross-reference display number — one source of truth');
     console.log('PASS: L1 — harvested registry number == the baked cross-reference text (consistent)');
   }
 

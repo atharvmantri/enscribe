@@ -106,14 +106,14 @@ This is the richest comparison and where the "patterns" idea pays off.
   - listing (code): `<figure id><pre><code>…</code></pre><figcaption></figcaption></figure>`
   All share **one `record` pattern** (content + caption). **Numbering & caption rendering are
   done by the RASH JS at view time** — the author writes no numbers; `figcaption` text is the
-  caption, the "Figure N." label is generated. Cross-refs (below) are also auto-numbered by JS.
+  caption, the "Figure N." label is generated. Cross-references (below) are also auto-numbered by JS.
 - **Scholarly HTML:** `<figure typeof="sa:image|sa:table|sa:formula|schema:SoftwareSourceCode">`
   — same "one figure element, typed by content" approach, but typed via RDFa `typeof` rather
   than inferred from content. Tables put their caption in `<caption>` (not `<figcaption>`).
   Formula requires MathML **with a mandatory TeX `annotation`** (smart accessibility call).
 - **Enscribe:** the **"frameable" family** — figure/table/listing/theorem/etc. with `#id`,
   captions in three authoring forms (child `<caption>`, pipe, `caption=` kwarg, all converging),
-  automatic numbering, typed cross-refs.
+  automatic numbering, typed cross-references.
 - **Verdict: Enscribe wins on authoring and on caption flexibility** (three convergent caption
   forms vs hand-written `figcaption`). **RASH gets two things right worth noting:**
   1. **The single-`<figure>`-typed-by-content collapse** is elegant and is *exactly* Enscribe's
@@ -216,7 +216,7 @@ This is the richest comparison and where the "patterns" idea pays off.
 - **RASH:** **one mechanism for everything** — empty `<a href="#id"/>`. The JS looks at the
   *target's* type and generates the right label+number ("Figure 3", "Section 2", "[5]"). Author
   writes only the link; **all numbering and label text generated at view time.** Multiple
-  adjacent refs auto-separated.
+  adjacent cross-references auto-separated.
 - **Scholarly HTML:** `rel`-flavored links + `href`; less automatic.
 - **Enscribe:** **typed colon-ids** (`#fig:elephant`, `#sec:intro`) so a `<xref>` names *both the
   kind and the target*; cross-chapter references; auto-numbered.

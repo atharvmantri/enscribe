@@ -170,7 +170,7 @@ const suites = [
   ['xref-format-number',            runXrefFormatNumber],
   ['handlers/figure',              runFigureHandler],
   ['handlers/math',                runMathHandler],
-  ['handlers/ref',                 runXrefHandler],
+  ['handlers/xref',                runXrefHandler],
   ['handlers/code-block',          runCodeBlockHandler],
   ['always-render-recovery',       runAlwaysRenderRecovery],
   ['code-block-fence-parity',      runCodeBlockFenceParity],

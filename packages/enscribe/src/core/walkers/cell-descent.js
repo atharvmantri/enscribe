@@ -11,7 +11,7 @@
 // data table that opted in, #21 — `headers[].inline` and `rows[][].inline`) and
 // `_htmlTable` (#106, the JATS importer — `rows[].cells[].inline`). Both
 // discover.js and walk-replace.js must descend those inline arrays so cell
-// content (refs / cites / notes / math) is seen / rewritten like body content;
+// content (cross-references / cites / notes / math) is seen / rewritten like body content;
 // walk-normalize.js deliberately does not. This is the one descent the two
 // share, kept here so the two stamps live in a single place — a prior copy of
 // this logic drifted (see walk-replace.js's header). No-op for any node without

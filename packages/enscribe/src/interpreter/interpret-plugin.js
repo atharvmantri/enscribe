@@ -58,7 +58,7 @@ import { convertChildren } from './lib/ast-helpers.js';
 // SUPPRESSED_APPARATUS is imported from lib/apparatus-allowlists.js, derived as the
 // apparatus tags that don't render (F13) — so it can't drift from the apparatus set.
 
-// Internal node types created by the structural plugins (notes / refs / cites) —
+// Internal node types created by the structural plugins (notes / cross-references / cites) —
 // they have NO vocabulary entry, so they are dispatched here before the
 // vocabulary lookup.
 const INTERNAL_REGISTRY = new Map([

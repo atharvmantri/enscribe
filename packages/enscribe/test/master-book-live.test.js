@@ -73,7 +73,7 @@ function goto(dom, search, hash = '') {
   dom.window.dispatchEvent(new dom.window.Event('popstate'));
 }
 // Click a route link in the mounted DOM — exercises the REAL query-nav interceptor (bindRouteNav):
-// a `?chapter=` rail/ref link is intercepted (no reload), pushState + route. Picks the first link whose
+// a `?chapter=` rail/cross-reference link is intercepted (no reload), pushState + route. Picks the first link whose
 // href starts with `hrefPrefix`.
 function clickRouteLink(dom, root, hrefPrefix) {
   const a = [...root.querySelectorAll('a[href^="?"]')]
@@ -108,7 +108,7 @@ export async function run() {
     assert.ok(root.querySelector('book-part') && root.innerHTML.includes('id="fig:browse"'),
       'clicking the chapter-2 rail link lazily renders chapter 2 (its own fig:browse)');
     assert.ok(root.innerHTML.includes('<a href="?chapter=counting-elephants#fig:transect" class="xref">figure 1.1</a>'),
-      'chapter 2\'s cross-chapter ref is the owning chapter route + section anchor (?chapter=<owner>#<id>)');
+      'chapter 2\'s cross-chapter cross-reference is the owning chapter route + section anchor (?chapter=<owner>#<id>)');
     assert.ok(root.innerHTML.includes('enscribe-toc-active'),
       'the rail marks the current chapter active');
     assert.strictEqual(dom.window.location.search, '?chapter=estimating-browse-pressure',
@@ -127,13 +127,13 @@ export async function run() {
       'a section deep-link loads the chapter AND the section element is present (deep-linkable section)');
     console.log('PASS: chapter-as-page — a section deep-link ?chapter=<stem>#<id> loads the chapter with the section');
 
-    // ── a cross-chapter ref routes to its OWNING chapter + section and mounts it ───────
+    // ── a cross-chapter cross-reference routes to its OWNING chapter + section and mounts it ───────
     goto(dom, '?chapter=counting-elephants', '#fig:transect');
     assert.ok(root.innerHTML.includes('id="fig:transect"'),
       'the cross-chapter route mounts chapter 1 (the owner) — the figure is present');
     assert.ok(root.innerHTML.includes('Counting Elephants'),
       'the owning chapter (Counting Elephants) is the one mounted');
-    console.log('PASS: L2 — a cross-chapter ref routes to its owning chapter + section and mounts it');
+    console.log('PASS: L2 — a cross-chapter cross-reference routes to its owning chapter + section and mounts it');
 
     // ── graceful fallback: a bare section hash with NO chapter resolves to its owning chapter ──
     goto(dom, '?', '#fig:transect');

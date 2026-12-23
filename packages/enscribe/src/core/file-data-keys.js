@@ -56,7 +56,7 @@ export const ENSCRIBE_COUNTER_RESET_SCOPE = 'enscribeCounterResetScope';
 // a Map(anchor -> { number, title, type }) read off the numbered tree + the
 // numbering registry (ENSCRIBE_REGISTRY) by harvestXrefRegistry(). It is a
 // READ-ONLY product of the global pass for the per-chapter render / L3 preview
-// layer (a cross-chapter ref whose target chapter was never rendered still has its
+// layer (a cross-chapter cross-reference whose target chapter was never rendered still has its
 // number+title here). Built from numbering's output — never re-numbered.
 export const ENSCRIBE_XREF_REGISTRY      = 'enscribeXrefRegistry';
 // S1 (#246): the website navigation model — the ordered page/group tree built by

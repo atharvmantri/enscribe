@@ -158,8 +158,8 @@ const childrenOf = (node) => (Array.isArray(node?.content) ? node.content : (Arr
 /**
  * The title element of a section or book part — a DIRECT `<tag>-title` child for a section, one inside
  * the synthesized `<meta>` for a book part — or null (and null for any other node). The one reader
- * every surface uses: numbering's stamp and its unnumbered-ref title, the book scaffold (rails, page
- * stems, page titles), and the cross-ref registry.
+ * every surface uses: numbering's stamp and the title a cross-reference shows for an unnumbered heading, the book scaffold (rails, page
+ * stems, page titles), and the cross-reference registry.
  */
 export function findTitleNode(node) {
   const titleTag = TITLE_TAGNAME_MAP.get(node?.tagname);

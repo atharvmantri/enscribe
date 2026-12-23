@@ -40,12 +40,12 @@ Every page should carry a `<meta>` title, so tier 3 is a rare fallback, not a no
 Slugs are **unique site-wide**, but a collision **never blocks the build** — the always-render rule
 governs here (the decision in `notes/decisions.md`, "Always renders — never block the build on an
 error"; the mechanics in `notes/specs/principles.md`), exactly as it governs tag-errors and unresolved
-refs:
+cross-references and citations:
 - Two slugs **derived** from a title (tier 2 or 3) that collide are **uniquified** — a suffix is
   appended so both pages still get working URLs — with a **warning**.
 - A **hard duplicate** the engine can't cleanly resolve — two pages **pinned** to the same explicit
   `<meta slug>` — is **not** a build error. The engine does not silently rename a pinned identity;
-  instead whatever **depends** on that slug (an `<a {slug}>` link, a cross-ref, a menu item) **warns and
+  instead whatever **depends** on that slug (an `<a {slug}>` link, a cross-reference, a menu item) **warns and
   does not resolve** (a visible `??…??`-style marker, like an unresolved `<xref>` / `<cite>`), while the
   **page itself still renders and the build completes**.
 
@@ -100,7 +100,7 @@ Per **Always renders** (`notes/decisions.md`), every item below surfaces visibly
 location *and* in the console / CLI log — and **none halts the build**:
 - Duplicate slug → **never a build error**. The resolver still wants a unique slug → page map, so a
   *derived* collision is **uniquified** with a **warning**; a *pinned* duplicate (the same explicit
-  `<meta slug>` on two pages) leaves the dependent link / ref / menu-item **unresolved with a warning**,
+  `<meta slug>` on two pages) leaves the dependent link / cross-reference / menu-item **unresolved with a warning**,
   the pages themselves still rendering.
 - `<a {slug}>` with no matching page → the link **degrades, text-preserving**: the authored label stays
   (so the sentence still reads as prose), the live `href` is dropped, and the link carries the
