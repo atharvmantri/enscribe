@@ -195,11 +195,15 @@ a language.
 
 `DESIGN.md`, which the Design page copies, names the same languages on its fences.
 
-**The check.** `docs-gen/check-code-languages.mjs`, in `docs:check`, reads each page with the
-gate's own lift (`liftToCanonicalMdast`), as the check of example pairs does. In the lift, every
-spelling of a box is one `code-block` node. The check asks each box's language as the gate reads
-it (`languageOf`: the argument the vocabulary marks `role: language`), and fails on a box that has
-none. Its message names the page, the line and the box's first line. The check keeps no list of
+**The check.** `docs-gen/check-code-languages.mjs`, in `docs:check`, reads each page as the page
+itself reads it: with the reading stage (`readSource`), as the check of signs does. It does not use
+the lift, which reads a tag's words with a reader of its own, in which an indented line is code
+(#486): on the site's main file, whose `<meta>` and `<nav>` are indented, the lift sees two boxes
+that the page does not have. The check asks each box's language as the gate reads it: for
+`<code-block>` and the code sign, the argument the vocabulary marks `role: language`
+(`languageOf`); for a Markdown fence, its first line read as the code sign's opener
+(`fenceLanguage`); an indented code block has none. It fails on a box that names no language, and
+its message names the page, the line and the box's first line. The check keeps no list of
 languages: whether a word names the right language is for the person who writes or reviews the
 page.
 
