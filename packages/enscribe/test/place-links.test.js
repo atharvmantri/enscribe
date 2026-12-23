@@ -83,6 +83,14 @@ test('a live book: a link to a place in another chapter goes to that chapter\'s 
   assert.deepEqual(resolveRoute('', '#row-two', model), { cover: false, index: two, anchor: 'row-two' });
 });
 
+test('in a minipage, a link to a place of the box is renamed with it and lands; one to the page is checked as any link', () => {
+  const r = render('<# #sec:start | Start #>\n\n<minipage #mp:t>\n<a href=#section-2 | jump to Section 2>, <a href=#sec:start | the start> and <a href=#sec:gone | gone>.\n\n<section #section-2 | Section 2>\n</minipage>\n');
+  assert.match(r.main, /<a href="#mp-t-section-2">jump to Section 2<\/a>/, r.main);
+  assert.match(r.main, / id="mp-t-section-2"/, 'the box renamed its id, and the link with it');
+  assert.match(r.main, /<a href="#sec:start">the start<\/a>/, 'a link to a place of the page stays as written');
+  assert.deepEqual(r.said.map((w) => w.match(/`#([^`]+)`/)[1]), ['sec:gone'], JSON.stringify(r.said));
+});
+
 test('a cross-reference keeps its own warning and is not counted here', () => {
   const r = render('See <xref @fig:none>.\n');
   assert.deepEqual(r.said, []);
