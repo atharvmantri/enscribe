@@ -71,18 +71,26 @@ What Enscribe does with each Markdown form an author is likely to type is stated
 data module `packages/enscribe/src/core/markdown-forms.js`. The forms come from CommonMark, from GitHub's additions
 and from Pandoc's, and include the HTML tags an author types in Markdown. Reading Markdown is the parser's work, and
 the tips (below) are said in a browser too, so the rows belong to the engine, as the table of math environments
-does (`core/math-environments.js`). Three things read them:
+does (`core/math-environments.js`). Four things read them:
 
 - **the guard** (`packages/enscribe/test/markdown-forms.test.js`), which renders each row's example alone and
   holds what happens to the row;
 - **the docs generator**, which writes the Authoring Guide's chapter "What Markdown works" from them
   (`documentation.md`, the page table), and every line of a generated page that names an element's Markdown form:
   the "Markdown:" line of its Registers list in the Enscribe vocabulary, the "Produced by" line in the eHTML
-  vocabulary, and the "Compiles to" line in the Authoring Guide. An element's form is the "You type" words of the
-  first row, in the table's order, that works, is written in Markdown (not an HTML tag), is not ruled to change, and
-  whose examples the gate makes into that one tag of the vocabulary. The tags the gate makes of a row's examples are said by one function (`tagsOfRow`, the
-  gate's lift handed to it), which the coverage generator asks too, so the two cannot disagree;
+  vocabulary, and the "Compiles to" line in the Authoring Guide;
+- **the coverage generator** (`test/coverage/gen-spec-data.mjs`), which counts a tag as read from Markdown when the
+  gate makes it of a row the language reads: a row that works, is written in Markdown (not an HTML tag) and is not
+  ruled to change;
 - **the tips**, whose words are in the rows.
+
+An element's form, on its pages, is the "You type" words of the first row, in the table's order, that the language
+reads and whose examples the gate makes into that one tag of the vocabulary. One function says it
+(`markdownFormOf`), and the docs generator and its test ask it. It stops with an error when a tag that the coverage
+counts has no row that makes it alone, and names the rows that make it with others. The remedy is a row of its own
+for the tag, as the mathematics in the line and on a line of its own have. So every tag the coverage counts as read
+from Markdown has its form named on its pages, and the coverage and the pages cannot disagree. The tags the gate
+makes of a row's examples are said once (`tagsOfRow`, with the gate's lift handed to it), for both.
 
 A row says what Enscribe does today, not what it should do. When Enscribe changes, the guard fails, and the same
 commit changes the row, so the rows keep no list of known failures. Each row names:
