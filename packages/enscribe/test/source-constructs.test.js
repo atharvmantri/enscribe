@@ -72,6 +72,8 @@ export async function run() {
     ['an escaped < begins nothing', 'A \\<b | x> b', []],
     // What the review found (each the parser's reading, by a probe of it).
     ['#810: an opening that ends its line inside a sentence holds the words up to its closer', 'This is the <em>\nimportant</em> point.', ['<em>', '</em>']],
+    ['#812: code in its long form in a tag\'s words, closed on its line: a > in it is code', 'Text<note | see <code>a > b</code> here> after.', ['<note |', '<code>', '</code>', '>']],
+    ['#812: a tag in backticks is quoted, so two footnotes on a line stay two', 'Text<note | The `<code>` element.> more<note | Close with `</code>`.> end.', ['<note |', '>', '<note |', '>']],
     ['an opening alone on its line ends at a closer that begins a line', '<aside>\nSome words.</aside>\n\nAfter.', ['<aside>']],
     ['in a quotation, a line\'s own > is the quotation\'s', '> A <b | bold\n> words> end', ['<b |', '>']],
     ['an opening over two lines of a quotation', '> A quote <cite @key, p. 3;\n> @other> ends.', ['<cite @key, p. 3;\n> @other>']],
@@ -107,7 +109,7 @@ export async function run() {
   ]) {
     assert.deepEqual(marks(text), want, what);
   }
-  console.log('PASS: source-constructs — 61 cases: each tag\'s opening and closer where the parse puts them');
+  console.log('PASS: source-constructs — 63 cases: each tag\'s opening and closer where the parse puts them');
 
   // ── Each part by its kind ──
   const OPENING = new Set(['bracket', 'tag-name', 'sign', 'id', 'class', 'flag', 'setting-name', 'setting-value', 'reference-key', 'format-word', 'address', 'bar']);
