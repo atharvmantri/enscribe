@@ -27,8 +27,9 @@
 // and writeFile() writes it through `enscribe lower`'s own step (rewriteSource) as its last step, so a
 // generated page is what `enscribe lower` writes for it. No template writes a sign itself.
 //
-// Source of record for markdown idioms is notes/specs/idioms.md (NOT the element prose,
-// which drifted — audit D1/D2): `**`→<b>, `*`/`_`→<i>, `~~`→<s>.
+// What Enscribe does with each Markdown form is stated in the rows of packages/enscribe/src/core/markdown-forms.js
+// (notes/specs/idioms.md, "The rows"; NOT the element prose, which drifted — audit D1/D2): the chapter "What Markdown
+// works" reads them. MARKDOWN_IDIOMS below is still a copy of three of them, for the Registers lists.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 // The disposition tables (#491, notes/specs/interchange.md): the "What translates" page and the
@@ -44,6 +45,8 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/xref-prefixes';
+// What Enscribe does with each Markdown form, for the chapter "What Markdown works" (#817).
+import { MARKDOWN_FORMS } from '@enscribejs/enscribe/core/markdown-forms';
 // The word that marks an example as Enscribe, for the page's colours (#17).
 import { ENSCRIBE_LANGUAGE } from '@enscribejs/enscribe/core/dsl-registry';
 import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
@@ -77,7 +80,8 @@ const FAMILY_ORDER = [
   ['structural-scaffolding',   'Structural scaffolding',   'structural-scaffolding'],
 ];
 
-// Markdown idioms — source of record notes/specs/idioms.md §"the visual tags".
+// Markdown idioms for the Registers lists: a copy of three of the rows of Markdown forms (core/markdown-forms.js:
+// bold, italic, strikethrough), kept by hand until the lists read the rows (found in markdown-works, #817).
 const MARKDOWN_IDIOMS = { b: '`**…**`', i: '`*…*` (or `_…_`)', s: '`~~…~~`' };
 
 // A one-line family intro for each surface's chapter opener.
@@ -263,7 +267,7 @@ const DOCS_EXAMPLE_LIBRARY = `<data>
 </library>
 </data>`;
 
-// The Registers list: canonical tag, markdown idiom (source: idioms.md), aliases.
+// The Registers list: canonical tag, markdown idiom (MARKDOWN_IDIOMS, above), aliases.
 function registersLines(name) {
   const lines = ['- Canonical: ' + code('<' + name + '>')];
   if (MARKDOWN_IDIOMS[name]) lines.push('- Markdown: ' + MARKDOWN_IDIOMS[name]);
@@ -799,6 +803,40 @@ function buildConfigOptionsEmd() {
   return out;
 }
 
+// The chapter "What Markdown works" (#817; documentation.md, the page table): what Enscribe does with each Markdown
+// form an author is likely to type, read from the one list of them (core/markdown-forms.js), which a guard holds
+// (packages/enscribe/test/markdown-forms.test.js), so the page says only what Enscribe does. Four groups, each a
+// table of what the author types and what happens; a row a ruling will change says so, with the ruling's issue.
+// The paragraph above the tables is Ariel's to write (reply 40): until he writes it, a plain sentence stands there.
+const MARKDOWN_WORKS_PARAGRAPH = 'This chapter shows what Enscribe does with each Markdown form an author is likely to type.';
+const MARKDOWN_WORKS_GROUPS = [
+  { id: 'works', title: 'Works', has: (row) => row.happens === 'works' && !row.ruled },
+  { id: 'ruled', title: 'Works today, and a ruling will change it', has: (row) => row.happens === 'works' && row.ruled },
+  { id: 'differs', title: 'Works differently', has: (row) => row.happens === 'differs' },
+  { id: 'as-typed', title: 'Shown as typed', has: (row) => row.happens === 'as-typed' },
+];
+// A row's tip, as the run says it for the row's first example: its words in Markdown, from the message itself, so the
+// page shows exactly what the run says (the guard holds the run to the row).
+function tipOfRow(row) {
+  const proc = buildDocumentPipeline({ assetsDir: DOCS });
+  const file = proc.processSync(new VFile({ value: row.type[0].endsWith('\n') ? row.type[0] : `${row.type[0]}\n` }));
+  const said = file.messages.find((m) => m.tip === row.tip);
+  if (!said) throw new Error(`generate-docs: "What Markdown works": the run says no tip "${row.tip}" for the row "${row.id}"`);
+  return said.markdown;
+}
+function buildMarkdownWorksEmd() {
+  const happens = (row) => esc(row.says) + (row.ruled ? `. A ruling will change it (#${row.ruled}).` : '')
+    + (row.tip ? `. The run says: ${esc(tipOfRow(row))}` : '');
+  let out = '<section #sec:markdown-works | What Markdown works>\n\n' + MARKDOWN_WORKS_PARAGRAPH + '\n\n';
+  for (const group of MARKDOWN_WORKS_GROUPS) {
+    const rows = MARKDOWN_FORMS.filter(group.has);
+    if (!rows.length) throw new Error(`generate-docs: "What Markdown works" has no row for the group "${group.title}"`);
+    out += `<sub-section #sec:markdown-works-${group.id} | ${group.title}>\n\n`;
+    out += mdTable(['You type', 'What happens'], rows.map((row) => [esc(row.shown), happens(row)])) + '\n';
+  }
+  return linkIssues(out, siteRepository()).page;
+}
+
 // #447: generated STANDALONE chapters — generator-emitted pages that are not family chapters, spliced
 // into a surface's nav order after a named sibling (`after`, a chapter fslug) so each sits beside the
 // teaching it backs. The <config> options reference is the one member: as the Declarations & metadata
@@ -810,6 +848,8 @@ const GENERATED_CHAPTERS = {
   'authoring-guide': [
     { after: 'declarations-and-metadata', fslug: 'config-options', title: 'Config options',
       content: buildConfigOptionsEmd() },
+    { after: 'primary-prose', fslug: 'what-markdown-works', title: 'What Markdown works',
+      content: buildMarkdownWorksEmd() },
   ],
 };
 

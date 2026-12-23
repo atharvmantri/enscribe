@@ -1,6 +1,8 @@
 ---
 semantic_role: figure
 html_name: emd-fig
+html_counterparts:
+  img: { what: a picture, write: "<fig src={src} | …>" }
 category: frameables
 id_prefix: fig
 semantic_family: exhibit

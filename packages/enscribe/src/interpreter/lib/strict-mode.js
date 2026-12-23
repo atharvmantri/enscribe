@@ -35,6 +35,7 @@ import { languageParser } from './content-model.js';
 import { isEnscribeTag } from '../../core/tag.js';
 import { ENSCRIBE_STRICT_MODE, ENSCRIBE_STRICT_ASSEMBLED } from '../../core/file-data-keys.js';
 import { hasMasterSrcEntries } from '../../master-document/assemble.js';
+import { markdownFormsIn, tipOfMark } from './markdown-finder.js';
 
 // micromark CommonMark construct names for the markdown register (verified to
 // disable cleanly while leaving the enscribe extension's tags/sigils intact).
@@ -222,32 +223,17 @@ function isFaithfulReparse(reparsedTree, source) {
 // start of a line (a block start, since the registers-off parse left `# `, `> `,
 // `- ` and `<# … #>` etc. as literal leading text).
 
-// emphasis `*…*`, inline code `` `…` ``, link `[…](…)` and image `![…](…)`. The optional leading
-// `!` flags the image form too (#317/2-F): it is markdown sugar with a canonical equivalent
-// (`<fig>` / `<img>`), so it belongs in the would-be-markdown flag set exactly like a link. The `!`
-// is only consumed when immediately followed by a `[…](…)`, so a bare `!` in prose is never flagged.
-// A GFM footnote REFERENCE `[^1]` (#407): not an enscribe idiom, always literal,
-// canonical replacement `<note>` / `<^ …>`. Flagged inline like a markdown link.
-// Distinct from the link pattern (which requires a trailing `(…)`) and from a
-// `[label]` link-reference (which has no leading `^`).
-const INLINE_MD_SRC = '\\*[^*\\n]+\\*|`[^`\\n]+`|!?\\[[^\\]\\n]+\\]\\([^)\\n]+\\)|\\[\\^[^\\]\\n]+\\]';
-// sigil tags `<# … #>` / `<$ … $>` / `` <` … `> `` and the `<->` / `<*>` item
-// markers — flagged only in canonical mode (where the sigil register is off too).
-// `<li>` is canonical and never matched here.
-const SIGIL_SRC = '<#+[^\\n]*?#+>|<\\$+[^\\n]*?\\$+>|<`+[^\\n]*?`+>|<->|<\\*>|<\\^[^\\n]*?>';
-const INLINE_MD = new RegExp(`(${INLINE_MD_SRC})`, 'g');
-const INLINE_MD_SIGIL = new RegExp(`(${INLINE_MD_SRC}|${SIGIL_SRC})`, 'g');
-// leading heading / quote / bullet / ordered-list markers, plus a line-start
-// definition marker `[label]: ` — a GFM footnote definition `[^1]: …` or a
-// reference-link definition `[label]: url` (#407): both are always-literal
-// non-idioms whose canonical form is `<note>` / `<^ …>` / `<a>`. Anchored per line.
-const LEADING_MD = /^(\s*(?:#{1,6}|>|[-+*]|\d+\.|\[[^\]\n]+\]:)\s)/;
+// The patterns are the one finder's (lib/markdown-finder.js; #817): it says what Markdown form, or what sign in a
+// canonical document, stands where in a line, and the tips ask it too. A mark's hover text is the tip of its form
+// for the four forms no register reads (a link, a picture, a footnote, a link named on its own line); every other
+// mark keeps today's words.
+const MARK_TITLE = 'looks like markdown or a sigil — use a canonical tag';
 
-function flagSpan(text) {
+function flagSpan(text, title) {
   return {
     type: 'element',
     tagName: 'md-flag',
-    properties: { title: 'looks like markdown or a sigil — use a canonical tag' },
+    properties: { title },
     children: [{ type: 'text', value: text }],
   };
 }
@@ -262,36 +248,27 @@ function flagSpan(text) {
  * preserved as their own text segments so the rendered text is unchanged.
  *
  * @param {string} value
- * @param {RegExp} inlineRe - the inline pattern set (markdown, or markdown+sigil)
+ * @param {boolean} signs - whether signs are marked too (a canonical document)
  */
-function flagText(value, inlineRe) {
+function flagText(value, signs) {
   const out = [];
   let flagged = false;
   for (const segment of value.split(/(\n)/)) {
     if (segment === '') continue;
     if (segment === '\n') { out.push({ type: 'text', value: '\n' }); continue; }
-    let rest = segment;
-    const lead = rest.match(LEADING_MD);
-    if (lead) {
-      out.push(flagSpan(lead[1]));
-      rest = rest.slice(lead[1].length);
-      flagged = true;
-    }
     let last = 0;
-    let m;
-    inlineRe.lastIndex = 0;
-    while ((m = inlineRe.exec(rest)) !== null) {
-      if (m.index > last) out.push({ type: 'text', value: rest.slice(last, m.index) });
-      out.push(flagSpan(m[0]));
-      last = m.index + m[0].length;
+    for (const form of markdownFormsIn(segment, { signs })) {
+      if (form.from > last) out.push({ type: 'text', value: segment.slice(last, form.from) });
+      out.push(flagSpan(form.text, tipOfMark(form, segment) ?? MARK_TITLE));
+      last = form.to;
       flagged = true;
     }
-    if (last < rest.length) out.push({ type: 'text', value: rest.slice(last) });
+    if (last < segment.length) out.push({ type: 'text', value: segment.slice(last) });
   }
   return flagged ? out : null;
 }
 
-function walkFlag(node, inVerbatim, inlineRe) {
+function walkFlag(node, inVerbatim, signs) {
   const kids = node.children;
   if (!Array.isArray(kids)) return;
   for (let i = 0; i < kids.length; i++) {
@@ -302,11 +279,11 @@ function walkFlag(node, inVerbatim, inlineRe) {
         c.tagName === 'code' || c.tagName === 'pre' || c.tagName === 'script' ||
         c.tagName === 'style' || c.tagName === 'inline-math' || c.tagName === 'display-math' ||
         c.tagName === 'md-flag';
-      walkFlag(c, inVerbatim || skip, inlineRe);
+      walkFlag(c, inVerbatim || skip, signs);
       continue;
     }
     if (c.type !== 'text' || inVerbatim) continue;
-    const replaced = flagText(c.value, inlineRe);
+    const replaced = flagText(c.value, signs);
     if (replaced) {
       kids.splice(i, 1, ...replaced);
       i += replaced.length - 1;
@@ -323,5 +300,5 @@ function walkFlag(node, inVerbatim, inlineRe) {
  * @param {'sigil'|'canonical'} mode - canonical adds the sigil patterns
  */
 export function flagStrictText(hast, mode) {
-  walkFlag(hast, false, mode === 'canonical' ? INLINE_MD_SIGIL : INLINE_MD);
+  walkFlag(hast, false, mode === 'canonical');
 }

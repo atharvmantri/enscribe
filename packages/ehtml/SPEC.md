@@ -128,6 +128,23 @@ shorthand name, every kind but `glossary` and `other` to having its HTML name, a
 the engine's `test/html-names.test.js` holds a name with no hyphen to being HTML's own element, which a
 browser's parser keeps whole, and an `emd-` name to being a custom element name.
 
+### The HTML tags an element stands for (the `html_counterparts` field)
+
+An author who knows HTML types `<img>`, `<h1>` or `<ul>`, which Enscribe does not read. Where Enscribe has its own
+tag for the same thing, that element's file names the HTML tags it stands for, and the words a tip needs
+(`notes/specs/idioms.md`, "What the run says where a form is not read", #817). `fig` declares `img`, and
+`section`, `sub-section` and `sub-sub-section` declare `h1`, `h2` and `h3`:
+
+```yaml
+html_counterparts:
+  img: { what: a picture, write: "<fig src={src} | …>" }
+```
+
+`what` is the plain name of what the tag is for, and `write` is the form to write, in which `{src}` stands for the
+HTML tag's `src` and `{words}` for its words. The run reads the field when a tag is unknown, and its message ends
+with the tip: "unknown tag `<img>`. Enscribe's tag for a picture is `<fig>`: `<fig src=x.png | …>`." No code names
+an HTML tag. `<ul>` and `<ol>` get their tip when `<list>` has an entry of its own (#873): today it has none.
+
 ### What an attribute or a tag's words hold in HTML (`html_key`, `html_words`)
 
 Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. Two elements write in HTML what the
