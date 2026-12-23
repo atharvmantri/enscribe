@@ -2299,7 +2299,9 @@ stay as typed, as Quarto shows them.
   gives. The run says so once for each chunk, and names the chunk by its label and the
   line the caption is written on. That line is the chunk's first line for a caption in
   its header (`fig.cap=paste(…)`), and the option's own line for a caption in its option
-  lines (`#| fig-cap: !expr paste(…)`). A chunk with no label is named by its line alone.
+  lines (`#| fig-cap: !expr paste(…)`). A chunk with no label is named by its line alone,
+  and a chunk whose line is not known (its code is not found in the file, or its option
+  lines are one YAML map in braces) by its label alone.
   Pandoc's tree holds no lines, so the importer notes each such caption where it reads
   the file, as it notes option lines YAML cannot read ("Code cells"): an entry of the
   run's log, `CellCaptionCode`, for each chunk that `bookdown-figure-chunk` makes a figure

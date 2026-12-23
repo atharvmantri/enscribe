@@ -166,6 +166,14 @@ export function run_tests() {
     assert.match(emd, /<``` \.cell r options='ev, fig\.cap=paste\("Not", "drawn"\), eval=F' \|/, emd);
     assert.deepEqual(unreached(emd), [], emd);
   });
+  // Found while building: option lines written as one YAML map in braces give the caption no line of its own; the chunk is
+  // named by its label alone, and the import goes on.
+  check('R Markdown: a caption written as R code in option lines that are one map in braces is said with no line', true, () => {
+    const { code, emd, said } = imported({ 'm.Rmd': [...FRONT, '```{r}', '#| {label: fig-flow, fig-cap: !expr cap}', 'plot(1)', '```', ''].join('\n') }, 'm.Rmd');
+    assert.equal(code, 0, said);
+    assert.match(said, new RegExp(`${LINE}: \`fig-flow\`\\.`), said);
+    assert.match(emd, /<fig #fig:flow>/, emd);
+  });
   check('Quarto: the same text in a .qmd is read as before', true, () => {
     const { code, emd, said } = imported({ 'c.qmd': computed }, 'c.qmd');
     assert.equal(code, 0, said);
