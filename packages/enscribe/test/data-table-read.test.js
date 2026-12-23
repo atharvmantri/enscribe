@@ -284,9 +284,9 @@ test('review 6 — a flag shows the run\'s words on the page: smart typography l
 test('review 10 — a table with a src= and words of its own says the words are not shown', () => {
   const r = render('<table src="h.csv">\n<tr><td>North</td></tr>\n</table>\n', { files: { 'h.csv': 'a,b\n1,2\n' } });
   assert.deepEqual(r.tables[0].rows, [['1', '2']], 'the rows src= names');
-  saidTwice(r, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `caption="…"`.');
+  saidTwice(r, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `<caption | …>` first in its words, or `caption="…"`.');
   const bar = render('<table #tab:a src=yields.csv | Yields from a file.>\n', { files: { 'yields.csv': 'a,b\n1,2\n' } });
-  saidTwice(bar, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `caption="…"`.');
+  saidTwice(bar, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `<caption | …>` first in its words, or `caption="…"`.');
 });
 test('review 11 — JSON that holds only empty rows holds no rows', () => {
   saidTwice(render('<table json>\n[[]]\n</table>\n'), 'Table: the table holds no rows.');

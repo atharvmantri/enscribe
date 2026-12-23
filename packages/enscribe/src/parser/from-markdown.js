@@ -264,8 +264,9 @@ function exitEnscribeTag(token) {
     const values = valuePlacesOf(parsed.constructs ?? [], record, shift)
     if (values) node.valuePlaces = values
     if (shift) node.constructs.unshift({ kind: 'sign', start: placeAt(record, 0), end: endAt(record, 2) })
-    // Set contentHandler for all short-form tags (named and sigil). The grammar
-    // doesn't call getContentHandler; we do it here, mirroring the long-form path.
+    // Set contentHandler for all short-form tags (named and sigil). The grammar does not set it on the
+    // nodes it makes (it asks the registry only whether a nested long form is read whole, #812); we do it
+    // here, mirroring the long-form path.
     if (node.tagname) {
       node.contentHandler = getContentHandler(node.tagname)
       // isOpaqueContent: false for default-handler tags (prose, will be recursively
