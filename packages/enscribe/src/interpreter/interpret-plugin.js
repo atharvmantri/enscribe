@@ -26,7 +26,7 @@ import { mapAttributes } from '../core/map-attributes.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { htmlEmit, aggregateHtmlProps } from './lib/html-emit.js';
 import { warnUnknownTag, warnHandlerError } from './lib/errors.js';
-import { counterpartTip, tipText, sayTip } from '../core/markdown-forms.js';
+import { counterpartTip, tipText, sayTip, firstTip } from '../core/markdown-forms.js';
 // Suppressed apparatus — derived from the apparatus set (the single source — F13).
 import { SUPPRESSED_APPARATUS } from './lib/apparatus-allowlists.js';
 // HANDLER_REGISTRY (the host/role dispatch table) is derived from its registration
@@ -85,13 +85,6 @@ const INTERNAL_REGISTRY = new Map([
 // in the same process; safe because VOCABULARY is frozen and read-only.
 const vocabulary = new Map(Object.entries(VOCABULARY));
 
-/**
- * Factory that produces a custom handler for the 'enscribeTag' node type.
- * Returns a function suitable for passing to toHast's `handlers` option.
- *
- * @param {object} [opts] - interpreter options (e.g. { assetsDir })
- * @returns {(state: object, node: object) => object|null}
- */
 /** A tag's words as plain text: its text kept as written, or the text of what it holds. */
 function wordsOf(node) {
   if (typeof node.content === 'string') return node.content;
@@ -100,6 +93,13 @@ function wordsOf(node) {
   return out;
 }
 
+/**
+ * Factory that produces a custom handler for the 'enscribeTag' node type.
+ * Returns a function suitable for passing to toHast's `handlers` option.
+ *
+ * @param {object} [opts] - interpreter options (e.g. { assetsDir })
+ * @returns {(state: object, node: object) => object|null}
+ */
 export function createEnscribeTagHandler(opts = {}) {
   // #412: when the per-compile factory call supplies the vfile (index.js's
   // compileToHtml has it in scope), the unknown-tag / handler-error warnings join
@@ -126,11 +126,12 @@ export function createEnscribeTagHandler(opts = {}) {
     if (!vocab) {
       // #817: an HTML tag Enscribe has a tag of its own for ends its warning with the tip (the vocabulary's
       // `html_counterparts`); any other keeps today's words.
-      const tag = { tagname: node.tagname, kwargs: node.kwargs, words: wordsOf(node) };
-      const counterpart = counterpartTip(tag, { plain: false });
-      if (counterpart && opts.file?.message) {
+      // With the run's file, a tag's first warning in the file carries the tip; a later one keeps today's words.
+      const counterpart = opts.file?.message && firstTip(opts.file, `html-tag:${node.tagname}`)
+        ? counterpartTip({ tagname: node.tagname, kwargs: node.kwargs, words: wordsOf(node) }, { plain: false }) : null;
+      if (counterpart) {
         sayTip(opts.file, 'html-tag', tipText('html-tag', { tag: node.tagname, counterpart }, { plain: false }), node, 'enscribe:unknown-tag');
-      } else if (!say(counterpart ? tipText('html-tag', { tag: node.tagname, counterpart: counterpartTip(tag) }) : `unknown tag <${node.tagname}>`, node, 'unknown-tag')) {
+      } else if (!say(`unknown tag <${node.tagname}>`, node, 'unknown-tag')) {
         warnUnknownTag(node.tagname);
       }
       return makeUnknownElement(state, node);

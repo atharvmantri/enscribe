@@ -1,23 +1,32 @@
-// The one finder of Markdown forms in the page's words (#817; notes/specs/idioms.md, "What the run says where a form
-// is not read"; strict-mode.md, "The patterns are the one finder's").
+// The one finder of Markdown forms in the author's words (#817; notes/specs/idioms.md, "What the run says where a
+// form is not read"; strict-mode.md, "The patterns are the one finder's").
 //
-// It says what Markdown form stands where in a line of text. Two things ask it: the strict lint, which marks every
-// form a strict document does not read (strict-mode.js), and the tips, which the run says in every mode for the four
-// forms no register reads: a link, a picture, a footnote, and a link named on its own line. The patterns are the
-// lint's, moved here so that there is one set of them. The finder reads the page after it was read and changes
-// nothing in it. Code, mathematics and literal text are not read (the walk below skips them, as the lint does).
+// It says what Markdown form stands where in a line of text. Two things ask it: the strict lint, which marks on the
+// page every form a strict document does not read (strict-mode.js), and the tips, which the run says in every mode
+// for the four forms no register reads: a link, a picture, a footnote, and a link named on its own line. The
+// patterns are the lint's, moved here so that there is one set of them, and widened so that a link's words may hold
+// one bracketed pair (a picture in a link) and its address one pair of parentheses.
 //
-// In the default mode an address inside `[my site](https://example.com)` has already been made a link, so the page
-// holds the line in three pieces. The tips read a run of an element's pieces as one text, taking an address that was
-// made a link as the address typed; they then find the form in the source, from where the run begins, so a tip
-// quotes what the author typed.
+// The tips read the gate's tree (sayMarkdownTips, called by the gate after its rules), where the author's words stand
+// as the reading read them: before the page adds its typography and its copies of the words (a contents list, a
+// margin note). In the default mode an address inside `[my site](https://example.com)` has already been made a link,
+// and an emphasis inside the brackets is a tag: the finder reads a run of a block's words as one text, an address made
+// a link as the address typed and an inline tag by its words. Nothing in code, mathematics, raw HTML or literal text
+// is read. A message names the node it is about, and stands at the form's own place where the text node holds its
+// characters as typed (its escapes counted from the parse's record); no step reads the file's text by position.
 
-import { tipText, sayTip } from '../../core/markdown-forms.js';
+import { VOCABULARY } from '@enscribejs/ehtml';
+import { tipText, sayTipOnce } from '../../core/markdown-forms.js';
 
+// A link's words, which may hold one bracketed pair; its address, which may hold one pair of parentheses; its title.
+const WORDS = '(?:[^\\[\\]\\n]|\\[[^\\[\\]\\n]*\\])+';
+const ADDRESS = '(?:[^()\\s]|\\([^()\\s]*\\))+';
+const TITLE = '(?:\\s+(?:"[^"\\n]*"|\'[^\'\\n]*\'|\\([^()\\n]*\\)))?';
+const LINK_SRC = `!?\\[${WORDS}\\]\\(\\s*${ADDRESS}${TITLE}\\s*\\)`;
 // Inline forms: emphasis, a code, a link or a picture, a footnote's reference. A link needs a bracket followed at once
 // by `(…)`, and a footnote `[^…]`, so `[1]`, `[sic]` and `[see p. 3]` are no form. The `!` is taken only before a
 // `[…](…)`, so a bare `!` in prose is no form.
-const INLINE_SRC = '(?<emphasis>\\*[^*\\n]+\\*)|(?<code>`[^`\\n]+`)|(?<link>!?\\[[^\\]\\n]+\\]\\([^)\\n]+\\))|(?<footnote>\\[\\^[^\\]\\n]+\\])';
+const INLINE_SRC = `(?<emphasis>\\*[^*\\n]+\\*)|(?<code>\`[^\`\\n]+\`)|(?<link>${LINK_SRC})|(?<footnote>\\[\\^[^\\]\\n]+\\])`;
 // The signs, found only in a canonical document, where the sign register is off too. `<li>` is canonical and never
 // matched here.
 const SIGIL_SRC = '(?<sigil><#+[^\\n]*?#+>|<\\$+[^\\n]*?\\$+>|<`+[^\\n]*?`+>|<->|<\\*>|<\\^[^\\n]*?>)';
@@ -54,19 +63,26 @@ export function markdownFormsIn(line, { atLineStart = true, signs = false } = {}
   return forms;
 }
 
-/**
- * A link's or a picture's words and address, from what was typed: `[words](address "title")`. The page's words have
- * its typography, so a title's quotes may be curled.
- */
+/** A link's or a picture's words and address, from what was typed: `[words](address "title")`. */
+const LINK_PARTS = new RegExp(`^!?\\[(${WORDS})\\]\\(\\s*(${ADDRESS})${TITLE}\\s*\\)$`);
 function linkParts(typed) {
-  const m = /^!?\[([^\]\n]+)\]\(\s*(\S+?)(?:\s+(?:"[^"]*"|“[^”]*”|'[^']*'|‘[^’]*’|\([^)]*\)))?\s*\)$/.exec(typed);
+  const m = LINK_PARTS.exec(typed);
   return m ? { words: m[1], address: m[2] } : null;
 }
 
 /** The address a definition line names, if it goes on with one: `[site]: https://example.com`. */
 function definitionAddress(line) {
-  const m = /^\s*\[[^\]\n]+\]:\s+(<?)(\S+?)\1(?:\s|$)/.exec(line);
-  return m && /^(?:https?:\/\/|www\.|mailto:)/i.test(m[2]) ? m[2] : null;
+  const m = /^\s*\[[^\]\n]+\]:\s+(\S+)/.exec(line);
+  return m && /^(?:https?:\/\/|www\.|mailto:)/i.test(m[1]) ? m[1] : null;
+}
+
+/** The author's words as Enscribe reads them inside a short form: a `\` and a `>` escaped (escape-rules-spec.md). */
+const inForm = (words) => String(words).replace(/[\\>]/g, (c) => `\\${c}`);
+
+/** The fields a link's or a picture's tip is filled with, from what was typed. */
+function linkFields(typed) {
+  const parts = linkParts(typed);
+  return parts && { typed, words: inForm(parts.words), address: inForm(parts.address) };
 }
 
 /**
@@ -79,119 +95,156 @@ function definitionAddress(line) {
  */
 export function tipOfMark(form, line) {
   if (form.kind === 'link' || form.kind === 'picture') {
-    const parts = linkParts(form.text);
-    return parts ? tipText(form.kind, { typed: form.text, ...parts }) : null;
+    const fields = linkFields(form.text);
+    return fields ? tipText(form.kind, fields) : null;
   }
   if (form.kind === 'footnote') return tipText('footnote-alone', { typed: form.text });
   if (form.kind === 'definition') {
     const label = DEFINITION.exec(form.text)[1];
     if (label.startsWith('^')) return tipText('footnote-alone', { typed: `[${label}]` });
     const address = definitionAddress(line);
-    return address ? tipText('named-link', { typed: line.trim(), address }) : null;
+    return address ? tipText('named-link', { typed: line.trim(), address: inForm(address) }) : null;
   }
   return null;
 }
 
-// What the walk does not read: code, mathematics, scripts, styles, and what the lint already marked.
-const NOT_WORDS = new Set(['code', 'pre', 'script', 'style', 'inline-math', 'display-math', 'md-flag']);
+// ── The tips, from the gate's tree ─────────────────────────────────────────────────────────────────────
 
-/** Whether an element is an address the reading made a link: its words are its address, as typed. */
-function isAddressLink(el) {
-  if (el.tagName !== 'a' || el.children?.length !== 1 || el.children[0].type !== 'text') return false;
-  const words = el.children[0].value;
-  const href = String(el.properties?.href ?? '');
-  return href === words || href === `http://${words}` || href === `mailto:${words}`;
+const isTag = (node) => node?.type === 'enscribeTag';
+
+/** Whether a tag is an address the reading made a link: an `<a>` whose words are its address, as typed. */
+function isAddressLink(node) {
+  if (!isTag(node) || node.tagname !== 'a' || !Array.isArray(node.content) || node.content.length !== 1) return false;
+  const words = node.content[0].type === 'text' ? node.content[0].value : null;
+  const href = String(node.kwargs?.href ?? '');
+  return words !== null && (href === words || href === `http://${words}` || href === `mailto:${words}`);
 }
 
-// The elements whose words begin a line: a leading form (a definition line) counts only at the start of one.
-const BLOCKS = new Set(['p', 'li', 'td', 'th', 'dt', 'dd', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'figcaption', 'caption']);
+/** Whether a tag's words are read with the words around it: an inline formatting tag (the vocabulary's category). */
+const isFormatting = (node) => isTag(node) && Array.isArray(node.content) && VOCABULARY[node.tagname]?.category === 'inline-formatting';
 
 /**
- * The runs of an element's words: each `{ pieces, opensBlock }`, its pieces the text and the addresses made links, in
- * order, and `opensBlock` whether it is the first thing in a block, so its first line begins a line.
+ * A text node as a piece of a run: its words, and a way to find where a character of them stands in the file. The
+ * place is exact where the node holds its characters as typed, its escapes counted from the parse's record (each
+ * `\x` is two characters in the file and one in the words); otherwise every character stands at the node's start.
  */
-function* runsOf(node) {
-  let run = [];
-  let opensBlock = BLOCKS.has(node.tagName);
-  for (const child of node.children ?? []) {
-    if (child.type === 'text' || (child.type === 'element' && isAddressLink(child))) { run.push(child); continue; }
-    if (run.length) yield { pieces: run, opensBlock };
-    run = [];
-    opensBlock = false;
-    if (child.type === 'element' && !NOT_WORDS.has(child.tagName)) yield* runsOf(child);
-  }
-  if (run.length) yield { pieces: run, opensBlock };
+function pieceOf(node) {
+  const text = node.value ?? '';
+  const start = node.position?.start;
+  const escapes = (node.constructs ?? []).filter((part) => part.kind === 'escape' && part.start?.offset != null)
+    .map((part) => part.start.offset).sort((a, b) => a - b);
+  // The index in the words of each escaped character.
+  const escaped = escapes.map((offset, i) => offset - start.offset - i);
+  const exact = start?.offset != null && node.position.end?.offset != null
+    && node.position.end.offset - start.offset === text.length + escapes.length;
+  const pointAt = (i) => {
+    if (!start) return null;
+    if (!exact) return { line: start.line, column: start.column, offset: start.offset };
+    const offset = start.offset + i + escaped.filter((at) => at < i).length;
+    const before = text.slice(0, i);
+    const nl = before.lastIndexOf('\n');
+    if (nl === -1) return { line: start.line, column: start.column + (offset - start.offset), offset };
+    const lineStart = start.offset + nl + 1 + escaped.filter((at) => at <= nl).length;
+    return { line: start.line + before.split('\n').length - 1, column: offset - lineStart + 1, offset };
+  };
+  return { node, text, isEscaped: (i) => escaped.includes(i), pointAt };
 }
 
-const pieceText = (piece) => (piece.type === 'text' ? piece.value : piece.children[0].value);
-const startOf = (run) => run.find((piece) => piece.position?.start?.offset != null)?.position.start.offset;
+/**
+ * The runs of a block's words, in order, with the blocks inside it: each run `{ pieces, block, opensBlock }`. A piece
+ * is a text node; an address made a link and an inline formatting tag give the text nodes of their words. Code,
+ * mathematics, raw HTML, an error, an author's own link, a note and any other tag end a run, and the tags that hold
+ * words of their own are read as blocks of their own.
+ */
+function* runsOf(block) {
+  const kids = isTag(block) ? (Array.isArray(block.content) ? block.content : []) : (block.children ?? []);
+  let run = [];
+  let first = true;
+  const flush = function* () {
+    if (run.length) yield { pieces: run, block, opensBlock: first };
+    run = [];
+    first = false;
+  };
+  const take = (node) => {
+    if (node.type === 'text') run.push(pieceOf(node));
+    else for (const child of (isTag(node) ? node.content : node.children) ?? []) take(child);
+  };
+  for (const child of kids) {
+    if (child.type === 'text' || isAddressLink(child) || isFormatting(child)) { take(child); continue; }
+    yield* flush();
+    if (child.type === 'enscribeTagError' || child.type === 'html') continue;
+    if (isTag(child) && !Array.isArray(child.content)) continue;    // code, mathematics, data: kept as written
+    yield* runsOf(child);
+  }
+  yield* flush();
+  // A Markdown table's cells, as the gate read them (its rows are kept as written).
+  for (const row of block._parsedCells?.children ?? []) for (const cell of row.children ?? []) yield* runsOf(cell);
+}
 
-/** A point in the source, from an offset: `{ line, column, offset }`. */
-function pointAt(source, offset) {
-  const before = source.slice(0, offset);
-  const line = before.split('\n').length;
-  return { line, column: offset - before.lastIndexOf('\n'), offset };
+/** Where a character of a run stands: its piece, and its index in the piece. */
+function locate(pieces, index) {
+  let at = 0;
+  for (const piece of pieces) {
+    if (index < at + piece.text.length) return { piece, index: index - at };
+    at += piece.text.length;
+  }
+  return { piece: pieces[pieces.length - 1], index: 0 };
 }
 
 /**
  * The tips for the four Markdown forms no register reads, said once for each kind in the file, at the place of the
- * first, through the run's one channel for warnings (`enscribe:markdown-as-typed`). With more of one kind: "(and 2
- * more in this file)".
+ * first, with the count of the others, through the run's one channel for warnings (`enscribe:markdown-as-typed`).
+ * Read from the gate's tree, after its rules.
  *
- * @param {import('hast').Root} hast - the page, read
- * @param {import('vfile').VFile} file - the run's file: its source, and its messages
+ * @param {import('mdast').Root} tree - the gate's tree
+ * @param {import('vfile').VFile} file - the run's file
  */
-export function sayMarkdownTips(hast, file) {
+export function sayMarkdownTips(tree, file) {
   if (typeof file?.message !== 'function') return;
-  const source = String(file.value ?? '');
-  const first = new Map();   // kind → { typed, fields, offset }
-  const count = new Map();
-  const notes = new Map();   // a footnote's label → its line, and the note
   const found = [];
-  for (const { pieces, opensBlock } of runsOf(hast)) {
-    const text = pieces.map(pieceText).join('');
-    const begins = startOf(pieces);
-    const lines = text.split('\n');
-    lines.forEach((line, i) => {
-      for (const form of markdownFormsIn(line, { atLineStart: i > 0 || opensBlock })) {
+  const notes = new Map();   // a footnote's label → its line, and the note
+  for (const { pieces, block, opensBlock } of runsOf(tree)) {
+    const text = pieces.map((piece) => piece.text).join('');
+    let lineAt = 0;
+    for (const [i, line] of text.split('\n').entries()) {
+      const forms = markdownFormsIn(line, { atLineStart: i > 0 || opensBlock });
+      for (const form of forms) {
+        const where = locate(pieces, lineAt + form.from);
+        if (where.piece.isEscaped(where.index)) continue;   // an escaped bracket is the author's literal text
+        const place = { block, piece: where.piece, index: where.index };
         if (form.kind === 'definition') {
           const label = DEFINITION.exec(form.text)[1];
           if (label.startsWith('^')) notes.set(label, { line: line.trim(), note: line.slice(form.to).trim() || '…' });
-          else if (definitionAddress(line)) found.push({ kind: 'named-link', typed: line.trim(), fields: { address: definitionAddress(line) }, begins });
+          else if (definitionAddress(line)) found.push({ kind: 'named-link', fields: { typed: line.trim(), address: inForm(definitionAddress(line)) }, place });
         } else if (form.kind === 'link' || form.kind === 'picture') {
-          const parts = linkParts(form.text);
-          if (parts) found.push({ kind: form.kind, typed: form.text, fields: parts, begins });
+          const fields = linkFields(form.text);
+          if (fields) found.push({ kind: form.kind, fields, place });
+          // A picture inside a link's words (a badge) is a form of its own.
+          for (const inner of markdownFormsIn(linkParts(form.text)?.words ?? '', { atLineStart: false })) {
+            const innerFields = inner.kind === 'picture' && linkFields(inner.text);
+            if (innerFields) found.push({ kind: 'picture', fields: innerFields, place: { block, ...locate(pieces, lineAt + form.from + 1 + inner.from) } });
+          }
         } else if (form.kind === 'footnote') {
-          found.push({ kind: 'footnote', typed: form.text, fields: {}, begins });
+          found.push({ kind: 'footnote', fields: { typed: form.text }, place });
         }
       }
-    });
-  }
-  for (const form of found) {
-    count.set(form.kind, (count.get(form.kind) ?? 0) + 1);
-    if (!first.has(form.kind)) first.set(form.kind, form);
-  }
-  for (const [kind, form] of first) {
-    // The place, and the words as typed: the form found in the source, from where its run begins.
-    let typed = form.typed;
-    let at = form.begins == null ? -1 : source.indexOf(typed, form.begins);
-    if (at === -1 && form.begins != null && (kind === 'link' || kind === 'picture')) {
-      const again = new RegExp(INLINE_SRC, 'g');
-      again.lastIndex = form.begins;
-      for (let m; (m = again.exec(source)); ) if (m.groups.link) { at = m.index; typed = m[0]; break; }
+      lineAt += line.length + 1;
     }
-    const markdown = { plain: false };
+  }
+  for (const { kind, fields, place } of found) {
     let words;
     if (kind === 'footnote') {
-      const label = typed.slice(1, -1);
-      const line = notes.get(label);
-      words = line ? tipText('footnote', { typed, line: line.line, note: line.note }, markdown) : tipText('footnote-alone', { typed }, markdown);
+      const note = notes.get(fields.typed.slice(1, -1));
+      words = note ? tipText('footnote', { typed: fields.typed, line: note.line, note: inForm(note.note) }, { plain: false })
+        : tipText('footnote-alone', fields, { plain: false });
     } else {
-      words = tipText(kind, { typed, ...(linkParts(typed) ?? form.fields) }, markdown);
+      words = tipText(kind, fields, { plain: false });
     }
-    const more = count.get(kind) - 1;
-    if (more > 0) words += ` (and ${more} more in this file)`;
-    const place = at === -1 ? undefined : pointAt(source, at);
-    sayTip(file, kind, words, place, 'enscribe:markdown-as-typed');
+    const point = place.piece.pointAt(place.index);
+    sayTipOnce(file, kind, words, {
+      node: place.block, point: point ?? undefined, origin: 'enscribe:markdown-as-typed',
+      // A form read twice (the gate run again over a tree it has read) is counted once.
+      seen: [place.piece.node, `${kind}:${place.index}`],
+    });
   }
 }

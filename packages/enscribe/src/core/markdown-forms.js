@@ -26,6 +26,7 @@
 // Every example below was written for this table.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
+import { ENSCRIBE_TIPS_SAID } from './file-data-keys.js';
 
 const row = (fields) => Object.freeze({ ...fields, type: Object.freeze([].concat(fields.type)) });
 
@@ -255,8 +256,15 @@ for (const [element, spec] of Object.entries(VOCABULARY)) {
 export function counterpartTip({ tagname, kwargs, words }, { plain = true } = {}) {
   const entry = COUNTERPARTS.get(String(tagname).toLowerCase());
   if (!entry) return null;
-  const write = entry.write.replace('{src}', kwargs?.src ?? '…').replace('{words}', words?.trim() || '…');
+  const fill = { src: kwargs?.src ?? '…', words: words?.trim() || '…' };
+  const write = entry.write.replace(/\{(src|words)\}/g, (_, name) => fill[name]);   // a function: the author's `$` stays
   return tipText('html-counterpart', { what: entry.what, element: entry.element, write }, { plain });
+}
+
+/** A message's origin, `source:rule`, as its two parts. */
+function originParts(origin) {
+  const at = String(origin).indexOf(':');
+  return at === -1 ? { ruleId: origin } : { source: origin.slice(0, at), ruleId: origin.slice(at + 1) };
 }
 
 /**
@@ -266,12 +274,67 @@ export function counterpartTip({ tagname, kwargs, words }, { plain = true } = {}
  * @param {import('vfile').VFile} file
  * @param {string} kind - the row's name for the tip (`tip` in MARKDOWN_FORMS)
  * @param {string} markdown - the tip's words in Markdown
- * @param {object} [place] - the node or the point it is about
+ * @param {object} [place] - the node the message is about, or a point
  * @param {string} origin - the message's `source:rule`
+ * @param {object} [node] - with a point for `place`: the node the message names
+ * @returns {object|undefined} the message, where the file gives one back
  */
-export function sayTip(file, kind, markdown, place, origin) {
-  const message = file.message(plainWords(markdown), place, origin);
-  message.tip = kind;
-  message.markdown = markdown;
+export function sayTip(file, kind, markdown, place, origin, node) {
+  const text = plainWords(markdown);
+  const message = node && place && !place.type
+    ? file.message(text, { ancestors: [node], place, ...originParts(origin) })
+    : file.message(text, place, origin);
+  if (message) {
+    message.tip = kind;
+    message.markdown = markdown;
+  }
   return message;
+}
+
+/** What the run has said in a file (ENSCRIBE_TIPS_SAID), made when first asked for; none where the file has no data. */
+function said(file) {
+  if (!file?.data) return null;
+  return (file.data[ENSCRIBE_TIPS_SAID] ??= { kinds: new Map(), keys: new Set(), forms: new WeakMap() });
+}
+
+/**
+ * Say a tip once for its kind in a file (idioms.md, "What the run says where a form is not read"): the first at its
+ * place, and each later one counted on it, "(and 2 more in this file)". A form already counted (`seen`: an object and
+ * a key, the gate run again over a tree it has read) is not counted again.
+ *
+ * @param {import('vfile').VFile} file
+ * @param {string} kind
+ * @param {string} markdown - the tip's words in Markdown
+ * @param {{ node?: object, point?: object, origin: string, seen?: [object, string] }} o
+ */
+export function sayTipOnce(file, kind, markdown, { node, point, origin, seen }) {
+  const record = said(file);
+  if (record && seen) {
+    const [owner, key] = seen;
+    const keys = record.forms.get(owner) ?? new Set();
+    if (keys.has(key)) return;
+    keys.add(key);
+    record.forms.set(owner, keys);
+  }
+  const earlier = record?.kinds.get(kind);
+  if (earlier) {
+    earlier.count += 1;
+    const more = ` (and ${earlier.count - 1} more in this file)`;
+    if (earlier.message) {
+      earlier.message.markdown = earlier.markdown + more;
+      earlier.message.reason = earlier.message.message = plainWords(earlier.markdown) + more;
+    }
+    return;
+  }
+  const message = sayTip(file, kind, markdown, point ?? node, origin, point ? node : undefined);
+  record?.kinds.set(kind, { message, markdown, count: 1 });
+}
+
+/** Whether a key (an HTML tag's tip, by its name) is said for the first time in a file; true where the file keeps none. */
+export function firstTip(file, key) {
+  const record = said(file);
+  if (!record) return true;
+  if (record.keys.has(key)) return false;
+  record.keys.add(key);
+  return true;
 }

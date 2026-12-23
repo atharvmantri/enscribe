@@ -80,7 +80,8 @@ import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.j
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
 import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
-import { tipText, sayTip } from '../../core/markdown-forms.js';
+import { tipText, sayTipOnce } from '../../core/markdown-forms.js';
+import { sayMarkdownTips } from '../lib/markdown-finder.js';
 import { defaultEnscribeTagAttrs } from '../lib/default-tag-attrs.js';
 import remarkRecursiveContent from '../../parser/recursive-content.js';
 import { SECTION_TAGNAMES } from '../lib/section-kinds.js';
@@ -352,14 +353,15 @@ function fenceOpener(node, file, run) {
  * what to write, keeping the author's own id.
  */
 function sayFenceBraces(node, attributes, file) {
-  if (typeof file?.message !== 'function' || !String(node.lang ?? '').startsWith('{')) return;
+  // Pandoc's raw block (```` ```{=html} ````) is no language: it gets no tip.
+  if (typeof file?.message !== 'function' || !String(node.lang ?? '').startsWith('{') || String(node.lang).startsWith('{=')) return;
   const bare = (word) => String(word).replace(/^\{?\.?/, '').replace(/\}$/, '');
   const language = languageOf({ tagname: 'code-block', positional: [], kwargs: {}, ...attributes }) ?? node.lang;
   const typed = '```' + (node.meta ? `${node.lang} ${node.meta}` : node.lang);
   const id = attributes.id ? String(attributes.id) : null;
   const write = '```' + bare(language).replace(/,$/, '') + (id ? ` #${bare(id)}` : '');
   const words = id ? tipText('braces-id', { typed, language, id, write }, { plain: false }) : tipText('braces', { typed, language, write }, { plain: false });
-  sayTip(file, 'braces', words, node, 'code-block:fence-braces');
+  sayTipOnce(file, 'braces', words, { node, origin: 'code-block:fence-braces', seen: [node, 'braces'] });
 }
 
 /**
@@ -785,7 +787,8 @@ function liftInlineCode(node) {
   }));
 }
 
-// Code and mathematics keep their place: `lift` and `lower` name it where no form holds them (#488).
+// What the gate makes keeps the place of what it stands for: code and mathematics, so `lift` and `lower` name it
+// where no form holds them (#488), and a footnote's text, so a tip names its place (#817).
 function standingWhere(node, tag) {
   if (node.position) tag.position = node.position;
   return tag;
@@ -830,7 +833,8 @@ function liftLink(node) {
 // `[^1]` → the literal characters `[^1]`. Label preserves the author's casing
 // (mdast `identifier` is lowercased; `label` is as-typed).
 function liftFootnoteReference(node) {
-  return { type: 'text', value: `[^${node.label ?? node.identifier ?? ''}]` };
+  // The text stands where the reference was typed, so what is said about it names its place (#817).
+  return standingWhere(node, { type: 'text', value: `[^${node.label ?? node.identifier ?? ''}]` });
 }
 
 // `[^1]: body` → literal. A block node whose children are the body's blocks; emit
@@ -840,7 +844,10 @@ function liftFootnoteReference(node) {
 // multi-paragraph body splices cleanly; the returned nodes never re-match the
 // predicate (paragraph/text), so the walker's re-visit terminates.
 function liftFootnoteDefinition(node) {
+  // The prefix stands at the definition's start, up to its body where that is known (#817).
   const prefix = { type: 'text', value: `[^${node.label ?? node.identifier ?? ''}]: ` };
+  const body = node.children?.[0]?.position?.start;
+  if (node.position?.start) prefix.position = { start: node.position.start, end: body ?? node.position.start };
   const blocks = node.children ?? [];
   if (blocks.length > 0 && blocks[0].type === 'paragraph') {
     const [first, ...rest] = blocks;
@@ -1507,6 +1514,18 @@ export function hostFormatWord(node) {
   return null;
 }
 
+// #817 (idioms.md, "What the run says where a form is not read"): a `\label{…}` in a formula's words is LaTeX's, and
+// Enscribe does not read it: in Enscribe a label goes on the tag. The formula is drawn as before; the tip names the
+// label and the form to write, with the formula's own sign, once in a file with the count of the others.
+function sayLabelInMath(node, file) {
+  if (typeof file?.message !== 'function' || typeof node.content !== 'string') return;
+  for (const [, label] of node.content.matchAll(/\\label\{([^}\n]*)\}/g)) {
+    const sign = node.tagname === 'display-math' ? '$$' : '$';
+    sayTipOnce(file, 'math-label', tipText('math-label', { label, sign }, { plain: false }),
+      { node, origin: 'math:label-inside', seen: [node, `math-label:${label}`] });
+  }
+}
+
 /**
  * #832 (render-quality RQ-FRM-M11): what a figure's `width` and `align` cannot do is said once, here; the figure's
  * handler writes only a width that is one (pictureWidth, the one statement). A figure has a picture when it has a
@@ -1514,17 +1533,6 @@ export function hostFormatWord(node) {
  * that is not a width, and a width beside align=full-width (the column's width), which is not used. No-op without a
  * `file`, as the format-word check below.
  */
-// #817 (idioms.md, "What the run says where a form is not read"): a `\label{…}` in a formula's words is LaTeX's, and
-// Enscribe does not read it: in Enscribe a label goes on the tag. The formula is drawn as before; the tip names the
-// label and the form to write, with the formula's own sign.
-function sayLabelInMath(node, file) {
-  if (typeof file?.message !== 'function' || typeof node.content !== 'string') return;
-  for (const [, label] of node.content.matchAll(/\\label\{([^}\n]*)\}/g)) {
-    const sign = node.tagname === 'display-math' ? '$$' : '$';
-    sayTip(file, 'math-label', tipText('math-label', { label, sign }, { plain: false }), node, 'math:label-inside');
-  }
-}
-
 function validatePicturePlace(node, file) {
   if (!file || typeof file.message !== 'function') return;
   const { width, align, src } = node.kwargs ?? {};
@@ -1830,6 +1838,8 @@ export function enscribeNormalizeToCanonical(options = {}) {
         hostValidators.set(math, (node) => { before?.(node); sayLabelInMath(node, file); });
       }
       discover(tree, hostValidators);
+      // #817: the tips for the Markdown forms no register reads, from the author's words as the gate leaves them.
+      sayMarkdownTips(tree, file);
     } finally {
       _bookContextFlag.isBook = false;
     }
