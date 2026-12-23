@@ -877,7 +877,7 @@ the statement's rows read it as they read an environment of that name (#905). Th
 the declaration, not the head: a box an author opens with `\textbf{Example.}` is the box it
 is. The source's lines are those of the main file and the files it reads in ("The LaTeX
 table"); an environment declared in a package of the author's own (`\usepackage{mymacros}`),
-which the importer does not read, is not seen so. A block of a statement's own name is seen
+which the importer does not read, is not seen so (#922). A block of a statement's own name is seen
 by its name, whatever it prints: a proof's title takes the place of its word (amsthm prints
 "*Of the claim.*"), and an author may print a word of another language under Enscribe's
 names. Only Enscribe's English words are read (reply 29-67). So the rows that know a kind by
