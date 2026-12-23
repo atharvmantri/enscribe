@@ -421,7 +421,7 @@ byte-identical to the same document resolved at build.* This generalizes the exi
 from cross-page cross-references to all dynamic elements, and is the design constraint the implementation must hold.
 
 **What the queued audit must find** (read-only, verify-against-code): per resolver (numbering, note-placement,
-citation-index, cross-reference/cite-resolution, bibliography) — (1) does it operate on the eHTML element tree, or on a
+citation-index, cross-reference and cite resolution, bibliography) — (1) does it operate on the eHTML element tree, or on a
 compile-only intermediate?; (2) does it read parse/build state (file objects, compile-populated registries,
 assets dir) that a raw browser-loaded eHTML file wouldn't have?; (3) how much does the existing browser bundle
 already resolve client-side?; (4) is the bibliography/citation-js path loadable client-side (cf. the DSL

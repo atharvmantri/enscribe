@@ -1629,7 +1629,7 @@ export { renderChapter, extractBookPart } from '../master-document/render-chapte
 export { ENSCRIBE_XREF_REGISTRY, ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
 // #300 slice 2: the static website composition builder pre-seeds each page's numbering registry with
 // a read-through over the merged SITE registry, so a cross-page <xref> resolves to its target's NATIVE
-// number (the page numbered itself) — the minipage outbound-xref mechanism, reused site-wide.
+// number (the page numbered itself) — the minipage's outbound cross-reference mechanism, reused site-wide.
 export { makeReadThroughRegistry, ensureRegistry } from '../core/registry.js';
 // Publishing, P1 (#205): the static separate-pages book build — one standalone HTML
 // page per chapter at per-chapter URLs, cross-chapter cross-references resolving to cross-page

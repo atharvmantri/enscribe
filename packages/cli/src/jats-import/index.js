@@ -49,7 +49,7 @@
 //             its grid LAYOUT is preserved as the no-format `<table>` escape hatch
 //             — but its cells run through the SAME `convertInline` as Slice 7, and
 //             the grid is stamped on `node._htmlTable` (rows → cells with converted
-//             inline mdast). The shared walkers descend the stamp so cell refs /
+//             inline mdast). The shared walkers descend the stamp so cell cross-references /
 //             cites / notes / math resolve; the HTML handler and JATS emitter
 //             render / emit the grid (spans preserved). `<table-wrap-foot>` <fn>s
 //             are collected so an in-cell `<xref ref-type="fn">` hoists. So a real
@@ -902,7 +902,7 @@ function convertTableWrap(tw) {
     // CSV. #106: keep the grid LAYOUT but run every cell through the same inline
     // conversion as body content. The importer stamps `_htmlTable` (grid rows →
     // cells with converted, resolvable inline mdast) which the HTML handler and
-    // JATS emitter render, and the shared walkers descend so cell refs / cites /
+    // JATS emitter render, and the shared walkers descend so cell cross-references / cites /
     // notes / math resolve like body content. `node.content` carries the same grid
     // as escape-hatch HTML with Enscribe inline *source* in cells (escaped), so the
     // `.emd` output has no raw JATS either, and (#108) re-rendering that `.emd`
@@ -1293,7 +1293,7 @@ function convertBlock(node, depth) {
     case 'fig':         return numberedAsJats(convertFigure(node), node);
     case 'table-wrap':  return numberedAsJats(convertTableWrap(node), node);
     // #113: a multi-panel figure group (eLife). Unwrap it so each contained
-    // <fig>/<table-wrap> is emitted and its id exists (cross-refs resolve). A
+    // <fig>/<table-wrap> is emitted and its id exists (cross-references resolve). A
     // group-level <caption> emits as a lead paragraph; the group <label> is
     // dropped (Enscribe numbers itself).
     case 'fig-group': {

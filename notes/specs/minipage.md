@@ -36,7 +36,7 @@ on their own alphabetic counter; `\label`/`\ref` and `\cite` are document-global
 `\cite` pulls its entry into the bibliography; LaTeX has no box-local bibliography concept). Ariel's
 decision, refined 2026-07-12:
 
-> *"Only notes local. Both cross-references and citations (references) follow global. No local `<data>`
+> *"Only notes local. Both cross-refs and citations (references) follow global. No local `<data>`
 > or `<library>` in a minipage."*
 
 Refined 2026-12-11 (#530): the numbering settings are local to the box too (the table's "Numbering

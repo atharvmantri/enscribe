@@ -589,7 +589,7 @@ export async function run() {
       // (b) auto-label → an empty <a atlasp | > fills from the TARGET PAGE TITLE ("Atlas")
       assert.ok(pageLinks.some((l) => l.owner === 'atlasp' && l.text === 'Atlas'),
         '<a atlasp | > auto-labels from the target page title ("Atlas")');
-      // (c) broken slug → DEGRADE: a xref-error marker, label kept, no live ?page= owner (always-renders, no throw)
+      // (c) broken slug → DEGRADE: an xref-error marker, label kept, no live ?page= owner (always-renders, no throw)
       const deadLink = [...art.querySelectorAll('a.xref-error')].find((a) => /a dead link/.test(a.textContent));
       assert.ok(deadLink && !ownerOfHref(deadLink.getAttribute('href')),
         'a broken <a no-such-page> degrades to an inert xref-error marker (label kept, no live ?page= link)');

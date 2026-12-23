@@ -655,7 +655,7 @@ export function run() {
   // Exercises code-block sigil nodes with colon-ids:
   //   - <``` python #code:hello | ... ```> registers in the label index
   //   - <xref @code:hello> resolves to a __xref-marker (not __xref-error)
-  //   - <xref @code:missing> still produces a xref-error marker
+  //   - <xref @code:missing> still produces an xref-error marker
   {
     const src = readFileSync(join(FIXTURES_DIR, 'document-13-code-xrefs.emd'), 'utf8');
     const { html, hast } = runPipeline(src);
@@ -1634,7 +1634,7 @@ export function run() {
   // The alpha integration check's single cross-feature artifact. Combines, in
   // one short book, the surface no other fixture exercises together: book
   // structure (preface / chapters / appendix + edited-volume per-chapter
-  // author), a <library> bibliography with <cite> refs resolving INSIDE
+  // author), a <library> bibliography with citations (`<cite>`) resolving INSIDE
   // a book (the Phase 6 book-bibliography fix — buildCitationIndex now finds
   // <data> nested in book-body, and bibliography.js places the reference list
   // into book-back), external DSLs (mermaid + abc), the theorem family
@@ -2201,7 +2201,7 @@ export function run() {
     // The seal still holds: an inbound document <xref> to a box-private label is a
     // not-found xref-error — the read-through is one-way, child labels never leak up.
     assert.ok(html.includes('<a href="#fig:local" class="xref-error">??xref: fig:local??</a>'),
-      'doc70: an inbound document <xref @fig:local> is still a xref-error (one-way seal holds)');
+      'doc70: an inbound document <xref @fig:local> is still an xref-error (one-way seal holds)');
 
     snapshotHast('document-70', hast);
     console.log('PASS: integration doc70 (minipage outbound — one-way read-through: outbound resolves, inbound still forbidden)');

@@ -247,16 +247,16 @@ follow again. Setting a version makes no commit and no tag (`.npmrc`), and leave
 engine and of the vocabulary, and the engine for its own version of the vocabulary, so an install never mixes two.
 They are published in that order reversed: the vocabulary, the engine, the command.
 
-**The changelog is written with each change and named at the release.** A branch that changes something a person
-who installs Enscribe would notice adds one line under "Unreleased" in `CHANGELOG.md`: what changes for that person,
-and what it was before. The line goes under "Breaking changes" when an author or a script has to act: a tag, a setting, an export or a
-command is removed or renamed; a number, an address, a list or a text changes; or output that a script may read
-changes. It goes under "New" when it adds something, and under "Changed" otherwise, as for a page that only looks
-different, with the same words. At a
-release, the person who publishes reads that section, corrects it, and gives it the version and the date; a new,
-empty "Unreleased" section then goes above it. `.gitattributes` gives `CHANGELOG.md` the
-`merge=union` attribute, so two branches that add lines under one heading merge without stopping. Where two branches
-change the same line, the merge keeps both versions of it, one after the other, and the release's reading keeps one.
+**The changelog is written with each change and named at the release.** A branch that changes something a person who
+installs Enscribe would notice adds one line under "Unreleased" in `CHANGELOG.md`: what changes for that person, and
+what it was before. The line goes under "Breaking changes" when an author or a script has to act: a tag, a setting,
+an export or a command is removed or renamed; a number, an address, a list or a text changes; or output that a
+script may read changes. It goes under "New" when it adds something, and under "Changed" otherwise, as for a page
+that only looks different, with the same words. At a release, the person who publishes reads that section, corrects
+it, and gives it the version and the date; a new, empty "Unreleased" section then goes above it. `.gitattributes`
+gives `CHANGELOG.md` the `merge=union` attribute, so two branches that add lines under one heading merge without
+stopping. Where two branches change the same line, the merge keeps both versions of it, one after the other, and the
+release's reading keeps one.
 
 ## Maintenance
 

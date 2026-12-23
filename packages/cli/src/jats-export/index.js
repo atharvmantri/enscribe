@@ -4,7 +4,7 @@
 // article export: article scaffolding (article wrapper + title-group +
 // front/body/back regions), paragraphs, inline text formatting
 // (italic, bold, underline, strikethrough, sub, sup), and section
-// nesting. Frameables / lists / math / theorem family / cross-refs /
+// nesting. Frameables / lists / math / theorem family / cross-references /
 // notes / bibliography / external DSLs are slices 5b–5d.
 //
 // CONSUMES: the post-stage-3 mdast tree produced by
@@ -1370,7 +1370,7 @@ function cellContentXml(cell) {
  * in a body row. A literal cell (`{ text }`) is escaped text (byte-identical to the
  * literal path's `<td>${escapeXmlText(cell)}</td>`); a parsed cell (`{ inline }`)
  * emits inline JATS via the shared `emitInlines`, so a link is an `<ext-link>`, a
- * resolved cross-ref an `<xref>`, inline math an `<inline-formula>`, etc. — the
+ * resolved cross-reference an `<xref>`, inline math an `<inline-formula>`, etc. — the
  * same semantic content the HTML channel renders.
  */
 function emitParsedCellsTable(parsedCells, indent) {
@@ -1404,7 +1404,7 @@ function emitParsedCellsTable(parsedCells, indent) {
  * Rows are grouped into `<thead>`/`<tbody>` by their section; each cell becomes a
  * `<th>`/`<td>` carrying its span/align attributes and its resolved inline via
  * the shared `emitInlines` (so a cell formula is an `<inline-formula>`, a resolved
- * cross-ref an `<xref>`, a citation an `<xref ref-type="bibr">`, a footnote an
+ * cross-reference an `<xref>`, a citation an `<xref ref-type="bibr">`, a footnote an
  * `<xref ref-type="fn">` — never raw verbatim JATS).
  */
 function emitHtmlTableGrid(grid, indent) {
@@ -1772,7 +1772,7 @@ function emitFnGroupJats(node, indent) {
  * JATS shape: `<fn id="..."><label>N</label><p>body</p></fn>`. The
  * label carries the display number; the body uses `emitBodyChildren`
  * so multi-paragraph notes work and inline content (including
- * resolved refs/cites that ran before note-placement) renders
+ * resolved cross-references/cites that ran before note-placement) renders
  * correctly.
  */
 function emitFnJats(node, indent) {
@@ -1868,7 +1868,7 @@ function emitInlines(children) {
         continue;
       }
       if (child.tagname === '__xref-error') {
-        // Render the error inline; JATS has no canonical "broken ref"
+        // Render the error inline; JATS has no canonical "broken cross-reference"
         // construct so we emit the same ??xref: ...?? marker the HTML
         // side uses.
         const id = child.kwargs?.targetId ?? '(none)';

@@ -241,7 +241,7 @@ export function enscribeNumbering() {
 
     // Visitor for book-parts (chapters / parts / appendices). Registered numbered:false with their
     // title so a cross-reference to a chapter RESOLVES even when section numbering is off (#246/core: a
-    // `<xref @ch:methods>` then shows "Methods", not a xref-error). When numbering is ON, numberSections
+    // `<xref @ch:methods>` then shows "Methods", not an xref-error). When numbering is ON, numberSections
     // (#57 Layer 2) stamps the chapter/appendix number onto this same entry. Registering here (not only
     // on-demand in stampSection) is what keeps unnumbered chapter cross-references from breaking.
     visitors.set('book-part', (node) => {

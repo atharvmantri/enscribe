@@ -40,7 +40,7 @@ Every page should carry a `<meta>` title, so tier 3 is a rare fallback, not a no
 Slugs are **unique site-wide**, but a collision **never blocks the build** — the always-render rule
 governs here (the decision in `notes/decisions.md`, "Always renders — never block the build on an
 error"; the mechanics in `notes/specs/principles.md`), exactly as it governs tag-errors and unresolved
-cross-references:
+cross-references and citations:
 - Two slugs **derived** from a title (tier 2 or 3) that collide are **uniquified** — a suffix is
   appended so both pages still get working URLs — with a **warning**.
 - A **hard duplicate** the engine can't cleanly resolve — two pages **pinned** to the same explicit

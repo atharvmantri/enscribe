@@ -116,7 +116,7 @@ assertions). One guard mechanism serves both registries:
   registration missing a derived index, or an index entry with no backing registration, fails loudly.
 - **Handler registry:** every vocab `handler_module` (for `interpreter_strategy: handler` elements) resolves to
   exactly one `HANDLER_REGISTRY` entry and one handler file, and every `HANDLER_REGISTRY` entry is claimed by at
-  least one vocab element. **This assertion catches the cross-reference/cite drift automatically.**
+  least one vocab element. **This assertion catches the xref/cite drift automatically.**
 
 This turns "one place to edit" from a convention into a structural guarantee for both registries.
 

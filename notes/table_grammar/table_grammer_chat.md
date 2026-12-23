@@ -376,7 +376,7 @@ This is a strong, clearly-reasoned design — the tidy-data/OLAP framing is the 
 
 ## 1. The motivating bug is already fixed — so re-justify the milestone honestly
 
-§1 motivates the whole milestone with: raw-HTML fallback freezes cell contents, cross-references don't resolve, the import note lies. **All three are fixed as of #106.** Cell contents already flow through the #21/#105 inline conversion; the grep gate (§9) is **already green**; the note is corrected.
+§1 motivates the whole milestone with: raw-HTML fallback freezes cell contents, cross-refs don't resolve, the import note lies. **All three are fixed as of #106.** Cell contents already flow through the #21/#105 inline conversion; the grep gate (§9) is **already green**; the note is corrected.
 
 So the dimensional model's real value is **not** the leaked-content fix — it's authoring ergonomics, pivoting, derived/aggregate facts, and clean data-entry (Stage 2/3). That's a legitimate feature, but it's a *different, more speculative* value proposition than "fix the bug," and the doc leans on the (solved) bug to carry a (large, open-ended) model.
 

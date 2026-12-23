@@ -61,11 +61,11 @@ export function run() {
       'live: a bare cover-owned anchor routes to the cover and scrolls there (not a no-op/cover-less fallback)');
     const cover = renderLiveCoverView(model, { proc, file });
     assert.ok(/id="eqn:loose"/.test(cover), 'live: the cover view renders the front content (parity with the static cover)');
-    // A chapter view's front-xref rewrites to the cover ROUTE (`?#anchor` for a standalone book), not a
+    // A chapter view's front-region cross-reference rewrites to the cover ROUTE (`?#anchor` for a standalone book), not a
     // bare dead `#eqn:loose` — so clicking it switches to the cover and scrolls to the front content.
     const ch1View = renderLiveChapterView(model, 0, { proc, file });
     assert.ok(/href="\?#eqn:loose"/.test(ch1View),
-      'live: the chapter view rewrites the front-xref to the cover route (?#eqn:loose), not a bare dead anchor');
+      'live: the chapter view rewrites the front-region cross-reference to the cover route (?#eqn:loose), not a bare dead anchor');
   }
   console.log('PASS: #404 live — front-region anchor is cover-owned; cover renders it; route lands on cover');
 

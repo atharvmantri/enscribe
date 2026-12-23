@@ -16,7 +16,7 @@
 // #404 dead-link class is about) and their in-page/cross-page hrefs — NOT every href. Authored demo
 // content and code examples in the docs (e.g. a minipage that renders `<a href="#section-2">` to
 // illustrate a link, or a `href="#…"` inside a code block) are deliberately excluded: they are content,
-// not routing output, and a `xref-error`-marked anchor is the visible-degrade the always-render policy
+// not routing output, and an `xref-error`-marked anchor is the visible-degrade the always-render policy
 // already ships (exempt here). Requires the CLI + built engine; fails LOUD if a build fails — never
 // skip-and-stay-green.
 
