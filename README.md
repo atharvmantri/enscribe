@@ -68,6 +68,8 @@ Read more details in the [authoring guide][authoring-guide], or [try it now!][tr
 
 [jats]: https://enscribe.org/import-and-export/jats/
 
+[sample-longevity]: https://enscribe.org/import-and-export/sample-longevity/
+
 [design]: https://enscribe.org/design/
 
 [authoring-guide]: https://enscribe.org/authoring-guide/
