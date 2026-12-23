@@ -84,8 +84,9 @@ export function aHandler(state, node, vocab, opts = {}) {
     // written. (A page link with no words takes its page's title, in the builder, above.)
     el.children = [{ type: 'text', value: href.replace(/^mailto:/, '') }];
   }
+  // A link the minipage renamed with a place of its box lands there (lib/minipage.js qualifyScopeIds): no check.
   const place = page != null ? page.place : placeOfHref(href);
-  if (place != null) sayMissingPlace(opts.file, node, place, page?.slug ?? null);
+  if (place != null && !node.placeInBox) sayMissingPlace(opts.file, node, place, page?.slug ?? null);
   keepAddressAsTyped(el);
   return el;
 }
