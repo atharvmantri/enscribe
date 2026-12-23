@@ -180,6 +180,18 @@ shorthand_examples:
       shorthand differs. JSON data uses the qualifying `<table json | ... >` form
       — there is no standalone `<json>` shorthand.
   - source: |
+      <table csv #tab:yields>
+      <caption | Yields by crop>
+      crop,yield
+      Wheat,3.1
+      </table>
+    ehtml: '<table id="tab:yields"><caption><table-label>Table 1.</table-label> Yields by crop</caption><thead><tr><th>crop</th><th>yield</th></tr></thead><tbody><tr><td>Wheat</td><td>3.1</td></tr></tbody></table>'
+    notes: |
+      A table of data takes its caption from a <caption> written first in
+      its body, the rows after it; so does a Markdown table (ruled
+      2026-12-22, #676). The caption is content, as every caption is.
+      `caption=` works too, and a table has one caption.
+  - source: |
       <table #revenue type=results>
         <caption | Quarterly revenue>
         <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -202,8 +214,8 @@ shorthand_examples:
     notes: |
       A caption holds what text holds (#515): `caption=` is read as the
       same words in the text are, so its mathematics is set and its
-      emphasis kept. A table written as data or in Markdown takes its
-      caption from this attribute only.
+      emphasis kept. The same words in a <caption> written first in the
+      body give the same caption.
 ---
 
 # `<table>`

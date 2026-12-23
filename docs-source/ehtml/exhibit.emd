@@ -477,6 +477,27 @@ shorthand differs. JSON data uses the qualifying <`<table json | ... >`> form
 — there is no standalone <`<json>`> shorthand.>
 
 <``` #code:eh-table-4 |
+<table csv #tab:yields>
+<caption | Yields by crop>
+crop,yield
+Wheat,3.1
+</table>
+```>
+
+<minipage #mp:eh-table-4 -numbered>
+<table csv #tab:yields>
+<caption | Yields by crop>
+crop,yield
+Wheat,3.1
+</table>
+</minipage>
+
+<i | A table of data takes its caption from a \<caption\> written first in
+its body, the rows after it; so does a Markdown table (ruled
+2026-12-22, #676). The caption is content, as every caption is.
+<`caption=`> works too, and a table has one caption.>
+
+<``` #code:eh-table-5 |
 <table #revenue type=results>
   <caption | Quarterly revenue>
   <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -485,7 +506,7 @@ shorthand differs. JSON data uses the qualifying <`<table json | ... >`> form
 </table>
 ```>
 
-<minipage #mp:eh-table-4 -numbered>
+<minipage #mp:eh-table-5 -numbered>
 <table #revenue type=results>
   <caption | Quarterly revenue>
   <tr><th>Quarter</th><th>Revenue</th></tr>
@@ -498,7 +519,7 @@ shorthand differs. JSON data uses the qualifying <`<table json | ... >`> form
 or attributes is needed. Its body is content, so the \<caption\> that
 opens it is its caption, read as content (#515).>
 
-<``` #code:eh-table-5 |
+<``` #code:eh-table-6 |
 <table md #tab:cost caption="Cost in $\alpha$ *units*">
 | Item | Cost |
 |------|------|
@@ -506,7 +527,7 @@ opens it is its caption, read as content (#515).>
 </table>
 ```>
 
-<minipage #mp:eh-table-5 -numbered>
+<minipage #mp:eh-table-6 -numbered>
 <table md #tab:cost caption="Cost in $\alpha$ *units*">
 | Item | Cost |
 |------|------|
@@ -516,5 +537,5 @@ opens it is its caption, read as content (#515).>
 
 <i | A caption holds what text holds (#515): <`caption=`> is read as the
 same words in the text are, so its mathematics is set and its
-emphasis kept. A table written as data or in Markdown takes its
-caption from this attribute only.>
+emphasis kept. The same words in a \<caption\> written first in the
+body give the same caption.>
