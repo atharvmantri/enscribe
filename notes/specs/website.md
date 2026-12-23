@@ -252,8 +252,9 @@ before the first chapter). The site keeps them by page, each place → the page 
 (`sitePlacesOf`). Phase 2 gives them to every page it renders, beside the read-through registry. A link
 `<a page#place>` resolves its page as above and keeps `#place`, on the chapter page of a book that holds it. A link
 `<a href=#place>` to a place another page holds is rewritten to that page by the one cross-page resolver
-(`rewriteCrossPageHrefs`), which asks `siteOwnerOf`: this page if it holds the place, else the cross-reference
-registry's owner, else the page that holds the place. Both surfaces ask it; the live one, and a built page's editor,
+(`rewriteCrossPageHrefs`), which asks `siteOwnerOf`, in the order `spec-internal-links.md` gives ("Where it
+lands"): an id this page's author wrote, an id another page's author wrote (the cross-reference registry's owner
+first), an address this page made from a heading's words, an address another page made. Both surfaces ask it; the live one, and a built page's editor,
 which reads the places from the site's references file (`enscribe-references.json`, its `places`). A link to a place
 that its page does not hold, or that no page holds, warns once for each link, and still goes to the page (or stays).
 

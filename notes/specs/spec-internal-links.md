@@ -86,11 +86,18 @@ on another.
   (`#note-1`, `#noteref-1`), which stay on their page. A heading inside a box (a figure, an aside) has no address
   (`toc-and-numbering.md`). What stands in a minipage is a document of its own, read in its own run: its ids are not the
   page's places, and the links inside it are not checked.
-- **Where it lands.** On a website, a link `#place` lands on its own page when the page holds the place, a
-  cross-reference's target too, even where a later page holds a place of the same name (the duplicate the site
-  registry warns of); a link from a third page goes to the later page, as a cross-reference does (#403). In a book cut
-  into pages, it lands on the chapter that holds the place, the first in the book's order, as a browser lands on the
-  first element with the id on the book's one page.
+- **Where it lands.** On a website, every link `#place`, a cross-reference's too, lands in one order:
+  1. an id this page's author wrote: here, even where a later page's author wrote the same id (the duplicate the site
+     registry warns of);
+  2. an id another page's author wrote: that page (a later page, when several do, as for a cross-reference, #403);
+  3. an address this page made from a heading's words: here;
+  4. an address another page made: that page.
+
+  An address made from a heading's words is no label (`toc-and-numbering.md`, "A heading's address"), so an id an
+  author wrote outranks it: on a website, "a link the author wrote to an id on another page goes there, also when a
+  heading of its own page has the same address from its words". The places keep each one's kind for this. In a book
+  cut into pages, a link lands on the chapter that holds the place, the first in the book's order, as a browser lands
+  on the first element with the id on the book's one page; in one book an address is never an id an author wrote.
 - **A place that is not there.** The link still goes to its page (or stays in its page), and the build says so, once
   for each link, as it says a cross-reference to a missing target: "the link to `#place` (on the page `page`) finds no
   such place" (`link:place-missing`). The same warning for both forms: a place missing on another page and a place
