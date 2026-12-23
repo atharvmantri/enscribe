@@ -116,8 +116,8 @@ export async function run_tests() {
         ['build --single-file: no document', ['build', '--single-file'], /^enscribe: no input file given/],
         ['build --live: a document that is not there', ['build', join(dir, 'kettel.emd'), '--live', '-o', join(dir, 'kettle-live')], /^enscribe: input file not found: /],
         // A folder the command makes is made through the guarded writer: here a file stands where the pictures' folder goes.
-        ['export-jats --package: a file where the pictures\' folder goes', ['export-jats', at('pot.emd', '<meta title="Pot" />\n\nThe pot.\n\n![A teapot](pot.png)\n'),
-          '--package', '-o', join(at('package/assets', 'not a folder'), '..', 'pot.xml')], /^enscribe: (cannot|could not) create directory .*assets/],
+        ['export-jats --package: a file where the pictures\' folder goes', ['export-jats', at('pot.emd', '<meta title="Pot" />\n\nThe pot.\n\n<fig src=pot.png | A teapot>\n'),
+          '--package', '-o', join(at('package/assets', 'not a folder'), '..')], /^enscribe: (cannot|could not) create directory .*assets/],
       ];
       for (const [label, argv, said] of cases) {
         const r = invoke([...argv, '--quiet']);

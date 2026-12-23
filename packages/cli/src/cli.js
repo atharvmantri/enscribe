@@ -15,7 +15,7 @@
 // JATS code into `enscribe` would bloat the library and couple it to the
 // filesystem-bound CLI surface.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
 import { dirname, resolve, join, basename, extname, isAbsolute, relative } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, readNamedFile, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
@@ -1224,7 +1224,7 @@ function doExportJatsPackage(opts, diag) {
       const missing = [];
       if (pkg.byName.size > 0) {
         const assetsDir = join(outDir, 'assets');
-        mkdirSync(assetsDir, { recursive: true });
+        mkdirGuarded(assetsDir);
         // pkg.byName is name → the (input-relative) src; resolve against the input dir and copy.
         for (const [name, src] of pkg.byName) {
           try {
@@ -1412,6 +1412,9 @@ export function run(argv, io = {}) {
         if (opts.assetDelivery === 'siblings' && opts.singleFile) {
           throw new CliError('--single-file --assets siblings is invalid (a single file has no siblings); use cdn or inlined');
         }
+        // --single-file and --live read the document themselves (build-live.js): the command's own reader reads it
+        // first, so no document, or a name that is not there, is said as every command says it (#918).
+        if (opts.singleFile || opts.live) readInput(opts.input);
         // --single-file (delivery-modes.md §Mode: Single-file): emit ONE .html holding the document's
         // source exactly as written and, beside it, the files it reads and shows (#626); the chrome comes
         // from the web or is inlined. Editable iff the document is one file; a document kept in several
@@ -1475,7 +1478,7 @@ export function run(argv, io = {}) {
           if (result.editable) copyShellAssets(opts.output, Object.values(EDITOR_FILES));
           for (const a of result.assets) {
             const dest = join(opts.output, a.to);
-            mkdirSync(dirname(dest), { recursive: true });
+            mkdirGuarded(dirname(dest));
             copyFileGuarded(a.from, dest);
           }
           // The site's own assets folder, as the build read it (#727): a link is copied as the file it points to, so the

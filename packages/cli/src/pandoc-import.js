@@ -17,7 +17,8 @@
 
 import { pictureWidth } from '@enscribejs/enscribe/interpreter/lib/picture-width';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs';
+import { writeFileGuarded, mkdirGuarded, mkdtempGuarded } from './lib/safe-write.js';
 import { tmpdir } from 'node:os';
 import { dirname, join, extname, basename, resolve, isAbsolute, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -470,7 +471,7 @@ function readLog(file, asTheirs = (text) => text) {
 export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC_LIMITS, onMessage = messagesToConsole, restate = true } = {}) {
   requirePandocMinimum(limits, 'import');
   const folder = dirname(resolve(inputPath));
-  const own = mkdtempSync(join(tmpdir(), 'enscribe-pandoc-'));
+  const own = mkdtempGuarded(join(tmpdir(), 'enscribe-pandoc-'));
   try {
     const logFile = join(own, 'log.json');
     const restated = restate && readerName(fromFormat) === 'latex' ? restatedFiles(inputPath) : null;
@@ -481,12 +482,12 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     const macros = macroFileText(table);
     if (macros) {
       const macroFile = join(own, 'enscribe-macros.tex');
-      writeFileSync(macroFile, macros);
+      writeFileGuarded(macroFile, macros);
       files.unshift(macroFile);
     }
     // A file that holds its pictures inside: the filter writes each into a folder of the call's own ("The call to Pandoc").
     const media = HOLDS_PICTURES_INSIDE.has(readerName(fromFormat)) ? join(own, 'media') : null;
-    if (media) mkdirSync(media);
+    if (media) mkdirGuarded(media);
     // A Word file: a second filter writes what Pandoc's reader leaves out and does not log, as entries of a log of its own.
     // The Quarto reader writes there the passages for another output it leaves out ("What the Quarto reader leaves out").
     const leftOut = readsWord(fromFormat) || readsQuarto(fromFormat) ? join(own, 'left-out.json') : null;
@@ -682,14 +683,14 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
     .filter(({ node }) => isTeX(node)).map(({ node }) => definitionsOf(node.c[1])).join('');
   const preamble = `${macroFileText('latex')}${header}`;
   lines = preamble.split('\n').length - 1;
-  writeFileSync(join(own, 'preamble.tex'), preamble);
+  writeFileGuarded(join(own, 'preamble.tex'), preamble);
   Object.assign(env, { ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader });
   // Each Markdown text in a block of its own (`MARKDOWN_PIECE`) after the document's, which carries its number.
   const blocks = tree.blocks ?? [];
   const first = blocks.length;
   if (markdown.length) {
     for (const [n, text] of markdown.entries()) blocks.push({ t: 'Div', c: [['', [MARKDOWN_PIECE], [['n', String(n)]]], [{ t: 'RawBlock', c: ['markdown', text] }]] });
-    writeFileSync(join(own, 'reader-options.json'), readerOptions);
+    writeFileGuarded(join(own, 'reader-options.json'), readerOptions);
     // A passage a text leaves out is written as the reader writes the document's ("What the Quarto reader leaves out").
     Object.assign(env, { ENSCRIBE_QUARTO_READER: readerFile, ENSCRIBE_READER_OPTIONS: join(own, 'reader-options.json'), ENSCRIBE_LEFT_OUT: join(own, 'pieces-left-out.json') });
   }
@@ -770,7 +771,7 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
  */
 export function readLatexPieces(tree, { table = 'pandoc', limits = PANDOC_LIMITS } = {}) {
   requirePandocMinimum(limits, 'import');
-  const own = mkdtempSync(join(tmpdir(), 'enscribe-pandoc-'));
+  const own = mkdtempGuarded(join(tmpdir(), 'enscribe-pandoc-'));
   try {
     return withPiecesRead(tree, { inputPath: join(own, 'no-file'), folder: own, own, limits, onMessage: () => {}, table });
   } finally {
