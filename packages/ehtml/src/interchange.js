@@ -22113,6 +22113,24 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "latex-statement-counters",
+          "from": "StatementCounters",
+          "frame": "plain",
+          "example": "\\newtheorem{theorem}{Theorem}[section]\n\\begin{theorem}\\label{thm:w}\nA word.\n\\end{theorem}",
+          "disposition": "none",
+          "message": "Statements are numbered as Enscribe numbers them, which these `\\newtheorem` lines number otherwise, so a statement's number can differ from the one LaTeX prints.",
+          "report": "summary",
+          "limit": "language",
+          "note": "Enscribe counts theorems, lemmas, corollaries and propositions in one series, and definitions and examples each in its own, through the whole document. The importer reads the author's `\\newtheorem` lines from the source, with the parser of \"Restated forms\", each one's kind by its word, and names each line whose series is not Enscribe's: one numbered again in each section (`[section]`), one counted apart from a kind Enscribe counts with it, or with a kind Enscribe counts apart. A starred line counts nothing, and a word that is no statement's is no kind. How an author could choose the counters is #528.",
+          "selectors": {
+            "from": {
+              "name": "StatementCounters",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "latex-skipped",
           "from": "SkippedContent",
           "frame": "plain",

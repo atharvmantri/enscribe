@@ -1256,6 +1256,21 @@ import:
     message: A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.
     limit: language
     note: The line, shared with every format's row of its kind, names the environment, once for each one; in LaTeX the content kept holds the name and number Pandoc printed at its head (#655 asks how an author could define such a kind).
+  # How the author's `\newtheorem` lines count the statements (#905): the importer's own entry, one for each line
+  # whose series is not Enscribe's, read from the source as a comment is.
+  - id: latex-statement-counters
+    from: StatementCounters
+    frame: plain
+    example: |-
+      \newtheorem{theorem}{Theorem}[section]
+      \begin{theorem}\label{thm:w}
+      A word.
+      \end{theorem}
+    disposition: none
+    message: Statements are numbered as Enscribe numbers them, which these `\newtheorem` lines number otherwise, so a statement's number can differ from the one LaTeX prints.
+    report: summary
+    limit: language
+    note: "Enscribe counts theorems, lemmas, corollaries and propositions in one series, and definitions and examples each in its own, through the whole document. The importer reads the author's `\\newtheorem` lines from the source, with the parser of \"Restated forms\", each one's kind by its word, and names each line whose series is not Enscribe's: one numbered again in each section (`[section]`), one counted apart from a kind Enscribe counts with it, or with a kind Enscribe counts apart. A starred line counts nothing, and a word that is no statement's is no kind. How an author could choose the counters is #528."
 
   # ── What Pandoc's reader leaves out (#647), from its log: each entry a node named by its type ─────────
   - id: latex-skipped

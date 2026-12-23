@@ -1792,6 +1792,7 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 <table md>
 | LaTeX | Case | Enscribe | What is lost | Reported |
 |---|---|---|---|---|
+| `StatementCounters` |  | — | Statements are numbered as Enscribe numbers them, which these `\newtheorem` lines number otherwise, so a statement's number can differ from the one LaTeX prints. (a limit of Enscribe) | once per run, in one line |
 | `SkippedContent` |  | — | A command Enscribe does not read is left out, with all it holds. (a limit of the outside reader) | in one line for each name, with its lines |
 | `SkippedContent` | the opening of an environment whose content Pandoc keeps | — | An environment Enscribe does not read is not kept; what it holds is imported as it stands, but for a caption of its own, if it has one. (a limit of the outside reader) | in one line for each name, with its lines |
 | `Restated` |  | — | How LaTeX sets a table or a picture on the paper (its scale, its turn, its place, a heading on every page) is not kept; what it holds is imported as it stands. (a limit of Enscribe) | once per run, in one line |

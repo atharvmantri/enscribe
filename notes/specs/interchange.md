@@ -896,8 +896,10 @@ with it. A `SkippedContent` also has `contents`, the whole of what it holds, tri
 keyed by it matches one exact line (`\setcounter{secnumdepth}{-\maxdimen}`, Pandoc's
 template's). A `MacroAlreadyDefined` has `command` too, the command it names. A comment of a
 source, which Pandoc's reader drops before its tree and the importer counts, is a node
-named `Comment`, and the words of a `\footnotetext` Pandoc drops, which the importer finds by
-Pandoc's own count, a node named `NoteWordsDropped` ("The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
+named `Comment`, the words of a `\footnotetext` Pandoc drops, which the importer finds by
+Pandoc's own count, a node named `NoteWordsDropped`, and each `\newtheorem` line whose series
+is not Enscribe's, which the importer reads from the source, a node named `StatementCounters`
+(its `contents` the line as written; "The LaTeX table"). What Pandoc's reader of Word files leaves out and does not
 log is an entry beside its log, of a type of Enscribe's own (`ReviewMarkup`, `LinkedPicture`,
 `UnreadDrawing`, `LostParagraph`, `RunningWords`, `UnreadCitation`: "The Word table"). Like an entry of the metadata, each stands outside
 the reading flow; they are mapped after it. The importer exports the one function that gives
@@ -2801,9 +2803,9 @@ importer, and the one function that writes an imported tree as source (what `imp
 row of a table that extends Pandoc's (the Quarto table) is run the same way, through
 the importer reading by that table; the guard runs the table's own rows, and the rows
 it inherits in the table they come from ("`extends`"). A row keyed by an entry of
-Pandoc's log is run from the log stored with its tree. A row keyed by `Comment` or
-`NoteWordsDropped` is run on its framed example's text, which is the file whose comments
-are counted and whose notes are read, and the
+Pandoc's log is run from the log stored with its tree. A row keyed by `Comment`,
+`NoteWordsDropped` or `StatementCounters` is run on its framed example's text, which is the
+file whose comments are counted, whose notes are read and whose `\newtheorem` lines are read, and the
 log's rows read the same text for where an entry stands ("The LaTeX table"). An export row of Pandoc's tree
 is run through the exporter's first two steps, which give the tree `enscribe export`
 hands Pandoc's writer, and an export row of a table that extends Pandoc's (LaTeX's)
