@@ -35,7 +35,7 @@ tools:
   - name: Enscribe
     cells:
       plain-text: { grade: yes, reason: "You write a text file.", works: ww-source-file }
-      pdf: { grade: partly, reason: "You export to LaTeX, and LaTeX makes the PDF.", works: ww-pdf, planned: none }
+      pdf: { grade: partly, reason: "You export to LaTeX, and LaTeX makes the PDF.", works: ww-pdf, not-planned: "making a PDF without LaTeX" }
   - name: Alpha
     version: alpha 1.0
     cells:
@@ -100,14 +100,20 @@ test('the main table is CSV in a minipage: a mark in each cell, linked to its ne
   assert.doesNotMatch(region, /^\| What you need/m, 'no Markdown table');
 });
 
-test('each Enscribe cell graded partly or no carries a note, Planned with its issues or Not planned, and its reason says the same', () => {
+test('each Enscribe cell graded partly or no carries a note, Planned with its issues and Not planned with its words, and its reason says the same', () => {
+  // Reply 19: "Not planned." alone, beside the mark for import, read as "import is not planned"; the note says what.
   const none = regionOf(readComparison(GOOD), ADDRESSES);
-  assert.match(none, /title=""Enscribe: partly"" \| ◐><note \| Not planned\.>"/, 'not planned');
-  assert.match(none, /\| Enscribe \| Partly \| You export to LaTeX, and LaTeX makes the PDF\. Not planned\. See <a what-works#ww-pdf /);
+  assert.match(none, /title=""Enscribe: partly"" \| ◐><note \| Not planned: making a PDF without LaTeX\.>"/, 'what is not planned');
+  assert.match(none, /\nEnscribe,Partly,"You export to LaTeX, and LaTeX makes the PDF\. Not planned: making a PDF without LaTeX\. See <a what-works#ww-pdf /);
   assert.equal((none.match(/<note\b/g) ?? []).length, 1, 'no other cell carries a note: a yes cell, or another tool\'s');
-  const planned = regionOf(readComparison(GOOD.replace('planned: none', 'planned: [764, 39]')), ADDRESSES);
-  assert.match(planned, /◐><note \| Planned: <a https:\/\/github\.com\/enscribejs\/enscribe\/issues\/764 \| #764>, <a https:\/\/github\.com\/enscribejs\/enscribe\/issues\/39 \| #39>\.>"/, 'planned, with each issue');
-  assert.match(planned, /makes the PDF\. Planned: <a https:\/\/github\.com\/enscribejs\/enscribe\/issues\/764 \\\| #764>, <a https:\/\/github\.com\/enscribejs\/enscribe\/issues\/39 \\\| #39>\. See <a what-works#ww-pdf /, 'the reason, from the same field');
+  const ISSUE = (n) => `<a https:\\/\\/github\\.com\\/enscribejs\\/enscribe\\/issues\\/${n} \\| #${n}>`;
+  const planned = regionOf(readComparison(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'planned: [764, 39]')), ADDRESSES);
+  assert.match(planned, new RegExp(`◐><note \\| Planned: ${ISSUE(764)}, ${ISSUE(39)}\\.>"`), 'planned, with each issue');
+  assert.match(planned, new RegExp(`makes the PDF\\. Planned: ${ISSUE(764)}, ${ISSUE(39)}\\. See <a what-works#ww-pdf `), 'the reason, from the same field');
+  // Part planned, part not: the note says both, the issues first.
+  const both = regionOf(readComparison(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'planned: [764], not-planned: "making a PDF without LaTeX"')), ADDRESSES);
+  assert.match(both, new RegExp(`◐><note \\| Planned: ${ISSUE(764)}\\. Not planned: making a PDF without LaTeX\\.>"`), 'both, in the note');
+  assert.match(both, new RegExp(`makes the PDF\\. Planned: ${ISSUE(764)}\\. Not planned: making a PDF without LaTeX\\. See <a what-works`), 'both, in the reason');
 });
 
 test('the marks come from the data file', () => {
@@ -126,10 +132,12 @@ test('under the table, each need has a heading with its address and a table of t
   // An Enscribe reason names its row of "What Works Today" in that page's words, which only the page holds.
   const region = regionOf(readComparison(GOOD), ADDRESSES);
   assert.match(region, /<## #cmp-plain-text \| Write in plain text ##>/);
-  assert.match(region, /\| Tool \| Grade \| Why, and where we read it \|/);
-  assert.match(region, /\| Alpha \| Yes \| You write \.alpha files\. <a https:\/\/alpha\.example\/docs\/text \\\| Its documentation>, read 18 December 2026\. \|/);
-  assert.match(region, /\| Beta \| Partly \| Its text format is marked beta\./);
-  assert.match(region, /\| Enscribe \| Partly \| You export to LaTeX, and LaTeX makes the PDF\. Not planned\. See <a what-works#ww-pdf \\\| What Works Today>, row “PDF”\. \|/);
+  // In CSV, as the main table is (reply 19: one generator writes one form); a field with a comma or a quote is quoted.
+  assert.match(region, /##>\n\n<table csv \+parse-text>\nTool,Grade,"Why, and where we read it"\nEnscribe,Yes,/);
+  assert.match(region, /\nAlpha,Yes,"You write \.alpha files\. <a https:\/\/alpha\.example\/docs\/text \| Its documentation>, read 18 December 2026\."\n/);
+  assert.match(region, /\nBeta,Partly,"Its text format is marked beta\./);
+  assert.match(region, /\nEnscribe,Partly,"You export to LaTeX, and LaTeX makes the PDF\. Not planned: making a PDF without LaTeX\. See <a what-works#ww-pdf \| What Works Today>, row “PDF”\."\n/);
+  assert.doesNotMatch(region, /<table md>|^\| Tool \|/m, 'no Markdown table under the main table either');
 });
 
 test('the region goes between the marked lines, and the page outside them is kept as written', () => {
@@ -152,10 +160,17 @@ const named = (text, ...words) => {
   for (const w of words) assert.ok(problems.includes(w), `named: ${w}\n  problems: ${JSON.stringify(problems)}`);
 };
 
-test('an Enscribe cell graded partly or no must say what is planned; a yes cell says nothing of it; the marks are three', () => {
-  named(GOOD.replace(', planned: none', ''), 'Enscribe, "pdf": a cell graded partly says what is planned: `planned: none`, or the issues by number');
-  named(GOOD.replace('planned: none', 'planned: [soon]'), 'Enscribe, "pdf": `planned` is `none`, or issue numbers: soon');
-  named(GOOD.replace('works: ww-source-file }', 'works: ww-source-file, planned: none }'), 'Enscribe, "plain-text": a cell graded yes says nothing of what is planned');
+test('an Enscribe cell graded partly or no must say what is planned, what is not, or both; a yes cell says nothing of it; the marks are three', () => {
+  const MISSING = 'Enscribe, "pdf": a cell graded partly says what is planned (`planned:`, the issues by number), what is not (`not-planned:`, in words), or both';
+  named(GOOD.replace(', not-planned: "making a PDF without LaTeX"', ''), MISSING);
+  named(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'planned: [soon]'), 'Enscribe, "pdf": `planned` is one or more issue numbers: soon');
+  // Reply 19: what is not planned is said in words, so `none` says nothing.
+  named(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'planned: none'), 'Enscribe, "pdf": `planned` is one or more issue numbers: none');
+  named(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'not-planned: "  "'), 'Enscribe, "pdf": `not-planned` says in words what is not planned');
+  named(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'not-planned: [3]'), 'Enscribe, "pdf": `not-planned` says in words what is not planned');
+  named(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'not-planned: "making a PDF."'), 'Enscribe, "pdf": `not-planned` ends with a full stop, which the note writes: making a PDF.');
+  named(GOOD.replace('works: ww-source-file }', 'works: ww-source-file, planned: [39] }'), 'Enscribe, "plain-text": a cell graded yes says nothing of what is planned');
+  named(GOOD.replace('works: ww-source-file }', 'works: ww-source-file, not-planned: "a PDF" }'), 'Enscribe, "plain-text": a cell graded yes says nothing of what is planned');
   named(GOOD.replace('marks: { yes: "✓", partly: "◐", no: "✗" }\n', ''), 'the file gives no mark for yes, partly or no (`marks:`)');
   named(GOOD.replace('no: "✗"', 'no: "x>y"'), 'the mark for no holds a character that would end or change its tag: x>y');
 });
@@ -164,7 +179,7 @@ test('an Enscribe cell graded partly or no must say what is planned; a yes cell 
 const issuesOf = (source) => (typeof generator.whatWorksIssues === 'function' ? generator.whatWorksIssues(source) : new Map());
 const checked = (text, page = LEGEND) => problemsOf(readComparison(text), ADDRESSES, { issues: issuesOf(WHAT_WORKS), legend: page });
 const LEGEND = '<list>\n<li> ✓ yes: the tool does it.\n<li> ◐ partly: it needs more.\n<li> ✗ no: no way.\n</list>\n';
-const withCode = GOOD.replace('pdf: { grade: partly, reason: "You export to LaTeX, and LaTeX makes the PDF.", works: ww-pdf, planned: none }',
+const withCode = GOOD.replace('pdf: { grade: partly, reason: "You export to LaTeX, and LaTeX makes the PDF.", works: ww-pdf, not-planned: "making a PDF without LaTeX" }',
   'pdf: { grade: no, reason: "Not built yet.", works: ww-code, planned: [39] }');
 
 test('each planned issue is linked from the row of "What Works Today" that the cell names (review 2)', () => {
@@ -178,6 +193,8 @@ test('each planned issue is linked from the row of "What Works Today" that the c
 test('planned on another tool\'s cell is named (review 6)', () => {
   const p = checked(GOOD.replace('pdf: { grade: no, reason: "Its docs show no way.",', 'pdf: { grade: no, planned: [5], reason: "Its docs show no way.",'));
   assert.ok(p.includes('Alpha, "pdf": only an Enscribe cell says what is planned'), JSON.stringify(p));
+  const q = checked(GOOD.replace('pdf: { grade: no, reason: "Its docs show no way.",', 'pdf: { grade: no, not-planned: "a PDF", reason: "Its docs show no way.",'));
+  assert.ok(q.includes('Alpha, "pdf": only an Enscribe cell says what is planned'), JSON.stringify(q));
 });
 
 test('the marks: three, no two alike, one to three characters, none that ends or changes a tag, none ? (review 4)', () => {
@@ -203,6 +220,11 @@ test('the region, rendered by the engine: its CSV reads back row by row, its not
   const rows = [...box.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => (m[1].match(/<t[hd][ >]/g) ?? []).length);
   assert.deepEqual([...new Set(rows)], [4], `every row has its four cells: ${rows}`);
   assert.equal((box.match(/<note-list\b/g) ?? []).length, 1, 'one list of notes, in the box');
+  // The tables of reasons, in CSV too (reply 19): each row reads back as its three cells, one row for each tool.
+  const reasons = html.slice(html.indexOf('</figure>', html.indexOf('<figure id="mp:comparison"')), html.indexOf('</article-body>'));
+  const tables = [...reasons.matchAll(/<table>([\s\S]*?)<\/table>/g)].map((m) => [...m[1].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => (r[1].match(/<t[hd][ >]/g) ?? []).length));
+  assert.deepEqual(tables, [[3, 3, 3, 3], [3, 3, 3, 3]], 'two needs, each with a heading row and three tools');
+  assert.match(reasons, /<td>You export to LaTeX, and LaTeX makes the PDF\. Not planned: making a PDF without LaTeX\. See <a /);
   const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
   const body = html.slice(html.indexOf('<article-body'), html.indexOf('</article-body>'));   // not the page's own scripts
   for (const [, target] of body.matchAll(/ href="#([^"]+)"/g)) assert.ok(ids.has(target), `#${target} lands`);
