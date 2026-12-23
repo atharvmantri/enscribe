@@ -12,7 +12,7 @@ Registers:
 <li> Canonical: <`<p>`>
 </list>
 
-<code #code:sh-p-1>
+<code #code:sh-p-1 language=enscribe>
 <p | A simple paragraph.>
 </code>
 
@@ -20,7 +20,7 @@ Registers:
 <p | A simple paragraph.>
 </minipage>
 
-<code #code:sh-p-2>
+<code #code:sh-p-2 language=enscribe>
 A paragraph written without explicit tags.
 </code>
 
@@ -33,7 +33,7 @@ tags. Plain markdown handles paragraph separation: blank lines
 delineate paragraphs. The explicit \<p\> form is used when attributes
 (id, classes, type) are needed.>
 
-<code #code:sh-p-3>
+<code #code:sh-p-3 language=enscribe>
 <p type=lead | The opening paragraph of an article.>
 </code>
 

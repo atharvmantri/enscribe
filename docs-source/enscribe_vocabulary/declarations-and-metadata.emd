@@ -12,7 +12,7 @@ Registers:
 <li> Canonical: <`<abstract>`>
 </list>
 
-<``` #code:sh-abstract-1 |
+<``` #code:sh-abstract-1 enscribe |
 <abstract |
 This paper presents new evidence that elephant populations
 significantly affect regional climate patterns through their
@@ -30,7 +30,7 @@ role in shaping vegetation and carbon storage.
 
 <i | Unstructured abstract (the default). Single paragraph of summary prose.>
 
-<``` #code:sh-abstract-2 |
+<``` #code:sh-abstract-2 enscribe |
 <abstract type=structured |
 **Background:** Elephant populations have declined significantly.
 
@@ -58,7 +58,7 @@ role in shaping vegetation and carbon storage.
 Common in medical and scientific journals. The structure is
 visible in the rendered output via the bold prefixes.>
 
-<``` #code:sh-abstract-3 |
+<``` #code:sh-abstract-3 enscribe |
 <abstract word-limit=250 |
 This paper presents...
 >
@@ -91,7 +91,7 @@ Registers:
 <li> Canonical: <`<affiliation>`>
 </list>
 
-<``` #code:sh-affiliation-1 |
+<``` #code:sh-affiliation-1 enscribe |
 <author>
   <name | Jane Goodall>
   <affiliation | Anthropic>
@@ -109,7 +109,7 @@ Registers:
 of \<author\>, parallel to other rich-author-metadata elements
 (\<orcid\>, \<email\>).>
 
-<``` #code:sh-affiliation-2 |
+<``` #code:sh-affiliation-2 enscribe |
 <author>
   <name | Jane Goodall>
   <affiliation #aff1 | Anthropic, San Francisco, USA>
@@ -172,7 +172,7 @@ Registers:
 <li> Canonical: <`<author>`>
 </list>
 
-<code #code:sh-author-1>
+<code #code:sh-author-1 language=enscribe>
 <author | Jane Goodall>
 </code>
 
@@ -187,7 +187,7 @@ authors who want the structured shape use the kwarg form below
 or the child-tag form. JATS export reads the name string either
 way.>
 
-<code #code:sh-author-2>
+<code #code:sh-author-2 language=enscribe>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" affiliation="Cambridge University" +corresponding />
 </code>
 
@@ -199,7 +199,7 @@ way.>
 +corresponding stays as a boolean kwarg on the canonical
 eHTML \<author\>.>
 
-<``` #code:sh-author-3 |
+<``` #code:sh-author-3 enscribe |
 <author +corresponding>
   <name | Jane Goodall>
   <affiliation | Cambridge University>
@@ -220,7 +220,7 @@ eHTML \<author\>.>
 <i | Child-tag form. The canonical eHTML shape. Both this form and
 the equivalent kwarg form above produce the same eHTML output.>
 
-<``` #code:sh-author-4 |
+<``` #code:sh-author-4 enscribe |
 <meta>
   <author | Jane Goodall>
   <author | David Attenborough>
@@ -312,7 +312,7 @@ Registers:
 <li> Canonical: <`<config>`>
 </list>
 
-<code #code:sh-config-1>
+<code #code:sh-config-1 language=enscribe>
 <config citation-style=author-year number-sections=true />
 </code>
 
@@ -324,7 +324,7 @@ Registers:
 discovery pass into the configuration registry; the element itself
 produces no output: it renders nothing, on the page or in an export.>
 
-<code #code:sh-config-2>
+<code #code:sh-config-2 language=enscribe>
 <config number-figures=true number-tables=true show-source=true />
 </code>
 
@@ -336,7 +336,7 @@ produces no output: it renders nothing, on the page or in an export.>
 (citation-style, number-sections, number-figures, number-tables,
 number-equations, show-source, parse-data-tables, ref-prefix->).\*
 
-<code #code:sh-config-3>
+<code #code:sh-config-3 language=enscribe>
 <config number-theorems number-figures=false />
 </code>
 
@@ -371,7 +371,7 @@ Registers:
 <li> Canonical: <`<date>`>
 </list>
 
-<code #code:sh-date-1>
+<code #code:sh-date-1 language=enscribe>
 <date | 2024-03-15>
 </code>
 
@@ -384,7 +384,7 @@ Registers:
 date (cf. Quarto/Pandoc/Bookdown preamble date slots). Use an explicit
 type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 
-<code #code:sh-date-2>
+<code #code:sh-date-2 language=enscribe>
 <date type=submission | 2023-11-01>
 </code>
 
@@ -392,7 +392,7 @@ type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 <date type=submission | 2023-11-01>
 </minipage>
 
-<``` #code:sh-date-3 |
+<``` #code:sh-date-3 enscribe |
 <meta>
   <date type=submission | 2023-11-01>
   <date type=acceptance | 2024-02-10>
@@ -411,7 +411,7 @@ type= (e.g. \<date type=publication | …\>) for a typed date. (#325)>
 <i | Multiple dates of different types. The publication date is the
 primary; submission, acceptance, etc., go in JATS history.>
 
-<code #code:sh-date-4>
+<code #code:sh-date-4 language=enscribe>
 <date | March 15, 2024>
 </code>
 
@@ -443,7 +443,7 @@ Registers:
 <li> Canonical: <`<editor>`>
 </list>
 
-<code #code:sh-editor-1>
+<code #code:sh-editor-1 language=enscribe>
 <editor | The Editor>
 </code>
 
@@ -454,7 +454,7 @@ Registers:
 <i | Casual form — the pipe content is the editor's name (text content,
 not lifted to a \<name\> child), mirroring \<author | ...\>.>
 
-<code #code:sh-editor-2>
+<code #code:sh-editor-2 language=enscribe>
 <editor role=series-editor name="Jane Goodall" affiliation="Cambridge University" />
 </code>
 
@@ -490,7 +490,7 @@ Registers:
 <li> Canonical: <`<email>`>
 </list>
 
-<``` #code:sh-email-1 |
+<``` #code:sh-email-1 enscribe |
 <author>
   <name | Jane Goodall>
   <email | jane@example.org>
@@ -508,7 +508,7 @@ Registers:
 the corresponding author (see also the +corresponding boolean
 kwarg on \<author\>).>
 
-<code #code:sh-email-2>
+<code #code:sh-email-2 language=enscribe>
 <author name="Jane Goodall" email=jane@example.org />
 </code>
 
@@ -531,7 +531,7 @@ Registers:
 <li> Canonical: <`<keywords>`>
 </list>
 
-<``` #code:sh-keywords-1 |
+<``` #code:sh-keywords-1 enscribe |
 <meta>
   <keywords | elephants, conservation, climate, carbon storage>
 </meta>
@@ -546,7 +546,7 @@ Registers:
 <i | Comma-separated keyword list — the simpler and more common
 authoring form. The exporter splits on commas when emitting JATS.>
 
-<code #code:sh-keywords-2>
+<code #code:sh-keywords-2 language=enscribe>
 <meta keywords="elephants, conservation, climate" />
 </code>
 
@@ -568,7 +568,7 @@ Registers:
 <li> Canonical: <`<lang>`>
 </list>
 
-<``` #code:sh-lang-1 |
+<``` #code:sh-lang-1 enscribe |
 <meta>
   <lang | en-US>
 </meta>
@@ -584,7 +584,7 @@ Registers:
 child element of \<meta\>; downstream consumers (the JATS exporter,
 the render-mode lowering) project it where each format expects.>
 
-<code #code:sh-lang-2>
+<code #code:sh-lang-2 language=enscribe>
 <meta lang="fr" />
 </code>
 
@@ -606,7 +606,7 @@ Registers:
 <li> Canonical: <`<license>`>
 </list>
 
-<``` #code:sh-license-1 |
+<``` #code:sh-license-1 enscribe |
 <meta>
   <license href="https://creativecommons.org/licenses/by/4.0/" | CC BY 4.0>
 </meta>
@@ -620,7 +620,7 @@ Registers:
 
 <i | License name with canonical URL.>
 
-<code #code:sh-license-2>
+<code #code:sh-license-2 language=enscribe>
 <meta license="MIT License" />
 </code>
 
@@ -651,7 +651,7 @@ Registers:
 <li> Canonical: <`<meta>`>
 </list>
 
-<``` #code:sh-meta-1 |
+<``` #code:sh-meta-1 enscribe |
 <meta type=article>
   <title | The Effect of Elephants on Climate>
   <author | Jane Goodall>
@@ -684,7 +684,7 @@ wrapper. The structural plugin reads type=article and generates:
 \<meta> itself survives in the output, inside \<article-front>.\*
 </list>
 
-<``` #code:sh-meta-2 |
+<``` #code:sh-meta-2 enscribe |
 <meta type=book>
   <title | A Natural History of Elephants>
   <author | Jane Goodall>
@@ -726,7 +726,7 @@ Registers:
 <li> Canonical: <`<name>`>
 </list>
 
-<``` #code:sh-name-1 |
+<``` #code:sh-name-1 enscribe |
 <author>
   <name | Jane Goodall>
 </author>
@@ -740,7 +740,7 @@ Registers:
 
 <i | The common case. Pipe content becomes the name string.>
 
-<code #code:sh-name-2>
+<code #code:sh-name-2 language=enscribe>
 <author name="Jane Goodall" orcid="0000-0001-2345-6789" +corresponding />
 </code>
 
@@ -766,7 +766,7 @@ Registers:
 <li> Canonical: <`<orcid>`>
 </list>
 
-<``` #code:sh-orcid-1 |
+<``` #code:sh-orcid-1 enscribe |
 <author>
   <name | Jane Goodall>
   <orcid | 0000-0002-1825-0097>
@@ -782,7 +782,7 @@ Registers:
 
 <i | Bare 16-digit ORCID — the canonical form.>
 
-<``` #code:sh-orcid-2 |
+<``` #code:sh-orcid-2 enscribe |
 <author>
   <name | Jane Goodall>
   <orcid | https://orcid.org/0000-0002-1825-0097>
@@ -810,7 +810,7 @@ Registers:
 <li> Canonical: <`<publication-date>`>
 </list>
 
-<``` #code:sh-publication-date-1 |
+<``` #code:sh-publication-date-1 enscribe |
 <meta>
   <publication-date | 2024-03-15>
 </meta>
@@ -824,7 +824,7 @@ Registers:
 
 <i | ISO 8601 publication date — the preferred form.>
 
-<``` #code:sh-publication-date-2 |
+<``` #code:sh-publication-date-2 enscribe |
 <meta>
   <publication-date | March 15, 2024>
 </meta>
@@ -931,7 +931,7 @@ Registers:
 <li> Canonical: <`<subject>`>
 </list>
 
-<``` #code:sh-subject-1 |
+<``` #code:sh-subject-1 enscribe |
 <meta>
   <subject | Ecology of large mammals>
 </meta>
@@ -945,7 +945,7 @@ Registers:
 
 <i | Free-form subject. Common for general-interest documents.>
 
-<``` #code:sh-subject-2 |
+<``` #code:sh-subject-2 enscribe |
 <meta>
   <subject scheme=MSC2020 | 92D40>
   <subject scheme=MSC2020 | 92D25>
@@ -983,7 +983,7 @@ Registers:
 <li> Canonical: <`<subtitle>`>
 </list>
 
-<``` #code:sh-subtitle-1 |
+<``` #code:sh-subtitle-1 enscribe |
 <meta>
   <title | The Effect of Elephants on Climate>
   <subtitle | A Multi-Year Field Study in Tanzania>
@@ -1009,7 +1009,7 @@ Registers:
 <li> Canonical: <`<title>`>
 </list>
 
-<``` #code:sh-title-1 |
+<``` #code:sh-title-1 enscribe |
 <meta>
   <title | The Effect of Elephants on Climate>
 </meta>
@@ -1023,7 +1023,7 @@ Registers:
 
 <i | Inside \<article\>, \<title\> in \<meta\> becomes \<article-title\>.>
 
-<``` #code:sh-title-2 |
+<``` #code:sh-title-2 enscribe |
 <book>
   <meta>
     <title | A Comprehensive Guide>
@@ -1041,7 +1041,7 @@ Registers:
 
 <i | Inside \<book\>, \<title\> in \<meta\> becomes \<book-title\>.>
 
-<``` #code:sh-title-3 |
+<``` #code:sh-title-3 enscribe |
 <meta>
   <title | The role of <i type=taxonomic | Loxodonta africana> in ecosystem dynamics>
 </meta>
@@ -1068,7 +1068,7 @@ Registers:
 <li> Canonical: <`<version>`>
 </list>
 
-<``` #code:sh-version-1 |
+<``` #code:sh-version-1 enscribe |
 <meta>
   <version | 1.0.0>
 </meta>
@@ -1083,7 +1083,7 @@ Registers:
 <i | Semantic version. Other formats are equally valid as a free-form
 string.>
 
-<code #code:sh-version-2>
+<code #code:sh-version-2 language=enscribe>
 <meta version="draft-2" />
 </code>
 

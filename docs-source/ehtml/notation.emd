@@ -17,7 +17,7 @@ Produced by: canonical <`<code>`>.
 
 <## Examples ##>
 
-<code #code:eh-code-1>
+<code #code:eh-code-1 language=enscribe>
 The function is `factorial`.
 </code>
 
@@ -28,7 +28,7 @@ The function is `factorial`.
 <i | Plain markdown backticks produce inline \<code\>. The most common
 authoring path.>
 
-<code #code:eh-code-2>
+<code #code:eh-code-2 language=enscribe>
 Use `<`code`>` for inline code.
 </code>
 
@@ -39,7 +39,7 @@ Use `<`code`>` for inline code.
 <i | The enscribe sigil form. Equivalent to plain markdown backticks
 but supports attributes.>
 
-<code #code:eh-code-3>
+<code #code:eh-code-3 language=enscribe>
 <code language=python | def hello(): print("hi")>
 </code>
 
@@ -47,7 +47,7 @@ but supports attributes.>
 <code language=python | def hello(): print("hi")>
 </minipage>
 
-<code #code:eh-code-4>
+<code #code:eh-code-4 language=enscribe>
 <code #factorial-impl language=python | def factorial(n):>
 </code>
 
@@ -64,6 +64,7 @@ but supports attributes.>
 <table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
+| `language` | format-word |  | The language the code is written in, emitted as a `language-X` class on the &lt;code&gt;. |
 | `options` | kwarg |  | A code cell's label and options, as its header wrote them. |
 | `src` | kwarg |  | An @id reference (Option A / #313) that pulls a stored &lt;dataset&gt; declared in &lt;data&gt; and renders its opaque bytes as the code block's verbatim body — e.g. |
 </table>
@@ -72,7 +73,7 @@ Produced by: canonical <`<code-block>`>.
 
 <## Examples ##>
 
-<code #code:eh-code-block-1>
+<code #code:eh-code-block-1 language=enscribe>
 <``` python | print("hello, world") ```>
 </code>
 
@@ -86,7 +87,7 @@ separates it from the verbatim, whitespace-preserving content — the
 pipe-form padding (the spaces around the content) is KEPT, since
 whitespace in code is significant and visible to the reader. (#327)>
 
-<code #code:eh-code-block-2>
+<code #code:eh-code-block-2 language=enscribe>
 <``` r .cell options="setup, echo=FALSE" | x <- 1 ```>
 </code>
 
@@ -98,7 +99,7 @@ whitespace in code is significant and visible to the reader. (#327)>
 its header's label and options in <`options`>, kept for export and not shown. Nothing
 runs.>
 
-<code-block #code:eh-code-block-3>
+<code-block #code:eh-code-block-3 enscribe>
 ```python #code:fence
 print(1)
 ```
@@ -114,11 +115,28 @@ print(1)
 sign's opener, so it takes an id, classes and attributes as the sign does.
 Its text is the lines between the fences. (#480)>
 
-<code #code:eh-code-block-4>
+<code-block #code:eh-code-block-4 enscribe>
+```enscribe
+A <b | bold> word.
+```
+</code-block>
+
+<minipage #mp:eh-code-block-4 -numbered>
+```enscribe
+A <b | bold> word.
+```
+</minipage>
+
+<i | A box whose language is <`enscribe`> (or <`emd`>, the file's extension) holds
+Enscribe's own source: the page shows it in the colours the editor shows it
+in, in your own documents as on these pages. A box with no language, or
+another language's, stays plain. (#17)>
+
+<code #code:eh-code-block-5 language=enscribe>
 <``` this is all content ```>
 </code>
 
-<minipage #mp:eh-code-block-4 -numbered>
+<minipage #mp:eh-code-block-5 -numbered>
 <``` this is all content ```>
 </minipage>
 
@@ -142,7 +160,7 @@ Produced by: canonical <`<display-math>`>.
 
 <## Examples ##>
 
-<code #code:eh-display-math-1>
+<code #code:eh-display-math-1 language=enscribe>
 <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
 </code>
 
@@ -154,7 +172,7 @@ Produced by: canonical <`<display-math>`>.
 numbered by its label (the equation number is appended after the KaTeX
 output). A display with no label has no number.>
 
-<``` #code:eh-display-math-2 |
+<``` #code:eh-display-math-2 enscribe |
 <math>
 E = mc^2
 </math>
@@ -170,7 +188,7 @@ E = mc^2
 sigil, rewritten to canonical <`<display-math>`> at the gate. Use the long
 form for multi-line source or explicit tag bounds; the sigil for brevity.>
 
-<code #code:eh-display-math-3>
+<code #code:eh-display-math-3 language=enscribe>
 <$$ #eqn:sums align | x &= a + b \\ &= c $$>
 </code>
 
@@ -181,7 +199,7 @@ form for multi-line source or explicit tag bounds; the sigil for brevity.>
 <i | A leading word names the LaTeX environment: here two rows of <`align`>,
 aligned at their equals signs. One number for the display.>
 
-<``` #code:eh-display-math-4 |
+<``` #code:eh-display-math-4 enscribe |
 <math gather>
 a + b = c \\
 d = e
@@ -198,7 +216,7 @@ d = e
 <i | The long form takes the word the same way. Write an environment's rows in
 the sigil or the long form, which keep <`\\`> as typed.>
 
-<code #code:eh-display-math-5>
+<code #code:eh-display-math-5 language=enscribe>
 <$$ pmatrix | 1 & 2 \\ 3 & 4 $$>
 </code>
 
@@ -209,7 +227,7 @@ the sigil or the long form, which keep <`\\`> as typed.>
 <i | The matrix and cases families are words too; the <`environment`> list
 above holds every word.>
 
-<code #code:eh-display-math-6>
+<code #code:eh-display-math-6 language=enscribe>
 <$$ align* | u &= v \\ &= w $$>
 </code>
 
@@ -220,7 +238,7 @@ above holds every word.>
 <i | A starred environment is the word with <`-numbered`>: this display is
 <`align -numbered`>, with no number.>
 
-<``` #code:eh-display-math-7 |
+<``` #code:eh-display-math-7 enscribe |
 <align>
 x^2 + y^2 &= z^2 \\
 a + b &= c
@@ -237,7 +255,7 @@ a + b &= c
 <i | The <`align`> shorthand: the same display as <`<math align>`>. The rows are
 the environment's body, aligned at their equals signs.>
 
-<``` #code:eh-display-math-8 |
+<``` #code:eh-display-math-8 enscribe |
 <cases>
 x^2 & \text{if } x \ge 0 \\
 -x^2 & \text{if } x < 0
@@ -254,7 +272,7 @@ x^2 & \text{if } x \ge 0 \\
 <i | The <`cases`> shorthand: a piecewise definition, each case a value and a
 condition.>
 
-<``` #code:eh-display-math-9 |
+<``` #code:eh-display-math-9 enscribe |
 <matrix>
 1 & 2 \\
 3 & 4
@@ -271,7 +289,7 @@ condition.>
 <i | The <`matrix`> shorthand: a 2×2 matrix with no delimiters (<`pmatrix`> and
 its kin add them, as words).>
 
-<``` #code:eh-display-math-10 |
+<``` #code:eh-display-math-10 enscribe |
 <eqnarray>
 f(x) &=& x^2 \\
 g(x) &=& 2x
@@ -294,13 +312,17 @@ in new documents.>
 
 <`category`> <`code`> · eHTML <`<inline-code>`> · JATS <`monospace`> (maps) · <`content`> <`empty`> → <`<children>`>
 
-<i | No kwargs or boolean flags.>
+<table md>
+| attribute | kind | values / default | notes |
+|---|---|---|---|
+| `language` | format-word |  | The language of the code, emitted as a `language-X` class. |
+</table>
 
 Produced by: canonical <`<inline-code>`>.
 
 <## Examples ##>
 
-<code #code:eh-inline-code-1>
+<code #code:eh-inline-code-1 language=enscribe>
 Assign with <` x = 1 `> at the top of the function.
 </code>
 
@@ -315,7 +337,7 @@ the pipe-form padding stays INSIDE the \<code\>. (#327) Code that holds
 the sigil's own closer, or begins with a backtick, goes in the long form,
 \<inline-code\> … \</inline-code\>. (#488)>
 
-<code #code:eh-inline-code-2>
+<code #code:eh-inline-code-2 language=enscribe>
 Call <` python | factorial(n) `> to recurse.
 </code>
 
@@ -324,10 +346,11 @@ Call <` python | factorial(n) `> to recurse.
 </minipage>
 
 <i | The first positional token before the pipe is the language, emitted
-as a <`language-X`> class on the \<code\> (discoverable by highlighters;
-the interpreter applies no highlighting itself).>
+as a <`language-X`> class on the \<code\> (discoverable by highlighters).
+The interpreter colours one language itself: Enscribe's own, <`enscribe`>
+or <`emd`>, in the colours the editor gives it (#17).>
 
-<code #code:eh-inline-code-3>
+<code #code:eh-inline-code-3 language=enscribe>
 The code sign is <inline-code><` … `></inline-code>.
 </code>
 
@@ -350,7 +373,7 @@ Produced by: canonical <`<inline-math>`>.
 
 <## Examples ##>
 
-<code #code:eh-inline-math-1>
+<code #code:eh-inline-math-1 language=enscribe>
 The identity <$ a^2 + b^2 = c^2 $> holds for right triangles.
 </code>
 

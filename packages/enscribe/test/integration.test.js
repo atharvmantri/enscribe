@@ -626,6 +626,31 @@ export function run() {
     console.log('PASS: integration doc79 (the names the code and math signs stand for are read as the signs are)');
   }
 
+  // ── Document 80: Enscribe's own source in code boxes (#17) ────────────────
+  // A box, a fence (`emd`), a one-line code and a mistake shown on purpose, each marked as Enscribe, are written in the
+  // spans of their parts, their text unchanged; a Python box, a fence with no word and a code in the prose stay plain.
+  {
+    const src = readFileSync(join(FIXTURES_DIR, 'document-80-enscribe-source.emd'), 'utf8');
+    const { html, hast } = runPipeline(src);
+    const codes = [...html.matchAll(/<code\b([^>]*)>([\s\S]*?)<\/code>/g)].map(([, attrs, inner]) => ({ attrs, inner }));
+    const text = (inner) => inner.replace(/<[^>]+>/g, '').replace(/&#x3C;/g, '<').replace(/&#x26;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
+    const enscribe = codes.filter((c) => /class="language-enscribe/.test(c.attrs));
+    assert.equal(enscribe.length, 4, 'doc80: four examples of Enscribe (a box, a fence, a one-line code, a mistake)');
+    assert.deepEqual(enscribe.map((c) => text(c.inner)), [
+      '<aside type=note | A *note* with <b | bold>, `code` and $x$.>\n',
+      'A <b | bold> word in a paragraph, and a [link](https://example.org).\n',
+      '<ref @fig:one>',
+      'Some text <b | that is never closed\n\nThe next paragraph.\n',
+    ], 'doc80: each example\'s text is the text written');
+    for (const c of enscribe.slice(0, 3)) assert.ok(/<span class="enscribe-source-tag"><span class="enscribe-source-bracket">&#x3C;<\/span>/.test(c.inner), `doc80: a tag in each closed example is drawn as a tag: ${c.inner.slice(0, 120)}`);
+    assert.ok(/<span class="enscribe-source-error">&#x3C;b \|<\/span>/.test(enscribe[3].inner), 'doc80: the tag left open is marked as an error');
+    const plain = codes.filter((c) => !/language-enscribe/.test(c.attrs));
+    assert.equal(plain.length, 3, 'doc80: three plain codes (the word in the prose, the Python box, the fence with no word)');
+    for (const c of plain) assert.ok(!/<span/.test(c.inner), `doc80: a plain box holds its text alone: ${c.inner}`);
+    snapshotHast('document-80', hast);
+    console.log('PASS: integration doc80 (Enscribe\'s own source in code boxes: a box, a fence, a one-line code and a mistake in the parts\' spans; other code plain)');
+  }
+
   // ── Document 13: Code-block cross-references (G4, PG-6) ──────────────────
   // Exercises code-block sigil nodes with colon-ids:
   //   - <``` python #code:hello | ... ```> registers in the label index

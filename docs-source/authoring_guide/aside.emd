@@ -4,7 +4,7 @@ The author steps aside in their own secondary voice — notes, boxed asides, and
 
 Compiles to eHTML <`<aside>`>.
 
-<code #code:ag-aside-1>
+<code #code:ag-aside-1 language=enscribe>
 <aside | A side note about the elephant.>
 </code>
 
@@ -16,7 +16,7 @@ Compiles to eHTML <`<aside>`>.
 
 Compiles to eHTML <`<details>`>.
 
-<``` #code:ag-details-1 |
+<``` #code:ag-details-1 enscribe |
 <details>
   <summary | More background>
   Additional context for the curious reader. The summary is the
@@ -44,7 +44,7 @@ Compiles to eHTML <`<endnotes>`>.
 
 Compiles to eHTML <`<note>`>.
 
-<code #code:ag-note-1>
+<code #code:ag-note-1 language=enscribe>
 Some text<note | A substantive note about the text.>.
 </code>
 
@@ -60,7 +60,7 @@ Compiles to eHTML <`<note-list>`>.
 
 Compiles to eHTML <`<summary>`>.
 
-<code #code:ag-summary-1>
+<code #code:ag-summary-1 language=enscribe>
 <summary | More background>
 </code>
 

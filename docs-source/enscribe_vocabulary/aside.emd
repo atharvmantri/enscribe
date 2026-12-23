@@ -12,7 +12,7 @@ Registers:
 <li> Canonical: <`<aside>`>
 </list>
 
-<code #code:sh-aside-1>
+<code #code:sh-aside-1 language=enscribe>
 <aside | A side note about the elephant.>
 </code>
 
@@ -20,7 +20,7 @@ Registers:
 <aside | A side note about the elephant.>
 </minipage>
 
-<code #code:sh-aside-2>
+<code #code:sh-aside-2 language=enscribe>
 <aside type=warning .important | Be careful here.>
 </code>
 
@@ -28,7 +28,7 @@ Registers:
 <aside type=warning .important | Be careful here.>
 </minipage>
 
-<``` #code:sh-aside-3 |
+<``` #code:sh-aside-3 enscribe |
 <aside type=callout |
 This is a multi-line callout.
 
@@ -70,7 +70,7 @@ Registers:
 <li> Canonical: <`<details>`>
 </list>
 
-<``` #code:sh-details-1 |
+<``` #code:sh-details-1 enscribe |
 <details>
   <summary | More background>
   Additional context for the curious reader. The summary is the
@@ -90,7 +90,7 @@ Registers:
 followed by the disclosure body. The body is recursively parsed
 as prose / block content.>
 
-<``` #code:sh-details-2 |
+<``` #code:sh-details-2 enscribe |
 <details +open>
   <summary | Always-expanded section>
   This disclosure is expanded by default.
@@ -139,7 +139,7 @@ Registers:
 <li> Canonical: <`<note>`>
 </list>
 
-<code #code:sh-note-1>
+<code #code:sh-note-1 language=enscribe>
 Some text<note | A substantive note about the text.>.
 </code>
 
@@ -147,7 +147,7 @@ Some text<note | A substantive note about the text.>.
 Some text<note | A substantive note about the text.>.
 </minipage>
 
-<code #code:sh-note-2>
+<code #code:sh-note-2 language=enscribe>
 A claim<note placement=foot | A footnote.>.
 </code>
 
@@ -155,7 +155,7 @@ A claim<note placement=foot | A footnote.>.
 A claim<note placement=foot | A footnote.>.
 </minipage>
 
-<code #code:sh-note-3>
+<code #code:sh-note-3 language=enscribe>
 A claim<^ A footnote written with the sigil.>.
 </code>
 
@@ -170,7 +170,7 @@ the note's position follows the document note-position config just like any
 longhand to id or otherwise attribute a footnote. (No stored golden: the
 render is exactly the \<note\> examples above.)>
 
-<code #code:sh-note-4>
+<code #code:sh-note-4 language=enscribe>
 A definition<note position=margin | A margin note.>.
 </code>
 
@@ -220,7 +220,7 @@ Registers:
 <li> Canonical: <`<summary>`>
 </list>
 
-<code #code:sh-summary-1>
+<code #code:sh-summary-1 language=enscribe>
 <summary | More background>
 </code>
 
@@ -231,7 +231,7 @@ Registers:
 <i | The visible heading of a \<details\> disclosure. Appears as a
 child of \<details\>.>
 
-<code #code:sh-summary-2>
+<code #code:sh-summary-2 language=enscribe>
 <summary | Click to reveal the <em | hidden> details>
 </code>
 

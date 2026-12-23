@@ -26006,6 +26006,81 @@
    }
   }
  },
+ "rmarkdown row bookdown-caption-code": {
+  "pandoc": "3.10",
+  "from": "quarto.lua-smart",
+  "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+  "source-sha256": "8ce57e93fa55d3d08f36c3bebe5654bcb3bb619b06fa4b0d86499e61fff3486f",
+  "tree": {
+   "pandoc-api-version": [
+    1,
+    23,
+    1,
+    2
+   ],
+   "meta": {},
+   "blocks": [
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Alpha"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "bravo."
+      }
+     ]
+    },
+    {
+     "t": "CodeBlock",
+     "c": [
+      [
+       "",
+       [
+        "r",
+        "cell"
+       ],
+       [
+        [
+         "options",
+         "probe, fig.cap=paste(\"A\", \"probe\")"
+        ]
+       ]
+      ],
+      "plot(1)"
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Str",
+       "c": "Charlie"
+      },
+      {
+       "t": "Space"
+      },
+      {
+       "t": "Str",
+       "c": "delta."
+      }
+     ]
+    }
+   ],
+   "log": [
+    {
+     "type": "CellCaptionCode",
+     "contents": "probe",
+     "line": 3
+    }
+   ]
+  }
+ },
  "rmarkdown row output-number-sections": {
   "pandoc": "3.10",
   "from": "quarto.lua-smart",

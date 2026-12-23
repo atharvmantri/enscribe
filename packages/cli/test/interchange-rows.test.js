@@ -307,7 +307,7 @@ const ATTRIBUTE_REASONS = {
   A8: 'decided by the render\'s own run, which a case reads (whether it numbered the node)',
 };
 const ATTRIBUTES_WITHOUT_ROW = {
-  'a.href': 'A1', 'fig.src': 'A1', 'fig.alt': 'A1', 'fig.width': 'A1', 'code.language': 'A1',
+  'a.href': 'A1', 'fig.src': 'A1', 'fig.alt': 'A1', 'fig.width': 'A1', 'code.language': 'A1', 'code-block.language': 'A1', 'inline-code.language': 'A1',
   'svg.width': 'A1', 'svg.height': 'A1', 'svg.viewBox': 'A1', 'svg.caption': 'A1', 'svg.title': 'A1', 'diagram.title': 'A1',
   'table.format': 'A1', 'table.headers': 'A1', 'table.parse-text': 'A1', 'table.parse-columns': 'A1', 'table.src': 'A1', 'table.caption': 'A1', 'table.title': 'A1',
   'cite.keys': 'A1', 'cite.page': 'A1', 'cite.chapter': 'A1', 'cite.section': 'A1', 'cite.prefix': 'A1', 'cite.suffix': 'A1', 'library.format': 'A1', 'library.src': 'A1', 'diagram.engine': 'A1', 'ref.format': 'A1', 'meta.type': 'A1',

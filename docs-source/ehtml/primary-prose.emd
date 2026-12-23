@@ -16,7 +16,7 @@ Produced by: canonical <`<p>`>.
 
 <## Examples ##>
 
-<code #code:eh-p-1>
+<code #code:eh-p-1 language=enscribe>
 <p | A simple paragraph.>
 </code>
 
@@ -24,7 +24,7 @@ Produced by: canonical <`<p>`>.
 <p | A simple paragraph.>
 </minipage>
 
-<code #code:eh-p-2>
+<code #code:eh-p-2 language=enscribe>
 A paragraph written without explicit tags.
 </code>
 
@@ -37,7 +37,7 @@ tags. Plain markdown handles paragraph separation: blank lines
 delineate paragraphs. The explicit \<p\> form is used when attributes
 (id, classes, type) are needed.>
 
-<code #code:eh-p-3>
+<code #code:eh-p-3 language=enscribe>
 <p type=lead | The opening paragraph of an article.>
 </code>
 

@@ -129,7 +129,7 @@ import { enscribeContentModel } from './plugins/content-model.js';
 import { enscribeHeadingAddresses } from './plugins/heading-addresses.js';
 import { smartTypography } from './smart-typography.js';
 
-import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf, leadingChildOf } from './plugins/normalize-to-canonical.js';
+import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf, fenceLanguage, leadingChildOf } from './plugins/normalize-to-canonical.js';
 import { sourceConstructs } from './lib/source-constructs.js';
 import { enscribeDocTypeResolve } from './plugins/doc-type.js';
 import { enscribeConfigDiscovery } from './plugins/config-discovery.js';
@@ -255,7 +255,7 @@ import { BOOK_NAV_NOLEFT_CSS, BOOK_NAV_DEPTH_CSS, BOOK_FLOAT_CSS, COMBINED_NAV_C
 export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly
 export { INLINE_TAGNAMES, FLOW_TAGNAMES, languageParser } from './lib/content-model.js';
 export { sourceConstructs } from './lib/source-constructs.js';   // the source's parts, for its colours (#815)
-export { readLinkTarget, contentAttributesOf } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too
+export { readLinkTarget, contentAttributesOf, languageOf } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too; a code's language, which the exporter asks (#17)
 export { leadingChildOf } from './plugins/normalize-to-canonical.js';   // the child a body may open with (an exhibit's <caption>); the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
@@ -1407,7 +1407,25 @@ export function readSourceConstructs(source, options = {}, processor = buildRead
     placeIn(tree.children, places);
     return processor.runSync(tree, file);
   };
-  return sourceConstructs(readSource(source, options, processor).tree, { read });
+  // A fence's language is read as the gate reads its first line, with the same inner reader.
+  const fence = (node) => fenceLanguage(node, processor.data('enscribeInnerReader'));
+  return sourceConstructs(readSource(source, options, processor).tree, { read, example: readExampleConstructs, fenceLanguage: fence });
+}
+
+/** The reading stage for examples, built once: every example is read with the reading's defaults. */
+let exampleReading = null;
+
+/**
+ * The parts of an example of Enscribe (#17; source-constructs.md, "Enscribe's source on a page"): the example read as a
+ * document of its own, with the reading's defaults, counted in the example. The one function both ask: the page writes
+ * them as spans (lib/source-spans.js), and the editor's walk places them in the file, so the two agree.
+ *
+ * @param {string} text - the example, as its box holds it
+ * @returns {Array<{ kind: string, from: number, to: number }>}
+ */
+export function readExampleConstructs(text) {
+  exampleReading ??= buildReadingPipeline();
+  return readSourceConstructs(text, {}, exampleReading);
 }
 
 /**

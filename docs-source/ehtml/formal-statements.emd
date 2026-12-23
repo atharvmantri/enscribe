@@ -17,7 +17,7 @@ Produced by: canonical <`<corollary>`>.
 
 <## Examples ##>
 
-<code #code:eh-corollary-1>
+<code #code:eh-corollary-1 language=enscribe>
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </code>
 
@@ -25,7 +25,7 @@ Produced by: canonical <`<corollary>`>.
 <corollary #cor:odd | Every prime greater than 2 is odd.>
 </minipage>
 
-<``` #code:eh-corollary-2 |
+<``` #code:eh-corollary-2 enscribe |
 <corollary #cor:bounded>
 Any continuous function on a closed interval is bounded.
 </corollary>
@@ -49,7 +49,7 @@ Produced by: canonical <`<dd>`>.
 
 <## Examples ##>
 
-<code #code:eh-dd-1>
+<code #code:eh-dd-1 language=enscribe>
 <dd | An academic publishing system built on HTML+CSS+JS.>
 </code>
 
@@ -60,7 +60,7 @@ Produced by: canonical <`<dd>`>.
 <i | A definition-list description. Appears as a child of \<dl\>,
 following the term it defines.>
 
-<``` #code:eh-dd-2 |
+<``` #code:eh-dd-2 enscribe |
 <dd |
 A multi-paragraph definition.
 
@@ -96,7 +96,7 @@ Produced by: canonical <`<definition>`>.
 
 <## Examples ##>
 
-<code #code:eh-definition-1>
+<code #code:eh-definition-1 language=enscribe>
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </code>
 
@@ -104,7 +104,7 @@ Produced by: canonical <`<definition>`>.
 <definition #def:group | A *group* is a set with an associative binary operation, identity, and inverses.>
 </minipage>
 
-<``` #code:eh-definition-2 |
+<``` #code:eh-definition-2 enscribe |
 <definition name="Group" #def:group>
 A *group* is a set $G$ together with a binary operation
 $\cdot$ satisfying associativity, identity, and inverses.
@@ -130,7 +130,7 @@ Produced by: canonical <`<dl>`>.
 
 <## Examples ##>
 
-<``` #code:eh-dl-1 |
+<``` #code:eh-dl-1 enscribe |
 <dl>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -155,7 +155,7 @@ Produced by: canonical <`<dl>`>.
 <i | Long-form \<dl\> with short-form \<dt\>/\<dd\> children. The natural
 authoring pattern.>
 
-<``` #code:eh-dl-2 |
+<``` #code:eh-dl-2 enscribe |
 <dl .compact>
   <dt | term-1>
   <dd | First definition of term-1.>
@@ -185,7 +185,7 @@ Produced by: canonical <`<dt>`>.
 
 <## Examples ##>
 
-<code #code:eh-dt-1>
+<code #code:eh-dt-1 language=enscribe>
 <dt | enscribe>
 </code>
 
@@ -195,7 +195,7 @@ Produced by: canonical <`<dt>`>.
 
 <i | A definition-list term. Appears as a child of \<dl\>.>
 
-<code #code:eh-dt-2>
+<code #code:eh-dt-2 language=enscribe>
 <dt | <code | strict-mode>>
 </code>
 
@@ -223,7 +223,7 @@ Produced by: canonical <`<example>`>.
 
 <## Examples ##>
 
-<code #code:eh-example-1>
+<code #code:eh-example-1 language=enscribe>
 <example #ex:addition | The integers under addition form a group.>
 </code>
 
@@ -231,7 +231,7 @@ Produced by: canonical <`<example>`>.
 <example #ex:addition | The integers under addition form a group.>
 </minipage>
 
-<``` #code:eh-example-2 |
+<``` #code:eh-example-2 enscribe |
 <example #ex:integers>
 The integers $\mathbb{Z}$ under addition form a group: the
 operation is associative, $0$ is the identity, and every
@@ -259,7 +259,7 @@ Produced by: canonical <`<glossary>`>.
 
 <## Examples ##>
 
-<``` #code:eh-glossary-1 |
+<``` #code:eh-glossary-1 enscribe |
 <glossary #project-terms>
   <glossary-entry>
     <dt | enscribe>
@@ -289,7 +289,7 @@ Produced by: canonical <`<glossary>`>.
 for its term and definition (the same shapes \<dl\> uses), wrapped
 in the entry's own envelope for cross-reference / styling.>
 
-<``` #code:eh-glossary-2 |
+<``` #code:eh-glossary-2 enscribe |
 <meta type=book title="A Book" />
 
 <chapter | Origins>
@@ -325,7 +325,7 @@ Produced by: canonical <`<glossary-entry>`>.
 
 <## Examples ##>
 
-<``` #code:eh-glossary-entry-1 |
+<``` #code:eh-glossary-entry-1 enscribe |
 <glossary-entry #term:enscribe>
   <dt | enscribe>
   <dd | An academic publishing system built on HTML+CSS+JS.>
@@ -360,7 +360,7 @@ Produced by: canonical <`<lemma>`>.
 
 <## Examples ##>
 
-<code #code:eh-lemma-1>
+<code #code:eh-lemma-1 language=enscribe>
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </code>
 
@@ -368,7 +368,7 @@ Produced by: canonical <`<lemma>`>.
 <lemma #lem:max | Every continuous function on a compact set attains its maximum.>
 </minipage>
 
-<``` #code:eh-lemma-2 |
+<``` #code:eh-lemma-2 enscribe |
 <lemma name="Zorn" #lem:zorn>
 Every non-empty partially-ordered set in which every chain has
 an upper bound contains a maximal element.
@@ -399,7 +399,7 @@ Produced by: canonical <`<proof>`>.
 
 <## Examples ##>
 
-<``` #code:eh-proof-1 |
+<``` #code:eh-proof-1 enscribe |
 <theorem | The sum of two even integers is even.>
 
 <proof>
@@ -420,7 +420,7 @@ even. $\square$
 <i | The canonical pattern: \<theorem\> followed by sibling \<proof\>.
 The proof is NOT nested inside the theorem.>
 
-<``` #code:eh-proof-2 |
+<``` #code:eh-proof-2 enscribe |
 <proof name="of Theorem 1.2">
 The argument follows from the preceding lemma.
 </proof>
@@ -453,7 +453,7 @@ Produced by: canonical <`<proposition>`>.
 
 <## Examples ##>
 
-<code #code:eh-proposition-1>
+<code #code:eh-proposition-1 language=enscribe>
 <proposition #prop:even | The sum of two even integers is even.>
 </code>
 
@@ -461,7 +461,7 @@ Produced by: canonical <`<proposition>`>.
 <proposition #prop:even | The sum of two even integers is even.>
 </minipage>
 
-<``` #code:eh-proposition-2 |
+<``` #code:eh-proposition-2 enscribe |
 <proposition name="Cauchy-Schwarz">
 For any vectors $u$, $v$ in an inner-product space,
 $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
@@ -492,7 +492,7 @@ Produced by: canonical <`<remark>`>.
 
 <## Examples ##>
 
-<code #code:eh-remark-1>
+<code #code:eh-remark-1 language=enscribe>
 <remark | The converse does not hold in general.>
 </code>
 
@@ -500,7 +500,7 @@ Produced by: canonical <`<remark>`>.
 <remark | The converse does not hold in general.>
 </minipage>
 
-<``` #code:eh-remark-2 |
+<``` #code:eh-remark-2 enscribe |
 <remark>
 The hypothesis of compactness is essential here; without it
 the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
@@ -531,7 +531,7 @@ Produced by: canonical <`<theorem>`>.
 
 <## Examples ##>
 
-<code #code:eh-theorem-1>
+<code #code:eh-theorem-1 language=enscribe>
 <theorem | If $a^2 + b^2 = c^2$ then the triangle is right-angled.>
 </code>
 
@@ -541,7 +541,7 @@ Produced by: canonical <`<theorem>`>.
 
 <i | Short-form with pipe content. The body is parsed normally.>
 
-<``` #code:eh-theorem-2 |
+<``` #code:eh-theorem-2 enscribe |
 <theorem name="Pythagoras" #thm:pyth>
 If $a^2 + b^2 = c^2$, the triangle with sides $a$, $b$, $c$
 is right-angled.
@@ -561,7 +561,7 @@ is right-angled.
 head, as the "(Pythagoras)" after "Theorem N", in
 \<theorem-name\>. (Each <$…$> stands for KaTeX's markup.)>
 
-<code #code:eh-theorem-3>
+<code #code:eh-theorem-3 language=enscribe>
 <theorem #thm:bound name="Bound on $x$" | For every $n$, $x_n \le 1$.>
 </code>
 

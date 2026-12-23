@@ -180,6 +180,28 @@ export const HANDLER_WORDS = new Map([
 }
 
 /**
+ * The language words that name Enscribe's own source on a code box or a one-line code (#17; source-constructs.md,
+ * "Enscribe's source on a page"): `enscribe`, and `emd`, the file's extension, which means the same (Ariel's rule:
+ * accept standard spellings). The page writes one class for both, from ENSCRIBE_LANGUAGE.
+ */
+export const ENSCRIBE_LANGUAGE = 'enscribe';
+const ENSCRIBE_SPELLINGS = new Set([ENSCRIBE_LANGUAGE, 'emd']);
+
+/** Whether a language word names Enscribe's own source. */
+export function isEnscribeLanguage(language) {
+  return ENSCRIBE_SPELLINGS.has(language);
+}
+
+/**
+ * What a code's words are by its language, where the language decides it: Enscribe's own source is the author's own
+ * writing, read as an example, a document of its own (`example`), as the page reads it. Any other language: null (the
+ * handler says).
+ */
+export function wordsOfLanguage(language) {
+  return isEnscribeLanguage(language) ? { words: 'words', run: 'example' } : null;
+}
+
+/**
  * Look up the content handler for a tag name.
  * Returns the registered handler name for a DSL tag, or `'default'` for
  * any other tag (regular vocabulary, structured-data-containers, or

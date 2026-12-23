@@ -4,7 +4,7 @@ Opaque data held under an id for a consumer to interpret — the data container,
 
 Compiles to eHTML <`<data>`>.
 
-<``` #code:ag-data-1 |
+<``` #code:ag-data-1 enscribe |
 <data>
   <library format=bibtex>
     @article{goodall2024,
@@ -27,7 +27,7 @@ produces no rendered output.>
 
 Compiles to eHTML <`<dataset>`>.
 
-<``` #code:ag-dataset-1 |
+<``` #code:ag-dataset-1 enscribe |
 <data>
   <dataset #sales csv>
 quarter,revenue
@@ -50,7 +50,7 @@ consuming element decides how to present the opaque bytes.>
 
 Compiles to eHTML <`<library>`>.
 
-<``` #code:ag-library-1 |
+<``` #code:ag-library-1 enscribe |
 <data>
   <library format=bibtex>
     @article{goodall2024,
