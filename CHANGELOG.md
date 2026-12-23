@@ -256,6 +256,10 @@ and the date. The commit log is the record of every change.
   (a stack trace) followed it.
 - When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
   quietly. Before, it ended with a page of program detail about a broken pipe.
+- In a numbered citation style, such as `vancouver`, each citation shows the number of its work in the list of
+  references. The works are numbered in the order the document first cites them. Before, every citation read (1). A
+  citation in a box counts where the box stands, in the numbers and in the list; before, the box's works came first
+  in the list.
 
 ## 0.5.1 — 2026-12-15
 
