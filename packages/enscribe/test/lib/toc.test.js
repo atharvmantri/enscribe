@@ -78,7 +78,7 @@ export async function run() {
   }
 
   // ── book reading interface (Slice C): chapters become left-rail entries (titles
-  //    read through the <meta> wrapper), and the book renders as one scrolling
+  //    read through the title block), and the book renders as one scrolling
   //    document with the three-column chrome (not the old paging view) ───────────
   {
     const src = readFileSync(join(FIXTURES, 'document-44-cross-feature-monograph.emd'), 'utf8');

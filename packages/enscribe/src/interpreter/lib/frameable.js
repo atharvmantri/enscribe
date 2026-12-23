@@ -191,8 +191,9 @@ export function extractFrameableChildren(state, node) {
   const titleHast = title ? convertChildren(state, title, Array.isArray(title.content) ? title.content : []) : null;
   const bodyContent = (Array.isArray(node.content) ? node.content : []).filter((child) => child !== caption && child !== title && !parts.includes(child));
 
-  // #668: the gate's flag for a <caption> written inside an opaque body stands where the caption shows,
-  // after a caption given as caption= (normalize-to-canonical.js flagCaptionInside).
+  // The gate's flag for a second caption, one the reading set aside beside caption=, stands where the caption shows,
+  // after the caption (normalize-to-canonical.js flagSecondCaption; frameable.md, "What a frameable holds beside its
+  // caption").
   if (node._captionFlag) {
     const flag = convertChildren(state, node, [node._captionFlag]);
     captionHast = captionHast?.length ? [...captionHast, { type: 'text', value: ' ' }, ...flag] : flag;
@@ -272,7 +273,7 @@ function buildCaptionEl(captionEl, labelSpan, captionHast, captionClass = null) 
     // A <figcaption> or a <caption> (#859, ruled for every exhibit 2026-12-18, reply 55): a caption of one paragraph
     // stands on its label's line, "Figure 3. Compilation flow", for a figure, a table, a drawing, a diagram and a
     // minipage alike, whichever spelling gave it; one of several paragraphs keeps them (frameable.md, "Rendering and
-    // the build"). A flag the gate set on the caption (#668) follows its words on that line.
+    // the build"). The gate's flag for a second caption follows its words on that line.
     const shown = captionHast.filter((n) => !(n.type === 'text' && !String(n.value).trim()));
     const isFlag = (n) => n.type === 'element' && n.tagName === 'tag-error';
     const words = shown.filter((n) => !isFlag(n));

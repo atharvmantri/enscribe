@@ -16,7 +16,7 @@
       }
     },
     "<emd-meta>": {
-      "compartment": "<meta data-document-type=\"article\">\n      <slot></slot>\n    </meta>",
+      "compartment": "<title-block data-document-type=\"article\">\n      <slot></slot>\n    </title-block>",
       "slots": {
         "(no name)": [
           "<emd-title>"
@@ -152,7 +152,5 @@
     }
   ],
   "twoPlaces": [],
-  "unwritable": [
-    "<emd-meta>: an HTML parser would not keep it as it stands, written as text inside <template>"
-  ]
+  "unwritable": []
 }

@@ -59,11 +59,11 @@ shorthand_examples:
         <date type=publication | 2024-03-15>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <date data-date-type="submission">2023-11-01</date>
         <date data-date-type="acceptance">2024-02-10</date>
         <date data-date-type="publication">2024-03-15</date>
-      </meta>
+      </title-block>
     notes: |
       Multiple dates of different types. The publication date is the
       primary; submission, acceptance, etc., go in JATS history.

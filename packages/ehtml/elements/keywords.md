@@ -38,17 +38,17 @@ shorthand_examples:
         <keywords | elephants, conservation, climate, carbon storage>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <keywords>elephants, conservation, climate, carbon storage</keywords>
-      </meta>
+      </title-block>
     notes: |
       Comma-separated keyword list — the simpler and more common
       authoring form. The exporter splits on commas when emitting JATS.
   - source: '<meta keywords="elephants, conservation, climate" />'
     ehtml: |
-      <meta>
+      <title-block>
         <keywords>elephants, conservation, climate</keywords>
-      </meta>
+      </title-block>
     notes: |
       Kwarg-form authoring lifts to the child-tag form at the gate.
 interpreter_strategy: schema

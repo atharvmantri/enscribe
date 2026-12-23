@@ -13,7 +13,7 @@
           "children": [
             {
               "type": "element",
-              "tagName": "meta",
+              "tagName": "title-block",
               "properties": {
                 "data-document-type": "book"
               },
@@ -106,7 +106,7 @@
               "children": [
                 {
                   "type": "element",
-                  "tagName": "meta",
+                  "tagName": "title-block",
                   "properties": {},
                   "children": [
                     {
@@ -331,7 +331,7 @@
               "children": [
                 {
                   "type": "element",
-                  "tagName": "meta",
+                  "tagName": "title-block",
                   "properties": {},
                   "children": [
                     {
@@ -2230,7 +2230,7 @@
               "children": [
                 {
                   "type": "element",
-                  "tagName": "meta",
+                  "tagName": "title-block",
                   "properties": {},
                   "children": [
                     {
@@ -3957,7 +3957,7 @@
               "children": [
                 {
                   "type": "element",
-                  "tagName": "meta",
+                  "tagName": "title-block",
                   "properties": {},
                   "children": [
                     {
@@ -4447,7 +4447,7 @@
               "children": [
                 {
                   "type": "element",
-                  "tagName": "meta",
+                  "tagName": "title-block",
                   "properties": {},
                   "children": [
                     {

@@ -33,16 +33,16 @@ shorthand_examples:
         <doi | 10.1234/example.2024>
       </meta>
     ehtml: |
-      <meta>
+      <title-block>
         <doi>10.1234/example.2024</doi>
-      </meta>
+      </title-block>
     notes: |
       Bare DOI as the typical authoring form.
   - source: '<meta doi="10.5555/test" />'
     ehtml: |
-      <meta>
+      <title-block>
         <doi>10.5555/test</doi>
-      </meta>
+      </title-block>
     notes: |
       Kwarg-form authoring lifts to the child-tag form at the
       normalize-to-canonical gate (per the apparatus-tag reconciliation,
