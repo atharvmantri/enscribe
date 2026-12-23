@@ -1,21 +1,22 @@
-// The citation-style single source (#445 relocated it here from library-load.js so the settings
-// gear's picker and the pipeline's warned-default guard read ONE set — a second hand-kept list in
-// the panel would drift exactly the way coding-conventions §2 forbids).
-//
-// C1 (#436): the accepted citation-style vocabulary — the warned-default guard for
-// `<config citation-style=…>`, mirroring index.js's KNOWN_THEMES guard. A value OUTSIDE this set is a
-// typo (e.g. "chicagoo") and warns through the seam + falls to the default; a value inside is passed
-// through. The set is the documented styles (cite.md's Citation-styles table + config-options-doc's
-// examples) plus citation-js's bundled CSL templates. NOTE the deeper gap this guard does NOT cover:
-// only apa / vancouver / harvard1 are actually BUNDLED in citation-js 0.7; the rest (author-year,
-// chicago-*, ieee, numbered, …) currently fall back to citation-js's default style at format time.
-// That advertised-but-unbundled gap is tracked separately; C1's scope is narrower — catch the
-// outright-invalid VALUE, the one true silent survivor of the always-render contract.
+// The citation styles are citation-js's (#492). Ariel, 2026-12-23 (reply 16 to session 41): "Regarding citation styles,
+// that should simply be a matter of tapping into the citation.js capability. Enscribe should not need to do anything
+// there." So Enscribe keeps no list of styles of its own: whether a name is a style is asked of citation-js's register
+// of CSL styles, the one place that knows. The pipeline's warned-default guard (plugins/library-load.js), the settings
+// gear's picker (lib/config-options-doc.js) and the export's choice of style (cli pandoc-export.js) all ask here.
 
-export const DEFAULT_CITATION_STYLE = 'chicago-author-date';
-export const KNOWN_CITATION_STYLES = new Set([
-  'apa', 'vancouver', 'harvard1',                                          // citation-js bundled CSL templates
-  'chicago-author-date', 'chicago',                                        // the default + a common alias
-  'author-year', 'numbered', 'footnote', 'endnote', 'inline-author-year',  // cite.md's documented styles
-  'ieee',                                                                  // config-options-doc example
-]);
+import Cite from 'citation-js';
+
+/** citation-js's register of CSL styles (plugin-csl's `templates`). */
+const styles = () => Cite.plugins.config.get('@csl').templates;
+
+/**
+ * The style citation-js shows when no style is named, by its true name: every page with no style set shows it
+ * (test/citation-style-names.test.js holds that it is what citation-js shows with none named).
+ */
+export const DEFAULT_CITATION_STYLE = 'apa';
+
+/** Is this name a style citation-js has? */
+export const isCitationStyle = (name) => styles().has(String(name));
+
+/** The styles citation-js has, by name, in its register's order. */
+export const citationStyles = () => styles().list();

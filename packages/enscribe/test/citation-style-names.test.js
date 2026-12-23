@@ -27,7 +27,8 @@ function render(config) {
   const head = config ? `${config}\n\n` : '';
   const file = buildEnscribePipeline({}).processSync(`${head}As <cite @ward2021> and <cite @okafor2019> found.\n\n${LIB}\n`);
   const html = String(file);
-  const cites = [...html.matchAll(/<cite class="cite"[^>]*>([\s\S]*?)<\/cite>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+  const body = html.slice(html.indexOf('<article-body'), html.indexOf('</article-body>'));
+  const cites = [...body.matchAll(/<cite class="cite"[^>]*>([\s\S]*?)<\/cite>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
   return { html, cites, styleWarnings: file.messages.filter((m) => m.ruleId === 'unknown-style').map((m) => m.reason) };
 }
 

@@ -21,7 +21,7 @@ import { SECTION_TAGNAMES, findTitleNode } from '@enscribejs/enscribe/interprete
 import { BACK_MATTER_TAGS } from '@enscribejs/enscribe/interpreter/lib/back-matter';
 import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES } from '@enscribejs/enscribe/interpreter/lib/book-regions';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
-import { KNOWN_CITATION_STYLES, DEFAULT_CITATION_STYLE } from '@enscribejs/enscribe/interpreter/lib/citation-styles';
+import { isCitationStyle, DEFAULT_CITATION_STYLE } from '@enscribejs/enscribe/interpreter/lib/citation-styles';
 import { enscribeTableCellParse } from '@enscribejs/enscribe/interpreter/plugins/table-cell-parse';
 import { parseCiteInterior, mergeKwargLocators, writeCiteInterior } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { unknownTagEcho } from '@enscribejs/enscribe/interpreter/interpret-plugin';
@@ -860,7 +860,8 @@ function writeChoices(tree, table, doc) {
 
 /** The settings of the render a choice can follow: the values it accepts, and its default. */
 const RENDER_SETTINGS = {
-  'citation-style': { accepts: KNOWN_CITATION_STYLES, default: DEFAULT_CITATION_STYLE },
+  // A style is one citation-js has (#492): the export follows the style the page shows, asked where the render asks.
+  'citation-style': { accepts: { has: isCitationStyle }, default: DEFAULT_CITATION_STYLE },
   // A boolean, false unless the document sets it (numbering.js, resolveNumberSections).
   'number-sections': { accepts: new Set(['true', 'false']), default: 'false' },
   // Whether a book numbers its chapters and what they hold (a book whose sections are numbered).

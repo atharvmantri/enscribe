@@ -1808,12 +1808,9 @@ The choice <`citation-style`> (for <`cite`>, <`bibliography[type=full]`>) follow
 <table md>
 | The document's `citation-style` | What Enscribe writes |
 |---|---|
-| `apa` | biblatex-apa's style (`apa`) |
-| `ieee` | biblatex-ieee's style (`ieee`) |
+| `apa` (the default) | biblatex-apa's style (`apa`) |
 | `vancouver` | biblatex-vancouver's style (`vancouver`) |
-| `chicago-author-date`, `chicago`, `author-year`, `inline-author-year` (the default) | biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load |
-| `numbered` | biblatex's own numeric style (`numeric`) |
-| any other | biblatex's own author-year style (`authoryear`), the form of Chicago's author-date style too: biblatex-chicago's own style is right only through its own package, which Pandoc's template cannot load, and the run says: The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written. |
+| any other | biblatex's own author-year style (`authoryear`), written for a style biblatex has none of, and the run says: The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written. |
 </table>
 
 The choice <`section-numbering`> (for <`section`>, <`sub-section`>, <`sub-sub-section`>, <`book-part`>) follows the document's <`number-sections`>: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.

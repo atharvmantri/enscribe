@@ -711,7 +711,8 @@ function buildInterchangeEmd() {
     for (const [key, c] of following) {
       out += `The choice ${code(key)} (for ${rowsOf(key)}) follows the document's ${code(c.follows)}: the document's value picks what Enscribe writes. Where the document sets none, the render's default value picks it.\n\n`;
       out += mdTable([`The document's ${code(c.follows)}`, 'What Enscribe writes'], [
-        ...Object.entries(c.options).map(([name, o]) => [o.for.map(code).join(', ') + (name === c.default ? ' (the default)' : ''), cell(o.description)]),
+        // An option no value names is reached only as "any other", the row below (#492: LaTeX's author-year style).
+        ...Object.entries(c.options).filter(([, o]) => o.for.length).map(([name, o]) => [o.for.map(code).join(', ') + (name === c.default ? ' (the default)' : ''), cell(o.description)]),
         ['any other', cell(`${c.options[c.unmatched].description}, and the run says: ${c.message}`)],
       ]) + '\n';
     }

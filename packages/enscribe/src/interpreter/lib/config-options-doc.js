@@ -11,7 +11,7 @@
 // Every fact below was VERIFIED against the consuming plugin named in the Map comment — not
 // transcribed. Defaults that differ article-vs-book are stated as such. The one comment that was
 // off — citation-style's consumer — is recorded in `verifiedNote` (the config key is read in
-// library-load.js, not cite-resolution.js; default chicago-author-date).
+// library-load.js, not cite-resolution.js; default apa, #492).
 //
 // `gear` (#445): the settings-gear document tier renders a control for every entry carrying this
 // field — the gear derives from THIS source (no parallel hand-kept control list). Shape:
@@ -29,7 +29,7 @@
 // The gear guard in config-options-doc.test.js pins this shape.
 
 import { KNOWN_THEMES } from '../assets/theme-css.js';
-import { KNOWN_CITATION_STYLES } from './citation-styles.js';
+import { DEFAULT_CITATION_STYLE, citationStyles } from './citation-styles.js';
 /** Family display order for the grid. */
 export const CONFIG_FAMILIES = [
   'Numbering',
@@ -98,8 +98,8 @@ export const CONFIG_OPTIONS_DOC = [
     description: 'How many sidebar levels are expanded initially (sidebar locations only).' },
 
   // ── Citations & bibliography ─────────────────────────────────────────────────
-  { key: 'citation-style', family: 'Citations & bibliography', type: 'valued', values: 'a citation-js / CSL style name (e.g. apa, vancouver, ieee)', default: 'chicago-author-date', scope: 'all',
-    gear: { label: 'Citation style', options: [...KNOWN_CITATION_STYLES] },
+  { key: 'citation-style', family: 'Citations & bibliography', type: 'valued', values: `a CSL style that citation-js has: ${citationStyles().join(', ')}`, default: DEFAULT_CITATION_STYLE, scope: 'all',
+    gear: { label: 'Citation style', options: citationStyles() },
     description: 'The bibliography and in-text citation style.',
     verifiedNote: 'The config key is read in library-load.js (which builds the styled citation index); cite-resolution.js — the Map comment’s named consumer — formats with the already-resolved style.' },
   { key: 'bibliography-heading', family: 'Citations & bibliography', type: 'valued', values: 'any text', default: 'References', scope: 'all',

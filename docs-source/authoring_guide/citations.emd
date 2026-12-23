@@ -122,9 +122,9 @@ With no setting, Enscribe writes citations and the list in the APA style. To cho
 add a setting such as <`<config citation-style=harvard1 />`>. The settings are listed in
 <xref @sec:config-options>.
 
-Enscribe knows three styles so far: <`apa`>, <`vancouver`> and <`harvard1`>. It writes the other
-styles it accepts, such as <`chicago`> or <`ieee`>, as APA, and does not warn you
-(<a https://github.com/enscribejs/enscribe/issues/492 | #492>). With <`vancouver`>, every citation
+Enscribe uses the citation styles that its citation library, citation-js, has: <`apa`>,
+<`vancouver`> and <`harvard1`>. If you name another style, such as <`chicago`> or <`ieee`>,
+Enscribe warns you, names these three, and writes APA. With <`vancouver`>, every citation
 of one work shows (1) for now, whatever its number in the list
 (<a https://github.com/enscribejs/enscribe/issues/763 | #763>).
 

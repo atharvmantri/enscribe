@@ -1030,7 +1030,8 @@ function theReviewOfStepTwoB() {
   check('9, 10. a style the render does not know is the render\'s default, as on the page, and the default option is for the render\'s default', () => {
     const LIBRARY = '<data>\n<library bibtex>\n@article{g24, author = {Goodall, Jane}, title = {Chimps}, journal = {Primates}, year = {2024}}\n</library>\n</data>\n';
     const { tree, reports } = latex(`<config citation-style=chicagoo />\n\nCite <cite @g24>.\n\n${LIBRARY}`);
-    assert.deepEqual(tree.meta['biblio-style'], { t: 'MetaString', c: 'authoryear' });
+    // #492: the render's default is apa, the style citation-js shows with none named.
+    assert.deepEqual(tree.meta['biblio-style'], { t: 'MetaString', c: 'apa' });
     assert.ok(!reports.includes(INTERCHANGE.latex.choices['citation-style'].message), `the render says it, in its words: ${JSON.stringify(reports)}`);
     const choice = INTERCHANGE.latex.choices['citation-style'];
     assert.ok(choice.options[choice.default].for.includes(DEFAULT_CITATION_STYLE), `the default option is for ${DEFAULT_CITATION_STYLE}`);
