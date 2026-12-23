@@ -10,7 +10,7 @@ passes: before filing any finding that originates in an earlier note, observatio
 slice, **re-verify it against the current code** — "a prior observation is a lead, not a
 fact." An earlier note establishes only that something was once true.
 
-Run the five in this order. Code is ground truth, so the code-facing audits come first and
+Run the five in this order, then the check of §6. Code is ground truth, so the code-facing audits come first and
 the doc audits then reconcile against already-accurate specs; the render-parity gate is a
 final behavioral confirmation that the two render paths still agree.
 
@@ -77,3 +77,22 @@ change shipped without extending the parity corpus is a finding.
 The packaging differences deliberately scoped out of byte-parity — default resource
 link-vs-inline, DSL runtime-vs-baked — are **not** findings; they are content-equivalent by
 design. A finding is a divergence on *matched* options.
+
+## 6 · The files a page loads from the web
+
+A document written in HTML loads Enscribe's library from npm's web address, at the version
+(`notes/specs/ehtml-spelling.md`, "Loading the library"): `dist/default.css` and
+`dist/enscribe-elements.js`, which loads `dist/enscribe.browser.global.js` beside it. Before the
+release is published:
+
+- `npm pack` in `packages/enscribe` (its `prepare` builds `dist/`) lists the three files under `dist/`.
+- The docs page "Writing in HTML" gives the two lines at the release's version (`npm version` writes it;
+  `check:versions` holds it).
+
+**Integrity hashes.** The two lines carry none yet. A hash typed onto the page by hand would go stale at the
+next `npm version`, which rewrites the version and not the hash, and a browser then refuses both files. So
+when hashes come, the place that writes the version writes them too: `follow-version.mjs` makes each from the
+file it names (`dist/default.css` is `src/interpreter/assets/default.css`, `dist/enscribe-elements.js` is
+`src/elements/enscribe-elements.js`, as they stand at the release), and `check:versions` checks them. The small
+file loads the engine with no hash of its own; covering the engine means writing its hash into the small
+file's copy in `dist/` at the build. Whether to do either is Ariel's decision.
