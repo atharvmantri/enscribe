@@ -1251,8 +1251,10 @@ id colliding across types (the label index is cross-type), a plain id within its
 type — is a **warned last-wins**: the render is deterministic (the last
 declaration wins; references resolve to it, nothing is dropped) and the build
 says so — one `registry:duplicate-id` warning per duplicate through the #402
-diagnostics seam, anchored at the later declaration and naming the first
-origin's position when known. The detection lives in the shared registry's
+diagnostics seam, about the later declaration's tree node and naming the first
+origin's position when known. Being about the node, the warning names the node's
+line in the command line, and in a browser the library hands the node's element
+to the console (`ehtml-spelling.md`, "Messages"). The detection lives in the shared registry's
 `assign()` (one sink wired by `ensureRegistry`, so every registerable —
 sections, figures/tables/equations, notes, code, book-parts, and any future
 `assign` caller — gets the one policy with no per-plugin wiring). Registries
