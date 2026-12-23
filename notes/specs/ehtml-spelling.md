@@ -349,8 +349,12 @@ shows every child. Every other slot is named in order: `slot-1`, `slot-2`. In a 
 goes to a named slot carries `slot="slot-1"`. That is the one attribute a built file adds to an author's
 tag, and reading a built file drops it. In a browser, the library puts each child into its slot itself, so
 the author's tags carry no added attribute. The function says when a compartment cannot be written this
-way: when the tag's words go to two slots, or when a child no slot shows stands beside a slot with no
-name. The tests hold the tea document to having no such compartment.
+way: when the tag's words go to two slots, when a child no slot shows stands beside a slot with no name, or
+when an HTML parser, reading the compartment written as text inside `<template>`, would not keep it as it
+stands. Today's page gives one such compartment, the root's: it writes the title inside `<meta>`, which a
+parser closes at once (#878), so the title's slot would land outside it. The library builds each compartment
+element by element and is not hit; a built file is, so #878 is fixed before the built file is made. The tests
+hold the tea document to having no other such compartment.
 
 ## Strict and loose
 
@@ -367,18 +371,22 @@ still read.
 ```
 
 The reader reads the `<div>` as an **HTML element node**, `enscribeHtmlElement`: a node that holds the tag's
-name, its attributes as written, and its children, which the reader reads as it reads the rest of the
-document. The page writes it as the same element, with the same attributes, around what Enscribe made of
-its children: here the `<div class="box">` stays, and the reference inside it shows "figure 1". The
+name, its attributes as written, and its children as they stand. The reader makes no paragraph inside such
+an element, and keeps every space inside a `<pre>` or a `<textarea>`; it reads Enscribe's tags inside it as
+it reads them anywhere. The page writes it as the same element, with the same attributes, around what
+Enscribe made of its children: here the `<div class="box">` stays, and the reference inside it shows
+"figure 1". A list, `<ul>` or `<ol>` with its `<li>`, is such an element for now: the shorthand's list is
+not read from HTML yet (#886). The
 shorthand has no such node. There, a tag outside the vocabulary is shown as typed, with a message, because
 in the shorthand it is most likely a typo.
 
 An `emd-` tag that is not in the vocabulary is flagged where it stands, in either mode. The reader reads it
 as an HTML element node too, so its words still show.
 
-**Strict** is a flag on the root: `<emd-article strict>`. Only the vocabulary's tags, by their names, and
-the HTML structures they hold (a list, a table's rows) may stand in the document. Any other tag is
-flagged where it stands, and the page still renders. When Enscribe writes a document from the shorthand
+**Strict** is a flag on the root: `<emd-article strict>`, which `strict="false"` turns off, as with every flag.
+Only the vocabulary's tags, by their names, and the HTML structures they hold (a list anywhere words stand, a
+table's rows inside `<emd-table>`) may stand in the document. Any other tag is flagged where it stands, and
+the page still renders. When Enscribe writes a document from the shorthand
 as eHTML, it writes the flag, since such a document holds only the vocabulary. The reader flags each tag
 the strict mode forbids, with its line.
 
@@ -397,16 +405,25 @@ document, and every step after the reading is the same for both forms.
   `ref.md`). A citation's words are its items, read by the citation item grammar, as the shorthand reads
   them after the tag's name.
 - **The root** gives the document's class: `<emd-article>` becomes `type=article` on the document's
-  `<meta>`, and `<emd-book>` becomes `type=book`.
+  `<meta>`, and `<emd-book>` becomes `type=book`. Only these two are roots: a book part or a chapter on its
+  own is not a document, and a page holding no root is said.
 - **A section or a book part** becomes its title, from its `<emd-title>`, with its body after it, as the
-  shorthand writes `<section #sec:method | Method>` before the section's paragraphs.
+  shorthand writes `<section #sec:method | Method>` before the section's paragraphs. Enscribe's tree ends a
+  section only where the next one starts, so two things an author can write in HTML have no place there, and
+  the reader says each where it stands: words or tags after a section's end tag and before the next
+  section, which join the section before them; and a section written inside a section of its own depth,
+  which becomes the next section, not a part of that one (a part of a section is `<emd-sub-section>`).
 - **Words written directly in a tag** that holds blocks become one paragraph, exactly where the shorthand
   makes one (`recursive-content-spec.md`, "Single-paragraph unwrap").
 - **Spaces in words.** HTML shows a line break and the spaces around it as one space. The reader keeps a
   line break in words, and drops the spaces and tabs that indent the next line or end the line before it,
   as the shorthand's reader does. A browser shows the result as it shows the file.
-- **Mathematics, code and data** keep their text exactly. A table's rows written in HTML become the rows'
-  text, one row to a line, as the shorthand holds them.
+- **Mathematics, code and data** keep their text exactly; an element written inside such a tag, such as a
+  drawing's `<svg>`, is kept as its HTML. A table's rows written in HTML become the rows' text, one row to a
+  line, as the shorthand holds them. A caption or a title of such a tag comes first; one written anywhere
+  else is said, and is neither the tag's caption nor part of its body. A minipage written in HTML is not read
+  yet: its body is a document of its own, which Enscribe reads from the shorthand's text, and the reader says
+  so (#886).
 - **Each tag the reader makes is in the long form** (`form: 'long'`), the shorthand's `<tag>…</tag>`, which
   HTML always is; a section and a book part are in the short form, because the reader writes their title
   as their content, as the short form does.
