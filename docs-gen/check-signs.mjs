@@ -7,17 +7,19 @@
 //   1. the cells of a table written with bars, inside `<table md>` (#518);
 //   2. an example's box, `<minipage #mp:<name>>`: it shows what the example's source makes, so it holds the same
 //      text as the source (check-example-pairs.mjs);
-//   3. the section of "Try It!" that is Markdown on purpose (check-try-it-page.mjs says where it is).
+//   3. code: a code block or a one-line code shows its text as typed, so a `*` or a `#` in it is no Markdown;
+//   4. the section of "Try It!" that is Markdown on purpose (check-try-it-page.mjs says where it is).
 //
-// Code shows its text as typed, so a `*` or a `#` in code is no Markdown, and the walk below reads it as code. Without
-// this check, Markdown comes back one edit at a time.
+// Without this check, Markdown comes back one edit at a time.
 //
 // A page is read with the parser's own walk of a source (readSourceConstructs, the one the editor's colours come
 // from): every mark of Markdown is a part the walk calls `md-mark`, and Markdown's words are the parts it calls
-// `md-heading`, `md-strong` and so on. The check keeps no list of characters. The places 1 and 2 are found in the tree
-// the same reading makes: the words of a table whose format word is Markdown's (handlers/table.js) and of a box whose
-// label is an example's (check-example-pairs.mjs), each tag's name taken as the gate takes it. Only the tag's words
-// count, not its settings: a caption is no cell. For each line that holds Markdown the check names the first thing
+// `md-heading`, `md-strong` and so on. The check keeps no list of characters. The places 1 to 3 are found in the tree
+// the same reading makes: the words of a table whose format word is Markdown's (handlers/table.js), of a box whose
+// label is an example's (check-example-pairs.mjs), and of a tag the vocabulary calls code (`category: code`), each
+// tag's name taken as the gate takes it. Code is found in the tree, not left to the walk: the walk gives the parts of
+// an example of Enscribe inside code, for its colours (#17), and the Markdown that example shows stays. Only the tag's
+// words count, not its settings: a caption is no cell. For each line that holds Markdown the check names the first thing
 // written in Markdown and shows what `enscribe lower` writes for it, through the command's own step (rewriteSource),
 // when that thing is on one line; otherwise it shows the line.
 //
@@ -31,6 +33,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { VFile } from 'vfile';
+import { VOCABULARY } from '@enscribejs/ehtml';
 import { readSource, readSourceConstructs, buildReadingPipeline } from '@enscribejs/enscribe';
 import { MARKDOWN_TABLE_FORMAT } from '@enscribejs/enscribe/interpreter/handlers/table';
 import { canonicalTagname, writtenFormatWord } from '../packages/enscribe/src/interpreter/plugins/normalize-to-canonical.js';
@@ -47,10 +50,11 @@ const WORDS = {
   'md-math': 'mathematics', 'md-strikethrough': 'a strikethrough',
 };
 
-/** Whether a tag's words are where Markdown stays: a Markdown table's rows, or an example's box. */
+/** Whether a tag's words are where Markdown stays: a Markdown table's rows, an example's box, or code. */
 function holdsMarkdown(node) {
   const name = canonicalTagname(node.tagname);
   if (name === 'table') return writtenFormatWord(node) === MARKDOWN_TABLE_FORMAT;
+  if (VOCABULARY[name]?.category === 'code') return true;
   return name === BOX_TAG && typeof node.id === 'string' && node.id.startsWith(BOX_LABEL);
 }
 
@@ -59,13 +63,13 @@ function placesForMarkdown(page, text, tree) {
   const places = [];
   (function walk(node) {
     if (node.type === 'enscribeTag' && holdsMarkdown(node)) {
-      const words = (node.constructs ?? []).find((part) => part.kind === 'words');   // 1 and 2: the tag's words
+      const words = (node.constructs ?? []).find((part) => part.kind === 'words');   // 1 to 3: the tag's words
       if (words) places.push([words.start.offset, words.end.offset]);
     }
     for (const child of node.children ?? []) walk(child);
     if (Array.isArray(node.content)) for (const child of node.content) walk(child);
   })(tree);
-  if (page === TRY_IT_PAGE) {   // 3. Try It!'s Markdown section
+  if (page === TRY_IT_PAGE) {   // 4. Try It!'s Markdown section
     const section = markdownSectionOf(text);
     if (section) places.push([section.from, section.to]);
   }
@@ -147,10 +151,10 @@ function runCheck(files) {
       if (messages.length > 3) console.error(`    … and ${messages.length - 3} more line(s) on that page`);
     }
     console.error('Run `enscribe lower <page> -o <page>` on the page, or write the signs yourself. Markdown stays only in the cells');
-    console.error('of a `<table md>`, in an example\'s box (`<minipage #mp:…>`), and in the Markdown section of "Try It!".');
+    console.error('of a `<table md>`, in an example\'s box (`<minipage #mp:…>`), in code, and in the Markdown section of "Try It!".');
     process.exit(1);
   }
-  console.log(`check-signs: ${paths.length} docs pages hold Markdown only in a table's cells, an example's box, and the Markdown section of "Try It!".`);
+  console.log(`check-signs: ${paths.length} docs pages hold Markdown only in a table's cells, an example's box, code, and the Markdown section of "Try It!".`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) runCheck(process.argv.slice(2));
