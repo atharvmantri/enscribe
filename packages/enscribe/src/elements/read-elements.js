@@ -22,7 +22,7 @@ import { VOCABULARY } from '@enscribejs/ehtml';
 import { makeTag, makeOpaqueTag } from '../core/tag.js';
 import { getContentHandler } from '../core/dsl-registry.js';
 import { FLOW_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../interpreter/lib/content-model.js';
-import { TITLE_TAGNAME_MAP } from '../interpreter/lib/section-kinds.js';
+import { TITLE_TAGNAME_MAP, SECTION_DEPTH_MAP, SECTION_TAGNAMES } from '../interpreter/lib/section-kinds.js';
 import { parseCiteInterior } from '../interpreter/lib/cite-items.js';
 import { ejectsFromParagraph } from '../interpreter/lib/split-block-paragraphs.js';
 
@@ -30,8 +30,17 @@ import { ejectsFromParagraph } from '../interpreter/lib/split-block-paragraphs.j
 const OWN = 'emd-';
 
 // HTML's own structures that the vocabulary's tags hold (ehtml-spelling.md, "HTML's structures inside Enscribe's
-// tags"): a list, and a table's rows. They are HTML's names, not the vocabulary's; the strict mode allows them.
-const HTML_STRUCTURES = new Set(['ul', 'ol', 'li', 'table', 'caption', 'colgroup', 'col', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td']);
+// tags"), as the strict mode allows them outside a tag: a list, where words stand. A table's rows stand inside
+// `<emd-table>`, whose body the reader keeps as text, so they never reach the reader as elements of their own.
+const LIST_STRUCTURES = new Set(['ul', 'ol', 'li']);
+
+// HTML's own elements whose spaces HTML keeps (the parser and the stylesheet both): inside them the reader keeps
+// every space, as the browser shows it.
+const KEEPS_SPACES = new Set(['pre', 'textarea']);
+
+// HTML's spaces (ASCII whitespace), the ones its layout and CommonMark both fold: a no-break space is a character.
+const SPACES = '[ \\t\\n\\f\\r]';
+const isBlankText = (node) => node.type === 'text' && new RegExp(`^${SPACES}*$`).test(node.value);
 
 /**
  * Every HTML name of the vocabulary: the tag it names, and the settings a book part's kind gives it
@@ -61,10 +70,12 @@ export function enscribeKeyOf(el) {
   return el?.type === 'element' && el.tagName.startsWith(OWN) ? NAMES.get(el.tagName)?.key : undefined;
 }
 
-// The classes a document can be, which a root names (`<meta type=…>` in the shorthand), and the one a document is
-// when it says none.
+// The classes a document can be (`<meta type=…>` in the shorthand), and the one a document is when it says none. A
+// root names a class that stands on its own: one whose tag has a name and needs no context (an article, a book; not
+// a book part, which stands in a book).
 const META_TYPE = VOCABULARY.meta.enscribe_attributes.kwargs.type;
-const CLASSES = new Set(META_TYPE.values);
+const ROOTS = new Set(META_TYPE.values.filter((key) => VOCABULARY[key]?.html_name && !VOCABULARY[key]['requires-context']));
+const ROOT_NAMES = [...ROOTS].map((key) => `<${VOCABULARY[key].html_name}>`).join(' or ');
 
 /**
  * Read an HTML file's text: its elements, with their lines, read into the shorthand's tree.
@@ -88,7 +99,7 @@ export function readElements(hast, { file } = {}) {
   const root = findRoot(hast);
   const nodes = [];
   if (!root) {
-    say({ file }, 'This page has no document: Enscribe reads what stands inside <emd-article> or <emd-book>.', null, hast, 'no-root');
+    say({ file }, `This page holds no document: Enscribe reads what stands inside ${ROOT_NAMES}.`, null, hast, 'no-root');
     return { tree: { type: 'root', children: [] }, nodes };
   }
   const number = new Map();
@@ -98,7 +109,9 @@ export function readElements(hast, { file } = {}) {
     for (const child of node.children ?? []) count(child);
   };
   count(root);
-  const reader = { file, nodes, number, strict: Object.hasOwn(root.properties ?? {}, 'strict') };
+  // The strict flag is a flag like any other: present is on, `="false"` is off.
+  const strict = Object.hasOwn(root.properties ?? {}, 'strict') && String(root.properties.strict) !== 'false';
+  const reader = { file, nodes, number, strict, forbidden: 0, keepSpaces: 0 };
 
   const children = readBlocks(root.children, reader);
   // The root's name gives the document's class, which the shorthand writes on its <meta>.
@@ -116,7 +129,7 @@ export function readElements(hast, { file } = {}) {
 
 /** The document's root: the outermost element whose name is the vocabulary's name for a class of document. */
 function findRoot(node) {
-  if (node.type === 'element' && CLASSES.has(NAMES.get(node.tagName)?.key)) return node;
+  if (node.type === 'element' && ROOTS.has(NAMES.get(node.tagName)?.key)) return node;
   for (const child of node.children ?? []) {
     const found = findRoot(child);
     if (found) return found;
@@ -133,10 +146,15 @@ function isLeftOut(node) {
 
 // ─── Blocks and words ─────────────────────────────────────────────────────────────────────────────────────────────
 
-/** Children in a place that holds blocks: words written directly between blocks become one paragraph each run. */
+/**
+ * Children in a place that holds blocks: words written directly between blocks become one paragraph each run.
+ * Enscribe's tree ends a section only where the next one starts, so what follows a section's end tag, before the next
+ * section, joins it; the reader says so where it stands.
+ */
 function readBlocks(kids, reader) {
   const out = [];
   let run = [];
+  let after = null;   // the section whose end tag the reading has passed, until the next section
   const close = () => {
     const words = trimEdges(run);
     if (words.length) out.push({ type: 'paragraph', children: words });
@@ -144,6 +162,11 @@ function readBlocks(kids, reader) {
   };
   for (const kid of kids ?? []) {
     if (isLeftOut(kid)) continue;
+    if (after && !isBlankText(kid) && !isOutline(kid)) {
+      say(reader, `What follows </${after.tagName}> joins that section in Enscribe's tree, which ends a section only where the next one starts: write it inside the section, or begin a section for it.`, null, kid, 'after-section');
+      after = null;
+    }
+    if (kid.type === 'element' && isOutline(kid)) after = kid;
     if (kid.type === 'text') run.push(readText(kid, reader));
     else if (kid.type === 'element' && sitsInLine(kid)) run.push(...readElement(kid, reader));
     else if (kid.type === 'element') { close(); out.push(...readElement(kid, reader)); }
@@ -151,6 +174,9 @@ function readBlocks(kids, reader) {
   close();
   return out;
 }
+
+/** Whether an element is a section or a book part: a tag whose content is its title. */
+const isOutline = (el) => el.type === 'element' && TITLE_TAGNAME_MAP.has(NAMES.get(el.tagName)?.key);
 
 /** Children in a line of text: words and the tags that sit in a line, as they stand. */
 function readWords(kids, reader) {
@@ -179,15 +205,17 @@ const holdsOnlyWords = (el) => (el.children ?? []).every((kid) => isLeftOut(kid)
  * does (ehtml-spelling.md, "Spaces in words").
  */
 function readText(text, reader) {
+  // Inside an element whose spaces HTML keeps, the text stands as typed, and says so to the page's writer.
+  if (reader.keepSpaces) return made({ type: 'text', value: text.value, data: { keepsSpaces: true } }, text, reader);
   return made({ type: 'text', value: text.value.replace(/[ \t]*\n[ \t]*/g, '\n') }, text, reader);
 }
 
 /** Words without the spaces at their two ends, as a tag's content and a paragraph hold them. */
 function trimEdges(nodes) {
   const out = [...nodes];
-  if (out[0]?.type === 'text') out[0] = { ...out[0], value: out[0].value.replace(/^\s+/, '') };
+  if (out[0]?.type === 'text') out[0] = { ...out[0], value: out[0].value.replace(new RegExp(`^${SPACES}+`), '') };
   const last = out.length - 1;
-  if (out[last]?.type === 'text') out[last] = { ...out[last], value: out[last].value.replace(/\s+$/, '') };
+  if (out[last]?.type === 'text') out[last] = { ...out[last], value: out[last].value.replace(new RegExp(`${SPACES}+$`), '') };
   return out.filter((n) => !(n.type === 'text' && n.value === ''));
 }
 
@@ -248,6 +276,15 @@ function readOutline(el, named, reader) {
   const title = kids.find((kid) => kid.type === 'element' && NAMES.get(kid.tagName)?.key === 'title');
   const tag = made(makeTag(named.key, title ? trimEdges(readWords(title.children, reader)) : [], settingsOf(el, named, reader)), el, reader);
   if (title) tag.data = { ...tag.data, emdTitleFrom: reader.number.get(title) };
+  // A section's depth is its tag's: a section written inside a section of its own depth is, in Enscribe's tree, the
+  // next section, not a part of this one.
+  const depth = SECTION_DEPTH_MAP.get(named.key);
+  for (const kid of kids) {
+    const inner = kid.type === 'element' ? SECTION_DEPTH_MAP.get(NAMES.get(kid.tagName)?.key) : undefined;
+    if (depth === undefined || inner === undefined || inner > depth) continue;
+    const part = SECTION_TAGNAMES[depth] ? ` A part of a section is <${VOCABULARY[SECTION_TAGNAMES[depth]].html_name}>.` : '';
+    say(reader, `A <${kid.tagName}> inside a <${el.tagName}> is the next section in Enscribe's tree, not a part of this one.${part}`, null, kid, 'section-in-section');
+  }
   return [tag, ...readBlocks(kids.filter((kid) => kid !== title), reader)];
 }
 
@@ -259,22 +296,37 @@ function readOutline(el, named, reader) {
 function readKept(el, key, settings, handler, reader) {
   const kids = (el.children ?? []).filter((kid) => !isLeftOut(kid));
   const partNames = new Set((CONTENT_ATTRIBUTES.get(key) ?? []).map(([, child]) => child));
+  const partOf = (kid) => (kid.type === 'element' && partNames.has(NAMES.get(kid.tagName)?.key) ? NAMES.get(kid.tagName).key : null);
   const parts = [];
   let at = 0;
   for (; at < kids.length; at++) {
     const kid = kids[at];
-    if (kid.type === 'text' && kid.value.trim() === '') continue;
-    const part = kid.type === 'element' ? NAMES.get(kid.tagName) : null;
-    if (!part || !partNames.has(part.key) || parts.some((p) => p.tagname === part.key)) break;
+    if (isBlankText(kid)) continue;
+    const part = partOf(kid);
+    if (!part || parts.some((p) => p.tagname === part)) break;
     parts.push(...readElement(kid, reader));
   }
-  const body = parts.length ? kids.slice(at) : kids;
+  // A caption or a title written anywhere but first is neither the tag's nor part of its body (ehtml-spelling.md, "Tables").
+  const body = (parts.length ? kids.slice(at) : kids).filter((kid) => {
+    if (!partOf(kid)) return true;
+    say(reader, `A <${kid.tagName}> comes first in <${el.tagName}>: this one is neither its ${partOf(kid)} nor part of its body.`, null, kid, 'part-not-first');
+    return false;
+  });
   const rows = body.find((kid) => kid.type === 'element' && kid.tagName === 'table');
-  const tag = made(makeOpaqueTag(key, rows ? rowsText(rows) : textOf(body), { ...settings, contentHandler: handler }), el, reader);
+  const tag = made(makeOpaqueTag(key, rows ? rowsText(rows) : keptText(body), { ...settings, contentHandler: handler }), el, reader);
   tag.form = 'long';
   if (parts.length) tag.parts = parts;
   if (rows) tag.data = { ...tag.data, emdBodyFrom: reader.number.get(rows) };
+  if (handler === 'minipage') {
+    // A minipage's body is a document of its own, which Enscribe reads from the shorthand's text (#886).
+    say(reader, `<${el.tagName}> written in HTML is not read yet: its body is a document of its own, which Enscribe reads from the shorthand's text, so its words are shown as typed.`, tag, el, 'not-read-yet');
+  }
   return tag;
+}
+
+/** The body of a tag that keeps its words: its text exactly, and any element written in it as its HTML (an <svg>). */
+function keptText(kids) {
+  return kids.map((kid) => (kid.type === 'text' ? kid.value : kid.type === 'element' ? toHtml(kid) : '')).join('');
 }
 
 /** The rows of an author's `<table>`, as the shorthand holds them: a row to a line; a body's rows bare, a head's in its tag. */
@@ -296,17 +348,19 @@ function rowsText(table) {
  * `emd-` name the vocabulary does not hold is flagged in either mode; any other is flagged in a strict document.
  */
 function htmlElement(el, reader) {
-  const node = made({
-    type: 'enscribeHtmlElement',
-    tagName: el.tagName,
-    properties: { ...el.properties },
-    children: ejectsFromParagraph(el) ? readBlocks(el.children, reader) : readWords(el.children, reader),
-  }, el, reader);
-  if (el.tagName.startsWith(OWN)) {
-    say(reader, `<${el.tagName}> is not a tag of Enscribe's: its words are shown as they stand.`, node, el, 'unknown-tag');
-  } else if (reader.strict && !HTML_STRUCTURES.has(el.tagName)) {
-    say(reader, `<${el.tagName}> is not in Enscribe's vocabulary, and this document is strict: write it with a tag of the vocabulary, or take the strict flag off the root.`, node, el, 'not-in-vocabulary');
-  }
+  const unknown = el.tagName.startsWith(OWN);
+  // In a strict document, the outermost tag the mode forbids is said; what stands inside it is not said again.
+  const forbidden = !unknown && reader.strict && !reader.forbidden && !LIST_STRUCTURES.has(el.tagName);
+  const keeps = KEEPS_SPACES.has(el.tagName);
+  if (forbidden) reader.forbidden++;
+  if (keeps) reader.keepSpaces++;
+  // Its children as they stand: the reader makes no paragraph inside plain HTML.
+  const children = readWords(el.children, reader);
+  if (keeps) reader.keepSpaces--;
+  if (forbidden) reader.forbidden--;
+  const node = made({ type: 'enscribeHtmlElement', tagName: el.tagName, properties: { ...el.properties }, children }, el, reader);
+  if (unknown) say(reader, `<${el.tagName}> is not a tag of Enscribe's: its words are shown as they stand.`, node, el, 'unknown-tag');
+  if (forbidden) say(reader, `<${el.tagName}> is not in Enscribe's vocabulary, and this document is strict: write it with a tag of the vocabulary, or take the strict flag off the root.`, node, el, 'not-in-vocabulary');
   return node;
 }
 

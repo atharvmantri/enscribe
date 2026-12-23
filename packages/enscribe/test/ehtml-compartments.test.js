@@ -66,7 +66,14 @@ export function run() {
   const tagOf = (wanted) => [...result.tags].filter(([link]) => nodes[link]?.tagName === wanted);
   const childOf = (link) => nodes[link];
 
-  assert.deepEqual(result.unwritable, [], 'every compartment of tea.html can be written in a built file');
+  // One compartment cannot be written as text yet: today's page writes the title inside <meta>, which an HTML parser
+  // closes at once (#878), so the title's slot would land outside it. The built file waits for #878
+  // (ehtml-spelling.md, "A built file names the same slots"); the library builds element by element and is not hit.
+  const CANNOT_BE_WRITTEN = new Map([[VOCABULARY.meta.html_name, 'today\'s page writes the title inside <meta> (#878)']]);
+  for (const { link, why } of result.unwritable) {
+    assert.ok(CANNOT_BE_WRITTEN.has(nodes[link]?.tagName), `<${nodes[link]?.tagName}> cannot be written in a built file (${why}), and the test does not list why`);
+  }
+  assert.equal(result.unwritable.length, CANNOT_BE_WRITTEN.size, 'every compartment the test lists as unwritable is unwritable');
   assert.deepEqual(result.twoPlaces, [], 'no tag of tea.html stands in two places');
 
   const [[, fig]] = tagOf(VOCABULARY.fig.html_name);
@@ -90,7 +97,7 @@ export function run() {
     assert.equal(list.into, root, `the ${list.tag} tag is added to the root`);
     assert.ok(result.tags.get(root).slots.some((s) => s.shows.includes(list.link)), `the root shows the added ${list.tag} tag through a slot`);
   }
-  console.log('PASS: compartmentsOf — tea.html\'s compartments can all be written; figure, theorem, note, citation and the two lists as the spec says');
+  console.log('PASS: compartmentsOf — tea.html\'s compartments can be written but the listed one (#878); figure, theorem, note, citation and the two lists as the spec says');
 
   const described = describe(result, nodes);
   if (process.env.ENSCRIBE_UPDATE_SNAPSHOTS === '1' || !existsSync(STORED)) {

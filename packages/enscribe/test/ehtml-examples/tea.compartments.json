@@ -152,5 +152,7 @@
     }
   ],
   "twoPlaces": [],
-  "unwritable": []
+  "unwritable": [
+    "<emd-meta>: an HTML parser would not keep it as it stands, written as text inside <template>"
+  ]
 }

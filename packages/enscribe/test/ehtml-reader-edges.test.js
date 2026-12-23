@@ -39,7 +39,8 @@ export function run() {
     const { html, file, nodes } = renderHtmlFixture('plain.html');
     assert.match(html, /<ul>\s*<li>Green<\/li>\s*<li>Black<\/li>\s*<\/ul>/, 'the list stays as written');
     assert.ok(html.includes('<pre>  kept\n    as typed</pre>'), 'the <pre> keeps every space');
-    assert.match(html, /<table><tr><td>a loose table<\/td><\/tr><\/table>|<table><tbody><tr><td>a loose table<\/td><\/tr><\/tbody><\/table>/, 'the loose table stays as written');
+    // The page's formatter puts each part of a table on a line of its own, as it does on every page.
+    assert.match(html, /<table>\s*<tbody>\s*<tr>\s*<td>a loose table<\/td>\s*<\/tr>\s*<\/tbody>\s*<\/table>/, 'the loose table stays as written');
     assert.ok(!/<(ul|pre|table|tbody|tr)>\s*<p>/.test(html), 'no paragraph is made inside plain HTML');
     assert.ok(nodes.length > 0 && html.includes('\u00a0\u00a0Indented') || html.includes('&#xA0;&#xA0;Indented'), 'the no-break spaces stay');
     assert.deepEqual(file.messages.map((m) => m.reason), [], 'a loose document says nothing of plain HTML');

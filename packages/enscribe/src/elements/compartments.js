@@ -10,6 +10,8 @@
 // It changes neither tree. Its result is plain data: hast for the compartments and the lists, numbers for the
 // children (the file's links), so a test can store it.
 
+import { fromHtml } from 'hast-util-from-html';
+import { toHtml } from 'hast-util-to-html';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { linkOf } from '../core/emd-from.js';
 import { enscribeKeyOf } from './read-elements.js';
@@ -21,7 +23,8 @@ const LIST_TAGS = new Map(
     .map(([key, entry]) => [VOCABULARY[entry.list_element].html_output.element, key]),
 );
 
-const isBlank = (node) => node?.type === 'text' && node.value.trim() === '';
+// HTML's spaces (ASCII whitespace): a no-break space is a character.
+const isBlank = (node) => node?.type === 'text' && /^[ \t\n\f\r]*$/.test(node.value);
 
 /**
  * @typedef {object} Slot
@@ -222,6 +225,9 @@ function slotsOf(tag, compartment, file, result) {
   }
   let n = 0;
   for (const slot of slots) slot.name = slot === unnamed ? '' : `slot-${++n}`;
+  if (!survivesAsText(compartment)) {
+    result.unwritable.push({ link: tag, why: 'an HTML parser would not keep it as it stands, written as text inside <template>' });
+  }
 
   // Each run becomes one <slot>: its first mark gives way to it, and its other marks and the spaces between go.
   const slotOf = new Map(runs.map((run, i) => [run, slots[i]]));
@@ -244,3 +250,23 @@ function slotsOf(tag, compartment, file, result) {
 
 const prevNonBlank = (nodes, i) => { for (let j = i - 1; j >= 0; j--) if (!isBlank(nodes[j])) return nodes[j]; return undefined; };
 const nextNonBlank = (nodes, i) => { for (let j = i + 1; j < nodes.length; j++) if (!isBlank(nodes[j])) return nodes[j]; return undefined; };
+
+/**
+ * Whether a compartment, written as HTML text inside `<template>` and read back by an HTML parser, is the compartment
+ * Enscribe made: the same elements, nested the same way. A built file writes compartments so; a parser closes some
+ * elements at once (`<meta>`) and moves others, and the library, which builds each element itself, is not hit.
+ */
+function survivesAsText(compartment) {
+  const read = fromHtml(`<template>${toHtml(compartment, { allowDangerousHtml: true })}</template>`, { fragment: true });
+  const template = read.children.find((n) => n.type === 'element' && n.tagName === 'template');
+  return outline(compartment) === outline(template?.content?.children ?? []);
+}
+
+/** The elements of some hast, by name and nesting, for comparing two readings of one compartment. */
+function outline(nodes) {
+  return nodes.map((n) => {
+    if (n.type === 'root') return outline(n.children ?? []);
+    if (n.type !== 'element') return '';
+    return `<${n.tagName}>${outline(n.children ?? [])}</${n.tagName}>`;
+  }).join('');
+}

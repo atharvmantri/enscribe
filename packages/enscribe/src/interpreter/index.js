@@ -1265,6 +1265,9 @@ export function enscribeRendering(options = {}) {
         // A tag outside the vocabulary in a loose HTML document: the element as the author wrote it, around what
         // Enscribe made of its children (ehtml-spelling.md, "Strict and loose").
         enscribeHtmlElement: htmlElementHandler,
+        // Text read inside an HTML element whose spaces HTML keeps (`<pre>`) stands as typed; mdast's own text handler
+        // folds the spaces round a line break.
+        text: keptTextHandler,
       }),
       allowDangerousHtml: true,
     });
@@ -1368,6 +1371,14 @@ export function enscribeRendering(options = {}) {
 /** Each handler of a table of handlers, wrapped so that its output carries its node's link (core/emd-from.js). */
 function markingAll(handlers) {
   return Object.fromEntries(Object.entries(handlers).map(([type, handler]) => [type, marking(handler)]));
+}
+
+/** A text: as mdast writes it, but text the reader marked `keepsSpaces`, which stands as typed. */
+function keptTextHandler(state, node) {
+  if (!node.data?.keepsSpaces) return defaultHandlers.text(state, node);
+  const result = { type: 'text', value: String(node.value) };
+  state.patch(node, result);
+  return state.applyData(node, result);
 }
 
 /** An HTML element node (`enscribeHtmlElement`): the element as written, around what Enscribe made of its children. */
