@@ -1,9 +1,9 @@
-// The "Markdown:" lines of the Enscribe vocabulary's Registers lists come from the rows of Markdown forms
-// (notes/specs/idioms.md, "The rows"; documentation.md, generation rule 10). An element's line is the "You type" words
-// of the first row, in the table's order, that works, is written in Markdown, is not ruled to change, and whose
-// examples the gate makes into that one tag. This test states that rule on its own, from the rows and the gate's
-// lift, and holds the generated pages to it: every such element has one line in its row's words, and no other
-// element has one.
+// Every line of a generated page that names an element's Markdown form comes from the rows of Markdown forms
+// (notes/specs/idioms.md, "The rows"; documentation.md, generation rule 10): the "Markdown:" line of the Enscribe
+// vocabulary's Registers lists, the eHTML vocabulary's "Produced by" line, and the Authoring Guide's "Compiles to"
+// line. An element's form is the "You type" words of the first row, in the table's order, that works, is written in
+// Markdown, is not ruled to change, and whose examples the gate makes into that one tag. This test states that rule
+// on its own, from the rows and the gate's lift, and holds the generated pages to it.
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -13,7 +13,7 @@ import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { MARKDOWN_FORMS, plainWords } from '@enscribejs/enscribe/core/markdown-forms';
 
-const PAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'docs-source', 'enscribe_vocabulary');
+const DOCS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'docs-source');
 
 /** The plain text of a node: its text, and the words of the codes in it. */
 function textOf(node) {
@@ -49,27 +49,30 @@ function expectedRows() {
  * not nest a section's words under its heading, so the element is the last heading with an element's id
  * (`sec:sh-<element>`) before the line, in the order of the page.
  */
-function linesOnPages() {
+function linesOnPages(surface, prefix, starts, isLine) {
   const lines = new Map();
-  for (const file of readdirSync(PAGES).filter((f) => f.endsWith('.emd'))) {
+  for (const file of readdirSync(join(DOCS, surface)).filter((f) => f.endsWith('.emd'))) {
     let element = null;
     (function walk(node) {
-      if (typeof node.id === 'string' && node.id.startsWith('sec:')) element = node.id.startsWith('sec:sh-') ? node.id.slice('sec:sh-'.length) : null;
-      const isItem = node.type === 'listItem' || (node.type === 'enscribeTag' && node.tagname === 'li');
-      if (isItem && element) {
+      if (typeof node.id === 'string' && (node.id.startsWith('sec:') || node.id.startsWith(prefix))) {
+        element = node.id.startsWith(prefix) ? node.id.slice(prefix.length) : null;
+      }
+      if (isLine(node) && element) {
         const text = textOf(node).replace(/\s+/g, ' ').trim();
-        if (text.startsWith('Markdown:')) lines.set(element, [...(lines.get(element) ?? []), text]);
+        if (text.startsWith(starts)) lines.set(element, [...(lines.get(element) ?? []), text]);
       }
       for (const child of node.children ?? []) walk(child);
       if (Array.isArray(node.content)) for (const child of node.content) walk(child);
-    })(liftToCanonicalMdast(readFileSync(join(PAGES, file), 'utf8')));
+    })(liftToCanonicalMdast(readFileSync(join(DOCS, surface, file), 'utf8')));
   }
   return lines;
 }
+const isItem = (node) => node.type === 'listItem' || (node.type === 'enscribeTag' && node.tagname === 'li');
+const isParagraph = (node) => node.type === 'paragraph';
 
 export function run_tests() {
   const expected = expectedRows();
-  const found = linesOnPages();
+  const found = linesOnPages('enscribe_vocabulary', 'sec:sh-', 'Markdown:', isItem);
   const faults = [];
   // The twelve elements the coverage counts as having a Markdown form each need a row of their own.
   for (const element of ['section', 'sub-section', 'sub-sub-section', 'i', 'b', 's', 'inline-code', 'inline-math', 'display-math', 'code-block', 'table', 'a']) {
@@ -81,6 +84,19 @@ export function run_tests() {
     if (lines.length !== 1 || lines[0] !== want) faults.push(`<${element}>: the page says ${JSON.stringify(lines)}, its row ("${row.id}") ${JSON.stringify(want)}`);
   }
   for (const element of found.keys()) if (!expected.has(element)) faults.push(`<${element}> has a Markdown line, and no row gives it one`);
+  // The eHTML vocabulary's "Produced by" line, and the Authoring Guide's "Compiles to" line, name the same form.
+  const produced = linesOnPages('ehtml', 'eh-', 'Produced by:', isParagraph);
+  const compiles = linesOnPages('authoring_guide', 'ag-', 'Compiles to eHTML', isParagraph);
+  for (const [lines, what] of [[produced, '"Produced by"'], [compiles, '"Compiles to"']]) {
+    for (const [element, said] of lines) {
+      const row = expected.get(element);
+      const tail = row ? `markdown ${plainWords(row.shown)}.` : null;
+      if (said.length !== 1) faults.push(`<${element}>: ${said.length} ${what} lines`);
+      else if (tail && !said[0].endsWith(tail)) faults.push(`<${element}>: the ${what} line says ${JSON.stringify(said[0])}, not ending ${JSON.stringify(tail)}`);
+      else if (!tail && /markdown /.test(said[0])) faults.push(`<${element}>: the ${what} line names a Markdown form, and no row gives it one`);
+    }
+  }
+  assert.ok(produced.size > 50 && compiles.size > 20, `the lines are found: ${produced.size} "Produced by", ${compiles.size} "Compiles to"`);
   assert.deepEqual(faults, []);
-  console.log(`PASS: registers-markdown — the ${expected.size} elements a row of Markdown forms makes each have one "Markdown:" line, in the row's words; no other element has one`);
+  console.log(`PASS: registers-markdown — the ${expected.size} elements a row of Markdown forms makes each have one "Markdown:" line, in the row's words, and the eHTML and guide lines name the same form; no other element has one`);
 }
