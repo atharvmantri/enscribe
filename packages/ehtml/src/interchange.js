@@ -22121,7 +22121,7 @@ export const INTERCHANGE = deepFreeze({
           "disposition": "none",
           "message": "Statements are numbered as Enscribe numbers them, which these `\\newtheorem` lines number otherwise, so a statement's number can differ from the one LaTeX prints.",
           "limit": "language",
-          "note": "Enscribe counts theorems, lemmas, corollaries and propositions in one series, and definitions and examples each in its own, through the whole document. The importer reads the author's `\\newtheorem` lines from the source, with the parser of \"Restated forms\", each one's kind by its word, and names each line whose series is not Enscribe's: one numbered again in each section (`[section]`), one counted apart from a kind Enscribe counts with it, or with a kind Enscribe counts apart. A starred line counts nothing, and a word that is no statement's is no kind. How an author could choose the counters is #528.",
+          "note": "Enscribe counts theorems, lemmas, corollaries and propositions in one series, and definitions, examples and remarks each in its own, through the whole document. The importer reads the author's `\\newtheorem` lines from the source, with aliascnt's `\\newaliascnt`, each one's kind by its environment's name where that is a statement's, else by its word, and names each line of a series that is not Enscribe's: one numbered again in each section (`[section]`), one counted with a counter that is no line's (`[equation]`), one holding a kind Enscribe has no element for (a claim among the theorems), or one that splits or joins Enscribe's series. A starred line counts nothing. How an author could choose the counters is #528.",
           "selectors": {
             "from": {
               "name": "StatementCounters",

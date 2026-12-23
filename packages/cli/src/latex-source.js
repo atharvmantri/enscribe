@@ -421,7 +421,7 @@ function standsOf(text, files) {
  * What the importer reads of a LaTeX source, beside what Pandoc does: where `\begin{document}` is in the main file
  * (`{ line, column }`, or null); where each file read in stands (standsOf); the comments of the body, as entries:
  * `{ line }` in the main file, with its `source` in a file read in; and the `\newtheorem` lines of every file
- * (theoremsOf), with their `source` in a file read in. `files`: the files read in, where they are known (readInFiles).
+ * (theoremLines), with their `source` in a file read in. `files`: the files read in, where they are known (readInFiles).
  */
 export function latexSourceFacts(text, files = [], skipped = []) {
   const { at } = bodyOf(nodesOf(text));
@@ -432,8 +432,37 @@ export function latexSourceFacts(text, files = [], skipped = []) {
     comments: [...commentsOf(text).map((line) => ({ line })),
       ...files.filter((f) => stands.get(f.name) === 'body').flatMap((f) => commentsOf(f.text).map((line) => ({ source: f.name, line })))],
     notes: droppedNoteWords(text, files, skipped),
-    theorems: [...theoremsOf(text), ...files.flatMap((f) => theoremsOf(f.text).map((d) => ({ source: f.name, ...d })))],
+    theorems: theoremLines(text, files),
   };
+}
+
+/**
+ * The `\newtheorem` lines of a source (#905): those of the main file, then those of each file it reads in, with that
+ * file's `source`; and aliascnt's aliases (`\newaliascnt{lemma}{theorem}`: `lemma` counts as `theorem`), as `aliases`, a
+ * map. A package of the author's own (`\usepackage{mymacros}`) is not read, as no package is.
+ */
+export function theoremLines(text, files = []) {
+  const lines = [...theoremsOf(text), ...files.flatMap((f) => theoremsOf(f.text).map((d) => ({ source: f.name, ...d })))];
+  lines.aliases = new Map([text, ...files.map((f) => f.text)].flatMap((t) => aliasesOf(t)));
+  return lines;
+}
+
+/** aliascnt's `\newaliascnt{a}{b}` lines of a text, read by the parser: each as `[a, b]`, the alias and the counter it counts as. */
+function aliasesOf(text) {
+  const out = [];
+  for (const { node, list, i } of walk(nodesOf(text))) {
+    if (!isMacro(node, { newaliascnt: '' })) continue;
+    let k = i + 1;
+    const groups = [];
+    while (groups.length < 2) {
+      while (['whitespace', 'comment'].includes(list[k]?.type)) k += 1;
+      if (list[k]?.type !== 'group') break;
+      groups.push(text.slice(start(list[k]) + 1, stop(list[k]) - 1).trim());
+      k += 1;
+    }
+    if (groups.length === 2) out.push(groups);
+  }
+  return out;
 }
 
 /**

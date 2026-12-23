@@ -34,7 +34,7 @@ import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
 import { escapeHtml } from '@enscribejs/enscribe/core/escape-html'; // #263: shared 3-entity element-text escaper
 import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '@enscribejs/enscribe/core/math-environments';
-import { definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, writeCopies } from './latex-source.js';
+import { definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, theoremLines, writeCopies } from './latex-source.js';
 
 // ─── pandoc invocation ──────────────────────────────────────────────────────
 
@@ -881,27 +881,34 @@ export function* pandocNodes(tree) {
 /** The kinds of node pandoc-types 1.23 defines (the keys of the schema above). */
 export const PANDOC_KINDS = Object.freeze(Object.keys(PANDOC_CONTENT));
 
+/** Each statement's word, the word its label prints (the engine's STATEMENTS), and the kind it names; not the proof's. */
+const STATEMENT_WORDS = new Map(STATEMENTS.filter((s) => s.kind !== 'proof').map((s) => [s.word, s.kind]));
+/** Every statement's name, the proof's too: a block of one of these names is seen by it. */
+const STATEMENT_KINDS = new Set(STATEMENTS.map((s) => s.kind));
+/** A `\newtheorem` line's kind: its environment's name, where that is a statement's, else its word's, else null. */
+const kindOfLine = (d) => (STATEMENT_KINDS.has(d.env) && d.env !== 'proof' ? d.env : STATEMENT_WORDS.get(d.word) ?? null);
+/**
+ * The environments the run's source declares with a statement's word under another name ("Selectors", `statement-words`;
+ * #905): each name, as Pandoc names the block, to `{ kind, starred }`. Read once in a run, the first time a block asks.
+ */
+function declaredStatements() {
+  if (_declared === undefined) {
+    _declared = new Map();
+    const lines = _source?.text != null ? theoremLines(_source.text, _source.files ?? []) : [];
+    for (const d of lines) {
+      const kind = STATEMENT_KINDS.has(d.env) ? null : STATEMENT_WORDS.get(d.word) ?? null;
+      if (kind) _declared.set(d.env, { kind, starred: d.starred });
+    }
+  }
+  return _declared;
+}
+
 /**
  * How a selector of the table of Pandoc's tree sees a node: its kind, its classes, and its attributes
  * (notes/specs/interchange.md, "Selectors"): the id, the key-value attributes, and the fields the
  * node carries with no attribute syntax, which win over a key-value attribute of the same name. A
  * metadata entry is `Meta`, with the attribute `key`. Stated once: the guard imports it.
  */
-/** Each statement's word, the word its label prints (the engine's STATEMENTS), and the kind it names; not the proof's. */
-const STATEMENT_WORDS = new Map(STATEMENTS.filter((s) => s.kind !== 'proof').map((s) => [s.word, s.kind]));
-/** Every statement's name, the proof's too: a block of one of these names is seen by it. */
-const STATEMENT_KINDS = new Set(STATEMENTS.map((s) => s.kind));
-/**
- * The statement a block's head names: the first word of what opens its first paragraph in bold (or in italics, in
- * amsthm's remark style), where it is a statement's word ("Theorem" of "Theorem 2."), else null.
- */
-function statementOfHead(div) {
-  const first = div.c[1]?.[0];
-  const head = (first?.t === 'Para' || first?.t === 'Plain') && ['Strong', 'Emph'].includes(first.c[0]?.t) ? first.c[0].c : null;
-  const word = head?.find((x) => x.t === 'Str')?.c.replace(/\.$/, '');
-  return (word && STATEMENT_WORDS.get(word)) ?? null;
-}
-
 export function pandocView(node, table = _table) {
   const attrs = new Map();
   // A table whose reader names a starred environment's block with a `*` declares it ("Selectors").
@@ -928,12 +935,15 @@ export function pandocView(node, table = _table) {
     case 'Header': attr(c[1]); attrs.set('level', String(c[0])); break;
     case 'Div':
       attr(c[0]);
-      // A theorem-like block of a name that is no statement's, headed by a statement's word, is seen as that statement
-      // ("Selectors", `statement-words`; #905): `\newtheorem{thm}[prop]{Theorem}` gives a block of class `thm`, seen as
-      // `Div.theorem`. A block of a statement's own name keeps it, whatever it prints.
+      // A block of a name that is no statement's, which the source declares with a statement's word, is seen as that
+      // statement, starred where its line is ("Selectors", `statement-words`; #905): `\newtheorem{thm}[prop]{Theorem}` gives
+      // a block of class `thm`, seen as `Div.theorem`. A block of a statement's own name keeps it, whatever it prints.
       if (INTERCHANGE[table]?.['statement-words'] === true && classes.length === 1 && !STATEMENT_KINDS.has(classes[0])) {
-        const kind = statementOfHead(node);
-        if (kind) classes = [kind];
+        const declared = declaredStatements().get(c[0][1][0]) ?? declaredStatements().get(classes[0]);
+        if (declared) {
+          classes = [declared.kind];
+          if (declared.starred) attrs.set('starred', 'true');
+        }
       }
       break;
     case 'CodeBlock': case 'Code': case 'Span': case 'Table': case 'Figure': attr(c[0]); break;
@@ -1512,6 +1522,8 @@ export function rString(code) {
   return m[2].replace(/\\(.)/gs, (_, c) => escapes[c] ?? c);
 }
 let _ast = null; // per run: the tree read
+let _source = null; // per run: the source the tree was read from (`{ name, text, files }`), where it is given
+let _declared; // per run: the environments the source declares with a statement's word (declaredStatements), read once
 /**
  * Per run: the rows each node said its lines for; and a cell's listing made inside the figure the cell's options frame
  * (`quarto-cell-fig`) → the rows the cell said. A cell's options are read once: its listing is not read as a labelled cell
@@ -3670,23 +3682,44 @@ function outsideLine({ row, names, entries }, main) {
 /**
  * The author's `\newtheorem` lines that count their statements otherwise than Enscribe does ("The LaTeX table", #905).
  * Enscribe counts the kinds that share a counter in the engine's numbering (NUMBERED_TAGNAMES) in one series, through
- * the whole document. Each line's kind is its word's (STATEMENT_WORDS); a starred line, and a line of a word that is no
- * statement's, count nothing. A line counts otherwise when its series starts again within a section (its own `[section]`,
- * or that of the line it counts with), or when the lines it shares a series with are not those whose kinds Enscribe counts
- * with its own.
+ * the whole document. A line's kind is kindOfLine's; a line of no kind counts in its series all the same, and a starred
+ * line counts nothing. A series (the lines that count together, following `[prop]`, and aliascnt's aliases, to the line
+ * that starts it) differs from Enscribe's when it starts again in each section, when it counts with a counter that is no
+ * line's (`[equation]`), when it holds a line of no kind, when its kinds are not all of one of Enscribe's series, or when
+ * a kind of it shares Enscribe's series with a kind of another. Each line of a series that differs and holds a kind is
+ * returned, in the source's order.
  */
 function countedOtherwise(lines) {
-  const counted = lines.filter((d) => !d.starred && STATEMENT_WORDS.has(d.word)).map((d) => ({ ...d, kind: STATEMENT_WORDS.get(d.word) }));
-  const byEnv = new Map(counted.map((d) => [d.env, d]));
-  // The line that starts a line's series, following `[prop]` to the line it names; one named that counts nothing, by its name.
+  const aliases = lines.aliases ?? new Map();
+  const counting = lines.filter((d) => !d.starred);
+  const byEnv = new Map(counting.map((d) => [d.env, d]));
+  // The counter a line names, through aliascnt's aliases.
+  const counterOf = (name, seen = new Set()) => (aliases.has(name) && !seen.has(name) ? counterOf(aliases.get(name), seen.add(name)) : name);
+  // What starts a line's series: a line, or the name of a counter that is no line's.
   const rootOf = (d, seen = new Set()) => {
     if (d.shared === null) return d;
-    const next = byEnv.get(d.shared);
-    return !next || seen.has(next.env) ? { env: d.shared, within: null } : rootOf(next, seen.add(d.env));
+    const name = counterOf(d.shared);
+    const next = byEnv.get(name);
+    if (!next) return name;
+    return next === d || seen.has(next.env) ? next : rootOf(next, seen.add(d.env));
   };
-  const counter = (d) => NUMBERED_TAGNAMES.get(d.kind);
-  return counted.filter((d) => rootOf(d).within !== null
-    || counted.some((e) => e !== d && (rootOf(e).env === rootOf(d).env) !== (counter(e) === counter(d))));
+  const series = new Map();
+  for (const d of counting) {
+    const root = rootOf(d);
+    if (!series.has(root)) series.set(root, []);
+    series.get(root).push(d);
+  }
+  const counterOfKind = (kind) => NUMBERED_TAGNAMES.get(kind);
+  const counters = (members) => new Set(members.map(kindOfLine).filter(Boolean).map(counterOfKind));
+  const differs = (root, members) => {
+    const kinds = members.map(kindOfLine);
+    if (!kinds.some(Boolean)) return false;
+    const own = counters(members);
+    return typeof root === 'string' || root.within !== null || kinds.includes(null) || own.size > 1
+      || [...series].some(([other, them]) => other !== root && [...counters(them)].some((c) => own.has(c)));
+  };
+  const named = new Set([...series].filter(([root, members]) => differs(root, members)).flatMap(([, members]) => members));
+  return counting.filter((d) => named.has(d));
 }
 
 /**
@@ -3786,6 +3819,8 @@ export function convertPandoc(ast, opts = {}) {
   _captionLines = new Map();
   _writtenTables = [];
   _ast = openGroups(ast);
+  _source = opts.source ?? null;
+  _declared = undefined;
   _rowsSaid = new WeakMap();
   _listingOfCell = new WeakMap();
   _listingChunks = null;

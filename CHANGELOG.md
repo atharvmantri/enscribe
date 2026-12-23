@@ -209,11 +209,12 @@ and the date. The commit log is the record of every change.
   written with the code sign; before, a width went into the file as typed, and the language was lost. Exporting to
   JATS writes the code of a Markdown fence and the rows of a table that loads a file or is written in JSON or YAML;
   before, both were missing.
-- Importing a LaTeX file brings in a theorem, a lemma or another statement whose environment the author named
-  otherwise, by the word it prints: `\newtheorem{thm}[prop]{Theorem}` comes in as a theorem, and a reference to it
+- Importing a LaTeX file brings in a theorem, lemma, corollary, proposition, definition, example or remark whose
+  environment the author named otherwise, by the English word its `\newtheorem` line gives it:
+  `\newtheorem{thm}[prop]{Theorem}` comes in as a theorem, unnumbered where the line is starred, and a reference to it
   reaches it. Before, it came in as plain words, and each reference to it showed as missing. Where the document's
-  `\newtheorem` lines number the statements otherwise than Enscribe does (again in each section, or in other series),
-  the import says so once, naming the lines.
+  `\newtheorem` lines number the statements otherwise than Enscribe does (again in each section, with another kind, or
+  in other series), the import says so once, naming the lines.
 
 ## 0.5.1 — 2026-12-15
 
