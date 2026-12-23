@@ -492,6 +492,14 @@ for the admonition types; see §8, `RQ-FRM-S7`.)
   of its surroundings — in running text, a table cell, a heading, a caption
   alike — never one size fixed to the page. (Code in a code block keeps the code
   block's own size.)
+- **`RQ-INL-S3`** (#705) — inline `code` that cannot fit on a line of its own
+  breaks where it reaches the edge of the column (`overflow-wrap: break-word`),
+  so a long path or address in a sentence never makes the page scroll sideways
+  on a phone. Code that fits on a line is not broken: it moves to the next line
+  whole. In a table cell, code keeps its whole width: `break-word`, unlike
+  `anywhere`, leaves a column's narrowest width as it is, so a table too wide
+  for the column scrolls inside its own box (`RQ-FRM-S3`) and its code reads
+  whole. (Code in a code block keeps its lines, and its box scrolls.)
 
 ### 7.2 Generic-implicit inline elements
 
