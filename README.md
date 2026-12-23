@@ -97,7 +97,7 @@ Read more details in the [authoring guide][authoring-guide], or [try it now!][tr
 ## Install
 
 ```sh
-npm install -g @enscribejs/cli      # the enscribe command (Node.js 22 or later)
+npm install -g @enscribejs/cli      # the enscribe command (Node.js 22.12 or later)
 npm install @enscribejs/enscribe    # the library, for a Node or browser project
 ```
 

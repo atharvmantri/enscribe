@@ -25,7 +25,7 @@
   "author": "Ariel Balter <ariel@arielbalter.com>",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "exports": {
     ".": "./src/index.js",

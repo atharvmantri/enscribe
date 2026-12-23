@@ -12,14 +12,14 @@
 //   - No citations loaded → __cite-error with the authored keys (#395 always-renders)
 
 import assert from 'node:assert/strict';
-import Cite from 'citation-js';
+import { Cite } from '../../src/interpreter/lib/citation-js.js';
 import { enscribeCiteResolution } from '../../src/interpreter/plugins/cite-resolution.js';
 import { makeTag } from '../../src/core/tag.js';
 import { isEnscribeTag } from '../../src/interpreter/lib/ast-helpers.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function makeFile(citeInstance = null, style = 'chicago-author-date') {
+function makeFile(citeInstance = null, style = 'apa') {   // a style citation-js has: since 0.8 another name throws (the pipeline's guard never passes one)
   const file = { data: {} };
   if (citeInstance) {
     file.data.enscribeCitations = { cite: citeInstance, order: [], style };
@@ -113,7 +113,7 @@ export function run() {
     // Keys joined with comma.
     assert.ok(children[0].kwargs.keys.includes('Jones2019'), 'keys include Jones2019');
     assert.ok(children[0].kwargs.keys.includes('Smith2020'), 'keys include Smith2020');
-    // citation-js formats both (alphabetical with chicago-author-date).
+    // citation-js formats both (alphabetical, in APA).
     assert.ok(children[0].kwargs.html.includes('Jones'), 'Jones in formatted output');
     assert.ok(children[0].kwargs.html.includes('Smith'), 'Smith in formatted output');
     console.log('PASS: cite-resolution: multi-key atRefs');

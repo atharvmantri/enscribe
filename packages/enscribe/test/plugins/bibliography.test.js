@@ -9,7 +9,7 @@
 //   - article-back created if it doesn't exist (auto-placement)
 
 import assert from 'node:assert/strict';
-import Cite from 'citation-js';
+import { Cite } from '../../src/interpreter/lib/citation-js.js';
 import { enscribeBibliography } from '../../src/interpreter/plugins/bibliography.js';
 import { bibliographyHandler } from '../../src/interpreter/handlers/cite.js';
 import { makeTag } from '../../src/core/tag.js';
@@ -17,7 +17,7 @@ import { isEnscribeTag } from '../../src/interpreter/lib/ast-helpers.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function makeFile(citeInstance, order = [], style = 'chicago-author-date') {
+function makeFile(citeInstance, order = [], style = 'apa') {   // a style citation-js has: since 0.8 another name throws (the pipeline's guard never passes one)
   const _messages = [];
   return {
     data: {

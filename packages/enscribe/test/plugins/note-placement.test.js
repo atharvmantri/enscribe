@@ -17,7 +17,7 @@
 // notes staying in the tree through resolution is correct.
 
 import assert from 'node:assert/strict';
-import Cite from 'citation-js';
+import { Cite } from '../../src/interpreter/lib/citation-js.js';
 import { enscribeNotes } from '../../src/interpreter/plugins/notes.js';
 import { enscribeNotePlacement } from '../../src/interpreter/plugins/note-placement.js';
 import { enscribeNumbering, fillNumbering } from '../../src/interpreter/plugins/numbering.js';

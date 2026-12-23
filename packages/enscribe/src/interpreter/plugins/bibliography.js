@@ -111,7 +111,7 @@ function replaceMarker(list, index, node) {
  */
 function formatBibliography(cite, style, entry) {
   const html = cite.format('bibliography', {
-    template: style,
+    style,
     format: 'html',
     lang: 'en-US',
     entry, // the list's works, of the one merged registry (listFor); the style orders them
