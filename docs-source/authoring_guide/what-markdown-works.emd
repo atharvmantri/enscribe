@@ -1,0 +1,95 @@
+<# #sec:markdown-works | What Markdown works #>
+
+This chapter shows what Enscribe does with each Markdown form an author is likely to type.
+
+<## #sec:markdown-works-works | Works ##>
+
+<table md>
+| You type | What happens |
+|---|---|
+| `# A heading` | a section |
+| `## A smaller heading` | a sub-section |
+| `### A third heading` | a sub-sub-section |
+| `## Methods ##` | a sub-section: the closing signs are not part of its title |
+| `#NoSpace heading` | words: as in CommonMark, a heading needs a space after its signs |
+| a blank line between two paragraphs | two paragraphs |
+| a line end inside a paragraph | one paragraph: the line end is a space |
+| `> A quoted line.`, and `> >` for a quotation inside it | a quotation |
+| `- one`, `* one` or `+ one`, an item on each line | a bulleted list |
+| `1. one` or `1) one`, an item on each line | a numbered list |
+| `3. three` as the first item | a numbered list that starts at 3 |
+| `  - inner`, indented under an item | a list inside the item |
+| a blank line between items | a list whose items are paragraphs |
+| ```` ``` ```` or `~~~` on lines of their own, with or without a language | a code block |
+| `---` or `***` on a line of its own, between paragraphs | a rule |
+| `*slanted*` or `_slanted_` | italic |
+| `**bold**` or `__bold__` | bold |
+| `***both***` | italic and bold |
+| `` `code` ``, or ``` ``a ` b`` ``` for code that holds a backtick | code |
+| `\*` | the character itself: the backslash keeps it from being read |
+| `&copy;`, or another character written by its name | the character it names |
+| `<!-- a comment -->` | nothing on the page |
+| rows between bars, with a line of dashes under the first | a table |
+| `**bold**`, `` `code` ``, or a bar written with a backslash before it, in a cell | a table whose cells hold bold, code, or a bar |
+| `~~struck~~` | struck through |
+| `https://example.com`, `www.example.com` or `me@example.com` in a sentence | a link |
+| `$E = mc^2$`, and `$$` on lines of their own | mathematics, in the line and on its own |
+| `"Quoted"`, `--`, `---`, `...` | curly quotes, an en dash, an em dash, an ellipsis |
+| `<sub>`, `<sup>`, `<kbd>`, `<details>` | the same, as Enscribe has these tags |
+</table>
+
+<## #sec:markdown-works-ruled | Works today, and a ruling will change it ##>
+
+<table md>
+| You type | What happens |
+|---|---|
+| a line of `===` or `---` under a heading | a section, or a sub-section. A ruling will change it (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>). |
+| four spaces before a line | a code block. A ruling will change it (<a href="https://github.com/enscribejs/enscribe/issues/480" \| #480>). |
+| two spaces, or `\`, at a line's end | a line break. A ruling will change it (<a href="https://github.com/enscribejs/enscribe/issues/481" \| #481>). |
+| `- [ ] to do`, `- [x] done` | a list of boxes, the second ticked. A ruling will change it (<a href="https://github.com/enscribejs/enscribe/issues/481" \| #481>). |
+| `####` to `######` | a plain heading, below the three levels of sections, with a warning. A ruling will change it (<a href="https://github.com/enscribejs/enscribe/issues/481" \| #481>). |
+</table>
+
+<## #sec:markdown-works-differs | Works differently ##>
+
+<table md>
+| You type | What happens |
+|---|---|
+| colons in the line under the first row: `:--`, `--:` | a table, but its columns are not aligned (<a href="https://github.com/enscribejs/enscribe/issues/514" \| #514>) |
+| `~struck~`, and Pandoc's subscript `H~2~O` | struck through, as GitHub reads one tilde, so a subscript is struck through too (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>). Enscribe's subscript is `H_{2}O`. |
+| `> [!NOTE]` | a quotation that begins with the words `[!NOTE]` |
+| `---`, then `title: A title`, then `---` | a rule, then a sub-section whose title is the lines between (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>). Enscribe's form is `<meta>`. |
+| `# Methods {#sec-methods}` | a section whose title holds `{#sec-methods}`. Enscribe's form is `<# #sec:methods \| Methods #>`. |
+| ```` ```{r} ```` or ```` ```{.python #b} ```` | a code block whose language is `{r}`, or `{.python` with the id `b}` |
+| `\label{eq:e}` in the mathematics | the formula, with no number and no label |
+| `\(E = mc^2\)` | the words `(E = mc^2)`: each backslash is an escape, as in CommonMark |
+| `<https://example.com>` in a sentence | the address with a space after `https` (<a href="https://github.com/enscribejs/enscribe/issues/485" \| #485>), and a warning that `https` is no tag |
+| `<https://example.com>` alone on a line | an error on the page: the tag has no closing tag |
+| `<me@example.com>` | `<me>`: the rest of the address is lost (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>) |
+| `<ul>` and `<li>` | the tags as text, with `<li>` shown under another name (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>) |
+| `<img src="cup.png" alt="A cup">` alone on a line | an error on the page: the tag has no closing tag |
+</table>
+
+<## #sec:markdown-works-as-typed | Shown as typed ##>
+
+<table md>
+| You type | What happens |
+|---|---|
+| `[my site](https://example.com)`, with or without a title | shown as typed, the address inside a link |
+| `[my site][site]` or `[site]`, and the line `[site]: https://example.com` | shown as typed, the address in the line a link |
+| `![A cup](cup.png)` | shown as typed |
+| `[^1]`, and the line `[^1]: The note.` | shown as typed |
+| `^[The note.]` | shown as typed. Enscribe's note is `<^ The note.>`. |
+| `2^10^` | shown as typed. Enscribe's superscript is `2^{10}`. |
+| `[@lark2020]` or `@lark2020` | shown as typed. Enscribe's citation is `<cite @lark2020>`. |
+| `Term`, then `: Its definition.` | shown as typed, on one line |
+| `::: {.note}` | shown as typed, on one line |
+| `[marked]{.x}` | shown as typed |
+| `\| A line` | shown as typed, on one line |
+| `\emph{latex}` | shown as typed |
+| `:tada:` | shown as typed |
+| `<img src="cup.png" alt="A cup">` in a sentence | shown as typed, with the warning that `img` is no tag |
+| `<h1>A heading</h1>` | shown as typed, with the warning that `h1` is no tag |
+| `<div class="note">`, `<span class="x">` | shown as typed, with the warning that the tag is no tag of Enscribe's |
+| `<br>` or `<br />` | shown as typed, with the warning that `br` is no tag. A ruling will change it (<a href="https://github.com/enscribejs/enscribe/issues/481" \| #481>). |
+</table>

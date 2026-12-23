@@ -12,6 +12,8 @@
 
 <book-part src=primary-prose.emd type=chapter | Primary prose>
 
+<book-part src=what-markdown-works.emd type=chapter | What Markdown works>
+
 <book-part src=emphasis-and-marking.emd type=chapter | Emphasis & marking>
 
 <book-part src=aside.emd type=chapter | Aside>
