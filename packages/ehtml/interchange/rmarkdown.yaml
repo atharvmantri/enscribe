@@ -141,6 +141,20 @@ import:
     to: fig[id]
     note: "Read as Quarto's row reads it (`quarto-cell-fig`), where `bookdown-figure-chunk` makes the chunk a figure, by its caption and its options that show the picture: that row alone decides whether a chunk is a figure (reply 61, #883). A chunk labelled `fig-…` with no caption stays a listing, as bookdown reads it: bookdown makes no figure of it, and numbers none, so a bookdown paper keeps bookdown's figure numbers. A Quarto-style `@fig-…` to such a chunk shows the missing-reference mark."
 
+  # ── A caption written as R code (ruled 2026-12-22, reply 61, #883): the import runs no code, so the chunk's figure has its
+  # number and no caption. The importer notes each such chunk where it reads the file, at the line its caption is written
+  # on (`CellCaptionCode`), as it notes option lines YAML cannot read.
+  - id: bookdown-caption-code
+    from: CellCaptionCode
+    example: |-
+      ```{r probe, fig.cap=paste("A", "probe")}
+      plot(1)
+      ```
+    disposition: none
+    message: A caption written as R code is not run, so its figure has a number and no caption.
+    limit: language
+    note: "One line for each chunk, naming it and the line its caption is written on, its header's or its option line's: \"…: `probe` (line 3).\" A chunk with no label is named by its line alone. The figure is `bookdown-figure-chunk`'s, and the code stays among the chunk's kept options, so that an export writes it back. A chunk whose options say that no picture is shown makes no figure, and has no such line."
+
   # ── The output format: whether it numbers the sections (`number_sections`, or the format's default).
   - id: output-number-sections
     from: Meta[key=output]

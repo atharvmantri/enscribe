@@ -2494,7 +2494,7 @@ export function run_tests() {
     assert.ok(four.includes('fig.cap=paste(\\"Computed\\", \\"caption\\")') && !four.includes('"Computed caption'), `the code of the caption stays among the kept options, and gives no words: ${four}`);
     assert.equal(tagged(computed, 'code-block').length, 7, 'every chunk keeps its listing: the chunk with no caption and the three that show no picture stand alone');
     const computedPage = String(renderArticleTreeFile(structuredClone(computed), { assetsDir: FIXTURES }));
-    assert.deepEqual([...computedPage.matchAll(/Figure (\d)\./g)].map((m) => m[1]), ['1', '2', '3'], `the page prints Figures 1, 2 and 3, as bookdown does: ${(computedPage.match(/Figure \d\.[^]{0,80}/g) ?? []).join(' | ')}`);
+    assert.deepEqual([...computedPage.matchAll(/Figure (\d)\.<\/figure-label>/g)].map((m) => m[1]), ['1', '2', '3'], `the page prints Figures 1, 2 and 3, as bookdown does: ${(computedPage.match(/Figure \d\.[^]{0,80}/g) ?? []).join(' | ')}`);
     assert.ok(/Figure 3\.\s*(?:<\/[^>]+>\s*)*Plain caption\./.test(computedPage), 'the figure with a plain caption is Figure 3, as bookdown prints it');
     assert.deepEqual([...computedPage.matchAll(/class="ref"[^>]*>(\d+)</g)].map((m) => m[1]), ['1', '2', '3'], 'and the references print 1, 2 and 3');
     console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures, and bookdown\'s figure numbers, whatever a caption is written as and with chunks that show no picture (replies 59, 60 and 61, #838, #883)');

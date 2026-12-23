@@ -51850,6 +51850,23 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "bookdown-caption-code",
+          "from": "CellCaptionCode",
+          "example": "```{r probe, fig.cap=paste(\"A\", \"probe\")}\nplot(1)\n```",
+          "disposition": "none",
+          "message": "A caption written as R code is not run, so its figure has a number and no caption.",
+          "limit": "language",
+          "note": "One line for each chunk, naming it and the line its caption is written on, its header's or its option line's: \"…: `probe` (line 3).\" A chunk with no label is named by its line alone. The figure is `bookdown-figure-chunk`'s, and the code stays among the chunk's kept options, so that an export writes it back. A chunk whose options say that no picture is shown makes no figure, and has no such line.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CellCaptionCode",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "output-number-sections",
           "from": "Meta[key=output]",
           "frame": "meta",

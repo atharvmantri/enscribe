@@ -2268,6 +2268,14 @@ LaTeX written in the document (an environment, a command in a sentence, or a blo
 | `Str` | holding bookdown's reference to what a chunk that stays a listing makes, which is not run | `ref[format=number]` | A reference to what a code chunk makes finds no target; the code is not run, so what it makes is not on the page. (a limit of Enscribe) | each time |
 </table>
 
+<b | Not brought over (does not translate)>
+
+<table md>
+| R Markdown | Enscribe | What is lost | Reported |
+|---|---|---|---|
+| `CellCaptionCode` | — | A caption written as R code is not run, so its figure has a number and no caption. (a limit of Enscribe) | in one line for each name, with its lines |
+</table>
+
 <# Word #>
 
 <`enscribe import`> reads a file by this table when its name ends in <`.docx`>, in capitals or not, and any file given with <`--from word`> or <`--from docx`>.

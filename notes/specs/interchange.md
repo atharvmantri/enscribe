@@ -1974,7 +1974,9 @@ and an `.Rmd` by the R Markdown table, which extends it ("The R Markdown table")
   read (a caption given as a list), the other place's, which lost, and every other
   option, a YAML comment line among them, stay as written. A cell's options are read
   once: the listing made from a cell inside the figure its options frame is not read
-  as a labelled cell again, nor says the cell's lines again. Nothing runs: the run says once, with a count, that cells were kept as listings
+  as a labelled cell again, nor as a figure's chunk (`bookdown-figure-chunk`, where a
+  caption written as R code stays among its options; #883), nor says the cell's lines
+  again. Nothing runs: the run says once, with a count, that cells were kept as listings
   and not run, so what they would print is not on the page, and the page carries no mark
   for it (ruled on #187, 2026-12-12). A cell its author hid (`echo: false`,
   `include=FALSE`) is shown like every cell, until running code is designed (ruled the
