@@ -3,9 +3,12 @@
 // Every input here is written for this test.
 
 import assert from 'node:assert/strict';
+import { VFile } from 'vfile';
+import { buildEnscribePipeline } from '@enscribejs/enscribe';
 import {
   readComparison, problemsOf, whatWorksAddresses, whatWorksRows, regionOf, readDates, staleCells, withRegion, firstDifference, BEGIN, END,
 } from './gen-comparison.mjs';
+import * as generator from './gen-comparison.mjs';
 
 const WHAT_WORKS = `<meta type=article slug=what-works>
 <title | What Works Today>
@@ -16,6 +19,7 @@ const WHAT_WORKS = `<meta type=article slug=what-works>
 |---|---|
 | <a #ww-source-file />A source file and one command | Works. |
 | <a #ww-pdf />PDF | Enscribe does not make a PDF itself. |
+| <a #ww-code />Running code | Planned (<a https://github.com/enscribejs/enscribe/issues/39 \\| #39>). |
 </table>
 `;
 
@@ -49,7 +53,7 @@ const test = (name, fn) => CASES.push([name, fn]);
 const ADDRESSES = whatWorksAddresses(WHAT_WORKS);
 
 test('the addresses of "What Works Today" are read from the empty links that start its rows, with each row\'s words', () => {
-  assert.deepEqual([...ADDRESSES].sort(), [['ww-pdf', 'PDF'], ['ww-source-file', 'A source file and one command']]);
+  assert.deepEqual([...ADDRESSES].sort(), [['ww-code', 'Running code'], ['ww-pdf', 'PDF'], ['ww-source-file', 'A source file and one command']]);
 });
 
 test('a complete file has no problems', () => {
@@ -156,6 +160,54 @@ test('an Enscribe cell graded partly or no must say what is planned; a yes cell 
   named(GOOD.replace('no: "✗"', 'no: "x,y"'), 'the mark for no holds a character that would end its cell or its tag: x,y');
 });
 
+// The review of comparison-planned: what is planned is held to "What Works Today"; the marks and the legend are held.
+const issuesOf = (source) => (typeof generator.whatWorksIssues === 'function' ? generator.whatWorksIssues(source) : new Map());
+const checked = (text, page = LEGEND) => problemsOf(readComparison(text), ADDRESSES, { issues: issuesOf(WHAT_WORKS), legend: page });
+const LEGEND = '<list>\n<li> ✓ yes: the tool does it.\n<li> ◐ partly: it needs more.\n<li> ✗ no: no way.\n</list>\n';
+const withCode = GOOD.replace('pdf: { grade: partly, reason: "You export to LaTeX, and LaTeX makes the PDF.", works: ww-pdf, planned: none }',
+  'pdf: { grade: no, reason: "Not built yet.", works: ww-code, planned: [39] }');
+
+test('each planned issue is linked from the row of "What Works Today" that the cell names (review 2)', () => {
+  assert.equal(typeof generator.whatWorksIssues, 'function', 'the issues each row links are read from the page');
+  assert.deepEqual([...issuesOf(WHAT_WORKS).get('ww-code')], [39]);
+  assert.deepEqual(checked(withCode), []);
+  assert.ok(checked(withCode.replace('planned: [39]', 'planned: [39, 40]')).includes('Enscribe, "pdf": "What Works Today", row ww-code, links no issue #40'));
+  assert.ok(checked(withCode.replace('planned: [39]', 'planned: [39, 39]')).includes('Enscribe, "pdf": the issue #39 is named twice'));
+});
+
+test('planned on another tool\'s cell is named (review 6)', () => {
+  const p = checked(GOOD.replace('pdf: { grade: no, reason: "Its docs show no way.",', 'pdf: { grade: no, planned: [5], reason: "Its docs show no way.",'));
+  assert.ok(p.includes('Alpha, "pdf": only an Enscribe cell says what is planned'), JSON.stringify(p));
+});
+
+test('the marks: three, no two alike, one to three characters, none that ends or changes a tag, none ? (review 4)', () => {
+  const marks = (m) => checked(GOOD.replace('marks: { yes: "✓", partly: "◐", no: "✗" }', `marks: ${m}`));
+  assert.ok(marks('{ yes: "✓", partly: "✓", no: "✗" }').includes('the marks for yes and partly are alike: ✓'));
+  assert.ok(marks('{ yes: "✓", partly: "  ", no: "✗" }').includes('the mark for partly is blank'));
+  assert.ok(marks('{ yes: "✓", partly: "half", no: "✗" }').includes('the mark for partly is more than three characters: half'));
+  assert.ok(marks('{ yes: "✓", partly: "◐\\\\", no: "✗" }').some((w) => w.startsWith('the mark for partly holds a character that would end or change its tag')));
+  assert.ok(marks('{ yes: "✓", partly: "`", no: "✗" }').some((w) => w.startsWith('the mark for partly holds a character that would end or change its tag')));
+  assert.ok(marks('{ yes: "✓", partly: "?", no: "✗" }').includes('the mark for partly is ?, the sign for a grade the table does not know'));
+  assert.ok(marks('{ yes: "✓", partly: "a,b", no: "✗" }').every((w) => !w.startsWith('the mark for partly')), 'a comma is quoted as CSV quotes it: no problem');
+});
+
+test('the page\'s legend begins each grade\'s line with that grade\'s mark (review 1)', () => {
+  assert.deepEqual(checked(GOOD), []);
+  assert.ok(checked(GOOD, LEGEND.replace('◐ partly', '◑ partly')).includes('the legend\'s line for partly does not begin with its mark ◐'));
+});
+
+test('the region, rendered by the engine: its CSV reads back row by row, its notes stand in the box, and each link lands (review 5)', () => {
+  const page = `<meta type=article>\n<title | C>\n</meta>\n\n${regionOf(readComparison(GOOD), ADDRESSES)}`;
+  const html = String(buildEnscribePipeline({ embedResources: false }).processSync(new VFile({ path: '/x/compare.emd', value: page })));
+  const box = html.slice(html.indexOf('<figure id="mp:comparison"'), html.indexOf('</figure>', html.indexOf('<figure id="mp:comparison"')));
+  const rows = [...box.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((m) => (m[1].match(/<t[hd][ >]/g) ?? []).length);
+  assert.deepEqual([...new Set(rows)], [4], `every row has its four cells: ${rows}`);
+  assert.equal((box.match(/<note-list\b/g) ?? []).length, 1, 'one list of notes, in the box');
+  const ids = new Set([...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]));
+  const body = html.slice(html.indexOf('<article-body'), html.indexOf('</article-body>'));   // not the page's own scripts
+  for (const [, target] of body.matchAll(/ href="#([^"]+)"/g)) assert.ok(ids.has(target), `#${target} lands`);
+});
+
 test('an id that is not small letters, digits and hyphens is named (review A1)', () => {
   named(GOOD.replace('id: pdf', 'id: "a b>c"'), 'the need "a b>c": an id is small letters, digits and hyphens');
 });
@@ -196,7 +248,7 @@ test('a file with no needs, or no tool beside Enscribe, and a tool with no name 
 test('the addresses are those of the rows the page shows: none from a row in a comment, one from a row with no space after its bar, and an address held twice is named (review B2–B4)', () => {
   const page = WHAT_WORKS.replace('</table>', '|<a #ww-licence />Licence | MIT. |\n| <a #ww-pdf />PDF again | Twice. |\n</table>\n\n<!--\n| <a #ww-ghost />Ghost | Not a row. |\n-->\n');
   const rows = whatWorksRows(page);
-  assert.deepEqual(rows.map(([id]) => id), ['ww-source-file', 'ww-pdf', 'ww-licence', 'ww-pdf']);
+  assert.deepEqual(rows.map(([id]) => id), ['ww-source-file', 'ww-pdf', 'ww-code', 'ww-licence', 'ww-pdf']);
   assert.equal(whatWorksAddresses(page).has('ww-ghost'), false, 'a row inside a comment is no row');
 });
 

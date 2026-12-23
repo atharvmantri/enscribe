@@ -54,6 +54,7 @@ import { run as runCitationStyleNames } from './citation-style-names.test.js';
 import { run as runExhibitCaptionFirst } from './exhibit-caption-first.test.js';
 import { run as runPlaceLinks } from './place-links.test.js';
 import { run as runMinipageTableCells } from './minipage-table-cells.test.js';
+import { run as runCsvField } from './csv-field.test.js';
 import { run as runCiteResolution } from './plugins/cite-resolution.test.js';
 import { run as runMinipageCites } from './plugins/minipage-cites.test.js';
 import { run as runMinipageConfig } from './plugins/minipage-config.test.js';
@@ -213,6 +214,7 @@ const suites = [
   ['exhibit-caption-first',        runExhibitCaptionFirst], // #676: a drawing's, a diagram's and a minipage's caption written first (reply 12)
   ['place-links',                  runPlaceLinks], // a link to a place: <a page#place>, and a place that is not there (reply 16)
   ['minipage-table-cells',         runMinipageTableCells], // a box renames the ids and links in its tables' cells (reply 17, section 3)
+  ['csv-field',                    runCsvField], // the one writer of a CSV field, beside its reader
   ['plugins/html-table-skips',     runHtmlTableSkips],   // #865 #869
   ['html-reader-readings',         runHtmlReaderReadings], // how parse5 builds five kinds of HTML, and its fault (reply 9 to session 41)
   ['ehtml-same-tree',              runEhtmlSameTree],      // a document read from HTML is the shorthand's tree (first eHTML slice, test 6)

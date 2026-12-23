@@ -30,6 +30,17 @@ test('a row\'s anchor in a Markdown table, in a box, and a link to it in the box
   assert.ok(links(html).includes('mp-m-row-pdf'), JSON.stringify(links(html)));
 });
 
+test('a link in a box\'s table cell to a place of the page stays as written, and lands', () => {
+  const html = render('<# #sec:top | Top #>\n\n<minipage #mp:o>\n| Need | Where |\n|---|---|\n| A | <a href=#sec:top \\| the top> |\n</minipage>');
+  assert.ok(links(html).includes('sec:top') && ids(html).includes('sec:top'), JSON.stringify(links(html)));
+});
+
+test('a box in a box: a note in the inner box\'s table cell takes both boxes\' names, and its links land', () => {
+  const html = render('<minipage #mp:outer |\n<minipage #mp:inner |\n<table csv +parse-text>\nNeed\n"Partly<note | Not planned.>"\n</table>\n>\n>');
+  for (const target of links(html)) assert.ok(ids(html).includes(target), `#${target} leads to an id on the page: ${JSON.stringify(ids(html))}`);
+  assert.ok(ids(html).some((id) => id.startsWith('mp-outer-mp-inner-note')), JSON.stringify(ids(html)));
+});
+
 export function run() {
   const failed = [];
   for (const [name, fn] of CASES) {
