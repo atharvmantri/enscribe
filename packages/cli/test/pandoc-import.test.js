@@ -1209,6 +1209,52 @@ export function run_tests() {
     console.log('PASS: pandoc-import — R Markdown: a bookdown block\'s other classes said; a Quarto statement keeps its name in an .Rmd');
   }
 
+  // ── A statement read by the word its `\newtheorem` line gives it (#905): only an environment the source declares,
+  //    starred where its line is; and the line that says where the author's lines count the statements otherwise.
+  {
+    const str = (w) => ({ t: 'Str', c: w });
+    const sp = { t: 'Space' };
+    const words = (...ws) => ws.flatMap((w, i) => (i ? [sp, str(w)] : [str(w)]));
+    const div = (id, classes, inlines) => ({ t: 'Div', c: [[id, classes, []], [{ t: 'Para', c: inlines }]] });
+    const strong = (...ws) => ({ t: 'Strong', c: words(...ws) });
+    const doc = (preamble) => `\\documentclass{article}\n\\usepackage{amsthm}\n${preamble}\n\\begin{document}\nWords.\n\\end{document}\n`;
+    const read = (blocks, preamble) => {
+      const said = [];
+      const tree = convertPandoc({ meta: {}, blocks, log: [] }, { table: 'latex', source: { name: 'doc.tex', text: doc(preamble) }, onDropped: (m) => said.push(m) });
+      const stmts = tree.children.filter((c) => c.type === 'enscribeTag' && !['config', 'meta'].includes(c.tagname));
+      return { stmts: stmts.map((n) => [n.tagname, n.id ?? null, n.booleans?.numbered === false ? 'unnumbered' : 'as its element is']), said };
+    };
+    // An environment the source declares with a statement's word is that statement; one it declares starred is unnumbered.
+    const declared = read([
+      div('t:main', ['thm'], [strong('Theorem', '1'), str('.'), sp, ...words('A', 'word.')]),
+      div('', ['thmu'], [strong('Theorem', '2'), str('.'), sp, ...words('Another.')]),
+    ], '\\newtheorem{thm}{Theorem}\n\\newtheorem*{thmu}{Theorem}');
+    assert.deepEqual(declared.stmts, [['theorem', 'thm:main', 'as its element is'], ['theorem', null, 'unnumbered']],
+      `a declared environment is its word's statement, a starred one unnumbered: ${JSON.stringify(declared.stmts)}`);
+    // A block that only looks like one, a box the author opens in bold, stays what it is.
+    const box = read([div('', ['center'], [strong('Example.'), sp, ...words('Two', 'and', 'two.')])], '\\newtheorem{thm}{Theorem}');
+    assert.deepEqual(box.stmts, [], `a box opened in bold with a statement's word is no statement: ${JSON.stringify(box.stmts)}`);
+    // The line, and where it stays silent.
+    const COUNTED = /numbered as Enscribe numbers them/;
+    const lineOf = (preamble) => read([], preamble).said.filter((m) => COUNTED.test(m));
+    assert.deepEqual(lineOf('\\newtheorem{theorem}{Theorem}\n\\newtheorem{lemma}[theorem]{Lemma}\n\\theoremstyle{definition}\n\\newtheorem{definition}{Definition}\n\\newtheorem{example}{Example}'), [],
+      'the lines the LaTeX export writes count as Enscribe counts: nothing is said');
+    // The lines a line names, each in backticks (the message's own `\newtheorem` holds no brace).
+    const named = (preamble) => (lineOf(preamble)[0] ?? '').match(/`\\newtheorem\*?\s*\{[^`]*`/g) ?? [];
+    assert.deepEqual(named('\\newtheorem{theorem}{Theorem}[section]\n\\newtheorem{lemma}[theorem]{Lemma}'),
+      ['`\\newtheorem{theorem}{Theorem}[section]`', '`\\newtheorem{lemma}[theorem]{Lemma}`'], 'a series numbered again in each section: both its lines');
+    assert.deepEqual(named('\\newtheorem{theorem}{Theorem}\n\\newtheorem{claim}[theorem]{Claim}'),
+      ['`\\newtheorem{theorem}{Theorem}`', '`\\newtheorem{claim}[theorem]{Claim}`'], 'a kind Enscribe does not count in the theorems\' series: LaTeX\'s next theorem is one higher');
+    assert.deepEqual(named('\\newtheorem{conj}{Conjecture}[section]\n\\newtheorem{thm}[conj]{Theorem}'),
+      ['`\\newtheorem{conj}{Conjecture}[section]`', '`\\newtheorem{thm}[conj]{Theorem}`'], 'a series started by a kind Enscribe has none of, again in each section');
+    assert.deepEqual(named('\\newtheorem{theorem}{Satz}[section]'), ['`\\newtheorem{theorem}{Satz}[section]`'],
+      'a line of Enscribe\'s name with a word of another language is that kind');
+    assert.deepEqual(named('\\newtheorem{thm}[equation]{Theorem}'), ['`\\newtheorem{thm}[equation]{Theorem}`'], 'theorems counted with the equations');
+    assert.deepEqual(lineOf('\\usepackage{aliascnt}\n\\newtheorem{theorem}{Theorem}\n\\newaliascnt{lemma}{theorem}\n\\newtheorem{lemma}[lemma]{Lemma}\n\\aliascntresetthe{lemma}'), [],
+      'a lemma counted in the theorems\' series through aliascnt counts as Enscribe counts');
+    console.log('PASS: pandoc-import — LaTeX, a statement read by the word its \\newtheorem line gives it, starred where the line is, a box in bold no statement; the counter line, and where it is silent');
+  }
+
   // ── The review of L4's settled items: a command taken with nothing said only when it stands alone (Pandoc logs
   //    an unknown command with the brace groups after it); a proof's title unwrapped only after "Proof"; an
   //    entry, or an item, with no words makes nothing.

@@ -68,6 +68,7 @@
 // parsing, which must work client-side.
 
 import { defineConfig } from 'tsup';
+import { copyDistFiles } from './build/copy-dist-files.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -106,6 +107,9 @@ export default defineConfig([{
   minify: true,
   sourcemap: true,
   clean: true,
+  // After this build, which owns dist/'s clean, the files a document written in HTML loads beside the engine
+  // (build/copy-dist-files.mjs): in `build:lib`, in watch mode and in `prepare` alike.
+  onSuccess: async () => copyDistFiles(),
   // Disable tsup's node-protocol-plugin so `node:`-prefixed specifiers are NOT
   // externalized before esbuild consults `alias` — without this, the `node:fs`
   // alias key never fires and a `from 'node:fs'` import ships as a load-time

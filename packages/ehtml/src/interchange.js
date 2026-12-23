@@ -10046,6 +10046,7 @@ export const INTERCHANGE = deepFreeze({
       ],
       "reader": "latex-auto_identifiers",
       "starred": true,
+      "statement-words": true,
       "export-note": "Characters are written as typed: whether one prints depends on the LaTeX engine and its font. pdfLaTeX stops at a character it has no definition for, and XeLaTeX and LuaLaTeX leave blank what the font lacks (#663).",
       "import-note": "A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come through with their captions and labels: a scaled or turned table or picture (`\\resizebox`, `\\scalebox`, `\\rotatebox`, `\\adjustbox`), a table or a figure across both columns, turned or with text round it (`table*`, `sidewaystable`, `wrapfigure` and their like), a rule under some of a table's columns, and a table that repeats its heading on every page. A file read in by its name alone (`\\input chapter1`) is read as one in braces. The rows of a table that stand in a file of their own are read where `\\input` (or `\\@@input`) reads them in, a web address in a table may have a `%` or an `&` in it, and a heading across the columns may follow the space or the dashed rule between two rows (`\\addlinespace`, `\\hdashline`). A command or an environment of your own that stands for one of them is not seen: where it fails, write the form itself.",
       "labels": "target",
@@ -21609,7 +21610,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "\\begin{theorem}[Main]\\label{thm:m}\n$a = a$.\n\\end{theorem}",
           "disposition": "maps",
           "to": "theorem[id][name]",
-          "note": "What Pandoc printed at its head (name, number, title) and the italics of amsthm's plain style are taken in.",
+          "note": "What Pandoc printed at its head (name, number, title) and the italics of amsthm's plain style are taken in. An environment the author named otherwise is read by the word printed at its head, as each statement's row reads it (`\\newtheorem{thm}[prop]{Theorem}` makes a theorem; #905).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -22096,7 +22097,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-theorem-unknown",
           "from": "Div",
-          "variant": "a theorem-like environment of a name no row knows (Pandoc prints a name and a number in bold at its head)",
+          "variant": "a theorem-like environment of a name no row knows, headed by no statement's word (Pandoc prints a name and a number in bold at its head)",
           "example": "\\newtheorem{conjecture}{Conjecture}\n\\begin{conjecture}\\label{conj:a}\nHard.\n\\end{conjecture}",
           "disposition": "degrades",
           "to": "text",
@@ -22107,6 +22108,23 @@ export const INTERCHANGE = deepFreeze({
           "selectors": {
             "from": {
               "name": "Div",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "latex-statement-counters",
+          "from": "StatementCounters",
+          "frame": "plain",
+          "example": "\\newtheorem{theorem}{Theorem}[section]\n\\begin{theorem}\\label{thm:w}\nA word.\n\\end{theorem}",
+          "disposition": "none",
+          "message": "Statements are numbered as Enscribe numbers them, which these `\\newtheorem` lines number otherwise, so a statement's number can differ from the one LaTeX prints.",
+          "limit": "language",
+          "note": "Enscribe counts theorems, lemmas, corollaries and propositions in one series, and definitions, examples and remarks each in its own, through the whole document. The importer reads the author's `\\newtheorem` lines from the source, with aliascnt's `\\newaliascnt`, each one's kind by its environment's name where that is a statement's, else by its word, and names each line of a series that is not Enscribe's: one numbered again in each section (`[section]`), one counted with a counter that is no line's (`[equation]`), one holding a kind Enscribe has no element for (a claim among the theorems), or one that splits or joins Enscribe's series. A starred line counts nothing. How an author could choose the counters is #528.",
+          "selectors": {
+            "from": {
+              "name": "StatementCounters",
               "classes": [],
               "attrs": [],
             },

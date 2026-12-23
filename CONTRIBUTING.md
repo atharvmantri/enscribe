@@ -238,7 +238,8 @@ The coherence check gates a slice; the release audit gates a `.x.0` milestone â€
 
 **A version is set in one place.** `npm version <x.y.z>` at the repository root sets it there, and npm then runs
 `scripts/follow-version.mjs`, which writes it everywhere else it stands: the packages, what they ask of each
-other, the engine's web address, `CITATION.cff` and the lock file. Nobody writes a version by hand:
+other, the engine's web address, the library's web address on the docs page "Writing in HTML", `CITATION.cff` and
+the lock file. Nobody writes a version by hand:
 `npm run check:versions` fails, naming the place, when one does not follow, and `npm run version` makes them
 follow again. Setting a version makes no commit and no tag (`.npmrc`), and leaves the release date in
 `CITATION.cff` to be set on the day.
