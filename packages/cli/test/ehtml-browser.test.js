@@ -202,7 +202,19 @@ export async function run_tests() {
     assert.deepEqual(unreached, [], `links of the library's page that reach no element: ${unreached.join(', ')}`);
     const backLinks = linksA.filter((l) => /^#noteref-/.test(l.href)).length;
     assert.ok(backLinks > 0, 'the library\'s page holds a note\'s link back to its marker');
-    console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, the ${backLinks} links back from a note to its marker included`);
+    console.log(`PASS: each of the ${linksA.length} links of the library's page reaches an element, a note's link back to its marker included (${backLinks})`);
+    // The marker stands in the page, so a theme's ordinary rule reaches it, as on a page made from the shorthand.
+    const back = linksA.find((l) => /^#noteref-/.test(l.href)).href;
+    const themed = await library.eval((href) => {
+      const rule = document.createElement('style');
+      rule.textContent = 'sup[data-note-id] { color: rgb(1, 2, 3); }';
+      document.head.append(rule);
+      const color = getComputedStyle(document.getElementById(decodeURIComponent(href.slice(1)))).color;
+      rule.remove();
+      return color;
+    }, back);
+    assert.equal(themed, 'rgb(1, 2, 3)', 'a rule in the page\'s own stylesheet reaches a note\'s marker');
+    console.log('PASS: a rule in the page\'s own stylesheet, sup[data-note-id], reaches a note\'s marker');
     // Following a link scrolls to its target: the target's box comes to the top of the window, or the page scrolls as
     // far as it goes. A tag with no box of its own is scrolled to by no browser.
     await library.setViewport({ width: 760, height: 300 });
