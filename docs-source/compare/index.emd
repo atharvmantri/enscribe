@@ -26,7 +26,7 @@ We read each tool's own documentation on 22 December 2026.
 
 The versions we read: Quarto 1.11.10; rmarkdown 2.33; JupyterLab 4.7.0 and nbconvert 7.18.0; Typst 0.15.1; mystmd 1.15.0; LaTeX 2026-11-01; Word in Microsoft 365, version 2611 (paid); Stencila 2.19.0.
 
-<minipage #mp:comparison -numbered>
+<minipage #mp:comparison -numbered -border>
 <table csv +parse-text>
 What you need,Enscribe,Quarto,R Markdown,Jupyter,Typst,MyST,LaTeX,Word,Stencila
 <a href=#cmp-plain-text | Plain text>,"<a href=#cmp-plain-text title=""Enscribe: yes"" | ✓>","<a href=#cmp-plain-text title=""Quarto: yes"" | ✓>","<a href=#cmp-plain-text title=""R Markdown: yes"" | ✓>","<a href=#cmp-plain-text title=""Jupyter: partly"" | ◐>","<a href=#cmp-plain-text title=""Typst: yes"" | ✓>","<a href=#cmp-plain-text title=""MyST: yes"" | ✓>","<a href=#cmp-plain-text title=""LaTeX: yes"" | ✓>","<a href=#cmp-plain-text title=""Word: no"" | ✗>","<a href=#cmp-plain-text title=""Stencila: yes"" | ✓>"

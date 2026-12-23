@@ -88,7 +88,7 @@ test('a need with no row words or no heading is named', () => {
 test('the main table is CSV in a minipage: a mark in each cell, linked to its need\'s reasons, Enscribe first, the ✓ marks counted', () => {
   const region = regionOf(readComparison(GOOD));
   const box = region.slice(region.indexOf('<minipage'), region.indexOf('</minipage>') + '</minipage>'.length);
-  assert.match(box, /^<minipage #mp:comparison -numbered>\n<table csv \+parse-text>\nWhat you need,Enscribe,Alpha,Beta\n/, box);
+  assert.match(box, /^<minipage #mp:comparison -numbered -border>\n<table csv \+parse-text>\nWhat you need,Enscribe,Alpha,Beta\n/, box);
   // Each mark carries its title (review E5): whose mark it is, and what it means. A cell that holds a quote or a comma is
   // quoted, its quotes doubled, as in any CSV file.
   assert.match(box, /\n<a href=#cmp-plain-text \| Plain text>,"<a href=#cmp-plain-text title=""Enscribe: yes"" \| ✓>","<a href=#cmp-plain-text title=""Alpha: yes"" \| ✓>","<a href=#cmp-plain-text title=""Beta: partly"" \| ◐>"\n/, box);

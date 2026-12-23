@@ -282,7 +282,8 @@ through `enscribe lower`'s own step. No count and no date on the page is typed b
 and `<!-- END generated: comparison -->`:
 - one sentence that says when the tools' documentation was read: the earliest and the latest date of
   the cells;
-- the main table, written as CSV (Ariel, reply 17: "Don't use markdown for the table. Use CSV."), in a minipage. Each
+- the main table, written as CSV (Ariel, reply 17: "Don't use markdown for the table. Use CSV."), in a minipage with
+  no outline (`-border`), so that the table keeps the reading column's width. Each
   need is a row, and each tool a column, Enscribe first. Each cell holds its grade's mark, and the mark links to its
   need's reasons under the table. Each Enscribe cell graded `partly` or `no` carries a note: "Planned: #N." with a
   link to each issue, or "Not planned.". The minipage collects the notes at its own foot, directly under the table

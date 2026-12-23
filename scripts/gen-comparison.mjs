@@ -230,7 +230,7 @@ export function regionOf(data, rows = new Map()) {
     })]),
     [`Number of ${mark('yes')}`, ...tools.map((t) => String(data.needs.filter((n) => t.cells[n.id]?.grade === 'yes').length))],
   ];
-  out.push(['<minipage #mp:comparison -numbered>', '<table csv +parse-text>', ...tableRows.map((r) => r.map(csvCell).join(',')), '</table>', '</minipage>'].join('\n'));
+  out.push(['<minipage #mp:comparison -numbered -border>', '<table csv +parse-text>', ...tableRows.map((r) => r.map(csvCell).join(',')), '</table>', '</minipage>'].join('\n'));
 
   out.push('<# Why each tool has its mark #>');
   for (const need of data.needs) {
