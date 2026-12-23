@@ -34,7 +34,8 @@ pages become generator output. (Prior generators — `gen-reference.js`, `vocab-
 | **Enscribe Shorthand Vocabulary** (reference) | **Generated** from `elements/*.md` + taxonomy — comprehensive |
 | **Authoring Guide** | **Generated** from the same source — *lighter*, not exhaustive |
 | Home | Custom — hand-authored, in Ariel's words. It is the one source of the README's words: the generator writes them into `README.md` (below, "The README's words", #829). Its title is "Enscribe", hidden from the eye; its head shows the wordmark (`render-quality.md`, `RQ-DOC-S9`) |
-| **What works today** | Custom — hand-authored: one row for each claim the home page makes, and one for each thing planned that a reader would ask about (editing in place, import and export in the browser; Ariel, 2026-12-17), in a reader's words: what works today, and, for what is planned, the issue that plans it (no dates). Nothing on it claims that a planned thing works. It points to What translates for the detail of import and export, and to `STATUS.md` for the rest. The home page's notes link to it (#829) |
+| **Why not just use X?** (the comparison page) | Custom, with one generated part: the words are hand-authored; the table and the reasons for each mark are made from `docs-gen/comparison.yaml` (below, "The comparison page") |
+| **What works today** | Custom — hand-authored: one row for each claim the home page makes, one for each thing planned that a reader would ask about (editing in place, import and export in the browser; Ariel, 2026-12-17), and one for each need the comparison with other tools grades for Enscribe (theorems, books and websites, PDF, the licence, citation styles; reply 14 to session 41), in a reader's words: what works today and what does not, and, for what is planned or broken, the issue (no dates). Each row starts with its address, an empty link that holds it, `<a #ww-… />`, so that another page can point to the row. Nothing on it claims that a planned thing works. It points to What translates for the detail of import and export, and to `STATUS.md` for the rest. The home page's notes link to it (#829) |
 | **For contributors** | Custom — hand-authored: the project's status, where to start reading, its goals and non-goals, installing from the repository, and its license; what the home page and the README held for contributors before #829 |
 | Design | Custom — a hand-kept copy of `DESIGN.md`, the page in signs and `DESIGN.md` in Markdown (below, "Every page in signs"): the two are edited together, in their two notations, until #604 decides which one is written by hand |
 | JATS (import/export) | Custom — hand-authored, not spec-generated |
@@ -208,6 +209,81 @@ languages: whether a word names the right language is for the person who writes 
 page.
 
 ---
+
+## The comparison page ("Why not just use X?")
+
+The page `docs-source/compare/index.emd` compares Enscribe with the tools an author already has, one need
+at a time (Ariel, 2026-12-17: "a simple way to answer the question 'Why not just use X?'"). Its words are
+written by hand. Its table and the reasons for each mark are made from one data file,
+`docs-gen/comparison.yaml`, by `scripts/gen-comparison.mjs`. The script writes them between two marked
+lines, as the theming page's table of tokens is written (`scripts/gen-theme-tokens.mjs`), and in signs,
+through `enscribe lower`'s own step. No count and no date on the page is typed by hand. The design is
+`slice-report-comparison-page-1.md`, accepted in reply 14 to session 41.
+
+**The data file.**
+- **The needs.** Each need has an id, the words of its row in the table (a few words), and the words of
+  its heading under the table.
+- **The tools.** Each tool has its name, the version that was read, and one cell for each need. A cell
+  holds:
+  - its grade: `yes`, `partly` or `no`;
+  - its reason, in a sentence or two, written in signs as a docs page's words are: a tag in it is a tag;
+  - its source: the address of the page of the tool's own documentation that shows it, or, where the tool works
+    through another program (an export through Pandoc), that program's documentation;
+  - the date someone read that page.
+- **Enscribe's cells.** An Enscribe cell holds a grade and a reason. In place of a source and a date, it
+  names the row of "What Works Today" that shows it (`works:`, the row's address). Every Enscribe cell
+  names a row, a "no" too: that page says what is planned, and names the issue.
+
+**The grades.** The page states each rule in one sentence (reply 14 to session 41).
+- `yes`: the tool does it itself, as its own documentation shows.
+- `partly`: it needs an add-on, an account, or another program that the reader runs. Or
+  the tool's makers call the feature beta, alpha or experimental. Or it has a limit that a reader would
+  care about.
+- `no`: the tool's documentation shows no way.
+- A tool that runs another program itself, as Quarto runs LaTeX to make a PDF, gets `yes`. A tool that
+  leaves the reader to run the other program gets `partly`. Enscribe's PDF is `partly` by this rule:
+  the reader exports to LaTeX or Quarto, and runs that tool.
+
+**What the script writes.** Between `<!-- BEGIN generated: comparison (scripts/gen-comparison.mjs) -->`
+and `<!-- END generated: comparison -->`:
+- one sentence that says when the tools' documentation was read: the earliest and the latest date of
+  the cells;
+- the main table. Each need is a row, and each tool a column, Enscribe first. Each cell holds a mark,
+  ✓ for yes, ◐ for partly and ✗ for no, and the mark links to its need's reasons under the table. The
+  last row counts each tool's ✓ marks. A cell holds no note, so it carries no number. The marks keep
+  the table inside the reading column on a laptop, Stencila included; on a phone's width the table
+  slides sideways, and the words above it say so;
+- under it, for each need, a heading with an address (`cmp-` and the need's id), and a table of three
+  columns: the tool, its grade in words, and its reason with its source and the date. Enscribe's
+  reason names its row of "What Works Today" and links that page. A link to a place on another page
+  has no form yet (`spec-internal-links.md`), so the words name the row.
+
+**The check (`npm run check:comparison`: the root `test` chain and the CI `test.yml` step).** On every
+commit, with no network, it holds that:
+- the file lists needs, and a tool beside Enscribe;
+- every need has an id (small letters, digits and hyphens), and no two needs share one; its row words and its
+  heading hold no `|`, `<` or `>`, which would end the tag they stand in;
+- every tool has a name, no two tools share one, and a tool beside Enscribe has the version that was read;
+- every tool has a cell for every need, and no cell for a need the file does not list;
+- every grade is `yes`, `partly` or `no`;
+- every tool's cell has a reason, a source that is a web address, and a date that is a day of the calendar;
+- every Enscribe cell has a reason and names a row of "What Works Today" that exists: an address the check
+  finds on that page (`docs-source/what-works/index.emd`), at the start of a row the page shows, as the engine
+  renders it (a row inside a comment is no row); no two rows hold one address;
+- the page between the marked lines is what the script writes from the file.
+
+It fails with each problem named, and, when the page is stale, with the first line where it differs.
+
+**What no check holds.** Whether a cell is still true: only a person who reads the tool's documentation
+can tell. At release, `node scripts/gen-comparison.mjs --stale --links` lists each cell read more than 90
+days ago, and each source address that no longer loads (it fetches each one, so it needs the network; without
+`--links` it lists the old cells alone). A
+cell's age never fails a test (reply 14 to session 41): a branch that changes nothing never turns red
+because time passed. The release audit's documentation step runs it (`notes/audits/release-audits.md`).
+
+**Where the page sits.** It is the first item of the "About" menu, before "What Works Today". The home
+page links it in one sentence, at the end of "What Enscribe does differently"; the README's marked part
+is made from the home page, so the README links it too.
 
 ## Generation rules (correct by construction)
 
