@@ -19,9 +19,13 @@
 //                    snapshots stop before the render stage; M predicates assert
 //                    the FINAL render).
 //
-// A divergence is a FILED BUG, not a test failure: the harness records it and the
-// suite stays green (a known, tracked gap). A predicate that was passing and now
-// fails is a regression — surfaced by results.json diffing in review.
+// A check that fails fails the harness's test (runForTest), unless its predicate is
+// listed in FILED_BUGS with the issue that records the gap (render-quality.md §0.3,
+// §16): then the gap is known and tracked, the manifest shows `divergent:#NN`, and
+// the suite stays green. A listed predicate whose check passes fails the test, so the
+// list holds only open gaps. The stored results (results.json) must be what the
+// harness gives now: the test compares them, so a check that stops passing shows in
+// the diff of the stored results (#909).
 
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
@@ -45,8 +49,9 @@ const STATEMENTS = [...THEOREM_PREFIXES].map(([kind, word]) => ({ kind, word, la
 
 // Known divergences: predicate id → bug id. When an S/M checker fails AND the
 // failure has been verified as a genuine spec-vs-output gap (not a bad checker),
-// its bug id is recorded here so the manifest shows `divergent:#NN`. Populated as
-// real divergences are triaged and filed.
+// its bug id is recorded here so the manifest shows `divergent:#NN` and the test
+// stays green. A bad checker is mended, not listed. A listed predicate whose check
+// passes fails the test: take it off the list when its issue is closed.
 const FILED_BUGS = {
   // 'RQ-XXX-Sn': '#NN',
 };
@@ -226,25 +231,34 @@ function render(src, opts = {}) {
 }
 
 // ── Run ──────────────────────────────────────────────────────────────────────
-export function runHarness() {
+/**
+ * Runs every check and gives a verdict per predicate.
+ *
+ * @param {{ checks?: Record<string, Function>, filed?: Record<string, string> }} [options] - `checks` stands in for
+ *   the harness's own check of the predicates it names, and `filed` for FILED_BUGS: the harness's own test uses them
+ *   to break a check on purpose (harness-fails.test.js).
+ */
+export function runHarness({ checks = {}, filed = FILED_BUGS } = {}) {
+  const sChecks = { ...S_CHECKS, ...Object.fromEntries(Object.entries(checks).filter(([id]) => id in S_CHECKS)) };
+  const mChecks = { ...M_CHECKS, ...Object.fromEntries(Object.entries(checks).filter(([id]) => id in M_CHECKS)) };
   const results = {};
   // S predicates — document-independent.
   for (const p of PREDICATES.filter((p) => p.kind === 'S')) {
-    const check = S_CHECKS[p.id];
+    const check = sChecks[p.id];
     if (!check) { results[p.id] = { kind: 'S', pass: null, status: 'untested' }; continue; }
     let pass = false;
     try { pass = !!check(); } catch { pass = false; }
     results[p.id] = pass
       ? { kind: 'S', pass: true }
-      : { kind: 'S', pass: false, bug: FILED_BUGS[p.id] ?? '?' };
+      : { kind: 'S', pass: false, bug: filed[p.id] ?? '?' };
   }
   // M predicates — run against fixtures that exercise them (per their cell markers).
   // For each fixture, render once; for each M predicate with a checker, if the
   // fixture markers reference that predicate's area, run the check.
   const fixtures = walkEmd(FIXTURES_DIR);
-  const mImplemented = Object.keys(M_CHECKS);
+  const mImplemented = Object.keys(mChecks);
   for (const p of PREDICATES.filter((p) => p.kind === 'M')) {
-    if (!M_CHECKS[p.id]) { results[p.id] = { kind: 'M', pass: null, status: 'untested' }; continue; }
+    if (!mChecks[p.id]) { results[p.id] = { kind: 'M', pass: null, status: 'untested' }; continue; }
   }
   for (const f of fixtures) {
     const src = readFileSync(f, 'utf8');
@@ -253,10 +267,10 @@ export function runHarness() {
     try { html = render(src); } catch (e) { continue; }
     for (const id of mImplemented) {
       try {
-        const pass = !!M_CHECKS[id](html, f);
+        const pass = !!mChecks[id](html, f);
         // last-writer-wins is fine; a predicate passes if it passes in a fixture
         if (!(id in results) || results[id].pass !== true) {
-          results[id] = pass ? { kind: 'M', pass: true } : { kind: 'M', pass: false, bug: FILED_BUGS[id] ?? '?' };
+          results[id] = pass ? { kind: 'M', pass: true } : { kind: 'M', pass: false, bug: filed[id] ?? '?' };
         }
       } catch { /* skip */ }
     }
@@ -272,9 +286,8 @@ export function writeResults(results) {
   writeFileSync(RESULTS_PATH, JSON.stringify(results, null, 2) + '\n', 'utf8');
 }
 
-// Test entry: run the harness, write results, report S-conformance. Does NOT fail
-// on divergences (a divergence is a filed bug, not a test failure); it fails only
-// if the harness itself throws.
+// Standalone entry: run the harness, write results.json, report S-conformance. It
+// writes what the checks give, failing ones included; the test below judges them.
 export function run() {
   const results = runHarness();
   writeResults(results);
@@ -288,18 +301,37 @@ export function run() {
 }
 
 // Test-suite entry (run.js): runs the harness WITHOUT writing results.json (no
-// tree churn during tests), and asserts every predicate produced a verdict. A
-// divergence is not a failure here — it is a tracked, filed bug. The committed
-// results.json is produced by the standalone invocation / build step below.
-export function runForTest() {
-  const results = runHarness();
+// tree churn during tests), asserts every predicate produced a verdict, and fails
+// (#909; render-quality.md §16):
+//   - when a check fails and its predicate is not listed in FILED_BUGS;
+//   - when a listed predicate's check does not fail;
+//   - when the committed results.json is not what the harness gives now.
+// The options are the harness's own test's (harness-fails.test.js): `checks` and
+// `filed` go to runHarness, and `stored` stands in for the committed results.
+export function runForTest({ checks, filed = FILED_BUGS, stored } = {}) {
+  const results = runHarness({ checks, filed });
   for (const p of PREDICATES) {
     assert.ok(p.id in results, `predicate-harness produced no verdict for ${p.id}`);
   }
+  const problems = [];
+  for (const [id, v] of Object.entries(results)) {
+    if (v.pass === false && !filed[id]) problems.push(`${id} fails, and FILED_BUGS lists no issue for it: mend the page or the check, or file the gap and list it`);
+  }
+  for (const [id, bug] of Object.entries(filed)) {
+    if (results[id]?.pass !== false) problems.push(`${id} is listed in FILED_BUGS (${bug}), and its check does not fail: take it off the list`);
+  }
+  const before = stored ?? JSON.parse(readFileSync(RESULTS_PATH, 'utf8'));
+  const changed = [...new Set([...Object.keys(results), ...Object.keys(before)])]
+    .filter((id) => JSON.stringify(results[id]) !== JSON.stringify(before[id]));
+  if (changed.length) {
+    problems.push(`the stored results (test/coverage/results.json) are not what the harness gives for ${changed.join(', ')}: ` +
+      'write them again with `node test/coverage/predicate-harness.mjs`, then the manifest with `node test/coverage/build-coverage.mjs`');
+  }
+  assert.equal(problems.length, 0, `predicate-harness:\n  ${problems.join('\n  ')}`);
   const s = Object.values(results).filter((v) => v.kind === 'S');
-  const sFail = s.filter((v) => v.pass === false);
-  console.log(`PASS: predicate-harness — ${Object.keys(results).length} verdicts; S: ${s.length - sFail.length}/${s.length} pass`);
-  if (sFail.length) console.log(`  divergent S predicates (filed bugs): ${sFail.length}`);
+  const m = Object.values(results).filter((v) => v.kind === 'M' && v.pass !== null);
+  const listed = Object.values(results).filter((v) => v.pass === false).length;
+  console.log(`PASS: predicate-harness — ${Object.keys(results).length} verdicts; S: ${s.filter((v) => v.pass).length}/${s.length} pass; M: ${m.filter((v) => v.pass).length}/${m.length} pass; ${listed} failing, each listed with its issue; the stored results are current`);
 }
 
 // Allow direct invocation.
