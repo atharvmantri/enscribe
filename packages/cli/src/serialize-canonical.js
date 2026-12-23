@@ -61,6 +61,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
 import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
+import { opensWithTag } from '@enscribejs/enscribe/core/tag';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
 // of remark-stringify). See writeText.
@@ -365,10 +366,16 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // first other form that reads back. Any other tag goes in the long form, the one form a `>` in
   // the content does not end.
   if (typeof node.content === 'string') {
-    // A body that may open with a child gives it to the reading (`leadingChildOf`: a table written in HTML, its
-    // <caption>): one an attribute cannot hold goes back there.
-    const opening = bodyChildSource(node);
-    if (opening) node = { ...node, content: opening + node.content };
+    // A body that may open with a child gives it to the reading (`leadingChildOf`: a table, its <caption>): one an
+    // attribute cannot hold goes back there, and so does one the reading set aside (a second caption).
+    // What is left of the body already begins with the line ending that followed the child (the reading takes the
+    // child and no more), so a line ending is written after it only where the rest has none: lift and lower write the
+    // same text each time they run.
+    // Which parts go in the body is decided once, from the body as read, and kept (`partsInBody`): with the opening
+    // written in, the body itself opens with a child.
+    const inside = (node.parts ?? []).filter((p) => inBody(node, p));
+    const opening = bodyChildSource(node, inside);
+    if (opening) node = { ...node, content: opening + (/^(\r\n|\n|\r)/.test(node.content) ? '' : '\n') + node.content, partsInBody: new Set(inside) };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
     // content as attributes (signReadsWhole asks it).
@@ -626,7 +633,7 @@ function genericAttrs(node) {
 /**
  * The source of a part's content, on one line, as an attribute holds it: a phrasing part's words, or the one paragraph
  * of a caption. A part of more than one block has no such form. The one reading that makes one is a body that opens
- * with such a child (`leadingChildOf`: a table written in HTML, its <caption>), and that child is written back there
+ * with such a child (`leadingChildOf`: a table, its <caption>), and that child is written back there
  * (inBody, bodyChildSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it
  * is the marker of a node with no source form (noSourceForm).
  */
@@ -641,12 +648,27 @@ function partSource(part) {
   if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
   return noSourceForm(part);
 }
-/** A part written back at the head of the body, not as an attribute: a child the body may open with, which an attribute cannot hold. */
-const inBody = (node, part) => part?.tagname != null && leadingChildOf(node) === part.tagname && !fitsAnAttribute(part);
-/** The child a body opens with, written back where the reading took it from (its long form), or ''. */
-function bodyChildSource(node) {
-  const part = (node.parts ?? []).find((p) => inBody(node, p));
-  return part ? `<${part.tagname}>\n${serializeBlocks(part.content, PROSE)}\n</${part.tagname}>\n` : '';
+/**
+ * A part written back at the head of the body, not as an attribute: a child the body may open with, which an attribute
+ * cannot hold, or one whose body goes on to open with another of its name (two `<caption>`s, the second a row of data):
+ * written as an attribute, it would leave the second first, to be read as the child next time.
+ */
+function inBody(node, part) {
+  if (node.partsInBody) return node.partsInBody.has(part);
+  if (part?.tagname == null || leadingChildOf(node) !== part.tagname) return false;
+  if (!fitsAnAttribute(part)) return true;
+  // Not where a child was set aside: it is written first, and keeps that place, so the next one is a row of data again.
+  return !(node.setAside?.length) && opensWithTag(node.content, part.tagname);
+}
+/**
+ * The child a body opens with, written back where the reading took it from (its long form), or ''. A child the reading
+ * set aside, because an attribute gave one already (recursive-content-spec.md, "One of each"), opened the body too: it
+ * is written back there, so that the document keeps what its author wrote, and reads back to the same page.
+ */
+function bodyChildSource(node, inside) {
+  // A child set aside is written as its author wrote it (`writtenAs`): the gate does not read a child no page shows.
+  const children = [...(node.setAside ?? []), ...inside];
+  return children.map((child) => child.writtenAs ?? `<${child.tagname}>\n${serializeBlocks(child.content, PROSE)}\n</${child.tagname}>`).join('\n');
 }
 
 const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;

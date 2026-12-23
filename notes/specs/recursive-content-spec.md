@@ -84,13 +84,24 @@ arguments don't"). This plugin is the one place an attribute becomes content, fo
   found where the document's are, and in its order. Being beside the body, it stays when what
   the body is changes: a table whose rows are stored data (`src="@id"`) keeps its caption when
   the rows are put in its body (#859).
-- **A table written in HTML.** Its body is content (its cells are read as text), so a `<caption>`
-  that opens it is its caption: it is taken out of the body and read the same way, into `parts`
-  (#515). Which tag's body may open with which child, the caller says (`leadingChildOf`, handed in
-  beside `contentAttributesOf`): this plugin names no tag. A table has one caption: where one was read from its attribute, a `<caption>` in its
-  body is not taken, and is flagged as below. A table written as data or in Markdown keeps #668's
-  rule: a `<caption>` written inside it is flagged (`frameable.md`, "What a frameable holds
-  beside its caption").
+- **A table.** A `<caption>` that opens a table's body is its caption: it is taken out of the
+  body and read the same way, into `parts`. This holds for a table written in HTML, whose body is
+  content (its cells are read as text; #515), and for a table of data (CSV, TSV, JSON, YAML) or a
+  Markdown table, whose rows follow the caption as text (ruled 2026-12-22, #676). What is left of
+  the body is the rows, and the table's one read, or the gate for Markdown rows, reads them.
+  Which tag's body may open with which child, the caller says (`leadingChildOf`, handed in beside
+  `contentAttributesOf` and kept beside it in the gate's module, which sees a tag written under a
+  shorthand, `<csv>`, as its host, since the reading runs before the gate rewrites it): this plugin
+  names no tag. The child is taken only when it is the first thing in the body, past blank lines, and a
+  whole tag on lines of its own.
+- **One of each.** An element has one child of each name. Where one was read from its attribute,
+  the child that opens its body is taken out of the body all the same, so that the body holds only
+  what the body is, but it is set aside: it goes on the tag in `setAside`, not in `parts`, so no
+  walker finds a note or a citation in it and the page does not show it. The gate flags it
+  (`frameable.md`, "What a frameable holds beside its caption"), and `lower` writes it back where
+  it was, first in the body, in its author's words (`writtenAs`): the gate does not read a child no
+  page shows. A drawing, a diagram and a minipage keep #668's rule: no child is taken
+  from their bodies, and a `<caption>` written at the start of one is flagged.
 - **Places.** A node read from an attribute stands where the file has it ("Where a node stands",
   below): the parse records where each setting's value stands (`valuePlaces`), and this plugin
   moves what it reads from a value into that record, as it does for a tag's words. A message

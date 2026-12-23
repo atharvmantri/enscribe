@@ -504,7 +504,7 @@ export function run_tests() {
   check('review', 'an HTML table with caption= and a <caption> opening its body: one caption, the other flagged, and lift keeps the page', () => {
     const source = '<table #tab:h caption="From the attribute">\n<caption | From the child>\n<tr><td>1</td></tr>\n</table>\n';
     const before = render(source);
-    assert.ok(before.messages.some((m) => /<caption> written inside is not its caption/.test(String(m.reason))), reasons(before.messages));
+    assert.ok(before.messages.some((m) => /the <caption> in its body is not shown: caption= already gives the table its caption/.test(String(m.reason))), reasons(before.messages));
     const written = lift(source);
     assert.equal((written.match(/caption=/g) ?? []).length, 1, written);
     assert.equal(captionOf(render(written).html), captionOf(before.html), written);

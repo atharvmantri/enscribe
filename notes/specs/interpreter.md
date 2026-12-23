@@ -360,7 +360,7 @@ Diagnostics, each on both channels (a flag in the document and a located
 | Condition | In the document | Rule id |
 |---|---|---|
 | A row's cell count differs from the header row's (an unescaped pipe is the usual cause). Every cell is still rendered: the library drops none | the table renders; a flag row names the row | `table:row-cell-count` |
-| The tagged content holds something beside the one table (a prose paragraph, a second table, a `<caption>` child) | the table renders; a flag row says what was not rendered | `table:content-beside-rows` |
+| The tagged content holds something beside the one table (a prose paragraph, a second table, a `<caption>` below the rows; a `<caption>` that opens the body is the table's caption) | the table renders; a flag row says what was not rendered | `table:content-beside-rows` |
 | The library reads no table from the tagged content (no delimiter row, empty content) | a table with no rows of its own and a flag row | `table:no-markdown-table` |
 | `src=` on a Markdown table | a table with no rows of its own and a flag row naming `<include src=…>` | `table:markdown-src` |
 | A `<dataset>` of Markdown rows pulled by `<table src="@id">` (the format word arrives with the dataset, after the gate) | asset resolution's own flag (`__asset-error`), naming `<include src=…>` | `table:markdown-src` |
