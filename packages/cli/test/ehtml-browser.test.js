@@ -369,7 +369,8 @@ export async function run_tests() {
     assert.ok(pairs.length > 0, 'the vocabulary has an element with a name that keeps its content whole');
     for (const [key, entry] of pairs) {
       const [own, whole] = [entry.html_name, entry.html_name_whole];
-      const words = (name) => `<${name} class="probe">We waited.<${noteName}><p>Ten minutes is enough.</p><p>Less for green tea.</p></${noteName}> Then we poured.</${name}>`;
+      // The element's note holds one paragraph, as the element can hold it; the whole name's holds two, which it is for.
+      const words = (name) => `<${name} class="probe">We waited.<${noteName}>${name === whole ? '<p>Ten minutes is enough.</p><p>Less for green tea.</p>' : 'Ten minutes is enough.'}</${noteName}> Then we poured.</${name}>`;
       // Each place twice: once with the element, once with its whole name; only the probe's name differs.
       const places = (name) => [
         `<${sectionName} id="sec:a-${name}"><${titleName}>Between</${titleName}><p>Before.</p>${words(name)}<p>After.</p></${sectionName}>`,
