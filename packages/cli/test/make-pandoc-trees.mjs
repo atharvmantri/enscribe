@@ -69,7 +69,7 @@ export { pandocVersion };
 
 export const TREE_SUFFIX = '.pandoc.json';
 export const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures');
-/** The real papers the docs site shows (documentation.md, "Real papers, imported"): their trees are remade here, and no guard reads them. */
+/** The real papers the docs site shows (documentation.md, "Real papers, imported"): their trees are remade here, and no test takes them as its input. */
 const SAMPLES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'samples');
 
 export function sourceSha256(source) {

@@ -19,12 +19,12 @@
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, unlinkSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname, basename } from 'node:path';
+import { join, dirname, basename, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { VFile } from 'vfile';
 import { readSource } from '@enscribejs/enscribe';
-import { importAst, rewriteSource } from '../packages/cli/src/cli.js';
+import { importAst, rewriteSource, writeImported } from '../packages/cli/src/cli.js';
 import { createDiagnostics } from '../packages/cli/src/diagnostics.js';
 import { fence } from '../packages/cli/src/serialize-canonical.js';
 import { pageAddresses } from '../packages/cli/src/static-website.js';
@@ -162,9 +162,21 @@ function pictures(sample) {
  */
 function notice(sample) {
   const { title, authors, published, licence } = sample.credit;
-  const docs = docsPage(sample).title;
-  return `<aside type=info | “${title}”, by ${authors}, <a ${published.url} | as published in ${published.in}>, is licensed under `
-    + `<a ${licence.url} | ${licence.name}>. This page is Enscribe's import of the author's source; <a href="../" | ${docs}> says what the import changed.>`;
+  const words = { TITLE: title, AUTHORS: authors, VENUE: published.in, LICENCE: licence.name, DOCS: docsPage(sample).title };
+  // The form, with the addresses written in it. Each word is set in the parsed tree, so that the writer `enscribe import`
+  // writes with (writeImported) escapes what the tag form would read: a `>` in a title, a `*`, a backtick.
+  const form = `<aside type=info | “TITLE”, by AUTHORS, <a href="${published.url}" | as published in VENUE>, is licensed under `
+    + `<a href="${licence.url}" | LICENCE>. This page is Enscribe's import of the paper's source; <a href="../" | DOCS> says what the import changed.>\n`;
+  const { tree } = readSource(form);
+  const set = (node) => {
+    if (node.type === 'text') node.value = node.value.replace(/\b(TITLE|AUTHORS|VENUE|LICENCE|DOCS)\b/g, (k) => words[k]);
+    for (const child of [...(node.children ?? []), ...(Array.isArray(node.content) ? node.content : [])]) set(child);
+  };
+  set(tree);
+  const file = new VFile({ path: 'notice.emd' });
+  const written = writeImported(tree, file, null);
+  if (file.messages.length) throw new Error(`gen-samples: the writer reports on ${sample.name}'s notice:\n${file.messages.map((m) => `  ${m.reason}`).join('\n')}`);
+  return written.replace(/\s+$/, '');
 }
 
 /** paper.emd with the notice after its `<meta>`, where the page's body starts. */
@@ -187,7 +199,8 @@ function build(sample, out) {
   try {
     for (const name of readdirSync(from)) if (name !== 'paper.emd') symlinkSync(join(from, name), join(dir, name));
     writeFileSync(join(dir, 'paper.emd'), withNotice(readFileSync(paperFile(sample), 'utf8'), notice(sample)));
-    const run = spawnSync(process.execPath, [CLI, 'build', 'paper.emd', '-o', join(out, 'index.html')], { cwd: dir, encoding: 'utf8' });
+    // The output's path is made whole first: the build runs in the folder, so a relative one would name a place in it.
+    const run = spawnSync(process.execPath, [CLI, 'build', 'paper.emd', '-o', resolve(out, 'index.html')], { cwd: dir, encoding: 'utf8' });
     if (run.status !== 0) throw new Error(`gen-samples: the build of ${sample.name}'s paper failed:\n${run.stderr}`);
   } finally {
     // The links and the file, then the folder: a link is taken away, never what it names.
