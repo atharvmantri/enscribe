@@ -419,9 +419,9 @@ function standsOf(text, files) {
 
 /**
  * What the importer reads of a LaTeX source, beside what Pandoc does: where `\begin{document}` is in the main file
- * (`{ line, column }`, or null); where each file read in stands (standsOf); and the comments of the body, as entries:
- * `{ line }` in the main file, with its `source` in a file read in. `files`: the files read in, where they are known
- * (readInFiles).
+ * (`{ line, column }`, or null); where each file read in stands (standsOf); the comments of the body, as entries:
+ * `{ line }` in the main file, with its `source` in a file read in; and the `\newtheorem` lines of every file
+ * (theoremsOf), with their `source` in a file read in. `files`: the files read in, where they are known (readInFiles).
  */
 export function latexSourceFacts(text, files = [], skipped = []) {
   const { at } = bodyOf(nodesOf(text));
@@ -432,7 +432,52 @@ export function latexSourceFacts(text, files = [], skipped = []) {
     comments: [...commentsOf(text).map((line) => ({ line })),
       ...files.filter((f) => stands.get(f.name) === 'body').flatMap((f) => commentsOf(f.text).map((line) => ({ source: f.name, line })))],
     notes: droppedNoteWords(text, files, skipped),
+    theorems: [...theoremsOf(text), ...files.flatMap((f) => theoremsOf(f.text).map((d) => ({ source: f.name, ...d })))],
   };
+}
+
+/**
+ * The `\newtheorem` lines of a text ("The LaTeX table", #905), read by the parser, so that one in a comment or in literal
+ * text is none: each as `{ env, word, shared, within, starred, line, written }`: the environment it declares, the word
+ * it prints, the environment whose series it counts in (`\newtheorem{thm}[prop]{Theorem}`, `prop`) or null, the counter
+ * it starts again within (`\newtheorem{thm}{Theorem}[section]`, `section`) or null, whether it is starred (it counts
+ * nothing), its line, and the line as written. A line whose groups are not there is none.
+ */
+function theoremsOf(text) {
+  const out = [];
+  for (const { node, list, i } of walk(nodesOf(text))) {
+    if (!isMacro(node, { newtheorem: '' })) continue;
+    let k = i + 1;
+    const blanks = () => { while (['whitespace', 'comment'].includes(list[k]?.type)) k += 1; };
+    // What a group holds, as written; what an optional argument holds, as written, or null where none follows.
+    const held = (group) => text.slice(start(group) + 1, stop(group) - 1).trim();
+    const optional = () => {
+      blanks();
+      if (!isWord(list[k], '[')) return null;
+      const close = list.findIndex((n, j) => j > k && isWord(n, ']'));
+      if (close < 0) return null;
+      const inside = text.slice(stop(list[k]), start(list[close])).trim();
+      k = close + 1;
+      return inside;
+    };
+    blanks();
+    const starred = isWord(list[k], '*');
+    if (starred) k += 1;
+    blanks();
+    if (list[k]?.type !== 'group') continue;
+    const env = held(list[k]);
+    k += 1;
+    const shared = optional();
+    blanks();
+    if (list[k]?.type !== 'group') continue;
+    const word = held(list[k]);
+    let end = stop(list[k]);
+    k += 1;
+    const within = optional();
+    if (within !== null) end = stop(list[k - 1]);
+    out.push({ env, word, shared, within, starred, line: node.position.start.line, written: text.slice(start(node), end) });
+  }
+  return out;
 }
 
 /**

@@ -38,6 +38,11 @@ labels: target
 # (`remark*`): such a class is seen without its `*`, with the attribute `starred` ("Selectors").
 starred: true
 
+# Pandoc's LaTeX reader prints at a theorem-like block's head the word the author's `\newtheorem` gives it
+# ("Theorem 2."): a block of another name, headed by one of Enscribe's statement words, is seen as that
+# statement (`\newtheorem{thm}[prop]{Theorem}` as `Div.theorem`; "Selectors", #905).
+statement-words: true
+
 frames:
   export:
     body: |
@@ -1074,7 +1079,8 @@ import:
   # ── Theorems and proofs (amsthm), as Pandoc's LaTeX reader prints them ─────────────────────────────
   # A row for each environment name the acceptance input or a corpus document uses (ruled 2026-12-12:
   # further names join when a document uses them). Pandoc gives the environment as a block whose class
-  # is its name and whose id is its label, and prints its name, number and title at its head.
+  # is its name and whose id is its label, and prints its name, number and title at its head. An
+  # environment of another name is seen by that word (`statement-words`, above): its kind's rows read it.
   - id: latex-theorem
     from: Div.theorem
     example: |-
@@ -1083,7 +1089,7 @@ import:
       \end{theorem}
     disposition: maps
     to: theorem[id][name]
-    note: What Pandoc printed at its head (name, number, title) and the italics of amsthm's plain style are taken in.
+    note: 'What Pandoc printed at its head (name, number, title) and the italics of amsthm''s plain style are taken in. An environment the author named otherwise is read by the word printed at its head, as each statement''s row reads it (`\newtheorem{thm}[prop]{Theorem}` makes a theorem; #905).'
   - id: latex-lemma
     from: Div.lemma
     example: |-
@@ -1245,7 +1251,7 @@ import:
     note: Pandoc's "Proof." and its closing box are taken in.
   - id: latex-theorem-unknown
     from: Div
-    variant: a theorem-like environment of a name no row knows (Pandoc prints a name and a number in bold at its head)
+    variant: a theorem-like environment of a name no row knows, headed by no statement's word (Pandoc prints a name and a number in bold at its head)
     example: |-
       \newtheorem{conjecture}{Conjecture}
       \begin{conjecture}\label{conj:a}
@@ -1268,7 +1274,6 @@ import:
       \end{theorem}
     disposition: none
     message: Statements are numbered as Enscribe numbers them, which these `\newtheorem` lines number otherwise, so a statement's number can differ from the one LaTeX prints.
-    report: summary
     limit: language
     note: "Enscribe counts theorems, lemmas, corollaries and propositions in one series, and definitions and examples each in its own, through the whole document. The importer reads the author's `\\newtheorem` lines from the source, with the parser of \"Restated forms\", each one's kind by its word, and names each line whose series is not Enscribe's: one numbered again in each section (`[section]`), one counted apart from a kind Enscribe counts with it, or with a kind Enscribe counts apart. A starred line counts nothing, and a word that is no statement's is no kind. How an author could choose the counters is #528."
 

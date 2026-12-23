@@ -28,6 +28,7 @@ import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows, labelRules } from '@enscribejs/ehtml/interchange';
 import { NAV_ITEM_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
+import { STATEMENTS } from '@enscribejs/enscribe/interpreter/handlers/theorem';
 import { getStructuredSpec } from '@enscribejs/enscribe/core/structured-elements';
 import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
@@ -886,6 +887,21 @@ export const PANDOC_KINDS = Object.freeze(Object.keys(PANDOC_CONTENT));
  * node carries with no attribute syntax, which win over a key-value attribute of the same name. A
  * metadata entry is `Meta`, with the attribute `key`. Stated once: the guard imports it.
  */
+/** Each statement's word, the word its label prints (the engine's STATEMENTS), and the kind it names; not the proof's. */
+const STATEMENT_WORDS = new Map(STATEMENTS.filter((s) => s.kind !== 'proof').map((s) => [s.word, s.kind]));
+/** Every statement's name, the proof's too: a block of one of these names is seen by it. */
+const STATEMENT_KINDS = new Set(STATEMENTS.map((s) => s.kind));
+/**
+ * The statement a block's head names: the first word of what opens its first paragraph in bold (or in italics, in
+ * amsthm's remark style), where it is a statement's word ("Theorem" of "Theorem 2."), else null.
+ */
+function statementOfHead(div) {
+  const first = div.c[1]?.[0];
+  const head = (first?.t === 'Para' || first?.t === 'Plain') && ['Strong', 'Emph'].includes(first.c[0]?.t) ? first.c[0].c : null;
+  const word = head?.find((x) => x.t === 'Str')?.c.replace(/\.$/, '');
+  return (word && STATEMENT_WORDS.get(word)) ?? null;
+}
+
 export function pandocView(node, table = _table) {
   const attrs = new Map();
   // A table whose reader names a starred environment's block with a `*` declares it ("Selectors").
@@ -910,7 +926,17 @@ export function pandocView(node, table = _table) {
       break;
     }
     case 'Header': attr(c[1]); attrs.set('level', String(c[0])); break;
-    case 'CodeBlock': case 'Code': case 'Div': case 'Span': case 'Table': case 'Figure': attr(c[0]); break;
+    case 'Div':
+      attr(c[0]);
+      // A theorem-like block of a name that is no statement's, headed by a statement's word, is seen as that statement
+      // ("Selectors", `statement-words`; #905): `\newtheorem{thm}[prop]{Theorem}` gives a block of class `thm`, seen as
+      // `Div.theorem`. A block of a statement's own name keeps it, whatever it prints.
+      if (INTERCHANGE[table]?.['statement-words'] === true && classes.length === 1 && !STATEMENT_KINDS.has(classes[0])) {
+        const kind = statementOfHead(node);
+        if (kind) classes = [kind];
+      }
+      break;
+    case 'CodeBlock': case 'Code': case 'Span': case 'Table': case 'Figure': attr(c[0]); break;
     case 'Link': case 'Image':
       attr(c[0]);
       attrs.set('target', c[2][0]);
@@ -3642,6 +3668,28 @@ function outsideLine({ row, names, entries }, main) {
 }
 
 /**
+ * The author's `\newtheorem` lines that count their statements otherwise than Enscribe does ("The LaTeX table", #905).
+ * Enscribe counts the kinds that share a counter in the engine's numbering (NUMBERED_TAGNAMES) in one series, through
+ * the whole document. Each line's kind is its word's (STATEMENT_WORDS); a starred line, and a line of a word that is no
+ * statement's, count nothing. A line counts otherwise when its series starts again within a section (its own `[section]`,
+ * or that of the line it counts with), or when the lines it shares a series with are not those whose kinds Enscribe counts
+ * with its own.
+ */
+function countedOtherwise(lines) {
+  const counted = lines.filter((d) => !d.starred && STATEMENT_WORDS.has(d.word)).map((d) => ({ ...d, kind: STATEMENT_WORDS.get(d.word) }));
+  const byEnv = new Map(counted.map((d) => [d.env, d]));
+  // The line that starts a line's series, following `[prop]` to the line it names; one named that counts nothing, by its name.
+  const rootOf = (d, seen = new Set()) => {
+    if (d.shared === null) return d;
+    const next = byEnv.get(d.shared);
+    return !next || seen.has(next.env) ? { env: d.shared, within: null } : rootOf(next, seen.add(d.env));
+  };
+  const counter = (d) => NUMBERED_TAGNAMES.get(d.kind);
+  return counted.filter((d) => rootOf(d).within !== null
+    || counted.some((e) => e !== d && (rootOf(e).env === rootOf(d).env) !== (counter(e) === counter(d))));
+}
+
+/**
  * Pandoc's log and the source's comments, mapped after the reading flow ("Selectors"): each entry a node
  * named by its type, each comment a node named `Comment`, taken by the rows of the reading table; an
  * entry of a type no row takes is not read. One line for each row and name, or for each summary row.
@@ -3664,6 +3712,12 @@ function mapOutside(log, source) {
   if (_rows.rowsOf('Comment') && factsOf()) for (const comment of facts.comments) nodes.push({ t: 'Comment', entry: { source: main, ...comment }, stands: 'body' });
   // The words of each `\footnotetext` Pandoc drops, by its own count (#766), as the source's comments are counted.
   if (_rows.rowsOf('NoteWordsDropped') && factsOf()) for (const words of facts.notes) nodes.push({ t: 'NoteWordsDropped', entry: { source: main, ...words }, stands: 'body' });
+  // Each `\newtheorem` line that counts its statements otherwise than Enscribe does (#905), as the source's comments are counted.
+  if (_rows.rowsOf('StatementCounters') && factsOf()) {
+    for (const { source: file, line: at, written } of countedOtherwise(facts.theorems)) {
+      nodes.push({ t: 'StatementCounters', entry: { source: file ?? main, line: at, contents: written }, stands: 'body' });
+    }
+  }
   const groups = new Map();
   const settings = [];
   const places = new Set();
