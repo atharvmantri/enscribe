@@ -185,7 +185,7 @@ const suites = [
   ['plugins/asset-warnings',       runAssetWarnings],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
   ['plugins/html-table-skips',     runHtmlTableSkips],   // #865 #869
-  ['html-reader-readings',         runHtmlReaderReadings], // how parse5 builds five kinds of HTML (reply 9 to session 41)
+  ['html-reader-readings',         runHtmlReaderReadings], // how parse5 builds five kinds of HTML, and its fault (reply 9 to session 41)
   ['plugins/cite-resolution',      runCiteResolution],
   ['plugins/minipage-cites',       runMinipageCites],
   ['plugins/minipage-config',      runMinipageConfig],
