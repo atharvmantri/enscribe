@@ -108,7 +108,7 @@ test('under the table, each need has a heading with its address and a table of t
   assert.match(region, /\| Tool \| Grade \| Why, and where we read it \|/);
   assert.match(region, /\| Alpha \| Yes \| You write \.alpha files\. <a https:\/\/alpha\.example\/docs\/text \\\| Its documentation>, read 18 December 2026\. \|/);
   assert.match(region, /\| Beta \| Partly \| Its text format is marked beta\./);
-  assert.match(region, /\| Enscribe \| Partly \| You export to LaTeX, and LaTeX makes the PDF\. See <a what-works \\\| What Works Today>, row “PDF”\. \|/);
+  assert.match(region, /\| Enscribe \| Partly \| You export to LaTeX, and LaTeX makes the PDF\. See <a what-works#ww-pdf \\\| What Works Today>, row “PDF”\. \|/);
 });
 
 test('the region goes between the marked lines, and the page outside them is kept as written', () => {

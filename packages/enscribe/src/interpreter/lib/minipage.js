@@ -9,6 +9,7 @@
 // circular import).
 
 import { isEnscribeTag } from './ast-helpers.js';
+import { placeOfHref } from './places.js';
 
 // Nesting bound for a minipage-in-a-minipage chain. recursive-content's
 // MAX_DEPTH does NOT bound this — each sealed sub-run starts a fresh parse with
@@ -108,6 +109,7 @@ export function minipageScopeSlug(node) {
 //   __note-list-item  kwargs.refId   → the note marker it back-links to (href)
 //   __xref-marker /    kwargs.targetId → the element a resolved <xref> points to (href)
 //   __xref-error
+// (and an authored <a> whose kwargs.href is `#` and a box-local id: qualifyScopeIds, below)
 // A reference is qualified only when its target is DEFINED in this box (the localIds gate),
 // so an OUTBOUND cross-reference to a document label is left bare — the one-way seal.
 const REF_KWARG_BY_TAG = {
@@ -131,8 +133,8 @@ const REF_KWARG_BY_TAG = {
  * reference to one in lockstep:
  *   - DEFINITIONS: `node.id` (colon-id'd elements and the `__note-list-item`'s own id),
  *     and the `__note-marker`'s own id `kwargs.refId`.
- *   - REFERENCES: the id-valued kwarg named in REF_KWARG_BY_TAG, qualified only if its target
- *     is a box-local id (so outbound cross-references to document labels — the seal's read-through — stay bare).
+ *   - REFERENCES: the id-valued kwarg named in REF_KWARG_BY_TAG, and an authored `<a href=#x>`'s href, qualified only
+ *     if its target is a box-local id (so outbound cross-references to document labels — the seal's read-through — stay bare).
  *
  * NESTING composes: the walk descends a nested minipage's `node.minipageResolved` (already
  * qualified with the INNER slug by that box's own sub-run), so the inner ids also pick up the
@@ -175,6 +177,15 @@ export function qualifyScopeIds(bodyMdast, slug) {
     const refKw = REF_KWARG_BY_TAG[e.tagname];
     if (refKw && e.kwargs && e.kwargs[refKw] != null && localIds.has(String(e.kwargs[refKw]))) {
       e.kwargs[refKw] = q(e.kwargs[refKw]);
+    }
+    // An authored link to a place of the box, `<a href=#x>` (spec-internal-links.md, "A link to a place"): renamed with
+    // its place, and marked (`placeInBox`), a computed fact like a heading's address, so that the link handler knows it
+    // lands in the box, whose places are not the page's. A link to a place of the page stays bare, as an outbound
+    // reference does.
+    const place = e.tagname === 'a' ? placeOfHref(e.kwargs?.href) : null;
+    if (place != null && localIds.has(place)) {
+      e.kwargs.href = `#${q(place)}`;
+      e.placeInBox = true;
     }
   });
 }

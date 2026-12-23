@@ -136,7 +136,7 @@ heading's section or book part.
   document of its own, and the contents list leaves it out for the same reason.
 
 **One step makes it,** and records it beside the tree's own `id`, never as it (`computedAddress`;
-`pipeline-contract.md`, step 5.7). Every contents list, rail and page of a book only reads it. So an address does not
+`pipeline-contract.md`, step 5.8). Every contents list, rail and page of a book only reads it. So an address does not
 depend on whether there is a contents list, how deep it goes, whether headings are numbered, or the switch below.
 
 **It belongs to the page, like the number.** It is not in the source: `lift`, `lower` and an import never write it. It

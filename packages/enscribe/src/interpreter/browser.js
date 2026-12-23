@@ -60,7 +60,8 @@ import { missedReads } from './lib/named-files.js';
 import { VFile } from 'vfile';
 // The library of HTML documents (ehtml-spelling.md, "Where Enscribe's added parts go"): `enscribe.defineElements()`.
 export { defineElements } from '../elements/library.js';
-import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER } from '../core/file-data-keys.js';
+import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES } from '../core/file-data-keys.js';
+import { sitePlacesOf, siteOwnerOf, ownerOfPlace, pageOfOwner } from '../master-document/cross-page-links.js';
 import { readConfigBool } from './lib/config-helpers.js';
 import { classifyDocType } from './lib/classify-doc-type.js';
 import { injectBookNavStyles, bindBackToTop } from './assets/book-nav-asset.js';
@@ -1323,15 +1324,17 @@ function masterType(proc, source) {
  * @param {() => object} o.seedRegistry - compose-site.js `seedOf`
  * @param {Map<string, string>} o.idToOwner - a target → the page that owns it: `slug`, or in a book `slug::<stem>.html`
  *   (its cover `slug::index.html`)
+ * @param {Map<string, Map<string, {owner: string, kind: string}>>} o.places - every page's places, as Phase 1 learned
+ *   them (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf)
  * @param {(slug: string) => ({title: string, isDerived: boolean}|undefined)} o.pageOf
  * @returns {{ data: (slug: string) => object, finish: (html: string, slug: string) => string }} `data`: what a run file
  *   of the page `slug` starts with; `finish`: its rendered HTML with the references to other pages resolved
  */
-function siteLinks({ seedRegistry, idToOwner, pageOf }) {
-  // A `<xref>` whose owner is ANOTHER page becomes `?page=slug[&chapter=stem]#anchor`; an intra-page or
-  // same-book-chapter cross-reference stays a bare `#anchor` (live-book's own cross-chapter rewrite handles same-book chapter
-  // switches). Reuses rewriteCrossPageHrefs, the browser-safe string rewriter the static build uses.
-  const pageSlugOfOwner = (owner) => String(owner).split('::')[0];
+function siteLinks({ seedRegistry, idToOwner, places, pageOf }) {
+  // A `<xref>` (or an `<a href=#place>`) whose owner is ANOTHER page becomes `?page=slug[&chapter=stem]#anchor`; an
+  // intra-page or same-book-chapter one stays a bare `#anchor` (live-book's own cross-chapter rewrite handles same-book
+  // chapter switches). Reuses rewriteCrossPageHrefs, the browser-safe string rewriter the static build uses, and
+  // siteOwnerOf, its one answer to where a link lands.
   const chapterQueryOfOwner = (owner) => {
     const fname = String(owner).split('::')[1];
     return !fname || fname === 'index.html' ? '' : `&chapter=${fname.replace(/\.html$/, '')}`;
@@ -1340,20 +1343,24 @@ function siteLinks({ seedRegistry, idToOwner, pageOf }) {
   // (resolvePageSlugLinksInTree), the SAME mechanism the static build uses. A missing slug DEGRADES (the engine
   // drops the href + flags `xref-error`, the label stays) with a console warning; a derived (un-pinned) slug warns.
   const warn = (m) => { if (typeof console !== 'undefined' && console.warn) console.warn(`enscribe website: ${m}`); };
-  const linkFrom = (currentSlug) => (slug, { empty }) => {
+  const linkFrom = (currentSlug) => (slug, { empty, place = null }) => {
     const page = pageOf(slug);
     if (!page) {
       warn(`"${currentSlug}": <a ${slug}> → no page has slug "${slug}" — link rendered inert (always-renders)`);
       return { broken: true, label: empty ? slug : undefined };
     }
     if (page.isDerived) warn(`"${currentSlug}": <a ${slug}> resolves to a DERIVED slug — pin <meta slug="${slug}"> so a title rename does not silently break the link`);
-    return { href: `?page=${slug}`, label: empty ? page.title : undefined };
+    // `<a page#place>`: the page's route, a book's chapter that holds the place, and the place (the engine says one the
+    // page does not hold).
+    const owner = place != null ? ownerOfPlace(sitePlacesOf(places), place, slug) : undefined;
+    return { href: `?page=${slug}${owner != null ? chapterQueryOfOwner(owner) : ''}${place != null ? `#${place}` : ''}`, label: empty ? page.title : undefined };
   };
   return {
-    data: (slug) => ({ ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: linkFrom(slug) }),
+    data: (slug) => ({ ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: linkFrom(slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug) }),
+    // The rendered page's own places are what Phase 1 learned of it here: these paths keep only its HTML (#920).
     finish: (html, slug) => rewriteCrossPageHrefs(html, null, {
-      ownerOf: (anchor) => { const o = idToOwner.get(anchor); return o != null && pageSlugOfOwner(o) !== slug ? o : null; },
-      hrefFor: (owner, anchor) => `?page=${pageSlugOfOwner(owner)}${chapterQueryOfOwner(owner)}#${anchor}`,
+      ownerOf: siteOwnerOf({ idToOwner, site: sitePlacesOf(places, slug) }),
+      hrefFor: (owner, anchor) => `?page=${pageOfOwner(owner)}${chapterQueryOfOwner(owner)}#${anchor}`,
     }),
   };
 }
@@ -1555,8 +1562,10 @@ const publishedAt = (site, slug, stem = null) => {
  */
 function builtSiteLinks(references, addressOf) {
   const targets = new Map(Object.entries(references.targets));
+  // Each page's places; a site built before they were written has none, and its links to places stay as they were.
+  const places = new Map(Object.entries(references.places ?? {}).map(([slug, held]) => [slug, new Map(Object.entries(held))]));
   const site = siteLinks({
-    seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), pageOf: (slug) => references.pages[slug],
+    seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), places, pageOf: (slug) => references.pages[slug],
   });
   return { data: site.data, finish: (html, slug) => routesToAddresses(site.finish(html, slug), addressOf) };
 }
@@ -1829,7 +1838,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // and MERGE one site cross-reference registry + the read-through seed: the SAME browser-pure composition core the
   // static build calls (master-document/compose-site.js, #324 step 1). The book branch's assembleAndNumber
   // re-assembles a fresh tree from the cached children (the fetch-based reader where the static caller fs-reads).
-  const { idToOwner, seedRegistry } = composeSiteRegistry({
+  const { idToOwner, places, seedRegistry } = composeSiteRegistry({
     pages: pageData.filter((pd) => !pd.isError),
     destPrefixOf: () => '',                    // the live owner→URL is the owner KEY (?page=slug), not a path prefix
     buildPipeline: (opts) => getPipeline({ ...pipelineOptions, ...opts }),
@@ -1845,7 +1854,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const firstSlug = pageData[0]?.slug ?? null;
   const pageBySlug = new Map(pageData.map((pd) => [pd.slug, pd]));
 
-  const links = siteLinks({ seedRegistry, idToOwner, pageOf: (slug) => pageBySlug.get(slug) });
+  const links = siteLinks({ seedRegistry, idToOwner, places, pageOf: (slug) => pageBySlug.get(slug) });
   // Resolve `?page=` → a page (empty → the first page; unknown → not-found).
   const resolvePage = (search) => {
     const requested = new URLSearchParams(search || '').get('page');

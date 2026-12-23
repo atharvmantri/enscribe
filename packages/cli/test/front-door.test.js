@@ -150,6 +150,11 @@ export async function run_tests() {
     throwsNaming(() => words('<fig src="p.png" alt="A picture" />'), /picture.*words|description/i, 'a picture with words is not decoration: it fails');
     throwsNaming(() => words('See <a try-it>.'), /no words/i, 'a page link with no words fails');
     throwsNaming(() => words('See <a nowhere | there>.'), /nowhere/, 'a link naming no page of the site fails, naming it');
+    // A link to a place on a page (spec-internal-links.md, "A link to a place"): a reference link cannot carry the place,
+    // so it is the page's address on the site with the place after it.
+    assert.match(words('See <a what-works#ww-pdf | the PDF row>.'), /\[the PDF row\]\(https:\/\/example\.org\/site\/what-works\/#ww-pdf\)/,
+      'a link to a place on a page: the page\'s address on the site, the place after it');
+    throwsNaming(() => words('See <a nowhere#ww-pdf | there>.'), /nowhere/, 'a link to a place on no page of the site fails, naming the page');
     // An id, a class, a flag or another attribute would be lost: refused, named (the review's finding 6).
     throwsNaming(() => words('See <a https://example.org/x title="T" | there>.'), /title=/, 'a link\'s other attribute is refused, named');
     throwsNaming(() => words('Some <b .loud | strong> words.'), /class \.loud/, 'a class is refused, named');

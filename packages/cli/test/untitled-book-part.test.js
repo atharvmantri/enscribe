@@ -145,6 +145,11 @@ export function run_tests() {
     // and lift and lower write it as the sign; its jats, lift and lower surfaces were stored again then.
     // And the glossary that holds a figure: since `caption-line` a caption of one paragraph stands on its label's line
     // (reply 55), so its document and tocDocument surfaces were stored again, the caption's <p> taken off.
+    // And the separate pages of a glossary with a title (a title tag, a pipe, a phrase): since `page-place-link` a book
+    // cut into pages sends a link to a place in another chapter to that chapter's page (spec-internal-links.md, "A link
+    // to a place"), so chapter one's unresolved reference, whose link names the entry `#term:alpha`, goes to the
+    // glossary's page (`terms-used.html#term:alpha`), where the entry is, as it lands on the book's one page; that one
+    // link was stored again in each.
     block('A glossary holds its entries: unchanged from main', () => {
       const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @term:alpha> and <xref @gl:terms>.\n\n";
       const ENTRIES = "<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n<glossary-entry #term:beta>\n<dt | Beta>\n<dd | The second letter.>\n</glossary-entry>\n";

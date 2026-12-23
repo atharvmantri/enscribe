@@ -30,7 +30,9 @@ import { toHtml } from 'hast-util-to-html';
 import { buildChapterRail, buildCombinedNav, buildOnThisPage, buildContentsListing, chapterNavBar, chapterNavArrows } from '../interpreter/lib/toc.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
-import { rewriteCrossPageHrefs } from './cross-page-links.js';
+import { rewriteCrossPageHrefs, bookChapterOf } from './cross-page-links.js';
+import { placesOfRun } from '../interpreter/lib/places.js';
+import { ENSCRIBE_SITE_PLACES } from '../core/file-data-keys.js';
 import { assembleMasterDocument, spliceBookInterstitial } from './assemble.js';
 import { collectFrontLoose } from './publish-pages.js';
 import { buildWebsiteDslHead, collectDslNames } from './website-shell.js';
@@ -161,13 +163,20 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
       idToStem.set(anchor, COVER_STEM);
     }
   }
+  // Every other place (spec-internal-links.md, "A link to a place"): an id, a table row's anchor, a heading's address,
+  // which the address pass learned by chapter. A place outside every chapter is the cover's, as a target is.
+  const places = placesOfRun(file);
+  for (const [chapter, held] of places ?? []) {
+    const stem = chapter != null && chapterIdToStem.has(chapter) ? chapterIdToStem.get(chapter) : COVER_STEM;
+    for (const place of held.keys()) if (!idToStem.has(place)) idToStem.set(place, stem);
+  }
 
   // `numbered` rides the model so renderChapter can reach the notes the book lists outside the chapter,
   // and the note-position config for the margin layout (#467, #773).
   const bookNav = resolveBookNavConfig(file);
   tellListedAddresses(file, parts, bookNav);
   bookNav.margin = isMarginBook(numbered, file);   // #467 — composeBookBody stamps --margin + injectBookNavStyles ships MARGIN_CSS
-  return { parts, bookTitle, registry, numbered, stemToIndex, idToStem, pageSlug, bookNav, contents: resolveBookContentsConfig(file), frontLoose: withItsNotes(collectFrontLoose(bookEl), numbered) };
+  return { parts, bookTitle, registry, places, site: file?.data?.[ENSCRIBE_SITE_PLACES], numbered, stemToIndex, idToStem, pageSlug, bookNav, contents: resolveBookContentsConfig(file), frontLoose: withItsNotes(collectFrontLoose(bookEl), numbered) };
 }
 
 /**
@@ -231,12 +240,14 @@ function rewriteCrossChapterXrefs(html, currentOwnerId, model) {
   return rewriteCrossPageHrefs(html, currentOwnerId, {
     // #404 total ownership: a REGISTERED target outside every chapter is front-region content,
     // owned by the cover — its href is the cover route + anchor (the front content renders
-    // there). A NON-registered anchor stays null → left bare (a cross-PAGE website cross-reference for
-    // resolveRefs, or a purely local id) — unchanged.
+    // there). A NON-registered anchor goes to the chapter that holds it when it is a place of the book (an authored
+    // `<a href=#place>`, spec-internal-links.md); otherwise it stays null → left bare (a cross-PAGE website cross-reference for
+    // resolveRefs, or a note's link, which is no place).
+    // The one rule for a book's links (bookChapterOf), which a website's book follows as one page of its website.
     ownerOf: (anchor) => {
-      const e = model.registry.get(anchor);
-      if (!e) return null;
-      return (e.chapter != null && byId.has(e.chapter)) ? e.chapter : COVER_STEM;
+      const chapter = bookChapterOf(model, anchor);
+      if (chapter === undefined) return null;
+      return (chapter != null && byId.has(chapter)) ? chapter : COVER_STEM;
     },
     hrefFor: (owner, anchor) => {
       if (owner === COVER_STEM) return `${coverHref(model.pageSlug)}#${anchor}`;
