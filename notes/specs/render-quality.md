@@ -96,6 +96,27 @@ a minified one. (Inlined third-party machinery — the hover-preview / KaTeX / D
 `<script>`/`<style>` blobs — is left verbatim by design; it is not eHTML
 output and is not reformatted.)
 
+### 0.5 A page reads back as it was written
+
+A browser reads every page Enscribe writes as the page was written: the same
+elements, nested the same way. HTML's parser repairs some trees as it reads
+them. It ends a void element such as `<meta>` at once, and moves what was
+written inside it out (#878). It reads the words of `<title>` or `<textarea>`
+as text. It ends a `<p>` at a block, and moves a table's misplaced children out
+of the table. A page whose tree a browser repairs shows otherwise than Enscribe
+made it, so no page may need a repair.
+
+The HTML-validity gate holds the rule (`packages/enscribe/test/validity-html.test.js`).
+It reads each page twice: once nesting the elements exactly as their tags are
+written, where an element whose own closing tag does not come before its
+parent's holds nothing, and once as a browser reads it (`hast-util-from-html`).
+It compares the two by the elements' nesting. It reads the page of each fixture,
+rendered afresh, and the page of each example in the vocabulary, each in a
+document of its own. It keeps no list of HTML's void or text-only elements: the
+parser knows which it repairs, and the pages show what Enscribe writes (#909).
+The pages the command line builds around a document (a website's, a book's
+chapters) are not read by it.
+
 ---
 
 ## 1. The predicate model
@@ -171,7 +192,11 @@ accounted for as one of three dispositions.
 | No-output | `meta`, `config`, `data`, `library`, `bib-entry` | §4.3, §14 |
 | No-output — footnote placement | `endnotes` | §13 |
 | No-output — website navigation | `nav`, `nav-group`, `item` | §15.5 |
-| Specified with deferred presentation | `affiliation`, `orcid`, `email`, `date`, `publication-date`, `doi`, `license`, `lang`, `keywords`, `subject`, `version`, `editor`, `abstract`, `term`, `glossary`, `glossary-entry`, `code-block`, `inline-code` | §4.4, §6.3, §7.3 |
+| Specified with deferred presentation | `affiliation`, `orcid`, `email`, `date`, `publication-date`, `doi`, `license`, `lang`, `keywords`, `subject`, `version`, `editor` | §4 |
+| Specified with deferred presentation | `abstract`, `glossary`, `glossary-entry` | §6.3 |
+| Specified with deferred presentation | `code-block` | §6 |
+| Specified with deferred presentation | `term` | §7.3 |
+| Specified with deferred presentation | `inline-code` | §7 |
 
 The "deferred presentation" row names elements the pipeline emits correctly (or
 suppresses correctly) but for which the *default theme* deliberately provides no
@@ -1312,7 +1337,13 @@ the target; the Issues track the distance to it.
 
 The predicate harness (`packages/enscribe/test/coverage/predicate-harness.mjs`)
 runs a check for each predicate that has one: an `S` check against
-`default.css`, an `M` check against the fixtures marked with cells. Its test
+`default.css`, an `M` check against each fixture marked with a cell for an
+element of the predicate's area (by the coverage map, §2; a cell whose
+element's presentation is deferred names none). An `M` check has two parts:
+one that must hold on every such fixture's page (each section has its title
+first), and one that one page at least must show (some page holds all three
+depths). An `M` predicate holds when both do, and is untested when there is no
+such fixture (#909). Its test
 fails when a check fails and the predicate is not listed with the issue that
 records the gap (`FILED_BUGS`). It also fails when a listed predicate's check
 passes, so the list holds only open gaps. The harness's results are stored in

@@ -13,8 +13,12 @@
 //   S (stylesheet) — document-independent: grep src/interpreter/assets/default.css
 //                    for the predicate's selector + property. Runs without fixtures.
 //   M (markup)     — render a fixture and inspect the final HTML for the
-//                    predicate's element/class/attr/label. Runs against the
-//                    fixtures whose cells name the predicate. This is the layer
+//                    predicate's element/class/attr/label. Runs against each
+//                    fixture with a cell for an element of the predicate's area
+//                    (render-quality.md §2, the coverage map; a cell whose
+//                    element's presentation is deferred names none). A check has
+//                    two parts (#909): `each`, which must hold on every such page,
+//                    and `some`, which one of them at least must show. This is the layer
 //                    whose absence let the #54 curl bug ship (asserted .json
 //                    snapshots stop before the render stage; M predicates assert
 //                    the FINAL render).
@@ -31,9 +35,9 @@ import assert from 'node:assert/strict';
 import { isDeepStrictEqual } from 'node:util';
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
-import { PREDICATES } from './spec-data.mjs';
+import { PREDICATES, DISPOSITION } from './spec-data.mjs';
 import { EXHIBIT_LABELS } from '../../src/interpreter/lib/frameable.js';
 import { STATEMENT_LABELS, STATEMENTS } from '../../src/interpreter/handlers/theorem.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
@@ -157,16 +161,30 @@ const S_CHECKS = {
   'RQ-TOC-S1': () => cssHasSelector(/enscribe-toc-active|aria-current/),
 };
 
+// The start tags of an element of this name in a page.
+const opened = (h, name) => [...h.matchAll(new RegExp(`<${name}(?:\\s[^>]*)?>`, 'g'))];
+// The section depths, outermost first (RQ-DOC-M3).
+const SECTION_DEPTHS = ['section', 'sub-section', 'sub-sub-section'];
+// A statement's number: "1", "2.1", "A.1".
+const NUMBER = '[0-9A-Z]+(?:\\.[0-9A-Z]+)*';
+// Each statement label of a page, with the word it should print and its text, its tags taken out.
+const statementLabels = (h) => STATEMENTS.flatMap(({ word, label }) => [...h.matchAll(new RegExp(`<${label}>([\\s\\S]*?)</${label}>`, 'g'))]
+  .map((m) => ({ word, text: m[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() })));
+
 // ── M-predicate checkers ─────────────────────────────────────────────────────
-// Each takes the rendered HTML string of a fixture that exercises it and returns
-// true/false. Implemented incrementally as fixtures land; absent id → 'untested'.
-// (Registry seeded with a few that are checkable on any document containing the
-// construct; most are wired per-fixture as the catalog is authored.)
+// Each takes the rendered HTML string of a fixture of its area (and the fixture's path). A check is either
+// `{ each, some }` or one function, which is its `some`:
+//   - `each(h)`: what the page holds of the predicate's kind is right; it must hold on every page of the area;
+//   - `some(h)`: the page shows what the predicate asks to see; one page of the area at least must show it.
+// A predicate holds when both do; with no page of its area it is untested; absent id → 'untested'.
 const M_CHECKS = {
-  // Verified against the family-1 context fixtures (final render). A predicate
-  // passes if it holds in at least one marked fixture that exercises it.
   'RQ-DOC-M1': (h) => /<article-front/.test(h) && /<article-body/.test(h),
-  'RQ-DOC-M3': (h) => /<section[\s>]/.test(h) && /<sub-section[\s>]/.test(h) && /<sub-sub-section[\s>]/.test(h),
+  // Each section, of whichever depths the page holds, renders its depth's element with its own title as its first
+  // child; and some page shows all three depths, each inside the one above it.
+  'RQ-DOC-M3': {
+    each: (h) => SECTION_DEPTHS.every((name) => opened(h, name).every((m) => new RegExp(`^\\s*<${name}-title[\\s>]`).test(h.slice(m.index + m[0].length)))),
+    some: (h) => /<section[\s>][\s\S]*<sub-section[\s>][\s\S]*<sub-sub-section[\s>][\s\S]*<\/sub-sub-section>[\s\S]*<\/sub-section>[\s\S]*<\/section>/.test(h),
+  },
   // #397: the derived-level heading wrap — outline titles carry their inline
   // content inside the native heading of their level (default on).
   'RQ-DOC-M4': (h) => /<article-title[^>]*>\s*<h1[\s>]/.test(h) && /<section-title[^>]*>\s*<h2[\s>]/.test(h),
@@ -185,23 +203,25 @@ const M_CHECKS = {
   // literal text (no <span> element), so it is no longer a generic-implicit inline tag.
   'RQ-INL-M2': (h) => ['b', 'i', 'u', 's', 'sub', 'sup', 'q', 'kbd', 'var', 'samp', 'output', 'code']
     .every((t) => new RegExp(`<${t}[\\s>]`).test(h)),
-  // A statement's first child is its label element, <{kind}-label> (#909: not a <span> with a class), followed by a
-  // space, in a page that holds a theorem and a proof. The statements are the handler's (STATEMENTS).
-  'RQ-THM-M1': (h) => {
-    const opened = ({ kind }) => [...h.matchAll(new RegExp(`<${kind}(?:\\s[^>]*)?>`, 'g'))];
-    const present = STATEMENTS.filter((s) => opened(s).length);
-    const labelFirst = (s, m) => h.slice(m.index + m[0].length).match(new RegExp(`^\\s*<${s.label}>[\\s\\S]*?</${s.label}>\\s`));
-    return ['theorem', 'proof'].every((kind) => present.some((s) => s.kind === kind)) &&
-      present.every((s) => opened(s).every((m) => labelFirst(s, m)));
+  // Each statement renders as its own element, whose first child is its label element, <{kind}-label> (not a <span>
+  // with a class), followed by a space; and some page shows every kind of statement the handler labels (STATEMENTS).
+  'RQ-THM-M1': {
+    each: (h) => STATEMENTS.every((s) => opened(h, s.kind).every((m) => new RegExp(`^\\s*<${s.label}>[\\s\\S]*?</${s.label}>\\s`).test(h.slice(m.index + m[0].length)))),
+    some: (h) => STATEMENTS.every((s) => opened(h, s.kind).length > 0),
   },
   // A statement's label prints its word, its number when it has one, and its name in parentheses when it has one:
   // "Theorem 1.", "Theorem 1 (Name).", "Theorem.", "Theorem (Name)." (#836). The name stands in an element of its own,
-  // so the label's text is read with its tags taken out. The page holds at least one named statement.
-  'RQ-THM-M2': (h) => {
-    const labels = STATEMENTS.flatMap(({ word, label }) => [...h.matchAll(new RegExp(`<${label}>([\\s\\S]*?)</${label}>`, 'g'))]
-      .map((m) => ({ word, text: m[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() })));
-    const form = (word) => new RegExp(`^${word}(?: [0-9A-Z]+(?:\\.[0-9A-Z]+)*)?(?: \\(.+\\))?\\.$`);
-    return labels.length > 0 && labels.some(({ text }) => / \(.+\)\.$/.test(text)) && labels.every(({ word, text }) => form(word).test(text));
+  // so the label's text is read with its tags taken out. Each label has one of the forms; and some page shows a
+  // numbered label, a named one and one with neither.
+  'RQ-THM-M2': {
+    each: (h) => statementLabels(h).every(({ word, text }) => new RegExp(`^${word}(?: ${NUMBER})?(?: \\(.+\\))?\\.$`).test(text)),
+    some: (h) => {
+      const labels = statementLabels(h);
+      const numbered = labels.some(({ word, text }) => new RegExp(`^${word} ${NUMBER}[ .]`).test(text));
+      const named = labels.some(({ text }) => / \(.+\)\.$/.test(text));
+      const plain = labels.some(({ word, text }) => text === `${word}.`);
+      return numbered && named && plain;
+    },
   },
   'RQ-MATH-M1': (h) => /<inline-math>/.test(h) && /katex/.test(h),
   // #543: a display renders <display-math> whatever its word or authored form — no element of its own.
@@ -230,6 +250,27 @@ function render(src, opts = {}) {
   return String(buildEnscribePipeline({ embedResources: false, ...opts }).processSync(src));
 }
 
+/**
+ * The marked fixtures' pages, by area: each fixture with a cell for an element of an area (the coverage map,
+ * DISPOSITION), rendered once. A cell whose element's presentation is deferred names no area: the manifest gives such
+ * a cell no verdict either.
+ *
+ * @returns {Map<string, Array<{ rel: string, path: string, html?: string, error?: string }>>}
+ */
+export function pagesByArea() {
+  const byArea = new Map();
+  for (const path of walkEmd(FIXTURES_DIR)) {
+    const src = readFileSync(path, 'utf8');
+    const areas = new Set([...src.matchAll(/<!--\s*cell:\s*([a-z0-9-]+)\//g)]
+      .map((m) => DISPOSITION[m[1]]).filter((d) => d && d.disposition !== 'deferred-presentation').map((d) => d.area));
+    if (!areas.size) continue;   // only marked (systematic) fixtures
+    const page = { rel: relative(FIXTURES_DIR, path).split(sep).join('/'), path };
+    try { page.html = render(src); } catch (e) { page.error = e.message; }
+    for (const area of areas) byArea.set(area, [...(byArea.get(area) ?? []), page]);
+  }
+  return byArea;
+}
+
 // ── Run ──────────────────────────────────────────────────────────────────────
 /**
  * Runs every check and gives a verdict per predicate.
@@ -252,27 +293,28 @@ export function runHarness({ checks = {}, filed = FILED_BUGS } = {}) {
       ? { kind: 'S', pass: true }
       : { kind: 'S', pass: false, bug: filed[p.id] ?? '?' };
   }
-  // M predicates — run against the fixtures marked with cells. Each marked fixture is
-  // rendered once, and every M check runs on it.
-  const fixtures = walkEmd(FIXTURES_DIR);
-  const mImplemented = Object.keys(mChecks);
+  // M predicates — each runs on every page of its area (pagesByArea); its `each` must hold on all of them, and its
+  // `some` on one at least. With no page of its area it is untested. A failing verdict says where (`on`: each page
+  // whose `each` fails, with why when the page does not render or the check throws) or that no page shows its `some`
+  // (`unseen`).
+  const parts = (check) => (typeof check === 'function' ? { some: check } : check);
+  const pages = pagesByArea();
   for (const p of PREDICATES.filter((p) => p.kind === 'M')) {
-    if (!mChecks[p.id]) { results[p.id] = { kind: 'M', pass: null, status: 'untested' }; continue; }
-  }
-  for (const f of fixtures) {
-    const src = readFileSync(f, 'utf8');
-    if (!/<!--\s*cell:/.test(src)) continue; // only marked (systematic) fixtures
-    let html;
-    try { html = render(src); } catch (e) { continue; }
-    for (const id of mImplemented) {
+    const check = mChecks[p.id] && parts(mChecks[p.id]);
+    const ofArea = pages.get(p.area) ?? [];
+    if (!check || !ofArea.length) { results[p.id] = { kind: 'M', pass: null, status: 'untested' }; continue; }
+    const on = [];
+    let seen = !check.some;
+    for (const { rel, path, html, error } of ofArea) {
+      if (error) { on.push(`${rel} (the page does not render: ${error})`); continue; }
       try {
-        const pass = !!mChecks[id](html, f);
-        // a predicate passes if its check passes in any marked fixture; once passed, it stays passed
-        if (!(id in results) || results[id].pass !== true) {
-          results[id] = pass ? { kind: 'M', pass: true } : { kind: 'M', pass: false, bug: filed[id] ?? '?' };
-        }
-      } catch { /* skip */ }
+        if (check.each && !check.each(html, path)) on.push(rel);
+        if (check.some && !seen) seen = !!check.some(html, path);
+      } catch (e) { on.push(`${rel} (the check throws: ${e.message})`); }
     }
+    if (on.length) results[p.id] = { kind: 'M', pass: false, bug: filed[p.id] ?? '?', on };
+    else if (!seen) results[p.id] = { kind: 'M', pass: false, bug: filed[p.id] ?? '?', unseen: true };
+    else results[p.id] = { kind: 'M', pass: true };
   }
   // O predicates — visual-only.
   for (const p of PREDICATES.filter((p) => p.kind === 'O')) {
@@ -316,7 +358,7 @@ export function run() {
 export function judge(results, { filed = FILED_BUGS, stored = JSON.parse(readFileSync(RESULTS_PATH, 'utf8')) } = {}) {
   const problems = [];
   for (const [id, v] of Object.entries(results)) {
-    if (v.pass === false && !filed[id]) problems.push(`${id} fails, and FILED_BUGS lists no issue for it: mend the page or the check, or file the gap and list it`);
+    if (v.pass === false && !filed[id]) problems.push(`${id} fails${v.on ? ` on ${v.on.join(', ')}` : ''}${v.unseen ? ': no page of its area shows what it asks to see' : ''}, and FILED_BUGS lists no issue for it: mend the page or the check, or file the gap and list it`);
   }
   for (const [id, bug] of Object.entries(filed)) {
     if (results[id]?.pass !== false) problems.push(`${id} is listed in FILED_BUGS (${bug}), and its check does not fail: take it off the list`);
