@@ -296,7 +296,8 @@ and `<!-- END generated: comparison -->`:
   columns: the tool, its grade in words, and its reason with its source and the date. Enscribe's
   reason names its row of "What Works Today" in words, and links the row itself,
   `<a what-works#ww-… | What Works Today>` (`spec-internal-links.md`, "A link to a place"). An Enscribe reason graded
-  `partly` or `no` ends with the words of its note, from the same `planned:` field, so the two cannot disagree.
+  `partly` or `no` holds the words of its note after its own, before the link to its row, from the same `planned:`
+  field, so the two cannot disagree.
 
 **The check (`npm run check:comparison`: the root `test` chain and the CI `test.yml` step).** On every
 commit, with no network, it holds that:
