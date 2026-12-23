@@ -160,14 +160,14 @@ const LIBRARY = `<data>
 </data>`;
 
 const PRINTS = [
-  ['<cite @k, sec. 3.4.1, p. 24>',                  '(Kay, 2020, sec. 3.4.1, p. 24)'],
+  ['<cite @k, sec. 3.4.1, p. 24>',                  '(Kay, 2020, Section 3.4.1, p. 24)'],   // APA spells a section out (citation-js 0.9's styles)
   ['<cite @k, Theorem 2.2>',                        '(Kay, 2020, Theorem 2.2)'],
   ['<cite @k, p. 42 and passim>',                   '(Kay, 2020, p. 42 and passim)'],
   ['<cite @k and passim>',                          '(Kay, 2020 and passim)'],
   ['<cite @k, pp. 85, 110>',                        '(Kay, 2020, pp. 85, 110)'],
   ['<cite @k, pp. 1--3>',                           '(Kay, 2020, pp. 1–3)'],
-  ['<cite @k, secs. 2, 3>',                         '(Kay, 2020, secs. 2, 3)'],
-  ['<cite style=narrative @k, sec. 2, p. 9>',       'Kay (2020, sec. 2, p. 9)'],
+  ['<cite @k, secs. 2, 3>',                         '(Kay, 2020, Sections 2, 3)'],
+  ['<cite style=narrative @k, sec. 2, p. 9>',       'Kay (2020, Section 2, p. 9)'],
   ['<cite style=suppress-author @k, pp. 85, 110>',  '(2020, pp. 85, 110)'],
   // The kwarg long form: a bare suffix is set off by a space; one that brings its comma is not.
   ['<cite @k page=4 suffix="12 more">',             '(Kay, 2020, p. 4 12 more)'],

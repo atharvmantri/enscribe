@@ -42,7 +42,7 @@
 // Node built-ins for the server/build path. In the browser bundle these are dead
 // code (browser defaults never call them); tsup aliases both the node: and bare
 // forms to a throwing stub. See packages/enscribe/src/interpreter/tsup.config.js.
-import Cite from 'citation-js';
+import { Cite, plugins } from '../lib/citation-js.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_LOADED_SOURCES } from '../../core/file-data-keys.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { makeErrorNode, injectBodyErrors } from '../lib/error-injection.js';
@@ -144,7 +144,7 @@ export function readLibrary(content, forceType = null) {
   try {
     return { cite: forceType ? new Cite(content, { forceType }) : new Cite(content), unread: [] };
   } catch (whole) {
-    const type = forceType ?? Cite.plugins.input.type(content);
+    const type = forceType ?? plugins.input.type(content);
     if (!BIBTEX_TEXT.test(type)) throw whole;
     return localizeBibtexEntries(content, type);
   }
@@ -456,7 +456,7 @@ export function buildCitationIndex(tree, file, options = {}) {
       // What was read, as it was typed: its text and whether it is BibTeX (the format word, or
       // citation-js's own detection), beside its node, src and reading. The Pandoc export (#536)
       // writes a document's libraries from these.
-      citeOrigins.push({ node: libraryNode, src, content, bibtex: BIBTEX_TEXT.test(forceType ?? Cite.plugins.input.type(content)), cite });
+      citeOrigins.push({ node: libraryNode, src, content, bibtex: BIBTEX_TEXT.test(forceType ?? plugins.input.type(content)), cite });
     }
   }
 
@@ -500,7 +500,8 @@ export function buildCitationIndex(tree, file, options = {}) {
     }
     const configured = file?.data?.[ENSCRIBE_CONFIG]?.get('citation-style');
     // C1 (#436, #492): a style is one citation-js has (lib/citation-styles.js asks its register). A name it does not
-    // have would otherwise render the default with no word; it is warned through the seam like every warned-default
+    // have would make citation-js throw (since 0.8; before, it rendered the default with no word); it is warned through
+    // the seam like every warned-default
     // (#401), naming the styles citation-js has, and the default applies: the bibliography still renders. An unset
     // value is never "wrong", so only an explicit `configured` is checked.
     if (configured != null && !isCitationStyle(configured)) {
