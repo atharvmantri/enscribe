@@ -183,6 +183,62 @@ const SEMANTIC_FAMILIES = new Set([
   check(`no two entries share an html_name (shared: ${shared.join('; ') || 'none'})`, shared.length === 0);
   check('the two list tags an author may place have an html_name',
     VOCABULARY.endnotes?.html_name === 'emd-endnotes' && VOCABULARY.bibliography?.html_name === 'emd-bibliography');
+
+  // A book's parts (ehtml-spelling.md, "A book's parts"): every kind of book part, the words of `type`, has a
+  // shorthand name that is the kind, except `other`, which names no kind; and an HTML name, `emd-` and the kind,
+  // except also `glossary`, which is another entry's name. The entries live under `book-part`'s
+  // `shorthand_expansions`; the gate reads its short names from them. No HTML name of a kind is another's.
+  const bookPart = VOCABULARY['book-part'];
+  const kinds = bookPart?.enscribe_attributes?.kwargs?.type?.values ?? [];
+  const expansions = new Map((bookPart?.shorthand_expansions ?? []).map((e) => [e.shorthand, e]));
+  const noShort = [];
+  const wrongExpansion = [];
+  const badName = [];
+  for (const kind of kinds) {
+    const entry = expansions.get(kind);
+    if (kind === 'other') {
+      if (entry) noShort.push('other has one');
+      continue;
+    }
+    if (!entry) { noShort.push(kind); continue; }
+    if (entry.expands_to !== `book-part type="${kind}"`) wrongExpansion.push(`${kind}=${entry.expands_to}`);
+    const expected = Object.hasOwn(VOCABULARY, kind) ? undefined : `emd-${kind}`;
+    if (entry.html_name !== expected) badName.push(`${kind}=${entry.html_name ?? 'none'} (expected ${expected ?? 'none'})`);
+    if (entry.html_name !== undefined) byName.set(entry.html_name, [...(byName.get(entry.html_name) ?? []), `book-part ${kind}`]);
+  }
+  const strays = [...expansions.keys()].filter((s) => !kinds.includes(s) && /^book-part /.test(expansions.get(s).expands_to));
+  const sharedAfter = [...byName].filter(([, keys]) => keys.length > 1).map(([name, keys]) => `${name}: ${keys.join(', ')}`);
+  check(`every kind of book part but other has a shorthand name that is the kind (missing: ${noShort.join(', ') || 'none'})`, noShort.length === 0);
+  check(`each kind's short name expands to book-part type="<kind>" (bad: ${wrongExpansion.join(', ') || 'none'}; not a kind: ${strays.join(', ') || 'none'})`, wrongExpansion.length === 0 && strays.length === 0);
+  check(`every kind but glossary and other has the HTML name emd-<kind>, and no other (bad: ${badName.join('; ') || 'none'})`, badName.length === 0);
+  check(`no HTML name of a book part's kind is another element's (shared: ${sharedAfter.join('; ') || 'none'})`, sharedAfter.length === 0);
+}
+
+// html_key and html_words (SPEC.md, "What an attribute or a tag's words hold in HTML"): each names a thing that
+// exists. html_key names a setting of the entry; html_words has the one value `arguments`.
+{
+  const badKey = [];
+  const badWords = [];
+  for (const [key, entry] of Object.entries(VOCABULARY)) {
+    if (entry._sourceFile !== `${key}.md`) continue;
+    if (entry.html_key !== undefined && !Object.hasOwn(entry.enscribe_attributes?.kwargs ?? {}, entry.html_key)) badKey.push(`${key}=${entry.html_key}`);
+    if (entry.html_words !== undefined && entry.html_words !== 'arguments') badWords.push(`${key}=${entry.html_words}`);
+  }
+  check(`every html_key names a setting of its entry (bad: ${badKey.join(', ') || 'none'})`, badKey.length === 0);
+  check(`html_words has the one value "arguments" (bad: ${badWords.join(', ') || 'none'})`, badWords.length === 0);
+  check('the reference names its key in HTML, and the citation its words', VOCABULARY.ref?.html_key !== undefined && VOCABULARY.cite?.html_words !== undefined);
+}
+
+// list_element (SPEC.md, "Where a list tag's list stands on today's page"): the two list tags name an element of
+// the vocabulary that Enscribe builds, and no other entry declares the field.
+{
+  const declaring = Object.entries(VOCABULARY).filter(([key, e]) => e._sourceFile === `${key}.md` && e.list_element !== undefined).map(([key]) => key).sort();
+  check(`the two list tags, and only they, declare list_element (declaring: ${declaring.join(', ') || 'none'})`,
+    declaring.join(',') === 'bibliography,endnotes');
+  for (const key of declaring) {
+    const named = VOCABULARY[VOCABULARY[key].list_element];
+    check(`${key}'s list_element names an element of the vocabulary with an HTML output`, Boolean(named?.html_output?.element));
+  }
 }
 
 // In-scope structural elements (the old test's required set).

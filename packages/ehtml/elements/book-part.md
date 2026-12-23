@@ -87,31 +87,45 @@ jats_counterpart:
 shorthand_expansions:
   - shorthand: chapter
     expands_to: 'book-part type="chapter"'
+    html_name: emd-chapter
     notes: 'The most common book-part type.'
   - shorthand: part
     expands_to: 'book-part type="part"'
+    html_name: emd-part
     notes: 'Named major divisions ("Part I: Foundations").'
   - shorthand: appendix
     expands_to: 'book-part type="appendix"'
+    html_name: emd-appendix
     notes: 'Typically appears in book-back.'
   - shorthand: preface
     expands_to: 'book-part type="preface"'
+    html_name: emd-preface
     notes: 'Front-matter prose by the author. Typically in book-front.'
   - shorthand: foreword
     expands_to: 'book-part type="foreword"'
+    html_name: emd-foreword
     notes: 'Front-matter prose by someone other than the author.'
   - shorthand: introduction
     expands_to: 'book-part type="introduction"'
+    html_name: emd-introduction
   - shorthand: conclusion
     expands_to: 'book-part type="conclusion"'
+    html_name: emd-conclusion
   - shorthand: glossary
     expands_to: 'book-part type="glossary"'
+    notes: 'A book context only: in an article <glossary> is the glossary tag. No HTML name of its own, since glossary is that tag''s name: written <emd-book-part type="glossary">.'
   - shorthand: dedication
     expands_to: 'book-part type="dedication"'
+    html_name: emd-dedication
     notes: 'Front-matter dedication. Typically in book-front.'
   - shorthand: afterword
     expands_to: 'book-part type="afterword"'
+    html_name: emd-afterword
     notes: 'Back-matter closing prose. Typically in book-back.'
+  - shorthand: colophon
+    expands_to: 'book-part type="colophon"'
+    html_name: emd-colophon
+    notes: 'Back-matter note on how the book was made. Typically in book-back.'
 shorthand_examples:
   - source: |
       <chapter | Origins>

@@ -118,11 +118,30 @@ name. This field is the one statement of each element's name; the spec keeps no 
 
 An element Enscribe builds and an author never writes (the regions, the title wrappers, `bib-entry`,
 `note-list`) declares none. The two list tags an author may place, `endnotes` and `bibliography`, declare
-one although they are `authoring: generated`. A shorthand alias (`figure`, `quote`, `math`, `chapter`, …)
-has no name of its own: it is written with the name of the element it stands for. `test/data.test.js`
-holds every element an author writes to declaring a name of the rule's form, and no two to sharing one;
+one although they are `authoring: generated`. A shorthand alias (`figure`, `quote`, `math`) has no name of
+its own: it is written with the name of the element it stands for. A kind of book part has one: each entry
+under `book-part`'s `shorthand_expansions` declares `html_name`, `emd-` and the kind (`emd-chapter`), except
+`glossary`, which is another element's name (ehtml-spelling.md, "A book's parts"). The gate reads the
+shorthand names of a book part's kinds from the same entries. `test/data.test.js` holds every element an
+author writes to declaring a name of the rule's form, every kind of book part but `other` to having a
+shorthand name, every kind but `glossary` and `other` to having its HTML name, and no two to sharing one;
 the engine's `test/html-names.test.js` holds a name with no hyphen to being HTML's own element, which a
 browser's parser keeps whole, and an `emd-` name to being a custom element name.
+
+### What an attribute or a tag's words hold in HTML (`html_key`, `html_words`)
+
+Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. Two elements write in HTML what the
+shorthand writes another way, and their files say how. `ref` declares `html_key: target`: the reference's
+key, `@fig:cup` in the shorthand, is the attribute `target` in HTML. `cite` declares `html_words: arguments`:
+the citation's items, which the shorthand writes after the tag's name (`<cite see @lee2020, p. 4>`), are
+the tag's words in HTML (`<emd-cite>see @lee2020, p. 4</emd-cite>`). The reader of HTML documents reads both
+fields; no code names the attribute or the tag.
+
+### Where a list tag's list stands on today's page (`list_element`)
+
+`endnotes` and `bibliography` declare `list_element`: the element that holds, on today's page, the list
+Enscribe makes for the tag (`note-list`, `bibliography`). The library of HTML documents reads it to find the
+list on today's page and puts the list into the tag (ehtml-spelling.md, "The two lists").
 
 ### Container elements
 
@@ -134,7 +153,7 @@ Three distinct top-level containers, each with front/body/back regions (for arti
 | `<book>` | BITS `<book>` | A book-length work composed of parts and chapters. |
 | `<book-part>` | BITS `<book-part>` (with `book-part-type` kwarg) | Major division within a book (Part I, Part II, chapter, appendix, preface, etc.). |
 
-The authoring shorthand `<chapter>` expands at the parser layer to `<book-part type="chapter">`; it is not a separate eHTML element. Other shorthand expansions follow the same pattern (`<part>`, `<appendix>`, `<preface>`, etc.).
+The authoring shorthand `<chapter>` expands at the parser layer to `<book-part type="chapter">`; it is not a separate element of the tree. Other shorthand expansions follow the same pattern (`<part>`, `<appendix>`, `<preface>`, `<colophon>`, etc.). In HTML the author writes `<emd-chapter>`, which Enscribe reads as the same book part (see `html_name`, above).
 
 **`<appendix>` has two projections by document type (#100).** It is the one book-part shorthand valid in **both** book and article context (it has no standalone vocabulary meaning, so it is never ambiguous). In a **book** it lands in `<book-back>` and exports to BITS `<book-part book-part-type="appendix">`; in an **article** it lands in `<article-back>` and exports to JATS `<app>` collected in one `<app-group>` (multiple appendices → multiple `<app>` in the group). The authoring surface, title/id, render, and the #57 appendix-letter numbering (`A`, `A.1`, "Appendix A" cross-references) are identical across both — only the placement and the JATS element differ.
 
