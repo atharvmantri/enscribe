@@ -251,8 +251,8 @@ They are published in that order reversed: the vocabulary, the engine, the comma
 who installs Enscribe would notice adds one line under "Unreleased" in `CHANGELOG.md`: what changes for that person,
 and what it was before. The line goes under "Breaking changes" when a document or a command that worked in the last
 version stops working or gives a different result; under "New" when it adds something; else under "Changed". At a
-release, the person who publishes reads that section, corrects it, and gives it the
-version and the date; a new, empty "Unreleased" section then goes above it. `.gitattributes` gives `CHANGELOG.md` the
+release, the person who publishes reads that section, corrects it, and gives it the version and the date; a new,
+empty "Unreleased" section then goes above it. `.gitattributes` gives `CHANGELOG.md` the
 `merge=union` attribute, so two branches that add lines under one heading merge without stopping. Where two branches
 change the same line, the merge keeps both versions of it, one after the other, and the release's reading keeps one.
 
