@@ -199,12 +199,14 @@ export function assembleAndNumber({ source, sourcePath, masterDir, warn, pipeOpt
  * @param {string} o.source     - the HTML file's text
  * @param {string} o.sourcePath - its path (the messages name it)
  * @param {object} [o.pipeOpts] - pipeline options, passed through to buildRenderingPipeline
- * @returns {{ numbered: import('mdast').Root, file: import('vfile').VFile, proc: import('unified').Processor, title: string }}
+ * @returns {{ numbered: import('mdast').Root, file: import('vfile').VFile, proc: import('unified').Processor, title: string,
+ *   hast: import('hast').Root, nodes: object[] }} also the file as HTML and its numbered nodes, which its built file is
+ *   written from (writeBuiltFile)
  */
 export function readAndNumberHtml({ source, sourcePath, pipeOpts = {} }) {
   const proc = buildRenderingPipeline(pipeOpts);
   const file = new VFile({ path: sourcePath, value: source });
-  const { tree } = readHtmlDocument(source, { file });
+  const { tree, hast, nodes } = readHtmlDocument(source, { file });
   const title = extractTitleFromTree(tree);
-  return { numbered: proc.runSync(tree, file), file, proc, title };
+  return { numbered: proc.runSync(tree, file), file, proc, title, hast, nodes };
 }

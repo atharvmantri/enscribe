@@ -189,7 +189,9 @@ at one seam (`packages/cli/src/diagnostics.js`); no pipeline plugin knows channe
    `[enscribe] file:line:col — message [kind]` (console.error when fatal, console.warn
    otherwise). **Zero messages ⇒ zero bytes** (no empty script blocks). Escape-safe: every `<`
    in the JSON payload is emitted as `\u003c`, so `</script>`/`<!--` cannot occur in the block.
-   A `--fragment` output carries no script (shell furniture belongs to the host page). In a
+   A `--fragment` output carries no script (shell furniture belongs to the host page), and neither does
+   the built file of a document written in HTML, which a browser shows with no JavaScript
+   (`ehtml-spelling.md`, "A built file"): its messages reach the terminal and the summary. In a
    separate-pages book, every page carries the document's stream (any page is an entry point);
    a website page carries its own page-scoped stream.
 
