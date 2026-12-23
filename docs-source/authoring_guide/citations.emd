@@ -11,7 +11,7 @@ examples use the library at the end of this chapter.
 A library is a list of works, in a format that reference managers such as Zotero export: BibTeX,
 CSL-JSON or RIS. Put it inside a <`<data>`> tag, usually at the end of the document:
 
-<``` #code:ct-library |
+<``` #code:ct-library enscribe |
 <data>
 <library bibtex>
 @book{lark2020,
@@ -41,7 +41,7 @@ a warning on the page and in the terminal where you run Enscribe.
 
 <# Citing a work #>
 
-<``` #code:ct-cite |
+<``` #code:ct-cite enscribe |
 Water moves slowly in clay <cite @reed2019, p. 40>.
 Two studies agree <cite @lark2020; @reed2019>.
 ```>
@@ -62,7 +62,7 @@ You can also write words before the key and after it, as in
 
 <# Putting the authors in the sentence #>
 
-<``` #code:ct-narrative |
+<``` #code:ct-narrative enscribe |
 As <cite style=narrative @reed2019> found, water moves slowly.
 Reed and Vale <cite style=suppress-author @reed2019> agree.
 ```>
@@ -89,7 +89,7 @@ document. Each work you cite appears in the list once.
 In a book whose chapters are in separate files, you can add a list to a chapter: write
 <`<bibliography />`> in that chapter. Enscribe puts there the works that chapter cites:
 
-<```
+<``` enscribe |
 <bibliography />
 ```>
 
@@ -133,7 +133,7 @@ of one work shows (1) for now, whatever its number in the list
 If no library has the key you cite, Enscribe shows <`??cite:`> and the key where the citation would
 be:
 
-<``` #code:ct-unknown |
+<``` #code:ct-unknown enscribe |
 Earlier work <cite @hale1950> said otherwise.
 ```>
 
@@ -146,7 +146,7 @@ Enscribe also shows a warning in the terminal where you run Enscribe.
 An unknown key does not stop the other citations: Enscribe still writes each citation whose key is
 in your library.
 
-<``` #code:ct-mixed |
+<``` #code:ct-mixed enscribe |
 Known <cite @lark2020>, unknown <cite @hale1951>.
 ```>
 
@@ -158,7 +158,7 @@ Enscribe does not load a library written inside a <`<minipage>`>, the frame thes
 shows a warning at the top of the frame, and each citation that needs that library shows
 <`??cite:`>:
 
-<``` #code:ct-boxed |
+<``` #code:ct-boxed enscribe |
 Prior work <cite @pike2018> said the same.
 
 <library bibtex>

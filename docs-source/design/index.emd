@@ -201,7 +201,7 @@ Paragraphs, emphasis, lists, fenced code and headings work as an author types th
 
 For anything requiring attributes or academic semantics, enscribe uses a uniform tag form:
 
-<```
+<``` text |
 <tagname #id .class1 .class2 attribute=value +flag -flag | content>
 ```>
 
@@ -236,7 +236,7 @@ Block-level tags don't require explicit closing. A new peer-level tag implicitly
 
 For example:
 
-<```
+<``` enscribe |
 <# #intro | Introduction #>
 Some text.
 
@@ -263,7 +263,7 @@ Inline tags (citations, references, inline math) are typically authored in pipe 
 
 The two registers mix freely. Use markdown for prose, drop into tag shorthand when you need attributes or academic constructs:
 
-<```
+<``` enscribe |
 # Introduction
 
 Standard markdown paragraph with *emphasis* and a <a https://example.org | link>.
@@ -409,7 +409,7 @@ A document may be authored across files. The model (<`master-document.md`> §"Tr
 <li> <b | <`<include src=…>`> — the general primitive> the structural forms are sugar over. An <`<include>`> splices a file's content at its own position and is otherwise inert: it opens nothing, closes nothing, adds no structure. The forward case:
 </list>
 
-<```
+<``` enscribe |
 Opening prose in the master.
 
 <include src=methods.emd />
@@ -443,13 +443,13 @@ The lift gate consumes the spec generically in <`normalize-to-canonical.js`>'s <
 
 Authored kwarg form (self-closing — see <i | Kwarg-form authoring> below):
 
-<```
+<``` enscribe |
 <author name="Jane Goodall" affiliation="Cambridge University" orcid=0000-0001-2345-6789 +corresponding />
 ```>
 
 Authored child-tag form (equivalent after lift):
 
-<```
+<``` enscribe |
 <author>
   <name | Jane Goodall>
   <affiliation | Cambridge University>

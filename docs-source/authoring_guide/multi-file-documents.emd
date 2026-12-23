@@ -26,7 +26,7 @@ The consequence worth internalising is what happens to the text <i | after> a
 reference. Here a master sources two sections and types a line of its own between
 them:
 
-<``` #code:mf-model-1 |
+<``` #code:mf-model-1 enscribe |
 <section src=section1.emd | Section 1>
 
 Random text
@@ -61,20 +61,20 @@ The second section, from its own file.
 Every structural element that holds content accepts a <`src`>, and the child file
 supplies that element's <b | initial> content. In an article, sections:
 
-<``` #code:mf-section |
+<``` #code:mf-section enscribe |
 <section src=intro.emd | Introduction>
 ```>
 
 In a book, chapters — and prefaces, appendices, and parts — source the same way:
 
-<``` #code:mf-chapter |
+<``` #code:mf-chapter enscribe |
 <chapter src=origins.emd | Origins>
 <chapter src=populations.emd | Modern populations>
 ```>
 
 In a website, a nav entry names its page's file:
 
-<``` #code:mf-item |
+<``` #code:mf-item enscribe |
 <nav>
 <item src=home.emd | Home>
 <item src=about.emd | About>
@@ -96,7 +96,7 @@ The structural <`src`> forms are shorthand for one primitive: <`<include>`>. An
 element, closes none, and adds no structure. Reach for it to break prose into files
 without wrapping each piece in a section:
 
-<``` #code:mf-include |
+<``` #code:mf-include enscribe |
 Opening prose, in the master.
 
 <include src=methods.emd />
@@ -132,13 +132,13 @@ of the <i | including> file, not the master. Each file names its children the wa
 sits on disk, so a moved subtree keeps working. In a master beside a <`chapters/`>
 folder:
 
-<``` #code:mf-path-1 |
+<``` #code:mf-path-1 enscribe |
 <chapter src=chapters/origins.emd | Origins>
 ```>
 
 and inside <`chapters/origins.emd`>, beside its own <`figures/`> folder:
 
-<``` #code:mf-path-2 |
+<``` #code:mf-path-2 enscribe |
 <include src=figures/skull.emd />
 ```>
 

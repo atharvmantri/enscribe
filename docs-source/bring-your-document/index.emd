@@ -21,13 +21,13 @@ Two things to know before you start:
 
 Enscribe reads other formats through Pandoc, version 3.10 or later. Check the one on your PATH:
 
-<```
+<``` bash |
 pandoc --version
 ```>
 
 If it is missing or older, install it as <a https://pandoc.org/installing.html | pandoc.org/installing.html> says. Quarto and RStudio each carry a Pandoc inside them, which Enscribe does not use, so install Pandoc itself even if you have those. With no Pandoc, an import stops with a line saying Pandoc is required; with an older one, with this line:
 
-<```
+<``` text |
 enscribe: Pandoc 3.6.3 was found; Enscribe needs Pandoc 3.10 or later. Install it from https://pandoc.org/installing.html
 ```>
 
@@ -35,7 +35,7 @@ enscribe: Pandoc 3.6.3 was found; Enscribe needs Pandoc 3.10 or later. Install i
 
 Enscribe's command, <`enscribe`>, needs Node.js 22 or later. Install Enscribe, then check that the command answers with its version:
 
-<```
+<``` bash |
 npm install -g @enscribejs/cli
 enscribe --version
 ```>
@@ -44,7 +44,7 @@ enscribe --version
 
 Go to the folder that holds your document, with its pictures and its bibliography beside it. If one of them is not there, the import still writes the page, and says which file is missing. The examples use a Quarto file, <`cups.qmd`>, with a bibliography, <`refs.bib`>, and a picture, <`cooling.png`>, beside it:
 
-<``` #code:byod-qmd |
+<``` #code:byod-qmd markdown |
 ---
 title: "How Fast a Cup of Tea Cools"
 author: "Rae Ostrander"
@@ -78,13 +78,13 @@ With a half-life of 6.5 minutes, $k$ is about 0.107 per minute.
 
 To see it as a page, import it to HTML, and open <`cups.html`> in your browser:
 
-<```
+<``` bash |
 enscribe import cups.qmd -o cups.html
 ```>
 
 The page has the citations and the list of references, the equation with its number, and the references to the equation and the figure. What the run prints says one thing, about the code cell:
 
-<``` #code:byod-qmd-said |
+<``` #code:byod-qmd-said text |
 cups.qmd
  warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. noted pandoc-import
 
@@ -96,13 +96,13 @@ enscribe: diagnostics summary — 1 message in 1 file
 
 To edit it in Enscribe, import it to Enscribe source instead, a <`.emd`> file:
 
-<```
+<``` bash |
 enscribe import cups.qmd --emd -o cups.emd
 ```>
 
 It prints the same lines, and writes:
 
-<code-block #code:byod-qmd-emd>
+<code-block #code:byod-qmd-emd enscribe>
 <meta type=article>
 <title | How Fast a Cup of Tea Cools>
 
@@ -144,7 +144,7 @@ The <`<config>`> line numbers what Quarto numbers (what carries a label) and giv
 
 An R Markdown file, <`.Rmd`>, is read with Quarto's conventions and bookdown's cross-references: a reference is written <`\@ref(fig:curve)`>, an equation's label <`(\#eq:cooling)`>, and a chunk with a caption (<`fig.cap`>) is a figure. The R Markdown example is written with them; in it a chunk draws the figure, and the text holds an inline expression. These are its equation and the sentence that refers to it and to the figure:
 
-<``` #code:byod-rmd |
+<``` #code:byod-rmd markdown |
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
 (\#eq:cooling)
 where $k$ depends on the cup. Equation \@ref(eq:cooling) has one free
@@ -153,7 +153,7 @@ constant, and Figure \@ref(fig:curve) shows the curve it gives.
 
 In what the import writes, the label is the equation's id, the references point at the equation and the figure, and the chunk is a numbered figure that holds its code:
 
-<code-block #code:byod-rmd-emd>
+<code-block #code:byod-rmd-emd enscribe>
 <$$ #eqn:cooling |
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
 $$>
@@ -171,7 +171,7 @@ knitr::include_graphics("cooling.png")
 
 The run's lines are about the two chunks (their code is not run, so the picture is not on the page), the inline expression, and the output format, of which only whether it numbers the sections is read:
 
-<``` #code:byod-rmd-said |
+<``` #code:byod-rmd-said text |
 cups.Rmd
  warning pandoc-import: A code cell is kept as a listing of its code and not run, so what it would print is not on the page. (2 times) noted pandoc-import
  warning pandoc-import: An inline expression is kept as code, as typed, and not run, so its value is not on the page. noted pandoc-import
@@ -187,7 +187,7 @@ enscribe: diagnostics summary — 3 messages in 1 file
 
 A <`.tex`> file is read with LaTeX's conventions: <`\label`>, <`\ref`> and <`\eqref`>, <`\cite`> from the bibliography <`\bibliography`> names, a figure with its caption. The LaTeX example, <`cups.tex`>:
 
-<``` #code:byod-tex |
+<``` #code:byod-tex latex |
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{graphicx}
@@ -230,7 +230,7 @@ With a half-life of 6.5 minutes, $k$ is about 0.107 per minute
 
 imports with the equation numbered, "Equation (1)", "Figure 1" and both citations, and the run prints:
 
-<``` #code:byod-tex-said |
+<``` #code:byod-tex-said text |
 cups.tex
  warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\bibliographystyle{plain}` (line 35). noted pandoc-import
  warning pandoc-import: A command Enscribe does not read is left out, with all it holds: `\centering` (line 24). noted pandoc-import
@@ -254,13 +254,13 @@ This is a taste of editing in the browser, not a finished editor. For real work,
 
 Build one file that holds the document and the files it names:
 
-<``` #code:open-live |
+<``` #code:open-live bash |
 enscribe build cups.emd --single-file --assets inlined -o cups.html
 ```>
 
 It prints:
 
-<``` #code:byod-live-said |
+<``` #code:byod-live-said text |
 Wrote cups.html. It holds cups.emd and the 2 files it names: refs.bib, cooling.png.
 It can be edited in a browser, and Save writes the page again, with the changes in it.
 It needs no network.
@@ -278,7 +278,7 @@ Open <`cups.html`> in your browser: double-click it, no server is needed. It sho
 
 <`enscribe export`> writes the <`.emd`> back as Quarto or LaTeX, with the works it cites in a <`.bib`> file beside it, and says what it does not write:
 
-<```
+<``` bash |
 enscribe export cups.emd --to quarto -o cups-back.qmd
 enscribe export cups.emd --to latex -o cups-back.tex
 ```>

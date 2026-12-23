@@ -16,7 +16,7 @@ Each example shows what you write. The frame below it shows the table Enscribe m
 Write the table as you would in Markdown: a header row, a line of dashes, and then one line for
 each row.
 
-<``` #code:tb-markdown |
+<``` #code:tb-markdown enscribe |
 | Crop  | Yield | Note               |
 |-------|-------|--------------------|
 | Wheat | 3.1   | a *dry* year       |
@@ -44,7 +44,7 @@ Enscribe does not yet align a column: it ignores the colons in a line such as <`
 To add a caption, or a label so that you can refer to the table, put the Markdown table inside a
 <`<table md>`> tag:
 
-<``` #code:tb-caption |
+<``` #code:tb-caption enscribe |
 <table #tab:yield md caption="Yield by crop">
 | Crop  | Yield |
 |-------|-------|
@@ -79,7 +79,7 @@ it with "table 1", linked to the table.
 You can also write the caption as a <`<caption>`> tag, first inside the table, with the rows after
 it:
 
-<``` #code:tb-caption-tag |
+<``` #code:tb-caption-tag enscribe |
 <table md>
 <caption | Yield by crop, in tonnes per hectare>
 | Crop  | Yield |
@@ -115,7 +115,7 @@ The chapter <a cross-references.html | Cross-references> explains labels and ref
 
 If you have your data as CSV text, put it inside a <`<table csv>`> tag:
 
-<``` #code:tb-csv |
+<``` #code:tb-csv enscribe |
 <table csv caption="Yield by crop">
 crop,yield
 Wheat,3.1
@@ -143,7 +143,7 @@ For other formats, write <`tsv`>, <`json`> or <`yaml`> instead of <`csv`>. In JS
 with one object for each row: <`[{"crop": "Wheat", "yield": 3.1}]`>. Enscribe uses the keys, here
 crop and yield, as the column headings. In YAML, write the same list:
 
-<```
+<``` yaml |
 - crop: Wheat
   yield: 3.1
 - crop: Rice
@@ -155,7 +155,7 @@ In JSON and YAML, <`5.0`> without quotes is a number, so Enscribe shows it as 5.
 
 In CSV, put a value in double quotes if it contains a comma or a line break:
 
-<```
+<``` csv |
 crop,note
 Wheat,"dry, then wet"
 Rice,"planted in May
@@ -169,7 +169,7 @@ warns you in a line below the table and in the terminal where you run Enscribe.
 
 If your data is in a separate file, use <`src=`> to tell the table where the file is:
 
-<``` #code:tb-file |
+<``` #code:tb-file enscribe |
 <table csv src=yields.csv caption="Yield by crop" />
 ```>
 
@@ -185,7 +185,7 @@ folder containing the document you are writing in.
 
 In this example, the file <`yields.csv`> contains:
 
-<```
+<``` csv |
 crop,yield
 Wheat,3.1
 Rice,4.5
@@ -204,7 +204,7 @@ A dataset is a block of data with a name. You write it once in the document, and
 to it. Put the dataset inside a <`<data>`> tag. Enscribe does not show what is inside <`<data>`>.
 The usual place for it is the end of the document:
 
-<``` #code:tb-dataset |
+<``` #code:tb-dataset enscribe |
 <table src="@harvest" />
 
 <data>
@@ -231,7 +231,7 @@ Here is the table that this example makes:
 A table that points to a dataset can have a caption, as any table can. Write it on the table, with
 <`caption="…"`> or with a <`<caption>`> tag inside the table:
 
-<```
+<``` enscribe |
 <table src="@harvest">
 <caption | The harvest, by year>
 </table>
@@ -252,7 +252,7 @@ the end of the file's name.
 In a data table, Enscribe shows each cell as plain text: <`a **dry** year`> shows with its stars. To
 show formatting in a column, write the column's heading in <`parse-columns`>:
 
-<``` #code:tb-parse |
+<``` #code:tb-parse enscribe |
 <table csv parse-columns="note">
 crop,note
 Wheat,a **dry** year
@@ -288,7 +288,7 @@ These options work the same way on a table that loads a file or uses a dataset.
 
 Add the flag <`-headers`> to show every row as an ordinary row:
 
-<``` #code:tb-headers |
+<``` #code:tb-headers enscribe |
 <table csv -headers>
 Wheat,3.1
 Rice,4.5
@@ -310,7 +310,7 @@ instead of the table.
 
 Write the table in HTML, and add <`rowspan`> or <`colspan`> to a cell:
 
-<``` #code:tb-span |
+<``` #code:tb-span enscribe |
 <table caption="Plots by site">
 <tr><th rowspan="2">Site</th><th colspan="2">Plots</th></tr>
 <tr><th>Wet</th><th>Dry</th></tr>
