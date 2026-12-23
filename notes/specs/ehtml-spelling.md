@@ -269,18 +269,45 @@ The author may place either tag; where the author places neither, Enscribe adds 
 root (see "The two lists", below). Each entry Enscribe adds there is marked as Enscribe's
 (`data-emd-added`), so reading the document again skips it.
 
-**Before the library runs, or with JavaScript turned off,** a reader sees the author's tags with Enscribe's
-stylesheet. Its rules for numbers and labels apply only to tags the library has not defined
-(`emd-fig:not(:defined)`), so they stop when the library runs.
+**Before the library runs, or with JavaScript turned off,** a file written by hand shows the author's tags
+with Enscribe's stylesheet, which the file links in its head. Nothing numbers or labels them then: Enscribe
+numbers and labels in a compartment only, so there is one way to number. Some tags hold words that a reader
+never sees as written: a formula's TeX, a diagram's source, a citation's items, a note's words, which stand
+in the list of notes, and data. Each such tag says so in its file in the vocabulary (`html_words`,
+`packages/ehtml/SPEC.md`). The stylesheet hides these tags until the library has defined them, so their
+words do not flash on the page while the library loads. With JavaScript off, a file written by hand shows
+its other words, and not these; its built file shows everything.
 
-**A built file** is the same tags with each compartment written into it as
-`<template shadowrootmode="open">`, and the two lists written as marked children. A browser builds the
-compartments while it reads the file, with no JavaScript. A built file links no stylesheet whose rules
-apply before the library runs; with one, every label would show twice. When the library does run on a
-built file, it takes over the written compartments. Reading a built file skips the written compartments
-and the marked children, and gives the tree the author's file gives.
+**A built file** is what `enscribe build paper.html` writes for a document written in HTML. It is the
+author's file, every tag, attribute and word as written, with each compartment written into its tag as
+`<template shadowrootmode="open">`, the tag's first child. A child that a named slot shows carries
+`slot="slot-1"`, and so on (see "A built file names the same slots", below). The two lists are written as
+children marked `data-emd-added`, inside the list tags Enscribe adds, which are marked too. The head links
+Enscribe's stylesheet, and KaTeX's when the document holds mathematics, each link marked `data-emd-added`.
+A built file holds no script. A browser builds the compartments while it reads the file, with no
+JavaScript. Building a built file again gives the same bytes, because the writer leaves out the written
+compartments, the marked children and the `slot` attributes of an earlier build.
 
-These browsers build written compartments, by their own documentation:
+**Reading a built file** leaves out the same three things, and gives the tree the author's file gives. The
+reader leaves out every `<template>`: a built file's compartments, and an author's own, whose content a
+browser does not show either. HTML's `slot` attribute is not a setting of the tag: the reader drops it.
+
+**When the library runs on a built file,** it takes over the written compartments. It works out each
+compartment and each list as it would write them, and keeps one that the page already holds as it is, with
+its slots: nothing is written again, and nothing on the page moves. A compartment or a list that differs,
+because the author's tags changed since the build, is written again.
+
+**One stylesheet for every compartment.** Each compartment links Enscribe's stylesheet, and KaTeX's when it
+holds mathematics; a browser fetches each once. The rules for a compartment's host are in Enscribe's
+stylesheet, where `:host` matches nothing outside a compartment: the host's own box steps aside
+(`display: contents`), and a tag a link can point to keeps a block box, because a browser scrolls to no
+element without one. A tag that stands in a line of text needs no such box. These rules, and the rule that
+hides the tags of `html_words`, are made from the vocabulary into the stylesheet, as the rule for every
+exhibit's label is. No compartment holds a `<style>`.
+
+These browsers build written compartments, by their own documentation. Enscribe's tests open a built file
+in Chrome and Firefox; Safari is expected to build it from 16.4, by WebKit's documentation, and is not
+tested.
 
 | Browser | From version | Source |
 |---|---|---|
@@ -297,7 +324,7 @@ Enscribe makes the page it makes today, and each part of that page carries a lin
 from (see "The link", below). One function reads the page and the author's file together, and says for
 each `emd-` tag what goes in its compartment and which of the tag's children each slot shows. The function
 runs with no browser, so a test in Node can check it. The library calls it and puts what it says into the
-page; a built file will write the same result into the file.
+page; a built file writes the same result into the file.
 
 - **What the tag adds.** The outermost HTML that carries the tag's link is what the tag adds. The function
   copies it into the tag's compartment. The page as a whole is no tag's: the root tag's HTML is the element

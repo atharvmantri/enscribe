@@ -137,6 +137,21 @@ the citation's items, which the shorthand writes after the tag's name (`<cite se
 the tag's words in HTML (`<emd-cite>see @lee2020, p. 4</emd-cite>`). The reader of HTML documents reads both
 fields; no code names the attribute or the tag.
 
+`html_words` is declared by every element whose words, written in HTML, a reader never sees as written, and
+names what they are:
+
+| Value | The words are | Elements |
+|---|---|---|
+| `arguments` | the citation's items, read by the citation item grammar | `cite` |
+| `source` | the source Enscribe typesets or draws: a formula's TeX, a diagram's source | `inline-math`, `display-math`, `diagram` |
+| `note` | the note's words, which Enscribe shows in the list of notes, with a marker in their place | `note` |
+| `data` | data Enscribe reads: entries, rows, settings | `data`, `dataset`, `library`, `config` |
+
+Only `arguments` changes how the reader reads the words. Every value hides the element, in Enscribe's
+stylesheet, until the library has defined it, so its words do not flash before the library runs
+(`notes/specs/ehtml-spelling.md`, "Where Enscribe's added parts go"). A test holds each element's claim to the
+page: an element that declares `html_words` has no slot for its words in its compartment.
+
 ### Where a list tag's list stands on today's page (`list_element`)
 
 `endnotes` and `bibliography` declare `list_element`: the element that holds, on today's page, the list
