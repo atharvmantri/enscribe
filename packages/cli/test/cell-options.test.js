@@ -140,6 +140,47 @@ export function run_tests() {
     assert.match(qmd.emd, /<fig #fig:knitr>[^]*?<caption \| Knitr header words\.>/, qmd.emd);
   });
 
+  // A caption written as R code (ruled 2026-12-22, reply 61, #883): the chunk is a figure, numbered, with no caption, the
+  // code kept where it is written; the run says so once for each chunk, naming it by its label and the line its caption is
+  // written on (a chunk with no label by its line alone). A chunk that shows no picture is no figure, and has no such line
+  // (Ariel's addition to reply 61). The same text in a `.qmd` is read as before (the report of #883 says what Quarto does).
+  const computed = [...FRONT,
+    '```{r four, fig.cap=paste("Computed", "caption")}', 'plot(4)', '```', '',
+    '```{r}', '#| label: fig-three', '#| fig-cap: !expr paste("Computed", n)', 'plot(3)', '```', '',
+    '```{r fig.cap=paste("No", "label")}', 'plot(0)', '```', '',
+    '```{r ev, fig.cap=paste("Not", "drawn"), eval=F}', 'plot(9)', '```', '',
+    '```{r}', '#| label: fig-shy', '#| fig-cap: !expr paste("Not", "shown")', '#| fig-show: hide', 'plot(8)', '```', '',
+    'See Figures \\@ref(fig:four), @fig-three and \\@ref(fig:fig-three).', ''].join('\n');
+  const LINE = 'A caption written as R code is not run, so its figure has a number and no caption';
+  check('R Markdown: a caption written as R code gives a figure with its number and no caption, and the run names the chunk and its line', true, () => {
+    const { code, emd, said } = imported({ 'c.Rmd': computed }, 'c.Rmd');
+    assert.equal(code, 0, said);
+    assert.match(said, new RegExp(`${LINE}: \`four\` \\(line 5\\)\\.`), said);
+    assert.match(said, new RegExp(`${LINE}: \`fig-three\` \\(line 11\\)\\.`), said);
+    assert.match(said, new RegExp(`${LINE} \\(line 15\\)\\.`), said);
+    assert.ok(!/`ev`|`fig-shy`/.test(said), `a chunk that shows no picture has no such line: ${said}`);
+    assert.deepEqual([...emd.matchAll(/<fig #([^\s>]+)/g)].map((m) => m[1]), ['fig:four', 'fig:three', 'fig:unnamed-chunk-1'], `three figures, in order: ${emd}`);
+    assert.match(emd, /<fig #fig:four>\s*<``` \.cell r options='four, fig\.cap=paste\("Computed", "caption"\)' \|/, `the header's code stays among the kept options: ${emd}`);
+    assert.match(emd, /<fig #fig:three>[^]*?#\| fig-cap: !expr paste\("Computed", n\)/, `the option line's code stays in the listing: ${emd}`);
+    assert.ok(!/Computed caption|No label/.test(emd), `no caption words are made up: ${emd}`);
+    assert.match(emd, /<``` \.cell r options='ev, fig\.cap=paste\("Not", "drawn"\), eval=F' \|/, emd);
+    assert.deepEqual(unreached(emd), [], emd);
+  });
+  // Found while building: option lines written as one YAML map in braces give the caption no line of its own; the chunk is
+  // named by its label alone, and the import goes on.
+  check('R Markdown: a caption written as R code in option lines that are one map in braces is said with no line', true, () => {
+    const { code, emd, said } = imported({ 'm.Rmd': [...FRONT, '```{r}', '#| {label: fig-flow, fig-cap: !expr cap}', 'plot(1)', '```', ''].join('\n') }, 'm.Rmd');
+    assert.equal(code, 0, said);
+    assert.match(said, new RegExp(`${LINE}: \`fig-flow\`\\.`), said);
+    assert.match(emd, /<fig #fig:flow>/, emd);
+  });
+  check('Quarto: the same text in a .qmd is read as before', true, () => {
+    const { code, emd, said } = imported({ 'c.qmd': computed }, 'c.qmd');
+    assert.equal(code, 0, said);
+    assert.ok(!said.includes(LINE), said);
+    assert.deepEqual([...emd.matchAll(/<fig #([^\s>]+)/g)].map((m) => m[1]), ['fig:three', 'fig:shy'], emd);
+  });
+
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
   for (const f of failures) console.error(`  FAILED: ${f}`);
   console.log(`cell-options: ${passed.length} cases hold${skipped.length ? `, ${skipped.length} skipped with no Pandoc` : ''}\n  ${passed.join('\n  ')}`);

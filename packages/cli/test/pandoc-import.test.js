@@ -2473,7 +2473,31 @@ export function run_tests() {
     assert.ok(/Figure 1\.\s*(?:<\/[^>]+>\s*)*The main plot\./.test(page) && /Figure 2\.\s*(?:<\/[^>]+>\s*)*Another plot\./.test(page),
       `the page prints Figure 1 and Figure 2, as bookdown does: ${(page.match(/Figure \d\.[^]{0,80}/g) ?? []).join(' | ')}`);
     assert.deepEqual([...page.matchAll(/class="ref"[^>]*>(\d+)</g)].map((m) => m[1]), ['1', '2'], 'and the references print 1 and 2');
-    console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures, and bookdown\'s figure numbers (replies 59 and 60, #838)');
+    // A chunk with a caption is a figure whatever the caption is written as, and whatever the chunk is named: bookdown
+    // numbers it (ruled 2026-12-22, reply 61, #883). A caption written as R code gives no words, and stays among the kept
+    // options. A chunk whose options say that no picture is shown (`eval=FALSE`, `include: false`, `fig.show='hide'`) is
+    // no figure, whatever its caption: knitr shows no plot of it, so bookdown numbers none (Ariel's addition to reply 61).
+    const computed = convertPandoc({ meta: { title: { t: 'MetaInlines', c: [S('Flows')] } }, blocks: [
+      cellNode('fig-setup, echo=FALSE', 'library(flows)'),
+      cellNode('four, fig.cap=paste("Computed", "caption")', 'plot(four)'),
+      cellNode('fig-ev, fig.cap="Not drawn.", eval=FALSE', 'plot(ev)'),
+      cellNode('', '#| label: inc\n#| fig-cap: "Not shown."\n#| include: false\nplot(inc)'),
+      cellNode('hide, fig.cap="Hidden.", fig.show=\'hide\'', 'plot(hide)'),
+      cellNode('fig-three, fig.cap=paste("Computed", n)', 'plot(three)'),
+      cellNode('five, fig.cap="Plain caption."', 'plot(five)'),
+      { t: 'Para', c: [S('See'), SP, S('Figures'), SP, S('@ref(fig:four),'), SP, S('@ref(fig:fig-three)'), SP, S('and'), SP, S('@ref(fig:five).')] },
+    ] }, { table: 'rmarkdown', onDropped: () => {} });
+    const computedFigs = tagged(computed, 'fig');
+    assert.deepEqual(computedFigs.map((f) => f.id), ['fig:four', 'fig:three', 'fig:five'],
+      `each chunk with a caption that shows its picture is a figure, and no other: ${JSON.stringify(computedFigs.map((f) => f.id))}`);
+    const four = JSON.stringify(computedFigs[0]);
+    assert.ok(four.includes('fig.cap=paste(\\"Computed\\", \\"caption\\")') && !four.includes('"Computed caption'), `the code of the caption stays among the kept options, and gives no words: ${four}`);
+    assert.equal(tagged(computed, 'code-block').length, 7, 'every chunk keeps its listing: the chunk with no caption and the three that show no picture stand alone');
+    const computedPage = String(renderArticleTreeFile(structuredClone(computed), { assetsDir: FIXTURES }));
+    assert.deepEqual([...computedPage.matchAll(/Figure (\d)\.<\/figure-label>/g)].map((m) => m[1]), ['1', '2', '3'], `the page prints Figures 1, 2 and 3, as bookdown does: ${(computedPage.match(/Figure \d\.[^]{0,80}/g) ?? []).join(' | ')}`);
+    assert.ok(/Figure 3\.\s*(?:<\/[^>]+>\s*)*Plain caption\./.test(computedPage), 'the figure with a plain caption is Figure 3, as bookdown prints it');
+    assert.deepEqual([...computedPage.matchAll(/class="ref"[^>]*>(\d+)</g)].map((m) => m[1]), ['1', '2', '3'], 'and the references print 1, 2 and 3');
+    console.log('PASS: pandoc-import — a bookdown paper whose chunks are named fig-… keeps every \\@ref(fig:…) to their figures, and bookdown\'s figure numbers, whatever a caption is written as and with chunks that show no picture (replies 59, 60 and 61, #838, #883)');
   }
 
   // Quarto's forms in an `.Rmd` are read as Quarto reads them, beside bookdown's (ruled 2026-12-22, #838; interchange.md,
