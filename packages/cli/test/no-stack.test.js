@@ -48,6 +48,15 @@ export function run_tests() {
     const liveCopy = (readFileSync(join(SRC, 'build-live.js'), 'utf8').match(/[^.]copyFileSync\(/g) || []).length;
     assert.ok(cliCopy <= 1, `cli.js: at most the one guarded degrade-copy (jats asset) remains bare (got ${cliCopy})`);
     assert.ok(liveCopy <= 1, `build-live.js: at most the one guarded copyShellAssets copy remains bare (got ${liveCopy})`);
+    // #918: every throw of the JATS importer is one an author reaches (a file that is not XML, no article or
+    // book, a book), so each is a Refusal: a plain Error there would be called a fault inside Enscribe.
+    const jatsImport = readFileSync(join(SRC, 'jats-import', 'index.js'), 'utf8');
+    assert.equal((jatsImport.match(/throw new Error\(/g) || []).length, 0,
+      'jats-import/index.js: no plain \'throw new Error(\' — the importer\'s refusals are Refusals (#918)');
+    // #918: the command never makes a refusal of any error by its message alone, which would call a fault the
+    // author's mistake. A catch that adds words checks that it holds a Refusal first.
+    assert.equal((readFileSync(join(SRC, 'cli.js'), 'utf8').match(/new CliError\(e\.message\)/g) || []).length, 0,
+      'cli.js: no \'new CliError(e.message)\' — an error that is not a refusal passes on as it is (#918)');
     console.log('PASS: #413 no-stack (source-grep) — swept CLI files have no plain-Error throw and no un-routed write');
   }
 
