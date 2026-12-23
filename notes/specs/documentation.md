@@ -33,6 +33,7 @@ pages become generator output. (Prior generators — `gen-reference.js`, `vocab-
 | **eHTML Vocabulary** (reference) | **Generated** from `elements/*.md` + taxonomy — comprehensive |
 | **Enscribe Shorthand Vocabulary** (reference) | **Generated** from `elements/*.md` + taxonomy — comprehensive |
 | **Authoring Guide** | **Generated** from the same source — *lighter*, not exhaustive |
+| **What Markdown works** (a chapter of the Authoring Guide, after Primary prose) | **Generated** from the rows of `packages/enscribe/src/core/markdown-forms.js` (`idioms.md`, "The rows"): what Enscribe does with each Markdown form an author is likely to type, from CommonMark, GitHub and Pandoc, in four groups: works; works today, and a ruling will change it; works differently; shown as typed. Each row says what the author types and what happens, the tip where the form has one, and the issue of a ruling that will change it. A guard runs every row's example (`packages/enscribe/test/markdown-forms.test.js`), so the page says only what Enscribe does. The paragraph above the tables is Ariel's, kept in the generator. It is in signs, as every generated page is, and it is not the page in Markdown that #806 asks for |
 | Home | Custom — hand-authored, in Ariel's words. It is the one source of the README's words: the generator writes them into `README.md` (below, "The README's words", #829). Its title is "Enscribe", hidden from the eye; its head shows the wordmark (`render-quality.md`, `RQ-DOC-S9`) |
 | **What works today** | Custom — hand-authored: one row for each claim the home page makes, and one for each thing planned that a reader would ask about (editing in place, import and export in the browser; Ariel, 2026-12-17), in a reader's words: what works today, and, for what is planned, the issue that plans it (no dates). Nothing on it claims that a planned thing works. It points to What translates for the detail of import and export, and to `STATUS.md` for the rest. The home page's notes link to it (#829) |
 | **For contributors** | Custom — hand-authored: the project's status, where to start reading, its goals and non-goals, installing from the repository, and its license; what the home page and the README held for contributors before #829 |
@@ -190,8 +191,9 @@ the box the class `language-<word>`, and an export hands the word to Pandoc as t
 fence, and an indented code block, which the gate reads as the same code block (#480). A box
 inside an example's box (`<minipage #mp:…>`) does not count. That box shows what the example's
 source makes, so it holds the source's text again, and its boxes are the example's. A one-line
-code in a sentence (`` <`…`> ``, `<code>`) does not count either: no rule says yet whether it names
-a language.
+code in a sentence (`` <`…`> ``, `<code>`) does not count either: it names no language and stays plain,
+on every page, generated or written by hand (Ariel, 2026-12-22). It is a word of its sentence, most
+often a name (a format word, a file, a setting), and colour inside a line of text pulls the eye away.
 
 `DESIGN.md`, which the Design page copies, names the same languages on its fences.
 
@@ -298,8 +300,9 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
 10. **A fact the engine decides is read from the engine.** Where a page prints a list the
     engine holds, the generator reads that list: the `<config>` reference from
     `config-options-doc.js` (rule 9), the math environments from `core/math-environments.js`,
-    and, in the `<xref>` section of both reference surfaces, "The word each kind prints" from
-    `core/xref-prefixes.js` (#559). A spec points to the page or the module instead of copying
+    in the `<xref>` section of both reference surfaces, "The word each kind prints" from
+    `core/xref-prefixes.js` (#559), and the chapter "What Markdown works" from the rows of
+    `core/markdown-forms.js` (#817). A spec points to the page or the module instead of copying
     the list, and the freshness guard holds the page.
 
 11. **An element's entry can be referred to from another page.** Each element's section in the

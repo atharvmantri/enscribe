@@ -81,6 +81,74 @@ Incremental growth is not only a rollout schedule — it is an architectural pro
 
 The rationale is the same rationale that makes the parser refuse to know about vocabulary (see `principles.md`'s parser-knows-nothing-about-meaning principle): a registry keeps each construct's rewrite local to itself, so adding a construct does not perturb the others; it lets the rollout be genuinely one construct at a time rather than one batched edit; and it keeps the pass's shape stable as coverage grows, instead of accreting branches in a switch that no single reader can hold in their head. The registry form is the structural expression of the incremental principle.
 
+## The rows: what Enscribe does with each Markdown form (#817)
+
+What Enscribe does with each Markdown form an author is likely to type is stated once, in rows, in the engine's
+data module `packages/enscribe/src/core/markdown-forms.js`. The forms come from CommonMark, from GitHub's additions
+and from Pandoc's, and include the HTML tags an author types in Markdown. Reading Markdown is the parser's work, and
+the tips (below) are said in a browser too, so the rows belong to the engine, as the table of math environments
+does (`core/math-environments.js`). Three things read them:
+
+- **the guard** (`packages/enscribe/test/markdown-forms.test.js`), which renders each row's example alone and
+  holds what happens to the row;
+- **the docs generator**, which writes the Authoring Guide's chapter "What Markdown works" from them
+  (`documentation.md`, the page table);
+- **the tips**, whose words are in the rows.
+
+A row says what Enscribe does today, not what it should do. When Enscribe changes, the guard fails, and the same
+commit changes the row, so the rows keep no list of known failures. Each row names:
+
+- **`type`**: the example, which an author would type;
+- **`from`**: CommonMark, GitHub or Pandoc;
+- **`happens`**: `works` (as a Markdown reader expects), `differs` (it works, but differently), or `as-typed`
+  (the page shows the characters as any words are shown);
+- **`becomes`**: for `works` and `differs`, the node the gate makes of it (its tag's name), and **`warns`**, the rule
+  of the one warning the run says for it, if any;
+- **`says`**: the page's words for what happens;
+- **`ruled`**: the issue of a ruling that will change the form (the rulings of 2026-12-08, #480 and #481). The page
+  says so beside the row; the guard does not read it;
+- **`tip`**: for a form that is not read, the kind of its tip.
+
+## What the run says where a form is not read (#817)
+
+Where the page shows a Markdown form as typed, or reads it as something the author did not mean, the run says so
+once for each kind in each file, at the place of the first, and says what to write instead, built from the author's
+own text. With more of one kind in a file, the tip ends "(and 11 more in this file)". Each tip goes through the one
+channel for warnings, so `<config quiet>` and `--quiet` silence it as they silence the others. In the default mode
+the page itself gets no mark; in a strict mode the mark it gets today takes the tip as its hover text
+(`strict-mode.md`). The words, as Ariel approved them (2026-12-18, the design note of #817, with `<fig>`; the last
+row 2026-12-22):
+
+| Kind | The tip |
+|---|---|
+| a link | Enscribe does not read Markdown links, so `[my site](https://example.com)` shows as typed. Write `<a https://example.com \| my site>`. |
+| a picture | Enscribe does not read Markdown pictures, so `![a picture](picture.png)` shows as typed. Write `<fig src=picture.png \| a picture>`. |
+| a footnote | Enscribe does not read Markdown footnotes, so `[^1]` and its line `[^1]: The note.` show as typed. Write the note where it belongs: `<^ The note.>`. |
+| a link named on its own line | Enscribe does not read Markdown's named links, so the line `[site]: https://example.com` shows as typed. Write the address where the link stands: `<a https://example.com \| …>`. |
+| a label inside the mathematics | In Enscribe a label goes on the tag, not inside the mathematics, so `\label{eq:sum}` is not a label. Write `<$$ #eq:sum \| … $$>`. |
+| an HTML tag Enscribe has a tag for | unknown tag `<img>`. Enscribe's tag for a picture is `<fig>`: `<fig src=x.png \| …>`. |
+| a code block opened the Quarto way | Enscribe does not read Pandoc's braces on a code block's first line, so ```` ```{r} ```` gives the code the language `{r}`. Write ```` ```r ````. |
+
+- **The four Markdown forms** (a link, a picture, a footnote, a link named on its own line) are found by one
+  finder, which says what Markdown form stands where in a piece of the page's words. The strict marks ask it too, so
+  there is one set of patterns. It reads the page after it was read and changes nothing in it. In the default mode
+  an address inside `[my site](https://example.com)` has already been made a link, so the finder reads a run of a
+  block's words as one text, taking an address that was made a link as the address typed. It needs a bracket
+  followed at once by `(…)`, a `[^…]`, or a line that begins `[label]:` and goes on with an address: `[1]`,
+  `[sic]` and `[see p. 3]` are ordinary writing and get no tip, and a hand-typed reference list, `[1]: Smith,
+  2001.`, gets none either. Nothing in code, mathematics or literal text is read.
+- **A label inside the mathematics** is found where the gate reads a formula: a `\label{…}` in its words. The
+  formula is drawn as before, and a reference to the label still says that its target is not found.
+- **An HTML tag Enscribe has a tag for** is found by the tag's own entry in the vocabulary, which names the HTML
+  tags it stands for (`html_counterparts`, `packages/ehtml/SPEC.md`). The tip ends the warning the tag gets: "unknown
+  tag" in a sentence, and the error "no closing tag" when the tag stands alone on its line, read as a long form
+  that is never closed. An error of the reading is drawn on the page and is not yet on the run's channel (#512), so
+  there the tip stands in the error's words on the page. Its example is built from the tag: `src=` for a picture,
+  the words for a heading.
+- **A code block opened the Quarto way** is found where the gate reads a fence's first line: a first word that
+  begins with `{`. With an id or a class in the braces, the tip says what each became, and keeps the author's own
+  id: ```` ```{.python #b} ```` gives the language `{.python` and the id `b}`; write ```` ```python #b ````.
+
 ## When enscribe supersedes the lexer
 
 The default is: delegate the lexer. There is one circumstance that overrides the default — a construct for which remark's tokenizer cannot recognize what enscribe needs to treat as that construct.
