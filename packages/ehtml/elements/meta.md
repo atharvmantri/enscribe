@@ -4,15 +4,16 @@ html_name: emd-meta
 category: structured-data-containers
 semantic_family: declarations-and-metadata
 html_output:
-  element: meta
+  element: title-block
   is_html_native: false
   default_attributes: {}
   notes: |
-    Enscribe's <meta> is a custom element distinct from HTML's <meta>
-    (which is a void element used for character encoding, viewport, etc.).
-    Enscribe's <meta> is a structured container for descriptive metadata —
-    information about what the document is. Operational and configuration
-    content lives in <data> and <config>, respectively.
+    The page writes <meta> as <title-block>, the document's or the book
+    part's title block (#878). HTML's own <meta> is a void element, used for
+    character encoding and the like: a browser ends it at once and moves the
+    title out of it. <meta> is a structured container for descriptive
+    metadata — information about what the document is. Operational and
+    configuration content lives in <data> and <config>, respectively.
 enscribe_attributes:
   id:
     maps_to: id
@@ -157,11 +158,11 @@ shorthand_examples:
     ehtml: |
       <article>
         <article-front>
-          <meta data-document-type="article">
+          <title-block data-document-type="article">
             <article-title><h1>The Effect of Elephants on Climate</h1></article-title>
             <author>Jane Goodall</author>
             <date>2024-03-15</date>
-          </meta>
+          </title-block>
         </article-front>
         <article-body>
           <section>
@@ -189,16 +190,16 @@ shorthand_examples:
     ehtml: |
       <book>
         <book-front>
-          <meta data-document-type="book">
+          <title-block data-document-type="book">
             <book-title><h1>A Natural History of Elephants</h1></book-title>
             <author>Jane Goodall</author>
-          </meta>
+          </title-block>
         </book-front>
         <book-body>
           <book-part book-part-type="chapter">
-            <meta>
+            <title-block>
               <book-part-title><h2>Origins</h2></book-part-title>
-            </meta>
+            </title-block>
             <p>Content.</p>
           </book-part>
         </book-body>

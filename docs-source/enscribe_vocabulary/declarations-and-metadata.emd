@@ -643,7 +643,7 @@ form at the normalize-to-canonical gate.>
 
 <## General Usage ##>
 
-Semantic role: <i | meta>. Compiles to eHTML <`<meta>`>.
+Semantic role: <i | meta>. Compiles to eHTML <`<title-block>`>.
 
 Registers:
 

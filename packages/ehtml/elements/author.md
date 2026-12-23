@@ -116,7 +116,7 @@ shorthand_examples:
         <author | David Attenborough>
         <author +corresponding | Charles Darwin>
       </meta>
-    ehtml: '<meta><author>Jane Goodall</author><author>David Attenborough</author><author corresponding>Charles Darwin</author></meta>'
+    ehtml: '<title-block><author>Jane Goodall</author><author>David Attenborough</author><author corresponding>Charles Darwin</author></title-block>'
     notes: |
       Multiple authors are sibling <author> elements inside <meta>.
       The third is the corresponding author. JATS export groups them

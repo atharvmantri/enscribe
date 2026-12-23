@@ -607,7 +607,7 @@ form at the normalize-to-canonical gate.>
 
 <## Specification ##>
 
-<`category`> <`structured-data-containers`> · eHTML <`<meta>`> · JATS <`article-meta`> (maps) · <`content`> <`empty`> → <`<children>`>
+<`category`> <`structured-data-containers`> · eHTML <`<title-block>`> · JATS <`article-meta`> (maps) · <`content`> <`empty`> → <`<children>`>
 
 <table md>
 | attribute | kind | values / default | notes |

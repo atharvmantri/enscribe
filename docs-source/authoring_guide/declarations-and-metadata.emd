@@ -218,7 +218,7 @@ Compiles to eHTML <`<license>`>.
 
 <# #ag-meta | <`<meta>`> #>
 
-Compiles to eHTML <`<meta>`>.
+Compiles to eHTML <`<title-block>`>.
 
 <``` #code:ag-meta-1 enscribe |
 <meta type=article>

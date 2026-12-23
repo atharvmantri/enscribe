@@ -132,9 +132,9 @@ shorthand_examples:
       Content of the chapter.
     ehtml: |
       <book-part book-part-type="chapter">
-        <meta>
+        <title-block>
           <book-part-title><h2>Origins</h2></book-part-title>
-        </meta>
+        </title-block>
         <p>Content of the chapter.</p>
       </book-part>
   - source: |
@@ -146,19 +146,19 @@ shorthand_examples:
       Content.
     ehtml: |
       <book-part book-part-type="part">
-        <meta>
+        <title-block>
           <book-part-title><h2>Part I: Foundations</h2></book-part-title>
-        </meta>
+        </title-block>
         <book-part book-part-type="chapter">
-          <meta>
+          <title-block>
             <book-part-title>First Chapter</book-part-title>
-          </meta>
+          </title-block>
           <p>Content.</p>
         </book-part>
         <book-part book-part-type="chapter">
-          <meta>
+          <title-block>
             <book-part-title>Second Chapter</book-part-title>
-          </meta>
+          </title-block>
           <p>Content.</p>
         </book-part>
       </book-part>
@@ -173,23 +173,23 @@ shorthand_examples:
       Notation conventions used in this book.
     ehtml: |
       <book-part book-part-type="preface">
-        <meta>
+        <title-block>
           <book-part-title>A Note from the Author</book-part-title>
-        </meta>
+        </title-block>
         <p>I wrote this book because...</p>
       </book-part>
 
       <book-part book-part-type="chapter">
-        <meta>
+        <title-block>
           <book-part-title>Chapter One</book-part-title>
-        </meta>
+        </title-block>
         <p>Body content.</p>
       </book-part>
 
       <book-part book-part-type="appendix">
-        <meta>
+        <title-block>
           <book-part-title>Notation</book-part-title>
-        </meta>
+        </title-block>
         <p>Notation conventions used in this book.</p>
       </book-part>
     notes: |
@@ -200,9 +200,9 @@ shorthand_examples:
       The chapter content begins here.
     ehtml: |
       <book-part id="ch:start" book-part-type="chapter">
-        <meta>
+        <title-block>
           <book-part-title><h2></h2></book-part-title>
-        </meta>
+        </title-block>
         <p>The chapter content begins here.</p>
       </book-part>
     notes: |
