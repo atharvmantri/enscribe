@@ -156,15 +156,27 @@ The guard is `packages/cli/test/import-readback.test.js`. It shares the comparis
 **The acceptance set** (#679; the first point of the import and export finish line, 2026-12-12). A list in the guard, `ACCEPTANCE`, names a small fixed set of real documents: the Quarto acceptance paper, the split paper, the LaTeX acceptance paper and the R Markdown acceptance paper. Each is imported as `enscribe import` imports it, with the source's text, its folder and its reader, and three things must hold:
 
 - the import does not stop: no throw from the importer or the writer, which is what `enscribe import`'s exit 0 rests on (the guard runs from stored trees, with no Pandoc);
-- its page holds no error mark;
+- its page holds no error mark, but one the acceptance registry lists with its issue (below);
 - the read-back law: the saved `.emd`, built again, gives the same page.
+
+A LaTeX paper is imported with the files it reads in (`\input`), as the command reads them.
 
 An error mark is any of the engine's marks for what it could not do:
 - a mark of its `??…??` family: `??xref:` (in a `xref-error`), `??cite:` (in a `cite-error`), `??parse:`, `??tag:`, `??table-error:`, `??cite-error:`, `??include cycle:` and any other;
 - a formula KaTeX could not read (`katex-error`);
 - an element of the `role="alert"` family (`enscribe-*-error`).
 
-The import's loss mark, `??import:` (`import-error`, `<lost>`), is not one, because the run says each in a line. The guard's own check of the list renders a small document of each kind through the engine. A failure names the document and the mark. A listed document cannot be in the registry: the guard refuses one there, in one line. An acceptance paper is a document an author would write, so a fault put in on purpose belongs in a small input of its own.
+The import's loss mark, `??import:` (`import-error`, `<lost>`), is not one, because the run says each in a line. The guard's own check of the list renders a small document of each kind through the engine. A failure names the document and the mark. A listed document cannot be in the read-back registry: the guard refuses one there, in one line. An acceptance paper is a document an author would write, so a fault put in on purpose belongs in a small input of its own.
+
+**The real papers** (ruled 2026-12-22, reply 64; #679). The set also holds seven papers written the way authors write them: two in Quarto, two in R Markdown, and three in LaTeX, one of them in a journal's class. They come from the stocktake of import and export of 22 December, and they use the forms an author reaches for. Every form whose words the author's own output shows carries a marker: a word of two to six capitals, then `Q`, `R`, `L` or `J`, then a digit (`CAPQ1`). Words the author's output never shows, such as a comment or LaTeX's `\iffalse`, carry none. For these papers the guard checks one thing more:
+
+- every marker stands on the page, or a line of the run says what took it.
+
+A paper's markers are read from its file and from each file it pastes in: an included file, a child document, an `\input` file. A marker stands on the page when the page's text holds it as a whole word, or a link's title does. A picture's alt text does not count, because the import fills it from the caption, and would hide a caption that was lost. A marker in a cell's code is on the page as the code's words: until code runs, a caption or an output that code would make is seen only that way.
+
+A line says it when it quotes the marker as a whole word, as a line about a skipped LaTeX command quotes the command. A line also says it when it is the line of the row that the acceptance registry names for that marker. The guard reads each line back to its row's message (`sayingOf`) to know which row said it. A line belongs to a row, not to one form, so one line can stand for every marker that row's forms lost.
+
+**The acceptance registry** (`acceptance.known-failures.js`) lists what still keeps a document of the set from holding every check. It lists each error mark on a page and each marker gone with no line, each with the issue that removes it. It also lists each marker that a line says without quoting it, with the row whose line that is. The guard fails on a mark or a lost marker the registry does not list. It also fails on an entry that no longer holds: a fault that has gone, a marker back on its page, or a row whose line the run no longer says. So a fault that is fixed must leave the list, and the finish line's first point holds when it lists no fault. Only the seven papers may have entries: the four acceptance papers hold every check. The guard sees only what a page shows. A figure numbered differently from the author's output (#899) and what an export does are outside it; the stocktake lists them.
 
 ## Scope
 

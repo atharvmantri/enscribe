@@ -1,0 +1,62 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage[style=authoryear]{biblatex}
+\addbibresource{refs.bib}
+\usepackage{hyperref}
+\newcommand{\rate}[1]{k_{#1}}
+\def\half{\tfrac{1}{2}}
+\renewcommand{\vec}[1]{\bm{#1}}
+
+\title{A second report}
+\author{Ada Quill}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{Background}\label{sec:bg}
+As \textcite{newton1701} showed, and others agree \parencite{fourier1822}; see also \autocite[12]{newton1701}.
+The rate $\rate{1}$ is about $\half$ of $\vec{v}$ VECR2.
+Section~\ref{sec:bg} on page~\pageref{sec:bg}, and \autoref{fig:two} NAMER2.
+Text with \verb|inline_code VERBR2| and \textsuperscript{sup SUPR2}.
+% A comment the author keeps
+\iffalse
+Hidden words.
+\fi
+
+\input{sections/methods}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.45\textwidth]{a.png}\hfill
+  \includegraphics[width=0.45\textwidth]{b.png}
+  \caption[Short caption SHR2]{Two pictures in one figure, with a note\footnote{A note in a caption FNCR2.} TWOR2.}
+  \label{fig:two}
+\end{figure}
+
+\begin{table}[h]
+  \caption{A wide table XTR2.}
+  \begin{tabularx}{\textwidth}{lX}
+    Name & Description \\
+    Steel\footnote{A note in a cell FNTR2.} & A long description that wraps XCELLR2. \\
+  \end{tabularx}
+\end{table}
+
+\[ E = mc^2 \quad \text{DISPR2} \]
+\begin{equation*} a = b \end{equation*}
+\begin{gather} x = 1 \label{eq:g1} \\ y = 2 \end{gather}
+\begin{equation}
+  f(x) = \begin{cases} 0 & x < 0 \\ 1 & \text{otherwise CASER2} \end{cases}
+  \label{eq:cases}
+\end{equation}
+\begin{enumerate}
+  \item First step STEPR2 \label{item:one}
+  \item Second step, after step~\ref{item:one} IREFR2
+\end{enumerate}
+
+\vspace{1em}
+\newpage
+\printbibliography
+\end{document}

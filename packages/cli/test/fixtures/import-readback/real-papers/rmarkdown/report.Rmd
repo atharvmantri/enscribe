@@ -1,0 +1,34 @@
+---
+title: "A plain R Markdown report"
+author: "Ada Quill"
+output:
+  html_document:
+    toc: true
+    number_sections: true
+---
+
+# Data
+
+Table: (\#tab:cups) Cups and their rates TCAPR3.
+
+| Cup   | Rate |
+|-------|-----:|
+| Steel CELLR3 | 0.02 |
+
+See Table \@ref(tab:cups).
+
+```{r, echo=FALSE, results='asis'}
+cat("Printed by code ASISR3")
+```
+
+<table><tr><td>An HTML table cell HTMLR3</td></tr></table>
+
+\begin{align}
+a &= b (\#eq:ab) \\
+c &= d (\#eq:cd)
+\end{align}
+
+Equations \@ref(eq:ab) and \@ref(eq:cd) ALIGNR3.
+
+```{r child="sections/child.Rmd"}
+```

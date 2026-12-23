@@ -1,0 +1,3 @@
+## A child section
+
+Words from a child document CHILDR3.

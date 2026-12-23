@@ -1,0 +1,212 @@
+# Every cell of the comparison page, "Why not just use X?" (docs-source/compare/index.emd).
+# notes/specs/documentation.md, "The comparison page": the page's table, its count of ✓ marks, its dates and the
+# reasons for each mark are made from this file by scripts/gen-comparison.mjs; nothing on the page is typed by hand.
+#
+# What a cell holds, the grades and their rules: notes/specs/documentation.md, "The comparison page". The page states
+# the rules for its readers (docs-source/compare/index.emd); this file holds only the cells.
+
+needs:
+  - id: plain-text
+    row: "Plain text"
+    heading: "Write in plain text"
+  - id: cross-references
+    row: "Cross-references"
+    heading: "Numbered cross-references"
+  - id: citation-styles
+    row: "Citation styles"
+    heading: "Citations, in a style you choose"
+  - id: equation-numbers
+    row: "Equation numbers"
+    heading: "Mathematics, with equation numbers"
+  - id: theorems
+    row: "Theorems"
+    heading: "Numbered theorems, definitions and proofs"
+  - id: books-websites
+    row: "Books and websites"
+    heading: "A book or a website from many files"
+  - id: web-page
+    row: "Web page"
+    heading: "A web page as output"
+  - id: pdf
+    row: "PDF"
+    heading: "A PDF as output"
+  - id: edit-in-browser
+    row: "Edit in a browser"
+    heading: "Edit in a web browser, with nothing installed and no account"
+  - id: one-file
+    row: "One file"
+    heading: "One file that you read and edit, opened with a double-click"
+  - id: jats-export
+    row: "JATS export"
+    heading: "Export to JATS"
+  - id: import
+    row: "Import"
+    heading: "Import from other tools"
+  - id: run-code
+    row: "Run code"
+    heading: "Run code inside the document"
+  - id: open-source
+    row: "Open source"
+    heading: "Free and open source"
+
+tools:
+  - name: Enscribe
+    cells:
+      plain-text: { grade: yes, reason: "You write a `.emd` text file, and `enscribe build` makes the page.", works: ww-source-file }
+      cross-references: { grade: yes, reason: "You label a figure, a table, an equation, a section or a theorem, and refer to it. Enscribe writes “figure 1” and links it.", works: ww-basics }
+      citation-styles: { grade: partly, reason: "Citations and the list of references work from a BibTeX, CSL-JSON or RIS file. Only two citation styles change the page: `vancouver` and `harvard1`. Every other style shows APA, and in `vancouver` every citation reads (1).", works: ww-citations }
+      equation-numbers: { grade: yes, reason: "You write TeX, in a line or displayed. A labelled equation shows its number, such as (1).", works: ww-basics }
+      theorems: { grade: yes, reason: "Theorems, definitions and proofs are built in. Enscribe numbers them, and you refer to one by its label.", works: ww-theorems }
+      books-websites: { grade: partly, reason: "A book from chapter files, and a website of many pages, as this site is. In a book built as separate pages, the list of references shows on no page.", works: ww-books-websites }
+      web-page: { grade: yes, reason: "A web page is its main output.", works: ww-source-file }
+      pdf: { grade: partly, reason: "Enscribe makes no PDF itself. You export to LaTeX or Quarto, and run that tool to make the PDF.", works: ww-pdf }
+      edit-in-browser: { grade: yes, reason: "The page opens in a browser, and you edit it there, with nothing installed and no account. In Firefox and Safari, Save downloads a copy.", works: ww-one-file }
+      one-file: { grade: yes, reason: "One HTML file that you open in a browser, read, edit and save. Built with `--assets inlined`, it needs no network.", works: ww-one-file }
+      jats-export: { grade: partly, reason: "`enscribe export-jats` writes JATS, and its tests check it against the JATS DTD. A citation's text is its raw key.", works: ww-export }
+      import: { grade: partly, reason: "From Word, LaTeX, Quarto, R Markdown and JATS. All but JATS go through Pandoc 3.10, which you install.", works: ww-import }
+      run-code: { grade: no, reason: "Planned, not built yet.", works: ww-running-code }
+      open-source: { grade: yes, reason: "Free and open source, under the MIT licence.", works: ww-licence }
+
+  - name: Quarto
+    version: "Quarto 1.11.10"
+    cells:
+      plain-text: { grade: yes, reason: "You write `.qmd` text files, in any text editor.", source: "https://quarto.org/docs/get-started/hello/text-editor.html", read: "2026-12-22" }
+      cross-references: { grade: yes, reason: "Labels such as `#fig-` and `@fig-…`; numbers and links. Sections need `number-sections`.", source: "https://quarto.org/docs/authoring/cross-references.html", read: "2026-12-22" }
+      citation-styles: { grade: yes, reason: "Any CSL style.", source: "https://quarto.org/docs/authoring/citations.html", read: "2026-12-22" }
+      equation-numbers: { grade: yes, reason: "TeX notation; a labelled equation is numbered.", source: "https://quarto.org/docs/authoring/cross-references.html", read: "2026-12-22" }
+      theorems: { grade: yes, reason: "Built in, eleven kinds; proofs are not numbered.", source: "https://quarto.org/docs/authoring/cross-references.html", read: "2026-12-22" }
+      books-websites: { grade: yes, reason: "Books and websites.", source: "https://quarto.org/docs/books/", read: "2026-12-22" }
+      web-page: { grade: yes, reason: "`format: html` makes a web page.", source: "https://quarto.org/docs/output-formats/html-basics.html", read: "2026-12-22" }
+      pdf: { grade: yes, reason: "Quarto makes a PDF itself, through the Typst that comes with it, or through a LaTeX that you install.", source: "https://quarto.org/docs/output-formats/pdf-basics.html", read: "2026-12-22" }
+      edit-in-browser: { grade: no, reason: "You install Quarto to write. The experimental Quarto 2 has an editor that opens in a browser, but every way its documentation gives needs its `q2` program installed.", source: "https://opensource.posit.co/blog/2026-12-15_quarto-2-preview-share/", read: "2026-12-22" }
+      one-file: { grade: partly, reason: "A self-contained HTML file to read; you edit the `.qmd`.", source: "https://quarto.org/docs/output-formats/html-basics.html", read: "2026-12-22" }
+      jats-export: { grade: yes, reason: "`format: jats` and its variants.", source: "https://quarto.org/docs/reference/formats/jats.html", read: "2026-12-22" }
+      import: { grade: partly, reason: "`quarto convert` turns a notebook into a `.qmd` file and back. Quarto 1.11 documents nothing for Word or LaTeX; the experimental Quarto 2 imports Word files.", source: "https://quarto.org/docs/cli/convert.html", read: "2026-12-22" }
+      run-code: { grade: yes, reason: "Quarto runs the code itself each time it makes the page, through a Python or R that you install.", source: "https://quarto.org/docs/computations/python.html", read: "2026-12-22" }
+      open-source: { grade: yes, reason: "MIT.", source: "https://quarto.org/license.html", read: "2026-12-22" }
+
+  - name: R Markdown
+    version: "rmarkdown 2.33"
+    cells:
+      plain-text: { grade: yes, reason: "You write an `.Rmd` text file.", source: "https://pkg.yihui.org/rmarkdown-book/basics.html", read: "2026-12-22" }
+      cross-references: { grade: partly, reason: "Only with the add-on bookdown.", source: "https://pkg.yihui.org/rmarkdown-cookbook/cross-ref.html", read: "2026-12-22" }
+      citation-styles: { grade: yes, reason: "Any CSL style, through Pandoc.", source: "https://pkg.yihui.org/rmarkdown-cookbook/bibliography.html", read: "2026-12-22" }
+      equation-numbers: { grade: partly, reason: "Typeset, but numbers only with bookdown, and weak in Word.", source: "https://pkg.yihui.org/bookdown/markdown-extensions-by-bookdown.html", read: "2026-12-22" }
+      theorems: { grade: partly, reason: "Only with bookdown.", source: "https://pkg.yihui.org/bookdown/markdown-extensions-by-bookdown.html", read: "2026-12-22" }
+      books-websites: { grade: yes, reason: "Websites with `render_site()`; books need bookdown.", source: "https://pkg.yihui.org/rmarkdown-book/rmarkdown-site.html", read: "2026-12-22" }
+      web-page: { grade: yes, reason: "`html_document` makes a web page.", source: "https://pkg.yihui.org/rmarkdown-book/html-document.html", read: "2026-12-22" }
+      pdf: { grade: yes, reason: "R Markdown makes a PDF itself, through a LaTeX that you install.", source: "https://pkg.yihui.org/rmarkdown-book/pdf-document.html", read: "2026-12-22" }
+      edit-in-browser: { grade: partly, reason: "Posit Cloud runs RStudio in a browser, with an account (inference: its pages do not name R Markdown).", source: "https://docs.posit.co/cloud/get_started/index.html", read: "2026-12-22" }
+      one-file: { grade: partly, reason: "A self-contained HTML file to read; you edit the `.Rmd`.", source: "https://pkg.yihui.org/rmarkdown-book/html-document.html", read: "2026-12-22" }
+      jats-export: { grade: partly, reason: "No JATS format; through Pandoc (inference).", source: "https://pkgs.rstudio.com/rmarkdown/reference/pandoc_convert.html", read: "2026-12-22" }
+      import: { grade: partly, reason: "Notebooks and R scripts; the rest through Pandoc.", source: "https://pkgs.rstudio.com/rmarkdown/reference/convert_ipynb.html", read: "2026-12-22" }
+      run-code: { grade: yes, reason: "R Markdown runs R code, and other languages through knitr, each time it makes the page.", source: "https://pkg.yihui.org/rmarkdown-book/r-code.html", read: "2026-12-22" }
+      open-source: { grade: yes, reason: "MIT.", source: "https://cran.r-project.org/package=rmarkdown", read: "2026-12-22" }
+
+  - name: Jupyter
+    version: "JupyterLab 4.7.0 and nbconvert 7.18.0"
+    cells:
+      plain-text: { grade: partly, reason: "A notebook is an `.ipynb` file in JSON, with outputs stored inside it. Plain Markdown needs Jupytext, a separate tool.", source: "https://nbformat.readthedocs.io/en/latest/format_description.html", read: "2026-12-22" }
+      cross-references: { grade: partly, reason: "Not in JupyterLab or Notebook; an extension or Jupyter Book adds it.", source: "https://jupyter-notebook.readthedocs.io/en/stable/examples/Notebook/Typesetting%20Equations.html", read: "2026-12-22" }
+      citation-styles: { grade: partly, reason: "nbconvert cites BibTeX keys in LaTeX and PDF only; you pick a style by writing a template.", source: "https://nbconvert.readthedocs.io/en/latest/latex_citations.html", read: "2026-12-22" }
+      equation-numbers: { grade: partly, reason: "Typeset, not numbered.", source: "https://jupyter-notebook.readthedocs.io/en/stable/examples/Notebook/Typesetting%20Equations.html", read: "2026-12-22" }
+      theorems: { grade: partly, reason: "Only with an extension or Jupyter Book.", source: "https://github.com/jupyter-book/jupyterlab-myst", read: "2026-12-22" }
+      books-websites: { grade: partly, reason: "Only with Jupyter Book, a separate install.", source: "https://jupyterbook.org/latest/authoring/table-of-contents", read: "2026-12-22" }
+      web-page: { grade: yes, reason: "`nbconvert --to html`.", source: "https://nbconvert.readthedocs.io/en/latest/usage.html", read: "2026-12-22" }
+      pdf: { grade: yes, reason: "nbconvert makes a PDF itself, through a LaTeX or a browser that you install.", source: "https://nbconvert.readthedocs.io/en/latest/install.html", read: "2026-12-22" }
+      edit-in-browser: { grade: partly, reason: "JupyterLite \"runs entirely in the browser … without having to install anything\", with no account mentioned; someone hosts it, changes stay in the browser's storage until you download them, and not every feature works.", source: "https://jupyterlite.readthedocs.io/en/latest/", read: "2026-12-22" }
+      one-file: { grade: partly, reason: "An `.ipynb` opens with a double-click only with JupyterLab Desktop installed.", source: "https://github.com/jupyterlab/jupyterlab-desktop", read: "2026-12-22" }
+      jats-export: { grade: partly, reason: "Through Pandoc.", source: "https://pandoc.org/MANUAL.html", read: "2026-12-22" }
+      import: { grade: partly, reason: "Through Jupytext or Pandoc.", source: "https://github.com/mwouts/jupytext", read: "2026-12-22" }
+      run-code: { grade: yes, reason: "You pick a kernel when you make a notebook, and the kernel runs each code cell.", source: "https://jupyterlab.readthedocs.io/en/latest/user/notebook.html", read: "2026-12-22" }
+      open-source: { grade: yes, reason: "BSD 3-Clause.", source: "https://raw.githubusercontent.com/jupyterlab/jupyterlab/main/LICENSE", read: "2026-12-22" }
+
+  - name: Typst
+    version: "Typst 0.15.1"
+    cells:
+      plain-text: { grade: yes, reason: "You write a `.typ` text file.", source: "https://typst.app/docs/reference/syntax/", read: "2026-12-22" }
+      cross-references: { grade: yes, reason: "A label and `@label`; Typst writes the word and the number, as a link.", source: "https://typst.app/docs/reference/model/ref/", read: "2026-12-22" }
+      citation-styles: { grade: yes, reason: "Built-in styles, or a CSL file you give it.", source: "https://typst.app/docs/reference/model/bibliography/", read: "2026-12-22" }
+      equation-numbers: { grade: yes, reason: "Its own notation, not TeX; numbered when you turn it on.", source: "https://typst.app/docs/reference/math/equation/", read: "2026-12-22" }
+      theorems: { grade: partly, reason: "Through a package, such as theorion.", source: "https://typst.app/universe/package/theorion/", read: "2026-12-22" }
+      books-websites: { grade: yes, reason: "One PDF from chapter files; a multi-page website is experimental.", source: "https://typst.app/docs/reference/bundle/", read: "2026-12-22" }
+      web-page: { grade: partly, reason: "Experimental, behind a feature flag.", source: "https://typst.app/docs/reference/html/", read: "2026-12-22" }
+      pdf: { grade: yes, reason: "Its default output, with no TeX.", source: "https://typst.app/docs/reference/pdf/", read: "2026-12-22" }
+      edit-in-browser: { grade: partly, reason: "The web app needs an account for the author; people with a share link need none.", source: "https://typst.app/docs/web-app/", read: "2026-12-22" }
+      one-file: { grade: partly, reason: "A PDF to read; you edit the `.typ`.", source: "https://typst.app/docs/reference/pdf/", read: "2026-12-22" }
+      jats-export: { grade: partly, reason: "Through Pandoc.", source: "https://pandoc.org/MANUAL.html", read: "2026-12-22" }
+      import: { grade: partly, reason: "The web app imports one file, experimentally, without its pictures.", source: "https://typst.app/docs/web-app/create-project/", read: "2026-12-22" }
+      run-code: { grade: partly, reason: "Its own scripting language; Python only through a limited package.", source: "https://typst.app/docs/reference/scripting/", read: "2026-12-22" }
+      open-source: { grade: yes, reason: "The compiler is open source, under Apache-2.0. The web app is a service with a free plan and paid plans.", source: "https://typst.app/pricing/", read: "2026-12-22" }
+
+  - name: MyST
+    version: "mystmd 1.15.0"
+    cells:
+      plain-text: { grade: yes, reason: "You write `.md` files, or Markdown cells in notebooks.", source: "https://mystmd.org/guide/quickstart-myst-markdown", read: "2026-12-22" }
+      cross-references: { grade: yes, reason: "A label and `[](#label)`; numbers and links.", source: "https://mystmd.org/guide/cross-references", read: "2026-12-22" }
+      citation-styles: { grade: partly, reason: "BibTeX or DOIs; on the web only numbered or narrative, no CSL style.", source: "https://mystmd.org/guide/citations", read: "2026-12-22" }
+      equation-numbers: { grade: yes, reason: "TeX notation, numbered by default.", source: "https://mystmd.org/guide/math", read: "2026-12-22" }
+      theorems: { grade: yes, reason: "Built-in proof directives, numbered.", source: "https://mystmd.org/guide/proofs-and-theorems", read: "2026-12-22" }
+      books-websites: { grade: yes, reason: "A multi-page website from a table of contents.", source: "https://mystmd.org/guide/table-of-contents", read: "2026-12-22" }
+      web-page: { grade: yes, reason: "Its default output.", source: "https://mystmd.org/guide/deployment", read: "2026-12-22" }
+      pdf: { grade: yes, reason: "MyST makes a PDF itself, through a LaTeX or a Typst that you install.", source: "https://mystmd.org/guide/creating-pdf-documents", read: "2026-12-22" }
+      edit-in-browser: { grade: partly, reason: "You can type or paste your own text into the sandbox, and its Share button copies a link that holds the text. It cannot open or save a file on your computer.", source: "https://mystmd.org/sandbox", read: "2026-12-22" }
+      one-file: { grade: partly, reason: "A PDF or Word file to read; the web output is a folder for a web server.", source: "https://mystmd.org/guide/deployment", read: "2026-12-22" }
+      jats-export: { grade: yes, reason: "A built-in export, made with `myst build`.", source: "https://mystmd.org/guide/documents-exports", read: "2026-12-22" }
+      import: { grade: partly, reason: "Part of LaTeX, and notebooks; no Word.", source: "https://mystmd.org/guide/writing-in-latex", read: "2026-12-22" }
+      run-code: { grade: partly, reason: "MyST runs code through a Jupyter server and kernel that you install, and its documentation calls this beta.", source: "https://mystmd.org/guide/execute-notebooks", read: "2026-12-22" }
+      open-source: { grade: yes, reason: "MIT.", source: "https://github.com/jupyter-book/mystmd", read: "2026-12-22" }
+
+  - name: LaTeX
+    version: "LaTeX 2026-11-01"
+    cells:
+      plain-text: { grade: yes, reason: "You write `.tex` text files.", source: "https://www.learnlatex.org/en/lesson-02", read: "2026-12-22" }
+      cross-references: { grade: yes, reason: "`\\label` and `\\ref`; links with hyperref.", source: "https://latexref.xyz/_005clabel.html", read: "2026-12-22" }
+      citation-styles: { grade: yes, reason: "BibTeX or biblatex, many styles.", source: "https://latexref.xyz/Using-BibTeX.html", read: "2026-12-22" }
+      equation-numbers: { grade: yes, reason: "The `equation` environment numbers it.", source: "https://latexref.xyz/equation.html", read: "2026-12-22" }
+      theorems: { grade: partly, reason: "You declare each kind with `\\newtheorem`; proofs come from amsthm.", source: "https://ctan.org/pkg/amsthm", read: "2026-12-22" }
+      books-websites: { grade: yes, reason: "A book from `\\include`d chapters; no website.", source: "https://latexref.xyz/Splitting-the-input.html", read: "2026-12-22" }
+      web-page: { grade: partly, reason: "Only through separate tools (tex4ht, LaTeXML).", source: "https://ctan.org/pkg/tex4ht", read: "2026-12-22" }
+      pdf: { grade: yes, reason: "pdflatex turns your `.tex` file into a PDF.", source: "https://www.learnlatex.org/en/lesson-01", read: "2026-12-22" }
+      edit-in-browser: { grade: partly, reason: "Overleaf, with an account.", source: "https://docs.overleaf.com/getting-started/creating-an-account/getting-started-faq", read: "2026-12-22" }
+      one-file: { grade: partly, reason: "A PDF to read; you edit the `.tex`.", source: "https://www.learnlatex.org/en/lesson-01", read: "2026-12-22" }
+      jats-export: { grade: partly, reason: "Through LaTeXML or Pandoc.", source: "https://math.nist.gov/~BMiller/LaTeXML/", read: "2026-12-22" }
+      import: { grade: partly, reason: "Through Pandoc.", source: "https://pandoc.org/MANUAL.html", read: "2026-12-22" }
+      run-code: { grade: partly, reason: "Through PythonTeX or knitr.", source: "https://ctan.org/pkg/pythontex", read: "2026-12-22" }
+      open-source: { grade: yes, reason: "LPPL, approved as open source.", source: "https://www.latex-project.org/about/", read: "2026-12-22" }
+
+  - name: Word
+    version: "Word in Microsoft 365, version 2611 (paid)"
+    cells:
+      plain-text: { grade: no, reason: "A `.docx` is a zipped file; you edit it in Word.", source: "https://support.microsoft.com/en-US/Office/vba/open-xml-formats-and-file-name-extensions", read: "2026-12-22" }
+      cross-references: { grade: yes, reason: "In the desktop app, captions and cross-reference fields; not in Word for the web.", source: "https://support.microsoft.com/en-us/word/create-a-cross-reference", read: "2026-12-22" }
+      citation-styles: { grade: partly, reason: "Its own list of sources, in a few styles such as APA, Chicago, IEEE and MLA. Microsoft documents no BibTeX or CSL.", source: "https://support.microsoft.com/en-us/word/add-citations-in-a-word-document", read: "2026-12-22" }
+      equation-numbers: { grade: yes, reason: "In the desktop app, you type an equation in UnicodeMath, or in LaTeX with Microsoft 365. A number comes from a caption.", source: "https://support.microsoft.com/en-us/office/linear-format-equations-using-unicodemath-and-latex-in-word-2e00618d-b1fd-49d8-8cb4-8d17f25754f8", read: "2026-12-22" }
+      theorems: { grade: no, reason: "None.", source: "https://learn.microsoft.com/en-us/office/vba/api/word.captionlabels", read: "2026-12-22" }
+      books-websites: { grade: yes, reason: "In the desktop app, a master document gathers many documents into one. Word makes no website.", source: "https://learn.microsoft.com/en-us/office/vba/api/word.subdocuments.addfromfile", read: "2026-12-22" }
+      web-page: { grade: yes, reason: "In the desktop app (the how-to page is retired); not in Word for the web.", source: "https://learn.microsoft.com/en-us/office/vba/api/word.wdsaveformat", read: "2026-12-22" }
+      pdf: { grade: yes, reason: "Word saves a document as a PDF.", source: "https://support.microsoft.com/en-us/office/save-or-convert-to-pdf-d85416c5-7d77-4fd6-a216-6f4bf7c7c110", read: "2026-12-22" }
+      edit-in-browser: { grade: partly, reason: "Word for the web, with a Microsoft account; people with an edit link need none.", source: "https://support.microsoft.com/en-us/office/share-access-to-a-file-with-no-sign-in-necessary-8d0dc009-4207-4a91-b051-356948579732", read: "2026-12-22" }
+      one-file: { grade: partly, reason: "One `.docx`, but it opens in Word, not in a browser.", source: "https://support.microsoft.com/office/what-s-the-difference-between-a-paid-microsoft-365-subscription-and-the-free-web-apps-7c813f33-d3bf-4e5b-9b92-dcab8ae910d2", read: "2026-12-22" }
+      jats-export: { grade: partly, reason: "Through Pandoc.", source: "https://pandoc.org/MANUAL.html", read: "2026-12-22" }
+      import: { grade: partly, reason: "Word opens ODT, RTF, HTML and text files. Microsoft documents no LaTeX or Markdown.", source: "https://learn.microsoft.com/en-us/office/vba/api/word.wdopenformat", read: "2026-12-22" }
+      run-code: { grade: no, reason: "Microsoft documents no way to run code and show its result in the text; a macro only runs commands.", source: "https://support.microsoft.com/en-us/office/create-or-run-a-macro-c6b99036-905c-49a6-818a-dfb98b7c3c9c", read: "2026-12-22" }
+      open-source: { grade: no, reason: "Closed; the desktop app is paid.", source: "https://support.microsoft.com/office/what-s-the-difference-between-a-paid-microsoft-365-subscription-and-the-free-web-apps-7c813f33-d3bf-4e5b-9b92-dcab8ae910d2", read: "2026-12-22" }
+
+  - name: Stencila
+    version: "Stencila 2.19.0"
+    cells:
+      plain-text: { grade: yes, reason: "You write Stencila Markdown (`.smd`).", source: "https://stencila.io/docs/formats/smd/", read: "2026-12-22" }
+      cross-references: { grade: partly, reason: "Figures and tables are numbered, but you type the reference and its number yourself.", source: "https://stencila.io/docs/documents/figures/", read: "2026-12-22" }
+      citation-styles: { grade: partly, reason: "Any CSL style, but the docs do not say how to cite or where the bibliography goes.", source: "https://stencila.io/docs/themes/tokens/nodes/citations/", read: "2026-12-22" }
+      equation-numbers: { grade: yes, reason: "TeX, AsciiMath or MathML; the examples show numbers.", source: "https://stencila.io/docs/documents/math/", read: "2026-12-22" }
+      theorems: { grade: partly, reason: "Its schema has theorem, lemma and proof types, but no definition type. The author's guide does not show them, and you type the label.", source: "https://stencila.io/docs/schema/claim-type/", read: "2026-12-22" }
+      books-websites: { grade: yes, reason: "Websites; no book.", source: "https://stencila.io/docs/sites/configuration/", read: "2026-12-22" }
+      web-page: { grade: partly, reason: "Websites are a main output, but its documentation calls the HTML format alpha.", source: "https://stencila.io/docs/formats/html/", read: "2026-12-22" }
+      pdf: { grade: partly, reason: "Its documentation calls PDF beta. It needs a headless browser or LaTeX.", source: "https://stencila.io/docs/formats/pdf/", read: "2026-12-22" }
+      edit-in-browser: { grade: no, reason: "There is no editor in the browser. Readers of a site on Stencila Cloud can comment or suggest changes, by default after they connect a GitHub account.", source: "https://stencila.io/docs/config/site/reviews/", read: "2026-12-22" }
+      one-file: { grade: partly, reason: "A PDF or Word file to read; you edit the `.smd`.", source: "https://stencila.io/docs/formats/pdf/", read: "2026-12-22" }
+      jats-export: { grade: yes, reason: "Converts both ways; drops runnable code.", source: "https://stencila.io/docs/formats/jats/", read: "2026-12-22" }
+      import: { grade: partly, reason: "Markdown, MyST, notebooks and JATS. Its documentation calls Quarto and Word import beta; Word goes through Pandoc, and LaTeX is limited.", source: "https://stencila.io/docs/formats/", read: "2026-12-22" }
+      run-code: { grade: yes, reason: "You add `exec` to a code block, and Stencila runs it.", source: "https://stencila.io/docs/documents/execution/", read: "2026-12-22" }
+      open-source: { grade: yes, reason: "Apache-2.0. You can host a site yourself; publishing to Stencila Cloud and reader comments need an account.", source: "https://raw.githubusercontent.com/stencila/stencila/main/LICENSE", read: "2026-12-22" }
