@@ -45025,6 +45025,23 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "quarto-cell-caption-code",
+          "from": "CellCaptionCode",
+          "example": "```{r}\n#| label: fig-probe\n#| fig-cap: !expr paste(\"A\", \"probe\")\nplot(1)\n```",
+          "disposition": "none",
+          "message": "A caption written as R code is not run, so its figure has a number and no caption.",
+          "limit": "language",
+          "note": "One line for each cell, naming it and the line its caption is written on, its header's or its option line's: \"…: `fig-probe` (line 5).\" A cell with no label is named by its line alone. The figure is the figure row's (`quarto-cell-fig`; in an `.Rmd`, `bookdown-figure-chunk`), and the code stays among the cell's kept options, so that an export writes it back. A cell that makes no figure, because it has no figure's label in a `.qmd` or its options say that no picture is shown, has no such line.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CellCaptionCode",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "quarto-callout-note",
           "from": "Div.callout-note",
           "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
@@ -50249,6 +50266,24 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "quarto",
         },
         {
+          "id": "quarto-cell-caption-code",
+          "from": "CellCaptionCode",
+          "example": "```{r}\n#| label: fig-probe\n#| fig-cap: !expr paste(\"A\", \"probe\")\nplot(1)\n```",
+          "disposition": "none",
+          "message": "A caption written as R code is not run, so its figure has a number and no caption.",
+          "limit": "language",
+          "note": "One line for each cell, naming it and the line its caption is written on, its header's or its option line's: \"…: `fig-probe` (line 5).\" A cell with no label is named by its line alone. The figure is the figure row's (`quarto-cell-fig`; in an `.Rmd`, `bookdown-figure-chunk`), and the code stays among the cell's kept options, so that an export writes it back. A cell that makes no figure, because it has no figure's label in a `.qmd` or its options say that no picture is shown, has no such line.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "CellCaptionCode",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "quarto",
+        },
+        {
           "id": "quarto-callout-note",
           "from": "Div.callout-note",
           "variant": "with no settings for its looks, and no classes or attributes but its own and `title=`",
@@ -51846,23 +51881,6 @@ export const INTERCHANGE = deepFreeze({
                   "op": "present",
                 },
               ],
-            },
-          },
-        },
-        {
-          "id": "bookdown-caption-code",
-          "from": "CellCaptionCode",
-          "example": "```{r probe, fig.cap=paste(\"A\", \"probe\")}\nplot(1)\n```",
-          "disposition": "none",
-          "message": "A caption written as R code is not run, so its figure has a number and no caption.",
-          "limit": "language",
-          "note": "One line for each chunk, naming it and the line its caption is written on, its header's or its option line's: \"…: `probe` (line 3).\" A chunk with no label is named by its line alone. The figure is `bookdown-figure-chunk`'s, and the code stays among the chunk's kept options, so that an export writes it back. A chunk whose options say that no picture is shown makes no figure, and has no such line.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "CellCaptionCode",
-              "classes": [],
-              "attrs": [],
             },
           },
         },

@@ -981,6 +981,23 @@ import:
     message: A cell's option lines could not be read as YAML, and stay in its code.
     note: "One line for each thing YAML said, with the lines it named: \"A cell's option lines could not be read as YAML, and stay in its code: unexpected end of the stream within a double quoted scalar (line 9).\" Quarto stops there, naming the same line; the import keeps the cell as a listing of its lines and reads none of its options."
 
+  # A figure cell's caption written as R code (ruled 2026-12-22, reply 61 for an `.Rmd`, reply 62 for a `.qmd`; #883, #888):
+  # the import runs no code, so the figure has its number and no caption. The import, finding the cell in the file, writes
+  # an entry of it, at the line its caption is written on, for each cell the figure row of the table it reads by makes a
+  # figure of. The R Markdown table inherits this row.
+  - id: quarto-cell-caption-code
+    from: CellCaptionCode
+    example: |-
+      ```{r}
+      #| label: fig-probe
+      #| fig-cap: !expr paste("A", "probe")
+      plot(1)
+      ```
+    disposition: none
+    message: A caption written as R code is not run, so its figure has a number and no caption.
+    limit: language
+    note: "One line for each cell, naming it and the line its caption is written on, its header's or its option line's: \"…: `fig-probe` (line 5).\" A cell with no label is named by its line alone. The figure is the figure row's (`quarto-cell-fig`; in an `.Rmd`, `bookdown-figure-chunk`), and the code stays among the cell's kept options, so that an export writes it back. A cell that makes no figure, because it has no figure's label in a `.qmd` or its options say that no picture is shown, has no such line."
+
   # ── Callouts (#820, ruled 2026-12-17) ─────────────────────────────────────────────────────────────────
   # A callout is an aside with its kind and its title, labelled or not. Its title is `title=`, or else a heading that is
   # its first block, taken in; with neither it has none (Quarto's word is not put in). A labelled one is numbered by its

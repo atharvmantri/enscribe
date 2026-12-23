@@ -562,11 +562,12 @@ const readMarkdown = (text) => (_ast?.markdown && Object.hasOwn(_ast.markdown, t
 /**
  * The entries of the log for a tree's cells, each cell found in the author's file by its code (`placesOf`): for a cell
  * whose option lines YAML cannot read ("Code cells"), what YAML said, at the line it names; and, for a table that reads
- * them (`read`, the kinds its rows read), for each chunk bookdown's row makes a figure of whose caption is R code ("A
- * caption written as R code"; #883), the chunk's label, at the line its caption is written on: its header's, the line
+ * them (`table`, by its name), for each cell the table's figure rows make a figure of whose caption is R code ("A caption
+ * written as R code"; #883, #888), the cell's label, at the line its caption is written on: its header's, the line
  * before its code, or its option line's.
  */
-function cellEntries(tree, placesOf, read) {
+function cellEntries(tree, placesOf, table) {
+  const read = rowKindsOf(table);
   const cells = [...pandocNodes({ blocks: tree.blocks ?? [] })].map(({ node }) => node).filter(isCell);
   const placeOf = placesOf(cells.map((n) => n.c[1]));
   const entries = [];
@@ -574,7 +575,7 @@ function cellEntries(tree, placesOf, read) {
     const where = placeOf(n.c[1]);
     const { unread } = cellLineOptions(classesOf(n)[0] ?? '', n.c[1]);
     if (unread) entries.push({ type: 'QuartoCellOptionsUnread', contents: unread.reason, ...(where.line === undefined ? {} : { line: where.line + unread.line }) });
-    if (!read.has('CellCaptionCode') || !CASES['bookdown-figure-chunk'](n)) continue;
+    if (!read.has('CellCaptionCode') || !chunkMakesFigure(n, PANDOC_TABLES[table])) continue;
     const cell = cellOptions(n);
     const code = captionCode(cell);
     if (code === null) continue;
@@ -640,7 +641,7 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
   // Of a file the Quarto reader read (it hands on its options): the Markdown written in its attributes, and its cells'
   // option lines that YAML cannot read, each said at its line ("Code cells").
   const quarto = readerOptions !== null && readerFile !== null;
-  if (quarto) tree.log = [...(tree.log ?? []), ...cellEntries(tree, placesOf, rowKindsOf(table))];
+  if (quarto) tree.log = [...(tree.log ?? []), ...cellEntries(tree, placesOf, table)];
   // The call loads the reader by its path, from the input's folder; one Pandoc found only in its own data folder it cannot
   // load: its texts keep their words, said once, and the LaTeX is read all the same.
   const loadable = quarto && existsSync(isAbsolute(readerFile) ? readerFile : join(folder, readerFile));
@@ -1361,8 +1362,8 @@ function equationLabel(n, at) {
   return m ? { id: m[1], list: sib, from, to: i } : null;
 }
 /** Whether a node meets the `from` of a row of the table the run reads by, as it is loaded: a decider reads it so, naming no kind. */
-function meetsRowFrom(id, n) {
-  const row = (_rows.rowsOf(n.t) ?? []).find((r) => r.id === id);
+function meetsRowFrom(id, n, rows = _rows) {
+  const row = (rows.rowsOf(n.t) ?? []).find((r) => r.id === id);
   return Boolean(row) && meetsSelector(row.selectors.from, pandocView(n));
 }
 /**
@@ -1519,8 +1520,11 @@ function chunkLabelOf(n) {
   const k = _unnamedChunks.get(n);
   return k ? `unnamed-chunk-${k}` : null;
 }
-/** Whether a chunk makes a figure: by bookdown's row (its `fig.cap`), or by Quarto's (a figure's label, #838). */
-const chunkMakesFigure = (n) => ['bookdown-figure-chunk', ...CHUNK_FIGURE_ROWS].some((id) => meetsRowFrom(id, n) && CASES[id](n));
+/**
+ * Whether a chunk makes a figure, by the figure rows of the run's table, or of the table `rows` (where the file is read):
+ * bookdown's (its caption), Quarto's (a figure's label, #740), and R Markdown's words for Quarto's (#838).
+ */
+const chunkMakesFigure = (n, rows = _rows) => ['bookdown-figure-chunk', ...CHUNK_FIGURE_ROWS].some((id) => meetsRowFrom(id, n, rows) && CASES[id](n));
 /** The rows that read a chunk labelled as a figure as the labelled block Quarto would have round it: Quarto's, and R Markdown's own words for it. */
 const CHUNK_FIGURE_ROWS = ['quarto-cell-fig', 'rmarkdown-cell-fig'];
 /** Whether a chunk's options give a caption, as words or as R code (`fig-cap` and `fig.cap` are one option). */
@@ -1536,16 +1540,18 @@ function captionCode(cell) {
   return code !== undefined && rString(code) === null ? 'header' : null;
 }
 /**
- * Whether a chunk's options say that no picture is shown (Ariel's addition to reply 61, #883): `eval` or `include` false
- * (`FALSE` or `F` in its header, `false` in its option lines), or `fig.show` `hide`, the option line's winning, as knitr
- * reads them. knitr shows no plot of such a chunk. Whether the code of any other draws one, or how many, cannot be known
- * without running it.
+ * Whether a cell's options say that no picture is shown ("Whether a cell shows a picture"; Ariel's addition to reply 61,
+ * reply 62, #883, #888): `eval` or `include` false (`FALSE` or `F` in its header, `false` in its option lines), `fig.show`
+ * `hide`, or `fig.keep` `none`, the option line's winning, as knitr reads them. The one test the figure rows of both
+ * formats ask: knitr shows no plot of such a cell, and Quarto makes no figure of it. Whether the code of any other draws
+ * one, or how many, cannot be known without running it; `eval` given as numbers or as R code is read as showing one.
  */
 function showsNoPicture(cell) {
   const says = (name, inHeader, inLine) => (Object.hasOwn(cell.lines.values, name) ? inLine(cell.lines.values[name])
     : cell.header.options[name] !== undefined && inHeader(cell.header.options[name]));
   const no = (name) => says(name, (code) => code === 'FALSE' || code === 'F', (value) => value === false);
-  return no('eval') || no('include') || says('fig.show', (code) => rString(code) === 'hide', (value) => value === 'hide');
+  const is = (name, word) => says(name, (code) => rString(code) === word, (value) => value === word);
+  return no('eval') || no('include') || is('fig.show', 'hide') || is('fig.keep', 'none');
 }
 /** The labels of the chunks that stay listings: chunks of the table's `cell` row that no figure row takes. */
 function listingChunks() {
@@ -1772,7 +1778,8 @@ const CASES = {
   'bookdown-figure-chunk': (n) => { if (_listingOfCell.has(n)) return false; const cell = cellOptions(n); return hasCaption(cell) && !showsNoPicture(cell); },
   // The Quarto table's cell labelled by its own options (#740), as Quarto's cross-references name a figure and a table
   // (`fig-`, `tbl-`): the label is the cell's own option, which no row's `from` reads.
-  'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? ''),
+  // It is no figure where the cell's options say that no picture is shown, as Quarto makes none (reply 62, #888).
+  'quarto-cell-fig': (n) => !_listingOfCell.has(n) && /^fig-/.test(cellOptions(n).label ?? '') && !showsNoPicture(cellOptions(n)),
   // R Markdown's words for it: a figure only where bookdown's row makes one, by its caption (replies 60 and 61, #838, #883).
   'rmarkdown-cell-fig': (n) => CASES['quarto-cell-fig'](n) && CASES['bookdown-figure-chunk'](n),
   'quarto-cell-tbl': (n) => !_listingOfCell.has(n) && /^tbl-/.test(cellOptions(n).label ?? ''),
