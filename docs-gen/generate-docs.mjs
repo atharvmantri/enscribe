@@ -29,7 +29,7 @@
 //
 // What Enscribe does with each Markdown form is stated in the rows of packages/enscribe/src/core/markdown-forms.js
 // (notes/specs/idioms.md, "The rows"; NOT the element prose, which drifted — audit D1/D2): the chapter "What Markdown
-// works" reads them. MARKDOWN_IDIOMS below is still a copy of three of them, for the Registers lists.
+// works" and each element's "Markdown:" line in the Registers lists read them.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 // The disposition tables (#491, notes/specs/interchange.md): the "What translates" page and the
@@ -45,8 +45,9 @@ import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } f
 import { CONFIG_OPTIONS_DOC, CONFIG_FAMILIES, CONFIG_WILDCARD_DOC } from '@enscribejs/enscribe/interpreter/lib/config-options-doc';
 import { MATH_ENVIRONMENTS, MATH_ENVIRONMENT_TAGS, DEFAULT_MATH_ENVIRONMENT } from '@enscribejs/enscribe/core/math-environments';
 import { DEFAULT_PREFIXES } from '@enscribejs/enscribe/core/xref-prefixes';
-// What Enscribe does with each Markdown form, for the chapter "What Markdown works" (#817).
-import { MARKDOWN_FORMS } from '@enscribejs/enscribe/core/markdown-forms';
+// What Enscribe does with each Markdown form, for the chapter "What Markdown works" and the Registers lists (#817).
+import { MARKDOWN_FORMS, isIdiomRow, tagsOfRow } from '@enscribejs/enscribe/core/markdown-forms';
+import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 // The word that marks an example as Enscribe, for the page's colours (#17).
 import { ENSCRIBE_LANGUAGE } from '@enscribejs/enscribe/core/dsl-registry';
 import { PANDOC_KINDS, EXT_TO_TABLE, tableFor, EXT_TO_FORMAT, PANDOC_WRITERS } from '../packages/cli/src/pandoc-import.js';
@@ -80,9 +81,17 @@ const FAMILY_ORDER = [
   ['structural-scaffolding',   'Structural scaffolding',   'structural-scaffolding'],
 ];
 
-// Markdown idioms for the Registers lists: a copy of three of the rows of Markdown forms (core/markdown-forms.js:
-// bold, italic, strikethrough), kept by hand until the lists read the rows (found in markdown-works, #817).
-const MARKDOWN_IDIOMS = { b: '`**…**`', i: '`*…*` (or `_…_`)', s: '`~~…~~`' };
+// Each element's Markdown form, for its Registers list (idioms.md, "The rows"): the first row, in the table's order,
+// that the language reads as an idiom and whose examples the gate makes into that one tag. Its "You type" words are
+// the line.
+const MARKDOWN_FORM_OF = new Map();
+for (const row of MARKDOWN_FORMS.filter(isIdiomRow)) {
+  const tags = tagsOfRow(row, liftToCanonicalMdast);
+  if (tags.size === 1) {
+    const [tag] = tags;
+    if (!MARKDOWN_FORM_OF.has(tag)) MARKDOWN_FORM_OF.set(tag, row);
+  }
+}
 
 // A one-line family intro for each surface's chapter opener.
 const FAMILY_INTRO = {
@@ -267,10 +276,10 @@ const DOCS_EXAMPLE_LIBRARY = `<data>
 </library>
 </data>`;
 
-// The Registers list: canonical tag, markdown idiom (MARKDOWN_IDIOMS, above), aliases.
+// The Registers list: canonical tag, its Markdown form (MARKDOWN_FORM_OF, from the rows), aliases.
 function registersLines(name) {
   const lines = ['- Canonical: ' + code('<' + name + '>')];
-  if (MARKDOWN_IDIOMS[name]) lines.push('- Markdown: ' + MARKDOWN_IDIOMS[name]);
+  if (MARKDOWN_FORM_OF.has(name)) lines.push('- Markdown: ' + esc(MARKDOWN_FORM_OF.get(name).shown));
   for (const a of aliasesByCanonical[name] ?? []) lines.push('- Alias: ' + code('<' + a + '>'));
   return lines.join('\n');
 }
@@ -737,7 +746,7 @@ function ehtmlSection(name) {
     out += `*No kwargs or boolean flags.*\n\n`;
   }
   const produced = ['canonical ' + code('<' + name + '>')];
-  if (MARKDOWN_IDIOMS[name]) produced.push('markdown ' + MARKDOWN_IDIOMS[name]);
+  if (MARKDOWN_FORM_OF.has(name)) produced.push('markdown ' + esc(MARKDOWN_FORM_OF.get(name).shown));
   out += `Produced by: ${produced.join(', ')}.\n\n`;
   const ex = elementExamples(name, 'eh');
   if (ex) out += `<sub-section | Examples>\n\n` + ex;
@@ -750,7 +759,7 @@ function guideSection(name) {
   const el = VOCABULARY[name];
   let out = `<section #ag-${name} | ${taughtTitle(name)}>\n\n`;
   out += `Compiles to eHTML ${code('<' + (el.html_output?.element ?? name) + '>')}`;
-  if (MARKDOWN_IDIOMS[name]) out += `; markdown ${MARKDOWN_IDIOMS[name]}`;
+  if (MARKDOWN_FORM_OF.has(name)) out += `; markdown ${esc(MARKDOWN_FORM_OF.get(name).shown)}`;
   out += `.\n\n`;
   const exs = el.shorthand_examples ?? [];
   if (exs.length) out += exampleBlock(`ag-${name}-1`, exs[0].source, exs[0].notes);

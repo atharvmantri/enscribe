@@ -382,7 +382,7 @@ Produced by: canonical <`<nav-group>`>.
 | `+numbered` / `-numbered` | flag | default on | Whether this section participates in heading numbering. |
 </table>
 
-Produced by: canonical <`<section>`>.
+Produced by: canonical <`<section>`>, markdown <`# A heading`>.
 
 <## Examples ##>
 
@@ -445,7 +445,7 @@ Sub-section content.
 | `+numbered` / `-numbered` | flag | default on | Whether this sub-section participates in heading numbering. |
 </table>
 
-Produced by: canonical <`<sub-section>`>.
+Produced by: canonical <`<sub-section>`>, markdown <`## A smaller heading`>.
 
 <## Examples ##>
 
@@ -498,7 +498,7 @@ Sub-section content.
 | `+numbered` / `-numbered` | flag | default on | Whether this sub-sub-section participates in heading numbering. |
 </table>
 
-Produced by: canonical <`<sub-sub-section>`>.
+Produced by: canonical <`<sub-sub-section>`>, markdown <`### A third heading`>.
 
 <## Examples ##>
 

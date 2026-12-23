@@ -95,9 +95,10 @@ export const MARKDOWN_FORMS = Object.freeze([
   row({ id: 'address', from: 'GitHub', type: ['See https://example.com today.', 'See www.example.com today.', 'Write to me@example.com today.'],
     shown: '`https://example.com`, `www.example.com` or `me@example.com` in a sentence', happens: 'works',
     becomes: ['a'], says: 'a link' }),
-  row({ id: 'math', from: 'Pandoc', type: ['Energy $E = mc^2$ here.', '$$\nE = mc^2\n$$'],
-    shown: '`$E = mc^2$`, and `$$` on lines of their own', happens: 'works', becomes: ['inline-math', 'display-math'],
-    says: 'mathematics, in the line and on its own' }),
+  row({ id: 'math-inline', from: 'Pandoc', type: 'Energy $E = mc^2$ here.', shown: '`$E = mc^2$`', happens: 'works',
+    becomes: ['inline-math'], says: 'mathematics in the line' }),
+  row({ id: 'math-display', from: 'Pandoc', type: '$$\nE = mc^2\n$$', shown: '`$$` on lines of their own, the formula between',
+    happens: 'works', becomes: ['display-math'], says: 'mathematics on a line of its own' }),
   row({ id: 'typography', from: 'Pandoc', type: '"Quoted" -- and --- dashes...', shown: '`"Quoted"`, `--`, `---`, `...`',
     happens: 'works', shows: ['“Quoted” – and — dashes…'], says: 'curly quotes, an en dash, an em dash, an ellipsis' }),
   row({ id: 'html-tags-enscribe-has', from: 'HTML',
@@ -194,6 +195,34 @@ export const MARKDOWN_FORMS = Object.freeze([
   row({ id: 'html-break', from: 'HTML', type: ['One<br>two.', 'One<br />two.'], shown: '`<br>` or `<br />`', happens: 'as-typed',
     warns: ['unknown-tag'], says: 'shown as typed, with the warning that `br` is no tag', ruled: 481 }),
 ]);
+
+/**
+ * Whether a row is one of the Markdown forms the language reads (an idiom): it works, it is written in Markdown (not an
+ * HTML tag typed in it), and no ruling is about to change it. The coverage counts its tags, and the vocabulary's
+ * Registers lists name it (notes/specs/idioms.md, "The rows").
+ */
+export const isIdiomRow = (row) => row.happens === 'works' && row.from !== 'HTML' && !row.ruled;
+
+/**
+ * The tags of the vocabulary the gate makes of a row's examples, each read as a file holds it (ending with a line
+ * end). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and the docs
+ * generator ask it with the engine's, and so cannot disagree.
+ *
+ * @param {object} row - a row of MARKDOWN_FORMS
+ * @param {(source: string) => import('mdast').Root} lift - the gate's lift (liftToCanonicalMdast)
+ * @returns {Set<string>}
+ */
+export function tagsOfRow(row, lift) {
+  const tags = new Set();
+  for (const example of row.type) {
+    (function walk(node) {
+      if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) tags.add(node.tagname);
+      for (const child of node.children ?? []) walk(child);
+      if (Array.isArray(node.content)) for (const child of node.content) walk(child);
+    })(lift(example.endsWith('\n') ? example : `${example}\n`));
+  }
+  return tags;
+}
 
 // ── The tips (#817; notes/specs/idioms.md, "What the run says where a form is not read") ──────────────────
 //

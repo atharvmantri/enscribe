@@ -1704,12 +1704,12 @@
       "tagname": "a"
     },
     {
-      "bare": "math",
-      "tagname": "display-math"
+      "bare": "math-inline",
+      "tagname": "inline-math"
     },
     {
-      "bare": "math",
-      "tagname": "inline-math"
+      "bare": "math-display",
+      "tagname": "display-math"
     }
   ]
 }

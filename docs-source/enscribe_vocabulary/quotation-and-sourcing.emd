@@ -10,6 +10,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<a>`>
+<li> Markdown: <`https://example.com`>, <`www.example.com`> or <`me@example.com`> in a sentence
 </list>
 
 <code #code:sh-a-1 language=enscribe>

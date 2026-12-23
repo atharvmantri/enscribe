@@ -17,7 +17,7 @@ authoring path.>
 
 <# #ag-code-block | <`<code-block>`> #>
 
-Compiles to eHTML <`<code-block>`>.
+Compiles to eHTML <`<code-block>`>; markdown <inline-code>```</inline-code> or <`~~~`> on lines of their own, with or without a language.
 
 <code #code:ag-code-block-1 language=enscribe>
 <``` python | print("hello, world") ```>
@@ -35,7 +35,7 @@ whitespace in code is significant and visible to the reader. (#327)>
 
 <# #ag-inline-code | <`<inline-code>`> #>
 
-Compiles to eHTML <`<inline-code>`>.
+Compiles to eHTML <`<inline-code>`>; markdown <inline-code>`code`</inline-code>, or <inline-code>``a ` b``</inline-code> for code that holds a backtick.
 
 <code #code:ag-inline-code-1 language=enscribe>
 Assign with <` x = 1 `> at the top of the function.

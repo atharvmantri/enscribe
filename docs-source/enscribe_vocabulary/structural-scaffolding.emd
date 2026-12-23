@@ -419,6 +419,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<section>`>
+<li> Markdown: <`# A heading`>
 </list>
 
 <``` #code:sh-section-1 enscribe |
@@ -486,6 +487,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<sub-section>`>
+<li> Markdown: <`## A smaller heading`>
 </list>
 
 <``` #code:sh-sub-section-1 enscribe |
@@ -543,6 +545,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<sub-sub-section>`>
+<li> Markdown: <`### A third heading`>
 </list>
 
 <``` #code:sh-sub-sub-section-1 enscribe |

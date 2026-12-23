@@ -125,7 +125,7 @@ Compiles to eHTML <`<nav-group>`>.
 
 <# #ag-section | <`<section>`> #>
 
-Compiles to eHTML <`<section>`>.
+Compiles to eHTML <`<section>`>; markdown <`# A heading`>.
 
 <``` #code:ag-section-1 enscribe |
 <section | Introduction>
@@ -139,7 +139,7 @@ The paper begins here.
 
 <# #ag-sub-section | <`<sub-section>`> #>
 
-Compiles to eHTML <`<sub-section>`>.
+Compiles to eHTML <`<sub-section>`>; markdown <`## A smaller heading`>.
 
 <``` #code:ag-sub-section-1 enscribe |
 <sub-section | Quantitative analysis>
@@ -153,7 +153,7 @@ Sub-section content.
 
 <# #ag-sub-sub-section | <`<sub-sub-section>`> #>
 
-Compiles to eHTML <`<sub-sub-section>`>.
+Compiles to eHTML <`<sub-sub-section>`>; markdown <`### A third heading`>.
 
 <``` #code:ag-sub-sub-section-1 enscribe |
 <sub-sub-section | Regression analysis>

@@ -21,8 +21,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { VOCABULARY } from '@enscribejs/ehtml';
-import { MARKDOWN_FORMS } from '../../src/core/markdown-forms.js';
+import { MARKDOWN_FORMS, isIdiomRow, tagsOfRow } from '../../src/core/markdown-forms.js';
 import { liftToCanonicalMdast } from '../../src/interpreter/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -146,23 +145,14 @@ function parseForms(text) {
 }
 
 // ── the rows of Markdown forms: IDIOMS (a form that works → the tag the gate makes of it) ─────────────────
-// A row that works, written in Markdown (not an HTML tag) and not ruled to change (#480, #481): each of its examples
-// is read by the gate's lift, and every tag of the vocabulary it makes is an idiom of the row. A form the gate passes
+// A row the language reads as an idiom (isIdiomRow: it works, is written in Markdown, is not ruled to change), and the
+// tags of the vocabulary the gate's lift makes of its examples (tagsOfRow): each is an idiom of the row. A form the gate passes
 // as Markdown's own node (a quotation, a list) makes no tag yet, so it is no idiom (idioms.md, "Not every markdown
 // construct is lifted at the gate yet").
 function idiomsFromRows() {
   const idioms = [];
-  for (const row of MARKDOWN_FORMS) {
-    if (row.happens !== 'works' || row.from === 'HTML' || row.ruled) continue;
-    const tags = new Set();
-    for (const example of row.type) {
-      (function walk(node) {
-        if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) tags.add(node.tagname);
-        for (const child of node.children ?? []) walk(child);
-        if (Array.isArray(node.content)) for (const child of node.content) walk(child);
-      })(liftToCanonicalMdast(example.endsWith('\n') ? example : `${example}\n`));
-    }
-    for (const tagname of [...tags].sort()) idioms.push({ bare: row.id, tagname });
+  for (const row of MARKDOWN_FORMS.filter(isIdiomRow)) {
+    for (const tagname of [...tagsOfRow(row, liftToCanonicalMdast)].sort()) idioms.push({ bare: row.id, tagname });
   }
   return idioms;
 }

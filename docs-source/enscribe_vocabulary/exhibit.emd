@@ -494,6 +494,7 @@ Registers:
 
 <list>
 <li> Canonical: <`<table>`>
+<li> Markdown: rows between bars, with a line of dashes under the first
 </list>
 
 <``` #code:sh-table-1 enscribe |
