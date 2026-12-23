@@ -128,9 +128,10 @@ ${fragment}
  * generate-and-check — no staleness gap, one render path, no drift.
  *
  * @param {string} emdPath - Absolute path to the .emd file.
+ * @param {Function} [build] - makes the pipeline from the options (the link's test gives one that links every node).
  * @returns {string} the full wrapped HTML document.
  */
-export function renderFixtureHtml(emdPath) {
+export function renderFixtureHtml(emdPath, build = buildEnscribePipeline) {
   const src = readFileSync(emdPath, 'utf8');
   const name = basename(emdPath, '.emd');
 
@@ -151,7 +152,7 @@ export function renderFixtureHtml(emdPath) {
     interpreterOptions.toc = true;
   }
 
-  const processor = buildEnscribePipeline(interpreterOptions);
+  const processor = build(interpreterOptions);
 
   // A master document is assembled before rendering: its `src` structure children
   // (`<section src>` / `<chapter src>` / …) are resolved against the master's own
@@ -199,21 +200,22 @@ function findEmd(dir) {
  * fixtures + the master-book separate pages; excludes the live shell (a mount template,
  * not rendered document content).
  *
+ * @param {Function} [build] - makes the pipeline from the options (see renderFixtureHtml).
  * @returns {Array<{ relPath: string, html: string }>} relPath is relative to FIXTURES_DIR.
  */
-export function renderAllFixtures() {
+export function renderAllFixtures(build = buildEnscribePipeline) {
   const emdFiles = findEmd(FIXTURES_DIR).sort();
   // A master's `src` structure children are consumed by assembly and get no standalone
   // golden; compute that skip set from the masters themselves.
   const consumed = consumedChildren(emdFiles);
   const out = [];
   for (const emdPath of emdFiles.filter((p) => !consumed.has(p))) {
-    out.push({ relPath: relative(FIXTURES_DIR, join(dirname(emdPath), `${basename(emdPath, '.emd')}.html`)), html: renderFixtureHtml(emdPath) });
+    out.push({ relPath: relative(FIXTURES_DIR, join(dirname(emdPath), `${basename(emdPath, '.emd')}.html`)), html: renderFixtureHtml(emdPath, build) });
   }
   // P1 (#205): the static separate-pages book — the same publishBookPages the CLI `build`
   // (book default) uses. Each page is a standalone rendered document.
   const bookDir = join(FIXTURES_DIR, 'master-book');
-  const proc = buildEnscribePipeline({ assetsDir: join(FIXTURES_DIR, 'assets') });
+  const proc = build({ assetsDir: join(FIXTURES_DIR, 'assets') });
   const file = new VFile({ path: 'master-book.emd' });
   const tree = assembleMasterDocument({
     source: readFileSync(join(bookDir, 'master-book.emd'), 'utf8'),

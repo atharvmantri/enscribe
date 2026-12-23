@@ -55,6 +55,7 @@ import { findOrCreateBackMatter } from '../lib/back-matter.js'; // #264: shared 
 import { resolveConfigEnum } from '../lib/config-helpers.js';
 import { isBookRegionTag } from '../lib/book-regions.js';
 import { notePlacement } from './notes.js';
+import { carryLink } from '../../core/emd-from.js';
 
 
 // ─── Top-level collection-unit helpers ────────────────────────────────────────
@@ -410,7 +411,7 @@ export function enscribeNotePlacement() {
           content: items,
         });
         if (at) {
-          at.parent.splice(at.index, 1, list);
+          at.parent.splice(at.index, 1, ...carryLink(at.parent[at.index], [list]));   // the list carries its tag's link
         } else {
           if (!Array.isArray(unit.content)) unit.content = [];
           unit.content.push(list);
@@ -435,7 +436,7 @@ export function enscribeNotePlacement() {
         content: items,
       });
       if (docMarker) {
-        docMarker.parent.splice(docMarker.index, 1, noteList);
+        docMarker.parent.splice(docMarker.index, 1, ...carryLink(docMarker.parent[docMarker.index], [noteList]));
       } else {
         const back = findOrCreateBackMatter(tree.children);
         if (back) {

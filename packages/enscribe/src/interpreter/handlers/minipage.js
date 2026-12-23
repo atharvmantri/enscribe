@@ -65,6 +65,7 @@ export function minipageHandler(state, node, vocab) {
   const wrapperProps = aggregateHtmlProps(mapAttributes(node, vocab, 'html', htmlEmit));
 
   return renderFrameable({
+    node,
     kind: 'minipage',
     bodyHast,
     wrapperEl: 'figure',

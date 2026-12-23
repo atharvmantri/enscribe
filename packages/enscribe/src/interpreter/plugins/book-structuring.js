@@ -55,6 +55,7 @@ import { readConfigBool } from '../lib/config-helpers.js';   // #439: read the `
 import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES, isBodyBookPart } from '../lib/book-regions.js';
 import { BACK_MATTER_TAGS, takeOutConfiguration } from '../lib/back-matter.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
+import { markMadeFrom } from '../../core/emd-from.js';
 
 // The full BITS book-part-type set (book-front ∪ book-body ∪ book-back), used to validate
 // an author-supplied `<meta type=book-part book-part-type=…>` (#176). DERIVED from the vocab
@@ -504,7 +505,7 @@ export function enscribeBookStructuring() {
     if (bodyContent.length  > 0) regions.push(makeTag('book-body',  bodyContent));
     if (backContent.length  > 0) regions.push(makeTag('book-back',  backContent));
 
-    const book = makeTag('book', regions);
+    const book = markMadeFrom(makeTag('book', regions), tree);   // the root's link (ehtml-spelling.md, "The link")
     tree.children = [book, ...configuration];
   };
 }

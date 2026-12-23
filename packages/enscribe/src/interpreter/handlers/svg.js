@@ -72,6 +72,7 @@ export function svgHandler(state, node, vocab) {
   const wrapperProps = {};
 
   return renderFrameable({
+    node,
     kind: 'svg',
     bodyHast: [innerSvg],
     wrapperEl: 'figure',
