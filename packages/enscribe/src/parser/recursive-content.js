@@ -56,9 +56,11 @@
  * Without the option, attributes are left as they are.
  *
  * Option `leadingChildOf`: `(node) => child | null`, the child a tag's body may open with, read as the tag's content
- * attribute of that name (a table written in HTML opens with its `<caption>`, #515): taken out of the body and read the
- * same way, into `parts`. It is read from the tag's words, so it stands where the file has it (#524). The caller says
- * which tag and which child, as it says which attributes: no tag is named here.
+ * attribute of that name (every table opens with its `<caption>`; #515, #676): taken out of the body and read the same
+ * way, into `parts`. It is read from the tag's words, so it stands where the file has it (#524). An element has one
+ * child of each name: where its attribute already gave one, the child is taken out all the same, so the body holds
+ * only what the body is, and set aside (`setAside`), for the gate to flag and the writer to write back. The caller
+ * says which tag and which child, as it says which attributes: no tag is named here.
  *
  * @param {{ processor: import('unified').Processor, inlineTags?: ReadonlySet<string>, recover?: (tree: object, processor: import('unified').Processor) => void }} options
  * @returns {(tree: import('mdast').Root) => void}
@@ -67,7 +69,7 @@
 import { visit, SKIP } from 'unist-util-visit'
 import { phrasing } from 'mdast-util-phrasing'
 import { ENSCRIBE_STRICT_MODE } from '../core/file-data-keys.js'
-import { makeTag } from '../core/tag.js'
+import { makeTag, opensWithTag } from '../core/tag.js'
 import { placeIn, placesFrom, withoutPlaces } from '../core/content-places.js'
 
 const MAX_DEPTH = 10
@@ -115,11 +117,18 @@ function processNodes(subtree, processor, depth, flowTagnames, inlineTags, given
     if (node.contentHandler !== 'default') {
       // A body kept as written: what was read is carried beside it, and a body that may open with a child of a content
       // attribute's name (`leadingChildOf`) gives it up, read the same way. An element has one of each: with one read
-      // from its attribute, the one in its body is not taken, and the gate flags it (flagCaptionInside).
+      // from its attribute, the one taken from its body is set aside, not carried (recursive-content-spec.md, "One of
+      // each"): no walker finds what it holds, the page does not show it, the gate flags it, and `lower` writes it back.
       const child = depth < MAX_DEPTH ? given.leadingChildOf?.(node) ?? null : null
-      const leading = child && !read.some((tag) => tag.tagname === child)
-        ? takeLeadingChild(node, child, processor, depth, flowTagnames, inlineTags, given) : null
-      const carried = [...read, ...(leading ? [leading] : [])]
+      const before = typeof node.content === 'string' ? node.content : ''
+      const leading = child ? takeLeadingChild(node, child, processor, depth, flowTagnames, inlineTags, given) : null
+      const second = leading !== null && read.some((tag) => tag.tagname === child)
+      if (second) {
+        // Its words as the author wrote them, which `lower` writes back: the gate does not read a child no page shows.
+        leading.writtenAs = before.slice(0, before.length - node.content.length).trim()
+        node.setAside = [...(node.setAside ?? []), leading]
+      }
+      const carried = [...read, ...(leading && !second ? [leading] : [])]
       if (carried.length) node.parts = [...(node.parts ?? []), ...carried]
       return SKIP
     }
@@ -233,7 +242,7 @@ function readAsChild(child, source, processor, depth, flowTagnames, inlineTags, 
  * @returns {object|null} the child read, or null
  */
 function takeLeadingChild(node, child, processor, depth, flowTagnames, inlineTags, given) {
-  if (typeof node.content !== 'string' || !new RegExp(`^\\s*<${child}[\\s|>/]`).test(node.content)) return null
+  if (!opensWithTag(node.content, child)) return null
   const first = processor.parse(node.content).children?.[0]
   const tag = first?.type === 'enscribeTag' ? first
     : first?.type === 'paragraph' && first.children?.length === 1 && first.children[0].type === 'enscribeTag' ? first.children[0] : null

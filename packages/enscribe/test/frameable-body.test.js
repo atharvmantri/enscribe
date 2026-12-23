@@ -94,9 +94,11 @@ check('a <caption> at the start of a drawing is flagged in its caption, and warn
   if (!flagIn(page, 'figcaption')) throw new Error(`no flag in the drawing's caption: ${page}`);
   equal(insideWarnings(src).length, 1, 'one warning');
 });
-check('a <caption> at the start of a data table, a diagram and a minipage is flagged in its caption', () => {
+// A table takes the <caption> that opens its body as its caption (ruled 2026-12-22, #676; table.md, "Captions"); a
+// diagram and a minipage do not, until #676 is decided for them.
+check('a <caption> at the start of a diagram and a minipage is flagged in its caption; a data table\'s is its caption', () => {
   const table = body('<table #t1 csv |\n<caption | Csv cap>\na,b\n1,2\n>\n');
-  if (!flagIn(table, 'caption')) throw new Error(`no flag in the table's caption: ${table}`);
+  if (flagIn(table, 'caption') || !/<caption><table-label>Table 1\.<\/table-label> Csv cap<\/caption>/.test(table)) throw new Error(`the table's own caption, unflagged: ${table}`);
   const diagram = body('<diagram mermaid #d1>\n<caption | Diagram cap>\ngraph TD\n  A --> B\n</diagram>\n');
   if (!flagIn(diagram, 'figcaption')) throw new Error(`no flag in the diagram's caption: ${diagram}`);
   const minipage = body('<minipage #m1 |\n<caption | Mini cap>\nMini words.\n>\n');
@@ -109,11 +111,12 @@ check('a caption given as caption= still shows, with the flag after it', () => {
 check('a drawing with its caption given as caption= alone is not flagged', () => {
   equal(insideWarnings('<svg #s3 caption="Cap" | <circle r="4" />>\n').length, 0, 'no warning');
 });
-check('a table written in HTML keeps its own <caption>, unflagged; a Markdown table keeps only its own flag', () => {
+check('a table written in HTML and a Markdown table each keep their own <caption>, unflagged', () => {
   equal(insideWarnings('<table #t3 |\n<caption>HTML cap</caption>\n<tr><td>a</td></tr>\n>\n').length, 0, 'the HTML table: no warning');
   const md = '<table md #t4 |\n<caption | Md cap>\n| a | b |\n|---|---|\n| 1 | 2 |\n>\n';
   equal(insideWarnings(md).length, 0, 'the Markdown table: not this flag');
-  equal(run(md).messages.filter((m) => m.ruleId === 'content-beside-rows').length, 1, 'the Markdown table: its own flag');
+  equal(run(md).messages.filter((m) => m.ruleId === 'content-beside-rows').length, 0, 'the Markdown table: nothing beside its rows');
+  if (!/<caption><table-label>Table 1\.<\/table-label> Md cap<\/caption>/.test(body(md))) throw new Error(`the Markdown table's caption: ${body(md)}`);
 });
 
 if (failures.length) {

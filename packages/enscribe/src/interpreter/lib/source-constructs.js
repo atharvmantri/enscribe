@@ -137,8 +137,10 @@ export function sourceConstructs(tree, { read, example, fenceLanguage } = {}) {
     }
     for (const child of node.children ?? []) walk(child);
     if (Array.isArray(node.content)) for (const child of node.content) walk(child);
-    // What a tag whose body is kept as written carries beside it: a caption read from its setting, a table's <caption>.
+    // What a tag whose body is kept as written carries beside it: a caption read from its setting, a table's <caption>;
+    // and a second caption the reading set aside, which the page does not show but the source holds.
     if (Array.isArray(node.parts)) for (const child of node.parts) walk(child);
+    if (Array.isArray(node.setAside)) for (const child of node.setAside) walk(child);
   }
 
   /**

@@ -72,6 +72,8 @@ export async function run() {
     ['an escaped < begins nothing', 'A \\<b | x> b', []],
     // What the review found (each the parser's reading, by a probe of it).
     ['#810: an opening that ends its line inside a sentence holds the words up to its closer', 'This is the <em>\nimportant</em> point.', ['<em>', '</em>']],
+    ['#812: code in its long form in a tag\'s words, closed on its line: a > in it is code', 'Text<note | see <code>a > b</code> here> after.', ['<note |', '<code>', '</code>', '>']],
+    ['#812: a tag in backticks is quoted, so two footnotes on a line stay two', 'Text<note | The `<code>` element.> more<note | Close with `</code>`.> end.', ['<note |', '>', '<note |', '>']],
     ['an opening alone on its line ends at a closer that begins a line', '<aside>\nSome words.</aside>\n\nAfter.', ['<aside>']],
     ['in a quotation, a line\'s own > is the quotation\'s', '> A <b | bold\n> words> end', ['<b |', '>']],
     ['an opening over two lines of a quotation', '> A quote <cite @key, p. 3;\n> @other> ends.', ['<cite @key, p. 3;\n> @other>']],
@@ -107,7 +109,7 @@ export async function run() {
   ]) {
     assert.deepEqual(marks(text), want, what);
   }
-  console.log('PASS: source-constructs — 61 cases: each tag\'s opening and closer where the parse puts them');
+  console.log('PASS: source-constructs — 63 cases: each tag\'s opening and closer where the parse puts them');
 
   // ── Each part by its kind ──
   const OPENING = new Set(['bracket', 'tag-name', 'sign', 'id', 'class', 'flag', 'setting-name', 'setting-value', 'reference-key', 'format-word', 'address', 'bar']);
@@ -200,7 +202,10 @@ export async function run() {
     const rows = '<table md>\n    | a | b |\n    |---|---|\n</table>\n';
     assert.ok(parts(rows, new Set(['md-mark'])).includes('md-mark:|'), 'indented rows of a <table md> are a table\'s rows');
     assert.deepEqual(constructsOf(rows).filter((c) => WORDS.has(c.kind)).map((c) => c.kind), ['tag-words'], 'a <table md>\'s rows are words, not data');
-    console.log('PASS: source-constructs — what the review found: a tag with no content, a quotation\'s > under a tag, an opening across lines in a container, a fence with no closer, a <table md>\'s rows');
+    // A second caption the reading set aside (#676): the page does not show it, but the source holds it as a tag.
+    const twice = '<table csv caption="A">\n<caption | Set aside>\nx,y\n</table>\n';
+    assert.deepEqual(parts(twice, new Set(['tag-name', 'tag-words'])).filter((p) => /caption|Set aside/.test(p)), ['tag-name:caption', 'tag-words: Set aside'], 'a caption set aside is drawn as a tag');
+    console.log('PASS: source-constructs — what the review found: a tag with no content, a quotation\'s > under a tag, an opening across lines in a container, a fence with no closer, a <table md>\'s rows, a caption set aside');
   }
 
   // ── Inside a setting that is content: a tag's words (reply 34) ──

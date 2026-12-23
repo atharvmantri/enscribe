@@ -214,3 +214,16 @@ export function wordsOfLanguage(language) {
 export function getContentHandler(tagName) {
   return LANGUAGES.get(tagName) ?? 'default';
 }
+
+/**
+ * Whether a tag keeps its words as written: they are code, mathematics, data or another language, by its handler's
+ * entry in HANDLER_WORDS, not the author's own writing (a box's words are the author's own). Inside another tag's
+ * words such a tag's long form is read whole, to its own closer on its line (#812; shorthand-syntax.md, "Closing rules
+ * — Short form"): the tag finder and the grammar both ask here.
+ *
+ * @param {string} tagName - as written
+ * @returns {boolean}
+ */
+export function keepsWordsAsWritten(tagName) {
+  return HANDLER_WORDS.get(getContentHandler(tagName)).words !== 'words';
+}

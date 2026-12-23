@@ -76,6 +76,32 @@ refer to the table.
 it with "table 1", linked to the table.
 </list>
 
+You can also write the caption as a <`<caption>`> tag, first inside the table, with the rows after
+it:
+
+<``` #code:tb-caption-tag |
+<table md>
+<caption | Yield by crop, in tonnes per hectare>
+| Crop  | Yield |
+|-------|-------|
+| Wheat | 3.1   |
+</table>
+```>
+
+<minipage #mp:tb-caption-tag -numbered>
+<table md>
+<caption | Yield by crop, in tonnes per hectare>
+| Crop  | Yield |
+|-------|-------|
+| Wheat | 3.1   |
+</table>
+</minipage>
+
+The two ways give the same table, in every kind of table: Markdown, CSV, TSV, JSON, YAML and HTML.
+The <`<caption>`> tag suits a long caption, such as one of more than one paragraph. It must be the
+first thing in the table, on a line of its own. A table has one caption: if you write both, Enscribe
+shows the <`caption=`> one, and warns you that the <`<caption>`> tag is not shown.
+
 Enscribe numbers every table that has a label.
 
 To show a labelled table without a number, add the flag <`-numbered`>. A flag is a word in the tag
@@ -202,7 +228,17 @@ Here is the table that this example makes:
 
 <table src="@harvest" />
 
-A table that points to a dataset can have a caption, as any table can: write <`caption="…"`> on it.
+A table that points to a dataset can have a caption, as any table can. Write it on the table, with
+<`caption="…"`> or with a <`<caption>`> tag inside the table:
+
+<```
+<table src="@harvest">
+<caption | The harvest, by year>
+</table>
+```>
+
+A dataset holds only rows, so it cannot hold a caption. If a CSV or TSV dataset holds a
+<`<caption>`> tag, a table that uses it shows the tag as a row of data, and warns you.
 
 If no dataset has the name you wrote, Enscribe shows a warning on the page where the table would be.
 It shows the same warning in the terminal.
