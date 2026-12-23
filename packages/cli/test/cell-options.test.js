@@ -174,11 +174,16 @@ export function run_tests() {
     assert.match(said, new RegExp(`${LINE}: \`fig-flow\`\\.`), said);
     assert.match(emd, /<fig #fig:flow>/, emd);
   });
-  check('Quarto: the same text in a .qmd is read as before', true, () => {
+  // The same text in a `.qmd` (ruled 2026-12-22, reply 62, #888): the fig- cell whose caption is R code is said as in an
+  // `.Rmd`, and the fig- cell that shows no picture stays a listing, as Quarto makes no figure of it. A cell with a caption
+  // and no fig- label stays a listing, as ruled for #740: no figure, and no line.
+  check('Quarto: in a .qmd a fig- cell\'s caption written as R code is said, and a fig- cell that shows no picture stays a listing', true, () => {
     const { code, emd, said } = imported({ 'c.qmd': computed }, 'c.qmd');
     assert.equal(code, 0, said);
-    assert.ok(!said.includes(LINE), said);
-    assert.deepEqual([...emd.matchAll(/<fig #([^\s>]+)/g)].map((m) => m[1]), ['fig:three', 'fig:shy'], emd);
+    assert.match(said, new RegExp(`${LINE}: \`fig-three\` \\(line 11\\)\\.`), said);
+    assert.ok(!/`four`|`ev`|`fig-shy`|\(line 15\)/.test(said), said);
+    assert.deepEqual([...emd.matchAll(/<fig #([^\s>]+)/g)].map((m) => m[1]), ['fig:three'], emd);
+    assert.match(emd, /<fig #fig:three>[^]*?#\| fig-cap: !expr paste\("Computed", n\)/, emd);
   });
 
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);
