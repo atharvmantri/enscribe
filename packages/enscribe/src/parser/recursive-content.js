@@ -56,7 +56,8 @@
  * Without the option, attributes are left as they are.
  *
  * Option `leadingChildOf`: `(node) => child | null`, the child a tag's body may open with, read as the tag's content
- * attribute of that name (every table opens with its `<caption>`; #515, #676): taken out of the body and read the same
+ * attribute of that name (every exhibit whose body is kept as written opens with its `<caption>`; #515, #676): taken
+ * out of the body, whatever follows it on its line, and read the same
  * way, into `parts`. It is read from the tag's words, so it stands where the file has it (#524). An element has one
  * child of each name: where its attribute already gave one, the child is taken out all the same, so the body holds
  * only what the body is, and set aside (`setAside`), for the gate to flag and the writer to write back. The caller
@@ -235,20 +236,22 @@ function readAsChild(child, source, processor, depth, flowTagnames, inlineTags, 
 }
 
 /**
- * A body that opens with `child` gives it up (#515: a table written in HTML, its `<caption>`): it is read as that child
- * written as a child is, and leaves the body. It is read from the tag's words, so it stands where the file has it
- * (#524): moved into the frame of the tag's record, which then holds the rest of its words (placesFrom).
+ * A body that opens with `child` gives it up (#515, #676: an exhibit kept as written, its `<caption>`): it is read as
+ * that child written as a child is, and leaves the body. The child is the first thing in the body, a whole tag; what
+ * follows it on its line stays in the body (reply 12 to session 41: `<svg | <caption | A dot><circle r="4" />>`). It
+ * is read from the tag's words, so it stands where the file has it (#524): moved into the frame of the tag's record,
+ * which then holds the rest of its words (placesFrom).
  *
  * @returns {object|null} the child read, or null
  */
 function takeLeadingChild(node, child, processor, depth, flowTagnames, inlineTags, given) {
   if (!opensWithTag(node.content, child)) return null
   const first = processor.parse(node.content).children?.[0]
-  const tag = first?.type === 'enscribeTag' ? first
-    : first?.type === 'paragraph' && first.children?.length === 1 && first.children[0].type === 'enscribeTag' ? first.children[0] : null
+  // A tag on lines of its own is a block; one with more after it on its line opens a paragraph.
+  const tag = first?.type === 'paragraph' ? first.children?.[0] : first
   // Where the child ends in the tag's words (the parse counts its places in them).
-  const end = (first ?? tag)?.position?.end?.offset
-  if (!tag || tag.tagname !== child || typeof end !== 'number') return null
+  const end = tag?.position?.end?.offset
+  if (tag?.type !== 'enscribeTag' || tag.tagname !== child || typeof end !== 'number') return null
   if (node.contentPlaces) {
     placeIn([tag], node.contentPlaces)
     node.contentPlaces = placesFrom(node.contentPlaces, end)

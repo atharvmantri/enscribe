@@ -1,6 +1,8 @@
 // A table's caption written as the first thing in its body (ruled 2026-12-22, #676; packages/ehtml/elements/table.md,
-// "Captions"; dataset.md, "A dataset holds no caption"; recursive-content-spec.md, "A table" and "One of each";
-// frameable.md, "What a frameable holds beside its caption").
+// "Captions"; dataset.md, "A dataset holds no caption"; recursive-content-spec.md, "A body kept as written" and "One
+// of each"; frameable.md, "What a frameable holds beside its caption"). The caption is a whole <caption> tag, whatever
+// follows it on its line (reply 12 to session 41); the drawing's, the diagram's and the minipage's are tested in
+// exhibit-caption-first.test.js.
 //
 // Every table takes its caption from caption= or from a <caption> that opens its body: a table of data (CSV, TSV,
 // JSON, YAML), a Markdown table, and a table written in HTML. A table has one caption. A caption anywhere else is not
@@ -119,7 +121,7 @@ test('caption= alone still gives the caption', () => {
 
 // ── One caption ──────────────────────────────────────────────────────────────────────────────────────
 
-const TWO_CAPTIONS = '<table>: the <caption> in its body is not shown: caption= already gives the table its caption.';
+const TWO_CAPTIONS = '<table>: the <caption> in its body is not shown: caption= already gives its caption.';
 
 test('with caption=, the <caption> in the body is not shown and is said, once; the rows stay rows', () => {
   const r = render('<table csv #tab:a caption="From the attribute">\n<caption | From the child.<note | Not numbered.>>\nA,B\n1,2\n</table>\n');
@@ -144,7 +146,7 @@ test('one caption, in a Markdown table too', () => {
 
 // ── A caption below the first thing ─────────────────────────────────────────────────────────────────
 
-const lateCaption = (row) => `Table: the \`<caption>\` in row ${row} is a row of data. A caption comes first, on lines of its own.`;
+const lateCaption = (row) => `Table: the \`<caption>\` in row ${row} is a row of data. A caption comes first.`;
 
 for (const [word, sep] of [['csv', ','], ['tsv', '\t']]) {
   test(`${word}: a <caption> below the rows is a row of data, said once by its row and at its line, and not counted for its length`, () => {
@@ -188,13 +190,32 @@ test('src=, caption= and a <caption> in its words, with other words after it: bo
   saidTwice(r, 'Table: the table has a src= and words of its own: Enscribe shows the rows src= names, not the words. To give the table a caption, write `<caption | …>` first in its words, or `caption="…"`.');
 });
 
-test('a caption with data after it on its line is a row of data, said at its line; the rows below are counted from the next row', () => {
-  const r = render('<table csv #tab:a>\n<caption | Same line>,x\nA,B,C\n1,2,3\n</table>\n');
+// Reply 12 to session 41: the first thing in the body is the caption when it is a whole <caption> tag, whatever follows
+// it on its line; what follows is the first row. (It was a row of data, said at its line.)
+test('a caption with data after it on its line is the caption, and the rest of its line is the header row (reply 12)', () => {
+  const r = render('<table csv #tab:a>\n<caption | Yields>crop,yield\nWheat,3.1\n</table>\n');
   const t = r.tables[0];
-  assert.deepEqual(t.headers, ['<caption | Same line>', 'x'], 'it is the first row, kept as written');
+  assert.equal(t.caption, 'Table 1. Yields');
+  assert.deepEqual([t.headers, t.rows, t.flags], [['crop', 'yield'], [['Wheat', '3.1']], []]);
+  assert.deepEqual(captionAndTableMessages(r), []);
+  assert.equal(r.html, render('<table csv #tab:a caption="Yields">\ncrop,yield\nWheat,3.1\n</table>\n').html, 'the page of caption=');
+});
+
+test('the sign form on one line: the caption, then the rows, in CSV and in a Markdown table (reply 12)', () => {
+  const csv = render('<table csv #tab:a | <caption | Yields>crop,yield\nWheat,3.1>\n');
+  assert.deepEqual([csv.tables[0].caption, csv.tables[0].headers, csv.tables[0].rows], ['Table 1. Yields', ['crop', 'yield'], [['Wheat', '3.1']]]);
+  assert.deepEqual(captionAndTableMessages(csv), []);
+  const md = render('<table md #tab:a | <caption | In Markdown>| a | b |\n|---|---|\n| 1 | 2 |>\n');
+  assert.deepEqual([md.tables[0].caption, md.tables[0].headers, md.tables[0].rows], ['Table 1. In Markdown', ['a', 'b'], [['1', '2']]]);
+  assert.deepEqual(md.messages.filter((m) => /content beside|caption/.test(m.reason)), [], JSON.stringify(md.messages.map((m) => m.reason)));
+});
+
+test('a caption that is not a whole tag, first in the body, is a row of data, said at its line (reply 12)', () => {
+  const r = render('<table csv #tab:a>\n<caption is a word,2\nA,B\n</table>\n');
+  const t = r.tables[0];
   assert.equal(t.caption, 'Table 1.');
+  assert.deepEqual(t.headers, ['<caption is a word', '2'], 'the first row, kept as written');
   saidTwice(r, lateCaption(1), { line: TABLE_LINE + 1 });
-  assert.deepEqual(r.messages.filter((m) => /row \d+ has/.test(m.reason)), [], 'the rows below agree with each other');
 });
 
 test('a first row that begins with <caption, written in quotes, is a row, and nothing is said', () => {
@@ -207,7 +228,7 @@ test('a first row that begins with <caption, written in quotes, is a row, and no
 
 test('Markdown: a <caption> below the rows is content beside them, in words that say a caption comes first', () => {
   const r = render('<table md #tab:a>\n| a | b |\n|---|---|\n| 1 | 2 |\n\n<caption | Late>\n</table>\n');
-  const words = 'content beside the rows is not rendered — a <table md> holds one Markdown table (a caption comes first, on lines of its own)';
+  const words = 'content beside the rows is not rendered — a <table md> holds one Markdown table (a caption comes first)';
   assert.ok(r.tables[0].flags.includes(words), JSON.stringify(r.tables[0].flags));
   assert.deepEqual(r.messages.filter((m) => /content beside/.test(m.reason)).map((m) => m.reason), [`<table md>: ${words}.`]);
 });

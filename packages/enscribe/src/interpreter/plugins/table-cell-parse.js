@@ -140,7 +140,7 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
     // The words name its row, as the read's other words do, so the page does not change with the source's layout; the
     // message in the run stands at its line, from where the table's words stand (`at` is after a byte-order mark).
     const place = node.contentPlaces?.length ? placeAt(node.contentPlaces, at + (data.text.startsWith('\ufeff') ? 1 : 0)) : null;
-    say(`Table: the \`<caption>\` in row ${index + 1} is a row of data. A caption comes first, on lines of its own.`, 'table:caption-row', place && { start: place, end: place });
+    say(`Table: the \`<caption>\` in row ${index + 1} is a row of data. A caption comes first.`, 'table:caption-row', place && { start: place, end: place });
   }
   const notCounted = new Set(captionRows.map(({ index }) => index));
   const lengths = [...(read.headers ? [read.headers] : []), ...read.rows].map((row, index) => (notCounted.has(index) ? null : row.length));

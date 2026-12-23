@@ -366,16 +366,17 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // first other form that reads back. Any other tag goes in the long form, the one form a `>` in
   // the content does not end.
   if (typeof node.content === 'string') {
-    // A body that may open with a child gives it to the reading (`leadingChildOf`: a table, its <caption>): one an
+    // A body that may open with a child gives it to the reading (`leadingChildOf`: an exhibit, its <caption>): one an
     // attribute cannot hold goes back there, and so does one the reading set aside (a second caption).
-    // What is left of the body already begins with the line ending that followed the child (the reading takes the
-    // child and no more), so a line ending is written after it only where the rest has none: lift and lower write the
-    // same text each time they run.
+    // The reading takes the child and no more, whatever follows it on its line (recursive-content-spec.md, "A body
+    // kept as written"; reply 12 to session 41), so what is left of the body is written right after it, as it was: a
+    // line ending where one followed the child, none where the body went on on its line. The body reads back the same,
+    // and lift and lower write the same text each time they run.
     // Which parts go in the body is decided once, from the body as read, and kept (`partsInBody`): with the opening
     // written in, the body itself opens with a child.
     const inside = (node.parts ?? []).filter((p) => inBody(node, p));
     const opening = bodyChildSource(node, inside);
-    if (opening) node = { ...node, content: opening + (/^(\r\n|\n|\r)/.test(node.content) ? '' : '\n') + node.content, partsInBody: new Set(inside) };
+    if (opening) node = { ...node, content: opening + node.content, partsInBody: new Set(inside) };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
     // content as attributes (signReadsWhole asks it).
@@ -633,7 +634,7 @@ function genericAttrs(node) {
 /**
  * The source of a part's content, on one line, as an attribute holds it: a phrasing part's words, or the one paragraph
  * of a caption. A part of more than one block has no such form. The one reading that makes one is a body that opens
- * with such a child (`leadingChildOf`: a table, its <caption>), and that child is written back there
+ * with such a child (`leadingChildOf`: an exhibit, its <caption>), and that child is written back there
  * (inBody, bodyChildSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it
  * is the marker of a node with no source form (noSourceForm).
  */

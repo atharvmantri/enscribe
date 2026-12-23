@@ -44,12 +44,28 @@ jats_counterpart:
     JATS models a float caption as <caption> (containing <title>? and
     <p>+), inside <fig> / <table-wrap>. The flow content model here matches
     JATS's <p>-bearing caption.
+shorthand_examples:
+  - source: |
+      <svg #fig:dot viewBox="0 0 10 10" | <caption | A dot, drawn in SVG><circle cx="5" cy="5" r="4" />>
+    ehtml: '<figure><svg id="fig:dot" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4"></svg><figcaption><figure-label>Figure 1.</figure-label> A dot, drawn in SVG</figcaption></figure>'
+    notes: |
+      A <caption> written first in a drawing's body is its caption, and the
+      SVG follows it, on the same line here. A table, a diagram and a
+      minipage take their caption the same way (ruled 2026-12-22, #676).
 interpreter_strategy: schema
 ---
 
 A frameable's caption — the descriptive text rendered with a figure, table, or
 other [[frame]]. The canonical authoring form is a `<caption>` child tag; the
 legacy `<fig src=… | caption text>` pipe-content form is also accepted.
+
+An exhibit whose body is kept as written takes the `<caption>` written first in
+its body as its caption: a table, a drawing (`<svg>`), a diagram and a minipage.
+The caption must be a whole tag, and the rest of the body follows it, on the
+caption's line or below it. `caption="…"` gives the same caption. An exhibit has
+one caption: with both written, Enscribe shows the attribute's and warns that
+the other is not shown (`notes/specs/frameable.md`, "What a frameable holds
+beside its caption"; #676).
 
 A caption's content model is **flow** (it can hold paragraphs and block
 content), so a single-paragraph caption wraps in `<p>` for consistency with the

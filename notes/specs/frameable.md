@@ -110,31 +110,50 @@ figure-as-pipe-caption form. `<fig src=e.png | Words.>` is a picture
 captioned `Words.`, and `<fig | <table …>…</table> A line.>` has a caption
 holding the table and the line. To make a table a figure's body and a line
 its caption, give the caption apart: `<fig caption="A line." | <table …>…</table>>`.
-A member whose body is opaque (a drawing, a diagram, a
-minipage) takes its caption only from `caption=`, read as content: what it
-holds is kept as written, or read as a document of its own. A `<caption>` written at the
-start of such a body is therefore not its caption, and it is never silent
-(#668). The gate's frameable step, where every frameable's caption is
-settled (`settleFrameable`), flags it on both channels, as a Markdown
-table flags content beside its rows: a warning on the stream
-(`frameable:caption-inside`), and a mark where the caption shows, which the
-shared caption step (`extractFrameableChildren`) places after any caption
-given as `caption=`. Both say to write the caption in the caption attribute.
-The body is kept as written. Whether a drawing, a diagram and a minipage take
-a `<caption>` written inside them stays open (#676).
 
-A table is not such a member. Every table takes its caption from `caption=` or
-from a `<caption>` that opens its body, read as content: a table written in HTML,
-whose body is content (#515), and a table of data or a Markdown table, whose rows
-follow the caption as text (ruled 2026-12-22; `ehtml-spelling.md`, "Tables";
-#676). The reading takes the caption out of the body (`recursive-content-spec.md`,
-"A table"). A table has one caption: with `caption=` written too, the
-`<caption>` that opens the body is taken out all the same and set aside, so the
-rows stay rows. The same gate step flags it on both channels, with the table's
-words: "the <caption> in its body is not shown: caption= already gives the table
-its caption" (`table:two-captions`). A caption below the first thing in a
-table's body is not its caption; what it is depends on the format
-(`packages/ehtml/elements/table.md`, "Captions").
+A member whose body is **kept as written** takes its caption from `caption=`
+or from a `<caption>` written first in its body, a whole tag, whatever
+follows it on its line, read as content: a table
+(its rows, written in HTML, as data or in Markdown), a drawing (`<svg>`, its
+SVG), a diagram (`<diagram>`, `<mermaid>`, `<abc>`, its source) and a minipage
+(its own small document). A table took it first (#515, and its data and
+Markdown on 2026-12-22); the others take it the same way, by the same step
+(ruled 2026-12-22, #676: "Why would we have different machinery for captions
+under different exhibits?"). These members are not listed again here: they
+are the frameable elements whose body the parser keeps as written
+(`core/frameable-elements.js`, and the content handlers of
+`core/dsl-registry.js`). A member whose body is content (`<fig>`, `<frame>`,
+`<aside>`) holds a `<caption>` child as it holds its other children.
+
+The reading takes the caption out of the body (`recursive-content-spec.md`,
+"A body kept as written"). What is left is the body: the rows, the SVG, the
+diagram's source, the minipage's document. The caption stands beside the body,
+as a caption given as `caption=` does, and the two forms give the same page,
+the same `lift` and the same exports. A minipage's caption is therefore not a
+part of its small document: a note, a reference or a citation in it belongs to
+the document around the minipage, as one in `caption=` does.
+
+**One caption.** A member has one caption. With `caption=` written too, the
+attribute's is its caption. The `<caption>` that opens the body is taken out
+of the body all the same, so the body stays what it is, and it is set aside:
+it is not shown. The gate's frameable step, where every frameable's caption is
+settled (`settleFrameable`), flags it on both channels, as a Markdown table
+flags content beside its rows: a warning on the stream, and a mark where the
+caption shows, which the shared caption step (`extractFrameableChildren`)
+places after the attribute's caption. Both say "the <caption> in its body is
+not shown: caption= already gives its caption" (`frameable:two-captions`).
+`lift` and `lower` keep it, first in the body, as its author wrote it.
+
+**A caption below the first thing in the body** is not the caption. Nothing
+reads it as one; it is what the body makes of it:
+
+- in a table, a row of data, or what the format makes of it
+  (`packages/ehtml/elements/table.md`, "Captions");
+- in a drawing, a part of the SVG, kept as written and given to the browser
+  with the rest;
+- in a diagram, a line of its source, given to its engine with the rest;
+- in a minipage, a tag of its document, which is what a `<caption>` is
+  anywhere in a document.
 
 ### A caption's plain words
 

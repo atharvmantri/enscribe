@@ -29,8 +29,10 @@ enscribe_attributes:
       notes: |
         The caption at the bottom of the minipage (the frameable caption-bottom
         convention), with the "Minipage N." label folded in when numbered; like the words of the text, it can hold mathematics, emphasis, code, a link, a citation or a reference,
-        read as content (notes/specs/recursive-content-spec.md, "Attributes that are content"). Authored as caption=, carried beside the opaque body;
-        a <caption> written inside the body is flagged, with a warning (#668).
+        read as content (notes/specs/recursive-content-spec.md, "Attributes that are content"). Given as caption= or as a
+        <caption> written first in the body, the box's own document after it (ruled 2026-12-22, #676). Either way it is
+        carried beside the body and is not a part of the box's document. A minipage has one caption: with caption=
+        written too, a <caption> that opens the body is not shown, and is flagged.
   booleans:
     numbered:
       handled_by: handler
@@ -111,6 +113,18 @@ shorthand_examples:
       not reach the contents of a box; a `<config>` written inside the box sets
       them for its contents alone. Here the figure in the box is numbered, by the
       box's own setting, though it has no label.
+  - source: |
+      <minipage #mp:panel |
+      <caption | One panel, its caption first>
+      The words of the box.
+      >
+    ehtml: '<figure class="frameable-border" id="mp:panel"><p>The words of the box.</p><figcaption><minipage-label>Minipage 1.</minipage-label> One panel, its caption first</figcaption></figure>'
+    notes: |
+      The caption written first in the body, the box's document after it
+      (ruled 2026-12-22, #676): the same box as `caption="One panel, its
+      caption first"`. The caption is not a part of the box's document.
+      Only the first thing in the body is the caption; a <caption> further
+      down is a tag of the box's document.
 interpreter_strategy: handler
 handler_module: ./handlers/minipage.js
 handler_responsibilities:
@@ -136,6 +150,7 @@ Everything a minipage does follows from "process the body as its own sealed sub-
 - **Private internal numbering.** The body numbers in its own context — a `<fig>` inside a minipage does not advance the document figure counter; it counts in the minipage's private figure sequence.
 - **Box-local footnotes.** A `<note>` inside the body is collected at the minipage's own boundary (the LaTeX bottom-of-minipage behavior), not hoisted to the document's notes.
 - **Nesting.** A `<minipage>` inside a minipage just recurses within the deferred phase (bounded by a nesting-depth guard).
+- **The caption is outside the seal.** A caption is the box's own, not a part of its document, whether it is written as `caption=` or as a `<caption>` first in the body (ruled 2026-12-22, #676). A note in it goes to the notes of the document around the box, and a reference in it is resolved there.
 
 ## Frameable membership
 
@@ -150,7 +165,7 @@ The body is sealed inline content with no outward pulls. `@src` / `<data>` (the 
 ## Attributes
 
 - `title` — optional title at the top of the box.
-- `caption` — optional caption at the bottom (with "Minipage N." prefix when numbered).
+- `caption` — optional caption at the bottom (with "Minipage N." prefix when numbered). A `<caption>` written first in the body is the caption too, and the box's document follows it, on the caption's line or below it: `<minipage | <caption | Panels> Two panels.>`.
 - `+border` / `-border` — the frameable surface. **Default: on.**
 - `border=<name>` — a named border look (`accent` / `thick` / `dashed` / `subtle`); implies the border on (#58).
 - `+numbered` / `-numbered` — the frameable surface. With neither, the one rule decides (`notes/specs/interpreter.md` §3.7): the document's `number-minipages`, then the box's label. A layout-only box has no label and no number.

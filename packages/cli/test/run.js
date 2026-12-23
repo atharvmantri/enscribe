@@ -34,6 +34,7 @@ import { run_tests as runJatsExportSilentTests } from './jats-export-silent.test
 import { run_tests as runTableSrcTests } from './table-src.test.js';
 import { run_tests as runDataTableSurfacesTests } from './data-table-surfaces.test.js';
 import { run_tests as runDataTableCaptionTests } from './data-table-caption.test.js';
+import { run_tests as runExhibitCaptionFirstTests } from './exhibit-caption-first.test.js';
 import { run_tests as runMasterDocumentTests } from './master-document.test.js';
 import { run_tests as runAssemblyTransclusionTests } from './assembly-transclusion.test.js';
 import { run_tests as runEmbeddedAssetTests } from './embedded-asset.test.js';
@@ -132,6 +133,7 @@ try {
   await runTableSrcTests(); // #413 L5: URL <table src> preload (mocked fetch), the library-src analog
   await runDataTableSurfacesTests(); // #860 #862 #871: a data table's one read, on the command line, a built page, the editor and both exports
   runDataTableCaptionTests(); // #676: a table's caption written first in its body, through lift and lower and the exports
+  runExhibitCaptionFirstTests(); // #676: a drawing's, a diagram's and a minipage's caption written first, through lift and lower and the exports (reply 12)
   runDocsCleanGuardTests(); // #427: docs-clean guard rejects anonymous (input) messages categorically
   runExamplePairsTests(); // #808: a docs example's source block and its box must be alike
   runSignsCheckTests(); // #772: the docs pages hold Markdown only in a table's cells, an example's box, code and Try It!'s section

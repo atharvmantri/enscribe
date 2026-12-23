@@ -57,7 +57,7 @@
 
 import { pictureWidth } from '../lib/picture-width.js';
 import { getContentHandler } from '../../core/dsl-registry.js';
-import { makeTag, makeOpaqueTag, isEnscribeTag, opensWithTag } from '../../core/tag.js';
+import { makeTag, makeOpaqueTag, isEnscribeTag } from '../../core/tag.js';
 import { ENSCRIBE_DOC_TYPE } from '../../core/file-data-keys.js';
 import { walkNormalize } from '../../core/walkers/walk-normalize.js';
 import { discover } from '../../core/walkers/discover.js';
@@ -78,7 +78,7 @@ import { createShorthandRegistry } from '../lib/shorthand-expansions.js';
 import { FLOW_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../lib/content-model.js';
 import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.js';
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
-import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC, isHtmlGridTable } from '../handlers/table.js';
+import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
 import { defaultEnscribeTagAttrs } from '../lib/default-tag-attrs.js';
 import remarkRecursiveContent from '../../parser/recursive-content.js';
@@ -226,27 +226,21 @@ export function contentAttributesOf(tagname) {
 }
 
 /**
- * The child a tag's body may open with, read as the tag's content attribute of that name: every table opens with its
- * `<caption>` (recursive-content-spec.md, "A table"; packages/ehtml/elements/table.md, "Captions"; #515, and #676 as
- * ruled 2026-12-22): a table written in HTML, a table of data and a Markdown table, whose rows follow it. Handed to the
- * reading beside contentAttributesOf (parser/recursive-content.js names no tag), and asked by the gate, which flags a
- * second caption, and by the writer, which writes such a caption back there when an attribute cannot hold it. The
- * reading runs before the gate rewrites a tag, so the tag is seen as the gate will make it: a shorthand of the table
- * (`<csv>`) as its host, as contentAttributesOf sees it, and its format word as written, its bare flags set apart
- * (`<table numbered csv>` is a CSV table; writtenFormatWord). A table with a format word the host does not take has a
- * warning of its own, and takes its caption too. Null for any other tag, and for a table with no format word, no rows
- * written in HTML and no `src=` (other raw HTML, passed through).
+ * The child a tag's body may open with, read as the tag's content attribute of that name: every exhibit whose body is
+ * kept as written opens with its `<caption>` (frameable.md, "What a frameable holds beside its caption";
+ * recursive-content-spec.md, "A body kept as written"; #515, and #676 as ruled 2026-12-22 and in reply 12 to session
+ * 41): a table, a drawing, a diagram and a minipage. They are not listed here: they are the frameable elements
+ * (core/frameable-elements.js) whose body the parser keeps as written (core/dsl-registry.js). A shorthand the gate
+ * rewrites (`<csv>`, `<mermaid>`) is such an element under its own name, so the reading, which runs before the gate,
+ * sees it as it is written. Handed to the reading beside contentAttributesOf (parser/recursive-content.js names no
+ * tag), and asked by the writer, which writes such a caption back there when an attribute cannot hold it. Null for any
+ * other tag, an exhibit whose body is content (`<fig>`, `<frame>`, `<aside>`) among them.
  *
  * @param {object} node
  * @returns {string|null}
  */
 export function leadingChildOf(node) {
-  const host = shorthandRegistry.map.get(node?.tagname);
-  const table = host ? { ...node, tagname: host.tagname, positional: [...host.positional, ...(node.positional ?? [])] } : node;
-  if (table?.tagname !== 'table') return null;
-  if (writtenFormatWord(table)) return 'caption';
-  const src = table.kwargs?.src;
-  return isHtmlGridTable({ ...table, positional: [] }) || (typeof src === 'string' && src !== '') ? 'caption' : null;
+  return isFrameable(node?.tagname) && getContentHandler(node.tagname) !== 'default' ? 'caption' : null;
 }
 
 // Math-environment family (#543): `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` are loadable
@@ -588,7 +582,7 @@ function readMarkdownRows(rows, run, places) {
 const NO_MARKDOWN_TABLE =
   'no Markdown table found — a Markdown table needs a header row and, under it, a delimiter row of dashes';
 const CONTENT_BESIDE_ROWS =
-  'content beside the rows is not rendered — a <table md> holds one Markdown table (a caption comes first, on lines of its own)';
+  'content beside the rows is not rendered — a <table md> holds one Markdown table (a caption comes first)';
 
 /**
  * The tagged spelling: `<table md>…</table>` (or the one-tag form). The node already holds
@@ -1014,39 +1008,25 @@ function liftStructuredKwargs(node, file) {
 // ─── Group D2 helper: a frameable's caption, settled ─────────────────────────
 //
 // A frameable's `caption=` and `title=` are content: they were read as the children of their names where the content of
-// tags is read (parser/recursive-content.js, "Attributes that are content"; #515), so nothing is lifted here. What is
-// left to this step is the flag for a second caption: a table's that was set aside, and a <caption> written at the
-// start of another body kept as written (#668).
+// tags is read (parser/recursive-content.js, "Attributes that are content"; #515), and the <caption> that opens a body
+// kept as written was taken out of it there ("A body kept as written"), so nothing is lifted here. What is left to this
+// step is the flag for a second caption, one the reading set aside.
 function settleFrameable(node, file) {
-  if (leadingChildOf(node) === 'caption') flagSecondCaption(node, file);
-  else if (typeof node.content === 'string') flagCaptionInside(node, file);
+  flagSecondCaption(node, file);
   return node;
 }
 
-// A table has one caption (packages/ehtml/elements/table.md, "Captions"): with caption= written too, the <caption> that
-// opened its body was taken out of it and set aside by the reading (recursive-content.js, "One of each"), so its rows
-// stay rows. It is not shown, and it is flagged on both channels, as #668's flag is: the warning here, and the mark
-// the shared caption step places after the caption (lib/frameable.js extractFrameableChildren). Plain words: a flag is
-// rendered as text.
-const TWO_CAPTIONS = 'the <caption> in its body is not shown: caption= already gives the table its caption';
-const TWO_CAPTIONS_RULE = 'table:two-captions';
+// An exhibit has one caption (frameable.md, "What a frameable holds beside its caption"): with caption= written too,
+// the <caption> that opened its body was taken out of it and set aside by the reading (recursive-content.js, "One of
+// each"), so its body stays what it is. It is not shown, and it is flagged on both channels, as a Markdown table flags
+// content beside its rows: the warning here, and the mark the shared caption step places after the caption
+// (lib/frameable.js extractFrameableChildren). Plain words: a flag is rendered as text.
+const TWO_CAPTIONS = 'the <caption> in its body is not shown: caption= already gives its caption';
+const TWO_CAPTIONS_RULE = 'frameable:two-captions';
 function flagSecondCaption(node, file) {
   if (!(node.setAside ?? []).some((child) => isEnscribeTag(child, 'caption'))) return;
   file?.message?.(`<${node.tagname}>: ${TWO_CAPTIONS}.`, node, TWO_CAPTIONS_RULE);
   node._captionFlag = { type: 'enscribeTagError', source: `<${node.tagname}>`, error: TWO_CAPTIONS, warnedAs: TWO_CAPTIONS_RULE };
-}
-
-// #668: a <caption> written at the start of an opaque body is not the frameable's caption (frameable.md,
-// "What a frameable holds beside its caption"). Flagged on both channels, as a Markdown table flags content
-// beside its rows: the warning here, and the mark the shared caption step places where the caption shows
-// (lib/frameable.js extractFrameableChildren). The body is kept as written. Plain words: a flag is
-// rendered as text.
-const CAPTION_INSIDE = 'a <caption> written inside is not its caption (write its caption in the caption attribute)';
-const CAPTION_INSIDE_RULE = 'frameable:caption-inside';
-function flagCaptionInside(node, file) {
-  if (!opensWithTag(node.content, 'caption')) return;
-  file?.message?.(`<${node.tagname}>: ${CAPTION_INSIDE}.`, node, CAPTION_INSIDE_RULE);
-  node._captionFlag = { type: 'enscribeTagError', source: `<${node.tagname}>`, error: CAPTION_INSIDE, warnedAs: CAPTION_INSIDE_RULE };
 }
 
 // #850: a statement is named by its `<name>` (`name=` is read as one); the theorem family is the vocabulary's
@@ -1390,7 +1370,7 @@ const NORMALIZATIONS = [
     normalize: (node, file) => settleFrameable(node, file),
   },
   // A statement's name is its `<name>` (#850): a `<title>` written inside one, or a second name, is not its name.
-  // Flagged on both channels, as a <caption> written inside a data table is (#668), and its words stay in the statement.
+  // Flagged on both channels, as a second caption is (`frameable:two-captions`), and its words stay in the statement.
   {
     predicate: (node) => isEnscribeTag(node) && isStatement(node.tagname) && flagsStatement(node),
     normalize: (node, file) => flagStatement(node, file),
