@@ -379,8 +379,8 @@ as an HTML element node too, so its words still show.
 **Strict** is a flag on the root: `<emd-article strict>`. Only the vocabulary's tags, by their names, and
 the HTML structures they hold (a list, a table's rows) may stand in the document. Any other tag is
 flagged where it stands, and the page still renders. When Enscribe writes a document from the shorthand
-as eHTML, it writes the flag, since such a document holds only the vocabulary. The reader flags what the
-strict mode forbids: a tag outside the vocabulary, and an HTML name the vocabulary gives to no tag.
+as eHTML, it writes the flag, since such a document holds only the vocabulary. The reader flags each tag
+the strict mode forbids, with its line.
 
 Turning a loose document into shorthand, a native tag outside the vocabulary has no spelling. Enscribe
 writes it as a loss mark with a message (`<lost>`), as an import does.
