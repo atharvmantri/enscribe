@@ -252,7 +252,7 @@ export async function codeMirrorEditorFactory() {
           // the renderer already preserves.
           keymap.of([indentWithTab]),
           places.extension,            // helper 1: the source's parts, from the parse (#815)
-          completion,                  // helpers 2 + 3 + 4 (cite / ref / tag-name completion)
+          completion,                  // helpers 2 + 3 + 4 (cite / cross-reference / tag-name completion)
           autoClose,                   // helper 5 (auto-close wrapping tag pairs)
           EditorView.lineWrapping,
           EditorView.updateListener.of((u) => { if (u.docChanged) onChange(u.state.doc.toString()); }),

@@ -369,7 +369,7 @@ Inline <$ E = mc^2 $> and a display:
     const proc = buildEnscribePipeline({ embedResources: false });
     const body = proc.stringify(proc.runSync(tree)).replace(/<style[\s\S]*?<\/style>/g, '');
     assert.ok(!/\?\?xref/.test(body), 'no unresolved cross-references');
-    assert.ok(/figure[\s&]/i.test(body) && /table[\s&]/i.test(body) && /equation[\s&]/i.test(body), 'refs resolve to figure/table/equation');
+    assert.ok(/figure[\s&]/i.test(body) && /table[\s&]/i.test(body) && /equation[\s&]/i.test(body), 'cross-references resolve to figure/table/equation');
     assert.ok(/src="image\.png"/.test(body), 'figure image rendered');
     assert.ok(/B, comma/.test(body), 'table comma-cell round-trips through CSV');
     console.log('PASS: figures, tables, cross-references, footnotes import');
@@ -396,7 +396,7 @@ Inline <$ E = mc^2 $> and a display:
     const html = proc.stringify(proc.runSync(tree));
     assert.ok(!/\?\?xref/.test(html.replace(/<style[\s\S]*?<\/style>/g, '')), 'cross-reference to the complex table resolves');
     assert.ok(/<table id="tab:T2"/.test(html), 'complex table renders with its id');
-    console.log('PASS: complex table → indexed no-format <table> (refs resolve)');
+    console.log('PASS: complex table → indexed no-format <table> (cross-references resolve)');
   }
 
   // ── tex-math wrapped in a full LaTeX document → extracted body (real PMC) ─────
@@ -432,7 +432,7 @@ Inline <$ E = mc^2 $> and a display:
     console.log('PASS: boxed-text → aside');
   }
 
-  // ── round-trip: .emd figure + table + ref + note → export → import survive ───
+  // ── round-trip: .emd figure + table + cross-reference + note → export → import survive ───
   {
     const emd = `<meta type=article>
   <title | RT FTN>
@@ -460,7 +460,7 @@ A reference to <xref @fig:demo> and <xref @tab:demo>, plus a footnote<note | inl
     assert.equal(tagged(tree, 'note').length, 1, 'RT: footnote survives as a note');
     const body = proc.stringify(proc.runSync(tree)).replace(/<style[\s\S]*?<\/style>/g, '');
     assert.ok(!/\?\?xref/.test(body), 'RT: cross-references resolve');
-    console.log('PASS: round-trip export → import (figures, tables, refs, notes)');
+    console.log('PASS: round-trip export → import (figures, tables, cross-references, notes)');
   }
 
   // ── theorem family + DSL blocks + code (Slice 5) ────────────────────────────
@@ -506,7 +506,7 @@ A reference to <xref @fig:demo> and <xref @tab:demo>, plus a footnote<note | inl
     assert.equal(code[0].lang, 'python', 'code language ← xml:lang');
     assert.ok(/def hello/.test(code[0].value), 'code body preserved');
 
-    // renders cleanly: theorem labels, named theorem, mermaid, code, refs resolve
+    // renders cleanly: theorem labels, named theorem, mermaid, code, cross-references resolve
     assert.equal(errorNodes(tree).length, 0, 'no error nodes');
     const proc = buildEnscribePipeline({ embedResources: false, dslMode: 'live-link' });
     const body = proc.stringify(proc.runSync(tree)).replace(/<style[\s\S]*?<\/style>/g, '');
@@ -721,7 +721,7 @@ graph TD
     }
 
     // Rendered (single import — importJats holds per-run footnote state): cells
-    // resolve (formula / cite / cross-ref), the table footnote hoists, spans kept.
+    // resolve (formula / cite / cross-reference), the table footnote hoists, spans kept.
     const proc = buildEnscribePipeline({ embedResources: true });
     const html = proc.stringify(proc.runSync(tree));
     const body = html.replace(/<style[\s\S]*?<\/style>/g, '');
@@ -753,7 +753,7 @@ graph TD
     const tB = tableOf(htmlB);
     assert.ok(!/&lt;cite|&lt;xref|&lt;\$|<cite @|<note \|/.test(tB), 'doc57 .emd: no literal Enscribe source leaks');
     assert.ok(/<cite class="cite"[^>]*>\(Smith, 2020\)<\/cite>/.test(tB), 'doc57 .emd: cell cite resolves');
-    assert.ok(/href="#tab:first"/.test(htmlB), 'doc57 .emd: cell cross-ref resolves');
+    assert.ok(/href="#tab:first"/.test(htmlB), 'doc57 .emd: cell cross-reference resolves');
     assert.ok(tB.includes('class="katex"'), 'doc57 .emd: cell formula renders');
     assert.ok(/data-note-id="note-1"/.test(htmlB), 'doc57 .emd: table footnote hoists');
     // The round-trip is exact: the complex-table HTML is identical to direct import.
@@ -795,7 +795,7 @@ graph TD
     console.log('PASS: import #112 — descends the <pmc-articleset> envelope (single, bare, multi)');
   }
 
-  // ── #113: figures emitted from <p>, <floats-group>, <fig-group>; refs resolve ─
+  // ── #113: figures emitted from <p>, <floats-group>, <fig-group>; cross-references resolve ─
   {
     const fig = (id) => `<fig id="${id}"><label>${id}</label><caption><p>Cap ${id}</p></caption><graphic xlink:href="${id}.png"/></fig>`;
     const wrap = (bodyInner, floats = '') =>
@@ -807,29 +807,29 @@ graph TD
       return { tree, html: proc.stringify(proc.runSync(tree)) };
     };
 
-    // (a) <fig> mid-<p> → hoisted to a block sibling; cross-ref resolves.
+    // (a) <fig> mid-<p> → hoisted to a block sibling; cross-reference resolves.
     {
       const xml = wrap(`<sec id="s"><title>S</title><p>See <xref ref-type="fig" rid="F1">1</xref>.${fig('F1')}</p></sec>`);
       const { tree, html } = render(xml);
       assert.equal(tagged(tree, 'fig').length, 1, 'doc113a: in-<p> fig emitted');
       assert.ok(/<figure\b/.test(html), 'doc113a: in-<p> fig renders as a block <figure>');
-      assert.ok(/href="#fig:F1"/.test(html) && !/\?\?xref/.test(html), 'doc113a: in-<p> fig cross-ref resolves');
+      assert.ok(/href="#fig:F1"/.test(html) && !/\?\?xref/.test(html), 'doc113a: in-<p> fig cross-reference resolves');
     }
-    // (b) <floats-group> (sibling of body) → fig emitted; cross-ref resolves.
+    // (b) <floats-group> (sibling of body) → fig emitted; cross-reference resolves.
     {
       const xml = wrap(`<sec id="s"><title>S</title><p>See <xref ref-type="fig" rid="F1">1</xref>.</p></sec>`, `<floats-group>${fig('F1')}</floats-group>`);
       const { tree, html } = render(xml);
       assert.equal(tagged(tree, 'fig').length, 1, 'doc113b: floats-group fig emitted');
-      assert.ok(/href="#fig:F1"/.test(html) && !/\?\?xref/.test(html), 'doc113b: floats-group fig cross-ref resolves');
+      assert.ok(/href="#fig:F1"/.test(html) && !/\?\?xref/.test(html), 'doc113b: floats-group fig cross-reference resolves');
     }
-    // (c) <fig-group> → both contained figs emitted; cross-refs resolve.
+    // (c) <fig-group> → both contained figs emitted; cross-references resolve.
     {
       const xml = wrap(`<sec id="s"><title>S</title><p>See <xref ref-type="fig" rid="F1">1</xref> and <xref ref-type="fig" rid="F2">2</xref>.</p><fig-group id="g"><caption><p>Group</p></caption>${fig('F1')}${fig('F2')}</fig-group></sec>`);
       const { tree, html } = render(xml);
       assert.equal(tagged(tree, 'fig').length, 2, 'doc113c: fig-group both figs emitted');
-      assert.ok(/href="#fig:F1"/.test(html) && /href="#fig:F2"/.test(html) && !/\?\?xref/.test(html), 'doc113c: fig-group cross-refs resolve');
+      assert.ok(/href="#fig:F1"/.test(html) && /href="#fig:F2"/.test(html) && !/\?\?xref/.test(html), 'doc113c: fig-group cross-references resolve');
     }
-    console.log('PASS: import #113 — figures emitted from <p>/<floats-group>/<fig-group>; cross-refs resolve');
+    console.log('PASS: import #113 — figures emitted from <p>/<floats-group>/<fig-group>; cross-references resolve');
   }
 
   // ── #114: <ref><citation-alternatives> descends to the structured citation ───

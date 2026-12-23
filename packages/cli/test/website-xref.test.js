@@ -2,7 +2,7 @@
 //
 // The live #300 (step 2, #324) routed the live path through the shared composition core
 // (composeSiteRegistry) — the SAME core the static build calls — so a website now composes ONE way on
-// both surfaces: number each page in its OWN native scope, merge one site cross-ref registry, render per
+// both surfaces: number each page in its OWN native scope, merge one site cross-reference registry, render per
 // page. NOTHING is flattened. This test proves the PARITY directly: it drives the REAL static build
 // (buildStaticWebsite) AND the REAL live SPA (mountLiveWebsite in jsdom — the same browser entry
 // master-website-live.test.js drives) over one multi-page corpus, and asserts they AGREE.
@@ -66,7 +66,7 @@ function xrefAnchor(html, targetId) {
   const m = String(html).match(new RegExp(`<a ([^>]*?)href="([^"]*?#${targetId.replace(/:/g, '\\:')})"([^>]*?)>([\\s\\S]*?)</a>`));
   return m ? { href: m[2], text: m[4].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() } : null;
 }
-// The NATIVE "Figure N[.M]" label a figure carries on its own page (the byte-identity target for refs to it).
+// The NATIVE "Figure N[.M]" label a figure carries on its own page (the byte-identity target for cross-references to it).
 function figureLabel(html) {
   return (String(html).match(/figure-label[^>]*>\s*Figure\s*([0-9]+(?:\.[0-9]+)*)/i) || [])[1];
 }
@@ -149,7 +149,7 @@ export async function run_tests() {
   // ── the four directions: static ≡ live on display NUMBER + scheme-normalized OWNER ────────────────────
   // Each direction reads the SAME logical <xref> off each surface and asserts: (1) the display text (the
   // number) is byte-identical, and (2) the owner — once `.html`/`?page=` are normalized away — is the same
-  // nav-page, and is the expected one. `currentSlug` is the page the ref is RENDERED on (for the home→root
+  // nav-page, and is the expected one. `currentSlug` is the page the cross-reference is RENDERED on (for the home→root
   // and within-book sibling-file normalizations).
   const direction = (label, targetId, expectedText, expectedOwner, staticHtml, liveHtml, currentSlug) => {
     const s = xrefAnchor(staticHtml, targetId);
@@ -165,14 +165,14 @@ export async function run_tests() {
     console.log(`PASS: #320 — ${label}: "${s.text}" + owner ${sOwner} (static "${s.href}" ≡ live "${l.href}")`);
   };
 
-  // (1) article→book: the home article's ref to the BOOK figure → book-native "figure 2.1", owner bookp.
+  // (1) article→book: the home article's cross-reference to the BOOK figure → book-native "figure 2.1", owner bookp.
   direction('article→book', 'fig:bookp', 'figure 2.1', 'bookp', S.get('index.html'), L.artp, 'artp');
-  // (2) book→article: a book chapter's ref to the ARTICLE figure → article "figure 1", owner artp (the
+  // (2) book→article: a book chapter's cross-reference to the ARTICLE figure → article "figure 1", owner artp (the
   //     home page — static collapses it to the dist root `../`, live keeps `?page=artp`; both normalize to artp).
   direction('book→article', 'fig:artp', 'figure 1', 'artp', S.get('bookp/one.html'), L.bookpOne, 'bookp');
-  // (3) book→book: a book chapter's ref to the OTHER book's figure → its native "figure 1.1", owner atlasp.
+  // (3) book→book: a book chapter's cross-reference to the OTHER book's figure → its native "figure 1.1", owner atlasp.
   direction('book→book', 'fig:atlasp', 'figure 1.1', 'atlasp', S.get('bookp/one.html'), L.bookpOne, 'bookp');
-  // (4) within-book: a book chapter's ref to a figure in the SAME book (cross-chapter: fig:bookp is in ch2)
+  // (4) within-book: a book chapter's cross-reference to a figure in the SAME book (cross-chapter: fig:bookp is in ch2)
   //     → "figure 2.1", owner the book page itself (static a sibling `two.html`, live `?page=bookp&chapter=two`
   //     — both stay within the bookp page; the owner normalizes to bookp on both surfaces).
   direction('within-book', 'fig:bookp', 'figure 2.1', 'bookp', S.get('bookp/one.html'), L.bookpOne, 'bookp');

@@ -3,7 +3,7 @@
 // The slice's load-bearing gate: the LIVE per-chapter render is the SAME renderChapter
 // running over the SAME global pass as the static publisher (P1, #205), so its chapter
 // CONTENT must match P1's published page content for the same chapter — the ONLY
-// legitimate difference being the href scheme (P1 rewrites cross-chapter refs to
+// legitimate difference being the href scheme (P1 rewrites cross-chapter cross-references to
 // `owner.html#anchor`; the live VIEW rewrites them to the `?chapter=<owner>#anchor` route;
 // the bare renderLiveChapterCONTENT keeps `#anchor`, the parity target). Asserted by
 // reverting P1's cross-page rewrite and matching the live CONTENT byte-for-byte, for
@@ -15,8 +15,8 @@
 // the `?chapter=` QUERY and the hash is PURELY the section anchor — they no longer compete.
 // resolveRoute(chapter, hash): a known stem → that chapter (the hash is its section anchor);
 // no chapter → the cover (a stray section hash falls back to its OWNING chapter via idToStem);
-// an unknown stem → a no-op. The live VIEW rewrites a cross-chapter ref to the owning chapter's
-// `?chapter=<stem>#anchor` route (so it switches chapters), an in-chapter ref stays bare `#id`.
+// an unknown stem → a no-op. The live VIEW rewrites a cross-chapter cross-reference to the owning chapter's
+// `?chapter=<stem>#anchor` route (so it switches chapters), an in-chapter cross-reference stays bare `#id`.
 
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
@@ -46,7 +46,7 @@ const DEFAULT_CSS = readFileSync(join(__dirname, '..', 'src', 'interpreter', 'as
 // The page body past the inlined default.css (which mentions `<book-part>` in a comment),
 // so extractBookPart matches the real chapter, not the stylesheet. (From P1's suite.)
 const bodyOf = (html) => { const i = html.indexOf('</style>'); return i === -1 ? html : html.slice(i + '</style>'.length); };
-// Revert a P1 cross-page ref href (`owner-slug.html#anchor`) back to its in-page form
+// Revert a P1 cross-page cross-reference href (`owner-slug.html#anchor`) back to its in-page form
 // (`#anchor`) — the chapter content's only `.html#` hrefs are the cross-page rewrites.
 const revertCrossPage = (s) => s.replace(/href="[a-z0-9-]+\.html#/g, 'href="#');
 
@@ -61,7 +61,7 @@ function buildNumbered(proc, file) {
 }
 
 export async function run() {
-  // The cheap global pass (assemble + runSync; numbers + resolves refs, no render). An
+  // The cheap global pass (assemble + runSync; numbers + resolves cross-references, no render). An
   // explicit VFile so file.data.enscribeRegistry is reachable for the harvest.
   const proc = buildEnscribePipeline({ assetsDir: join(FIXTURES_DIR, 'assets') });
   const file = new VFile({ path: 'master-book.emd' });
@@ -91,7 +91,7 @@ export async function run() {
     console.log(`PASS: L2 — all ${model.parts.length} live chapter renders == P1 page content (only the href scheme differs)`);
   }
 
-  // ── the live VIEW carries C's chrome with ?chapter= route hrefs + routes cross-chapter refs ──
+  // ── the live VIEW carries C's chrome with ?chapter= route hrefs + routes cross-chapter cross-references ──
   {
     const ch2Idx = model.stemToIndex.get('estimating-browse-pressure');
     const view = renderLiveChapterView(model, ch2Idx, ctx);
@@ -101,13 +101,13 @@ export async function run() {
       'the rail links chapters by the ?chapter= route (standalone: no ?page=), not a hash');
     assert.ok(/class="enscribe-chapter-(prev|next)"/.test(view),
       'the live view carries a prev/next chapter bar');
-    // fig:transect is owned by chapter 1 (counting-elephants); a cross-chapter ref in chapter 2 is
+    // fig:transect is owned by chapter 1 (counting-elephants); a cross-chapter cross-reference in chapter 2 is
     // rewritten to the owning chapter's ROUTE + the section anchor, so clicking it switches chapters.
     assert.ok(view.includes('<a href="?chapter=counting-elephants#fig:transect" class="xref">figure 1.1</a>'),
-      'a cross-chapter ref becomes the owning chapter route + section anchor (?chapter=<owner>#<id>)');
+      'a cross-chapter cross-reference becomes the owning chapter route + section anchor (?chapter=<owner>#<id>)');
     assert.ok(!view.includes('.html#fig:transect'),
-      'the live view does NOT cross-page-rewrite refs to a .html file (that is P1\'s separate-files concern)');
-    console.log('PASS: L2 — live view = renderChapter + C\'s chrome with ?chapter= routes; cross-chapter refs route to the owning chapter + section');
+      'the live view does NOT cross-page-rewrite cross-references to a .html file (that is P1\'s separate-files concern)');
+    console.log('PASS: L2 — live view = renderChapter + C\'s chrome with ?chapter= routes; cross-chapter cross-references route to the owning chapter + section');
   }
 
   // ── a chapter's view carries the code that draws the diagrams it holds, as a built page does (#719) ──

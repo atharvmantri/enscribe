@@ -425,7 +425,7 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     return aroundVerbatim(titleContent, block, () => `${opener(node)} | ${serializeInline(titleContent, TAG_CONTENT)}>`, sectionLongForm);
   }
 
-  // Self-closing / attribute-only tags (no content): cite/ref (via @refs), hr, etc.
+  // Self-closing / attribute-only tags (no content): cite/xref (via @refs), hr, etc.
   // #457: a self-closing FRAMEABLE whose caption=/title= kwarg the gate lifted into a
   // <caption>/<title> CHILD arrives here with selfClosing===true but a non-empty content.
   // The bare `… />` form would drop that lifted child — the caption/title vanishes from

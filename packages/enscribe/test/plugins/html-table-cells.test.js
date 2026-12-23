@@ -2,7 +2,7 @@
 //
 // The JATS importer serializes a complex (HTML-layout) table to the no-format
 // <table> escape hatch whose cells carry Enscribe inline source; on a fresh
-// render of that .emd the cells must re-resolve (cite / ref / note / math),
+// render of that .emd the cells must re-resolve (cite / cross-reference / note / math),
 // rather than appear as literal source. This also makes a hand-authored raw-HTML
 // table with Enscribe inline first-class.
 
@@ -45,13 +45,13 @@ export function run() {
     const cell = (html.match(/<td>see[\s\S]*?<\/td>/) || [''])[0];
 
     assert.ok(/<cite class="cite"[^>]*>\(Smith, 2020\)<\/cite>/.test(cell), '#108: cell cite resolves');
-    assert.ok(/href="#fig:plot"/.test(cell) && /class="xref"/.test(cell), '#108: cell cross-ref resolves');
+    assert.ok(/href="#fig:plot"/.test(cell) && /class="xref"/.test(cell), '#108: cell cross-reference resolves');
     assert.ok(/<sup[^>]*data-note-id="note-1"[^>]*><a href="#note-1">/.test(cell), '#108: cell footnote hoists to a marker');
     assert.ok(cell.includes('class="katex"'), '#108: cell math renders (KaTeX)');
     assert.ok(!/&lt;cite|&lt;xref|&lt;\$|<cite @|<note \|/.test(cell), '#108: no literal Enscribe source leaks into the cell');
     // header + grid structure preserved
     assert.ok(/<thead>[\s\S]*<th>sample<\/th>[\s\S]*<th>notes<\/th>/.test(html), '#108: thead header preserved');
-    console.log('PASS: #108 — hand-authored raw-HTML table resolves cell cite/ref/note/math');
+    console.log('PASS: #108 — hand-authored raw-HTML table resolves cell cite/cross-reference/note/math');
   }
 
   // --- colspan / rowspan / multi-row header are preserved ---------------------

@@ -18,7 +18,7 @@ import {
 import { COVER_STEM } from '../src/master-document/live-book.js';
 
 const MASTER =
-  '<meta type=book title="Front-Ref Book" />\n\n' +
+  '<meta type=book title="Front-Xref Book" />\n\n' +
   'Preamble loose content, before any chapter.\n\n' +
   '<$$ #eqn:loose | E = mc^2 $$>\n\n' +
   '<chapter src=ch1.emd />\n<chapter src=ch2.emd />\n';
@@ -37,19 +37,19 @@ function numberBook() {
 }
 
 export function run() {
-  // ── STATIC separate-pages: a front-region cross-ref resolves to the cover, not a dead #anchor ──
+  // ── STATIC separate-pages: a front-region cross-reference resolves to the cover, not a dead #anchor ──
   {
     const { proc, file, numbered } = numberBook();
     const pages = publishBookPages({ numbered, file, proc, defaultCss: '' });
     const ch1 = [...pages.entries()].find(([k]) => k.includes('first'))?.[1] ?? '';
     assert.ok(/href="index\.html#eqn:loose"/.test(ch1),
-      'static: the front-region ref resolves to the COVER (index.html#eqn:loose), not a bare #anchor');
+      'static: the front-region cross-reference resolves to the COVER (index.html#eqn:loose), not a bare #anchor');
     assert.ok(/href="second-chapter\.html#fig:x"/.test(ch1),
-      'static: the cross-chapter ref still resolves to its chapter page (regression guard)');
+      'static: the cross-chapter cross-reference still resolves to its chapter page (regression guard)');
     const cover = pages.get('index.html');
     assert.ok(/id="eqn:loose"/.test(cover), 'static: the front content (its anchor) really renders on the cover');
   }
-  console.log('PASS: #404 static — front-region cross-ref → cover (ownership total, no dead anchor)');
+  console.log('PASS: #404 static — front-region cross-reference → cover (ownership total, no dead anchor)');
 
   // ── LIVE book router: the same anchor is cover-owned; the cover view renders it; the route lands there ──
   {
@@ -61,11 +61,11 @@ export function run() {
       'live: a bare cover-owned anchor routes to the cover and scrolls there (not a no-op/cover-less fallback)');
     const cover = renderLiveCoverView(model, { proc, file });
     assert.ok(/id="eqn:loose"/.test(cover), 'live: the cover view renders the front content (parity with the static cover)');
-    // A chapter view's front-ref rewrites to the cover ROUTE (`?#anchor` for a standalone book), not a
+    // A chapter view's front-region cross-reference rewrites to the cover ROUTE (`?#anchor` for a standalone book), not a
     // bare dead `#eqn:loose` — so clicking it switches to the cover and scrolls to the front content.
     const ch1View = renderLiveChapterView(model, 0, { proc, file });
     assert.ok(/href="\?#eqn:loose"/.test(ch1View),
-      'live: the chapter view rewrites the front-ref to the cover route (?#eqn:loose), not a bare dead anchor');
+      'live: the chapter view rewrites the front-region cross-reference to the cover route (?#eqn:loose), not a bare dead anchor');
   }
   console.log('PASS: #404 live — front-region anchor is cover-owned; cover renders it; route lands on cover');
 
@@ -86,8 +86,8 @@ export function run() {
   {
     const proc = buildEnscribePipeline({});
     const file = new VFile({ path: 'master.emd' });
-    const src = MASTER.replace('<meta type=book title="Front-Ref Book" />',
-      '<meta type=book title="Front-Ref Book" />\n<config cover=false />');
+    const src = MASTER.replace('<meta type=book title="Front-Xref Book" />',
+      '<meta type=book title="Front-Xref Book" />\n<config cover=false />');
     const tree = assembleMasterDocument({ source: src, readFile: (p) => CHILDREN[p], resolve: (r) => r, parse: (s) => proc.parse(s) });
     const numbered = proc.runSync(tree, file);
     const model = buildLiveBook({ numbered, file });

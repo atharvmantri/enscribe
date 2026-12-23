@@ -343,7 +343,7 @@ export function formatOfFile(name) {
 // table, whose rows the gate read (#478), or a data table, whose rows its one read took
 // (table-cell-parse.js). Every cell, in the header row as in a body row, is either a literal
 // `{ text }` or a parsed `{ inline: <canonical inline mdast> }` (an opted-in cell, #21; already
-// resolved — refs/cites resolved by the resolution plugins, which the shared walkers route through
+// resolved — cross-references/cites resolved by the resolution plugins, which the shared walkers route through
 // the carried cell arrays). This builder renders that structure, a `<th>` the way a `<td>`, then
 // one flag row for each flag. A literal cell renders as the text node it always did.
 
@@ -416,7 +416,7 @@ function makeFlagRow(message, columns) {
 // each cell through the same inline conversion as body content, stamping
 // `node._htmlTable = { rows: [{ section: 'head'|'body', cells: [{ header,
 // colspan, rowspan, align, inline }] }] }` with already-resolved inline mdast
-// (the shared walkers descended the stamp so refs/cites/notes resolved in the
+// (the shared walkers descended the stamp so cross-references/cites/notes resolved in the
 // mdast phase). This builder renders that grid — spans and multi-row headers
 // preserved — with each cell's inline converted via the normal child pipeline.
 
@@ -533,7 +533,7 @@ export function tableHandler(state, node, _vocab) {
   // Carried cells. Either the gate read a Markdown table's rows (#280, #478), or the
   // one read of a data table (table-cell-parse.js) read its rows (#860, #861), with any
   // cells opted into markup (#21) — in both cases before the resolution passes, so
-  // refs/cites in cells could resolve in the mdast phase. Render straight from the
+  // cross-references/cites in cells could resolve in the mdast phase. Render straight from the
   // carried structure, with a flag row for each flag. A Markdown table ALWAYS arrives
   // this way (one the gate could not read carries no rows and a flag that says why),
   // and so does every data table the one read took.

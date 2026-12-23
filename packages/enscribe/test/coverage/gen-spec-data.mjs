@@ -12,7 +12,8 @@
 //   render-quality.md      → AREAS (RQ codes), PREDICATES (id/area/kind/asserts),
 //                            DISPOSITION (§2 coverage map: element → {disposition, area})
 //   tag-forms-reference.md → FORMS (element → [pipe, slash, long])
-//   idioms.md              → IDIOMS (bare idiom → canonical enscribe tagname)
+//   src/core/markdown-forms.js → IDIOMS (a Markdown form that works → the tag the gate makes of it): the rows of
+//                            Markdown forms (notes/specs/idioms.md, "The rows"), each example read by the gate's lift
 //
 // Usage:  node test/coverage/gen-spec-data.mjs   (writes spec-data.generated.json)
 //         import { generate } from './gen-spec-data.mjs'  (returns the object; drift check)
@@ -20,6 +21,9 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { VOCABULARY } from '@enscribejs/ehtml';
+import { MARKDOWN_FORMS } from '../../src/core/markdown-forms.js';
+import { liftToCanonicalMdast } from '../../src/interpreter/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // test/coverage → enscribe → packages → repo root → notes/specs
@@ -28,8 +32,7 @@ const OUT = join(__dirname, 'spec-data.generated.json');
 
 export function specsAvailable() {
   return existsSync(join(SPECS, 'render-quality.md'))
-    && existsSync(join(SPECS, 'tag-forms-reference.md'))
-    && existsSync(join(SPECS, 'idioms.md'));
+    && existsSync(join(SPECS, 'tag-forms-reference.md'));
 }
 
 // ── render-quality.md: AREAS + PREDICATES + DISPOSITION ──────────────────────
@@ -142,20 +145,24 @@ function parseForms(text) {
   return forms;
 }
 
-// ── idioms.md: IDIOMS (bare → canonical tagname) ─────────────────────────────
-function parseIdioms(text) {
+// ── the rows of Markdown forms: IDIOMS (a form that works → the tag the gate makes of it) ─────────────────
+// A row that works, written in Markdown (not an HTML tag) and not ruled to change (#480, #481): each of its examples
+// is read by the gate's lift, and every tag of the vocabulary it makes is an idiom of the row. A form the gate passes
+// as Markdown's own node (a quotation, a list) makes no tag yet, so it is no idiom (idioms.md, "Not every markdown
+// construct is lifted at the gate yet").
+function idiomsFromRows() {
   const idioms = [];
-  let inTable = false;
-  for (const line of text.split('\n')) {
-    if (/^\|\s*Bare idiom/i.test(line)) { inTable = true; continue; }
-    if (inTable) {
-      if (!line.startsWith('|')) { if (idioms.length) break; else continue; }
-      if (/^\|[-\s|]+$/.test(line)) continue; // separator
-      // third column: `enscribeTag` tagname `NAME`[, positional `md`]
-      const tn = line.match(/tagname\s*`([^`]+)`/);
-      const bare = (line.match(/^\|\s*(.+?)\s*\|/) || [])[1] || '';
-      if (tn) idioms.push({ bare: bare.replace(/`/g, ''), tagname: tn[1] });
+  for (const row of MARKDOWN_FORMS) {
+    if (row.happens !== 'works' || row.from === 'HTML' || row.ruled) continue;
+    const tags = new Set();
+    for (const example of row.type) {
+      (function walk(node) {
+        if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) tags.add(node.tagname);
+        for (const child of node.children ?? []) walk(child);
+        if (Array.isArray(node.content)) for (const child of node.content) walk(child);
+      })(liftToCanonicalMdast(example.endsWith('\n') ? example : `${example}\n`));
     }
+    for (const tagname of [...tags].sort()) idioms.push({ bare: row.id, tagname });
   }
   return idioms;
 }
@@ -163,14 +170,14 @@ function parseIdioms(text) {
 export function generate() {
   const rq = parseRenderQuality(readFileSync(join(SPECS, 'render-quality.md'), 'utf8'));
   const forms = parseForms(readFileSync(join(SPECS, 'tag-forms-reference.md'), 'utf8'));
-  const idioms = parseIdioms(readFileSync(join(SPECS, 'idioms.md'), 'utf8'));
+  const idioms = idiomsFromRows();
   // Deterministic ordering for stable diffs.
   const dispositions = {};
   for (const k of Object.keys(rq.dispositions).sort()) dispositions[k] = rq.dispositions[k];
   const formsSorted = {};
   for (const k of Object.keys(forms).sort()) formsSorted[k] = forms[k];
   return {
-    _generatedFrom: 'notes/specs/{render-quality,tag-forms-reference,idioms}.md via test/coverage/gen-spec-data.mjs',
+    _generatedFrom: 'notes/specs/{render-quality,tag-forms-reference}.md and src/core/markdown-forms.js via test/coverage/gen-spec-data.mjs',
     areas: rq.areas,
     predicates: rq.predicates,
     dispositions,

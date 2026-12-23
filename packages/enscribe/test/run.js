@@ -136,10 +136,13 @@ import { run as runShellAssets } from './shell-assets.test.js';
 import { run as runContentPlaces } from './content-places.test.js';
 import { run as runSourceConstructs } from './source-constructs.test.js';
 import { run as runCodeBoxColours } from './code-box-colours.test.js';
+import { run as runMarkdownForms } from './markdown-forms.test.js';
+import { run as runMarkdownTips } from './markdown-tips.test.js';
 import { run as runEmitShell } from './emit-shell.test.js';
 import { runForTest as runPredicateHarness } from './coverage/predicate-harness.mjs';
 import { run as runSpecDataDrift } from './coverage/spec-data.test.js';
 import { run as runCoverageFresh } from './coverage/coverage-fresh.test.js';
+import { run as runHarnessFails } from './coverage/harness-fails.test.js';
 import { run as runRegistriesGuard } from './registries-guard.test.js';
 import { run as runWalkBudget } from './walk-budget.test.js';
 import { run as runStrictMode } from './strict-mode.test.js';
@@ -171,7 +174,7 @@ const suites = [
   ['xref-format-number',            runXrefFormatNumber],
   ['handlers/figure',              runFigureHandler],
   ['handlers/math',                runMathHandler],
-  ['handlers/ref',                 runXrefHandler],
+  ['handlers/xref',                runXrefHandler],
   ['handlers/code-block',          runCodeBlockHandler],
   ['always-render-recovery',       runAlwaysRenderRecovery],
   ['code-block-fence-parity',      runCodeBlockFenceParity],
@@ -293,9 +296,12 @@ const suites = [
   ['content-places',               runContentPlaces],
   ['source-constructs',            runSourceConstructs],
   ['code-box-colours',             runCodeBoxColours],
+  ['markdown-forms',               runMarkdownForms],
+  ['markdown-tips',                runMarkdownTips],
   ['emit-shell',                   runEmitShell],
   ['coverage/spec-data-drift',     runSpecDataDrift],
   ['coverage/predicate-harness',   runPredicateHarness],
+  ['coverage/harness-fails',       runHarnessFails],       // #909: the harness's test fails on a check that fails, unless listed with its issue
   ['coverage/manifest-fresh',      runCoverageFresh],
   ['registries-guard',             runRegistriesGuard],
   ['walk-budget',                  runWalkBudget],

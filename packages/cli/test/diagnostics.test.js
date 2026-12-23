@@ -81,10 +81,10 @@ export async function run_tests() {
 
   // ── #427 sweep: NO producer falls to the `message` fallback bucket ────────────────
   // The §8-spirit inventory: every diagnostic names its rule (source:ruleId) or carries a
-  // producer prefix. A document exercising the known error producers — ref (no-id / target-
+  // producer prefix. A document exercising the known error producers — cross-reference (no-id / target-
   // not-found, newly named #427), cite (no keys / no library), misplaced-apparatus,
   // raw-html-passthrough — must emit ZERO messages that bucket under the fallback `message`.
-  // Pre-#427 the two ref classes fell here (the `5 × message` line in the #426 build summary).
+  // Pre-#427 the two cross-reference classes fell here (the `5 × message` line in the #426 build summary).
   {
     const src = [
       '<meta title="Sweep" />',
@@ -102,11 +102,11 @@ export async function run_tests() {
     assert.ok(file.messages.length >= 5, 'the sweep document actually produced diagnostics');
     assert.deepEqual(fallback.map((m) => m.reason), [],
       'no producer falls to the fallback `message` bucket — every message names its class (#427 §8-spirit)');
-    // and the two ref classes are now specifically named
+    // and the two cross-reference classes are now specifically named
     const kinds = file.messages.map((m) => messageKind(m));
-    assert.ok(kinds.includes('xref:no-id'), 'a ref with no id buckets as xref:no-id');
-    assert.ok(kinds.includes('xref:target-not-found'), 'a ref to a missing target buckets as xref:target-not-found');
-    console.log('PASS: #427 — the sweep: no message falls to the fallback bucket; ref classes named (xref:no-id / xref:target-not-found)');
+    assert.ok(kinds.includes('xref:no-id'), 'a cross-reference with no id buckets as xref:no-id');
+    assert.ok(kinds.includes('xref:target-not-found'), 'a cross-reference to a missing target buckets as xref:target-not-found');
+    console.log('PASS: #427 — the sweep: no message falls to the fallback bucket; cross-reference classes named (xref:no-id / xref:target-not-found)');
   }
 
   // ── unit: createDiagnostics (channels 1+2, quiet, silence-when-clean) ───────

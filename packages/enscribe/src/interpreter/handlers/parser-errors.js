@@ -21,7 +21,7 @@
 // through silently in the rendered output. The always-renders guarantee
 // (`notes/specs/principles.md`) requires the opposite: every error renders
 // visibly at its source location, in the same house style the interpreter
-// already uses for unresolved refs (`??xref: id??`) and unresolved cites
+// already uses for unresolved cross-references (`??xref: id??`) and unresolved cites
 // (`??cite: key??`). These handlers register that visible rendering.
 //
 // Rendered output, by node type (a derived-display diagnostic element, not
@@ -35,6 +35,8 @@
 //
 // Both handlers preserve mdast `position` on the emitted hast element so the
 // rendered output carries the source location and the error message.
+
+import { counterpartTip } from '../../core/markdown-forms.js';
 
 /**
  * Handler for enscribeParseError mdast nodes.
@@ -77,7 +79,10 @@ export function tagErrorHandler(_state, node) {
   const name = node.tagname
     ? node.tagname
     : (typeof node.source === 'string' ? node.source : 'unknown');
-  const text = `??tag: ${name} — ${error}??`;
+  // #817: a tag left open that is an HTML tag Enscribe has a tag of its own for (`<img …>` alone on its line) ends its
+  // error with the tip. The error is drawn on the page and is not on the run's channel yet (#512).
+  const tip = node.tagname ? counterpartTip({ tagname: node.tagname, kwargs: node.kwargs, words: '' }) : null;
+  const text = `??tag: ${name} — ${error}${tip ? `. ${tip}` : ''}??`;
   const el = {
     type: 'element',
     tagName: 'tag-error',

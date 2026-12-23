@@ -61,7 +61,7 @@ function walkReplaceNodes(nodes, tagname, process) {
         walkReplaceNodes(node.children, tagname, process);
       }
       // #21 / #106: recurse into parsed (`_parsedCells`) and complex-HTML
-      // (`_htmlTable`) table cells so ref / cite / note resolution reaches content
+      // (`_htmlTable`) table cells so cross-reference / cite / note resolution reaches content
       // authored inside a table cell — the cell's inline array is mutated in place
       // and the handler reads the same array. Shared with discover.js (#170).
       // No-op without a stamp → byte-identical.
