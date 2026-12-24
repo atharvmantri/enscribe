@@ -7,12 +7,16 @@
 // document's own metadata, as Quarto merges them (maps by key; a list with none beside it kept; lists joined without
 // repeats, the first kept; any other value the later one), in the one call that reads the document, before it decides
 // the passages shown for a value of the metadata.
+// And for the slice project-tree-hash (#943; reply 29-79 §3): a stored tree of a project's document holds the hash of the
+// text the import gives the reader for the project, and is stale exactly when that text would change.
 import assert from 'node:assert';
 import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as importer from '../src/pandoc-import.js';
-import { staleBecause, sourceSha256 } from './make-pandoc-trees.mjs';
+import * as trees from './make-pandoc-trees.mjs';
+
+const { staleBecause, sourceSha256 } = trees;
 
 const failures = [];
 const skipped = [];
@@ -201,13 +205,66 @@ export function run_tests() {
     assert.deepEqual(importer.quartoProject(join(root, 'paper/paper.qmd')).layers[0].metadata, { bibliography: ['../refs.bib', 'gone.bib', 'https://example.org/a.bib'], csl: '../style.csl' });
   });
 
-  check('a stored tree is stale when a file of its project is added after it was made', () => {
+  // A stored tree of a project's document holds the hash of the text the import gives the reader for the project
+  // (`project-sha256`), and is stale whenever the import would give the reader other metadata (#943). The test's record
+  // holds only the source's hash and that one, so a record the project leaves fresh is stale first for its reader.
+  const QUARTO = 'quarto.lua-smart';
+  const recordOf = (source) => {
+    const hash = trees.projectSha256(QUARTO, source);
+    return { from: QUARTO, 'source-sha256': sourceSha256(source), ...(hash ? { 'project-sha256': hash } : {}) };
+  };
+  const FRESH = /^its tree was made by another version of the reader/;
+  const STALE = 'its tree was made of other metadata of its Quarto project than the importer gives the reader now';
+
+  check('a stored tree is stale when a file that a path of its project names is put there, or taken away (#943)', () => {
+    const root = folderOf({ '_quarto.yml': 'bibliography: refs.bib\n', 'paper/paper.qmd': '# One\n' });
+    const source = join(root, 'paper/paper.qmd');
+    const stored = recordOf(source);
+    assert.match(staleBecause(source, stored) ?? '', FRESH, 'no refs.bib yet: the import writes the path as written');
+    writeFileSync(join(root, 'refs.bib'), '');
+    assert.equal(staleBecause(source, stored), STALE, 'refs.bib put there: the import now writes ../refs.bib');
+    const again = recordOf(source);
+    rmSync(join(root, 'refs.bib'));
+    assert.equal(staleBecause(source, again), STALE, 'refs.bib taken away');
+  });
+
+  check('a stored tree is stale when a file of its project is added, or taken away', () => {
     const root = folderOf({ '_quarto.yml': 'title: T\n', 'paper.qmd': '# One\n' });
     const source = join(root, 'paper.qmd');
-    const stored = { from: 'quarto.lua-smart', 'source-sha256': sourceSha256(source), 'included-sha256': { '_quarto.yml': sourceSha256(join(root, '_quarto.yml')) } };
-    assert.ok(!/added after/.test(staleBecause(source, stored) ?? ''), 'nothing added yet');
+    const stored = recordOf(source);
+    assert.match(staleBecause(source, stored) ?? '', FRESH, 'nothing added yet');
     writeFileSync(join(root, '_metadata.yml'), 'subtitle: S\n');
-    assert.match(staleBecause(source, stored) ?? '', /a file of its Quarto project was added after its tree was made \(_metadata\.yml\)/);
+    assert.equal(staleBecause(source, stored), STALE, '_metadata.yml added');
+    const again = recordOf(source);
+    rmSync(join(root, '_metadata.yml'));
+    assert.equal(staleBecause(source, again), STALE, '_metadata.yml taken away');
+  });
+
+  check('a stored tree is stale when a file of its project gives other metadata', () => {
+    const root = folderOf({ '_quarto.yml': 'title: T\n', 'paper.qmd': '# One\n' });
+    const source = join(root, 'paper.qmd');
+    const stored = recordOf(source);
+    writeFileSync(join(root, '_quarto.yml'), 'title: U\n');
+    assert.equal(staleBecause(source, stored), STALE);
+  });
+
+  check('a stored tree stays fresh after an edit to its project that gives the reader nothing new', () => {
+    const root = folderOf({ '_quarto.yml': 'project:\n  type: default\ntitle: T\n', 'paper.qmd': '# One\n' });
+    const source = join(root, 'paper.qmd');
+    const stored = recordOf(source);
+    writeFileSync(join(root, '_quarto.yml'), '# The project of one paper.\nproject:\n  type: website\ntitle: T\n');
+    assert.match(staleBecause(source, stored) ?? '', FRESH, 'a comment and the project: entry');
+    writeFileSync(join(root, '_metadata.yml'), '');
+    assert.match(staleBecause(source, stored) ?? '', FRESH, 'an empty _metadata.yml gives nothing');
+  });
+
+  check('a document that its project gives nothing, or of no project, or read otherwise, has no project hash', () => {
+    const root = folderOf({ '_quarto.yml': 'project:\n  type: default\n', 'paper.qmd': '# One\n', 'alone/paper.qmd': '# Two\n' });
+    assert.equal(trees.projectSha256(QUARTO, join(root, 'paper.qmd')), null, 'a project that gives nothing');
+    writeFileSync(join(root, '_quarto.yml'), 'title: T\n');
+    assert.equal(trees.projectSha256('latex', join(root, 'paper.qmd')), null, 'a read that is not Quarto\'s');
+    const lone = folderOf({ 'paper.qmd': '# Three\n' });
+    assert.equal(trees.projectSha256(QUARTO, join(lone, 'paper.qmd')), null, 'no project');
   });
 
   for (const root of folders) rmSync(root, { recursive: true, force: true });

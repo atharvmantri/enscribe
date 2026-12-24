@@ -357,14 +357,14 @@ export function run_tests() {
     }
   }
   // What the review of real-papers-guard found ("The real papers"): a marker matches as a whole word, in the page's text or
-  // a link's title, not in a picture's alt text or a script; a paper's markers include those of each file it pastes in;
-  // only the seven papers may have registry entries.
+  // a link's title, not in a picture's alt text or a script; a paper's markers include those of each file it pastes in,
+  // and of each file of its Quarto project merged into it (#943); only the seven papers may have registry entries.
   {
     const gone = markersGone('CAPQ1 TITLQ1 ALTQ1 SCRQ1 KEPTQ1', '<p>TCAPQ1 KEPTQ1</p><a title="TITLQ1">x</a><img alt="ALTQ1"><script>SCRQ1</script>');
     assert.deepEqual(gone, ['CAPQ1', 'ALTQ1', 'SCRQ1'], `import read-back: a marker is read as a whole word, in the text or a link's title only: ${JSON.stringify(gone)}`);
-    for (const [doc, marker] of [['quarto/report.qmd', 'INCQ2'], ['rmarkdown/report.Rmd', 'CHILDR3'], ['latex/report.tex', 'INPR2']]) {
+    for (const [doc, marker] of [['quarto/report.qmd', 'INCQ2'], ['rmarkdown/report.Rmd', 'CHILDR3'], ['latex/report.tex', 'INPR2'], ['quarto-project/paper.qmd', 'TIPQ1']]) {
       const path = join(REPO_ROOT, 'packages/cli/test/fixtures/import-readback/real-papers', doc);
-      assert.ok(paperText(path).includes(marker), `import read-back: ${doc}'s markers include ${marker}, of a file it pastes in`);
+      assert.ok(paperText(path).includes(marker), `import read-back: ${doc}'s markers include ${marker}, of a file it pastes in or of its project`);
     }
     assert.equal(registryProblems({ faults: { [ACCEPTANCE[0]]: { marks: { '??xref: x??': '#1' } } }, said: {} }).length, 1, 'import read-back: an acceptance paper cannot have a registry entry');
   }
