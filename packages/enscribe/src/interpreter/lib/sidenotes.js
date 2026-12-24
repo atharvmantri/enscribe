@@ -8,7 +8,7 @@
 // remains as the below-breakpoint (mobile) fallback. The pass:
 //
 //   1. reads each note's rendered content from the bottom
-//      <note-list><ol><li id=ID>…</li></ol></note-list> (dropping the backref),
+//      <note-list><ol><li id=ID>…</li></ol></note-list> (dropping the way back and the space before it),
 //   2. inserts a <sidenote> carrying a copy of that content
 //      right after the matching inline marker <sup data-note-id=ID>, and marks the
 //      <li> it was copied from (`in-margin`),
@@ -61,7 +61,7 @@ function containsPCloser(nodes) {
  * real HTML parse: unwrap each direct-child <p> to its inline children, joining
  * consecutive paragraphs with a double <br> (the visual paragraph break, phrasing-legal).
  * A prose note renders as <p><sup>N</sup> inline… <a>↩</a></p> in the bottom list (#816), so this is a
- * total transform for a note of prose; the arrow back is left out after it (collectNotes).
+ * total transform for a note of prose; the arrow back is left out after it (withoutWayBack).
  */
 function phrasingSafe(content) {
   const out = [];
@@ -86,19 +86,19 @@ function phrasingSafe(content) {
  */
 function withoutWayBack(content) {
   const out = content.filter((c) => !(c.type === 'element' && c.tagName === 'a' && hasClass(c, 'note-backref')));
+  if (out.length === content.length) return out;
+  // The space may be a text of its own, or the end of the note's last words; spaces between the list entry's parts
+  // may stand after it too.
+  while (out.length && out[out.length - 1].type === 'text' && !out[out.length - 1].value.trim()) out.pop();
   const last = out[out.length - 1];
-  if (out.length < content.length && last?.type === 'text') {
-    const value = last.value.replace(/\s+$/, '');
-    if (value) out[out.length - 1] = { ...last, value };
-    else out.pop();
-  }
+  if (last?.type === 'text') out[out.length - 1] = { ...last, value: last.value.replace(/\s+$/, '') };
   return out;
 }
 
 /**
  * Collect id → { content, li } from the bottom <note-list>. Each note's content
- * is the <li>'s children minus the trailing back-reference link (which has no
- * place in the margin copy).
+ * is the <li>'s children without the way back to the text and the space before it
+ * (withoutWayBack), which have no place in the margin copy.
  */
 function collectNotes(node, entries, all, warn) {
   if (node.type === 'element' && node.tagName === 'note-list') {

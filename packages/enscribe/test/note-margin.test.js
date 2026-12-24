@@ -29,12 +29,13 @@ export async function run() {
     for (const [src, what] of [
       ['Three seasons.<note position=margin | A note.> Each count.', 'a margin note'],
       ['<config note-position=margin />\n\nThree seasons.<note | A note.> Each count.', 'note-position=margin'],
+      ['Three seasons.<note position=margin | See *this note*.> Each count.', 'a margin note ending in emphasis'],
     ]) {
       const h = html(src);
       const copy = h.match(/<sidenote>[\s\S]{0,80}/)?.[0];
       assert.ok(/<\/sidenote>\s+Each count/.test(h), `${what}: the text after the copy keeps its space: ${copy}`);
-      assert.ok(/A note\.<\/sidenote>/.test(h),
-        `${what}: the copy ends with the note's words, not the space before the way back`);
+      assert.ok(/(A note|<\/i>)\.<\/sidenote>/.test(h),
+        `${what}: the copy ends with the note's words, not the space before the way back: ${copy}`);
     }
     console.log('PASS: #790 — the space after a margin note stays in the text, and the copy ends with the note\'s words');
   }
