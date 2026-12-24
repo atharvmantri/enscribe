@@ -261,7 +261,7 @@ test('review 1 — the space after a pipe form\'s | is not data: a quoted first 
 });
 test('review 2 — a file the run was not given, and a web address it does not fetch, are said as such', () => {
   saidTwice(render('<table src=nope.csv />\n'), 'Table: Enscribe was given no copy of the file nope.csv, and has no folder to read it from.');
-  saidTwice(render('<table src="https://example.org/x.csv" />\n'), 'Table: Enscribe did not fetch https://example.org/x.csv: this run does not fetch a web address (every enscribe command but import and import-jats fetches it, and so does a live page).');
+  saidTwice(render('<table src="https://example.org/x.csv" />\n'), 'Table: Enscribe did not fetch https://example.org/x.csv: this run does not fetch a web address (every enscribe command but import and import-jats fetches it, and so do a live page and the engine's renderAsync).');
 });
 test('review 3 — a TSV line of tabs is a row of empty values', () => {
   const r = render('<table tsv>\na\tb\tc\n\t\t\n1\t2\t3\n</table>\n');

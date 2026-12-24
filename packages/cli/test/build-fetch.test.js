@@ -198,6 +198,38 @@ test('a website\'s build fetches for every page, each address once for the whole
   assert.doesNotMatch(r.err, /async render|could not load/, 'no page says the library could not be loaded');
 });
 
+test('a website whose main file names the library: its run is given the text too, and says only that it was fetched (review)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  website(dir, server.base);
+  writeFileSync(join(dir, 'index.emd'), `${readFileSync(join(dir, 'index.emd'), 'utf8')}\n<data>\n<library src="${server.base}/refs.bib" />\n</data>\n`);
+  server.hits.clear();
+  const r = await cli(['build', join(dir, 'index.emd'), '-o', join(dir, 'out')]);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(server.hits.get('/refs.bib'), 1, 'one fetch for the main file and the pages');
+  assert.equal(fetchedNotes(r.err).length, 1, `one note:\n${r.err}`);
+  assert.doesNotMatch(r.err, /could not load|does not fetch/, `no run says it could not load the file:\n${r.err}`);
+});
+
+test('a website page\'s own list shows the note, on the page that first read the address (review)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  website(dir, server.base);
+  const r = await cli(['build', join(dir, 'index.emd'), '-o', join(dir, 'out')]);
+  assert.equal(r.code, 0, r.err);
+  const listOf = (path) => (readFileSync(path, 'utf8').match(/<script data-enscribe-diagnostics>[\s\S]*?<\/script>/) ?? [''])[0];
+  assert.match(listOf(join(dir, 'out', 'index.html')), /"kind":"read:fetched","info":true/, 'the home page, which read it first, lists the note');
+  assert.doesNotMatch(listOf(join(dir, 'out', 'birch', 'index.html')), /read:fetched/, 'the second page does not: the note is said once for the site');
+});
+
+test('a website whose first page keeps quiet: the note is said on the next page that read the address (review)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  website(dir, server.base);
+  writeFileSync(join(dir, 'ash.emd'), readFileSync(join(dir, 'ash.emd'), 'utf8').replace('</meta>\n', '</meta>\n\n<config quiet />\n'));
+  const r = await cli(['build', join(dir, 'index.emd'), '-o', join(dir, 'out')]);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(fetchedNotes(r.err).length, 1, `the note, once, from the page that does not keep quiet:\n${r.err}`);
+  assert.match(r.err, /birch\.emd/, r.err);
+});
+
 test('a website\'s build with no web address reads once, and nothing waits', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
   writeFileSync(join(dir, 'index.emd'), '<meta type=website>\n<title|S>\n</meta>\n\n<nav>\n<item src="page" +homepage | Page>\n</nav>\n');
@@ -252,6 +284,19 @@ test('a one-file page that carries a fetched library shows its citations with th
   } finally {
     await browser.close();
   }
+});
+
+test('a one-file page whose fetch fails says so once, and carries nothing for it (review)', async () => {
+  const dead = await deadAddress();
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  writeFileSync(join(dir, 'doc.emd'), ARTICLE(dead));
+  const r = await cli(['build', join(dir, 'doc.emd'), '--single-file', '-o', join(dir, 'one.html')]);
+  assert.equal(r.code, 0, r.err);
+  for (const name of ['refs.bib', 'square.csl']) {
+    const said = r.err.split('\n').filter((l) => l.includes(`${dead}/${name}`) && /fetch failed/.test(l));
+    assert.equal(said.length, 1, `${name}: said once, with the reader's reason:\n${r.err}`);
+  }
+  assert.deepEqual(Object.keys(carriedOf(readFileSync(join(dir, 'one.html'), 'utf8'))), [], 'nothing is carried for an address it could not fetch');
 });
 
 test('a website\'s one-file copy carries the fetched text too, fetched once for the site and the copy', async () => {
