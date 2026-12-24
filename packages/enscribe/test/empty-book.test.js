@@ -1,4 +1,4 @@
-// #931 — a book with no chapters yet is built on every surface (principles.md, "Structure never fails the build").
+// #931 — a book with no part yet is built on every surface (principles.md, "Structure never fails the build").
 // The separate pages and the live book follow one rule: the cover is shown, even with the cover setting off; it says
 // the book has no chapters yet, where it would ask the reader to choose one; it draws no empty list of chapters or
 // contents; the book's own words before any chapter show on it; and the run warns once, at the book's <meta>.

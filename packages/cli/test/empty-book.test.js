@@ -1,6 +1,6 @@
-// #931 — a book with no chapters yet is built too (principles.md, "Structure never fails the build"). As separate
+// #931 — a book with no part yet is built too (principles.md, "Structure never fails the build"). As separate
 // pages it is its cover alone, index.html, and the build warns once, at the book's line, that it has no chapters. The
-// cover is made even when the book's cover setting is off: there is no first chapter to open on. A website's page
+// cover is made even when the book's cover setting is off: there is no page to open on. A website's page
 // that is such a book is built the same way, not shipped as a failed page.
 
 import assert from 'node:assert/strict';

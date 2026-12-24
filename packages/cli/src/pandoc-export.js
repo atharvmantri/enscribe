@@ -19,7 +19,7 @@ import { NUMBERED_TAGNAMES, SCOPED_COUNTER_TYPES } from '@enscribejs/enscribe/in
 import { isMetaBearing } from '@enscribejs/enscribe/interpreter/plugins/book-structuring';
 import { SECTION_TAGNAMES, findTitleNode } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { BACK_MATTER_TAGS } from '@enscribejs/enscribe/interpreter/lib/back-matter';
-import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES } from '@enscribejs/enscribe/interpreter/lib/book-regions';
+import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES, COVER_OFF_LEAD_REGIONS } from '@enscribejs/enscribe/interpreter/lib/book-regions';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
 import { isCitationStyle, DEFAULT_CITATION_STYLE } from '@enscribejs/enscribe/interpreter/lib/citation-styles';
 import { enscribeTableCellParse } from '@enscribejs/enscribe/interpreter/plugins/table-cell-parse';
@@ -710,7 +710,8 @@ const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'table', 'themat
  * the body (each part of any other kind, and what follows a list and is no part), and the back (each part
  * of a back kind, and each list), each region a node of its own (`book-front`, `book-body`, `book-back`).
  * Each part holds what follows it up to the next part, list or the document's `<meta>`. Without a cover
- * (`cover=false`), what stands before the first part opens the first part of the body. Settings and data
+ * (`cover=false`), what stands before the first part opens the first part of the body, else of the front,
+ * else of the back (COVER_OFF_LEAD_REGIONS, #946). Settings and data
  * make no block, and stand outside the regions.
  */
 function inBookOrder(children, config) {
@@ -737,8 +738,11 @@ function inBookOrder(children, config) {
     else regions.body.push(node);
   }
   if (loose.length) {
-    const first = regions.body.findIndex((x) => tagOf(x) === 'book-part');
-    if (!readConfigBool(config, 'cover', true) && first >= 0) regions.body.splice(first + 1, 0, ...loose);
+    // Without a cover, the first part of the first region in the render's order leads with them, right after its
+    // heading (COVER_OFF_LEAD_REGIONS: a chapter, else the front matter, else the back; #439, #946).
+    const lead = readConfigBool(config, 'cover', true) ? null : COVER_OFF_LEAD_REGIONS
+      .map((r) => [regions[r], regions[r].findIndex((x) => tagOf(x) === 'book-part')]).find(([, at]) => at >= 0);
+    if (lead) lead[0].splice(lead[1] + 1, 0, ...loose);
     else regions.front.unshift(...loose);
   }
   const region = (tagname, content) => ({ type: 'enscribeTag', tagname, positional: [], kwargs: {}, booleans: {}, classes: [], id: null, content });

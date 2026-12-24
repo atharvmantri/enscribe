@@ -1097,7 +1097,7 @@ function doBuild(opts, diag) {
       } catch (e) {
         // A refusal from inside the build (a diagram with no static drawing under --dsl-mode static) is said with
         // what could not be built. Any other error passes on as it is, and the command's catch says it is a fault
-        // (#918). A book with no chapters yet is no refusal: it is built as its cover (#931). (A missing chapter never reaches this — the
+        // (#918). A book with no part yet is no refusal: it is built as its cover (#931). (A missing chapter never reaches this — the
         // assembler emits its numbered placeholder marker, so the book still has chapters.)
         if (!(e instanceof Refusal)) throw e;
         throw new CliError(`could not build the separate-pages book: ${e.message}`);
@@ -1508,7 +1508,7 @@ export function run(argv, io = {}) {
         for (const [name, html] of result.pages) {
           writeFileGuarded(join(opts.output, name), html);
         }
-        if (!opts.quiet) out.write(result.pages.size === 1   // a book with no chapters yet: its cover alone (#931)
+        if (!opts.quiet) out.write(result.pages.size === 1   // a book with no part yet: its cover alone (#931)
           ? `Wrote 1 page to ${opts.output}/ (index.html, the cover)\n`
           : `Wrote ${result.pages.size} pages to ${opts.output}/ (chapter pages + index.html)\n`);
         placeShownFiles([...result.pages.values()], opts, opts.output, out);   // #626
