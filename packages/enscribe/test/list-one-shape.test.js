@@ -1,17 +1,27 @@
-// End-to-end tests for the `<list>` construct (#140 — open-marker model).
+// End-to-end tests for lists (notes/specs/lists.md): every spelling of a list is one shape after the gate, a `<list>`
+// tag holding only `<li>` tags (#484, part 2), and its page follows from that shape.
 //
-// `<list>` is the canonical list element; it lowers to a markdown list node and
-// reuses the existing render, so its HTML is identical to a bare markdown list.
-// Items are OPEN MARKERS — `<li>` (canonical) or the `<->` / `<*>` sigils — whose
-// content is the flow that FOLLOWS the marker, peer-closed by the next marker, a
-// nested `<list>`, or `</list>`. The `-` / `*` markdown idiom is also accepted.
-// `<list ordered>` is ordered; `marker=` / `start` / `reversed` are display args.
-// See notes/specs/lists.md.
+// Items are OPEN MARKERS — `<li>` (canonical) or the `<->` / `<*>` sigils — whose content is the flow that FOLLOWS
+// the marker, peer-closed by the next marker, a nested `<list>`, or `</list>`; `<li | words>` writes an item's words
+// after a bar; the `-` / `*` markdown idiom is accepted too. An item of exactly one paragraph shows it bare, an item
+// of more shows each in `<p>` (the tight/loose state, notes/specs/shape-tokens.md). `<list ordered>` is ordered;
+// `marker=` / `start` / `reversed` are display args.
 import assert from 'node:assert';
-import { buildEnscribePipeline } from '../../src/interpreter/index.js';
+import { buildEnscribePipeline, liftToCanonicalMdast } from '../src/interpreter/index.js';
 
-const render = (src) =>
-  String(buildEnscribePipeline({ embedResources: false, dslMode: 'skip' }).processSync(src));
+const processed = (src) => buildEnscribePipeline({ embedResources: false, dslMode: 'skip' }).processSync(src);
+const render = (src) => String(processed(src));
+const said = (src) => processed(src).messages.map((m) => m.reason);
+
+/** The tree after the gate, each node as its type or tag name, with what it holds: `list[li[text], li[text]]`. */
+const shapeOf = (src) => {
+  const show = (n) => {
+    const kids = Array.isArray(n.content) ? n.content : (n.children ?? []);
+    const name = n.type === 'enscribeTag' ? n.tagname : n.type;
+    return kids.length ? `${name}[${kids.map(show).join(', ')}]` : name;
+  };
+  return liftToCanonicalMdast(src).children.map(show).join(' ');
+};
 
 // The first <ul>…</ul> / <ol>…</ol> block, whitespace-collapsed, so equality
 // assertions compare list structure rather than indentation.
@@ -135,5 +145,63 @@ export function run() {
     const wrapped = render('<list>\n- first item\n- second item\n</list>');
     assert.strictEqual(listOf(bare), listOf(wrapped), 'bare `-` list == <list> + `-` idiom (same render path)');
     console.log('PASS: bare `-` list render unchanged (reuses the same path)');
+  }
+
+  // ── #484, part 2: one shape after the gate, whatever the spelling ─────────────
+  {
+    const spellings = {
+      markdown: '- one\n- two',
+      'markdown in a list': '<list>\n- one\n- two\n</list>',
+      li: '<list>\n<li> one\n<li> two\n</list>',
+      sign: '<list>\n<-> one\n<-> two\n</list>',
+      bar: '<list>\n<li | one>\n<li | two>\n</list>',
+    };
+    for (const [name, src] of Object.entries(spellings)) {
+      assert.strictEqual(shapeOf(src), 'list[li[text], li[text]]', `${name}: a <list> tag holding <li> tags after the gate`);
+    }
+    const ordered = liftToCanonicalMdast('1. one\n2. two').children[0];
+    assert.ok(ordered?.tagname === 'list' && ordered.booleans?.ordered === true, 'Markdown\'s 1. is <list> with its flag ordered');
+    console.log('PASS: every spelling of a list is one <list> tag holding <li> tags after the gate');
+  }
+
+  // ── an item of one paragraph is bare; a blank line changes nothing (RUL-3) ──────
+  {
+    assert.strictEqual(listOf(render('- one\n\n- two')), '<ul> <li>one</li> <li>two</li> </ul>', 'a blank line between items gives no <p>');
+    const tag = render('<list>\n<li> Outer B\n<list>\n<li> Inner\n</list>\n<li> C\n</list>');
+    const md = render('- Outer B\n  - Inner\n- C');
+    const whole = (h) => h.match(/<ul>[\s\S]*<\/ul>/)[0].replace(/\s+/g, ' ');
+    assert.ok(whole(tag).includes('<li>Outer B <ul> <li>Inner</li> </ul> </li> <li>C</li>'), `one paragraph beside a nested list is bare: ${whole(tag)}`);
+    assert.strictEqual(whole(tag), whole(md), 'the tag spelling and the Markdown spelling give one page');
+    console.log('PASS: an item of one paragraph shows it bare, beside a nested list too; a blank line changes nothing');
+  }
+
+  // ── nothing an author wrote vanishes without a word ─────────────────────────────
+  {
+    const stray = '<list>\nStray words.\n<li> a\n</list>';
+    assert.ok(render(stray).includes('Stray words.'), 'words before the first item are kept');
+    assert.ok(said(stray).some((m) => m.includes('before its first item')), `words before the first item are said: ${JSON.stringify(said(stray))}`);
+    assert.strictEqual(listOf(render('<list>\n<li | one>\n<li | two>\n</list>')), '<ul> <li>one</li> <li>two</li> </ul>', 'an item written with a bar is shown');
+    const middle = 'A sentence with <li> in it.';
+    assert.ok(!render(middle).includes('list-item'), 'a marker in a sentence does not print an internal name');
+    assert.ok(said(middle).some((m) => m.includes('stands only in a list')), `a marker in a sentence is said: ${JSON.stringify(said(middle))}`);
+    console.log('PASS: words before the first item, an item with a bar and a marker in a sentence are each shown or said');
+  }
+
+  // ── a task list's box is printed as typed (#481) ───────────────────────────────
+  {
+    const html = render('- [ ] alpha\n- [x] beta');
+    assert.ok(!html.includes('type="checkbox"'), 'no box is drawn');
+    assert.strictEqual(listOf(html), '<ul> <li>[ ] alpha</li> <li>[x] beta</li> </ul>', 'the box is the item\'s own words');
+    console.log('PASS: a task list\'s box is printed as typed');
+  }
+
+  // ── a heading in an item is a line, and the next item stays an item (#616) ──────
+  {
+    const src = '<list>\n<li> ## Heading\n<li> two\n</list>';
+    const html = render(src);
+    assert.ok(!/<(sub-)*section[ >]/.test(listOf(html)), 'the heading is no section');
+    assert.ok(/<li>[^]*Heading[^]*<\/li>\s*<li>two<\/li>/.test(html), 'the next item stays an item');
+    assert.ok(said(src).some((m) => m.startsWith('<li> may not hold a heading')), `the heading is said: ${JSON.stringify(said(src))}`);
+    console.log('PASS: a heading in an item is shown as a line, and the next item stays an item');
   }
 }
