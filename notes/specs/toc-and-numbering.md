@@ -198,6 +198,10 @@ heading has with the switch on.
   is listed as "Untitled", so no link is ever empty. One rule, read by every list that names a
   heading: the contents listing, an article's sidebar, the book's chapter rail, the on-this-page rail,
   the prev/next links and arrows, and a separate-pages chapter's `<title>` ("1 — Book", "Untitled — Book").
+- **A note in a heading is no word of its title** (#791), as a caption's plain words leave a note
+  out (`frameable.md`, "A caption's plain words") and a reference to an unnumbered heading prints
+  it. A heading written `A heading<note | …>` is listed as "A heading", without the note's number,
+  wherever its note is placed. Every list above names it so.
 - `<config toc>` produces the **contents listing** only — for an article or a book. The book
   **reading-interface chrome** (the chapter rail, prev/next, cover) is the separate, deferred
   book-navigation concern (its own spec); a book that sets `<config toc>` gets the listing, and the

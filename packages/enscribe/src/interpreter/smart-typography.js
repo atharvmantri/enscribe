@@ -94,6 +94,18 @@ function educate(text, prev) {
 }
 
 /**
+ * One run of prose, educated by the rule above as if it began a block: the citation resolver gives it to a citation's
+ * prefix and suffix, the author's words, which the page's citation HTML holds as a raw node this step does not enter
+ * (cite.md, "A prefix and a suffix are words of the sentence"; #492). The style engine keeps the quotes it is handed.
+ *
+ * @param {string} text - prose, as typed
+ * @returns {string}
+ */
+export function educateProse(text) {
+  return educate(text, '');
+}
+
+/**
  * The rule over a tree of any shape: the walk that carries the quote context, IN PLACE. What a node is
  * to the rule is the adapter's: `kindOf(node)` gives one of
  *

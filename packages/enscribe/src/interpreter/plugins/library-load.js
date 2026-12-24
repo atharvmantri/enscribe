@@ -11,7 +11,7 @@
 //   1. kwargs.src is set → external source. If the async pre-load pass supplied
 //      content for this src on file.data[ENSCRIBE_LOADED_SOURCES] (browser/CLI),
 //      use it; otherwise a filesystem path is read synchronously (CLI/processSync)
-//      and a URL is flagged as needing an async render. The node's own (empty-body)
+//      and a URL is flagged: the run does not fetch it (lib/named-files.js, unreachedReason). The node's own (empty-body)
 //      content is ignored.
 //   2. node.content is a non-whitespace string → use it as inline BibTeX/CSL.
 //   3. Neither → warn; skip this library node.
