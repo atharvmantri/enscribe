@@ -71,7 +71,7 @@ const ACCEPTANCE_PAPERS = [
 // The real papers (lift-lower-round-trip.md, "The real papers"; #679): the stocktake's seven, written as authors write, each
 // with its markers. Only they may have entries in the acceptance registry.
 export const REAL_PAPERS = [
-  'packages/cli/test/fixtures/import-readback/real-papers/quarto/paper.qmd',
+  'packages/cli/test/fixtures/import-readback/real-papers/quarto-project/paper.qmd',
   'packages/cli/test/fixtures/import-readback/real-papers/quarto/report.qmd',
   'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/paper.Rmd',
   'packages/cli/test/fixtures/import-readback/real-papers/rmarkdown/report.Rmd',
