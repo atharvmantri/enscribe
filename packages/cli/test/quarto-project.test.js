@@ -132,7 +132,7 @@ export function run_tests() {
     assert.equal(text(tree.meta.title), 'From the project', 'the project\'s title');
     assert.deepEqual(tree.meta.keywords?.c?.map(text), ['a', 'b', 'c'], 'the lists joined');
     assert.equal(text(tree.meta.bibliography), '../refs.bib', 'the bibliography, from the document\'s folder');
-    assert.deepEqual(said, ['A file of the Quarto project is not read: `../_quarto-print.yml`. The document takes the metadata of the project\'s `_quarto.yml` and of each folder\'s `_metadata.yml` only; Quarto reads a profile\'s file only while that profile is active.'],
+    assert.deepEqual(said, ['A file of the Quarto project is not read: `../_quarto-print.yml`. The document takes the metadata of the project\'s `_quarto.yml` and of the `_metadata.yml` Quarto reads for it only; Quarto reads a profile\'s file only while that profile is active.'],
       `the run says it once: ${JSON.stringify(said)}`);
   }, true);
 
@@ -216,6 +216,8 @@ export function run_tests() {
     assert.deepEqual(metadataOf('a/doc1.qmd'), { author: 'From folder a' }, 'a document in a subfolder takes its folder\'s, not the project folder\'s');
     assert.deepEqual(metadataOf('a/b/doc2.qmd'), { author: 'From folder a', abstract: 'From folder b' }, 'a document two folders down takes both folders\', not the project folder\'s');
     assert.ok(!importer.quartoProject(join(root, 'a/doc1.qmd')).files.some((f) => f === join(root, '_metadata.yml')), 'the project folder\'s file is not among those a subfolder\'s document reads');
+    assert.deepEqual(importer.quartoProject(join(root, 'a/b/doc2.qmd')).files, [join(root, '_quarto.yml'), join(root, 'a/_metadata.yml'), join(root, 'a/b/_metadata.yml')],
+      'the files in the order Quarto merges them: the project\'s file, then each folder from the top down, so the deepest wins');
   });
 
   check('a path is read from the folder of the file that names it where that file is there; any other stays as written', () => {

@@ -2104,7 +2104,7 @@ export function quartoProject(inputPath) {
 /** What the run says once of the project's files the import does not read ("A project's metadata"). */
 function projectUnread(project) {
   const profile = project.unread.some((f) => /(^|\/)_quarto-[^/]+\.ya?ml$/.test(f)) ? '; Quarto reads a profile\'s file only while that profile is active' : '';
-  return { level: 'WARNING', text: `A file of the Quarto project is not read: ${project.unread.map((f) => `\`${f}\``).join(', ')}. The document takes the metadata of the project's \`_quarto.yml\` and of each folder's \`_metadata.yml\` only${profile}.`, count: 1 };
+  return { level: 'WARNING', text: `A file of the Quarto project is not read: ${project.unread.map((f) => `\`${f}\``).join(', ')}. The document takes the metadata of the project's \`_quarto.yml\` and of the \`_metadata.yml\` Quarto reads for it only${profile}.`, count: 1 };
 }
 
 /**
