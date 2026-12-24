@@ -988,7 +988,7 @@ export function enscribeRendering(options = {}) {
   // 10. Cite resolution: replace <cite> nodes with __cite-marker or __cite-error.
   //    <note> nodes are still in the tree, so cites inside notes resolve in
   //    document order (the intended correctness improvement from R3a).
-  this.use(enscribeCiteResolution);
+  this.use(enscribeCiteResolution, { smartTypography: smartTypoOption });
 
   // 11. Note placement: splice __note-marker nodes in place of <note> nodes;
   //    build __note-list-item nodes from the now-resolved note content; inject

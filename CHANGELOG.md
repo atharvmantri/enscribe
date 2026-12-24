@@ -365,9 +365,10 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
-- In a citation's prefix or suffix, `--` shows as an en dash, `---` as an em dash and `...` as an ellipsis, as in the
-  rest of the text: `<cite @smith2023, p. 4, and 7--9 there>` shows "and 7–9 there". This holds for `prefix=` and
-  `suffix=` too. Before, they showed as typed.
+- A citation's prefix and suffix get the typography of the rest of the text: `--` shows as an en dash, `---` as an
+  em dash, `...` as an ellipsis, and a straight quote curls as it does in the text. `<cite @smith2023, p. 4, and
+  7--9 there>` shows "and 7–9 there", and `suffix=", and 'passim'"` shows ‘passim’. Before, the dashes and dots
+  showed as typed, and 'passim' showed “passim”.
 
 ## 0.5.1 — 2026-12-15
 

@@ -53,34 +53,21 @@ const WORD = 'x';
 const OPENS = /[\s –—([{“‘]/;
 const isWord = (c) => /[A-Za-z0-9]/.test(c);
 
-/**
- * The part of the rule that does not depend on quotes: dashes, the ellipsis and the arrows. It is the first step of
- * `educate`, and the citation resolver gives it to a citation's prefix and suffix, which the page's citation HTML
- * holds as a raw node this step does not enter; their quotes are the style engine's (cite.md, "A prefix and a suffix
- * are words of the sentence"; #492).
- *
- * @param {string} text - prose, as typed
- * @returns {string}
- */
-export function educatePunctuation(text) {
+/** Educate one prose text run. `prev` is the last emitted char before it. */
+function educate(text, prev) {
+  // Dashes + ellipsis + arrows first (no quote-direction dependency).
   // ORDER MATTERS (#139): the arrow shorthands all contain `--`, so they MUST run
   // before the `---`/`--` dash rules — otherwise `-->` would become `–>` (en-dash)
   // rather than `→`. And `<-->` (which contains both `<--` and `-->`) must run
   // before `-->`/`<--`, or it would be eaten as `<` + `→` / `←` + `>`. Among the
   // dash rules, `---` still runs before `--`.
-  return text
+  const s = text
     .replace(/<-->/g, '↔') // U+2194 LEFT RIGHT ARROW
     .replace(/-->/g, '→')  // U+2192 RIGHTWARDS ARROW
     .replace(/<--/g, '←')  // U+2190 LEFTWARDS ARROW
     .replace(/---/g, '—')
     .replace(/--/g, '–')
     .replace(/\.\.\./g, '…');
-}
-
-/** Educate one prose text run. `prev` is the last emitted char before it. */
-function educate(text, prev) {
-  // Dashes + ellipsis + arrows first (no quote-direction dependency).
-  const s = educatePunctuation(text);
   let out = '';
   let p = prev;
   for (let i = 0; i < s.length; i++) {
@@ -104,6 +91,18 @@ function educate(text, prev) {
     p = out[out.length - 1];
   }
   return out;
+}
+
+/**
+ * One run of prose, educated by the rule above as if it began a block: the citation resolver gives it to a citation's
+ * prefix and suffix, the author's words, which the page's citation HTML holds as a raw node this step does not enter
+ * (cite.md, "A prefix and a suffix are words of the sentence"; #492). The style engine keeps the quotes it is handed.
+ *
+ * @param {string} text - prose, as typed
+ * @returns {string}
+ */
+export function educateProse(text) {
+  return educate(text, '');
 }
 
 /**

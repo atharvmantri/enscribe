@@ -146,7 +146,7 @@ shorthand_examples:
       A locator value may be a list, and may hold ranges (#492 — Pandoc's
       reading): every number after the term belongs to the locator, and
       `--` is read as an en dash. Text after the value is the suffix: it
-      keeps its own comma or space, and its dashes and dots are the page's.
+      keeps its own comma or space, and gets the page's typography.
 # <cite> is resolved by the cite-resolution plugin into an internal marker node
 # (__cite-marker / __cite-error, dispatched via INTERNAL_REGISTRY) — it is NOT
 # dispatched through HANDLER_REGISTRY, so it declares no handler_module. Its
