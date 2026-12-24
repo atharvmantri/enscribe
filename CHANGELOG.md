@@ -321,6 +321,9 @@ and the date. The commit log is the record of every change.
 - On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
   wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
   sections took the wide column.
+- In a book with its list of chapters turned off (`chapter-nav=false`), the arrow to the previous chapter stands in a
+  margin left of the text, as the arrow to the next chapter stands right of it. Before, it covered the first words
+  of every line.
 
 ## 0.5.1 — 2026-12-15
 

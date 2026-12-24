@@ -73,16 +73,18 @@ export function composeBookBody({ rail = '', content = '', prevNext = '', onThis
   return bookNav.margin ? `<div class="${layout}">${main}</div>` : main;
 }
 
-// chapter-nav OFF while the right "on this page" rail is still present: a two-column
-// grid with NO left rail. The base `.enscribe-layout--toc` desktop rule reserves a
-// 14rem left column; this overrides it (its selector is the more specific, and the
-// conditional-append below injects it after default.css as well). The base rule places each
-// part by its column's name (toc-and-numbering.md, "The columns"); this orders the names.
+// chapter-nav OFF while the right "on this page" rail is still present: NO left rail. The base
+// `.enscribe-layout--toc` desktop rule reserves a 14rem left column; this overrides it (its
+// selector is the more specific, and the conditional-append below injects it after default.css as
+// well). The base rule places each part by its column's name (toc-and-numbering.md, "The
+// columns"); this orders the names. The contents' column stays, at no width, so the grid's gap
+// gives the text a gutter on its left, as a chapter with a rail has: the previous-chapter chevron
+// sits there (CHAPTER_ARROWS_CSS; #951).
 export const BOOK_NAV_NOLEFT_CSS = `@media (min-width: 900px) {
   .enscribe-layout--book.enscribe-layout--book-noleft {
-    grid-template-columns: minmax(0, var(--enscribe-content-width)) 13rem;
-    grid-template-areas: "text this-page";
-    max-width: calc(var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
+    grid-template-columns: 0 minmax(0, var(--enscribe-content-width)) 13rem;
+    grid-template-areas: "contents text this-page";
+    max-width: calc(var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 }`;
 
@@ -166,8 +168,8 @@ export const CHAPTER_ARROWS_CSS = `.enscribe-chapter-arrows {
     --enscribe-book-rrail: 13rem;
   }
   .enscribe-layout--book.enscribe-layout--book-noleft {
-    --enscribe-book-gridw: calc(var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
-    --enscribe-book-lrail: 0px;
+    --enscribe-book-gridw: calc(var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
+    --enscribe-book-lrail: 0px;   /* the contents' column, at no width: the chevron centers in the gap after it */
     --enscribe-book-rrail: 13rem;
   }
   .enscribe-chapter-arrow {

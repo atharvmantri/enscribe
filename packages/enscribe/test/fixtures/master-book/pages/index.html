@@ -1635,8 +1635,8 @@ pre:has(> code.language-enscribe), code.language-enscribe { background: var(--en
     --enscribe-book-rrail: 13rem;
   }
   .enscribe-layout--book.enscribe-layout--book-noleft {
-    --enscribe-book-gridw: calc(var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
-    --enscribe-book-lrail: 0px;
+    --enscribe-book-gridw: calc(var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
+    --enscribe-book-lrail: 0px;   /* the contents' column, at no width: the chevron centers in the gap after it */
     --enscribe-book-rrail: 13rem;
   }
   .enscribe-chapter-arrow {
