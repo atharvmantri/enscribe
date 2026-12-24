@@ -663,7 +663,7 @@ export function run_tests() {
     assert.equal(tagged(tree, 'library')[0]?.kwargs.src, 'refs.bib', 'bibliography: refs.bib → <library src=refs.bib>');
     assert.equal(tagged(tree, 'bibliography').length, 0, 'no <bibliography> is written: the pipeline places the list');
     assert.ok(tree.children.some((n) => n.type === 'thematicBreak'), 'HorizontalRule → thematic break');
-    assert.ok(tree.children.some((n) => n.type === 'list'), 'BulletList → list');
+    assert.ok(tagged(tree, 'list').length > 0 && tagged(tree, 'list')[0].content.every((item) => item.tagname === 'li'), 'BulletList → <list> holding <li> tags (#484)');
     assert.ok(tagged(tree, 'code-block').some((n) => n.positional?.[0] === 'python'), 'CodeBlock → <code-block> (its language), the code block the gate keeps (#480)');
     console.log('PASS: pandoc structure + inline + metadata conversion');
   }
