@@ -37,6 +37,7 @@ import { escapeHtmlAttr } from '../../core/escape-html.js';
 import { findOrCreateBackMatter } from '../lib/back-matter.js'; // #264: shared home
 import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { markMadeFrom } from '../../core/emd-from.js';
+import { isFrameable } from '../../core/frameable-elements.js';
 
 // The bibliography heading override (#23) is emitted as a raw hast node
 // (cite.js bibliographyHandler), so author-supplied text is HTML-escaped to avoid
@@ -136,6 +137,22 @@ function formatBibliography(cite, style, entry) {
  * back-matter region (<article-back> for an article, <book-back> for a
  * book). Returns { backNode, index } or null.
  */
+// A `<bibliography>` in a node's content, not inside a box (a figure, an aside, a minipage): what stands in a box is an
+// example, as its headings are (heading-addresses.js), and a marker there is not filled (#521).
+function findOutsideBoxes(node) {
+  for (const arr of [node.content, node.children]) {
+    if (!Array.isArray(arr)) continue;
+    const index = arr.findIndex((n) => isEnscribeTag(n, 'bibliography'));
+    if (index !== -1) return { parent: arr, index };
+    for (const child of arr) {
+      if (!child || typeof child !== 'object' || isFrameable(child.tagname)) continue;
+      const found = findOutsideBoxes(child);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 function findAuthorPlacedBibliography(treeChildren) {
   const article = findDeep(treeChildren, 'article');
   const root = article ?? findDeep(treeChildren, 'book');
@@ -145,7 +162,7 @@ function findAuthorPlacedBibliography(treeChildren) {
   // back matter.
   if (article) {
     const body = findDeep(root.content ?? [], 'article-body');
-    const inBody = Array.isArray(body?.content) ? findBibWithParent(body) : null;
+    const inBody = body ? findOutsideBoxes(body) : null;
     if (inBody) return inBody;
   }
   const backName = article ? 'article-back' : 'book-back';
@@ -291,7 +308,7 @@ export function enscribeBibliography() {
       const boxAuthorPlaced = findAuthorPlacedBibliography(tree.children);
       const boxChapterPlaced = findChapterPlacedBibliographies(tree.children);
       if (boxAuthorPlaced) {
-        boxAuthorPlaced.backNode.content.splice(boxAuthorPlaced.index, 1);
+        boxAuthorPlaced.parent.splice(boxAuthorPlaced.index, 1);
         file?.message?.('bibliography: a <bibliography> inside a minipage is removed — one document, one References');
       }
       for (const { parent, index } of boxChapterPlaced.reverse()) {

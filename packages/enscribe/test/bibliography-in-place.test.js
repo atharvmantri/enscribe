@@ -39,4 +39,11 @@ export function run() {
     assert.deepEqual(order(h), ['LIST:h2:References', 'section:Alpha'], `#521: before the first section: ${JSON.stringify(order(h))}`);
     console.log('PASS: #521 — a list before the first section stands there');
   }
+  {
+    // What stands in a box is an example: a marker there is not filled, and the page adds the list at the end, as on main.
+    const h = html('<# Alpha #>\n\nOtters fish <cite @otter2020>.\n\n<aside | <bibliography />>\n\n<# Bravo #>\n\nEnd.');
+    assert.ok(/<aside[^>]*>[\s\S]*?<bibliography><\/bibliography>[\s\S]*?<\/aside>/.test(h), '#521: a marker in a box stays unfilled');
+    assert.ok(inBack(h) && /<article-back>[\s\S]*<h2>References<\/h2>/.test(h), '#521: the page adds the list at the end');
+    console.log('PASS: #521 — a marker in a box is an example: not filled, and the list stands at the end');
+  }
 }
