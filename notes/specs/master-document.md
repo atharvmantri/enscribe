@@ -178,6 +178,12 @@ from there; none keeps a list of its own, and nothing parses a file only to find
   structural entries first, then its includes — matched to its chapters by position (each website
   book page's, from that page's own assembly).
 
+**Each place says its file (#619).** Assembly writes each file's one name into every place of what
+it read from that file (`recursive-content-spec.md`, "Where a node stands"), as it reads the file. A
+place in the master's own text carries no name: it stands in the file the run was given. So every
+message about a node in a section's, a chapter's or an included file names that file
+(`delivery-modes.md`, "Diagnostics").
+
 A library or a table's data is not a document: assembly does not read it, and no list counts it as
 one. The engine reads it, through one reader that keeps the same record (`delivery-modes.md` §What
 travels with a document).

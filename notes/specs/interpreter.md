@@ -1332,7 +1332,11 @@ type — is a **warned last-wins**: the render is deterministic (the last
 declaration wins; references resolve to it, nothing is dropped) and the build
 says so — one `registry:duplicate-id` warning per duplicate through the #402
 diagnostics seam, about the later declaration's tree node and naming the first
-origin's position when known. Being about the node, the warning names the node's
+origin's position when known. When the first declaration stands in another file
+(a chapter's, an included file's, or the master's), the message names that file
+before its line, as every message names a file (`delivery-modes.md`,
+"Diagnostics"; #619), in the console's form: "first declared at
+book/ch1.emd:7:1". Being about the node, the warning names the node's
 line in the command line, and in a document written in HTML the library hands the
 node's element to the browser's console (`ehtml-spelling.md`, "Messages"). The
 detection lives in the shared registry's `assign()` (one sink wired by
