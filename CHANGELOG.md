@@ -297,6 +297,9 @@ and the date. The commit log is the record of every change.
 - An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
   notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
   contents, and the notes were drawn over the contents.
+- A link to a page by its name, such as `<a install | the install page>`, in a document that is not a website is
+  said once in the run: it goes nowhere, since a page has a name only on a website. Its words stay, and a link with
+  no words shows its address, `install`. Before, nothing was said, and a link with no words showed nothing.
 
 ## 0.5.1 — 2026-12-15
 
