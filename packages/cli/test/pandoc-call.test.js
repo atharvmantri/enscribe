@@ -170,7 +170,8 @@ export function run_tests() {
   check('the one place refuses a limit that would leave Pandoc unbounded', false, () => {
     const input = join(INPUTS, 'unreadable.tex');
     for (const limits of [{ seconds: 0, memory: '2g' }, { seconds: null, memory: '2g' }, { seconds: '', memory: '2g' }, { memory: '2g' },
-      { seconds: 1.5, memory: '2g' }, { seconds: 120, memory: '' }, { seconds: 120, memory: 'undefined' }, { seconds: 120 }]) {
+      { seconds: 1.5, memory: '2g' }, { seconds: 120, memory: '' }, { seconds: 120, memory: 'undefined' }, { seconds: 120 },
+      { seconds: 86401, memory: '2g' }, { seconds: 1e21, memory: '2g' }]) {   // #932: longer than a day
       // A TypeError, before any start: not a tree, not PandocMissingError, not PandocError.
       assert.throws(() => pandocImport.runPandoc(input, 'latex', { limits }), TypeError, `runPandoc refuses ${JSON.stringify(limits)}`);
       assert.throws(() => pandocImport.pandocVersion(limits), TypeError, `pandocVersion refuses ${JSON.stringify(limits)}`);
