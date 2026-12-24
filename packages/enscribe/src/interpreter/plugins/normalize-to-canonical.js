@@ -1709,7 +1709,8 @@ function validateHostAcceptSet(node, file) {
 // ONLY by this category check, which is the guard. `<config>` is intentionally NOT given
 // a separate storage structure; the kwarg surface IS the attribute home (F2 was resolved
 // by documenting + centralizing this reuse, not by forking a config-only path). Both the
-// known-boolean test and the bare-boolean promotion target consult this one rule.
+// known-boolean test and the bare-boolean promotion target consult this one rule, and so does the move of a
+// configuration tag's signed flags (`+toc`, `-toc`) into its settings (#977).
 //
 //   'config'  → known boolean = a boolean <config> kwarg; promote to node.kwargs[name]='true'
 //   'element' → known boolean = a vocab `booleans:` entry; promote to node.booleans[name]=true
@@ -1762,7 +1763,6 @@ export function readLinkTarget(node) {
   return node;
 }
 
-/** Promote a single node's bare known-boolean positionals (see header). */
 /**
  * Whether the bare word `word`, one of `node`'s positionals, is one of its flags (#219): the tag lists it as a flag,
  * by the tag's name as written (a sign's by its element's, elementAsWritten), before a shorthand becomes its host (a
@@ -1812,10 +1812,21 @@ export function writtenFormatWord(node) {
   return hostFormatWord({ ...node, positional: (node.positional ?? []).filter((word) => !isBareFlag(node, word)) });
 }
 
+/**
+ * Put a node's flags where they live (the one home rule, booleanHome): a bare known flag becomes `true` there, and on
+ * a configuration tag, which keeps every setting as a named value, a flag written with its sign (`+toc`, `-toc`, which
+ * the parse puts in `node.booleans`) becomes the value `true` or `false` there too (#977). A setting written with `=`
+ * wins over a flag of the same name in either form. An element's signed flags stay in `node.booleans`, their home.
+ */
 function promoteNodeBareBooleans(node) {
+  const isConfig = booleanHome(elementAsWritten(node.tagname)) === 'config'; // the one home rule (#235), asked as isKnownBoolean asks
+  if (isConfig && node.booleans) {
+    node.kwargs = node.kwargs ?? {};
+    for (const [name, on] of Object.entries(node.booleans)) if (!(name in node.kwargs)) node.kwargs[name] = on ? 'true' : 'false';
+    delete node.booleans;
+  }
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
-  const isConfig = booleanHome(elementAsWritten(node.tagname)) === 'config'; // the one home rule (#235), asked as isKnownBoolean asks
   const remaining = [];
   for (const p of positional) {
     if (isBareFlag(node, p)) {
