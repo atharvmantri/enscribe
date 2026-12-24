@@ -739,6 +739,19 @@ prefix) or "Figure 1.2.3" (chapter.section.figure) per the resolved
 scope. Articles render "Figure 3" (no prefix) — current behavior
 preserved.
 
+**The chapter's number is the one its heading shows (#560).** A scope's
+`chapter` is the number section numbering gives the book part the element
+stands in: a chapter's arabic number, an appendix's letter. So a figure in
+appendix A is "Figure A.1", and a figure in the chapter headed "2" is
+"Figure 2.1", whatever unnumbered parts stand before it. A part that gets
+no number (front matter, a `-numbered` chapter, back matter other than an
+appendix) leaves the scope as it was: before the first chapter there is no
+number, and after a chapter it is that chapter's, as LaTeX's book class
+counts. One rule (`bookPartNumbers`) numbers the part's heading and its
+elements' scope, so the two cannot disagree. It numbers the parts whether
+or not the book shows its headings' numbers, for a book that asks for
+chapter-prefixed elements without them (`counter-reset-scope=chapter`).
+
 **Section numbering (`numberSections`, #57).** Optional, gated by
 `<config number-sections>` (its default: `toc-and-numbering.md`, "Defaults"). It
 runs in `enscribeApplyNumbers` after `fillNumbering` (so section registry
