@@ -2292,7 +2292,6 @@ These hold for R Markdown too, which the import reads as it reads Quarto.
 <li> A CSL citation style named in a Quarto or R Markdown file is left out on import, with a warning, and the export to Quarto writes no citation style.
 <li> In a Quarto or R Markdown file, the import takes a <`\newtheorem`> line shown in code as a real declaration, and misses one kept in a separate header file.
 <li> An empty <`_metadata.yml`> in a Quarto project makes the import warn that the file was not read, though it holds nothing.
-<li> In a Quarto project, the import gives the settings of a <`_metadata.yml`> in the root folder to documents in subfolders, which Quarto does not do.
 </list>
 
 <# R Markdown #>
