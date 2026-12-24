@@ -100,9 +100,11 @@ function check(label, cond) {
 //   and kin). Net: 107 → 103 primary. (The aliases are three: `quote`, `figure` and `math`.)
 // #187 (pandoc-mapper): `<lost>`, the loss mark an import writes where it could not bring something
 //   across (elements/lost.md). Net: 103 → 104 primary.
+// #873 (list-entry): `<list>`, which authors write and the list step turns into Markdown's list (elements/list.md).
+//   Net: 104 → 105 primary.
 check(
-  `VOCABULARY has 107 entries (104 primary + the 'quote', 'figure' and 'math' aliases)`,
-  Object.keys(VOCABULARY).length === 107,
+  `VOCABULARY has 108 entries (105 primary + the 'quote', 'figure' and 'math' aliases)`,
+  Object.keys(VOCABULARY).length === 108,
 );
 
 // Build-time loader has nothing to report in normal state.

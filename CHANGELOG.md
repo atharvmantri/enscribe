@@ -160,6 +160,9 @@ and the date. The commit log is the record of every change.
 
 ### Changed
 
+- A `<ul>` or an `<ol>` written in a `.emd` file gets the tip toward `<list>` in its message, as `<img>` and `<h1>`
+  get theirs: "Enscribe's tag for a list is `<list>`". Before, the message named the tag only. The element reference
+  has a page for `<list>`.
 - A caption of one paragraph stands on its label's line: "Figure 3. Compilation flow". Before, it stood under the
   label. "Minipage 1." and "Box 1." are bold, as "Figure 1." is.
 - In a note's list, each note's number, words and arrow back sit in one run, as in a printed footnote. A numbered list

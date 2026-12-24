@@ -1,5 +1,25 @@
 The running-text unit — the paragraph.
 
+<# #ag-list | <`<list>`> #>
+
+Compiles to eHTML <`<ul or ol>`>.
+
+<``` #code:ag-list-1 enscribe |
+<list>
+<li> green
+<li> black
+</list>
+```>
+
+<minipage #mp:ag-list-1 -numbered>
+<list>
+<li> green
+<li> black
+</list>
+</minipage>
+
+<i | A list of two items. Markdown's <`- green`> and <`- black`> make the same list.>
+
 <# #ag-p | <`<p>`> #>
 
 Compiles to eHTML <`<p>`>.

@@ -4359,7 +4359,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list[list-type=bullet]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4394,7 +4393,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list[list-type=bullet]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4428,7 +4426,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list[list-type=order]",
           "back": "list[ordered=true]",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4476,7 +4473,6 @@ export const INTERCHANGE = deepFreeze({
           "message": "The start number of a list is not written.",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4518,7 +4514,6 @@ export const INTERCHANGE = deepFreeze({
           "message": "The marker of a list is not written.",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4554,7 +4549,6 @@ export const INTERCHANGE = deepFreeze({
           "message": "`reversed` is not written: the list counts up.",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4595,7 +4589,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4625,7 +4618,6 @@ export const INTERCHANGE = deepFreeze({
           "message": "The boxes of a task list are not written.",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4660,7 +4652,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list-item",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4689,7 +4680,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list-item",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "JATS holds a block in a list item, other than a list, inside a `<p>` (#591).",
           "frame": "body",
           "selectors": {
@@ -13657,7 +13647,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -13686,7 +13675,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "OrderedList[start][style]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Its start and its number style are kept.",
           "frame": "body",
           "selectors": {
@@ -13732,7 +13720,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters.",
           "frame": "body",
           "selectors": {
@@ -13765,7 +13752,6 @@ export const INTERCHANGE = deepFreeze({
           "limit": "format",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -26143,7 +26129,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -26171,7 +26156,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "OrderedList[start][style]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Its start and its number style are kept.",
           "frame": "body",
           "selectors": {
@@ -26216,7 +26200,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters.",
           "frame": "body",
           "selectors": {
@@ -26248,7 +26231,6 @@ export const INTERCHANGE = deepFreeze({
           "limit": "format",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -36583,7 +36565,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -36612,7 +36593,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "OrderedList[start][style]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Its start and its number style are kept.",
           "frame": "body",
           "selectors": {
@@ -36658,7 +36638,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters.",
           "frame": "body",
           "selectors": {
@@ -36691,7 +36670,6 @@ export const INTERCHANGE = deepFreeze({
           "limit": "format",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {

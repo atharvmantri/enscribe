@@ -1,5 +1,60 @@
 The running-text unit — the paragraph.
 
+<# #sec:sh-list | <`<list>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | list>. Compiles to eHTML <`<ul or ol>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<list>`>
+</list>
+
+<``` #code:sh-list-1 enscribe |
+<list>
+<li> green
+<li> black
+</list>
+```>
+
+<minipage #mp:sh-list-1 -numbered>
+<list>
+<li> green
+<li> black
+</list>
+</minipage>
+
+<i | A list of two items. Markdown's <`- green`> and <`- black`> make the same list.>
+
+<``` #code:sh-list-2 enscribe |
+<list ordered start=3>
+<li> first
+<li> second
+</list>
+```>
+
+<minipage #mp:sh-list-2 -numbered>
+<list ordered start=3>
+<li> first
+<li> second
+</list>
+</minipage>
+
+<i | An ordered list whose first item is numbered 3.>
+
+<## Arguments ##>
+
+<table md>
+| attribute | kind | values / default | notes |
+|---|---|---|---|
+| `ordered` | format-word |  | An ordered list. |
+| `reversed` | format-word |  | An ordered list numbered downward. |
+| `start` | kwarg |  | The number of an ordered list's first item. |
+| `marker` | kwarg |  | The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), written as the list's style. |
+</table>
+
 <# #sec:sh-p | <`<p>`> #>
 
 <## General Usage ##>
