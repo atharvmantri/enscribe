@@ -882,7 +882,11 @@ table"); an environment declared in a package of the author's own (`\usepackage{
 which the importer does not read, is not seen so (#922). A block of a statement's own name is seen
 by its name, whatever it prints: a proof's title takes the place of its word (amsthm prints
 "*Of the claim.*"), and an author may print a word of another language under Enscribe's
-names. Only Enscribe's English words are read (reply 29-67). So the rows that know a kind by
+names. It is seen with `starred` where the source's `\newtheorem*` line declares that name
+(`\newtheorem*{remark}{Remark}`), as LaTeX numbers no such statement: Pandoc gives it the tree of
+an environment with no star (measured, Pandoc 3.10), so only its line says it, and the
+statement's rows read it as they read `\begin{remark*}` (reply 70; before, such a remark or a
+lemma came in numbered). Only Enscribe's English words are read (reply 29-67). So the rows that know a kind by
 its environment's name stay, and the word is a second way to see a kind, not the only one.
 An entry of the document's metadata is a node named `Meta` whose attribute `key` is
 the entry's key (`Meta[key=title]`), and whose value, where it is one word or one
