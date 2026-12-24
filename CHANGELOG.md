@@ -176,6 +176,8 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
+- A list of references written between two sections (`<bibliography />`) stands there, as a section of its own at their
+  level. Before, it was moved after the last section. A list written after the last section stays at the end.
 
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
