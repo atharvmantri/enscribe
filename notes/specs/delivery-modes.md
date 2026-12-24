@@ -561,6 +561,23 @@ book's chapters as the reader opens them. Only the last run's messages are said.
 library or table loads live as it does built. A one-file page is the same live page with another reader:
 the carried files. A file named by a URL is read the same way, on every surface that can fetch.
 
+**Every command reads a file named by a web address (#944).** A library's `src` or a citation style's file can be a web
+address. Every command that reads a document reads it the way the live page does: the command line's one function
+(`readFetching`, `packages/cli/src/cli.js`) runs the command's read step, fetches each web address the run's record says
+it missed, once each, with Node's `fetch`, and runs the read step again with the fetched text given (`enscribeLoaded
+Sources`). A read step writes nothing; the command writes what the last run made. A document that names no web address
+is read once, as before. Design: `design-build-fetch-1.md`, accepted in reply 27 to session 41.
+
+- **Which commands.** `render`; `build` of an article and of a book, on one page or cut into pages; `export`; and
+  `export-jats`. A website's build (#761), and a one-file page and a live folder carrying the fetched text, are the
+  second part of this work. `lift` and `lower` write the document's source, which needs no file's text.
+- **The run says it reached out.** For each address it fetched, the run says so once, as a note, not a warning:
+  "fetched from the web: https://…" (`read:fetched`). So an author can see that a build used the network.
+- **With no network,** or an address that answers with an error, the file is said in the reader's words, once ("the
+  file could not be read: fetch failed"), the page is written without it, and the command ends with exit 0, as a
+  warning does. A library's citations show as missing, and a style falls back to the default. Pandoc stops instead
+  (exit 61, with no output); Enscribe writes the page and says what is missing.
+
 ## Cross-cutting axis: Asset delivery
 
 Independent of mode: where the **engine bundle and CSS** (the chrome plumbing) come from. Display
