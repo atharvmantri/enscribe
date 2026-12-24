@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
 import { run } from '../src/cli.js';
 
 const SHELF = (config) => `<meta type=book title="Tea Shelf" />\n\n${config ? `<config ${config} />\n\n` : ''}The shelf holds no chapters yet.\n`;
@@ -34,6 +34,9 @@ export function run_tests() {
       const cover = readFileSync(join(out, 'index.html'), 'utf8');
       assert.ok(cover.includes('Tea Shelf'), `${label}: the cover shows the book's title`);
       assert.ok(!/http-equiv="refresh"/i.test(cover), `${label}: the cover is a page, not a redirect`);
+      assert.ok(cover.includes('This book has no chapters yet.'), `${label}: the cover says the book has no chapters yet`);
+      assert.ok(cover.includes('The shelf holds no chapters yet.'), `${label}: the book's own words show on the cover`);
+      assert.ok(r.said.includes(`Wrote 1 page to ${out}/ (index.html, the cover)`), `${label}: the build's line (got: ${r.said})`);
       assert.equal(count(r.said, NO_CHAPTERS), 1, `${label}: the build says it once (got: ${r.said})`);
       assert.match(r.said, new RegExp(`\\b1:1[-:\\d]*\\s+warning\\s+${NO_CHAPTERS.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
         `${label}: at the book's line (got: ${r.said})`);
@@ -44,15 +47,22 @@ export function run_tests() {
     {
       const site = join(dir, 'site');
       mkdirSync(site);
-      writeFileSync(join(site, 'index.emd'), '<meta type=website>\n<title | Tea Room>\n</meta>\n\n<nav>\n<item src="home.emd" | Home>\n<item src="shelf.emd" | Shelf>\n</nav>\n');
+      writeFileSync(join(site, 'index.emd'), '<meta type=website>\n<title | Tea Room>\n</meta>\n\n<nav>\n<item src="home.emd" | Home>\n'
+        + '<item src="shelf.emd" | Shelf>\n<item src="cellar.emd" | Cellar>\n</nav>\n');
       writeFileSync(join(site, 'home.emd'), '<meta title="Home" />\n\nWelcome to the tea room.\n');
       writeFileSync(join(site, 'shelf.emd'), SHELF(''));
+      writeFileSync(join(site, 'cellar.emd'), SHELF('cover=false').replace('Tea Shelf', 'Tea Cellar'));
       const r = enscribe(['build', join(site, 'index.emd'), '-o', join(dir, 'built')]);
       assert.equal(r.code, 0, `the site builds (got ${r.code}: ${r.said})`);
-      assert.ok(!/failed/.test(r.said), `no page fails (got: ${r.said})`);
-      // The page's address is made from its title: "Tea Shelf" is at tea-shelf/.
-      assert.ok(existsSync(join(dir, 'built', 'tea-shelf', 'index.html')), 'the book page is at its address');
-      assert.ok(readFileSync(join(dir, 'built', 'tea-shelf', 'index.html'), 'utf8').includes('Tea Shelf'), 'and shows the book\'s title');
+      assert.equal(count(r.said, NO_CHAPTERS), 2, `each book page says it once (got: ${r.said})`);
+      // A page's address is made from its title: "Tea Shelf" is at tea-shelf/, "Tea Cellar" at tea-cellar/.
+      for (const [title, at] of [['Tea Shelf', 'tea-shelf'], ['Tea Cellar', 'tea-cellar']]) {
+        const page = join(dir, 'built', at, 'index.html');
+        assert.ok(existsSync(page), `${title}: the book page is at its address`);
+        const html = readFileSync(page, 'utf8');
+        assert.ok(html.includes(title) && html.includes('This book has no chapters yet.'), `${title}: the page is the book's cover`);
+        assert.ok(!html.includes('enscribe-website-pageerror'), `${title}: not the page that says it failed`);
+      }
       console.log('PASS: #931 — a website\'s page that is a book with no chapters is built, not shipped as a failed page');
     }
   } finally {
