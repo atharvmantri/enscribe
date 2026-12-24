@@ -2,7 +2,7 @@
 // session 41).
 //
 // "Why not just use X?" (docs-source/compare/index.emd) compares Enscribe with the tools an author already has. Its words
-// are written by hand. Its table of marks, the count of ✓ marks, the dates the tools' documentation was read and the
+// are written by hand. Its table of marks, the count of each tool's cells graded yes, the dates the tools' documentation was read and the
 // reasons for each mark are made from one data file, docs-gen/comparison.yaml, and written between two marked lines,
 // as scripts/gen-theme-tokens.mjs writes the theming page's table of tokens. No count and no date is typed by hand.
 //
@@ -37,8 +37,9 @@ export const BEGIN = '<!-- BEGIN generated: comparison (scripts/gen-comparison.m
 export const END = '<!-- END generated: comparison -->';
 
 const ENSCRIBE = 'Enscribe';
-// Each grade's word. Its mark stands in the data file (`marks:`), so another sign is a change of data (reply 17).
-const GRADES = { yes: { word: 'Yes' }, partly: { word: 'Partly' }, no: { word: 'No' } };
+// The grades. Each one's mark, a word, stands in the data file (`marks:`; reply 20 to session 41): the one word the page
+// shows for that grade, in the main table and in the tables of reasons alike.
+const GRADES = ['yes', 'partly', 'no'];
 // A character that would end or change the tag a mark stands in: its bar, an angle bracket, a backslash (`\>` is no
 // tag's edge) or a backtick (shorthand-syntax.md). A comma or a quote is quoted as CSV quotes it (csvField).
 const ENDS_A_TAG_IN_A_MARK = /[|<>\\`]/;
@@ -131,20 +132,19 @@ const inOrder = (tools) => [...tools.filter((t) => t.name === ENSCRIBE), ...tool
  */
 export function problemsOf(data, addresses, { issues = null, legend = null } = {}) {
   const problems = [];
-  const grades = Object.keys(GRADES);
+  const grades = GRADES;
   if (!grades.every((g) => typeof data.marks?.[g] === 'string' && data.marks[g] !== '')) {
     problems.push('the file gives no mark for yes, partly or no (`marks:`)');
   } else {
     grades.forEach((g, i) => {
       const mark = data.marks[g];
       if (mark.trim() === '') problems.push(`the mark for ${g} is blank`);
-      else if ([...mark].length > 3) problems.push(`the mark for ${g} is more than three characters: ${mark}`);
       if (ENDS_A_TAG_IN_A_MARK.test(mark)) problems.push(`the mark for ${g} holds a character that would end or change its tag: ${mark}`);
       if (mark === '?') problems.push(`the mark for ${g} is ?, the sign for a grade the table does not know`);
       for (const other of grades.slice(i + 1)) if (data.marks[other] === mark) problems.push(`the marks for ${g} and ${other} are alike: ${mark}`);
-      // The legend above the table, written by hand, names each grade by its sign: held to the file's (review 1).
-      const line = legend == null ? null : new RegExp(`^<li>\\s*(\\S+)\\s+${g}:`, 'm').exec(legend);
-      if (legend != null && line?.[1] !== mark) problems.push(`the legend's line for ${g} does not begin with its mark ${mark}`);
+      // The legend above the table, written by hand, begins each grade's line with its word: held to the file's.
+      const begins = new RegExp(`^<li>\\s*${mark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:`, 'm');
+      if (legend != null && !begins.test(legend)) problems.push(`the legend has no line that begins with the mark for ${g} and a colon: ${mark}:`);
     });
   }
   if (!data.needs.length) problems.push('the file lists no needs');
@@ -174,7 +174,7 @@ export function problemsOf(data, addresses, { issues = null, legend = null } = {
       const cell = tool.cells[id];
       const at = `${tool.name}, "${id}"`;
       if (!cell) { problems.push(`${tool.name} has no cell for "${id}"`); continue; }
-      if (!Object.hasOwn(GRADES, cell.grade)) problems.push(`${at}: the grade "${cell.grade}" is not yes, partly or no`);
+      if (!GRADES.includes(cell.grade)) problems.push(`${at}: the grade "${cell.grade}" is not yes, partly or no`);
       if (!cell.reason) problems.push(`${at}: the cell has no reason`);
       if (tool.name === ENSCRIBE) {
         if (!cell.works) problems.push(`${at}: the cell names no row of "What Works Today"`);
@@ -269,15 +269,17 @@ export function regionOf(data, rows = new Map()) {
   const versions = tools.filter((t) => t.version).map((t) => t.version);
   if (versions.length) out.push(`The versions we read: ${versions.join('; ')}.`);
 
+  // A grade's word, from the data file; ? for a grade the table does not know. The main table and the tables of
+  // reasons both ask it, so each grade has one word on the page (reply 20).
+  const mark = (grade) => (GRADES.includes(grade) ? data.marks?.[grade] ?? '?' : '?');
   // The main table, in CSV, in a minipage, which collects the notes of Enscribe's cells at its own foot (reply 17).
-  const mark = (grade) => (grade ? data.marks?.[grade] ?? '?' : '?');
   const link = (need, words, title) => `<a href=#cmp-${need.id}${title ? ` title="${title}"` : ''} | ${words}>`;
   const tableRows = [
     ['What you need', ...tools.map((t) => t.name)],
     ...data.needs.map((need) => [link(need, need.row), ...tools.map((t) => {
-      // The mark is a sign; its title says, to a reader who hears the page, whose mark it is and what it means.
+      // The mark is a word; its title says, to a reader who hears the page, whose mark it is.
       const cell = t.cells[need.id];
-      const grade = Object.hasOwn(GRADES, cell?.grade) ? cell.grade : null;
+      const grade = GRADES.includes(cell?.grade) ? cell.grade : null;
       const planned = t.name === ENSCRIBE ? plannedWords(cell) : null;
       return link(need, mark(grade), grade ? `${t.name}: ${grade}` : null) + (planned ? `<note | ${planned}>` : '');
     })]),
@@ -295,7 +297,7 @@ export function regionOf(data, rows = new Map()) {
         : `<a ${cell.source} | Its documentation>, read ${inWords(cell.read)}.`;
       // An Enscribe cell graded partly or no: the words of its note, from the same fields (plannedWords).
       const planned = tool.name === ENSCRIBE ? plannedWords(cell) : null;
-      return [tool.name, GRADES[cell.grade]?.word ?? '?', [cell.reason, planned, where].filter(Boolean).join(' ')];
+      return [tool.name, mark(cell.grade), [cell.reason, planned, where].filter(Boolean).join(' ')];
     })]));
   }
   return out.join('\n\n') + '\n';
