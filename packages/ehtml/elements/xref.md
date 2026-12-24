@@ -121,14 +121,14 @@ shorthand_examples:
       the author writes the word. The number is the one the figure's own
       label prints.
   - source: |
-      <$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
+      <display-math #eqn:model>y = \beta_0 + \beta_1 x</display-math>
       As shown in <xref @eqn:model>.
     html_output: |
       <figure id="eqn:model" class="equation">(KaTeX-rendered HTML of the display equation)</figure>
       <p>As shown in <a href="#eqn:model" class="xref">equation 1</a>.</p>
     notes: |
       Equation references use the "equation" prefix word by default; the
-      display equation <$$ #eqn:model … $$> supplies the in-scope target.
+      display equation <display-math #eqn:model> supplies the in-scope target.
       Config override: <config xref-prefix-eqn="Eq."> changes this to "Eq.".
   - source: '<xref @eqn:missing />'
     html_output: '<a href="#eqn:missing" class="xref-error">??xref: eqn:missing??</a>'
@@ -199,7 +199,7 @@ The prefix word comes from the built-in prefix dictionary keyed by the id prefix
 If the target has no number, the rendered text is its title when it has one: a section or book part while section numbering is off, or a front-matter part such as a preface (`<xref @sec:methods>  →  Methods`). Otherwise it is the label-tail, the part of the id after the colon: a float authored with `-numbered`, or a code listing:
 
 ```
-<$$ #eqn:energy -numbered | H = T + V $$>
+<display-math #eqn:energy -numbered>H = T + V</display-math>
 
 See <xref @eqn:energy>.  →  energy
 ```

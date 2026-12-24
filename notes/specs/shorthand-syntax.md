@@ -234,7 +234,7 @@ Whitespace separates attributes from each other. Between attributes, any amount 
 
 A `|` cannot appear in long form. A construct uses one form or the other, not both.
 
-**An escaped pipe is never the separator** (#482). In the arguments region, `\|` is part of the word it stands in, kept as written (see `escape-rules-spec.md`, "Escapes in attributes"); so is an escaped backslash `\\`, so in `x\\|` the pipe is not escaped and separates. So a sigil whose only pipes are escaped has no arguments, and its whole body is its content: `<# A title with a \| in it #>` is a heading titled "A title with a | in it", and `<$ \|x\| $>` is the math `\|x\|`.
+**An escaped pipe is never the separator** (#482). In the arguments region, `\|` is part of the word it stands in, kept as written (see `escape-rules-spec.md`, "Escapes in attributes"); so is an escaped backslash `\\`, so in `x\\|` the pipe is not escaped and separates. So a sigil whose only pipes are escaped has no arguments, and its whole body is its content: `<# A title with a \| in it #>` is a heading titled "A title with a | in it". A math sign has no arguments, so no pipe in it separates, escaped or not: `<$ \|x\| $>` is the math `\|x\|`.
 
 ### Per-tag argument interiors (`rawArgs`)
 

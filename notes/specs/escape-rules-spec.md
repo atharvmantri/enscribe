@@ -175,7 +175,7 @@ holds the items `a` and `b`, and nothing is said. Spaces inside an item are kept
 
 A bare `@user` in attribute position is always parsed as an AtRef, not a positional argument.
 
-**An escaped pipe is never the separator.** In the arguments region, `\|` does not end the region: it is part of the word it stands in, kept as written, backslash included, like every other character of an unquoted value. An escaped backslash `\\` is one unit there too, so in `x\\|` the pipe is not escaped and separates. Only an unescaped `|` separates the arguments from the content. A sigil whose only pipes are escaped therefore has no arguments, and its whole body is its content: in `<# A title with a \| in it #>` the body is the title, and its `\|` is then an escape in hash-sigil content, read as `|`; in `<$ \|x\| $>` the body is opaque math and reaches KaTeX as `\|x\|`.
+**An escaped pipe is never the separator.** In the arguments region, `\|` does not end the region: it is part of the word it stands in, kept as written, backslash included, like every other character of an unquoted value. An escaped backslash `\\` is one unit there too, so in `x\\|` the pipe is not escaped and separates. Only an unescaped `|` separates the arguments from the content. A sigil whose only pipes are escaped therefore has no arguments, and its whole body is its content: in `<# A title with a \| in it #>` the body is the title, and its `\|` is then an escape in hash-sigil content, read as `|`. A math sign has no arguments region at all, so no pipe in it separates: `<$ \|x\| $>` reaches KaTeX as `\|x\|`, and `<$ |x| $>` as `|x|`.
 
 All other characters in attribute values are stored as-is. The interpreter and downstream processors see the stored strings.
 
