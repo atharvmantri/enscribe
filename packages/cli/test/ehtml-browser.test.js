@@ -26,6 +26,8 @@
 //   g. before the library runs, a file written by hand, with Enscribe's stylesheet in its head, draws none of the
 //      words of a tag whose words a reader never sees as written (each tag whose file declares `html_words`), and
 //      draws the others;
+//   k. a page of plain HTML with one Enscribe tag and no root tag is a loose article whose root is its <body> (#934):
+//      with the library, the tag gets its compartment, and the page's own HTML stays as written;
 //   h. after the library has taken a page over, a change of the author's tags shows: a paragraph added to the section,
 //      and a note's new words in the list of notes, on the built file and on the page the library made;
 //   i. two lines load the library (ehtml-spelling.md, "Loading the library"): tea.html with Enscribe's stylesheet in its
@@ -54,9 +56,8 @@ const DEFAULT_CSS = join(HERE, '..', '..', 'enscribe', 'src', 'interpreter', 'as
 const KATEX_DIST = dirname(createRequire(join(HERE, '..', '..', 'enscribe', 'package.json')).resolve('katex/dist/katex.min.css'));
 
 
-/** tea.html, or another example, with the engine and the library loaded after its document. */
-function withLibrary(name) {
-  const page = readFileSync(join(EHTML, name), 'utf8');
+/** tea.html, or another example (or a page's own text), with the engine and the library loaded after its document. */
+function withLibrary(name, page = readFileSync(join(EHTML, name), 'utf8')) {
   const load = [
     '<script>window.warned = []; const warn = console.warn; console.warn = (...args) => { window.warned.push(args); warn(...args); };</script>',
     '<script src="enscribe.browser.global.js"></script>',
@@ -357,6 +358,20 @@ export async function run_tests() {
     assert.deepEqual(drawn.drawn, [], `before the library runs, these tags are drawn: ${drawn.drawn.join(', ')}`);
     assert.ok(drawn.rootDrawn, 'the other words are drawn');
     console.log(`PASS: before the library runs, none of the ${drawn.tags} tags of tea.html whose words a reader never sees as written is drawn, and the other words are`);
+
+    // k. A page of plain HTML with one Enscribe tag and no root tag.
+    const codeName = VOCABULARY['code-block'].html_name;
+    writeFileSync(join(dir, 'kettle.html'), withLibrary(null, ['<!doctype html>', '<html><head><meta charset="utf-8"><title>Kettle</title><link rel="stylesheet" href="default.css"></head><body>',
+      '<h1>Kettle</h1>', '<p>Set the timer:</p>', `<${codeName} language="js">const minutes = 3;</${codeName}>`, '</body></html>', ''].join('\n')));
+    const kettle = await browser.page(false);
+    await kettle.goto(`${base}/kettle.html`);
+    await kettle.eval(() => window.emd.whenRead());
+    const drawn = await kettle.eval((name) => {
+      const el = document.querySelector(name);
+      return { code: el?.shadowRoot?.querySelector('code')?.className ?? null, heading: document.querySelector('body > h1')?.textContent, warned: window.warned.length };
+    }, codeName);
+    assert.deepEqual(drawn, { code: 'language-js', heading: 'Kettle', warned: 0 }, `a plain page's Enscribe tag gets its compartment, its own HTML stays, nothing is said: ${JSON.stringify(drawn)}`);
+    console.log('PASS: on a page of plain HTML with no root tag, the library gives its Enscribe tag a compartment and keeps the page\'s own HTML');
 
     // h. A change after the takeover shows.
     const section = VOCABULARY.section.html_name;

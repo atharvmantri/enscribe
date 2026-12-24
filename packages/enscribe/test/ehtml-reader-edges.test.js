@@ -8,9 +8,14 @@
 //   plain-strict  the same document, strict: the <pre> and the table are said, once each, the list is not;
 //   …-off         strict="false": nothing is said;
 //   outline.html  words after a section's end tag, and a section inside a section of its own depth, are said;
-//   chapter-alone a chapter with no book around it is no document, and the page is said to hold none.
+//   chapter-alone a page with no root tag is a loose article whose root is its <body> (#934): its chapter, which
+//                 stands only in a book, is said at its line, and its words are read;
+//   a plain page  of HTML, written here, with one Enscribe tag and no root tag, is read with no message.
 
 import assert from 'node:assert/strict';
+import { VFile } from 'vfile';
+import { VOCABULARY } from '@enscribejs/ehtml';
+import { readHtmlDocument } from '../src/interpreter/index.js';
 import { readFixture, readHtmlFixture, renderHtmlFixture } from './ehtml-helpers.js';
 
 const lineOf = (name, text) => readFixture(name).split('\n').findIndex((line) => line.includes(text)) + 1;
@@ -58,8 +63,22 @@ export function run() {
   }
   {
     const { tree, file } = readHtmlFixture('chapter-alone.html');
-    assert.deepEqual(tree.children, [], 'a chapter alone is no document');
-    assert.equal(file.messages.length, 1, 'the page is said to hold no document');
-    console.log('PASS: a chapter alone is no document, and the page says so');
+    const chapter = VOCABULARY['book-part'].shorthand_expansions.find((e) => e.expands_to === 'book-part type="chapter"').html_name;
+    const at = lineOf('chapter-alone.html', `<${chapter}`);
+    assert.deepEqual(file.messages.map((m) => m.line), [at], `the chapter is said once, at its line: ${file.messages.map((m) => `${m.line}: ${m.reason}`).join(' | ')}`);
+    assert.match(file.messages[0].reason, new RegExp(`<${chapter}>.*book`), `the message says a chapter stands in a book: ${file.messages[0].reason}`);
+    assert.ok(JSON.stringify(tree).includes('A chapter with no book around it.'), 'the chapter\'s words are read');
+    console.log(`PASS: a page with no root tag is read as an article; its chapter is said at its line ("${file.messages[0].reason}"), and its words are read`);
+  }
+  {
+    const code = VOCABULARY['code-block'].html_name;
+    const text = ['<!doctype html>', '<html><head><meta charset="utf-8"><title>Kettle</title></head><body>', '<h1>Kettle</h1>',
+      '<p>Set the timer:</p>', `<${code} language="js">const minutes = 3;</${code}>`, '</body></html>', ''].join('\n');
+    const file = new VFile({ path: 'kettle.html', value: text });
+    const { tree } = readHtmlDocument(text, { file });
+    assert.deepEqual(file.messages.map((m) => m.reason), [], 'a plain page with one Enscribe tag and no root tag says nothing');
+    assert.ok(JSON.stringify(tree).includes('"tagname":"code-block"'), 'its Enscribe tag is read');
+    assert.ok(JSON.stringify(tree).includes('"tagName":"h1"'), 'its own HTML is kept as written');
+    console.log('PASS: a plain page with one Enscribe tag and no root tag is read with no message: its tag read, its own HTML kept');
   }
 }

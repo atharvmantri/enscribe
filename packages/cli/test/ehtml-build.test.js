@@ -8,6 +8,9 @@
 // - tea.html builds to its built file (ehtml-spelling.md, "A built file"; reply 7, answer 1): the author's root with
 //   its compartments written in, no script, Enscribe's stylesheet written beside it; built again, the same bytes.
 //   That it shows the words the page of tea.emd shows is checked in a browser (ehtml-browser.test.js, e).
+// - a page of plain HTML with one Enscribe tag and no root tag is a loose article whose root is its <body>
+//   (ehtml-spelling.md, "A document"; #934): it builds, with no message, to its built file, in which the tag's
+//   compartment is written and the page's own HTML stays as written.
 //
 // The example files are the engine's, in packages/enscribe/test/ehtml-examples.
 
@@ -79,4 +82,17 @@ export function run_tests() {
   assert.equal(kept.code, 0, kept.err);
   assert.equal(readFileSync(join(theirs, 'default.css'), 'utf8'), '/* the author\'s own */\n', 'an author\'s own default.css is left as it is');
   console.log('PASS: a flag the built file cannot honour is refused, and an author\'s own default.css beside it is left as it is');
+
+  // A page of plain HTML with one Enscribe tag and no root tag (#934).
+  const code = VOCABULARY['code-block'].html_name;
+  const plainDir = mkdtempSync(join(tmpdir(), 'enscribe-ehtml-plain-'));
+  writeFileSync(join(plainDir, 'kettle.html'), ['<!doctype html>', '<html><head><meta charset="utf-8"><title>Kettle</title></head><body>',
+    '<h1>Kettle</h1>', '<p>Set the timer:</p>', `<${code} language="js">const minutes = 3;</${code}>`, '</body></html>', ''].join('\n'));
+  const plain = invoke(['build', join(plainDir, 'kettle.html'), '-o', join(plainDir, 'kettle.built.html')]);
+  assert.equal(plain.code, 0, `a plain page with one Enscribe tag and no root tag builds:\n${plain.err}`);
+  assert.doesNotMatch(plain.err, /warning|error/i, `it builds with no message:\n${plain.err}`);
+  const kettle = readFileSync(join(plainDir, 'kettle.built.html'), 'utf8');
+  assert.match(kettle, new RegExp(`<${code} language="js"><template shadowrootmode="open"[^>]*>[\\s\\S]*?class="language-js"`), 'the code block\'s compartment is written into it');
+  assert.ok(kettle.includes('<h1>Kettle</h1>') && kettle.includes('<p>Set the timer:</p>'), 'the page\'s own HTML stays as written');
+  console.log('PASS: a page of plain HTML with one Enscribe tag and no root tag builds, with no message, to its built file: the tag\'s compartment written in, the page\'s own HTML as written');
 }
