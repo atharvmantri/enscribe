@@ -558,10 +558,14 @@ the page. The document keeps naming the PDF, and so does every export: LaTeX's `
 author's own picture, which LaTeX reads.
 - **Where a page is built**, the build makes the SVG where it places the files the page shows, each row of the table
   above, in place of copying the PDF: beside a page built into another folder, in a live folder, in each website page's
-  folder; a one-file page carries it. A build writes only into its own output (condition 1 of reply 70): a page built in
+  folder; a one-file page carries it. A website's page takes its own folder whole, as it always has (`pageDirAssets`), so a
+  PDF beside it travels too, and each PDF of a live website's page folder has its SVG made beside it, since that folder is
+  copied by what it holds, not by what the page shows. A build writes only into its own output (condition 1 of reply 70): a page built in
   the document's own folder has its SVG made beside it, which is that build's output. It is made by Poppler's
   `pdftocairo` (`-svg`), of the PDF's first page, again at each build, so a PDF changed since is shown as it is now.
 - **A PDF of several pages** shows its first page, and the run says so once, naming the file (condition 2).
+  A PDF that `pdftocairo` cannot read is the author's file: the run says so, with Poppler's reason, and the build goes
+  on; the page shows the picture's words in its place.
 - **No `pdftocairo`.** The build makes no SVG, and the run says so once, each picture named, in the words of a tool that
   is not found (condition 3; "The run says what happened"). The page shows the picture's words in its place, as a
   browser shows a picture it cannot load.
