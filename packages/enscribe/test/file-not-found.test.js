@@ -36,6 +36,12 @@ export async function run() {
     assert.deepEqual(words(web).filter((w) => /teas\.bib|cups\.csv/.test(w)), words(disk).filter((w) => /teas\.bib|cups\.csv/.test(w)),
       'the disk and the web say the same sentences');
 
+    // ── A reason that ends in a full stop (a browser's network failure) gets no second one ──
+    const odd = buildEnscribePipeline({}).processSync(new VFile({ value: TEA,
+      data: { [ENSCRIBE_LOADED_SOURCES]: { 'cups.csv': { error: 'NetworkError when attempting to fetch resource.' }, 'teas.bib': loaded['teas.bib'] } } }));
+    assert.ok(words(odd).includes('Table: could not load cups.csv: NetworkError when attempting to fetch resource.'),
+      `one full stop (got ${JSON.stringify(words(odd))})`);
+
     // ── A chapter: the assembler, reading from the disk, and from a fetch (a live page throws the fetch's reason) ──
     const chapter = (readFile) => {
       const proc = buildEnscribePipeline({});

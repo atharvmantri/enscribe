@@ -343,7 +343,7 @@ export async function run() {
       assert.ok(stream.some((m) => re.test(m.replace(/^library-load: /, ''))), `${tag}: the stream names it too — got ${JSON.stringify(stream)}`);
     }
     // the pre-loaded path's empty and failed fetches
-    for (const [entry, re] of [[{ content: '   ' }, /loaded source was empty$/], [{ error: 'HTTP 404 Not Found' }, /: HTTP 404 Not Found$/]]) {
+    for (const [entry, re] of [[{ content: '   ' }, /loaded source was empty$/], [{ error: 'HTTP 500 Internal Server Error' }, /: HTTP 500 Internal Server Error$/], [{ error: 'file not found' }, /: file not found$/]]) {
       const { html, stream } = render(docWith('<library src="https://example.com/x.bib" />'), { loaded: { 'https://example.com/x.bib': entry } });
       assert.match(blocks(html)[0], re);
       assert.ok(stream.some((m) => re.test(m)), 'pre-loaded failure on the stream');
