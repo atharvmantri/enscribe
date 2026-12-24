@@ -172,8 +172,11 @@ ends with the tip toward `<list>` (#873).
 
 ### What an attribute or a tag's words hold in HTML (`html_key`, `html_words`)
 
-Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. A bare word is written as the
-attribute its entry names for it (the `name` of its entry in `positional`): `<code-block js>` is
+Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. An HTML parser gives every attribute's name
+in lower case, so the reader of HTML documents matches an attribute to a setting, a flag or a bare word by its name
+without regard to capitals: `<emd-svg viewBox="0 0 24 24">` sets `viewBox`, the name SVG itself uses. So no two of
+them on one element differ only in their capitals, and `test/data.test.js` holds it (#949). A bare word is written as
+the attribute its entry names for it (the `name` of its entry in `positional`): `<code-block js>` is
 `<emd-code-block language="js">`, and `<table csv>` is `<emd-table format="csv">`. Two elements, besides, write in
 HTML what the shorthand writes another way, and their files say how. `xref` declares `html_key: target`: the reference's
 key, `@fig:cup` in the shorthand, is the attribute `target` in HTML. `cite` declares `html_words: arguments`:

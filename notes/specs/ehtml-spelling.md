@@ -525,9 +525,11 @@ document, and every step after the reading is the same for both forms.
 
 - **A tag in the vocabulary** becomes the node the shorthand makes for it. Its attributes become its id,
   classes, flags, settings and bare words, as "What a tag carries" says, by what the tag's file in the
-  vocabulary says of each. A reference's key comes from the setting its file names (`html_key` in
-  `xref.md`). A citation's words are its items, read by the citation item grammar, as the shorthand reads
-  them after the tag's name.
+  vocabulary says of each. A browser, and the command line's parser, give the reader every attribute's name in
+  lower case, so the reader matches a name without regard to capitals: `viewBox` reads as `viewBox` (`SPEC.md`,
+  "What an attribute or a tag's words hold in HTML"; #949). A reference's key comes from the setting its file
+  names (`html_key` in `xref.md`). A citation's words are its items, read by the citation item grammar, as the
+  shorthand reads them after the tag's name.
 - **The root** gives the document's class: `<emd-article>` becomes `type=article` on the document's
   `<meta>`, and `<emd-book>` becomes `type=book`. Only these two are roots. A page holding neither is read as an
   article whose root is its `<body>` (see "A document"), where a chapter is said and kept as written.
