@@ -20,6 +20,7 @@ import { toHast } from 'mdast-util-to-hast';
 
 import { buildEnscribePipeline, createEnscribeTagHandler, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../src/interpreter/index.js';
 import { parseErrorHandler, tagErrorHandler } from '../src/interpreter/handlers/parser-errors.js';
+import { paragraphHandler } from '../src/interpreter/handlers/paragraph.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(__dirname, 'fixtures');
@@ -82,6 +83,7 @@ function runPipeline(source, opts = {}) {
       enscribeTag: createEnscribeTagHandler(opts),
       enscribeParseError: parseErrorHandler,
       enscribeTagError: tagErrorHandler,
+      paragraph: paragraphHandler,   // the page's paragraph (#482): a display alone is shown as the display
     },
     allowDangerousHtml: true,
   });
@@ -553,9 +555,10 @@ export function run() {
     ]) {
       assert.ok(html.includes(`<a href="#${id}" class="xref">${text}</a>`), `doc76: <xref @${id}> reads "${text}"`);
     }
-    assert.equal(all(/class="enscribe-math-error"/g).length, 2, 'doc76: two words outside the set, two blocks');
+    assert.equal(all(/class="enscribe-math-error"/g).length, 1, 'doc76: one word outside the set, one block');
     assert.ok(html.includes('⚠ "bogus" was read as this display\'s environment, and it is not one'), 'doc76: the bogus block');
-    assert.ok(html.includes('⚠ "P(A" was read as this display\'s environment, and it is not one'), 'doc76: the P(A block');
+    // A math sign takes no settings (#482, ruled 2026-12-24): `<$$ P(A | B) = 1 $$>` is a formula, not a word and a body.
+    assert.ok(!html.includes('"P(A" was read'), 'doc76: a bar in a math sign is the formula\'s');
     assert.ok(/id="eqn:bogus"[^]*?enscribe-math-error[^]*?<equation-number>\(17\)/.test(html),
       'doc76: the block sits inside its display, which keeps its id and number');
 

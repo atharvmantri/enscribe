@@ -852,7 +852,7 @@ export:
   - id: xref
     from: xref
     example: |-
-      <$$ #eqn:sum | a + b = c $$>
+      <display-math #eqn:sum>a + b = c</display-math>
 
       As <xref @eqn:sum> shows.
     disposition: maps
@@ -880,7 +880,7 @@ export:
   - id: xref-type
     from: xref[type]
     example: |-
-      <$$ #eqn:sum | a + b = c $$>
+      <display-math #eqn:sum>a + b = c</display-math>
 
       As <xref type=see @eqn:sum> shows.
     disposition: degrades
@@ -892,7 +892,7 @@ export:
   - id: xref-unlinked
     from: xref[link=false]
     example: |-
-      <$$ #eqn:sum | a + b = c $$>
+      <display-math #eqn:sum>a + b = c</display-math>
 
       As <xref @eqn:sum -link> shows.
     disposition: maps
@@ -908,7 +908,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
+      <display-math #eqn:sum>\sum_{i=1}^{n} x_i = X</display-math>
 
       Bravo.
     disposition: maps
@@ -919,10 +919,10 @@ export:
   - id: display-math-environment
     from: display-math[environment]
     example: |-
-      <$$ align -numbered |
+      <display-math align -numbered>
       x^2 + y^2 &= z^2 \\
       a + b &= c
-      $$>
+      </display-math>
     disposition: maps
     to: RawInline[format=latex]
     back: display-math
@@ -932,10 +932,10 @@ export:
     from: display-math[environment]
     variant: "whose word is no display of LaTeX's (cases, a matrix)"
     example: |-
-      <$$ cases #eqn:sign |
+      <display-math cases #eqn:sign>
       1 & x > 0 \\
       0 & x \le 0
-      $$>
+      </display-math>
     disposition: maps
     to: RawInline[format=latex]
     back: display-math

@@ -14,8 +14,10 @@ import { keepAddressAsTyped } from './a.js';
 
 export function emailHandler(state, node, vocab) {
   const el = schemaDispatch(state, node, vocab);
-  const words = extractPlainText(el.children ?? []);
-  if (!words || holdsLink(el)) return el;
+  // The address is the words outside any link a note or a reference put in them (#502): the link holds them all, and
+  // the page writes it in pieces around those links (lib/split-nested-links.js).
+  const words = extractPlainText(outsideLinks(el.children ?? []));
+  if (!words) return el;
   const href = words.startsWith('mailto:') ? words : `mailto:${words}`;
   const link = { type: 'element', tagName: 'a', properties: { href }, children: el.children };
   keepAddressAsTyped(link);
@@ -23,7 +25,11 @@ export function emailHandler(state, node, vocab) {
   return el;
 }
 
-/** Whether a hast element holds an <a> at any depth. */
-function holdsLink(el) {
-  return (el.children ?? []).some((c) => c.type === 'element' && (c.tagName === 'a' || holdsLink(c)));
+/** The nodes, with every link inside them left out (an element that holds one keeps its other children). */
+function outsideLinks(nodes) {
+  return nodes.flatMap((n) => {
+    if (n.type !== 'element') return [n];
+    if (n.tagName === 'a') return [];
+    return [{ ...n, children: outsideLinks(n.children ?? []) }];
+  });
 }

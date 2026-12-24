@@ -84,14 +84,26 @@ input.
 
 An element that sits in a line of text declares `source_position: inline`.
 It is declared on every element of the `inline-formatting` category, and on
-`inline-code`, `inline-math`, `xref`, `cite` and `note`; on no other element,
-and it has no other value. Unlike the markers above it is a parser input, read
+`inline-code`, `inline-math`, `display-math`, `xref`, `cite` and `note`; on no
+other element, and it has no other value. Unlike the markers above it is a parser input, read
 through the interpreter: a tag that sits in a line of text never changes
 whether a line is a paragraph (`notes/specs/shorthand-syntax.md`, §"A tag that
 sits in a line of text"), and the serializer writes content holding such a tag
 as pipe content. `notes/specs/shape-tokens.md` defines it beside the `contains`
 tokens, which record what an element *holds*. `test/data.test.js` holds every
 `inline-formatting` element to declaring it.
+
+### How an element shows (the `shows_as` field)
+
+An element that shows as a block wherever it stands declares `shows_as: block`.
+It is declared on `display-math`, which sits in a line of text and shows as a
+block, and on no other element; it has no other value. Two rules read it,
+through the interpreter, and neither names an element: a paragraph that holds
+nothing but such elements is shown as those elements alone (by the page, the
+writer of `lift` and `lower`, and the JATS and Pandoc exports), and the
+stylesheet's rule for a document written in HTML gives such an element a block
+box. `notes/specs/shape-tokens.md` defines it beside `source_position`.
+`test/data.test.js` holds it to its one value.
 
 ### The prefix of an element's id (the `id_prefix` field)
 

@@ -1425,14 +1425,15 @@ const NORMALIZATIONS = [
 
   // ─── Group A1.8: display math's environment word in canonical form (#543) ───
   //
-  // A display names its LaTeX environment as its leading word (`<$$ align | … $$>`). What
+  // A display names its LaTeX environment as its leading word, on the named tag (`<math align>`; a math sign takes no
+  // word, #482). What
   // each word means is stated once, in core/math-environments.js; here the word is put in
   // the one form every reader then sees (format-words.md, "The math environments"):
   //   - a starred word whose LaTeX form numbers is the word with -numbered (`align*` →
   //     `align -numbered`). With +numbered (or numbered=true) also written, a warning, and
   //     the flag decides. A mathtools star (`matrix*`) is not read: it stays a word, and the
   //     validation below warns about it;
-  //   - the default, `equation`, written out, is dropped, so `<$$ equation | … $$>` and
+  //   - the default, `equation`, written out, is dropped, so `<math equation>` … `</math>` and
   //     `<$$ … $$>` are one node — only when it is the one positional, so that no other
   //     word moves into its place.
   // Reached after the sigil/alias rules re-dispatch (`$$` and `math` → `display-math`).
@@ -1613,12 +1614,12 @@ export function hostFormatWord(node) {
 
 // #817 (idioms.md, "What the run says where a form is not read"): a `\label{…}` in a formula's words is LaTeX's, and
 // Enscribe does not read it: in Enscribe a label goes on the tag. The formula is drawn as before; the tip names the
-// label and the form to write, with the formula's own sign, once in a file with the count of the others.
+// label and the form to write, with the formula's own tag (a math sign takes no label), once in a file with the
+// count of the others.
 function sayLabelInMath(node, file) {
   if (typeof file?.message !== 'function' || typeof node.content !== 'string') return;
   for (const [, label] of node.content.matchAll(/\\label\{([^}\n]*)\}/g)) {
-    const sign = node.tagname === 'display-math' ? '$$' : '$';
-    sayTipOnce(file, 'math-label', tipText('math-label', { label, sign }, { plain: false }),
+    sayTipOnce(file, 'math-label', tipText('math-label', { label, tag: node.tagname }, { plain: false }),
       { node, origin: 'math:label-inside', seen: [node, `math-label:${label}`] });
   }
 }

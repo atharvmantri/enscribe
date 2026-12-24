@@ -56,7 +56,7 @@ export function run_tests() {
     for (const key of ['number-equations', 'number-figures', 'number-tables', 'number-theorems', 'number-definitions', 'number-examples']) {
       assert.match(configOf(out), new RegExp(`\\b${key}(=true)?\\b`), `${key} in the document's line:\n${out}`);
     }
-    assert.match(out, /<\$\$ -numbered \|\s*c = d\s*\$\$>/, out);
+    assert.match(out, /<display-math -numbered>\s*c = d\s*<\/display-math>/, out);
     assert.match(out, /<fig src=b\.png -numbered/, out);
     assert.match(out, /<table\b[^>]*-numbered/, out);
     // A LaTeX proof has no label of its own (a \label inside it is a point in its text): no number, no mark.
@@ -117,7 +117,7 @@ export function run_tests() {
     assert.match(out, /<fig[^>|]*\+numbered[^>|]*src=c\.png|<fig src=c\.png[^>|]*\+numbered/, out);
     // Words before the number, and a tag in parentheses: the label holds a number, so the id numbers it, with no mark.
     assert.ok(!/<fig #fig:F3[^>|]*numbered/.test(out), `Extended Data Fig. 1 is a number:\n${out}`);
-    assert.ok(!/<\$\$[^|]*-numbered/.test(out), `(i) and (A.1) are numbers:\n${out}`);
+    assert.ok(!/<display-math[^>]*-numbered/.test(out), `(i) and (A.1) are numbers:\n${out}`);
     assert.match(out, /<lemma[^>|]*\+numbered/, `Lemma A.1 is a number:\n${out}`);
     // A label of words only holds no number: with an id, -numbered; with none, nothing is added.
     assert.match(out, /<table #[\w:-]*T1[^>|]*-numbered/, out);

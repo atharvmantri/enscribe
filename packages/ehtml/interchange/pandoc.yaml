@@ -989,7 +989,7 @@ import:
     example: $$a = b$$
     disposition: maps
     to: display-math
-    note: It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.
+    note: "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`)."
   - id: math-display-wrapped
     from: Math[type=DisplayMath]
     variant: inside emphasis, a link or another element that wraps it in the line (a span, which is not kept, wraps nothing)
@@ -3001,7 +3001,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ +numbered | \sum_{i=1}^{n} x_i = X $$>
+      <display-math +numbered>\sum_{i=1}^{n} x_i = X</display-math>
 
       Bravo.
     disposition: degrades
@@ -3014,10 +3014,10 @@ export:
   - id: display-math-environment
     from: display-math[environment]
     example: |-
-      <$$ align |
+      <display-math align>
       x^2 + y^2 &= z^2 \\
       a + b &= c
-      $$>
+      </display-math>
     disposition: degrades
     to: Math[type=DisplayMath]
     message: "A display's environment is not written: Pandoc's display math has none, so the display holds the form that prints no number of its own (`align` as `aligned`)."
