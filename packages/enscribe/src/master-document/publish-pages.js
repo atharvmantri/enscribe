@@ -41,7 +41,6 @@ import { ENSCRIBE_SITE_PLACES } from '../core/file-data-keys.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
 import { isEnscribeTag } from '../interpreter/lib/ast-helpers.js';
 import { makeTag } from '../core/tag.js';
-import { Refusal } from '../core/refusal.js';
 import {
   collectBookParts,
   assignSlugStems,
@@ -51,6 +50,7 @@ import {
   bookTitleOf,
   escapeHtml,
   coverBodyHtml,
+  coverWhenNoChapters,
   resolveBookNavConfig,
   resolveBookContentsConfig,
   resolveBookThemeVariant,
@@ -317,7 +317,8 @@ function renderIndexBody(parts, opts) {
   const sectionHref = (p, s) => `${p.slug}#${s.id}`;
   // #459 part 2 — the combined nav also fronts the cover (no active chapter → nothing expanded);
   // otherwise the depth>=2 chapter rail, as before.
-  const coverNav = bookNav.combined
+  // A book with no part yet draws no empty list of them (#931).
+  const coverNav = parts.length === 0 ? null : bookNav.combined
     ? buildCombinedNav(parts, (p) => p.slug, null, home, { sectionHref, bookNav })
     : (bookNav.chapterNav ? buildChapterRail(parts, (p) => p.slug, null, home, bookNav.chapterNavDepth >= 2 ? { navDepth: bookNav.chapterNavDepth, sectionHref } : {}) : null);
   const rail = coverNav ? toHtml(coverNav) : '';
@@ -327,7 +328,7 @@ function renderIndexBody(parts, opts) {
   // cover is byte-identical. A `toc-location=left|right` emits a located diagnostic (handled
   // in resolveBookContentsConfig) and still renders here on the cover.
   const contentsCfg = resolveBookContentsConfig(file);
-  const contentsHtml = contentsCfg
+  const contentsHtml = contentsCfg && parts.length > 0
     ? toHtml(buildContentsListing(parts, {
         chapterHref: (p) => p.slug,
         sectionHref: (p, s) => `${p.slug}#${s.id}`,
@@ -335,7 +336,7 @@ function renderIndexBody(parts, opts) {
         depth: contentsCfg.depth,
       }))
     : '';
-  const body = bookBodyHtml(rail, coverBodyHtml(bookTitle, contentsHtml, frontHtml), '', '', bookNav);
+  const body = bookBodyHtml(rail, coverBodyHtml(bookTitle, contentsHtml, frontHtml, { chapters: parts.length > 0 }), '', '', bookNav);
   return { body, title: bookTitle };
 }
 
@@ -366,9 +367,9 @@ export function prepareBook(numbered, file, addresses) {
   bookNav.margin = isMarginBook(numbered, file);   // #467 — drives composeBookBody's --margin class + the extraCss MARGIN_CSS
   const bookTitle = bookTitleOf(bookEl);
   const parts = collectBookParts(bookEl);
-  // A book with no chapters gives separate pages nothing to cut it into: the author can add one, or build it as
-  // one page (#918). (Every caller checks first that the document is a book, so the throw above stays a fault.)
-  if (parts.length === 0) throw new Refusal('publishBookPages: the book has no chapters');
+  // A book with no part yet is its cover alone (#931). (Every caller checks first that the document is a book, so
+  // the throw above stays a fault.)
+  coverWhenNoChapters(parts, bookNav, file, bookEl);
 
   computeSlugs(parts, addresses);
   tellListedAddresses(file, parts, bookNav);

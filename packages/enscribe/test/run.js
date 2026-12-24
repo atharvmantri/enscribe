@@ -36,6 +36,7 @@ import { run as runLibraryLoad } from './plugins/library-load.test.js';
 import { run as runCitationJsInPart } from './citation-js-in-part.test.js';
 import { run as runReadFailure } from './read-failure.test.js';
 import { run as runFileNotFound } from './file-not-found.test.js';
+import { run as runEmptyBook } from './empty-book.test.js';
 import { run as runAssetLoad } from './plugins/asset-load.test.js';
 import { run as runAssetWarnings } from './plugins/asset-warnings.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
@@ -72,6 +73,7 @@ import { run as runCdnVersions } from './cdn-versions.test.js';
 import { run as runBundleLoad } from './bundle-load.test.js';
 import { run as runRawHtmlComments } from './raw-html-comments.test.js';
 import { run as runSameLineLongForm } from './same-line-long-form.test.js';
+import { run as runTagEnds } from './tag-ends.test.js';
 import { run as runNestedNavGroup } from './nested-nav-group.test.js';
 import { run as runSvgContent } from './svg-content.test.js';
 import { run as runLinksImages } from './links-images.test.js';
@@ -214,6 +216,7 @@ const suites = [
   ['citation-js-in-part',          runCitationJsInPart],
   ['read-failure',                 runReadFailure],
   ['file-not-found',               runFileNotFound],     // #919: a file that is not there, from the disk as from the web
+  ['empty-book',                   runEmptyBook],        // #931: a book with no chapters yet, on every surface
   ['plugins/asset-load',           runAssetLoad],
   ['plugins/asset-warnings',       runAssetWarnings],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
@@ -251,6 +254,7 @@ const suites = [
   ['bundle-load',                  runBundleLoad],
   ['raw-html-comments',            runRawHtmlComments],
   ['same-line-long-form',          runSameLineLongForm],
+  ['tag-ends',                     runTagEnds],              // #482: where a tag ends (a slash form with a space or a tab)
   ['nested-nav-group',             runNestedNavGroup],
   ['svg-content',                  runSvgContent],
   ['links-images',                 runLinksImages],

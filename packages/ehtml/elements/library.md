@@ -59,8 +59,9 @@ enscribe_attributes:
         loads (see "An entry the reader cannot read"). Filesystem paths apply on
         the CLI/build; in the browser a relative path resolves against the
         document base URL and is fetched (cross-origin URLs are CORS-limited). A
-        URL source needs an async render (the CLI render command / the browser
-        renderAsync); a synchronous render flags it.
+        URL source is fetched by a render that fetches: the command line's
+        commands that read a document (a website's build not yet) and the
+        browser's renderAsync; a synchronous render flags it.
 content:
   becomes: 'parsed entries (registered in citation system)'
   notes: |

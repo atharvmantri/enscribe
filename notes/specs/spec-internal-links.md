@@ -114,8 +114,15 @@ on another.
   a list of contents links to it: a link to it from the page's words, or from another page, finds the address among
   the places, but the page does not carry it, and the browser does not move (#915).
 - **A lone document** (not a website, not a book cut into pages) has only its own places: a link to a place it does not
-  hold warns. A link to a page by its name, `<a page>` or `<a page#place>`, gets no address off a website, and nothing
-  says so yet (#917).
+  hold warns. A link to a page by its name, `<a page>` or `<a page#place>`, gets no address off a website: a page has
+  a name only on a website. Its words stay as they are, a link that goes nowhere, and the render says so, once for each
+  link, where it renders the link, as for a place that is not there: "the link to the page `page` goes nowhere: a page
+  has a name only on a website" (`link:page-off-website`; reply 18 to session 41, #917). A run renders a website's
+  page when its builder gives it the page resolver (`enscribePageLinkResolver`): the static build, in both its phases,
+  and the live website do. For `<a page#place>` off a website the render says this, and not that the place is
+  missing: there is no page to look in. A page link with no words, which on a website shows its page's title, shows
+  its address as written off a website (`install`, `install#sec:windows`), as any link with no words does: no title
+  is known there, and a link never shows nothing.
 - **A cross-reference** (`<xref @id>`) keeps its own job and its own warnings (`xref:target-not-found`); this rule is for
   `<a>`.
 - **In a book**, a chapter is not a page with a slug: `<a page#place>` is a website's form. A book's author writes

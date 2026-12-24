@@ -86,7 +86,13 @@ export async function run_tests() {
         assert.ok(result && typeof result.then === 'function', 'a render that fetches a library answers later');
         const code = await result;
         assert.equal(code, 1, 'a fault after the fetch: the command exits 1');
-        assert.equal(err.text, 'enscribe: the sink broke\n' + FAULT_LINE, `a fault after the fetch: the same two lines (got ${JSON.stringify(err.text)})`);
+        // The two lines come last. Before them stands only the run's note that it fetched the library (#944,
+        // delivery-modes.md, "Every command reads a file named by a web address").
+        const lines = 'enscribe: the sink broke\n' + FAULT_LINE;
+        assert.ok(err.text.endsWith(lines), `a fault after the fetch: the same two lines, last (got ${JSON.stringify(err.text)})`);
+        const before = err.text.slice(0, -lines.length);
+        assert.match(before, /info fetched from the web: https:\/\/example\.com\/teas\.bib/, `the run notes its fetch (got ${JSON.stringify(before)})`);
+        assert.doesNotMatch(before, /warning|error/, `nothing else is said before the fault (got ${JSON.stringify(before)})`);
       } finally {
         global.fetch = origFetch;
       }
@@ -107,9 +113,11 @@ export async function run_tests() {
         ['render --dsl-mode static: a diagram with no static drawing', ['render', at('kettle.emd', '<meta title="Kettle" />\n\nThe kettle boils.\n\n'
           + '<mermaid #fig:kettle caption="From cold water to tea.">\ngraph LR\n  A[Cold water] --> B[Kettle]\n</mermaid>\n'), '--dsl-mode', 'static', '-o', join(dir, 'kettle.html')],
           /^enscribe: dslMode 'static' is not available for 'mermaid': it has no static renderer\. /],
-        ['build --separate-pages: a book with no chapters', ['build', at('empty-shelf.emd', '<meta type=book title="Shelf" />\n\nThe shelf holds no chapters yet.\n'),
-          '--separate-pages', '-o', join(dir, 'shelf-pages')],
-          /^enscribe: could not build the separate-pages book: publishBookPages: the book has no chapters$/],
+        // A refusal from inside a book's separate pages is said with what could not be built.
+        ['build --separate-pages --dsl-mode static: a diagram with no static drawing', ['build', at('kettle-book.emd', '<meta type=book title="Kettle Book" />\n\n'
+          + '<chapter | Boiling>\n\nThe kettle boils.\n\n<mermaid #fig:kettle caption="From cold water to tea.">\ngraph LR\n  A[Cold water] --> B[Kettle]\n</mermaid>\n'),
+          '--separate-pages', '--dsl-mode', 'static', '-o', join(dir, 'kettle-pages')],
+          /^enscribe: could not build the separate-pages book: dslMode 'static' is not available for 'mermaid': it has no static renderer\. /],
         // The command's own reader reads the document every build reads, so a name that is not there is said as it is
         // for every other command (review of #918).
         ['build --single-file: a document that is not there', ['build', join(dir, 'kettel.emd'), '--single-file'], /^enscribe: input file not found: /],
