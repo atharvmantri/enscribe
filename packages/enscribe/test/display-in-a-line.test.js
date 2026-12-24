@@ -46,7 +46,7 @@ const PLACES = [
 // depth 4 to 6 that holds a display is still a heading (it is a paragraph shown as a heading, not shown bare).
 const MORE = [
   { what: 'an environment tag in a paragraph', src: 'Words before\n<align>\na &= b\n</align>\nand after.\n',
-    holds: (p) => /<p>Words before <display-math>K<\/display-math> ?and after\. ?<\/p>/.test(p) },
+    holds: (p) => /<p> ?Words before <display-math>K<\/display-math> ?and after\. ?<\/p>/.test(p) },
   { what: 'a cases tag in the middle of a paragraph', src: 'Words <cases>x & y</cases> more.\n',
     holds: (p) => /<p>Words <display-math>K<\/display-math> more\. ?<\/p>/.test(p) },
   { what: 'a heading of depth 4 that holds a display', src: '#### <$$ a = b $$>\n',

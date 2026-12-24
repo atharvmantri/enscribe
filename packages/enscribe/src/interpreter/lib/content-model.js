@@ -50,6 +50,9 @@ export const FLOW_TAGNAMES = new Set(
     .map(([tagname]) => tagname),
 );
 
+/** Every name an entry is written with: its own, and each of its shorthands' (`<align>` is `<math align>`). */
+const namesOf = ([tagname, spec]) => [tagname, ...(spec?.shorthand_expansions ?? []).map((entry) => entry.shorthand)];
+
 /**
  * Tagnames that sit in a line of text — every entry that declares `source_position: inline`
  * (notes/specs/shape-tokens.md, "Where an element sits"). The one reading of that field (#483):
@@ -57,14 +60,15 @@ export const FLOW_TAGNAMES = new Set(
  * holds only one is a paragraph (shorthand-syntax.md, "A tag that sits in a line of text"); the
  * serializer counts such a tag as phrasing when it chooses pipe content or the long form
  * (lift-lower-round-trip.md, "Pipe content or the long form"). Derived, never listed: a tag joins
- * it by declaring the field. Shorthand aliases share their target's spec object.
+ * it by declaring the field. Shorthand aliases share their target's spec object, and an entry's shorthands
+ * (`shorthand_expansions`) are its spellings: `<align>` sits in a line as `<math align>` does (#482).
  *
  * @type {ReadonlySet<string>}
  */
 export const INLINE_TAGNAMES = new Set(
   Object.entries(VOCABULARY)
     .filter(([, spec]) => spec?.source_position === 'inline')
-    .map(([tagname]) => tagname),
+    .flatMap(namesOf),
 );
 
 /**
@@ -79,7 +83,7 @@ export const INLINE_TAGNAMES = new Set(
 export const BLOCK_SHOWING_TAGNAMES = new Set(
   Object.entries(VOCABULARY)
     .filter(([, spec]) => spec?.shows_as === 'block')
-    .map(([tagname]) => tagname),
+    .flatMap(namesOf),
 );
 
 /** Space between the tags of a paragraph: blank words, or a line break. */
