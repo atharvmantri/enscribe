@@ -944,6 +944,11 @@ shows, from `<config citation-style>`, when the document declares a library.
     place) is refused, and taken out of the register again.
   - From then on the style is one citation-js has: the citations and the lists are formatted with it as with any
     other, and `citations.style` holds that name.
+  - **Its form.** The file says its own form, in its `<category citation-format="…"/>`: `numeric`, `author-date`,
+    `note`, `label` or `author`. citeproc's own reading of the file gives it (`engine.cslXml`, the category's
+    `citation-format`), when the file is added; Enscribe reads the words no second time. `citations.styleForm` holds
+    it for a style given as a file, and is unset for a style citation-js has by name and for a file that names no
+    form. The LaTeX export follows it (`interchange.md`, "The citation style").
 - **What is said.** Each of these gets one warning that names the path (`cite:style-file`), and the default applies,
   as for a name citation-js does not have:
   - a file that cannot be read (the one reader's words say why), or one a run cannot reach (a web address in a
