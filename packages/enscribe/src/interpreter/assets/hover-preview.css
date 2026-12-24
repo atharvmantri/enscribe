@@ -45,7 +45,7 @@ note-list > ol > li {
   margin: 0;
 }
 
-/* A cell's alignment is the page's (default.css: every cell on the left, a cell's `align` as it says; #514). */
+/* The cells are aligned as on the page: default.css puts every cell on the left, and a cell with `align` where it says (#514). */
 .tippy-box table th,
 .tippy-box table td {
   border: 1px solid var(--enscribe-border);   /* #438: dark-aware (was hardcoded #ccc) */
