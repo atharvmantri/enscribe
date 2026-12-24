@@ -348,6 +348,9 @@ and the date. The commit log is the record of every change.
 - `<li>` outside a list is shown as it was written, and the run says it stands only in a list. Before, it was shown
   as `<list-item | >`.
 - A list's id and classes reach its `<ul>` or `<ol>`, and the JATS export's `<list>`. Before, they were dropped.
+- `enscribe lift` and `lower` write a list that stands in a tag's words, a section's title say, as
+  `<list | <li | …>>`, which reads back as the same list. Before, they wrote a marker that the list had no source
+  form, and the list was lost.
 - A link to a page by its name, such as `<a install | the install page>`, in a document that is not a website is
   said once in the run: it goes nowhere, since a page has a name only on a website. Its words stay, and a link with
   no words shows its address, `install`. Before, nothing was said, and a link with no words showed nothing.
