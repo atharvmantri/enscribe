@@ -32,7 +32,7 @@
 import { isEnscribeTag } from '../core/tag.js';
 import { composeRel, dirOf } from '../core/paths.js';
 import { QUOTED_VALUE } from '../core/quoted-value.js';
-import { placesSpliced } from '../core/content-places.js';
+import { placesSpliced, placesInFile } from '../core/content-places.js';
 import { readFailureReason } from '../core/read-failure.js';
 import { BOOK_PART_SHORTHANDS } from '../interpreter/plugins/normalize-to-canonical.js';
 import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
@@ -214,7 +214,9 @@ export function assembleMasterDocument({ source, readFile, resolve, parse, warn 
  * strip the file's own <meta>/<config> (document-wide apparatus only the master
  * declares), hoist + rebase its <data>, resolve its own source entries
  * recursively (paths composed file-relative — §Path resolution), and stamp every
- * body node with the file's directory for the #408 src-rebase pass.
+ * body node with the file's directory for the #408 src-rebase pass. Every place of
+ * what was read says the file's one name (#619; §The files assembly reads), so a
+ * message about any of it names the file.
  *
  * @param {string}   src   - the file's master-relative path
  * @param {string[]} chain - the include chain that led here (for cycle detection)
@@ -223,7 +225,8 @@ export function assembleMasterDocument({ source, readFile, resolve, parse, warn 
  */
 function loadFileBody(src, chain, ctx) {
   const tree = ctx.parse(ctx.readFile(ctx.resolve(src)));
-  const kids = tree.children ?? [];
+  // #619: each place says the file it stands in, written once, as the file is read.
+  const kids = placesInFile(tree.children ?? [], src);
   const meta = kids.find((c) => isEnscribeTag(c, 'meta'));
   const metaTitle = meta?.kwargs?.title ?? '';
   const srcDir = dirOf(src);

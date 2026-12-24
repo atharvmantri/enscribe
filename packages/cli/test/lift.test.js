@@ -179,6 +179,22 @@ export function run_tests() {
     console.log('PASS: lift / lower / lower --markdown keep the author\'s retired word labelled (#499, #836)');
   }
 
+  // #554: a bare known boolean in a heading's sign is the flag, as in the named tag: every writer writes the sign as
+  // it writes the named tag (lift `<sub-section +listed | U>`, lower `<## +listed | U ##>`), and once.
+  {
+    for (const [sign, named] of [
+      ['<## listed | U ##>\n\nText.\n', '<sub-section listed | U>\n\nText.\n'],
+      ['<# numbered | T #>\n\nText.\n', '<section numbered | T>\n\nText.\n'],
+    ]) {
+      for (const [command, target] of Object.entries(COMMAND_TARGETS)) {
+        const out = serializeCanonical(liftToCanonicalMdast(sign), { target });
+        assert.equal(out, serializeCanonical(liftToCanonicalMdast(named), { target }), `${command} ${JSON.stringify(sign)} is written as ${JSON.stringify(named)} is`);
+        assert.equal(serializeCanonical(liftToCanonicalMdast(out), { target }), out, `${command} ${JSON.stringify(sign)}: a fixed point`);
+      }
+    }
+    console.log('PASS: lift / lower / lower --markdown write a heading sign\'s bare flag as the flag, once (#554)');
+  }
+
   // #543: a display's environment word, which the gate puts in canonical form: the default `equation` is not written,
   // a starred word is the word with -numbered. A math sign takes no settings (#482, ruled 2026-12-24), so a display
   // with a word, a label or a flag is written as the named tag, and one with none as the sign; a bar in a sign is the

@@ -7,14 +7,20 @@
 // words gives places counted in the words, and `placeIn` moves them into the frame of the tag's record. Each
 // reading of a tag's words calls it: recursive content, the always-render recovery, a minipage's box, a
 // <table md>'s rows. Each level maps into its parent, so a node at any depth stands in the file.
+//
+// A place says its file (#619; "A place says its file"): assembly writes the one name of each file it reads into every
+// place of what it read (`placesInFile`). A point made from another keeps everything the first says about where it is,
+// its file too: each function here that makes a point copies the point it starts from and changes its line, its
+// column and its offset.
 
 /**
  * Where the character at index `at` of the words stands, by their record. An index before the first entry stands
- * before it on its line (what the recovery reads ahead of the words: their escaped opener).
+ * before it on its line (what the recovery reads ahead of the words: their escaped opener). The point keeps the rest
+ * of the entry it is counted from: its file.
  *
- * @param {Array<{at: number, line: number, column: number, offset: number}>} places
+ * @param {Array<{at: number, line: number, column: number, offset: number, file?: string}>} places
  * @param {number} at
- * @returns {{line: number, column: number, offset: number}}
+ * @returns {{line: number, column: number, offset: number, file?: string}}
  */
 export function placeAt(places, at) {
   // The last entry at or before `at`.
@@ -25,9 +31,9 @@ export function placeAt(places, at) {
     if (places[middle].at <= at) low = middle;
     else high = middle - 1;
   }
-  const entry = places[low];
-  const step = at - entry.at;
-  return { line: entry.line, column: entry.column + step, offset: entry.offset + step };
+  const { at: entryAt, ...entry } = places[low];
+  const step = at - entryAt;
+  return { ...entry, column: entry.column + step, offset: entry.offset + step };
 }
 
 /**
@@ -45,8 +51,8 @@ export function endAt(places, at) {
   const last = placeAt(places, at - 1);
   const next = placeAt(places, at);
   if (next.offset === last.offset + 1) return next;
-  if (next.line !== last.line) return { line: last.line + 1, column: 1, offset: last.offset + 1 };
-  return { line: last.line, column: last.column + 1, offset: last.offset + 1 };
+  if (next.line !== last.line) return { ...last, line: last.line + 1, column: 1, offset: last.offset + 1 };
+  return { ...last, column: last.column + 1, offset: last.offset + 1 };
 }
 
 /**
@@ -69,7 +75,7 @@ export function placesWithin(inner, outer, from = 0, until = Infinity) {
     const end = k + 1 < inner.length ? start + (inner[k + 1].at - entry.at) : from + until;
     result.push({ at: entry.at, ...placeAt(outer, start) });
     for (const split of outer) {
-      if (split.at > start && split.at < end) result.push({ at: entry.at + (split.at - start), line: split.line, column: split.column, offset: split.offset });
+      if (split.at > start && split.at < end) result.push({ ...split, at: entry.at + (split.at - start) });
     }
   }
   return result;
@@ -109,6 +115,33 @@ export function placeIn(nodes, places, from = 0) {
     if (Array.isArray(node.children)) node.children.forEach(visit);
   };
   nodes.forEach(visit);
+}
+
+/**
+ * Write the one name of the file a tree was read from into each of its places (#619): each point of each node's
+ * `position` and `constructs`, and each entry of each tag's `contentPlaces` and `valuePlaces`, through children and a
+ * tag's content. Assembly calls it once for each file it reads (master-document.md, "The files assembly reads"); the
+ * master's own text is not given a name, as it stands in the file the run was given. What is read from a tag's words
+ * later takes the name from the tag's record (`placeIn`).
+ *
+ * @param {Array<object>} nodes - what the parse of the file made
+ * @param {string} name - the file's one name (core/paths.js)
+ * @returns {Array<object>} the same nodes
+ */
+export function placesInFile(nodes, name) {
+  const mark = (point) => { if (point && typeof point === 'object') point.file = name; };
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    mark(node.position?.start);
+    mark(node.position?.end);
+    for (const part of Array.isArray(node.constructs) ? node.constructs : []) { mark(part.start); mark(part.end); }
+    for (const entry of Array.isArray(node.contentPlaces) ? node.contentPlaces : []) mark(entry);
+    for (const record of Object.values(node.valuePlaces ?? {})) for (const entry of record ?? []) mark(entry);
+    if (Array.isArray(node.children)) node.children.forEach(visit);
+    if (Array.isArray(node.content)) node.content.forEach(visit);
+  };
+  nodes.forEach(visit);
+  return nodes;
 }
 
 /**
