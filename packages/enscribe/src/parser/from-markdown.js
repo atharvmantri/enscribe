@@ -490,9 +490,9 @@ function keepTextAfterOpener(node) {
 /**
  * Build a shortcut enscribeTag node in-place from the serialized token source.
  *
- * Matches the node shape emitted by G1a's SuperscriptShortcut / SubscriptShortcut
- * grammar rules exactly — field for field — so top-level prose shortcuts and
- * in-tag shortcuts produce identical nodes downstream.
+ * The one place a shortcut becomes a node, in prose and, when a tag's pipe content
+ * or a sign's title is read as prose, there too: the grammar keeps a shortcut as
+ * typed (#799).
  *
  * @param {object} node  - The enscribeTag stub to modify in-place.
  * @param {string} source - Serialized token text, e.g. "^{st}" or "_{2}".

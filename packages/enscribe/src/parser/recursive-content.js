@@ -280,13 +280,13 @@ function parseContent(content, processor, keepParagraph, inlineTags, places) {
     return extractFromRoot(root, keepParagraph)
   }
   // content is a (string | node)[] mix: the OUTER parse already tokenized inline
-  // constructs inside the pipe body (sigil `^{}`/`_{}` → <sup>/<sub>, and
-  // escape-error markers), fragmenting the raw string AROUND already-resolved
+  // constructs inside the pipe body (escape-error markers; a `^{}`/`_{}` is kept
+  // as typed since #799), fragmenting the raw string AROUND already-resolved
   // INLINE nodes. Those nodes are terminal — they must NOT be re-tokenized, and
   // the fragments around them form ONE inline run per paragraph. Parsing each
   // string segment INDEPENDENTLY and (for flow) wrapping each in its own <p>
-  // would split one inline run across paragraphs — the #326 bug where
-  // `<aside | A^{st}B>` rendered `<aside><p>A</p><sup>st</sup><p>B</p></aside>`.
+  // would split one inline run across paragraphs — the #326 bug where an
+  // `<aside>` holding a resolved node between two words rendered each word in a <p> of its own.
   // Assemble the fragments + resolved nodes into coherent paragraph(s), merging
   // inline content across the boundaries, then apply the content-model decision
   // ONCE to the whole — so the run stays a single <p> (flow) or bare inline
@@ -297,8 +297,8 @@ function parseContent(content, processor, keepParagraph, inlineTags, places) {
 /**
  * Assemble a `(string | node)[]` pipe-content array into block nodes, merging
  * inline content across fragment / resolved-node boundaries. String fragments
- * are parsed through the inner pipeline; already-resolved nodes (sigil-produced
- * `<sup>`/`<sub>`, inline tags, escape-error markers) are spliced into the open
+ * are parsed through the inner pipeline; already-resolved nodes (inline tags,
+ * escape-error markers) are spliced into the open
  * inline run AS-IS — terminal, never re-tokenized — so an inline node between
  * two text fragments stays inside one paragraph. A resolved node that is a block
  * (an importer's built paragraph, list, …: isBuiltBlock) closes the run and stands
@@ -361,7 +361,7 @@ function assembleMixedContent(content, processor, inlineTags, places) {
     }
     // SEAM WHITESPACE — ROOT FIX (#348, retiring the #330 reconstruction). A string
     // fragment abuts resolved inline nodes at a SEAM, and its MEANINGFUL edge whitespace
-    // (the space in `x ^{2}` / `1^{st} law`) sits right at that seam. `processor.parse`
+    // (the space in `x \q y`, round an escape's error mark) sits right at that seam. `processor.parse`
     // parses each fragment as a paragraph and correctly trims paragraph-edge whitespace —
     // which is right for a paragraph but would swallow the seam space. So we EXTRACT the
     // fragment's edge whitespace HERE, before the parse, and place it explicitly across the

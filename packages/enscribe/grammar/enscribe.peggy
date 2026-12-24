@@ -66,13 +66,6 @@
     return { positional: [], booleans: {}, kwargs: {}, id: null, classes: [], atRefs: [], rawArgs: '' }
   }
 
-  // #256: the default-attribute block for the shortcut rules, matching
-  // from-markdown.js's defaultEnscribeTagAttrs() field-for-field (the two surfaces
-  // must emit the same node shape). A fresh object per call (mutable [] / {} unaliased).
-  function defaultAttrs() {
-    return { positional: [], booleans: {}, kwargs: {}, id: null, classes: [], atRefs: [], rawArgs: '', selfClosing: false }
-  }
-
   // ─── A tag's parts (#815; source-constructs.md) ───────────────────────────
   // The grammar records each part of a tag as it reads it: its brackets, its name or sign, each argument, its bar and
   // its closer, each a span of the source the grammar reads (from location()). from-markdown.js places them in the
@@ -137,8 +130,8 @@
   }
 
   // ─── Where a piece built out of a tag's words stands (#524) ───────────────
-  // recursive-content-spec.md, "Where a node stands": a piece the grammar builds out of a tag's words (a
-  // `^{…}` / `_{…}`, an escape error) stands where the rule read it, and the tag's rule counts that place in
+  // recursive-content-spec.md, "Where a node stands": a piece the grammar builds out of a tag's words (an
+  // escape error; a `^{…}` / `_{…}` is kept as typed, #799) stands where the rule read it, and the tag's rule counts that place in
   // the tag's words (processContentItems): line 1, column 1, offset 0 is their first character. The reading
   // of the words moves it into the file with the rest (core/content-places.js).
 
@@ -158,11 +151,9 @@
       offset: p.offset - at.offset,
     }
   }
-  /** A piece of words that begin at `at`: its place, and where its own words stand, counted in those words. */
+  /** A piece of words that begin at `at`: its place, counted in those words. */
   function intoWords(piece, at) {
     if (piece.position) piece.position = { start: inWords(piece.position.start, at), end: inWords(piece.position.end, at) }
-    if (piece.contentPlaces) piece.contentPlaces = piece.contentPlaces.map((e) => ({ at: e.at, ...inWords(e, at) }))
-    if (piece.constructs) piece.constructs = piece.constructs.map((c) => ({ ...c, start: inWords(c.start, at), end: inWords(c.end, at) }))
     return piece
   }
 
