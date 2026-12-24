@@ -5,10 +5,15 @@
 <section | Inline and display math>
 Inline math such as
 <!-- cell: inline-math/register:sigil -->
-<$ e^{i\pi} + 1 = 0 $> flows within the line and is never numbered. A numbered
-display equation:
+<$ e^{i\pi} + 1 = 0 $> flows within the line and is never numbered. A display
+equation with no label is not numbered:
 
 <!-- cell: display-math/register:sigil -->
+<$$ \sum_{i=1}^{n} x_i = X $$>
+
+A display equation with a label is numbered:
+
+<!-- cell: display-math/id -->
 <display-math #eq:gauss>\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}</display-math>
 
 is cross-referenced as <xref @eq:gauss>.

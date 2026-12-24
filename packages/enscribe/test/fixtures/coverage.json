@@ -6,8 +6,8 @@
     "annexed": 19
   },
   "byStatus": {
-    "gap": 286,
-    "pass": 71,
+    "gap": 285,
+    "pass": 72,
     "deferred": 18,
     "needs-review": 2
   },
@@ -2578,8 +2578,11 @@
         "RQ-MATH-S2",
         "RQ-MATH-S3"
       ],
-      "coveredBy": [],
-      "status": "gap"
+      "coveredBy": [
+        "context/ctx-article-complete.emd",
+        "sweep/swp-math.emd"
+      ],
+      "status": "pass"
     },
     {
       "key": "display-math/class",
@@ -2653,7 +2656,6 @@
         "RQ-MATH-S3"
       ],
       "coveredBy": [
-        "context/ctx-article-complete.emd",
         "sweep/swp-math.emd"
       ],
       "status": "pass"
