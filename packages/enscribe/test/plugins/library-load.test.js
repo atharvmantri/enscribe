@@ -193,9 +193,9 @@ export function run() {
     // #713: what happened, in plain words — the file as the author wrote it, and why — with no Node error
     // code and no path from the author's computer (principles.md, "A file that cannot be read is said in
     // plain words"). The page shows the same sentence, and a page is published.
-    assert.equal(file._warnings[0], 'library-load: could not load library source "nonexistent.bib": no such file or directory',
+    assert.equal(file._warnings[0], 'library-load: could not load library source "nonexistent.bib": file not found',
       `the warning says what happened, plainly (got: ${file._warnings[0]})`);
-    assert.equal(errs[0].kwargs.message, 'no such file or directory', `the page's block says the same reason (got: ${errs[0].kwargs.message})`);
+    assert.equal(errs[0].kwargs.message, 'file not found', `the page's block says the same reason (got: ${errs[0].kwargs.message})`);
     for (const said of [file._warnings[0], JSON.stringify(errs[0])]) {
       assert.ok(!said.includes('ENOENT') && !said.includes(ASSETS_DIR), `no error code and no folder path: ${said}`);
     }

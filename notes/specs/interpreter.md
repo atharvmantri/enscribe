@@ -961,7 +961,7 @@ injected at the top of the body) and makes a `file.message` with the same senten
 
 | Case | Page sentence | Rule |
 |---|---|---|
-| a source that yields nothing (read error, failed fetch, a URL in a sync render, empty, unparseable, or no entry read) | `could not load library source "<src>": <reason>` (inline: `the inline <library>: <reason>`); for a file that is not there the reason is `no such file or directory`, with no code and no path (`principles.md`) | `library:load-failed` |
+| a source that yields nothing (read error, failed fetch, a URL in a sync render, empty, unparseable, or no entry read) | `could not load library source "<src>": <reason>` (inline: `the inline <library>: <reason>`); for a file that is not there, on the disk or on the web, the reason is `file not found`, with no code and no path (`principles.md`) | `library:load-failed` |
 | some entries unread, some loaded | `library source "<src>": N entries could not be read and were skipped (lines …); M entries loaded` | `library:partial-load` |
 | an accepted format with no citation-js parser (`endnote-xml`) | `<library> format "<f>" is accepted but not yet supported …` | `library:unwired-format` |
 | a `<library>` outside a `<data>` block (in `<config>`/`<meta>`, or bare) | the #410 misplacement sentences | `library:misplaced` |

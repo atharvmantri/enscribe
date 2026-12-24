@@ -1721,7 +1721,7 @@ are kept.
   each, and once for a file however its path is written (`a.png`, `./a.png`). A picture the
   import does not write (one inside a link, a figure's panels after its first) is not
   looked for. A path is read as written, with its %-escapes read, and without a `?` or a
-  `#` and what follows. The line is "The picture `kingfisher.png` is not there." Not
+  `#` and what follows. The line is "The picture `kingfisher.png`: file not found." Not
   looked for: a picture the import writes out (below), one given as an address (a
   scheme, as `https:` or `data:`, or `//` and a host), and one with no path. The look
   needs the source's folder, so it is made where the import is given one (`enscribe
@@ -2134,7 +2134,7 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      1.11.9 crashes there.)
   4. **A file that is not there, or cannot be read** (a folder, a file that is not UTF-8
      text): the line stays as typed, the rest of the document imports, and the run says
-     why: "include: could not load `_gone.qmd`: no such file". (Quarto stops.) A byte-order
+     why: "include: could not load `_gone.qmd`: file not found". (Quarto stops.) A byte-order
      mark at the start of a file is dropped, and a Windows line ending is read as a line
      ending, as Pandoc reads its own input.
   5. **A picture** in an included file keeps its path as written, read from the main
@@ -2193,7 +2193,7 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      (ruled 2026-12-22, reply 59: nothing vanishes without a word): a child named by R
      code, or one whose `eval` is R code ("child: the chunk names its child document by R
      code, `parts`, which is not run; the chunk is kept as typed."); a file that cannot be
-     read ("child: could not load `part.Rmd`: no such file; the chunk is kept as
+     read ("child: could not load `part.Rmd`: file not found; the chunk is kept as
      typed."); a file already in the chain, and the cap, as for an include. A chunk
      whose `eval` is false keeps its chunk with no line (2).
 

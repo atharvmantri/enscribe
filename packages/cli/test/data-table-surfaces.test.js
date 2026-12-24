@@ -48,7 +48,7 @@ const PAPER = `<meta type=article>
 </data>
 `;
 const GONE_LINE = 18;
-const GONE = 'Table: Enscribe cannot find the file nothere.csv.';
+const GONE = 'Table: could not load nothere.csv: file not found.';
 const FILES = {
   'paper.emd': PAPER,
   'data/yields.csv': 'crop,yield\nWheat,3.1\nRice,4.5\n',
