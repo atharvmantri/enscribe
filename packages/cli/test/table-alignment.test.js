@@ -37,14 +37,23 @@ A Markdown table, its four columns aligned left, center, right and not at all.
 | *fig* | Smyrna | 11.00 | dried |
 </table>
 
-A table written in HTML. Its first column is aligned right in every cell; in its second, one cell is centered and
-one is justified.
+A table written in HTML. Its first column is aligned right in every cell, one of them written \`align="Right"\`; in
+its second, one cell is centered and one is justified.
 
 <table #tab:counts caption="Counts">
 <tr><th align="right">Count</th><th>Kind</th></tr>
 <tr><td align="right">7</td><td align="center">plum</td></tr>
-<tr><td align="right">12</td><td align="justify">quince</td></tr>
+<tr><td align="Right">12</td><td align="justify">quince</td></tr>
 </table>
+
+A table whose head cell spans both columns: a column's alignment is read from the cells that cover it alone.
+
+<table #tab:pair caption="A pair">
+<tr><th colspan="2" align="center">Both</th></tr>
+<tr><td align="right">1</td><td align="left">2</td></tr>
+</table>
+
+The prices are in <xref @tab:prices>.
 `;
 
 const ALIGN = { left: 'AlignLeft', center: 'AlignCenter', right: 'AlignRight' };
@@ -88,6 +97,7 @@ export async function run_tests() {
         '<td align="left">pear</td>', '<td align="center">Oregon</td>', '<td align="right">2.50</td>', '<td>ripe</td>',
         '<td align="left"><italic>fig</italic></td>', '<td align="right">11.00</td>', '<td>dried</td>',
         '<th align="right">Count</th>', '<td align="right">7</td>', '<td align="center">plum</td>',
+        '<td align="right">12</td>',   // written align="Right": in lowercase, as the JATS DTD lists the values
       ]) {
         assert.ok(xml.includes(cell), `the JATS export holds ${cell}\n${xml}`);
       }
@@ -97,14 +107,16 @@ export async function run_tests() {
     // ── the Pandoc export: the cells' alignment, and the column's where all its cells carry one ───────────────
     {
       const { tree } = exportPandocTree(DOC, doc);
-      const [prices, counts] = pandocTables(tree).map(pandocAlignments);
+      const [prices, counts, pair] = pandocTables(tree).map(pandocAlignments);
       const md = ['AlignLeft', 'AlignCenter', 'AlignRight', 'AlignDefault'];
       assert.deepEqual(prices.columns, md, 'a Markdown table: each column has its alignment in Pandoc\'s column specs');
       assert.deepEqual(prices.rows, [md, md, md], 'a Markdown table: each cell has its column\'s alignment, the header cells too');
       assert.deepEqual(counts.columns, ['AlignRight', 'AlignDefault'],
         'a table written in HTML: a column whose cells all carry one alignment has it; a column whose cells differ has none');
       assert.deepEqual(counts.rows, [['AlignRight', 'AlignDefault'], ['AlignRight', 'AlignCenter'], ['AlignRight', 'AlignDefault']],
-        'a table written in HTML: each cell has its own alignment (Pandoc has no justified cell)');
+        'a table written in HTML: each cell has its own alignment (Pandoc has no justified cell), align="Right" too');
+      assert.deepEqual(pair.columns, ['AlignRight', 'AlignLeft'], 'a cell spanning both columns does not count for either');
+      assert.deepEqual(pair.rows, [['AlignCenter'], ['AlignRight', 'AlignLeft']], 'the spanning cell keeps its own alignment');
       console.log('PASS: table alignment — the Pandoc export writes each cell\'s alignment, and a column\'s');
     }
 
@@ -128,7 +140,16 @@ export async function run_tests() {
       assert.deepEqual(shown[0], [md, md, md], 'the Markdown table\'s columns are shown left, centered, right, and (no colon) left');
       assert.deepEqual(shown[1], [['right', 'left'], ['right', 'center'], ['right', 'justify']],
         'the table written in HTML: each cell with `align` is shown so, and a cell with none on the left');
-      console.log(`PASS: table alignment — in ${await browser.version()}, every aligned cell is shown aligned, in a Markdown table and in one written in HTML`);
+      // The hover preview of a reference to the table holds a copy of it: its cells are shown as the page shows them.
+      const preview = await p.eval(async () => {
+        document.querySelector('a.xref[href="#tab:prices"]').dispatchEvent(new MouseEvent('mouseenter'));
+        let box = null;
+        for (let i = 0; i < 100 && !(box = document.querySelector('.tippy-box table')); i++) await new Promise((r) => setTimeout(r, 20));
+        return box && [...box.rows].map((row) => [...row.cells].map((c) => getComputedStyle(c).textAlign));
+      });
+      assert.ok(preview, 'hovering the reference to the table shows its preview, with the table');
+      assert.deepEqual(preview, [md, md, md], 'in the hover preview, the Markdown table\'s columns are shown left, centered, right, and left');
+      console.log(`PASS: table alignment — in ${await browser.version()}, every aligned cell is shown aligned, in a Markdown table, in one written in HTML, and in a reference's hover preview`);
     } finally {
       await browser.close();
     }

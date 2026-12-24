@@ -67,7 +67,26 @@ export async function run() {
     assert.deepEqual(headers, [{ text: 'a' }, { text: 'b' }], 'a table with no colon: its header cells have no alignment');
     assert.deepEqual(rows, [[{ text: '1' }, { text: '2' }]], 'a table with no colon: its body cells have no alignment');
   }
-  console.log('PASS: table alignment — a cell past the last column, -headers, and a table with no colon');
+  // ── a row with fewer cells than the header row: each cell it has is aligned by its column (review) ──────────
+  {
+    const { rows } = gateTable('| a | b |\n|--:|:-:|\n| 1 |\n')._parsedCells;
+    assert.deepEqual(rows[0], [{ text: '1', align: 'right' }], 'a row with fewer cells: its one cell is aligned by its column');
+  }
+  // ── a header cell that holds markup carries its column's alignment as a plain one does (review) ─────────────
+  {
+    const { headers } = gateTable('| *a* | b |\n|:-:|---|\n| 1 | 2 |\n')._parsedCells;
+    assert.ok(Array.isArray(headers[0].inline), 'the header cell holds markup');
+    assert.equal(headers[0].align, 'center', 'a header cell that holds markup carries its column\'s alignment');
+  }
+  console.log('PASS: table alignment — a cell past the last column, a row with fewer cells, -headers, a header cell with markup, and a table with no colon');
+
+  // ── a table written in HTML: a cell's align in lowercase, as HTML reads it in any case (review) ──────────────
+  {
+    const html = R('<table>\n<tr><td align="Right">7</td><td align="CENTER">8</td></tr>\n</table>\n');
+    assert.ok(html.includes('<td align="right">7</td>') && html.includes('<td align="center">8</td>'),
+      `a cell written in HTML with align="Right" carries right, in lowercase\n${html}`);
+  }
+  console.log('PASS: table alignment — a cell written in HTML gives its align in lowercase');
 
   // ── the page: the cell's `align` attribute, on <th> and <td>; none on a column with no colon ────────────────
   for (const [spelling, write] of Object.entries(SPELLINGS)) {
