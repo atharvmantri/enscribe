@@ -140,6 +140,7 @@ import { run as runHeadingAddresses } from './heading-addresses.test.js';
 import { run as runRawTextNames } from './raw-text-names.test.js';
 import { run as runConfigNumbering } from './config-numbering.test.js';
 import { run as runNumberingRule } from './numbering-rule.test.js';
+import { run as runFigureChapterNumber } from './figure-chapter-number.test.js';
 import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
 import { run as runTableCellPipe } from './table-cell-pipe.test.js';
@@ -313,6 +314,7 @@ const suites = [
   ['raw-text-names',               runRawTextNames],
   ['config-numbering',             runConfigNumbering],
   ['numbering-rule',               runNumberingRule],
+  ['figure-chapter-number',        runFigureChapterNumber],
   ['bare-booleans',                runBareBooleans],
   ['void-elements',                runVoidElements],
   ['table-cell-pipe',              runTableCellPipe],
