@@ -616,17 +616,21 @@ function librarySources(tree) {
  * no web address is read once, and what it read comes back as it is, not as a Promise.
  * @template {{ file: import('vfile').VFile }} T
  * @param {(given: Record<string, { content: string } | { error: string }> | null) => T} read
+ * @param {object} [o]
+ * @param {(first: T) => boolean} [o.fetches] - whether to fetch for what the first read found (a website's build: no)
  * @returns {T | Promise<T>}
  */
-function readFetching(read) {
+function readFetching(read, { fetches = () => true } = {}) {
   const first = read(null);
-  const urls = [...new Set(missedReads(first.file).filter((s) => URL_SCHEME.test(s)))];
+  const urls = fetches(first) ? [...new Set(missedReads(first.file).filter((s) => URL_SCHEME.test(s)))] : [];
   if (urls.length === 0) return first;
   return preloadSources(urls, fetchSourceText).then((given) => {
     const result = read(given);
     for (const url of urls) {
       if (typeof given[url]?.content === 'string') result.file.info(`fetched from the web: ${url}`, undefined, 'read:fetched');
     }
+    // The note follows the document's <config quiet>, as the run's other messages do: the run cleared them already.
+    suppressMessagesIfQuiet(result.file);
     return result;
   });
 }
@@ -1184,7 +1188,10 @@ function doBuild(opts, diag) {
       html: wrapStandalone(fragment, opts, () => (html ? html.title : extractDocumentTitle(source)), file.messages, configThemeVariant(file)),
     };
     };
-    return thenOrNow(readFetching(read), (r) => withQuiet(opts.quiet, () => buildFrom(r)));
+    // LIFESPAN: until a website's build fetches for its pages (#761, the second part of #944). Its main file's read
+    // serves to tell its kind here, and each page is read again by buildStaticWebsite, which is given nothing.
+    const fetches = (first) => first.file.data?.enscribeDocType !== 'website';
+    return thenOrNow(readFetching(read, { fetches }), (r) => withQuiet(opts.quiet, () => buildFrom(r)));
   });
 }
 
@@ -1380,8 +1387,8 @@ function sayStopped(e, err, env) {
 }
 
 /**
- * The CLI entry point. Returns a process exit code (0 success, 1 error), or for a render that fetches first a
- * Promise of one. An error that stops a command is said on `io.stderr` (sayStopped) and gives 1, on either path.
+ * The CLI entry point. Returns a process exit code (0 success, 1 error), or for a command that fetches first (a
+ * document naming a file on the web, #944) a Promise of one. An error that stops a command is said on `io.stderr` (sayStopped) and gives 1, on either path.
  * Writes results to `io.stdout` and diagnostics to `io.stderr`, and reads ENSCRIBE_STACK from `io.env` —
  * injectable so tests can drive it without spawning a process.
  *
@@ -1418,7 +1425,7 @@ export function run(argv, io = {}) {
         checkStandaloneFlags(opts);
         const diag = createDiagnostics({ quiet: opts.quiet, err });
         const rendered = doRender(opts, diag);
-        // #133 / #413 L5: doRender returns a Promise only when URL <library src> or
+        // #133 / #413 L5 / #944: doRender returns a Promise only when URL <library src> or
         // <table src> sources need fetching; otherwise it is the rendered string (sync path).
         // #626: a page written to a file takes the files it shows with it (placeShownFiles).
         const written = (html) => {

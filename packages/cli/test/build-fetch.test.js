@@ -193,7 +193,7 @@ test('the page\'s own list shows the note as a note, with console.info (review 3
   const r = await cli(['render', join(dir, 'doc.emd'), '-o', join(dir, 'doc.html')]);
   assert.equal(r.code, 0, r.err);
   const script = (readFileSync(join(dir, 'doc.html'), 'utf8').match(/<script data-enscribe-diagnostics>[\s\S]*?<\/script>/) ?? [''])[0];
-  assert.match(script, /"message":"fetched from the web: [^"]+","kind":"read:fetched","info":true/, script.slice(0, 600));
+  assert.match(script, /"message":"fetched from the web: [^"]+"(,"file":"[^"]*")?,"kind":"read:fetched","info":true/, script.slice(0, 600));
   assert.match(script, /console\.info/, 'the page\'s script has a channel for a note');
 });
 
