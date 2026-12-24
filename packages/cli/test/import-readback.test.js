@@ -36,7 +36,7 @@ import { basename, dirname, extname, join, relative, resolve, sep } from 'node:p
 import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { SaxesParser } from 'saxes';
-import { convertPandoc, sayingOf, tableFor, readsQuarto, quartoProject } from '../src/pandoc-import.js';
+import { convertPandoc, sayingOf, tableFor, projectOfRead } from '../src/pandoc-import.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 import { importJats } from '../src/jats-import/index.js';
 import { VFile } from 'vfile';
@@ -98,14 +98,14 @@ export function markersGone(text, html) {
 }
 /**
  * A real paper's whole text: its file, each file it pastes in (an included file and a child document, as its stored tree
- * names them; an `\input` file, as the command reads it), and each file of its Quarto project merged into it, as the
- * command finds them (interchange.md, "A project's metadata"; #943).
+ * names them; an `\input` file, as the command reads it), and each file of its Quarto project (its `_quarto.yml` and
+ * each folder's `_metadata.yml`), as the command finds them (interchange.md, "A project's metadata"; #943).
  */
 export function paperText(source) {
   const stored = JSON.parse(readFileSync(`${source}${TREE_SUFFIX}`, 'utf8'));
   const pasted = Object.keys(stored['included-sha256'] ?? {}).map((path) => readFileSync(resolve(dirname(source), path), 'utf8'));
   const readIn = tableFor(source) === 'latex' ? readInFiles(source).map((f) => f.text) : [];
-  const project = readsQuarto(stored.from) ? (quartoProject(source)?.files ?? []).map((file) => readFileSync(file, 'utf8')) : [];
+  const project = (projectOfRead(source, stored.from)?.files ?? []).map((file) => readFileSync(file, 'utf8'));
   return [readFileSync(source, 'utf8'), ...pasted, ...readIn, ...project].join('\n');
 }
 

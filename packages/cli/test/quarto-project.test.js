@@ -207,20 +207,24 @@ export function run_tests() {
 
   // A stored tree of a project's document holds the hash of the text the import gives the reader for the project
   // (`project-sha256`), and is stale whenever the import would give the reader other metadata (#943). The test's record
-  // holds only the source's hash and that one, so a record the project leaves fresh is stale first for its reader.
+  // holds only the source's hash and that one. The stale cases show that staleBecause compares the record's hash with
+  // the one the import gives now; a fresh case holds that the two are the same, whatever else the record lacks.
   const QUARTO = 'quarto.lua-smart';
   const recordOf = (source) => {
     const hash = trees.projectSha256(QUARTO, source);
     return { from: QUARTO, 'source-sha256': sourceSha256(source), ...(hash ? { 'project-sha256': hash } : {}) };
   };
-  const FRESH = /^its tree was made by another version of the reader/;
-  const STALE = 'its tree was made of other metadata of its Quarto project than the importer gives the reader now';
+  const STALE = 'its tree was made with other metadata of its Quarto project than the import gives the reader now, or before its record held it';
+  const assertFresh = (source, stored, what) => {
+    assert.equal(trees.projectSha256(QUARTO, source), stored['project-sha256'] ?? null, what);
+    assert.notEqual(staleBecause(source, stored), STALE, what);
+  };
 
   check('a stored tree is stale when a file that a path of its project names is put there, or taken away (#943)', () => {
     const root = folderOf({ '_quarto.yml': 'bibliography: refs.bib\n', 'paper/paper.qmd': '# One\n' });
     const source = join(root, 'paper/paper.qmd');
     const stored = recordOf(source);
-    assert.match(staleBecause(source, stored) ?? '', FRESH, 'no refs.bib yet: the import writes the path as written');
+    assertFresh(source, stored, 'no refs.bib yet: the import writes the path as written');
     writeFileSync(join(root, 'refs.bib'), '');
     assert.equal(staleBecause(source, stored), STALE, 'refs.bib put there: the import now writes ../refs.bib');
     const again = recordOf(source);
@@ -228,11 +232,11 @@ export function run_tests() {
     assert.equal(staleBecause(source, again), STALE, 'refs.bib taken away');
   });
 
-  check('a stored tree is stale when a file of its project is added, or taken away', () => {
+  check('a stored tree is stale when a file of its project that gives metadata is added, or taken away', () => {
     const root = folderOf({ '_quarto.yml': 'title: T\n', 'paper.qmd': '# One\n' });
     const source = join(root, 'paper.qmd');
     const stored = recordOf(source);
-    assert.match(staleBecause(source, stored) ?? '', FRESH, 'nothing added yet');
+    assertFresh(source, stored, 'nothing added yet');
     writeFileSync(join(root, '_metadata.yml'), 'subtitle: S\n');
     assert.equal(staleBecause(source, stored), STALE, '_metadata.yml added');
     const again = recordOf(source);
@@ -253,13 +257,13 @@ export function run_tests() {
     const source = join(root, 'paper.qmd');
     const stored = recordOf(source);
     writeFileSync(join(root, '_quarto.yml'), '# The project of one paper.\nproject:\n  type: website\ntitle: T\n');
-    assert.match(staleBecause(source, stored) ?? '', FRESH, 'a comment and the project: entry');
-    writeFileSync(join(root, '_metadata.yml'), '');
-    assert.match(staleBecause(source, stored) ?? '', FRESH, 'an empty _metadata.yml gives nothing');
+    assertFresh(source, stored, 'a comment and the project: entry');
+    writeFileSync(join(root, '_metadata.yml'), '# Nothing for this folder yet.\n');
+    assertFresh(source, stored, 'a _metadata.yml that holds only a comment gives nothing');
   });
 
   check('a document that its project gives nothing, or of no project, or read otherwise, has no project hash', () => {
-    const root = folderOf({ '_quarto.yml': 'project:\n  type: default\n', 'paper.qmd': '# One\n', 'alone/paper.qmd': '# Two\n' });
+    const root = folderOf({ '_quarto.yml': 'project:\n  type: default\n', 'paper.qmd': '# One\n' });
     assert.equal(trees.projectSha256(QUARTO, join(root, 'paper.qmd')), null, 'a project that gives nothing');
     writeFileSync(join(root, '_quarto.yml'), 'title: T\n');
     assert.equal(trees.projectSha256('latex', join(root, 'paper.qmd')), null, 'a read that is not Quarto\'s');

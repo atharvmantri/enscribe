@@ -63,7 +63,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, readsQuarto, quartoProject, projectMetadataText, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces, sourceUses, piecesUses } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, projectOfRead, projectMetadataText, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces, sourceUses, piecesUses } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
 import { restatedFiles, restateLatex, usesOf } from '../src/latex-source.js';
 
@@ -163,12 +163,11 @@ const restatedField = (hash) => (hash ? { 'restated-sha256': hash } : {});
 
 /**
  * The hash of the text the import gives the reader for the Quarto project of `source`, read with `from` (#943; interchange.md,
- * "A project's metadata"); null where the reader is given none: a read that is not Quarto's, a document of no project, or
- * one its project gives nothing, as runPandoc decides.
+ * "A project's metadata"); null where the reader is given none. It asks the importer's own two functions, as runPandoc does.
  */
 export function projectSha256(from, source) {
-  const project = readsQuarto(from) ? quartoProject(source) : null;
-  return project?.layers.length ? textSha256(projectMetadataText(project)) : null;
+  const text = projectMetadataText(projectOfRead(source, from));
+  return text === null ? null : textSha256(text);
 }
 /** The record's field for it, where there is one. */
 const projectField = (hash) => (hash ? { 'project-sha256': hash } : {});
@@ -187,8 +186,8 @@ export function changedIncludes(source, stored) {
 }
 
 /**
- * Why a stored tree is not the one its source, the files it pastes in, its reader, the filters and the table make today,
- * or null. The read-back guard asks it of every stored tree, and the real papers' check (scripts/gen-samples.mjs) of
+ * Why a stored tree is not the one its source, the files it pastes in, its Quarto project's metadata, its reader, the
+ * filters and the table make today, or null. The read-back guard asks it of every stored tree, and the real papers' check (scripts/gen-samples.mjs) of
  * each paper's. Whether this machine's Pandoc gives the same tree is asked apart, where the Pandoc that made it is here.
  */
 export function staleBecause(source, stored) {
@@ -196,7 +195,7 @@ export function staleBecause(source, stored) {
   if (sourceSha256(source) !== stored['source-sha256']) return 'the source changed after its tree was made';
   const changed = changedIncludes(source, stored);
   if (changed.length > 0) return `a file it includes changed after its tree was made (${changed.join(', ')})`;
-  if ((stored['project-sha256'] ?? null) !== projectSha256(stored.from, source)) return 'its tree was made of other metadata of its Quarto project than the importer gives the reader now';
+  if ((stored['project-sha256'] ?? null) !== projectSha256(stored.from, source)) return 'its tree was made with other metadata of its Quarto project than the import gives the reader now, or before its record held it';
   if (isPandocSource(source) && detectFormat(source) !== stored.from) return `its tree was read with -f ${stored.from}, and import reads it with -f ${detectFormat(source)}`;
   if ((stored['reader-sha256'] ?? null) !== readerSha256(stored.from)) return `its tree was made by another version of the reader ${stored.from}`;
   // The pictures a file holds inside are named in its record by the filter that wrote them out (#677).

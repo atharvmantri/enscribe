@@ -530,8 +530,9 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(readsWord(fromFormat) ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
     // A document of a Quarto project: what the project's files give it, which the reader merges with the document's own
     // metadata as soon as it has read it ("A project's metadata"; #906). Named for every Quarto read, empty for none.
-    const project = readsQuarto(fromFormat) ? quartoProject(inputPath) : null;
-    const projectFile = project?.layers.length ? projectMetadataFile(project, own) : '';
+    const project = projectOfRead(inputPath, fromFormat);
+    const projectText = projectMetadataText(project);
+    const projectFile = projectText === null ? '' : projectMetadataFile(projectText, own);
     const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filters, '--', ...files],
       { cwd: folder, limits, env: { ...copies.env, ...(media ? { ENSCRIBE_MEDIA: media } : {}), ...(leftOut ? { ENSCRIBE_LEFT_OUT: leftOut } : {}),
         ...(readsQuarto(fromFormat) ? { ENSCRIBE_QUARTO_PROJECT: projectFile } : {}) } });
@@ -2085,12 +2086,23 @@ function projectUnread(project) {
 }
 
 /**
+ * The Quarto project whose metadata a read of `inputPath` with `fromFormat` takes (quartoProject): the Quarto reader's
+ * reads only; null for any other read, or for a document of no project. runPandoc, the stored trees' hash and the
+ * real papers' check ask it, so the rule has one place.
+ */
+export function projectOfRead(inputPath, fromFormat) {
+  return readsQuarto(fromFormat) ? quartoProject(inputPath) : null;
+}
+
+/**
  * What the project's files give the document (quartoProject, `layers`), as the reader is given it: a JSON list of each
  * layer's file and its metadata as front matter alone, which the reader reads as it reads the document's own front
- * matter, then merges (quarto.lua, `with_project`). A stored tree holds its hash (`project-sha256`; #943), as one of a
- * LaTeX file holds the hash of what Pandoc was given (`restated-sha256`).
+ * matter, then merges (quarto.lua, `with_project`); null where the project gives the document nothing, or there is no
+ * project, and the reader is given no file. A stored tree holds its hash (`project-sha256`; #943), as one of a LaTeX
+ * file holds the hash of what Pandoc was given (`restated-sha256`).
  */
 export function projectMetadataText(project) {
+  if (!project?.layers.length) return null;
   return JSON.stringify(project.layers.map(({ file: name, metadata }) => ({ file: name, text: `---\n${yaml.dump(metadata)}---\n` })));
 }
 
@@ -2098,10 +2110,10 @@ export function projectMetadataText(project) {
  * That text, written into the call's own folder (`own`; never the author's), for the reader. Pandoc's `--metadata-file`
  * is not used: it lets a document's list replace the file's, where Quarto joins the two (measured, Pandoc 3.10).
  */
-function projectMetadataFile(project, own) {
+function projectMetadataFile(text, own) {
   const file = join(own, 'project-metadata.json');
   // A temporary file of the call's: through the guarded writer (#918).
-  writeFileGuarded(file, projectMetadataText(project));
+  writeFileGuarded(file, text);
   return file;
 }
 

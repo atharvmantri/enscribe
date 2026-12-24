@@ -2321,11 +2321,12 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   import gives the reader for the project (`project-sha256`), as a LaTeX file's holds the
   hash of what Pandoc was given in place of the author's files (`restated-sha256`). So the
   tree is stale whenever the import would give the reader other metadata: when a file of the
-  project gives other metadata, when a file is added or taken away, and when a file that a
-  path names is put there or taken away, which changes the path the import writes (#943).
-  An edit that changes nothing the reader is given, such as a comment or the `project:`
-  entry, leaves the tree as it is. The acceptance set reads the markers of each of the
-  project's files it merges (`files`), as of an included file.
+  project gives other metadata, when a file that gives metadata is added or taken away, and
+  when a file that a path names is put there or taken away, where that changes the path the
+  import writes (#943). An edit that changes nothing the reader is given, such as a comment
+  or the `project:` entry, leaves the tree as it is. The acceptance set reads the markers of
+  each of the project's files (`files`: its `_quarto.yml` and each folder's
+  `_metadata.yml`), as of an included file.
 - **A passage written for one output** (#825). Quarto shows a block, a span or a code
   block with the class `.content-visible` where its conditions hold, and one with
   `.content-hidden` where they do not; it drops a passage it does not show in its first
