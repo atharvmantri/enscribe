@@ -1760,14 +1760,14 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Div.proposition` |  | `proposition[id][name]` |
 | `Div.example` |  | `example[id][name]` |
 | `Div.remark` |  | `remark[id][name]` |
-| `Div.theorem` | starred, which LaTeX does not number (`\begin{theorem*}`) | `theorem[numbered=false]` |
-| `Div.lemma` | starred, which LaTeX does not number (`\begin{lemma*}`) | `lemma[numbered=false]` |
-| `Div.corollary` | starred, which LaTeX does not number (`\begin{corollary*}`) | `corollary[numbered=false]` |
-| `Div.proposition` | starred, which LaTeX does not number (`\begin{proposition*}`) | `proposition[numbered=false]` |
-| `Div.definition` | starred, which LaTeX does not number (`\begin{definition*}`) | `definition[numbered=false]` |
-| `Div.example` | starred, which LaTeX does not number (`\begin{example*}`) | `example[numbered=false]` |
+| `Div.theorem` | starred, which LaTeX does not number (`\begin{theorem*}`, or `theorem` declared with `\newtheorem*`) | `theorem[numbered=false]` |
+| `Div.lemma` | starred, which LaTeX does not number (`\begin{lemma*}`, or `lemma` declared with `\newtheorem*`) | `lemma[numbered=false]` |
+| `Div.corollary` | starred, which LaTeX does not number (`\begin{corollary*}`, or `corollary` declared with `\newtheorem*`) | `corollary[numbered=false]` |
+| `Div.proposition` | starred, which LaTeX does not number (`\begin{proposition*}`, or `proposition` declared with `\newtheorem*`) | `proposition[numbered=false]` |
+| `Div.definition` | starred, which LaTeX does not number (`\begin{definition*}`, or `definition` declared with `\newtheorem*`) | `definition[numbered=false]` |
+| `Div.example` | starred, which LaTeX does not number (`\begin{example*}`, or `example` declared with `\newtheorem*`) | `example[numbered=false]` |
 | `Div.remark` | not starred, which LaTeX numbers (Enscribe's remark is unnumbered unless told) | `remark[numbered=true]` |
-| `Div.remark` | starred, which LaTeX does not number (`\begin{remark*}`) | `remark[numbered=false]` |
+| `Div.remark` | starred, which LaTeX does not number (`\begin{remark*}`, or `remark` declared with `\newtheorem*`) | `remark[numbered=false]` |
 | `Div.proof` |  | `proof[name]` |
 | `SkippedContent[command=\maketitle]` |  | `title` |
 | `SkippedContent[command=\tableofcontents]` |  | `config[toc=true]` |

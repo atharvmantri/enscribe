@@ -1163,7 +1163,7 @@ import:
     note: The vocabulary's own element, which the export writes, read back (ruled 2026-12-13). Its environment is declared in the example, as a document declares it.
   - id: latex-theorem-starred
     from: Div.theorem
-    variant: starred, which LaTeX does not number (`\begin{theorem*}`)
+    variant: starred, which LaTeX does not number (`\begin{theorem*}`, or `theorem` declared with `\newtheorem*`)
     example: |-
       \newtheorem*{theorem*}{Theorem}
       \begin{theorem*}
@@ -1174,7 +1174,7 @@ import:
     note: LaTeX numbers no starred environment; the export writes one for a statement the page does not number. Pandoc prints a number at its head all the same, which is taken in with the head.
   - id: latex-lemma-starred
     from: Div.lemma
-    variant: starred, which LaTeX does not number (`\begin{lemma*}`)
+    variant: starred, which LaTeX does not number (`\begin{lemma*}`, or `lemma` declared with `\newtheorem*`)
     example: |-
       \newtheorem*{lemma*}{Lemma}
       \begin{lemma*}
@@ -1185,7 +1185,7 @@ import:
     note: LaTeX numbers no starred environment; the export writes one for a statement the page does not number. Pandoc prints a number at its head all the same, which is taken in with the head.
   - id: latex-corollary-starred
     from: Div.corollary
-    variant: starred, which LaTeX does not number (`\begin{corollary*}`)
+    variant: starred, which LaTeX does not number (`\begin{corollary*}`, or `corollary` declared with `\newtheorem*`)
     example: |-
       \newtheorem*{corollary*}{Corollary}
       \begin{corollary*}
@@ -1196,7 +1196,7 @@ import:
     note: LaTeX numbers no starred environment; the export writes one for a statement the page does not number. Pandoc prints a number at its head all the same, which is taken in with the head.
   - id: latex-proposition-starred
     from: Div.proposition
-    variant: starred, which LaTeX does not number (`\begin{proposition*}`)
+    variant: starred, which LaTeX does not number (`\begin{proposition*}`, or `proposition` declared with `\newtheorem*`)
     example: |-
       \newtheorem*{proposition*}{Proposition}
       \begin{proposition*}
@@ -1207,7 +1207,7 @@ import:
     note: LaTeX numbers no starred environment; the export writes one for a statement the page does not number. Pandoc prints a number at its head all the same, which is taken in with the head.
   - id: latex-definition-starred
     from: Div.definition
-    variant: starred, which LaTeX does not number (`\begin{definition*}`)
+    variant: starred, which LaTeX does not number (`\begin{definition*}`, or `definition` declared with `\newtheorem*`)
     example: |-
       \theoremstyle{definition}
       \newtheorem*{definition*}{Definition}
@@ -1219,7 +1219,7 @@ import:
     note: LaTeX numbers no starred environment; the export writes one for a statement the page does not number. Pandoc prints a number at its head all the same, which is taken in with the head.
   - id: latex-example-starred
     from: Div.example
-    variant: starred, which LaTeX does not number (`\begin{example*}`)
+    variant: starred, which LaTeX does not number (`\begin{example*}`, or `example` declared with `\newtheorem*`)
     example: |-
       \theoremstyle{definition}
       \newtheorem*{example*}{Example}
@@ -1240,10 +1240,10 @@ import:
       \end{remark}
     disposition: maps
     to: remark[numbered=true]
-    note: LaTeX numbers an environment of a name with no star, and Pandoc prints its number (ruled 2026-12-11, numbering comes from Pandoc). Pandoc gives `\newtheorem*{remark}` the same tree (measured), so an author's unnumbered remark under that name comes back numbered. Decided together with the starred rows.
+    note: LaTeX numbers an environment of a name with no star, and Pandoc prints its number (ruled 2026-12-11, numbering comes from Pandoc). Pandoc gives `\newtheorem*{remark}` the same tree (measured), so its line says which, and a remark its starred line declares is read by `latex-remark-starred` (reply 29-70). Decided together with the starred rows.
   - id: latex-remark-starred
     from: Div.remark
-    variant: starred, which LaTeX does not number (`\begin{remark*}`)
+    variant: starred, which LaTeX does not number (`\begin{remark*}`, or `remark` declared with `\newtheorem*`)
     example: |-
       \theoremstyle{remark}
       \newtheorem*{remark*}{Remark}

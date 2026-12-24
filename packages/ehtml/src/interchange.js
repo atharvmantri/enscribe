@@ -21830,7 +21830,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-theorem-starred",
           "from": "Div.theorem",
-          "variant": "starred, which LaTeX does not number (`\\begin{theorem*}`)",
+          "variant": "starred, which LaTeX does not number (`\\begin{theorem*}`, or `theorem` declared with `\\newtheorem*`)",
           "example": "\\newtheorem*{theorem*}{Theorem}\n\\begin{theorem*}\nA word.\n\\end{theorem*}",
           "disposition": "maps",
           "to": "theorem[numbered=false]",
@@ -21860,7 +21860,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-lemma-starred",
           "from": "Div.lemma",
-          "variant": "starred, which LaTeX does not number (`\\begin{lemma*}`)",
+          "variant": "starred, which LaTeX does not number (`\\begin{lemma*}`, or `lemma` declared with `\\newtheorem*`)",
           "example": "\\newtheorem*{lemma*}{Lemma}\n\\begin{lemma*}\nA word.\n\\end{lemma*}",
           "disposition": "maps",
           "to": "lemma[numbered=false]",
@@ -21890,7 +21890,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-corollary-starred",
           "from": "Div.corollary",
-          "variant": "starred, which LaTeX does not number (`\\begin{corollary*}`)",
+          "variant": "starred, which LaTeX does not number (`\\begin{corollary*}`, or `corollary` declared with `\\newtheorem*`)",
           "example": "\\newtheorem*{corollary*}{Corollary}\n\\begin{corollary*}\nA word.\n\\end{corollary*}",
           "disposition": "maps",
           "to": "corollary[numbered=false]",
@@ -21920,7 +21920,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-proposition-starred",
           "from": "Div.proposition",
-          "variant": "starred, which LaTeX does not number (`\\begin{proposition*}`)",
+          "variant": "starred, which LaTeX does not number (`\\begin{proposition*}`, or `proposition` declared with `\\newtheorem*`)",
           "example": "\\newtheorem*{proposition*}{Proposition}\n\\begin{proposition*}\nA word.\n\\end{proposition*}",
           "disposition": "maps",
           "to": "proposition[numbered=false]",
@@ -21950,7 +21950,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-definition-starred",
           "from": "Div.definition",
-          "variant": "starred, which LaTeX does not number (`\\begin{definition*}`)",
+          "variant": "starred, which LaTeX does not number (`\\begin{definition*}`, or `definition` declared with `\\newtheorem*`)",
           "example": "\\theoremstyle{definition}\n\\newtheorem*{definition*}{Definition}\n\\begin{definition*}\nA word.\n\\end{definition*}",
           "disposition": "maps",
           "to": "definition[numbered=false]",
@@ -21980,7 +21980,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-example-starred",
           "from": "Div.example",
-          "variant": "starred, which LaTeX does not number (`\\begin{example*}`)",
+          "variant": "starred, which LaTeX does not number (`\\begin{example*}`, or `example` declared with `\\newtheorem*`)",
           "example": "\\theoremstyle{definition}\n\\newtheorem*{example*}{Example}\n\\begin{example*}\nA word.\n\\end{example*}",
           "disposition": "maps",
           "to": "example[numbered=false]",
@@ -22014,7 +22014,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}\n\\begin{remark}\\label{rem:n}\nA word.\n\\end{remark}",
           "disposition": "maps",
           "to": "remark[numbered=true]",
-          "note": "LaTeX numbers an environment of a name with no star, and Pandoc prints its number (ruled 2026-12-11, numbering comes from Pandoc). Pandoc gives `\\newtheorem*{remark}` the same tree (measured), so an author's unnumbered remark under that name comes back numbered. Decided together with the starred rows.",
+          "note": "LaTeX numbers an environment of a name with no star, and Pandoc prints its number (ruled 2026-12-11, numbering comes from Pandoc). Pandoc gives `\\newtheorem*{remark}` the same tree (measured), so its line says which, and a remark its starred line declares is read by `latex-remark-starred` (reply 29-70). Decided together with the starred rows.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -22040,7 +22040,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-remark-starred",
           "from": "Div.remark",
-          "variant": "starred, which LaTeX does not number (`\\begin{remark*}`)",
+          "variant": "starred, which LaTeX does not number (`\\begin{remark*}`, or `remark` declared with `\\newtheorem*`)",
           "example": "\\theoremstyle{remark}\n\\newtheorem*{remark*}{Remark}\n\\begin{remark*}\nA word.\n\\end{remark*}",
           "disposition": "maps",
           "to": "remark[numbered=false]",

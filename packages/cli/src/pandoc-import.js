@@ -927,15 +927,17 @@ const STATEMENT_KINDS = new Set(STATEMENTS.map((s) => s.kind));
 /** A `\newtheorem` line's kind: its environment's name, where that is a statement's, else its word's, else null. */
 const kindOfLine = (d) => (STATEMENT_KINDS.has(d.env) && d.env !== 'proof' ? d.env : STATEMENT_WORDS.get(d.word) ?? null);
 /**
- * The environments the run's source declares with a statement's word under another name ("Selectors", `statement-words`;
- * #905): each name, as Pandoc names the block, to `{ kind, starred }`. Read once in a run, the first time a block asks.
+ * The environments the run's source declares as statements ("Selectors", `statement-words`): each name, as Pandoc names
+ * the block, to `{ kind, starred }`. A statement's own name keeps its kind, whatever word its line gives it, and its line
+ * says whether it is starred (`\newtheorem*{remark}{Remark}`, reply 70); another name is the kind of its line's word
+ * (#905). Read once in a run, the first time a block asks.
  */
 function declaredStatements() {
   if (_declared === undefined) {
     _declared = new Map();
     const { lines } = _source?.text != null ? theoremLines(_source.text, _source.files ?? []) : { lines: [] };
     for (const d of lines) {
-      const kind = STATEMENT_KINDS.has(d.env) ? null : STATEMENT_WORDS.get(d.word) ?? null;
+      const kind = kindOfLine(d);
       if (kind) _declared.set(d.env, { kind, starred: d.starred });
     }
   }
@@ -976,11 +978,12 @@ export function pandocView(node, table = _table) {
       attr(c[0]);
       // A block of a name that is no statement's, which the source declares with a statement's word, is seen as that
       // statement, starred where its line is ("Selectors", `statement-words`; #905): `\newtheorem{thm}[prop]{Theorem}` gives
-      // a block of class `thm`, seen as `Div.theorem`. A block of a statement's own name keeps it, whatever it prints.
-      if (INTERCHANGE[table]?.['statement-words'] === true && classes.length === 1 && !STATEMENT_KINDS.has(classes[0])) {
+      // a block of class `thm`, seen as `Div.theorem`. A block of a statement's own name keeps it, whatever it prints, and is
+      // starred where its line is (`\newtheorem*{remark}{Remark}`, which Pandoc gives the tree of `remark`; reply 70).
+      if (INTERCHANGE[table]?.['statement-words'] === true && classes.length === 1) {
         const declared = declaredStatements().get(c[0][1][0]) ?? declaredStatements().get(classes[0]);
         if (declared) {
-          classes = [declared.kind];
+          if (!STATEMENT_KINDS.has(classes[0])) classes = [declared.kind];
           if (declared.starred) attrs.set('starred', 'true');
         }
       }
