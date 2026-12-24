@@ -265,8 +265,22 @@ and the date. The commit log is the record of every change.
 - In APA, the default style, a citation with a section locator spells the word out:
   `<cite @smith2023, sec. 3.4.1, p. 24>` shows "(Smith, 2023, Section 3.4.1, p. 24)". Before, it showed "sec. 3.4.1".
 - When a library file that a document names is not there, the run and the page say
-  `could not load library source "refs.bib": no such file or directory`. Before, they said Node's error code and the
+  `could not load library source "refs.bib": file not found`. Before, they said Node's error code and the
   file's full path on the author's computer, and a published page showed that path.
+- A file that is not there is said in the same words: `file not found`, on the disk as on the web. A table says
+  `Table: could not load cups.csv: file not found.`, a chapter `could not load <chapter src=leaves.emd>: file not
+  found`, and a website's page `could not load "absent.emd": file not found`, on the built site and the live one.
+  The build's line for a picture or a link, the import's line for a picture, and the Quarto reader's line for an
+  included file say it too. A folder that is not there is `folder not found`: `cannot write drafts/paper.html:
+  folder not found`. Before, Enscribe said it in several ways ("no such file or directory", "Enscribe cannot find
+  the file", "which is not there", "is not there", "no such file", "did not resolve", "no such directory"), and a
+  live page said `HTTP 404 Not Found`. A library or a table named by its web address no longer says the address
+  twice when the web answers with an error.
+- `enscribe export` into a folder that does not exist says `cannot write drafts/paper.tex: folder not found`.
+  Before, it said that Pandoc was not installed.
+- An error inside Enscribe that the command did not expect is said in one line, such as
+  `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. Before, a page of program detail
+  (a stack trace) followed it.
 - When a command cannot go on, it says why in one line, such as
   `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. When the cause is a fault inside
   Enscribe, a second line says so and asks for a report at the project's issue tracker. With `ENSCRIBE_STACK=1` the

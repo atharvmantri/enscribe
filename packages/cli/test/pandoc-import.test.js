@@ -2189,8 +2189,8 @@ export function run_tests() {
       ] };
       const source = join(root, 'doc');
       // Every picture of a figure is looked for, each a figure of its own (#743): its second picture too.
-      const lines = ['The picture `kingfisher.png` is not there.', 'The picture `figs/gone.png` is not there.', 'The picture `second-panel.png` is not there.',
-        'The picture `a-folder.png` is not there.', 'The picture `/nowhere/at/all.png` is not there.'];
+      const lines = ['The picture `kingfisher.png`: file not found.', 'The picture `figs/gone.png`: file not found.', 'The picture `second-panel.png`: file not found.',
+        'The picture `a-folder.png`: file not found.', 'The picture `/nowhere/at/all.png`: file not found.'];
       for (const target of [source, join(root, 'out')]) {
         const said = [];
         convertPandoc(structuredClone(ast), { source: { name: 'notes.md', text: '' }, onDropped: (m) => said.push(m), paths: { source, target } });
@@ -2206,9 +2206,9 @@ export function run_tests() {
         return { said: pictureLines(said), srcs: [...JSON.stringify(tree).matchAll(/"src":"([^"]*)"|"href":"([^"]*)"/g)].map((m) => m[1] ?? m[2]) };
       };
       const hash = '5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png';
-      assert.deepEqual(byMedia('docx', 'paper.docx', null, '/nowhere/at/all.png').said, ['The picture `/nowhere/at/all.png` is not there.'], 'a picture a Word file names by an absolute path is looked for');
+      assert.deepEqual(byMedia('docx', 'paper.docx', null, '/nowhere/at/all.png').said, ['The picture `/nowhere/at/all.png`: file not found.'], 'a picture a Word file names by an absolute path is looked for');
       assert.deepEqual(byMedia('docx', 'report.bin', { 'media/image1.png': hash }, 'media/image1.png'), { said: [], srcs: [`paper-media/${hash}`] }, 'one the file holds is written out, named from the output\'s folder, whatever the file is called');
-      assert.deepEqual(byMedia('docx', 'paper.docx', null, 'media/image1.png').said, ['The picture `media/image1.png` is not there.'], 'one it does not hold is looked for, whatever the reader');
+      assert.deepEqual(byMedia('docx', 'paper.docx', null, 'media/image1.png').said, ['The picture `media/image1.png`: file not found.'], 'one it does not hold is looked for, whatever the reader');
       assert.deepEqual(byMedia('ipynb', 'notes.ipynb', { [hash]: hash, 'heron.png': `${'1'.repeat(40)}.png` }, hash, 'heron.png').said, [],
         'a notebook holds what its cells printed and what is attached to them: both written out');
       // Only the pictures the output names are written (#677): the import notes each name it gives. One inside a link is not

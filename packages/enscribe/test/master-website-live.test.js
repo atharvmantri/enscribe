@@ -285,12 +285,16 @@ export async function run() {
     try {
       const goneMaster = [
         '<meta type=website>', '<title | Gone Site>', '</meta>', '',
-        '<nav>', '<item src="home.emd" | Home>', '<item src="absent.emd" | Absent>', '</nav>',
+        '<nav>', '<item src="home.emd" | Home>', '<item src="absent.emd" | Absent>', '</nav>', '',
+        '<footer src="gone-footer.emd" />',
       ].join('\n');
       const root = await mountLiveWebsite('#root', goneMaster);
       assert.ok(root.querySelector('[data-enscribe-content]').innerHTML.includes('Welcome to the site'), 'the rest of the site mounts');
       const failed = warned.filter((w) => /absent/.test(w) && /failed to load/.test(w));
       assert.equal(failed.length, 1, `the console says the page failed to load: ${JSON.stringify(warned)}`);
+      // #919: the reason is the one wording for a file that is not there, for the page and for the footer.
+      assert.ok(/failed to load: file not found/.test(failed[0]), `the page's reason: ${failed[0]}`);
+      assert.ok(warned.some((w) => /<footer src> failed to load: file not found/.test(w)), `the footer's reason: ${JSON.stringify(warned)}`);
       const ISSUE = /(?:^|[\s(\[])#\d+/;
       assert.deepEqual(warned.filter((w) => ISSUE.test(w)), [], 'no console warning names an issue');
       console.log('PASS: a website page that cannot be fetched warns once, naming the page and no issue; the rest mounts');
