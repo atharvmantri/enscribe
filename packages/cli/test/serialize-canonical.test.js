@@ -50,13 +50,24 @@ const NOT_AN_ATTRIBUTE = {
 };
 
 // Every form a tag can be written in, with ATTRS marking where its attributes go: the three
-// named forms, and the sigil form of every tag the cipher map gives a sigil.
+// named forms, and the sigil form of every tag the cipher map gives a sigil that takes settings.
 const NAMED_FORMS = [
   { tagname: 'aside', source: '<aside ATTRS | Alpha bravo.>\n' },
   { tagname: 'aside', source: '<aside ATTRS>\nAlpha bravo.\n\nCharlie delta.\n</aside>\n' },
   { tagname: 'hr',    source: 'Alpha.\n\n<hr ATTRS />\n\nBravo.\n' },
 ];
-const SIGIL_FORMS = Object.entries(TAGNAME_TO_SIGIL).map(([tagname, sigil]) => ({
+// The named tags of mathematics, where a math tag's attributes are written (#482). Every
+// attribute field is checked on them; the awkward values below are not, as a value that ends
+// in `/` cannot yet be written last in a long-form opener (#962: the aside's long form above
+// loses its content there, and a math tag gets the writer's marker).
+const MATH_NAMED_FORMS = [
+  { tagname: 'display-math', source: 'Alpha.\n\n<display-math ATTRS>\nbravo\n</display-math>\n\nCharlie.\n' },
+  { tagname: 'inline-math', source: 'Alpha <inline-math ATTRS>bravo</inline-math> charlie.\n' },
+];
+// A math sign takes no settings (#482, ruled 2026-12-24): everything between its signs is the
+// formula, so it is no form for attributes. A math tag's attributes are written in its named tag.
+const SIGNS_WITHOUT_SETTINGS = new Set(['inline-math', 'display-math']);
+const SIGIL_FORMS = Object.entries(TAGNAME_TO_SIGIL).filter(([tagname]) => !SIGNS_WITHOUT_SETTINGS.has(tagname)).map(([tagname, sigil]) => ({
   tagname,
   source: `Alpha.\n\n<${sigil} ATTRS | bravo ${sigil}>\n\nCharlie.\n`,
 }));
@@ -78,7 +89,7 @@ function attributeFieldsSurviveEveryForm() {
     { fields: Object.keys(ATTRIBUTE_SAMPLES), sample: ALL_FIELDS_SAMPLE },
   ];
   for (const { fields, sample } of cases) {
-    for (const { tagname, source } of [...NAMED_FORMS, ...SIGIL_FORMS]) {
+    for (const { tagname, source } of [...NAMED_FORMS, ...MATH_NAMED_FORMS, ...SIGIL_FORMS]) {
       const before = findTag(liftToCanonicalMdast(source.replace('ATTRS', sample)), tagname);
       assert.ok(before, `sample source for <${tagname}> with ${sample} parses to a <${tagname}> node`);
       for (const field of fields) assert.ok(isSet(before, field), `${sample} on <${tagname}> parses into the node's ${field} (the premise of this test)`);
@@ -196,10 +207,31 @@ function citeInteriorsSurvive() {
 
 // ── A `|` inside raw sigil content ───────────────────────────────────────────────────────
 //
-// In a sigil form the first `|` separates attributes from content. Raw content (math, code)
-// that holds a `|` of its own must therefore come back with the separator written ahead of
-// it. Checked for every sigil whose content is raw text — taken from the cipher map, so a
-// sigil added there is covered here.
+// In a code sign the first `|` separates attributes from content, so raw content that holds a
+// `|` of its own must come back with the separator written ahead of it. In a math sign every
+// `|` is the formula's (#482), so the leading bar here is part of the formula and must come
+// back as such. Checked for every sigil whose content is raw text — taken from the cipher map,
+// so a sigil added there is covered here.
+// A math sign takes no settings (#482): a math tag's settings are never written in its sign, also
+// where its named tag cannot be written. A setting that ends in `/` is one such place today
+// (#962); there the writer leaves its marker and says so, and never a sign that reads the
+// settings back as part of the formula.
+function mathSettingsNeverInASign() {
+  for (const { tagname, source } of MATH_NAMED_FORMS) {
+    const tree = liftToCanonicalMdast(source.replace('ATTRS', 'width=PLACEHOLDER'));
+    findTag(tree, tagname).kwargs.width = 'a/';
+    for (const target of TARGETS) {
+      const markers = [];
+      const written = serializeCanonical(tree, { target, onNoSourceForm: (node) => markers.push(node.tagname) });
+      assert.ok(!/<\$/.test(written), `<${tagname} width=a/> is not written as a sign (target ${target}): ${JSON.stringify(written)}`);
+      const after = findTag(liftToCanonicalMdast(written), tagname);
+      assert.ok(after?.kwargs.width === 'a/' || markers.includes(tagname),
+        `<${tagname} width=a/> reads back with its setting, or the writer says it could not write it (target ${target}): ${JSON.stringify(written)}`);
+    }
+  }
+  return MATH_NAMED_FORMS.length;
+}
+
 function rawContentWithPipeSurvives() {
   let sigils = 0;
   for (const [tagname, sigil] of Object.entries(TAGNAME_TO_SIGIL)) {
@@ -977,7 +1009,7 @@ function markdownIdiomsOnlyWhereTheyForm() {
 function xrefFormatIsWrittenBack() {
   const values = ['number', 'default', 'numbr', 'name'];
   for (const value of values) {
-    const source = `<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=${value}>.\n`;
+    const source = `<display-math #eqn:x>a = b</display-math>\n\nEquation <xref @eqn:x format=${value}>.\n`;
     assert.strictEqual(findTag(liftToCanonicalMdast(source), 'xref')?.kwargs.format, value, `format=${value} parses into the <xref>'s kwargs (the premise of this test)`);
     for (const target of TARGETS) {
       const written = serializeCanonical(liftToCanonicalMdast(source), { target });
@@ -1001,6 +1033,8 @@ export function run_tests() {
   console.log(`PASS: a bracketed-list positional reads back item for item, in every form (${listItems} items)`);
   citeInteriorsSurvive();
   console.log('PASS: a <cite> interior survives, parsed or importer-built');
+  const mathForms = mathSettingsNeverInASign();
+  console.log(`PASS: a math tag's settings are never written in its sign (${mathForms} tags × 3 targets)`);
   const sigils = rawContentWithPipeSurvives();
   console.log(`PASS: raw content holding a | survives in every raw-content sigil (${sigils} sigils)`);
   aSignsSeparatorOnlyWhereNeeded();
