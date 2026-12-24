@@ -49,7 +49,7 @@ Words of the second chapter.
 `;
 
 // A website whose book has its chapter rail off (#735): the website keeps a book's cover in the chapter's three
-// columns, and a chapter with no rail keeps its own two.
+// columns, and a chapter with no rail keeps its own: the contents' column at no width, the text, this-page (#951).
 const WEBSITE = {
   'site.emd': '<meta type=website>\n<title | A site>\n</meta>\n\n<nav>\n<item src="home" +homepage | Home>\n'
     + '<item src="book" | The book>\n</nav>\n',
@@ -88,6 +88,7 @@ const measure = () => {
   };
   return {
     tracks: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ').length : 0,
+    firstTrack: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ')[0] : null,
     contents: edges(part('enscribe-toc')),
     text: edges(part('enscribe-body')),
     'this-page': edges(part('enscribe-onthispage')),
@@ -138,6 +139,10 @@ export async function run_tests() {
         // As many columns as names: a part whose name the layout leaves out goes to a column the browser adds.
         if (before.tracks !== order.length + empty) {
           faults.push(`${where}: the grid has ${before.tracks} columns, not ${order.length + empty}`);
+        }
+        // The empty column is the contents' own, first, at no width: the text's gutter (#951).
+        if (empty && before.firstTrack !== '0px') {
+          faults.push(`${where}: the first column is ${before.firstTrack}, not 0px`);
         }
         // Side by side: in one row of the grid, each part starts where the text starts.
         for (const name of order) {

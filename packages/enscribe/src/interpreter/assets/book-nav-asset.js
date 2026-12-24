@@ -33,8 +33,9 @@ export function resolveBookPlacement(bookNav = {}) {
 
 /** Compose a book chapter/cover body from the chrome pieces present (#221 / #459). At default
  *  placement (rail left, on-this-page right) this is exactly the pre-#221 sticky-grid layout;
- *  chapter-nav off drops the left column — `--book-noleft` (a 2-col grid) when a right rail
- *  remains, or no grid at all when neither rail is present. When the author moves a nav to a
+ *  chapter-nav off drops the left rail — `--book-noleft` (the contents' column at no width, then the
+ *  text and the on-this-page rail; #951) when a right rail remains, or no grid at all when neither
+ *  rail is present (#952). When the author moves a nav to a
  *  non-default side (#459 part 1), the layout switches to the FLOATING regime: `--book-float`
  *  on the wrapper + a fixed per-side DOCK holding whichever navs chose that side (so same-side
  *  navs stack in one dock, and each nav floats independently). The back-to-top control rides

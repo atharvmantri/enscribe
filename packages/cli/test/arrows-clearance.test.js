@@ -5,7 +5,8 @@
 // that the chevron's fixed-position calc omitted the grid's own horizontal padding — so the right
 // chevron sat ON the on-this-page rail at every desktop width. This guard closes the gap for good:
 // across a viewport sweep, BOTH chevrons must rect-intersect NONE of {reading column, left chapter
-// rail, right on-this-page rail, back-to-top} — on a 3-col (both-rails) book page.
+// rail, right on-this-page rail, back-to-top} — on a 3-col (both-rails) book page, and on a page of a
+// book with its chapter list off, which keeps a gutter left of its text for the chevron (#951).
 //
 // Tier 2 (opportunistic, the delivery-browser.mjs pattern): a real headless browser measures
 // getBoundingClientRect. SKIP (loud, with a human-check note) when no driver is importable.
@@ -67,14 +68,16 @@ export async function run_tests() {
   const chromium = findChromium();
   if (!driver) {
     console.log('SKIP: chapter-arrow gutter clearance — no playwright/puppeteer driver importable.');
-    console.log('      Human check: open a 3-col book page (the docs authoring guide) and resize 984→1700px;');
-    console.log('      the ‹/› gutter chevrons must never touch the chapter rail or the on-this-page rail.');
+    console.log('      Human check: open a 3-col book page (the docs authoring guide), and a chapter of a book with');
+    console.log('      chapter-nav=false, and resize 984→1700px; the ‹/› gutter chevrons must never touch the text');
+    console.log('      or a rail.');
     return;
   }
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-arrows-'));
   let browser = null;
   try {
-    // The two rendered surfaces that carry CHAPTER_ARROWS_CSS on a 3-col (both-rails) book page:
+    // The two rendered surfaces that carry CHAPTER_ARROWS_CSS on a 3-col (both-rails) book page, each
+    // also with a book whose chapter list is off (#951, below):
     //  - a static WEBSITE book page (website-mini's `guide` book — the reported defect surface), and
     //  - a STANDALONE separate-pages book (master-book — the prompt's "confirm standalone unaffected").
     // The live-website SPA carries byte-identical CSS (the #420 co-travel guard) over the same grid, so
@@ -114,6 +117,17 @@ export async function run_tests() {
         const present = await page.eval(() => !!document.querySelector('.enscribe-shell-actions'));
         assert.ok(present, `${label}: the chrome corner (.enscribe-shell-actions) must render — the fixture carries <config repo>`);
       }
+      // #951 non-vacuity: a chapter-nav=false page must be the no-rail grid and carry both chevrons, else the
+      // intersect checks below find nothing to check.
+      if (label.includes('chapter-nav=false')) {
+        const shape = await page.eval(() => ({
+          noleft: !!document.querySelector('.enscribe-layout--book-noleft'),
+          prev: !!document.querySelector('.enscribe-chapter-arrow--prev'),
+          next: !!document.querySelector('.enscribe-chapter-arrow--next'),
+        }));
+        assert.deepEqual(shape, { noleft: true, prev: true, next: true },
+          `${label}: the no-rail grid with both chevrons`);
+      }
       const failures = [];
       let minClearance = Infinity;
       for (const w of WIDTHS) {
@@ -143,6 +157,9 @@ export async function run_tests() {
         }
         if (rects.prev && rects.leftRail && rects.column) {
           minClearance = Math.min(minClearance, rects.prev.left - rects.leftRail.right, rects.column.left - rects.prev.right);
+        } else if (rects.prev && rects.column) {
+          // No rail on the left: the chevron stands in the text's gutter (#951).
+          minClearance = Math.min(minClearance, rects.column.left - rects.prev.right);
         }
       }
       assert.equal(failures.length, 0,

@@ -77,10 +77,12 @@ column by its name, never by where it stands in the page's HTML. One rule places
 orders the names, with one column for each. The contents stand on the side the author chose (`toc-location`); a
 book's chapter rail stands left of the text, and its on-this-page rail right of it. On a website, a book's cover
 keeps its chapters' three columns, the last one empty, so that the text does not move between the cover and a
-chapter; a chapter with its chapter rail off keeps its own columns, not the cover's (#735). Such a chapter keeps the
-`contents` column at no width, so that its text has a gutter on its left, as a chapter with a rail has: the arrow to
-the previous chapter stands there (`book-navigation.md`, `page-navigation`; #951). A book whose navigation floats
-(`book-navigation.md`, "Floating placement") is not a grid, and its parts have no columns.
+chapter; a chapter with its chapter rail off keeps its own columns, not the cover's (#735). Wherever a chapter has
+its chapter rail off and its on-this-page rail shown, it keeps the `contents` column at no width, so that its text
+has a gutter on its left, as a chapter with a rail has. On a wide screen the arrow to the previous chapter stands
+there (`book-navigation.md`, `page-navigation`; #951); the gutter stands also where no arrow does. A chapter that
+shows neither rail is no grid (#952). A book whose navigation floats (`book-navigation.md`, "Floating placement") is
+not a grid, and its parts have no columns.
 
 ## Per-heading overrides
 
