@@ -15,7 +15,7 @@
 //
 // NOTE: Only colon-ids (ids containing ':') are indexed by the registry.
 // A <xref> targeting an id without ':' will always produce __xref-error.
-// Authors must use labeled elements (e.g., <$$ #eqn:newton | ...>) to create
+// Authors must use labeled elements (e.g., <display-math #eqn:newton> … </display-math>) to create
 // referenceable targets.
 //
 // Reference text is made here and nowhere else (computeXrefText): the word from
@@ -153,11 +153,25 @@ export function referenceAroundNumber(node, registry, config) {
   return { before, after };
 }
 
+/**
+ * A reference's own words (`<xref @id | the first part>`): its content, when that holds a node. They are its link's
+ * text in place of `text` (xref.md, "Pipe content"; #502). An empty pipe gives none.
+ */
+function ownWords(node) {
+  return Array.isArray(node?.content) && node.content.length > 0 ? node.content : null;
+}
+
 function makeXrefMarker(targetId, entry, config, srcNode, format) {
+  const text = computeXrefText(targetId, entry, config, format);
   return makeInternalMarker('__xref-marker', {
+    // The words the reference prints, decided here and nowhere else: the words the author gave it, kept as they were
+    // read (their markup included), else the text made above. The page's handler (handlers/xref.js) and the plain
+    // words (lib/plain-words.js) read them as any content is read.
+    content: ownWords(srcNode) ?? [{ type: 'text', value: text }],
     kwargs: {
       targetId,
-      text: computeXrefText(targetId, entry, config, format),
+      // The made text, for the readers that do not read the words yet (the JATS and Pandoc exports, #961).
+      text,
       // Author kwargs flow through to data-attributes on the rendered anchor
       // (handled by handlers/xref.js's xrefMarkerHandler), for styling and
       // scripting. `type` never changes the text. `format` is the CHECKED
@@ -221,6 +235,12 @@ export function enscribeXrefResolution() {
         return [makeXrefError(null)];
       }
 
+      // A reference in the reference's own words is resolved as any reference is, and said when its target is not
+      // found, whether or not this one's is (#502): the words are kept as the marker's content, which this walk does
+      // not enter once it has replaced the node.
+      const words = ownWords(node);
+      if (words) walkReplace(words, 'xref', processXref);
+
       const entry = registry.findByLabel(targetId);
       if (!entry) {
         file?.message?.(`Reference target not found: ${targetId}`, node, 'xref:target-not-found');
@@ -228,9 +248,10 @@ export function enscribeXrefResolution() {
       }
 
       const marker = makeXrefMarker(targetId, entry, config, node, format);
-      if (format === 'number' && entry.number === null) {
+      if (format === 'number' && entry.number === null && !ownWords(node)) {
         // The author asked for a number and the target has none: it prints what <xref> prints
         // without a format (its title or label tail). A working link, so no flag in the page.
+        // A reference with words of its own prints them, and no number, so there is nothing to say.
         file?.message?.(
           `xref-resolution: <xref @${targetId} format=number> — ${targetId} has no number, so the reference prints "${marker.kwargs.text}"`,
           node, 'xref:no-number');

@@ -46,7 +46,7 @@ export function run() {
 
   // --- number-equations: default numbers the display equation; =false suppresses ---
   {
-    const eqSrc = '<$$ #e1 | x = 1 $$>';
+    const eqSrc = '<display-math #e1>x = 1</display-math>';
     const on = processHtml(eqSrc);
     const off = processHtml(withConfig(eqSrc, 'number-equations=false'));
     assert.ok(on !== off, 'number-equations=false changes the equation output');
@@ -73,7 +73,7 @@ export function run() {
   const numbersOf = (html) => html.match(/<equation-number>[^<]*<\/equation-number>/g) ?? [];
   const xrefTo = (html, id) => (html.match(new RegExp(`<a href="#${id}" class="xref">([^<]*)</a>`)) ?? [])[1];
   // The document of #499 §3: an unlabelled equation, then a labelled one, then a reference.
-  const issueDoc = (configLine) => `${configLine}\n\n<$$ a = b $$>\n\n<$$ #eqn:x | c = d $$>\n\nSee <xref @eqn:x>.\n`;
+  const issueDoc = (configLine) => `${configLine}\n\n<$$ a = b $$>\n\n<display-math #eqn:x>c = d</display-math>\n\nSee <xref @eqn:x>.\n`;
 
   // --- no setting: one number, (1), on the labelled equation; the cross-reference reads "equation 1". The retired
   //     word `labeled` (#499), and its spelling `labelled`, mean exactly that, silently ---
@@ -96,23 +96,23 @@ export function run() {
 
   // --- local still wins, both directions (L3) ---
   {
-    const plus = processHtml('<$$ +numbered | a = b $$>\n\n<$$ #eqn:x | c = d $$>\n');
+    const plus = processHtml('<display-math +numbered>a = b</display-math>\n\n<display-math #eqn:x>c = d</display-math>\n');
     assert.deepEqual(numbersOf(plus), ['<equation-number>(1)</equation-number>', '<equation-number>(2)</equation-number>'],
       '`+numbered` on an equation with no id: the flag wins, it is numbered');
-    const minus = processHtml('<$$ #eqn:x -numbered | c = d $$>\n\n<$$ #eqn:y | e = f $$>\n\nSee <xref @eqn:x>.\n');
+    const minus = processHtml('<display-math #eqn:x -numbered>c = d</display-math>\n\n<display-math #eqn:y>e = f</display-math>\n\nSee <xref @eqn:x>.\n');
     assert.deepEqual(numbersOf(minus), ['<equation-number>(1)</equation-number>'],
       '`-numbered` on a labelled equation: the flag wins, it is not numbered');
     assert.ok(/id="eqn:y"[^]*?<equation-number>\(1\)/.test(minus), 'the next labelled equation is (1)');
     assert.equal(xrefTo(minus, 'eqn:x'), 'x', 'a <xref> to the unnumbered labelled equation reads its label tail');
     // The same order holds for the other two values: the flag beats `false` and `true` too.
-    assert.equal(numbersOf(processHtml('<config number-equations=false />\n\n<$$ +numbered | a = b $$>\n')).length, 1,
+    assert.equal(numbersOf(processHtml('<config number-equations=false />\n\n<display-math +numbered>a = b</display-math>\n')).length, 1,
       'false + `+numbered`: numbered');
-    assert.equal(numbersOf(processHtml('<config number-equations=true />\n\n<$$ #eqn:x -numbered | a = b $$>\n')).length, 0,
+    assert.equal(numbersOf(processHtml('<config number-equations=true />\n\n<display-math #eqn:x -numbered>a = b</display-math>\n')).length, 0,
       'true + `-numbered`: not numbered');
     // The value form numbered=true / numbered=false wins over the label too (step 1 of the rule).
-    const kwTrue = processHtml('<$$ numbered=true | a = b $$>\n');
+    const kwTrue = processHtml('<display-math numbered=true>a = b</display-math>\n');
     assert.equal(numbersOf(kwTrue).length, 1, 'numbered=true on an equation with no id: numbered');
-    const kwFalse = processHtml('<$$ #eqn:x numbered=false | a = b $$>\n');
+    const kwFalse = processHtml('<display-math #eqn:x numbered=false>a = b</display-math>\n');
     assert.equal(numbersOf(kwFalse).length, 0, 'numbered=false on a labelled equation: not numbered');
     const boxKw = processHtml('<aside numbered=true | One.>\n\n<aside #box:z numbered=false | Two.>\n');
     assert.deepEqual(boxKw.match(/<box-label>[^<]*/g) ?? [], ['<box-label>Box 1.'],

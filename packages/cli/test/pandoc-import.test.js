@@ -663,7 +663,7 @@ export function run_tests() {
     assert.equal(tagged(tree, 'library')[0]?.kwargs.src, 'refs.bib', 'bibliography: refs.bib → <library src=refs.bib>');
     assert.equal(tagged(tree, 'bibliography').length, 0, 'no <bibliography> is written: the pipeline places the list');
     assert.ok(tree.children.some((n) => n.type === 'thematicBreak'), 'HorizontalRule → thematic break');
-    assert.ok(tree.children.some((n) => n.type === 'list'), 'BulletList → list');
+    assert.ok(tagged(tree, 'list').length > 0 && tagged(tree, 'list')[0].content.every((item) => item.tagname === 'li'), 'BulletList → <list> holding <li> tags (#484)');
     assert.ok(tagged(tree, 'code-block').some((n) => n.positional?.[0] === 'python'), 'CodeBlock → <code-block> (its language), the code block the gate keeps (#480)');
     console.log('PASS: pandoc structure + inline + metadata conversion');
   }
@@ -746,7 +746,7 @@ export function run_tests() {
     assert.deepEqual(numbers, ['(1)', '(2)', '(3)', '(4)', '(5)'], `one number each, Enscribe's, by the document's setting: ${JSON.stringify(numbers)}`);
     assert.ok(!/class="tag"/.test(html) && !/class="tag"/.test(bare.page), 'and the mathematics engine prints no number of its own');
     const emd = writeImported(structuredClone(tree), new VFile({ path: 'x.emd' }), null);
-    assert.ok(/<\$\$ align \|/.test(emd) && !/-numbered/.test(emd), `the .emd writes the word, and no flag of numbering: ${emd}`);
+    assert.ok(/<display-math align>/.test(emd) && !/-numbered/.test(emd), `the .emd writes the word, and no flag of numbering: ${emd}`);
     // A labelled Quarto display holding a starred environment: Quarto numbers a labelled equation, so it keeps its
     // label as its id and its number, and a reference to it its word and number.
     const q = convertPandoc({ meta: {}, blocks: [

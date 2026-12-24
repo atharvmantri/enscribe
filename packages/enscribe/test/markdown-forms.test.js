@@ -144,8 +144,9 @@ export async function run() {
     assert.deepEqual([...form.keys()].sort(), [...read].sort());
   });
   check('markdownFormOf stops when a tag is made only with another', () => {
-    // A lift that makes <b> and <i> of every example: no row makes either alone.
-    const tree = { type: 'root', children: [{ type: 'enscribeTag', tagname: 'b', children: [{ type: 'enscribeTag', tagname: 'i', children: [] }] }] };
+    // A lift that makes <b> and <i>, side by side, of every example: no row makes either alone. (A tag inside another
+    // is the outer one's, as a list's items are the list's, tagsOfRow.)
+    const tree = { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'enscribeTag', tagname: 'b', children: [] }, { type: 'enscribeTag', tagname: 'i', children: [] }] }] };
     assert.throws(() => markdownFormOf(() => tree), /No row of Markdown forms makes <b> \(made with other tags by [^)]+\); <i> /);
   });
 

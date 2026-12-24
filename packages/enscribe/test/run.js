@@ -10,10 +10,12 @@ import { run as runWebsiteStructuring } from './plugins/website-structuring.test
 import { run as runSectionNesting } from './plugins/section-nesting.test.js';
 import { run as runHeadingLevels } from './plugins/heading-levels.test.js';
 import { run as runContentModel } from './plugins/content-model.test.js';
-import { run as runListStructuring } from './plugins/list-structuring.test.js';
+import { run as runListOneShape } from './list-one-shape.test.js';
 import { run as runNumbering } from './plugins/numbering.test.js';
 import { run as runXrefResolution } from './plugins/xref-resolution.test.js';
 import { run as runXrefFormatNumber } from './xref-format-number.test.js';
+import { run as runXrefOwnWords } from './xref-own-words.test.js';
+import { run as runNestedLinks } from './nested-links.test.js';
 import { run as runFigureHandler } from './handlers/figure.test.js';
 import { run as runDiagramError } from './handlers/diagram-error.test.js';
 import { run as runMathHandler } from './handlers/math.test.js';
@@ -29,6 +31,7 @@ import { run as runWalkNormalize } from './lib/walk-normalize.test.js';
 import { run as runAstHelpers } from './lib/ast-helpers.test.js';
 import { run as runConfigSourceEdit } from './lib/config-source-edit.test.js';
 import { run as runCiteItems } from './lib/cite-items.test.js';
+import { run as runCiteProseTypography } from './cite-prose-typography.test.js';
 import { run as runNotes } from './plugins/notes.test.js';
 import { run as runNotePlacement } from './plugins/note-placement.test.js';
 import { run as runNoteHomelessHome } from './note-homeless-home.test.js';
@@ -73,7 +76,10 @@ import { run as runCdnVersions } from './cdn-versions.test.js';
 import { run as runBundleLoad } from './bundle-load.test.js';
 import { run as runRawHtmlComments } from './raw-html-comments.test.js';
 import { run as runSameLineLongForm } from './same-line-long-form.test.js';
+import { run as runPipeShortcut } from './pipe-shortcut.test.js';
 import { run as runTagEnds } from './tag-ends.test.js';
+import { run as runMathNoSettings } from './math-no-settings.test.js';
+import { run as runDisplayInALine } from './display-in-a-line.test.js';
 import { run as runNestedNavGroup } from './nested-nav-group.test.js';
 import { run as runSvgContent } from './svg-content.test.js';
 import { run as runLinksImages } from './links-images.test.js';
@@ -140,6 +146,7 @@ import { run as runHeadingAddresses } from './heading-addresses.test.js';
 import { run as runRawTextNames } from './raw-text-names.test.js';
 import { run as runConfigNumbering } from './config-numbering.test.js';
 import { run as runNumberingRule } from './numbering-rule.test.js';
+import { run as runFigureChapterNumber } from './figure-chapter-number.test.js';
 import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
 import { run as runTableCellPipe } from './table-cell-pipe.test.js';
@@ -160,6 +167,8 @@ import { run as runRegistriesGuard } from './registries-guard.test.js';
 import { run as runWalkBudget } from './walk-budget.test.js';
 import { run as runStrictMode } from './strict-mode.test.js';
 import { run as runCaretFootnoteSigil } from './caret-footnote-sigil.test.js';
+import { run as runNoteFreeSpace } from './note-free-space.test.js';
+import { run as runGlossaryXref } from './glossary-xref.test.js';
 import { run as runRoutingInvariant } from './routing-invariant.test.js';
 import { run as runBrowserLiveSwap } from './browser-live-swap.test.js';
 import { run as runHoverPreview } from './hover-preview.test.js';
@@ -181,10 +190,12 @@ const suites = [
   ['config-no-region',             runConfigNoRegion],
   ['plugins/heading-levels',       runHeadingLevels],
   ['plugins/content-model',        runContentModel],
-  ['plugins/list-structuring',     runListStructuring],
+  ['list-one-shape',               runListOneShape],
   ['plugins/numbering',            runNumbering],
   ['plugins/xref-resolution',       runXrefResolution],
   ['xref-format-number',            runXrefFormatNumber],
+  ['xref-own-words',               runXrefOwnWords],
+  ['nested-links',                 runNestedLinks],
   ['handlers/figure',              runFigureHandler],
   ['handlers/math',                runMathHandler],
   ['handlers/xref',                runXrefHandler],
@@ -209,6 +220,7 @@ const suites = [
   ['lib/ast-helpers',              runAstHelpers],
   ['lib/config-source-edit',       runConfigSourceEdit],
   ['lib/cite-items',               runCiteItems],
+  ['cite-prose-typography',        runCiteProseTypography],
   ['plugins/notes',                runNotes],
   ['plugins/note-placement',        runNotePlacement],
   ['note-homeless-home',           runNoteHomelessHome],
@@ -254,7 +266,10 @@ const suites = [
   ['bundle-load',                  runBundleLoad],
   ['raw-html-comments',            runRawHtmlComments],
   ['same-line-long-form',          runSameLineLongForm],
+  ['pipe-shortcut',                runPipeShortcut],         // #799: a ^{…} / _{…} in pipe content is read with the words around it
   ['tag-ends',                     runTagEnds],              // #482: where a tag ends (a slash form with a space or a tab)
+  ['math-no-settings',             runMathNoSettings],       // #482: a math sign takes no settings; a bar is a character
+  ['display-in-a-line',            runDisplayInALine],       // #482: a display sits in a line of text and shows as a block
   ['nested-nav-group',             runNestedNavGroup],
   ['svg-content',                  runSvgContent],
   ['links-images',                 runLinksImages],
@@ -278,6 +293,8 @@ const suites = [
   ['bibliography-cited-works',     runBibliographyCitedWorks],
   ['strict-mode',                  runStrictMode],
   ['caret-footnote-sigil',         runCaretFootnoteSigil],
+  ['note-free-space',              runNoteFreeSpace],
+  ['glossary-xref',                runGlossaryXref],
   ['lib/chapter-nav',              runChapterNav],
   ['config-options',               runConfigOptions],
   ['plugins/html-table-cells',     runHtmlTableCells],
@@ -313,6 +330,7 @@ const suites = [
   ['raw-text-names',               runRawTextNames],
   ['config-numbering',             runConfigNumbering],
   ['numbering-rule',               runNumberingRule],
+  ['figure-chapter-number',        runFigureChapterNumber],
   ['bare-booleans',                runBareBooleans],
   ['void-elements',                runVoidElements],
   ['table-cell-pipe',              runTableCellPipe],

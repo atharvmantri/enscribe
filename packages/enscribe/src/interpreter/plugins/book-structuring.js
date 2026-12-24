@@ -482,8 +482,8 @@ export function enscribeBookStructuring() {
 
     // #439: cover=off — flow the held pre-first-part loose content into the FIRST body book-part
     // (chapter 1) as LEAD content, right after its <meta>. Because this runs at structuring (before the
-    // numbering pass), the numbering walker enters this book-part, increments the chapter counter, and
-    // stamps the moved nodes with chapter scope — so a figure there renders "Figure 1.1", and it renders
+    // numbering pass), the numbering walker enters this book-part and stamps the moved nodes with its
+    // number (bookPartNumbers, #560) — so a figure there renders "Figure 1.1" when that chapter is numbered, and it renders
     // on the first chapter's page (which always exists) across static, website, and live paths at once.
     // #946: a book with a preface or an appendix but no chapter yet has no chapter 1, so the first part of
     // its front, else of its back, leads with the content. The order is COVER_OFF_LEAD_REGIONS, which the

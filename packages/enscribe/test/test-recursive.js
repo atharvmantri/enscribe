@@ -257,7 +257,7 @@ function parseTag(src) {
   console.log('PASS RC-14: PG-13 — \\* pass-through escape in named-tag content produces literal * via remark')
 }
 
-// ─── G1a: Inline shortcuts — recursive parsing of brace content ──────────────
+// ─── Inline shortcuts — recursive parsing of brace content ───────────────────
 
 // ─── Test RC-15: ^{...} inside named-tag content → recursively parsed ─────────
 {
@@ -311,7 +311,8 @@ function parseTag(src) {
 //
 // These tests verify that shortcut nodes created by the G1b micromark tokenizer
 // (^{...} and _{...} in top-level prose) are correctly processed by
-// remarkRecursiveContent, just like G1a's in-tag shortcuts.
+// remarkRecursiveContent, as in-tag shortcuts are: the grammar keeps those as typed, and
+// the prose reading of the content makes them the same way (#799).
 
 // Helper: find a sup or sub node inside a paragraph's inline children.
 function parseInlineShortcut(src, tagname) {
@@ -427,29 +428,30 @@ function parseInlineShortcut(src, tagname) {
   // when preserved, rides on the adjacent text node (merged, no split text node).
   const texts = (src) => parseTag(src).content.filter((n) => n.type === 'text').map((n) => n.value)
 
-  // ^{} after a space → the space is kept on the preceding text node ("x ", not "x").
-  assert.deepEqual(texts('<aside | x ^{2}>'), ['x '], 'RC-22a: ^{} keeps the leading-seam space')
-  // _{} likewise.
-  assert.deepEqual(texts('<aside | x _{2}>'), ['x '], 'RC-22b: _{} keeps the leading-seam space')
-  // A trailing-seam space (after the sigil) rides on the following text node.
+  // A resolved node after a space → the space is kept on the preceding text node ("x ", not "x"). Since #799 the
+  // one such node is an escape's error mark: a ^{…} / _{…} is read with the words around it.
+  assert.deepEqual(texts('<aside | x \\z>'), ['x '], 'RC-22a: an error mark keeps the leading-seam space')
+  // Another unknown escape, likewise.
+  assert.deepEqual(texts('<aside | x \\q>'), ['x '], 'RC-22b: another error mark keeps the leading-seam space')
+  // A trailing-seam space (after the mark) rides on the following text node.
   assert.deepEqual(
-    texts('<aside | The 1^{st} law>'), ['The 1', ' law'],
-    'RC-22c: a space AFTER a sigil is preserved (the canonical #330 repro)',
+    texts('<aside | The 1\\z law>'), ['The 1', ' law'],
+    'RC-22c: a space AFTER a mark is preserved (the #330 repro, with a mark in place of a shortcut)',
   )
-  // A space on BOTH sides of a sigil is preserved on both adjacent text nodes.
-  assert.deepEqual(texts('<aside | a ^{2} b>'), ['a ', ' b'], 'RC-22d: spaces on both sides preserved')
-  // No over-correction: a sigil glued to text (no space) gains NO space.
-  assert.deepEqual(texts('<aside | z^{2}>'), ['z'], 'RC-22e: a glued sigil stays glued (no spurious space)')
+  // A space on BOTH sides of a mark is preserved on both adjacent text nodes.
+  assert.deepEqual(texts('<aside | a \\q b>'), ['a ', ' b'], 'RC-22d: spaces on both sides preserved')
+  // No over-correction: a mark glued to text (no space) gains NO space.
+  assert.deepEqual(texts('<aside | z\\z>'), ['z'], 'RC-22e: a glued mark stays glued (no spurious space)')
   // Body edges stay trimmed (the trim's legitimate intent): a trailing body space is
   // not a seam (no node follows it), so it is not restored.
-  assert.deepEqual(texts('<aside | x ^{2} >'), ['x '], 'RC-22f: a trailing BODY-edge space stays trimmed')
+  assert.deepEqual(texts('<aside | x \\z >'), ['x '], 'RC-22f: a trailing BODY-edge space stays trimmed')
   // GENERAL (not a per-sigil patch): the same seam rule covers an escape-error marker,
   // the OTHER construct the outer parse pre-tokenizes into the mixed array.
   assert.deepEqual(
     texts('<aside | a \\z b>'), ['a ', ' b'],
     'RC-22g: an escape-error-marker seam preserves its whitespace too (one general rule)',
   )
-  console.log('PASS RC-22: pipe-body seam whitespace preserved for sigils + escape markers, edges still trimmed (#330)')
+  console.log('PASS RC-22: pipe-body seam whitespace preserved round escape markers, edges still trimmed (#330)')
 }
 
 // ─── Test RC-23: a paragraph break abutting a resolved node stays a break (#330) ──
@@ -462,22 +464,23 @@ function parseInlineShortcut(src, tagname) {
 {
   const paras = (src) => parseTag(src).content.filter((n) => n.type === 'paragraph')
 
-  // node THEN blank line: the sigil ends paragraph 1; a real 2nd paragraph follows.
-  let p = paras('<aside | first E^{2}\n\nsecond>')
-  assert.equal(p.length, 2, 'RC-23a: a sigil before a blank line does not merge the paragraphs')
+  // node THEN blank line: the mark ends paragraph 1; a real 2nd paragraph follows. (An escape's error mark: since
+  // #799 a ^{…} / _{…} is read with the words around it, so it is no resolved node here.)
+  let p = paras('<aside | first E\\z\n\nsecond>')
+  assert.equal(p.length, 2, 'RC-23a: a mark before a blank line does not merge the paragraphs')
   assert.equal(p[1].children[0].value, 'second', 'RC-23a: 2nd paragraph edge stays trimmed (no seam space)')
 
-  // blank line THEN node: the sigil opens paragraph 2 (and its trailing seam is kept).
-  p = paras('<aside | foo\n\n^{2} bar>')
-  assert.equal(p.length, 2, 'RC-23b: a sigil after a blank line opens a new paragraph, not a seam')
+  // blank line THEN node: the mark opens paragraph 2 (and its trailing seam is kept).
+  p = paras('<aside | foo\n\n\\z bar>')
+  assert.equal(p.length, 2, 'RC-23b: a mark after a blank line opens a new paragraph, not a seam')
   assert.equal(p[0].children[p[0].children.length - 1].value, 'foo', 'RC-23b: 1st paragraph stays trimmed')
 
-  // sigils on BOTH sides of the blank line — still two paragraphs.
-  assert.equal(paras('<aside | a^{1}\n\n^{2}b>').length, 2, 'RC-23c: sigils either side of a blank line still split')
+  // marks on BOTH sides of the blank line — still two paragraphs.
+  assert.equal(paras('<aside | a\\z\n\n\\qb>').length, 2, 'RC-23c: marks either side of a blank line still split')
 
-  // CONTROL — a SINGLE \n (soft break) after a sigil does NOT split into two paragraphs
+  // CONTROL — a SINGLE \n (soft break) after a mark does NOT split into two paragraphs
   // (a soft break is a seam space, unchanged by the fix; here it unwraps to one inline run).
-  assert.notEqual(paras('<aside | x E^{2}\nnext>').length, 2, 'RC-23d: a single \\n soft break after a sigil does not split into two paragraphs')
+  assert.notEqual(paras('<aside | x E\\z\nnext>').length, 2, 'RC-23d: a single \\n soft break after a mark does not split into two paragraphs')
 
   // CONTROL — a blank line NOT adjacent to a node still splits (the RC-6 baseline holds).
   assert.equal(paras('<aside | a\n\nb>').length, 2, 'RC-23e: a plain blank line still splits (unchanged)')
@@ -506,7 +509,7 @@ function parseInlineShortcut(src, tagname) {
   }
 
   assert.equal(tagOf('<em | one phrase>', 'em').paragraphUnwrapped, true, 'RC-24a: a phrasing tag\'s one paragraph is unwrapped, and recorded')
-  assert.equal(tagOf('<em | x^{2} more>', 'em').paragraphUnwrapped, true, 'RC-24b: the mixed-array path records it the same way')
+  assert.equal(tagOf('<em | x\\z more>', 'em').paragraphUnwrapped, true, 'RC-24b: the mixed-array path (an escape\'s error mark) records it the same way')
   assert.equal(tagOf('<glossary>Glossary</glossary>', 'glossary').paragraphUnwrapped, true, 'RC-24c: a long form holding a phrase alone')
   assert.equal(tagOf('<glossary>*Terms*</glossary>', 'glossary').paragraphUnwrapped, true, 'RC-24d: a formatted phrase is one paragraph of running text')
   assert.equal('paragraphUnwrapped' in tagOf('<aside | one paragraph>', 'aside', flowProcessor), false, 'RC-24e: a flow tag keeps its one <p>: nothing unwrapped, nothing recorded')
@@ -567,8 +570,10 @@ function parseInlineShortcut(src, tagname) {
     return shape(node.content)
   }
 
-  assert.equal(built(tag('theorem', [para(text('One.')), display()])), 'p["One."] <display-math>',
-    'RC-26a: a theorem built with a paragraph and a display holds the display as a block, as its source reads')
+  // A display sits in a line of text (#482): alone, it is a paragraph that holds it, as its source reads, and the page
+  // shows that paragraph as the display alone (paragraphShowsBare).
+  assert.equal(built(tag('theorem', [para(text('One.')), display()])), 'p["One."] p[<display-math>]',
+    'RC-26a: a theorem built with a paragraph and a display holds the display in a paragraph of its own, as its source reads')
   assert.equal(built(tag('note', [para(text('One.')), tag('cite', [])])), 'p["One."] p[<cite>]',
     'RC-26b: a tag that sits in a line of text, built beside a paragraph, is a paragraph holding it')
   assert.equal(built(tag('i', [text('a '), display(), text(' b')])), '"a " <display-math> " b"',

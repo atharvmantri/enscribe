@@ -428,10 +428,10 @@ export function buildSourceDisclosure(source) {
  * @param {number|null} [opts.computedNumber] - the registry-assigned number,
  *                                              or null/undefined for
  *                                              unnumbered.
- * @param {{chapter:number, section:number}|null} [opts.scope] - the node's
+ * @param {{chapter:(string|0), section:number}|null} [opts.scope] - the node's
  *                                     `_scope` stamp (numbering.js, book /
  *                                     scoped documents). When present with
- *                                     chapter > 0 the label number is
+ *                                     a chapter ("2", "A") the label number is
  *                                     chapter-prefixed ("Figure 1.3.") to
  *                                     match cross-references (RQ-BOOK-M4);
  *                                     null/absent for articles → bare

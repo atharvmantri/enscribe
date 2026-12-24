@@ -606,7 +606,7 @@ table.table-parse-error {
  * the full width and the equation is centered by KaTeX's text-align: center.
  *
  * RQ-MATH-S3: no environment has a rule of its own. Every display renders as
- * display-math whatever its environment word (#543: `<$$ align | … $$>`, and the
+ * display-math whatever its environment word (#543: `<math align>`, and the
  * shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>`), as authored
  * `<math>` does (#466), so these rules cover them all. (Numbering the rows of an
  * aligned display is #541; a display has one number.)
@@ -729,7 +729,10 @@ code-block pre {
 
 /* ─── Figures and tables ─────────────────────────────────────────────────────── */
 
-figure {
+/* A figure, a frame, a minipage and an aside are set off by one space from the blocks before and after them
+ * (RQ-FRM-S2): the first three lower to <figure>, and an aside's boxed prose keeps its own element (#916). */
+figure,
+aside {
   display: block;
   margin: var(--enscribe-space-8) 0;
 }
@@ -1444,10 +1447,10 @@ toc-num {
  * Each Enscribe tag's compartment links this stylesheet. In a compartment, :host is the tag that holds it; outside a
  * compartment, :host matches nothing. The tag's own box steps aside, so what its compartment holds stands in the
  * page's flow. A tag a link can point to (one with an id) keeps a block box, because a browser scrolls to no element
- * without one; a tag that stands in a line of text needs none. */
+ * without one; a tag that stands in a line of text needs none, unless it shows as a block (shows_as: block). */
 :host { display: contents; }
 :host([id]:not(
-/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES). ── */
+/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES, less BLOCK_SHOWING_TAGNAMES). ── */
 emd-cite,
 emd-inline-math,
 emd-lost,

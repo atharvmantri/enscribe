@@ -167,24 +167,35 @@ Registers:
 </list>
 
 <code #code:sh-display-math-1 language=enscribe>
-<$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
+<$$ \sum_{i=1}^{n} x_i = X $$>
 </code>
 
 <minipage #mp:sh-display-math-1 -numbered>
-<$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
+<$$ \sum_{i=1}^{n} x_i = X $$>
 </minipage>
 
-<i | The <`$$`> sigil. Display-mode LaTeX rendered by KaTeX on its own line;
-numbered by its label (the equation number is appended after the KaTeX
-output). A display with no label has no number.>
+<i | The <`$$`> sigil. Display-mode LaTeX rendered by KaTeX on its own line.
+Everything between the two signs is the formula, a <` ||`> included: the
+sigil takes no settings. A display with no label has no number.>
 
-<``` #code:sh-display-math-2 enscribe |
+<code #code:sh-display-math-2 language=enscribe>
+<display-math #eqn:sum>\sum_{i=1}^{n} x_i = X</display-math>
+</code>
+
+<minipage #mp:sh-display-math-2 -numbered>
+<display-math #eqn:sum>\sum_{i=1}^{n} x_i = X</display-math>
+</minipage>
+
+<i | A label is written in the tag. The display is numbered by its label (the
+equation number is appended after the KaTeX output).>
+
+<``` #code:sh-display-math-3 enscribe |
 <math>
 E = mc^2
 </math>
 ```>
 
-<minipage #mp:sh-display-math-2 -numbered>
+<minipage #mp:sh-display-math-3 -numbered>
 <math>
 E = mc^2
 </math>
@@ -192,66 +203,67 @@ E = mc^2
 
 <i | The long-form <`<math>`> alias — semantically identical to the <`<$$ … $$>`>
 sigil, rewritten to canonical <`<display-math>`> at the gate. Use the long
-form for multi-line source or explicit tag bounds; the sigil for brevity.>
+form for multi-line source, for explicit tag bounds, and for a label, a
+class, a flag or an environment word; the sigil for brevity.>
 
-<code #code:sh-display-math-3 language=enscribe>
-<$$ #eqn:sums align | x &= a + b \\ &= c $$>
+<code #code:sh-display-math-4 language=enscribe>
+<display-math #eqn:sums align>x &= a + b \\ &= c</display-math>
 </code>
 
-<minipage #mp:sh-display-math-3 -numbered>
-<$$ #eqn:sums align | x &= a + b \\ &= c $$>
+<minipage #mp:sh-display-math-4 -numbered>
+<display-math #eqn:sums align>x &= a + b \\ &= c</display-math>
 </minipage>
 
 <i | A leading word names the LaTeX environment: here two rows of <`align`>,
 aligned at their equals signs. One number for the display.>
 
-<``` #code:sh-display-math-4 enscribe |
+<``` #code:sh-display-math-5 enscribe |
 <math gather>
 a + b = c \\
 d = e
 </math>
 ```>
 
-<minipage #mp:sh-display-math-4 -numbered>
+<minipage #mp:sh-display-math-5 -numbered>
 <math gather>
 a + b = c \\
 d = e
 </math>
 </minipage>
 
-<i | The long form takes the word the same way. Write an environment's rows in
-the sigil or the long form, which keep <`\\`> as typed.>
+<i | <`<math>`> takes the word the same way. The rows may stand on lines of
+their own, and <`\\`> is kept as typed.>
 
-<code #code:sh-display-math-5 language=enscribe>
-<$$ pmatrix | 1 & 2 \\ 3 & 4 $$>
+<code #code:sh-display-math-6 language=enscribe>
+<display-math pmatrix>1 & 2 \\ 3 & 4</display-math>
 </code>
 
-<minipage #mp:sh-display-math-5 -numbered>
-<$$ pmatrix | 1 & 2 \\ 3 & 4 $$>
+<minipage #mp:sh-display-math-6 -numbered>
+<display-math pmatrix>1 & 2 \\ 3 & 4</display-math>
 </minipage>
 
 <i | The matrix and cases families are words too; the <`environment`> list
 above holds every word.>
 
-<code #code:sh-display-math-6 language=enscribe>
-<$$ align* | u &= v \\ &= w $$>
+<code #code:sh-display-math-7 language=enscribe>
+<display-math align*>u &= v \\ &= w</display-math>
 </code>
 
-<minipage #mp:sh-display-math-6 -numbered>
-<$$ align* | u &= v \\ &= w $$>
+<minipage #mp:sh-display-math-7 -numbered>
+<display-math align*>u &= v \\ &= w</display-math>
 </minipage>
 
 <i | A starred environment is the word with <`-numbered`>: this display is
 <`align -numbered`>, with no number.>
 
-<``` #code:sh-display-math-7 enscribe |
+<``` #code:sh-display-math-8 enscribe |
 <align>
 x^2 + y^2 &= z^2 \\
 a + b &= c
 </align>
 ```>
 
-<minipage #mp:sh-display-math-7 -numbered>
+<minipage #mp:sh-display-math-8 -numbered>
 <align>
 x^2 + y^2 &= z^2 \\
 a + b &= c
@@ -261,14 +273,14 @@ a + b &= c
 <i | The <`align`> shorthand: the same display as <`<math align>`>. The rows are
 the environment's body, aligned at their equals signs.>
 
-<``` #code:sh-display-math-8 enscribe |
+<``` #code:sh-display-math-9 enscribe |
 <cases>
 x^2 & \text{if } x \ge 0 \\
 -x^2 & \text{if } x < 0
 </cases>
 ```>
 
-<minipage #mp:sh-display-math-8 -numbered>
+<minipage #mp:sh-display-math-9 -numbered>
 <cases>
 x^2 & \text{if } x \ge 0 \\
 -x^2 & \text{if } x < 0
@@ -278,14 +290,14 @@ x^2 & \text{if } x \ge 0 \\
 <i | The <`cases`> shorthand: a piecewise definition, each case a value and a
 condition.>
 
-<``` #code:sh-display-math-9 enscribe |
+<``` #code:sh-display-math-10 enscribe |
 <matrix>
 1 & 2 \\
 3 & 4
 </matrix>
 ```>
 
-<minipage #mp:sh-display-math-9 -numbered>
+<minipage #mp:sh-display-math-10 -numbered>
 <matrix>
 1 & 2 \\
 3 & 4
@@ -295,14 +307,14 @@ condition.>
 <i | The <`matrix`> shorthand: a 2×2 matrix with no delimiters (<`pmatrix`> and
 its kin add them, as words).>
 
-<``` #code:sh-display-math-10 enscribe |
+<``` #code:sh-display-math-11 enscribe |
 <eqnarray>
 f(x) &=& x^2 \\
 g(x) &=& 2x
 </eqnarray>
 ```>
 
-<minipage #mp:sh-display-math-10 -numbered>
+<minipage #mp:sh-display-math-11 -numbered>
 <eqnarray>
 f(x) &=& x^2 \\
 g(x) &=& 2x

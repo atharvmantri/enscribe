@@ -42,7 +42,7 @@ import { displayMathTex } from '@enscribejs/enscribe/core/math-environments';
 // carry the same chapter prefix as the `<xref>` cross-references that
 // resolve to them (RQ-BOOK-M4). It is the SAME helper computeXrefText uses
 // for the xref text, so the two agree by construction.
-import { formatScopedNumber } from '@enscribejs/enscribe';
+import { formatScopedNumber, tagsShownBare, BLOCK_SHOWING_TAGNAMES } from '@enscribejs/enscribe';
 // #224: the front-matter book-part types derive from the interpreter's single source
 // (book-regions.js), the same set book-structuring.js routes by — so the JATS exporter
 // can't disagree with the renderer on which parts are front matter.
@@ -959,13 +959,11 @@ function emitBlock(node, indent) {
   if (!isEnscribeTagNode(node)) {
     // mdast paragraph etc. — handle paragraph; skip unknown.
     if (node.type === 'paragraph') {
-      return `${pad}<p>${emitInlines(node.children)}</p>\n`;
-    }
-    // #137: a markdown list node — the shape `<list>` lowers to (and the shape a
-    // bare `-`/`1.` list produces). emitListJats handles enscribeTag <ul>/<ol>;
-    // this is the remark `list`/`listItem` analogue.
-    if (node.type === 'list') {
-      return emitMarkdownListJats(node, indent);
+      // A paragraph shown as its tags alone is those tags, as the page shows it (tagsShownBare; shape-tokens.md, "How
+      // an element shows"): a display alone is a <disp-formula>, and two displays two.
+      const bare = tagsShownBare(node);
+      if (bare) return bare.map((tag) => emitBlock(tag, indent)).join('');
+      return `${pad}<p>${emitInlines(node.children, { inParagraph: true })}</p>\n`;
     }
     return '';
   }
@@ -976,7 +974,7 @@ function emitBlock(node, indent) {
     case 'sub-sub-section':
       return emitSection(node, indent);
     case 'p':
-      return `${pad}<p>${emitInlines(node.content)}</p>\n`;
+      return `${pad}<p>${emitInlines(node.content, { inParagraph: true })}</p>\n`;
     // Phase 5 slice 5b — frameables: <fig> / <svg> / <frame> → <fig>
     // (figure-family); <table> / <csv> / <tsv> → <table-wrap>.
     case 'fig':
@@ -996,11 +994,9 @@ function emitBlock(node, indent) {
     case 'mermaid':
     case 'abc':
       return emitDslFigureJats(node, indent);
-    // Phase 5 slice 5b — lists
-    case 'ul':
-      return emitListJats(node, indent, 'bullet');
-    case 'ol':
-      return emitListJats(node, indent, 'order');
+    // A list, in any spelling: from the gate on, the `<list>` tag holding `<li>` tags (lists.md, "One shape"; #484).
+    case 'list':
+      return emitListJats(node, indent, node.booleans?.ordered === true ? 'order' : 'bullet');
     case 'dl':
       return emitDefListJats(node, indent);
     case 'glossary':
@@ -1441,34 +1437,7 @@ function emitHtmlTableGrid(grid, indent) {
 // ─── List emission (Phase 5 slice 5b) ─────────────────────────────────────
 
 /**
- * Emit JATS `<list>` for a markdown `list` node (the shape `<list>` lowers to,
- * #137, and the shape a bare `-`/`1.` list produces). The list's `ordered` flag
- * picks the list-type (`order` / `bullet`); each `listItem`'s block children
- * (paragraphs) become `<list-item>` content via emitBodyChildren.
- *
- * Counterpart to emitListJats, which handles the enscribeTag `<ul>`/`<ol>` form;
- * adding this also gives a bare markdown list a JATS mapping (previously absent).
- *
- * @param {object} node   - mdast list node
- * @param {number} indent
- * @returns {string}
- */
-function emitMarkdownListJats(node, indent) {
-  const pad = ' '.repeat(indent);
-  const listType = node.ordered ? 'order' : 'bullet';
-  let out = `${pad}<list list-type="${listType}">\n`;
-  for (const item of node.children ?? []) {
-    if (!item || item.type !== 'listItem') continue;
-    out += `${pad}  <list-item>\n`;
-    out += emitBodyChildrenInto('list-item', item.children, indent + 4);
-    out += `${pad}  </list-item>\n`;
-  }
-  out += `${pad}</list>\n`;
-  return out;
-}
-
-/**
- * Emit JATS `<list list-type="bullet|order">` for `<ul>` / `<ol>`.
+ * Emit JATS `<list list-type="bullet|order">` for the `<list>` tag.
  * Iterates `<li>` children and emits `<list-item><p>...</p></list-item>`.
  */
 function emitListJats(node, indent, listType) {
@@ -1478,7 +1447,7 @@ function emitListJats(node, indent, listType) {
   let out = `${pad}<list list-type="${listType}"${id}>\n`;
   for (const child of children) {
     if (!isEnscribeTag(child, 'li')) continue;
-    out += `${pad}  <list-item>\n`;
+    out += `${pad}  <list-item${child.id ? ` id="${escapeXmlAttr(child.id)}"` : ''}>\n`;
     // li content can be inline (single paragraph) or block (nested
     // lists, multi-paragraph). emitBodyChildrenInto's groupInlineRuns
     // pre-pass wraps loose inlines into paragraphs (#591: and a block a
@@ -1848,7 +1817,11 @@ const INLINE_MAP = {
   'code': 'monospace',
 };
 
-function emitInlines(children) {
+/**
+ * A run of inline content. `inParagraph`: the run is a <p>'s own, which JATS lets hold a block such as <disp-formula>;
+ * in any other run (a title, a <bold>, a link) a tag that shows as a block is written as its words.
+ */
+function emitInlines(children, { inParagraph = false } = {}) {
   if (!children) return '';
   if (typeof children === 'string') return escapeXmlText(children);
   let out = '';
@@ -1860,6 +1833,13 @@ function emitInlines(children) {
       // Phase 5 slice 5b: inline-math gets its own JATS shape.
       if (child.tagname === 'inline-math') {
         out += emitInlineFormulaJats(child);
+        continue;
+      }
+      // A tag that shows as a block, standing in a line (a display inside its paragraph, as in LaTeX; #482): its own
+      // block shape, inside the <p>, which JATS lets hold a <disp-formula>. Elsewhere (a title, a <bold>, a link), JATS
+      // takes no <disp-formula>, and its words are written, as before.
+      if (inParagraph && BLOCK_SHOWING_TAGNAMES.has(child.tagname)) {
+        out += emitBlock(child, 0).trim();
         continue;
       }
       // Phase 5 slice 5c: cross-references and citations.

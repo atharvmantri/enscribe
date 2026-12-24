@@ -163,8 +163,9 @@ reference to a heading that is not numbered; the browser's tab, from the
 document's title. One function makes them (`plainWords`,
 `interpreter/lib/plain-words.js`), and each of these places asks it. They are
 the words of the content, each run of white space one space (a line break is a
-space, and two paragraphs are two runs of words, a space between them), a note left out, a reference as the words it prints (none, where it is
-asked before references are resolved, as a heading's address is), what a link
+space, and two paragraphs are two runs of words, a space between them), a note left out, a reference as the words it prints (its own words, when the
+author gave it any, else none where it is asked before references are
+resolved, as a heading's address is), what a link
 or emphasis holds, and mathematics as its TeX, as typed (ruled 2026-12-18,
 #569: a published heading address must not change, and the TeX claims nothing;
 an author who wants other words for a screen reader writes `alt=`).
@@ -434,7 +435,9 @@ These were the genuinely-undecided points; the #31 build resolved them:
   that child at the normalize-to-canonical gate. Same treatment the caption gets.
 - **A numbered `<aside>` gets its OWN counter** — the **`box`** series
   ("Box N"), with config key `number-boxes` and xref-prefix `box`. It does *not*
-  share the `figure` counter. An `<aside>` is numbered by the one rule
+  share the `figure` counter. It counts as every counted kind does: in a book
+  numbered by chapter, within its chapter ("Box 2.1"; `interpreter.md`, "The
+  chapter's number is the one its heading shows", #560). An `<aside>` is numbered by the one rule
   (`interpreter.md` §3.7): a label, `+numbered`, or `number-boxes`. (Per-type callout numbering —
   "Note 1" / "Tip 1" — is deferred; a numbered aside counts in the single `box`
   series regardless of `type`.)
