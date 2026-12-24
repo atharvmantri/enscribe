@@ -75,24 +75,27 @@ Copied the file the page shows beside it: cup.png.
 
 The folder <`site`> then holds the built file <`tea.html`>, the picture, and Enscribe's stylesheet, <`default.css`>, which the built file links. Open <`site/tea.html`> in a browser. Building a built file again gives the same file.
 
-<b | Load the library.> Your file can also show itself, with no build. Copy two files from the package <`@enscribejs/enscribe`> beside it: <`dist/enscribe.browser.global.js`> and <`src/interpreter/assets/default.css`>. Then link the stylesheet in the head, and load the library at the end of the body:
+<b | Load the library.> Your file can also show itself, with no build. Two lines load Enscribe's library: its stylesheet in the head, and one script at the end of the body.
 
 <``` html |
 <head>
 <meta charset="utf-8">
 <title>Tea and temperature</title>
-<link rel="stylesheet" href="default.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.6.0/dist/default.css">
 </head>
 <body>
 <emd-article>
   …
 </emd-article>
-<script src="enscribe.browser.global.js"></script>
-<script>enscribe.defineElements();</script>
+<script src="https://cdn.jsdelivr.net/npm/@enscribejs/enscribe@0.6.0/dist/enscribe-elements.js"></script>
 </body>
 ```>
 
-The library looks for <`default.css`> beside its own file. Until it has run, the stylesheet hides the tags whose words a reader never sees as written: a formula's TeX, a citation's keys, a note's words, and data such as a bibliography's entries. So they do not flash on the page while the library loads. With JavaScript turned off, the page shows your other words, and not these. A built file shows everything.
+The two files come from the package <`@enscribejs/enscribe`>, at its version, on npm's web address. To keep the library beside your file, copy three files from the package's folder <`dist`> into a folder <`dist`> beside it: <`default.css`>, <`enscribe-elements.js`> and <`enscribe.browser.global.js`>. Then write <`dist/default.css`> and <`dist/enscribe-elements.js`> for the two addresses. KaTeX's stylesheet and the fonts still come from the web.
+
+The script loads the library beside it, <`enscribe.browser.global.js`>, and makes your Enscribe tags its elements. To give the library options, load <`enscribe.browser.global.js`> in its place, and call <`enscribe.defineElements({…})`> in a script after it.
+
+The library finds <`default.css`> beside its own file, so a browser fetches it once. Until the library has run, the stylesheet hides the tags whose words a reader never sees as written: a formula's TeX, a citation's keys, a note's words, and data such as a bibliography's entries. So they do not flash on the page while the library loads. With JavaScript turned off, the page shows your other words, and not these. A built file shows everything.
 
 When the library runs on a built file, it keeps the parts the build wrote: it writes nothing again, and nothing on the page moves.
 
@@ -113,6 +116,7 @@ A tag carries what the shorthand writes inside the tag's angle brackets, as attr
 <li> its classes: <`<emd-fig class="wide">`>;
 <li> its flags, present or with <`="false"`>: <`<emd-section listed="false">`>;
 <li> its settings: <`<emd-fig src="cup.png">`>;
+<li> a bare word, as the attribute Enscribe's vocabulary names for it: <`<code-block js>`> is <`<emd-code-block language="js">`>;
 <li> a reference's target: <`<emd-xref target="fig:cup"></emd-xref>`>.
 </list>
 

@@ -19,6 +19,7 @@ import { pictureWidth } from '@enscribejs/enscribe/interpreter/lib/picture-width
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import yaml from 'js-yaml';
 import { dirname, join, extname, basename, resolve, isAbsolute, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
@@ -28,12 +29,13 @@ import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows, labelRules } from '@enscribejs/ehtml/interchange';
 import { NAV_ITEM_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
+import { STATEMENTS } from '@enscribejs/enscribe/interpreter/handlers/theorem';
 import { getStructuredSpec } from '@enscribejs/enscribe/core/structured-elements';
 import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
 import { escapeHtml } from '@enscribejs/enscribe/core/escape-html'; // #263: shared 3-entity element-text escaper
 import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '@enscribejs/enscribe/core/math-environments';
-import { definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, writeCopies } from './latex-source.js';
+import { definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, theoremLines, writeCopies } from './latex-source.js';
 
 // ─── pandoc invocation ──────────────────────────────────────────────────────
 
@@ -502,6 +504,8 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits) + (restated ? alsoReadIn(inputPath, error) : ''), end);
     let tree = JSON.parse(run.stdout);
     tree.log = log;
+    // A document of a Quarto project takes the project's metadata, as Quarto merges it ("A project's metadata"; #906).
+    if (readsQuarto(fromFormat)) withProjectMetadata(tree, inputPath, { fromFormat, folder, own, limits, onMessage });
     // The options the Quarto reader was given for the file, which it hands on ("Markdown written in an attribute").
     const readerOptions = takeReaderOptions(tree);
     // The LaTeX written in a file of another format, read as LaTeX, and the Markdown written in an attribute, read as
@@ -880,6 +884,28 @@ export function* pandocNodes(tree) {
 /** The kinds of node pandoc-types 1.23 defines (the keys of the schema above). */
 export const PANDOC_KINDS = Object.freeze(Object.keys(PANDOC_CONTENT));
 
+/** Each statement's word, the word its label prints (the engine's STATEMENTS), and the kind it names; not the proof's. */
+const STATEMENT_WORDS = new Map(STATEMENTS.filter((s) => s.kind !== 'proof').map((s) => [s.word, s.kind]));
+/** Every statement's name, the proof's too: a block of one of these names is seen by it. */
+const STATEMENT_KINDS = new Set(STATEMENTS.map((s) => s.kind));
+/** A `\newtheorem` line's kind: its environment's name, where that is a statement's, else its word's, else null. */
+const kindOfLine = (d) => (STATEMENT_KINDS.has(d.env) && d.env !== 'proof' ? d.env : STATEMENT_WORDS.get(d.word) ?? null);
+/**
+ * The environments the run's source declares with a statement's word under another name ("Selectors", `statement-words`;
+ * #905): each name, as Pandoc names the block, to `{ kind, starred }`. Read once in a run, the first time a block asks.
+ */
+function declaredStatements() {
+  if (_declared === undefined) {
+    _declared = new Map();
+    const { lines } = _source?.text != null ? theoremLines(_source.text, _source.files ?? []) : { lines: [] };
+    for (const d of lines) {
+      const kind = STATEMENT_KINDS.has(d.env) ? null : STATEMENT_WORDS.get(d.word) ?? null;
+      if (kind) _declared.set(d.env, { kind, starred: d.starred });
+    }
+  }
+  return _declared;
+}
+
 /**
  * How a selector of the table of Pandoc's tree sees a node: its kind, its classes, and its attributes
  * (notes/specs/interchange.md, "Selectors"): the id, the key-value attributes, and the fields the
@@ -910,7 +936,20 @@ export function pandocView(node, table = _table) {
       break;
     }
     case 'Header': attr(c[1]); attrs.set('level', String(c[0])); break;
-    case 'CodeBlock': case 'Code': case 'Div': case 'Span': case 'Table': case 'Figure': attr(c[0]); break;
+    case 'Div':
+      attr(c[0]);
+      // A block of a name that is no statement's, which the source declares with a statement's word, is seen as that
+      // statement, starred where its line is ("Selectors", `statement-words`; #905): `\newtheorem{thm}[prop]{Theorem}` gives
+      // a block of class `thm`, seen as `Div.theorem`. A block of a statement's own name keeps it, whatever it prints.
+      if (INTERCHANGE[table]?.['statement-words'] === true && classes.length === 1 && !STATEMENT_KINDS.has(classes[0])) {
+        const declared = declaredStatements().get(c[0][1][0]) ?? declaredStatements().get(classes[0]);
+        if (declared) {
+          classes = [declared.kind];
+          if (declared.starred) attrs.set('starred', 'true');
+        }
+      }
+      break;
+    case 'CodeBlock': case 'Code': case 'Span': case 'Table': case 'Figure': attr(c[0]); break;
     case 'Link': case 'Image':
       attr(c[0]);
       attrs.set('target', c[2][0]);
@@ -1486,6 +1525,8 @@ export function rString(code) {
   return m[2].replace(/\\(.)/gs, (_, c) => escapes[c] ?? c);
 }
 let _ast = null; // per run: the tree read
+let _source = null; // per run: the source the tree was read from (`{ name, text, files }`), where it is given
+let _declared; // per run: the environments the source declares with a statement's word (declaredStatements), read once
 /**
  * Per run: the rows each node said its lines for; and a cell's listing made inside the figure the cell's options frame
  * (`quarto-cell-fig`) → the rows the cell said. A cell's options are read once: its listing is not read as a labelled cell
@@ -1921,6 +1962,121 @@ function withTable(name, map) {
   [_rows, _table, _marks] = [_tables[name], name, macroFileText(name) !== ''];
   try { return map(); } finally { [_rows, _table, _marks] = was; }
 }
+// ─── A Quarto project's metadata (#906; "The Quarto table", "A project's metadata") ─────────────────
+
+/** The names a Quarto project's own file may have, in the order Quarto looks for them. */
+const PROJECT_FILES = ['_quarto.yml', '_quarto.yaml'];
+/** The metadata entries whose values are paths, read from the folder of the file that names them. */
+const PATH_ENTRIES = ['bibliography', 'csl'];
+/** The names of a folder's own metadata file. */
+const FOLDER_FILES = ['_metadata.yml', '_metadata.yaml'];
+/** What Quarto leaves out of a project's metadata before Pandoc reads it (`format:` is kept: the import reads its numbering), and the entries that name more files. */
+const LEFT_OUT_ENTRIES = ['project', 'website', 'about', 'metadata-files', 'metadata-file'];
+/** YAML as Quarto reads it: JSON's schema, so a date stays the text it is, with Quarto's tag `!expr`, whose value is kept as typed. */
+const QUARTO_YAML_SCHEMA = yaml.JSON_SCHEMA.extend([new yaml.Type('!expr', { kind: 'scalar', construct: (code) => `!expr ${code}` })]);
+const isPlainFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+const isMapValue = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** A list joined with another, the first of two equal items kept. */
+const joined = (a, b) => [...a, ...b].filter((x, i, all) => all.findIndex((y) => sameValue(x, y)) === i);
+/**
+ * Two values merged as Quarto merges its files' metadata: a map key by key; a list joined with a list, or with a single
+ * value, which joins as a list of one; else the later.
+ */
+function quartoMerge(a, b) {
+  if (isMapValue(a) && isMapValue(b)) return Object.fromEntries([...Object.keys(a), ...Object.keys(b).filter((k) => !Object.hasOwn(a, k))]
+    .map((k) => [k, Object.hasOwn(a, k) && Object.hasOwn(b, k) ? quartoMerge(a[k], b[k]) : Object.hasOwn(b, k) ? b[k] : a[k]]));
+  if (Array.isArray(a) || Array.isArray(b)) return joined(Array.isArray(a) ? a : [a], Array.isArray(b) ? b : [b]);
+  return b;
+}
+
+/**
+ * The Quarto project a document belongs to: the nearest folder, from the document's own up, that holds the project's
+ * file (PROJECT_FILES); null where none does. `metadata`: that file without `project:`, then each folder's
+ * `_metadata.yml` from the project's down to the document's own, merged as Quarto merges them (quartoMerge), a path
+ * (PATH_ENTRIES) read from the folder of the file that names it and written from the document's; `files`, the files
+ * merged, in that order; `unread`, the project's files the import does not read, from the document's folder: a
+ * `_quarto.yml.local`, a profile's `_quarto-<name>.yml`, a `_variables.yml`, the files a `metadata-files:` entry names,
+ * and a file that is no YAML map.
+ */
+export function quartoProject(inputPath) {
+  const docFolder = dirname(resolve(inputPath));
+  const folders = [];
+  let projectFile = null;
+  for (let at = docFolder; ; at = dirname(at)) {
+    folders.unshift(at);
+    projectFile = PROJECT_FILES.map((name) => join(at, name)).find(isPlainFile) ?? null;
+    if (projectFile || dirname(at) === at) break;
+  }
+  if (!projectFile) return null;
+  const fromDocument = (path) => relative(docFolder, path).split(sep).join('/');
+  const root = folders[0];
+  const unread = new Set(readdirSync(root).filter((name) => /^_quarto(-[^.]+)?\.ya?ml(\.local)?$/.test(name) && !PROJECT_FILES.includes(name)
+    || name === '_variables.yml' || name === '_variables.yaml').map((name) => fromDocument(join(root, name))));
+  const files = [projectFile, ...folders.map((f) => FOLDER_FILES.map((name) => join(f, name)).find(isPlainFile)).filter(Boolean)];
+  let metadata = {};
+  for (const file of files) {
+    let data;
+    try { data = yaml.load(readFileSync(file, 'utf8'), { schema: QUARTO_YAML_SCHEMA }); } catch { data = undefined; }
+    // An empty file holds nothing; a file that is no YAML map, or no YAML at all, is not read, and is named.
+    if (data === null) continue;
+    if (!isMapValue(data)) { unread.add(fromDocument(file)); continue; }
+    const own = Object.fromEntries(Object.entries(data).filter(([key]) => !LEFT_OUT_ENTRIES.includes(key)));
+    for (const key of ['metadata-files', 'metadata-file']) {
+      for (const name of [data[key] ?? []].flat()) unread.add(fromDocument(resolve(dirname(file), String(name))));
+    }
+    // A path is read from the folder of the file that names it, where such a file is there, as Quarto reads it.
+    const toDocument = (v) => (typeof v === 'string' && !isAbsolute(v) && isPlainFile(resolve(dirname(file), v)) ? fromDocument(resolve(dirname(file), v)) : v);
+    for (const key of PATH_ENTRIES) {
+      if (Object.hasOwn(own, key)) own[key] = Array.isArray(own[key]) ? own[key].map(toDocument) : toDocument(own[key]);
+    }
+    metadata = quartoMerge(metadata, own);
+  }
+  return { files, metadata, unread: [...unread].sort() };
+}
+
+/** Pandoc's metadata of a project merged with a document's, as Quarto merges them (quartoMerge): a map key by key, a list joined with a list or a single value, else the document's. */
+export function mergeQuartoMeta(project, doc) {
+  const items = (v) => (v?.t === 'MetaList' ? v.c : [v]);
+  const merge = (a, b) => {
+    if (a?.t === 'MetaMap' && b?.t === 'MetaMap') return { t: 'MetaMap', c: maps(a.c, b.c) };
+    if (a?.t === 'MetaList' || b?.t === 'MetaList') return { t: 'MetaList', c: joined(items(a), items(b)) };
+    return b;
+  };
+  const maps = (a, b) => Object.fromEntries([...Object.keys(a), ...Object.keys(b).filter((k) => !Object.hasOwn(a, k))]
+    .map((k) => [k, Object.hasOwn(a, k) && Object.hasOwn(b, k) ? merge(a[k], b[k]) : Object.hasOwn(b, k) ? b[k] : a[k]]));
+  return maps(project ?? {}, doc ?? {});
+}
+
+/**
+ * A Quarto document's tree with its project's metadata merged in (quartoProject, mergeQuartoMeta). Pandoc reads the
+ * merged files, written as a document of front matter alone into the call's own folder (`own`; never the author's),
+ * with the same reader, so each value is read as a value of the document's own front matter is. Its `--metadata-file`
+ * is not used: it lets a document's list replace the file's, where Quarto joins the two (measured, Pandoc 3.10). The run
+ * says once which of the project's files it does not read; a reading that fails is said, and the document stands as read.
+ */
+function withProjectMetadata(tree, inputPath, { fromFormat, folder, own, limits, onMessage }) {
+  const project = quartoProject(inputPath);
+  if (!project) return;
+  if (project.unread.length) {
+    const profile = project.unread.some((f) => /(^|\/)_quarto-[^/]+\.ya?ml$/.test(f)) ? '; Quarto reads a profile\'s file only while that profile is active' : '';
+    onMessage({ level: 'WARNING', text: `A file of the Quarto project is not read: ${project.unread.map((f) => `\`${f}\``).join(', ')}. The document takes the metadata of the project's \`_quarto.yml\` and of each folder's \`_metadata.yml\` only${profile}.`, count: 1 });
+  }
+  if (Object.keys(project.metadata).length === 0) return;
+  const file = join(own, 'project-metadata.qmd');
+  writeFileSync(file, `---\n${yaml.dump(project.metadata)}---\n`);
+  const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', '--', file], { cwd: folder, limits });
+  if (run.error?.code === 'ENOENT') throw new PandocMissingError();
+  const end = endingOf(run);
+  const { messages, error } = readStderr(run.stderr, end);
+  for (const message of messages) onMessage(message);
+  if (end) {
+    onMessage({ level: 'WARNING', text: `The Quarto project's metadata was not read: ${reasonOf(run, error)}; the document is imported with its own alone`, count: 1 });
+    return;
+  }
+  tree.meta = mergeQuartoMeta(JSON.parse(run.stdout).meta, tree.meta);
+}
+
 /**
  * A piece of LaTeX of a document of another format, mapped where it stands ("LaTeX written in Markdown"): what its
  * root holds, by the LaTeX table; each element it builds is marked as the LaTeX table's, so its label is renamed as
@@ -3642,6 +3798,48 @@ function outsideLine({ row, names, entries }, main) {
 }
 
 /**
+ * The author's `\newtheorem` lines that count their statements otherwise than Enscribe does ("The LaTeX table", #905).
+ * Enscribe counts the kinds that share a counter in the engine's numbering (NUMBERED_TAGNAMES) in one series, through
+ * the whole document. A line's kind is kindOfLine's; a line of no kind counts in its series all the same, and a starred
+ * line counts nothing. A series (the lines that count together, following `[prop]`, and aliascnt's aliases, to the line
+ * that starts it) differs from Enscribe's when it starts again in each section, when it counts with a counter that is no
+ * line's (`[equation]`), when it holds a line of no kind, when its kinds are not all of one of Enscribe's series, or when
+ * a kind of it shares Enscribe's series with a kind of another. Each line of a series that differs and holds a kind is
+ * returned, in the source's order.
+ */
+function countedOtherwise({ lines, aliases }) {
+  const counting = lines.filter((d) => !d.starred);
+  const byEnv = new Map(counting.map((d) => [d.env, d]));
+  // The counter a line names, through aliascnt's aliases.
+  const counterOf = (name, seen = new Set()) => (aliases.has(name) && !seen.has(name) ? counterOf(aliases.get(name), seen.add(name)) : name);
+  // What starts a line's series: a line, or the name of a counter that is no line's.
+  const rootOf = (d, seen = new Set()) => {
+    if (d.shared === null) return d;
+    const name = counterOf(d.shared);
+    const next = byEnv.get(name);
+    if (!next) return name;
+    return next === d || seen.has(next.env) ? next : rootOf(next, seen.add(d.env));
+  };
+  const series = new Map();
+  for (const d of counting) {
+    const root = rootOf(d);
+    if (!series.has(root)) series.set(root, []);
+    series.get(root).push(d);
+  }
+  const counterOfKind = (kind) => NUMBERED_TAGNAMES.get(kind);
+  const counters = (members) => new Set(members.map(kindOfLine).filter(Boolean).map(counterOfKind));
+  const differs = (root, members) => {
+    const kinds = members.map(kindOfLine);
+    if (!kinds.some(Boolean)) return false;
+    const own = counters(members);
+    return typeof root === 'string' || root.within !== null || kinds.includes(null) || own.size > 1
+      || [...series].some(([other, them]) => other !== root && [...counters(them)].some((c) => own.has(c)));
+  };
+  const named = new Set([...series].filter(([root, members]) => differs(root, members)).flatMap(([, members]) => members));
+  return counting.filter((d) => named.has(d));
+}
+
+/**
  * Pandoc's log and the source's comments, mapped after the reading flow ("Selectors"): each entry a node
  * named by its type, each comment a node named `Comment`, taken by the rows of the reading table; an
  * entry of a type no row takes is not read. One line for each row and name, or for each summary row.
@@ -3664,6 +3862,12 @@ function mapOutside(log, source) {
   if (_rows.rowsOf('Comment') && factsOf()) for (const comment of facts.comments) nodes.push({ t: 'Comment', entry: { source: main, ...comment }, stands: 'body' });
   // The words of each `\footnotetext` Pandoc drops, by its own count (#766), as the source's comments are counted.
   if (_rows.rowsOf('NoteWordsDropped') && factsOf()) for (const words of facts.notes) nodes.push({ t: 'NoteWordsDropped', entry: { source: main, ...words }, stands: 'body' });
+  // Each `\newtheorem` line that counts its statements otherwise than Enscribe does (#905), as the source's comments are counted.
+  if (_rows.rowsOf('StatementCounters') && factsOf()) {
+    for (const { source: file, line: at, written } of countedOtherwise(facts.theorems)) {
+      nodes.push({ t: 'StatementCounters', entry: { source: file ?? main, line: at, contents: written }, stands: 'body' });
+    }
+  }
   const groups = new Map();
   const settings = [];
   const places = new Set();
@@ -3732,6 +3936,8 @@ export function convertPandoc(ast, opts = {}) {
   _captionLines = new Map();
   _writtenTables = [];
   _ast = openGroups(ast);
+  _source = opts.source ?? null;
+  _declared = undefined;
   _rowsSaid = new WeakMap();
   _listingOfCell = new WeakMap();
   _listingChunks = null;

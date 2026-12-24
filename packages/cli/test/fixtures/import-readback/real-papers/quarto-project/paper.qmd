@@ -1,5 +1,4 @@
 ---
-title: "Thermal decay of coffee in insulated cups"
 subtitle: "A field study SUBQ1"
 author:
   - name: Ada Quill
@@ -16,7 +15,6 @@ date: 2026-03-14
 abstract: |
   We measured how fast coffee cools in **four** cup types. ABSQ1
 keywords: [heat transfer KWQ1, insulation]
-bibliography: refs.bib
 number-sections: true
 toc: true
 lang: en-GB

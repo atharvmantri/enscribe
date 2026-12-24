@@ -56,6 +56,13 @@ A **margin note** is a note positioned in the margin — one note type, three po
 
 The margin column (`.enscribe-layout--margin`) is shared by the document-level `note-position=margin` projection (every note) and per-note margin notes; a document establishes it whenever `applySidenotes` relocated at least one note into the column. Its CSS is injected only then, so a non-margin document is byte-identical.
 
+**Beside a contents sidebar.** An article with its contents beside the text (`toc-location=left` or `right`, `toc-and-numbering.md`) and notes in the margin has three columns above the breakpoint. The notes stand to the right of the text, next to it, on either side the contents are; the contents stand at the page's edge on the side the author chose:
+
+- `toc-location=left`: contents, text, notes;
+- `toc-location=right`: text, notes, contents.
+
+A note belongs beside the line that marks it, and a reader does not read the contents alongside the text, so the notes keep their place and the contents move. Each part takes its column by what it is (the contents, the text), not by where it stands in the page's HTML: the layout writes a right-hand listing after the text and a left-hand one before it. A book has no contents sidebar (its chapter rail takes that role), and lays out its margin notes on its own (`book-navigation.md`).
+
 ## Deferred
 
 - Precise JS top-alignment of each margin note to its marker.

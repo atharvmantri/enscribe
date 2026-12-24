@@ -47,6 +47,21 @@ export function parseCsv(text, { hasHeaders }) {
 }
 
 /**
+ * One CSV field, written so that the reader above (parseCsv) reads it back as it was: quoted when it holds a comma, a
+ * quote, a line break of either kind (the reader ends a row at each), or a space at its start or end (which the reader
+ * trims), its quotes doubled (RFC 4180). The one writer of a CSV field beside its reader: the comparison page's
+ * generator asks it (scripts/gen-comparison.mjs). (No quote stands inside a regular expression here: the shipped-import
+ * check reads quotes, not regular expressions, when it takes out the comments.)
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function csvField(value) {
+  const s = String(value ?? '');
+  const quoted = /[,\n\r]/.test(s) || s.includes('"') || s.trim() !== s;
+  return quoted ? '"' + s.split('"').join('""') + '"' : s;
+}
+
+/**
  * Read TSV text into {headers, rows}: as parseCsv, with a tab between values.
  *
  * @param {string} text

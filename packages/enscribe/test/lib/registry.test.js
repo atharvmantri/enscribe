@@ -218,16 +218,18 @@ export function run() {
   {
     const collisions = [];
     const reg = createRegistry({ onCollision: (c) => collisions.push(c) });
-    const pos = (line) => ({ start: { line, column: 1 }, end: { line, column: 20 } });
+    // Each entry is registered with the tree node it is about; the entry keeps the node's position.
+    const at = (line) => ({ type: 'element', position: { start: { line, column: 1 }, end: { line, column: 20 } } });
 
     // A colon id colliding ACROSS types (the label index is cross-type).
-    reg.assign('figure', 'fig:results', { position: pos(5) });
-    reg.assign('table', 'fig:results', { position: pos(9) });
+    const second = at(9);
+    reg.assign('figure', 'fig:results', { node: at(5) });
+    reg.assign('table', 'fig:results', { node: second });
     assert.equal(collisions.length, 1, 'one collision per duplicate');
     assert.equal(collisions[0].id, 'fig:results');
     assert.equal(collisions[0].prior.type, 'figure', 'the evicted entry rides the callback');
-    assert.equal(collisions[0].prior.position.start.line, 5, 'first origin position carried');
-    assert.equal(collisions[0].position.start.line, 9, 'new origin position carried');
+    assert.equal(collisions[0].prior.position?.start.line, 5, 'first origin position carried');
+    assert.equal(collisions[0].node, second, 'the new declaration\'s node rides the callback');
     assert.equal(reg.findByLabel('fig:results').type, 'table', 'last-wins unchanged');
 
     // A plain id colliding WITHIN its type (notes).
@@ -248,15 +250,20 @@ export function run() {
   // ── #403: ensureRegistry wires the sink to file.message with both origins ────
   {
     const messages = [];
-    const file = { data: {}, message: (reason, _pos, origin) => messages.push({ reason, origin }) };
+    const file = { data: {}, message: (reason, place, origin) => messages.push({ reason, place, origin }) };
     const reg = ensureRegistry(file);
-    reg.assign('figure', 'fig:dup', { position: { start: { line: 3, column: 1 } } });
-    reg.assign('figure', 'fig:dup', { position: { start: { line: 8, column: 1 } } });
+    const second = { type: 'element', position: { start: { line: 8, column: 1 } } };
+    reg.assign('figure', 'fig:dup', { node: { type: 'element', position: { start: { line: 3, column: 1 } } } });
+    reg.assign('figure', 'fig:dup', { node: second });
     assert.equal(messages.length, 1);
+    // The message is about the second declaration's node, as every step's message names the node it is about
+    // (ehtml-spelling.md, "Messages"): VFile then gives the message that node's place and keeps the node, so the
+    // command line names its line and the library in a browser finds its element.
+    assert.equal(messages[0].place, second, 'the message is given the second declaration\'s node');
     assert.ok(messages[0].reason.includes('duplicate id "#fig:dup"'), 'names the id');
     assert.ok(messages[0].reason.includes('first declared at 3:1'), 'names the first origin');
     assert.ok(messages[0].reason.includes('the last declaration wins'), 'states the rule');
     assert.equal(messages[0].origin, 'registry:duplicate-id', 'seam kind');
-    console.log('PASS: registry (#403) — ensureRegistry sink → file.message with both origins');
+    console.log('PASS: registry (#403) — ensureRegistry sink → file.message with both origins, about the second declaration\'s node');
   }
 }

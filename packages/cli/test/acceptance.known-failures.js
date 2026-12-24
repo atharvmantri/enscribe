@@ -26,7 +26,7 @@ export const FAULTS = {
 export const SAID = {
   // An author's affiliations, given in a map; the picture's `fig-alt`, among the image's attributes (#693 reads it); a
   // passage for print only.
-  'packages/cli/test/fixtures/import-readback/real-papers/quarto/paper.qmd': { AFFQ1: 'meta-author-map', AFFQ2: 'meta-author-map', ALTQ1: 'figure-image-attributes', PVQ1: 'quarto-passage-left-out' },
+  'packages/cli/test/fixtures/import-readback/real-papers/quarto-project/paper.qmd': { AFFQ1: 'meta-author-map', AFFQ2: 'meta-author-map', ALTQ1: 'figure-image-attributes', PVQ1: 'quarto-passage-left-out' },
   // The caption of an environment Enscribe does not read (`algorithm`).
   'packages/cli/test/fixtures/import-readback/real-papers/latex/paper.tex': { ALL1: 'latex-skipped-environment' },
   // A figure's short caption, for a list of figures.
