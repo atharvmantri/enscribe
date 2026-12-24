@@ -177,10 +177,10 @@ and the date. The commit log is the record of every change.
 - A value after `=` can begin with `-`, `+` or `@` without quotes, as in `href=-notes.pdf`. Before, the link or the
   picture was lost and nothing was said.
 - A heading written `<# … #>` can hold mathematics, code or another tag in its title. Before, it showed a tag error.
-- The docs site's menu has five items: Home, Usage, Import and Export, Try It! and About. Its pages' addresses
+- The docs site's menu is regrouped into Home, Usage, Import and Export, Try It! and About. Its pages' addresses
   moved with it, as every website's do: Design is at `about/design/`, and the Authoring Guide, Writing in HTML,
-  Theming and both vocabularies are under `usage/`. Before, the bar had nine items, and those pages stood at the
-  site's top or under `reference/`.
+  Theming and both vocabularies are under `usage/`. Before, most of those pages stood alone in the bar, at the
+  site's top, and the vocabularies under `reference/`.
 - The first line of a Markdown code fence is read like the opening of a code tag: after the language it can take an
   id, classes and settings (```` ```python #code:a ````). Before, only the language was read. Words it cannot read are
   named in the run, and the code still shows. A code block written `` <``` python | `` with its code on the next line
