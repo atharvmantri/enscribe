@@ -20,12 +20,8 @@ process.stdout.on('error', (e) => {
 process.stderr.on('error', (e) => { if (e?.code !== 'EPIPE') process.exitCode = 1; });
 
 // #133: run() returns a Promise only for `render` with URL <library src> sources
-// (which need an async fetch); otherwise it is a synchronous exit code.
+// (which need an async fetch); otherwise it is a synchronous exit code. On either path run() says an
+// error that stops the command itself, a refusal or a fault, and gives 1 (#918).
 const result = run(process.argv.slice(2));
-if (result && typeof result.then === 'function') {
-  result
-    .then((code) => { process.exitCode = code; })
-    .catch((e) => { process.stderr.write(`enscribe: ${e?.message ?? e}\n`); process.exitCode = 1; });
-} else {
-  process.exitCode = result;
-}
+if (result && typeof result.then === 'function') result.then((code) => { process.exitCode = code; });
+else process.exitCode = result;

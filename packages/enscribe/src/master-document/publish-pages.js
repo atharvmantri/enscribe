@@ -41,6 +41,7 @@ import { ENSCRIBE_SITE_PLACES } from '../core/file-data-keys.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
 import { isEnscribeTag } from '../interpreter/lib/ast-helpers.js';
 import { makeTag } from '../core/tag.js';
+import { Refusal } from '../core/refusal.js';
 import {
   collectBookParts,
   assignSlugStems,
@@ -365,7 +366,9 @@ export function prepareBook(numbered, file, addresses) {
   bookNav.margin = isMarginBook(numbered, file);   // #467 — drives composeBookBody's --margin class + the extraCss MARGIN_CSS
   const bookTitle = bookTitleOf(bookEl);
   const parts = collectBookParts(bookEl);
-  if (parts.length === 0) throw new Error('publishBookPages: the book has no chapters');
+  // A book with no chapters gives separate pages nothing to cut it into: the author can add one, or build it as
+  // one page (#918). (Every caller checks first that the document is a book, so the throw above stays a fault.)
+  if (parts.length === 0) throw new Refusal('publishBookPages: the book has no chapters');
 
   computeSlugs(parts, addresses);
   tellListedAddresses(file, parts, bookNav);
