@@ -15,9 +15,10 @@ and the date. The commit log is the record of every change.
 - `<$ … $>` and `<$$ … $$>` take no settings: everything between the two signs is the formula, a `|` included, so
   `<$ |x| $>` shows |x|. A label, a class, a flag or an environment word is written in the tag:
   `<display-math #eq:mass>` … `</display-math>`, `<math align>` … `</math>`, `<inline-math .key>` … `</inline-math>`.
-  A sign written with settings, such as `<$$ #eq:mass | E = mc^2 $$>`, now shows KaTeX's red error in its place, and
-  a reference to its label is reported as not found. `lift`, `lower` and `enscribe import` write a math tag that has
-  settings as the named tag.
+  A sign written with settings now reads them as part of its formula, and nothing warns of it:
+  `<$$ #eq:mass | E = mc^2 $$>` shows KaTeX's red error in its place, and a reference to its label is reported as not
+  found; `<$$ -numbered | a = b $$>` and `<$ .key | x $>` show the words as part of the formula. `lift`, `lower` and
+  `enscribe import` write a math tag that has settings as the named tag.
 - The registry's `assign()` (`@enscribejs/enscribe/core/registry.js`) takes the tree node an entry is about,
   `{ node }`, in place of `{ position }`, and the entry keeps that node's position; `onCollision` is given `node` in
   place of `position`. A call that still gives `{ position }` gets no error, but its entry has no position, and the

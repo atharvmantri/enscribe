@@ -84,8 +84,9 @@ Options:
 
 Notes:
   - Markdown math and inline code, and the math and code sigils, come out in
-    their sigil forms (<$ … $>, <\$\$ … \$\$>, <\` … \`>, <\`\`\` … \`\`\`>) — the
-    only forms that preserve verbatim content.
+    their sigil forms (<$ … $>, <\$\$ … \$\$>, <\` … \`>, <\`\`\` … \`\`\`>). A math
+    sign takes no settings, so mathematics with a label, a class, a flag or an
+    environment word comes out as its named tag (<display-math #eq:x> …).
   - A Markdown fenced code block and a thematic break (---) are written back
     as Markdown.
   - Lists are written as <list> with <li> items.

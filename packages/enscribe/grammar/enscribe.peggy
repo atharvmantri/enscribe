@@ -237,9 +237,10 @@ EnscribeConstruct
 // ─── Sigil tags ────────────────────────────────────────────────────────────
 //
 // Each sigil level is a separate rule (longest first, so ### is tried before
-// ## and ## before #). Two alternatives per level:
+// ## and ## before #). Two alternatives per heading and code level:
 //   1. With `|` — Attributes rule parses attrs, then content follows
 //   2. Without `|` — entire body is prose content, no attribute parsing
+// One per math level: a math sign takes no settings (#482), so its whole body is the formula.
 //
 // Hash sigil bodies are prose, read by the named-tag content rule: HashSigilBodyItem1/2/3.
 // Dollar and backtick sigil bodies are opaque (no escape processing).
