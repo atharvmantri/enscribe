@@ -232,6 +232,28 @@ function mathSettingsNeverInASign() {
   return MATH_NAMED_FORMS.length;
 }
 
+// A math tag with settings is written in its named tag (#482), which pipe content does not read whole when it spans
+// lines (#812). So the tag around it must be written in a form that holds it, as around any text written as it
+// stands: a note holding a labelled display, or a labelled formula, keeps it in every target.
+function mathWithSettingsKeepsItsPlace() {
+  const cases = [
+    { source: '<note>\nFirst.\n\n<display-math #eq:a>\nx > 1\ny = 2\n</display-math>\n</note>\n', tag: 'display-math', id: 'eq:a', holds: 'x > 1' },
+    { source: 'Para one.\n\n<note>\nFirst.\n\n<display-math #eq:a>\nx > 1\ny = 2\n</display-math>\n</note>\n', tag: 'display-math', id: 'eq:a', holds: 'x > 1' },
+    { source: 'A claim<note>see <inline-math #m>a >\nb</inline-math> here</note> and more.\n', tag: 'inline-math', id: 'm', holds: 'a >' },
+  ];
+  for (const { source, tag, id, holds } of cases) {
+    const before = findTag(findTag(liftToCanonicalMdast(source), 'note'), tag);
+    assert.ok(before?.id === id && before.content.includes(holds), `${JSON.stringify(source)} parses to a note holding the <${tag} #${id}> (the premise of this test)`);
+    for (const target of TARGETS) {
+      const written = serializeCanonical(liftToCanonicalMdast(source), { target });
+      const after = findTag(findTag(liftToCanonicalMdast(written), 'note'), tag);
+      assert.ok(after?.id === id && after.content === before.content,
+        `the note keeps its <${tag} #${id}> and all its formula (target ${target}): ${JSON.stringify(written)}`);
+    }
+  }
+  return cases.length;
+}
+
 function rawContentWithPipeSurvives() {
   let sigils = 0;
   for (const [tagname, sigil] of Object.entries(TAGNAME_TO_SIGIL)) {
@@ -1033,6 +1055,8 @@ export function run_tests() {
   console.log(`PASS: a bracketed-list positional reads back item for item, in every form (${listItems} items)`);
   citeInteriorsSurvive();
   console.log('PASS: a <cite> interior survives, parsed or importer-built');
+  const kept = mathWithSettingsKeepsItsPlace();
+  console.log(`PASS: a note keeps a math tag with settings, in every target (${kept} cases × 3 targets)`);
   const mathForms = mathSettingsNeverInASign();
   console.log(`PASS: a math tag's settings are never written in its sign (${mathForms} tags × 3 targets)`);
   const sigils = rawContentWithPipeSurvives();
