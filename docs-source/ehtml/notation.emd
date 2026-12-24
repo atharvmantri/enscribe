@@ -15,7 +15,7 @@ Foreign formal-language content a DSL owns — mathematics and code, embedded wh
 
 Produced by: canonical <`<code>`>.
 
-In HTML: <`<emd-code>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-code>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -73,7 +73,7 @@ but supports attributes.>
 
 Produced by: canonical <`<code-block>`>; markdown <inline-code>```</inline-code> or <`~~~`> on lines of their own, with or without a language.
 
-In HTML: <`<emd-code-block>`>. Its flags and settings are attributes of the same names. A bare word is the attribute <`language`>.
+In HTML: <`<emd-code-block>`>. Its settings are attributes of the same names. The shorthand's bare word is the attribute <`language`>.
 
 <## Examples ##>
 
@@ -162,7 +162,7 @@ extraction.>
 
 Produced by: canonical <`<display-math>`>; markdown <`$$`> on lines of their own, the formula between.
 
-In HTML: <`<emd-display-math>`>. Its flags and settings are attributes of the same names. A bare word is the attribute <`environment`>.
+In HTML: <`<emd-display-math>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. The shorthand's bare word is the attribute <`environment`>.
 
 <## Examples ##>
 
@@ -326,7 +326,7 @@ in new documents.>
 
 Produced by: canonical <`<inline-code>`>; markdown <inline-code>`code`</inline-code>, or <inline-code>``a ` b``</inline-code> for code that holds a backtick.
 
-In HTML: <`<code>`>. A bare word is the attribute <`language`>.
+In HTML: <`<code>`>. The shorthand's bare word is the attribute <`language`>.
 
 <## Examples ##>
 

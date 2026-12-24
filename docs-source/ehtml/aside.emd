@@ -18,7 +18,7 @@ The author steps aside in their own secondary voice — notes, boxed asides, and
 
 Produced by: canonical <`<aside>`>.
 
-In HTML: <`<emd-aside>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-aside>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its title and caption are child tags, <`<emd-title>`> and <`<emd-caption>`>.
 
 <## Examples ##>
 
@@ -70,7 +70,7 @@ It can contain multiple paragraphs and other content like
 
 Produced by: canonical <`<details>`>.
 
-In HTML: <`<details>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<details>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -139,7 +139,7 @@ In HTML: <`<emd-endnotes>`>. Enscribe makes what it holds.
 
 Produced by: canonical <`<note>`>.
 
-In HTML: <`<emd-note>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-note>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -196,7 +196,7 @@ A definition<note position=margin | A margin note.>.
 
 Produced by: canonical <`<note-list>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-summary | <`<summary>`> #>
 

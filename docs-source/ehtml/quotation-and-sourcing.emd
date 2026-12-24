@@ -19,7 +19,7 @@ Others’ words, and pointers at sources — quotation, citation, cross-referenc
 
 Produced by: canonical <`<a>`>; markdown <`https://example.com`>, <`www.example.com`> or <`me@example.com`> in a sentence.
 
-In HTML: <`<a>`>. Its flags and settings are attributes of the same names. A bare word is the attribute <`href`>.
+In HTML: <`<a>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`download="false"`>. The shorthand's bare word is the attribute <`href`>.
 
 <## Examples ##>
 
@@ -135,7 +135,7 @@ the in-scope \<section #section-2\> the link targets.>
 
 Produced by: canonical <`<bib-entry>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-bibliography | <`<bibliography>`> #>
 
@@ -153,7 +153,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<bibliography>`>.
 
-In HTML: <`<emd-bibliography>`>. Enscribe makes what it holds. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-bibliography>`>. Enscribe makes what it holds. Its settings are attributes of the same names.
 
 <# #eh-blockquote | <`<blockquote>`> #>
 
@@ -170,7 +170,7 @@ In HTML: <`<emd-bibliography>`>. Enscribe makes what it holds. Its flags and set
 
 Produced by: canonical <`<blockquote>`>.
 
-In HTML: <`<blockquote>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<blockquote>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -243,7 +243,7 @@ the same eHTML output.>
 
 Produced by: canonical <`<cite>`>.
 
-In HTML: <`<emd-cite>`>. Its flags and settings are attributes of the same names. What the shorthand writes after the tag's name is the tag's words.
+In HTML: <`<emd-cite>`>. Its settings are attributes of the same names. Its citation items are the tag's words, between its opening and closing tags.
 
 <## Examples ##>
 
@@ -397,7 +397,7 @@ DESIGN.md §"Apparatus-tag positioning").>
 
 Produced by: canonical <`<q>`>.
 
-In HTML: <`<q>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<q>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -439,7 +439,7 @@ The phrase <q cite=https://example.com | to be or not to be> is iconic.
 
 Produced by: canonical <`<xref>`>.
 
-In HTML: <`<emd-xref>`>. Its flags and settings are attributes of the same names. The id the reference points to is the attribute <`target`>.
+In HTML: <`<emd-xref>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`link="false"`>. The id the reference points to is the attribute <`target`>.
 
 <## Examples ##>
 

@@ -14,7 +14,7 @@ Marks the author places on their own words — emphasis and the small typographi
 
 Produced by: canonical <`<abbr>`>.
 
-In HTML: <`<abbr>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<abbr>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -54,7 +54,7 @@ has already been introduced earlier in the document.>
 
 Produced by: canonical <`<b>`>; markdown <`**bold**`> or <`__bold__`>.
 
-In HTML: <`<b>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<b>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -132,7 +132,7 @@ tag. \<em\> is reached only by the explicit form.>
 
 Produced by: canonical <`<i>`>; markdown <`*slanted*`> or <`_slanted_`>.
 
-In HTML: <`<i>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<i>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -213,7 +213,7 @@ individual keys, both monospace.>
 
 Produced by: canonical <`<lost>`>.
 
-In HTML: <`<emd-lost>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-lost>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -269,7 +269,7 @@ display artifact); \<output\> is the result of a computation
 
 Produced by: canonical <`<s>`>; markdown <`~~struck~~`>.
 
-In HTML: <`<s>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<s>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -495,7 +495,7 @@ prose, without re-asserting the introduction.>
 
 Produced by: canonical <`<u>`>.
 
-In HTML: <`<u>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<u>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 

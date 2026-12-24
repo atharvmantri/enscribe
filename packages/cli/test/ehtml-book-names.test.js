@@ -1,20 +1,26 @@
-// Each element's section in the eHTML Vocabulary says how the element is written in HTML (notes/specs/
-// documentation.md, rule 10; #933): one paragraph "In HTML". An element with an HTML name (`html_name`) names it;
-// says, when it has flags or settings, that they are attributes of the same names; names the attribute a bare word
-// is (the `name` in `positional`) and the attribute a reference's key is (`html_key`); says, for
-// `html_words: arguments`, that the words after the tag's name are the tag's words, and, for a list an author places
-// (`authoring: generated`), that Enscribe makes what it holds; and names the tags of its kinds
-// (`shorthand_expansions`). An element with none says it is not written. The facts are read from the vocabulary here
-// too, and each is looked for in the paragraph the page shows.
+// Each element's section in the eHTML Vocabulary has a paragraph "In HTML" that says how the element is written in
+// HTML (notes/specs/documentation.md, rule 10, says what it holds; #933). The test holds it two ways:
+//   - to the vocabulary: each fact of the entry the rule names is in the paragraph, and a sentence whose field the
+//     entry does not set is not;
+//   - to the reader of HTML documents: each claim the paragraph makes about an attribute, a child tag or a kind is
+//     written in HTML and read back with `readHtmlDocument`, which must give what the shorthand gives.
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { liftToCanonicalMdast } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, readHtmlDocument } from '@enscribejs/enscribe';
 import { VOCABULARY } from '@enscribejs/ehtml';
+import { rootNames } from '../../enscribe/src/elements/read-elements.js';
 
 const PAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'docs-source', 'ehtml');
+
+// What the reader does not yet read back as the paragraph says, each with its issue. One that the reader starts to
+// read back fails the test, so the line goes with the fix.
+const KNOWN = new Map([
+  ['p type', 948],        // a paragraph written in HTML loses its settings
+  ['svg viewBox', 949],   // HTML gives the reader the name in lower case
+]);
 
 /** The plain text of a node: its text, and the words of the codes in it. */
 function textOf(node) {
@@ -45,51 +51,137 @@ function inHtmlLines() {
   return sections;
 }
 
+/** The first tag the reader makes for `name` of a document holding `html` in the root `root`, or null. */
+function readBack(html, name, root = 'emd-article') {
+  let found = null;
+  (function walk(node) {
+    if (found) return;
+    if (node.type === 'enscribeTag' && node.tagname === name) { found = node; return; }
+    for (const child of node.children ?? []) walk(child);
+    if (Array.isArray(node.content)) for (const child of node.content) walk(child);
+  })(readHtmlDocument(`<${root}>${html}</${root}>`).tree);
+  return found;
+}
+
+/** Whether a tag holds, at any depth, a tag named `name`: among its children, or its parts (a tag whose words are kept
+ *  holds its caption and title there, read-elements.js, `readKept`). */
+function holds(node, name) {
+  const kids = [...(node.children ?? []), ...(Array.isArray(node.content) ? node.content : []), ...(node.parts ?? [])];
+  return kids.some((k) => (k.type === 'enscribeTag' && k.tagname === name) || holds(k, name));
+}
+
+const listOf = (words) => words.split(/, | and | or /);
+
 export function run_tests() {
   const sections = inHtmlLines();
   const faults = [];
-  let named = 0;
+  const lost = new Set();
+  let held = 0;
   for (const [name, entry] of Object.entries(VOCABULARY)) {
     // An element is a name that is its own file's name; a second name for it (`quote`, `figure`) has no section.
     if (basename(entry._sourceFile ?? '', '.md') !== name) continue;
     const lines = sections.get(name);
     if (!lines) { faults.push(`<${name}> has no section in the eHTML Vocabulary`); continue; }
-    if (lines.length !== 1) { faults.push(`<${name}>: ${lines.length} "In HTML" lines`); continue; }
+    if (lines.length !== 1) { faults.push(`<${name}>: ${lines.length} "In HTML" paragraphs`); continue; }
     const [line] = lines;
-    // An element with no HTML name is one Enscribe makes and no author writes (packages/ehtml/SPEC.md, "The name an
-    // author writes in HTML"; its own test holds each element an author writes to having one).
-    if (!entry.html_name) {
-      if (!/not written/.test(line)) {
-        faults.push(`<${name}> (no HTML name) does not say it is not written: ${JSON.stringify(line)}`);
-      }
-      continue;
-    }
-    if (/not written/.test(line)) {
-      faults.push(`<${name}> has the HTML name ${entry.html_name} and says it is not written`);
-    }
-    const want = [`<${entry.html_name}>`];
+    const fault = (what) => faults.push(`<${name}>: ${what}, in ${JSON.stringify(line)}`);
+    // `text` is in the paragraph exactly when the entry sets the field (`marker` names the sentence when it is not).
+    const says = (set, text, marker = text) => {
+      if (set && !line.includes(text)) fault(`it does not say ${JSON.stringify(text)}`);
+      if (!set && line.includes(marker)) fault(`it says ${JSON.stringify(marker)}, which the entry does not set`);
+    };
+
+    // ── To the vocabulary ──
+    says(!entry.html_name, 'an author does not write it');
+    if (!entry.html_name) { held++; continue; }
+    says(true, `In HTML: <${entry.html_name}>.`);
+    says(Boolean(entry.html_name_whole), `it is written <${entry.html_name_whole}>.`, 'Where HTML would end it');
+    says(entry.authoring === 'generated', 'Enscribe makes what it holds');
+    says(entry.html_words === 'arguments', "Its citation items are the tag's words");
     const attrs = entry.enscribe_attributes ?? {};
-    const hasSettings = Object.keys(attrs.booleans ?? {}).length + Object.keys(attrs.kwargs ?? {}).length > 0;
-    if (hasSettings) want.push('attributes of the same names');
-    else if (line.includes('flags and settings')) {
-      faults.push(`<${name}> has no flags or settings, and its line names them: ${JSON.stringify(line)}`);
+    const words = (attrs.positional ?? []).map((p) => p.name);
+    for (const w of words) says(true, `The shorthand's bare word is the attribute ${w}.`);
+    if (!words.length) says(false, '', "The shorthand's bare word");
+    const key = `The id the reference points to is the attribute ${entry.html_key}.`;
+    says(Boolean(entry.html_key), key, 'The id the reference');
+    const children = Object.entries(attrs.kwargs ?? {}).filter(([, d]) => d.role === 'content' && d.lifts_to_child);
+    for (const [, d] of children) says(true, `<${VOCABULARY[d.lifts_to_child].html_name}>`);
+    says(children.length > 0, 'child tag');
+    const flags = Object.keys(attrs.booleans ?? {});
+    says(flags.length > 0, `${flags[0]}="false"`, 'A flag that is off');
+    const kinds = (entry.shorthand_expansions ?? []).map((k) => [k, /^(\S+) (\S+)="([^"]*)"$/.exec(k.expands_to)])
+      .filter(([, m]) => m);
+    const named = kinds.filter(([k]) => k.html_name);
+    says(named.length > 0, `Its kinds have tags of their own: ${named.map(([k]) => `<${k.html_name}>`).join(', ')}.`,
+      'Its kinds have tags');
+    for (const [, m] of kinds.filter(([kind]) => !kind.html_name)) says(true, `<${entry.html_name} ${m[2]}="${m[3]}">`);
+
+    // ── To the reader ──
+    const claimedWords = [...line.matchAll(/The shorthand's bare word is the attribute (\S+)\./g)].map((m) => m[1]);
+    const claimedKey = /The id the reference points to is the attribute (\S+)\./.exec(line)?.[1];
+    const childSentence = /(?:^|\. )Its ([^.]+?) (?:is a child tag|are child tags)/.exec(line);
+    const claimedChildren = childSentence ? listOf(childSentence[1]) : [];
+    const rootSays = /Its (\S+) is not an attribute: the document's root tag says it, (.+?)\./.exec(line);
+    const sameNames = /Its (?:flags|settings|flags and settings) are attributes of the same names\./.test(line);
+    claimedWords.forEach((w, i) => {
+      if (readBack(`<${entry.html_name} ${w}="w1">x</${entry.html_name}>`, name)?.positional?.[i] !== 'w1') {
+        fault(`the reader does not read ${w}="w1" as its bare word`);
+      }
+    });
+    if (claimedKey) {
+      const tag = readBack(`<${entry.html_name} ${claimedKey}="a:b"></${entry.html_name}>`, name);
+      if (tag?.atRefs?.[0] !== 'a:b') fault(`the reader does not read ${claimedKey}="a:b" as the reference's key`);
     }
-    for (const p of attrs.positional ?? []) if (p?.name) want.push(`attribute ${p.name}`);
-    if (entry.html_key) want.push(`attribute ${entry.html_key}`);
-    if (entry.html_words === 'arguments') want.push("the tag's words");
-    if (entry.authoring === 'generated') want.push('Enscribe makes what it holds');
-    const kinds = (entry.shorthand_expansions ?? []).filter((k) => k?.html_name);
-    if (kinds.length) want.push(`own: ${kinds.map((k) => `<${k.html_name}>`).join(', ')}.`);
-    if (kinds.length) want.push(`<${entry.html_name} ${kinds[0].expands_to.split(' ').slice(1).join(' ')}>`);
-    const missing = want.filter((w) => !line.includes(w));
-    if (missing.length) {
-      const said = missing.map((m) => JSON.stringify(m)).join(', ');
-      faults.push(`<${name}>: the line ${JSON.stringify(line)} does not say ${said}`);
-    } else named++;
+    for (const c of claimedChildren) {
+      const child = VOCABULARY[c]?.html_name;
+      const tag = child && readBack(`<${entry.html_name}><${child}>W</${child}>x</${entry.html_name}>`, name);
+      if (!tag || !holds(tag, c)) fault(`the reader does not read <${child}> inside it as its ${c}`);
+    }
+    if (rootSays) {
+      const namedRoots = new Set(listOf(rootSays[2]));
+      const roots = rootNames().map((r) => `<${r}>`);
+      if (namedRoots.size !== roots.length || roots.some((r) => !namedRoots.has(r))) {
+        fault('the roots it names are not the reader\'s');
+      }
+      for (const root of rootNames()) {
+        const tag = readBack(`<${entry.html_name} ${rootSays[1]}="zzz"></${entry.html_name}>`, name, root);
+        if (!tag || tag.kwargs?.[rootSays[1]] === 'zzz') fault(`in <${root}>, the reader keeps ${rootSays[1]}="zzz"`);
+      }
+    }
+    // Every other setting and flag keeps its name: written with it, it reads back under it.
+    const other = [...Object.keys(attrs.kwargs ?? {}), ...flags].filter((k) => !claimedWords.includes(k)
+      && k !== claimedKey && !children.some(([c]) => c === k) && k !== rootSays?.[1]);
+    if (other.length && !sameNames) fault(`it does not say that ${other.join(', ')} keep their names`);
+    if (!other.length && sameNames) fault('it says settings keep their names, and the entry has none left');
+    for (const k of other) {
+      const flag = flags.includes(k);
+      const tag = readBack(`<${entry.html_name} ${k}="${flag ? 'false' : 'v1'}">x</${entry.html_name}>`, name);
+      const ok = flag ? tag?.booleans?.[k] === false : tag?.kwargs?.[k] === 'v1';
+      if (!ok) lost.add(`${name} ${k}`);
+    }
+    for (const [k, m] of kinds) {
+      const html = k.html_name ? `<${k.html_name}><emd-title>T</emd-title><p>x</p></${k.html_name}>`
+        : `<${entry.html_name} ${m[2]}="${m[3]}"><emd-title>T</emd-title><p>x</p></${entry.html_name}>`;
+      if (readBack(html, m[1], 'emd-book')?.kwargs?.[m[2]] !== m[3]) {
+        fault(`the reader does not read ${html} as ${k.expands_to}`);
+      }
+    }
+    if (entry.html_words === 'arguments') {
+      const tag = readBack(`<p>See <${entry.html_name}>@lee2020, p. 4</${entry.html_name}>.</p>`, name);
+      if (tag?.atRefs?.[0] !== 'lee2020') fault('the reader does not read the tag\'s words as its citation items');
+    }
+    held++;
+  }
+  for (const k of lost) {
+    const [element, setting] = k.split(' ');
+    if (!KNOWN.has(k)) faults.push(`<${element}>: the reader does not read ${setting} back under its name`);
+  }
+  for (const [k, issue] of KNOWN) {
+    if (!lost.has(k)) faults.push(`${k} (#${issue}) now reads back: take it off the list of known failures`);
   }
   assert.ok(sections.size > 50, `the eHTML pages' element sections are found: ${sections.size}`);
   assert.deepEqual(faults, []);
-  console.log(`PASS: ehtml-book-names — each of the ${named} elements with an HTML name says it in the eHTML `
-    + "Vocabulary, with the attributes its bare word and its reference's key are and the tags of its kinds, from its "
-    + 'vocabulary entry; each element with none says it is not written');
+  console.log(`PASS: ehtml-book-names — the paragraph "In HTML" of each of the ${held} elements in the eHTML `
+    + 'Vocabulary says each fact its entry sets and no other, and the reader of HTML reads each claim back '
+    + `(${KNOWN.size} known failures, each with its issue)`);
 }

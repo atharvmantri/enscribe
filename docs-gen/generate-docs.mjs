@@ -59,6 +59,7 @@ import { readmeOfRepository } from './readme-words.mjs';
 import { rewriteSource } from '../packages/cli/src/cli.js';
 import { buildDocumentPipeline } from '../packages/cli/src/render-document.js';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
+import { rootNames } from '../packages/enscribe/src/elements/read-elements.js';
 import { VFile } from 'vfile';
 import { readFileSync } from 'node:fs';
 import { writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
@@ -754,34 +755,61 @@ function ehtmlSection(name) {
   return out;
 }
 
-// How an element is written in HTML, read from its vocabulary entry (documentation.md, rule 10; packages/ehtml/SPEC.md,
-// "The name an author writes in HTML" and "What an attribute or a tag's words hold in HTML"; #933), one fact a
-// sentence. An element with no HTML name (`html_name`) is one Enscribe makes and no author writes, and says so. Any
-// other says its tag; that Enscribe makes what it holds, for a list an author places (`authoring: generated`); when it
-// has flags or settings, that they are attributes of the same names; the attribute a bare word is; the attribute the
-// id a reference points to is; that a citation's items are the tag's words; and the tags of its kinds
-// (`shorthand_expansions`, a book part's), with what the first means.
+// How an element is written in HTML: the paragraph "In HTML" of its section, one fact a sentence, read from its
+// vocabulary entry (documentation.md, rule 10, states the rule; #933).
 function inHtmlLine(el) {
-  if (!el.html_name) return 'In HTML: not written. Enscribe makes it on the page.';
+  if (!el.html_name) return 'In HTML: an author does not write it. Enscribe makes it.';
   const attrs = el.enscribe_attributes ?? {};
+  const words = (attrs.positional ?? []).map((p) => p.name);
+  // A caption, a title or a name is always a child tag in HTML (ehtml-spelling.md, "What a tag carries"): the
+  // settings the engine calls content (CONTENT_ATTRIBUTES' rule, `role: content` with `lifts_to_child`).
+  const children = Object.entries(attrs.kwargs ?? {}).filter(([, d]) => d.role === 'content' && d.lifts_to_child);
+  // The document's root tag says what `type=` on `<meta>` says in the shorthand (ehtml-spelling.md, "A document").
+  const rootSays = el === VOCABULARY.meta ? 'type' : null;
+  const settings = Object.keys(attrs.kwargs ?? {}).filter((k) => !words.includes(k) && k !== el.html_key
+    && k !== rootSays && !children.some(([c]) => c === k));
+  const flags = Object.keys(attrs.booleans ?? {});
   const said = [`In HTML: ${code('<' + el.html_name + '>')}.`];
+  if (el.html_name_whole) {
+    said.push(`Where HTML would end it before its closing tag, it is written ${code('<' + el.html_name_whole + '>')}.`);
+  }
   if (el.authoring === 'generated') said.push('Enscribe makes what it holds.');
-  const hasSettings = Object.keys(attrs.booleans ?? {}).length + Object.keys(attrs.kwargs ?? {}).length > 0;
-  if (hasSettings) said.push('Its flags and settings are attributes of the same names.');
-  for (const p of attrs.positional ?? []) if (p?.name) said.push(`A bare word is the attribute ${code(p.name)}.`);
+  const nouns = [flags.length && 'flags', settings.length && 'settings'].filter(Boolean);
+  if (nouns.length) said.push(`Its ${nouns.join(' and ')} are attributes of the same names.`);
+  if (flags.length) said.push(`A flag that is off has the value false: ${code(flags[0] + '="false"')}.`);
+  if (rootSays) {
+    const roots = orList(rootNames().map((n) => code('<' + n + '>')));
+    said.push(`Its ${code(rootSays)} is not an attribute: the document's root tag says it, ${roots}.`);
+  }
+  if (children.length) {
+    const tags = children.map(([, d]) => code('<' + VOCABULARY[d.lifts_to_child].html_name + '>'));
+    said.push(children.length === 1 ? `Its ${children[0][0]} is a child tag, ${tags[0]}.`
+      : `Its ${andList(children.map(([c]) => c))} are child tags, ${andList(tags)}.`);
+  }
+  for (const w of words) said.push(`The shorthand's bare word is the attribute ${code(w)}.`);
   if (el.html_key) said.push(`The id the reference points to is the attribute ${code(el.html_key)}.`);
-  if (el.html_words === 'arguments') said.push("What the shorthand writes after the tag's name is the tag's words.");
-  const kinds = (el.shorthand_expansions ?? []).filter((k) => k?.html_name);
-  if (kinds.length) {
-    said.push(`A kind has a tag of its own: ${kinds.map((k) => code('<' + k.html_name + '>')).join(', ')}.`);
-    // `expands_to` is the element's shorthand name and its settings (`book-part type="chapter"`): in HTML the name is
-    // the element's own, and the settings keep theirs.
-    const [first] = kinds;
-    const written = first.expands_to.replace(/^\S+/, el.html_name);
-    said.push(`${code('<' + first.html_name + '>')} means the same as ${code('<' + written + '>')}.`);
+  if (el.html_words === 'arguments') {
+    said.push("Its citation items are the tag's words, between its opening and closing tags.");
+  }
+  // A kind is an expansion that sets one setting, read as the reader reads it (read-elements.js, NAMES): the element,
+  // the setting, its value (`book-part type="chapter"`). Another expansion is a second name in the shorthand only.
+  const expansions = (el.shorthand_expansions ?? [])
+    .map((k) => ({ k, m: /^(\S+) (\S+)="([^"]*)"$/.exec(k.expands_to) })).filter(({ m }) => m);
+  const named = expansions.filter(({ k }) => k.html_name);
+  const unnamed = expansions.filter(({ k }) => !k.html_name);
+  const written = ({ m }) => code(`<${el.html_name} ${m[2]}="${m[3]}">`);
+  if (named.length) {
+    said.push(`Its kinds have tags of their own: ${named.map(({ k }) => code('<' + k.html_name + '>')).join(', ')}.`);
+    said.push(`${code('<' + named[0].k.html_name + '>')} means the same as ${written(named[0])}.`);
+  }
+  for (const u of unnamed) {
+    said.push(`The kind ${code(u.k.shorthand)} has no tag of its own: it is written ${written(u)}.`);
   }
   return said.join(' ');
 }
+
+const andList = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const orList = (xs) => (xs.length < 3 ? xs.join(' or ') : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
 
 // AUTHORING GUIDE section (lighter): role line + ONE example, no argument tables.
 function guideSection(name) {

@@ -15,7 +15,7 @@ The document’s skeleton — containers, regions, sections, the website page-se
 
 Produced by: canonical <`<article>`>.
 
-In HTML: <`<emd-article>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-article>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -108,7 +108,7 @@ article. \<article-front\> is omitted because there's no metadata.>
 
 Produced by: canonical <`<article-back>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-article-body | <`<article-body>`> #>
 
@@ -120,7 +120,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<article-body>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-article-front | <`<article-front>`> #>
 
@@ -132,7 +132,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<article-front>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book | <`<book>`> #>
 
@@ -149,7 +149,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<book>`>.
 
-In HTML: <`<emd-book>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-book>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -205,7 +205,7 @@ Content.
 
 Produced by: canonical <`<book-back>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book-body | <`<book-body>`> #>
 
@@ -217,7 +217,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<book-body>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book-front | <`<book-front>`> #>
 
@@ -229,7 +229,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<book-front>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book-part | <`<book-part>`> #>
 
@@ -249,7 +249,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<book-part>`>.
 
-In HTML: <`<emd-book-part>`>. Its flags and settings are attributes of the same names. A kind has a tag of its own: <`<emd-chapter>`>, <`<emd-part>`>, <`<emd-appendix>`>, <`<emd-preface>`>, <`<emd-foreword>`>, <`<emd-introduction>`>, <`<emd-conclusion>`>, <`<emd-dedication>`>, <`<emd-afterword>`>, <`<emd-colophon>`>. <`<emd-chapter>`> means the same as <`<emd-book-part type="chapter">`>.
+In HTML: <`<emd-book-part>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`listed="false"`>. Its kinds have tags of their own: <`<emd-chapter>`>, <`<emd-part>`>, <`<emd-appendix>`>, <`<emd-preface>`>, <`<emd-foreword>`>, <`<emd-introduction>`>, <`<emd-conclusion>`>, <`<emd-dedication>`>, <`<emd-afterword>`>, <`<emd-colophon>`>. <`<emd-chapter>`> means the same as <`<emd-book-part type="chapter">`>. The kind <`glossary`> has no tag of its own: it is written <`<emd-book-part type="glossary">`>.
 
 <## Examples ##>
 
@@ -313,7 +313,7 @@ title, and with number-sections on, its number is its heading.>
 
 Produced by: canonical <`<hr>`>.
 
-In HTML: <`<hr>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<hr>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -363,7 +363,7 @@ In HTML: <`<hr>`>. Its flags and settings are attributes of the same names.
 
 Produced by: canonical <`<item>`>.
 
-In HTML: <`<emd-item>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-item>`>. Its settings are attributes of the same names.
 
 <# #eh-nav | <`<nav>`> #>
 
@@ -391,7 +391,7 @@ In HTML: <`<emd-nav>`>.
 
 Produced by: canonical <`<nav-group>`>.
 
-In HTML: <`<emd-nav-group>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-nav-group>`>. Its settings are attributes of the same names.
 
 <# #eh-section | <`<section>`> #>
 
@@ -410,7 +410,7 @@ In HTML: <`<emd-nav-group>`>. Its flags and settings are attributes of the same 
 
 Produced by: canonical <`<section>`>; markdown <`# A heading`>.
 
-In HTML: <`<emd-section>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-section>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`listed="false"`>.
 
 <## Examples ##>
 
@@ -475,7 +475,7 @@ Sub-section content.
 
 Produced by: canonical <`<sub-section>`>; markdown <`## A smaller heading`>.
 
-In HTML: <`<emd-sub-section>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-sub-section>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`listed="false"`>.
 
 <## Examples ##>
 
@@ -530,7 +530,7 @@ Sub-section content.
 
 Produced by: canonical <`<sub-sub-section>`>; markdown <`### A third heading`>.
 
-In HTML: <`<emd-sub-sub-section>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-sub-sub-section>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`listed="false"`>.
 
 <## Examples ##>
 

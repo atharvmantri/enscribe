@@ -15,7 +15,7 @@ Statements about the work, not part of its discourse — titles, contributors, p
 
 Produced by: canonical <`<abstract>`>.
 
-In HTML: <`<emd-abstract>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-abstract>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -146,7 +146,7 @@ self-closing tag. JATS exporter generates the appropriate
 
 Produced by: canonical <`<article-subtitle>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-article-title | <`<article-title>`> #>
 
@@ -158,7 +158,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<article-title>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-author | <`<author>`> #>
 
@@ -178,7 +178,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<author>`>.
 
-In HTML: <`<emd-author>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-author>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -260,7 +260,7 @@ as \<contrib-group\>.>
 
 Produced by: canonical <`<book-part-subtitle>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book-part-title | <`<book-part-title>`> #>
 
@@ -272,7 +272,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<book-part-title>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book-subtitle | <`<book-subtitle>`> #>
 
@@ -284,7 +284,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<book-subtitle>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book-title | <`<book-title>`> #>
 
@@ -296,7 +296,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<book-title>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-config | <`<config>`> #>
 
@@ -312,7 +312,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<config>`>.
 
-In HTML: <`<emd-config>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-config>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -370,7 +370,7 @@ wins over both; the rule is in notes/specs/interpreter.md §3.7.>
 
 Produced by: canonical <`<date>`>.
 
-In HTML: <`<emd-date>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-date>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -443,7 +443,7 @@ machine readability and for predictable JATS export.>
 
 Produced by: canonical <`<editor>`>.
 
-In HTML: <`<emd-editor>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-editor>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -606,7 +606,7 @@ the render-mode lowering) project it where each format expects.>
 
 Produced by: canonical <`<license>`>.
 
-In HTML: <`<emd-license>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-license>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -654,7 +654,7 @@ form at the normalize-to-canonical gate.>
 
 Produced by: canonical <`<meta>`>.
 
-In HTML: <`<emd-meta>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-meta>`>. Its settings are attributes of the same names. Its <`type`> is not an attribute: the document's root tag says it, <`<emd-article>`> or <`<emd-book>`>. Its title and subtitle are child tags, <`<emd-title>`> and <`<emd-subtitle>`>.
 
 <## Examples ##>
 
@@ -811,7 +811,7 @@ In HTML: <`<emd-orcid>`>.
 
 Produced by: canonical <`<publication-date>`>.
 
-In HTML: <`<emd-publication-date>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-publication-date>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -854,7 +854,7 @@ for predictable JATS export and machine readability.>
 
 Produced by: canonical <`<section-subtitle>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-section-title | <`<section-title>`> #>
 
@@ -866,7 +866,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<section-title>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-sub-section-subtitle | <`<sub-section-subtitle>`> #>
 
@@ -878,7 +878,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<sub-section-subtitle>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-sub-section-title | <`<sub-section-title>`> #>
 
@@ -890,7 +890,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<sub-section-title>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-sub-sub-section-subtitle | <`<sub-sub-section-subtitle>`> #>
 
@@ -902,7 +902,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<sub-sub-section-subtitle>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-sub-sub-section-title | <`<sub-sub-section-title>`> #>
 
@@ -914,7 +914,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<sub-sub-section-title>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-subject | <`<subject>`> #>
 
@@ -930,7 +930,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<subject>`>.
 
-In HTML: <`<emd-subject>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-subject>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 

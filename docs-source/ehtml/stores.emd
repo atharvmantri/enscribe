@@ -49,7 +49,7 @@ produces no rendered output.>
 
 Produced by: canonical <`<dataset>`>.
 
-In HTML: <`<emd-dataset>`>. Its flags and settings are attributes of the same names. A bare word is the attribute <`format`>.
+In HTML: <`<emd-dataset>`>. Its settings are attributes of the same names. The shorthand's bare word is the attribute <`format`>.
 
 <## Examples ##>
 
@@ -88,7 +88,7 @@ consuming element decides how to present the opaque bytes.>
 
 Produced by: canonical <`<library>`>.
 
-In HTML: <`<emd-library>`>. Its flags and settings are attributes of the same names. A bare word is the attribute <`format`>.
+In HTML: <`<emd-library>`>. Its settings are attributes of the same names. The shorthand's bare word is the attribute <`format`>.
 
 <## Examples ##>
 

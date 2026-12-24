@@ -15,7 +15,7 @@ Labeled formal units asserted in the argument — theorems, proofs, definitions,
 
 Produced by: canonical <`<corollary>`>.
 
-In HTML: <`<emd-corollary>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-corollary>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its name is a child tag, <`<emd-name>`>.
 
 <## Examples ##>
 
@@ -98,7 +98,7 @@ paragraph structure is preserved.>
 
 Produced by: canonical <`<definition>`>.
 
-In HTML: <`<emd-definition>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-definition>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its name is a child tag, <`<emd-name>`>.
 
 <## Examples ##>
 
@@ -231,7 +231,7 @@ pipe content normally.>
 
 Produced by: canonical <`<example>`>.
 
-In HTML: <`<emd-example>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-example>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its name is a child tag, <`<emd-name>`>.
 
 <## Examples ##>
 
@@ -374,7 +374,7 @@ resolve into the entry.>
 
 Produced by: canonical <`<lemma>`>.
 
-In HTML: <`<emd-lemma>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-lemma>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its name is a child tag, <`<emd-name>`>.
 
 <## Examples ##>
 
@@ -415,7 +415,7 @@ an upper bound contains a maximal element.
 
 Produced by: canonical <`<proof>`>.
 
-In HTML: <`<emd-proof>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-proof>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its name is a child tag, <`<emd-name>`>.
 
 <## Examples ##>
 
@@ -471,7 +471,7 @@ intervening text).>
 
 Produced by: canonical <`<proposition>`>.
 
-In HTML: <`<emd-proposition>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-proposition>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its name is a child tag, <`<emd-name>`>.
 
 <## Examples ##>
 
@@ -512,7 +512,7 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 
 Produced by: canonical <`<remark>`>.
 
-In HTML: <`<emd-remark>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-remark>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its name is a child tag, <`<emd-name>`>.
 
 <## Examples ##>
 
@@ -553,7 +553,7 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 
 Produced by: canonical <`<theorem>`>.
 
-In HTML: <`<emd-theorem>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-theorem>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its name is a child tag, <`<emd-name>`>.
 
 <## Examples ##>
 
