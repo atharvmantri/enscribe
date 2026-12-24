@@ -46,7 +46,7 @@ const DOC = [
   '',
   'A note.<note | The note body.>',
   '',
-  '<$$ #eq:probe | e = mc^2 $$>',
+  '<display-math #eq:probe>e = mc^2</display-math>',
   '',
   'See <xref @eq:probe>.',
   '',

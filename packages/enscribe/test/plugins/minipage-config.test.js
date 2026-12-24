@@ -30,12 +30,12 @@ export function run() {
   {
     const html = render(`<config number-equations=false number-figures=false />
 
-<$$ #eqn:out | a=b $$>
+<display-math #eqn:out>a=b</display-math>
 
 <fig #fig:out src="a.png" | Outside.>
 
 <minipage #mp:a |
-<$$ #eqn:in | c=d $$>
+<display-math #eqn:in>c=d</display-math>
 
 <fig #fig:in src="b.png" | Inside.>
 >
@@ -52,12 +52,12 @@ export function run() {
     const html = render(`<minipage #mp:b |
 <config number-equations=false number-figures=false />
 
-<$$ #eqn:in | c=d $$>
+<display-math #eqn:in>c=d</display-math>
 
 <fig #fig:in src="b.png" | Inside.>
 >
 
-<$$ #eqn:out | a=b $$>
+<display-math #eqn:out>a=b</display-math>
 
 <fig #fig:out src="a.png" | Outside.>
 `);

@@ -72,4 +72,6 @@ the KaTeX error span appears inside it. Documents always render to something.
 
 - Inline math renders with `displayMode: false` (KaTeX default).
 - Display-mode math (centered, on its own line) uses `<display-math>`.
-- An id and classes stand before the separator: `<$ #m .key | x $>`.
+- The sign `<$ … $>` takes no settings: everything between its two signs is
+  the formula, a `|` included. An id or a class is written in the tag:
+  `<inline-math #m .key>x</inline-math>`.

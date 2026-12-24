@@ -23,7 +23,7 @@ The `<config xref-prefix-eqn="Eq.">` at the document top must produce
 top-level `<config>` (existing path), proving the existing single-top-level
 discovery still works alongside the new recursive walk.
 
-<$$ #eqn:newton | F = ma $$>
+<display-math #eqn:newton>F = ma</display-math>
 
 Newton's second law is shown in <xref @eqn:newton> — this should render as
 "Eq. 1" (not "equation 1") because of the xref-prefix override above.

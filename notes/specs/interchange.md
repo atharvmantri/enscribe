@@ -487,7 +487,7 @@ paper.emd
     is no figure. So an element of such a kind that the page numbers is written with
     its label, its id with Quarto's prefix: an id
     that does not begin with its kind's prefix takes it (`<lemma #half>` is
-    `lem-half`, `<$$ #one …>` is `eq-one`), and comes back with Enscribe's. One with no
+    `lem-half`, `<display-math #one>` is `eq-one`), and comes back with Enscribe's. One with no
     id is given a label of its kind (`thm-1`, `eq-1`, `fig-1`, `tbl-1`), free in both
     spellings (an author's `eq-1` is not given again), and the run says so once for each
     kind. One the page does not number keeps its id as typed, so that Quarto does not

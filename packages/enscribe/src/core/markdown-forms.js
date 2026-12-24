@@ -271,7 +271,7 @@ export const MARKDOWN_TIPS = Object.freeze({
   // A footnote whose line is not in sight (a strict mark on the reference alone): the same words, without the line.
   'footnote-alone': 'Enscribe does not read Markdown footnotes, so `%typed%` shows as typed. Write the note where it belongs: `<^ …>`.',
   'named-link': 'Enscribe does not read Markdown\'s named links, so the line `%typed%` shows as typed. Write the address where the link stands: `<a %address% | …>`.',
-  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%sign% #%label% | … %sign%>`.',
+  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%tag% #%label%>` … `</%tag%>`.',
   'html-tag': 'unknown tag `<%tag%>`. %counterpart%.',
   'html-counterpart': 'Enscribe\'s tag for %what% is `<%element%>`: `%write%`',
   braces: 'Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```` %typed% ```` gives the code the language `%language%`. Write ```` %write% ````.',

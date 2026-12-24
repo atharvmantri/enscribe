@@ -3,6 +3,8 @@ semantic_role: display-math
 html_name: emd-display-math
 html_words: source
 category: math
+source_position: inline
+shows_as: block
 id_prefix: eqn
 semantic_family: notation
 html_output:
@@ -20,8 +22,8 @@ enscribe_attributes:
       values: [equation, align, gather, alignat, eqnarray, cases, dcases, rcases, matrix, pmatrix, bmatrix, Bmatrix, vmatrix, Vmatrix, smallmatrix]
       notes: |
         The LaTeX environment whose body the display's content is; no word means
-        `equation`. `<$$ align | x &= a \\ &= c $$>` and `<math align>` … `</math>`
-        set the content as the body of `align`: `&` aligns and `\\` ends a row.
+        `equation`. `<math align>` … `</math>` sets the content as the body of
+        `align`: `&` aligns and `\\` ends a row.
         The display still has one number, Enscribe's. Each word is handed to KaTeX
         in the form that prints no number of its own (the table says which). A
         starred word whose LaTeX form numbers is read as the word with `-numbered`
@@ -84,12 +86,17 @@ shorthand_expansions:
       `<eqnarray>` is `<math eqnarray>`. KaTeX has no `eqnarray`; the table
       names what it is set as (#549).
 shorthand_examples:
-  - source: '<$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>'
+  - source: '<$$ \sum_{i=1}^{n} x_i = X $$>'
+    ehtml: '<display-math><span class="katex-display">…</span></display-math>'
+    notes: |
+      The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line.
+      Everything between the two signs is the formula, a `|` included: the
+      sigil takes no settings. A display with no label has no number.
+  - source: '<display-math #eqn:sum>\sum_{i=1}^{n} x_i = X</display-math>'
     ehtml: '<display-math id="eqn:sum"><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
     notes: |
-      The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;
-      numbered by its label (the equation number is appended after the KaTeX
-      output). A display with no label has no number.
+      A label is written in the tag. The display is numbered by its label (the
+      equation number is appended after the KaTeX output).
   - source: |
       <math>
       E = mc^2
@@ -98,8 +105,9 @@ shorthand_examples:
     notes: |
       The long-form `<math>` alias — semantically identical to the `<$$ … $$>`
       sigil, rewritten to canonical `<display-math>` at the gate. Use the long
-      form for multi-line source or explicit tag bounds; the sigil for brevity.
-  - source: '<$$ #eqn:sums align | x &= a + b \\ &= c $$>'
+      form for multi-line source, for explicit tag bounds, and for a label, a
+      class, a flag or an environment word; the sigil for brevity.
+  - source: '<display-math #eqn:sums align>x &= a + b \\ &= c</display-math>'
     ehtml: '<display-math id="eqn:sums"><span class="katex-display">…</span><equation-number>(1)</equation-number></display-math>'
     notes: |
       A leading word names the LaTeX environment: here two rows of `align`,
@@ -111,14 +119,14 @@ shorthand_examples:
       </math>
     ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
-      The long form takes the word the same way. Write an environment's rows in
-      the sigil or the long form, which keep `\\` as typed.
-  - source: '<$$ pmatrix | 1 & 2 \\ 3 & 4 $$>'
+      `<math>` takes the word the same way. The rows may stand on lines of
+      their own, and `\\` is kept as typed.
+  - source: '<display-math pmatrix>1 & 2 \\ 3 & 4</display-math>'
     ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       The matrix and cases families are words too; the `environment` list
       above holds every word.
-  - source: '<$$ align* | u &= v \\ &= w $$>'
+  - source: '<display-math align*>u &= v \\ &= w</display-math>'
     ehtml: '<display-math><span class="katex-display">…</span></display-math>'
     notes: |
       A starred environment is the word with `-numbered`: this display is
@@ -184,13 +192,15 @@ is LaTeX math source rendered by KaTeX in display mode.
 The `$$` sigil is the short form. The long form is `<math>` … `</math>`, an
 alias that the gate rewrites to `<display-math>` (see `shorthand_expansions`
 above). The canonical name reads the same: `<display-math>` … `</display-math>`.
+The sigil takes no settings: a label, a class, a flag or an environment word is
+written in the tag.
 
 ## Environments
 
-A leading word names the LaTeX environment the content is the body of:
+A leading word in the tag names the LaTeX environment the content is the body of:
 
 ```
-<$$ align | x &= a + b \\ &= c $$>
+<math align>x &= a + b \\ &= c</math>
 
 <math gather>
 a + b = c \\
@@ -200,14 +210,13 @@ d = e
 
 The words are the `environment` list above. With no word the display is
 `equation`. A starred environment is the word with `-numbered`:
-`<$$ align* | … $$>` is `<$$ align -numbered | … $$>`. The display has one
+`<math align*>` is `<math align -numbered>`. The display has one
 number whatever the word.
 
-Write an environment's rows in the sigil or the long form: both keep `\\` and
-`>` as typed. In the sigil, what stands before the first `|` is the display's
-attributes, and its first word the environment. So mathematics that holds a
-`|` of its own begins with one, `<$$ | P(A | B) = 1 $$>`, or takes the long form.
-A word outside the list renders an error block in its place, and a warning.
+The tag keeps `\\` and `>` as typed. The sigil `<$$ … $$>` takes no word:
+everything between its two signs is the formula, so a `|` in it is part of the
+formula (`<$$ P(A | B) = 1 $$>`). A word outside the list renders an error block
+in its place, and a warning.
 
 The environments in `shorthand_expansions` above keep a tag of their own, as
 shorthands: `<align>` … `</align>` is `<math align>` … `</math>`, and so on. Any
@@ -223,10 +232,10 @@ The element wraps KaTeX's display-mode HTML in a `<display-math>` container:
 
 ## Id and cross-references
 
-A `<display-math>` element may carry an id, written `#…`:
+A `<display-math>` element may carry an id, written `#…` in its tag:
 
 ```
-<$$ #eqn:pythagorean | a^2 + b^2 = c^2 $$>
+<display-math #eqn:pythagorean>a^2 + b^2 = c^2</display-math>
 ```
 
 `<xref @eqn:pythagorean>` then refers to it and reads "equation 1". If the

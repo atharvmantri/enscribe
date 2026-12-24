@@ -12,7 +12,7 @@ Meta, sections, inline + display math, a theorem, a numbered figure, and a cross
 
 We study the fixed point of an iterative map $x_{n+1} = f(x_n)$. The displayed relation
 
-<$$ #eqn:fix | x^\* = f(x^\*) $$>
+<display-math #eqn:fix>x^\* = f(x^\*)</display-math>
 
 defines the fixed point referenced throughout.
 
@@ -35,7 +35,7 @@ The schematic in <xref @fig:map> sketches the iteration, and equation <xref @eqn
 
 We study the fixed point of an iterative map $x_{n+1} = f(x_n)$. The displayed relation
 
-<$$ #eqn:fix | x^\* = f(x^\*) $$>
+<display-math #eqn:fix>x^\* = f(x^\*)</display-math>
 
 defines the fixed point referenced throughout.
 

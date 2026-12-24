@@ -3160,7 +3160,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-id",
           "from": "display-math",
           "variant": "with an id and a reference",
-          "example": "<$$ #eqn:model | y = \\beta_0 + \\beta_1 x $$>\n\nAs shown in <xref @eqn:model>.",
+          "example": "<display-math #eqn:model>y = \\beta_0 + \\beta_1 x</display-math>\n\nAs shown in <xref @eqn:model>.",
           "disposition": "choice",
           "choice": "math",
           "to": "disp-formula[id]",
@@ -3198,7 +3198,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math-unnumbered",
           "from": "display-math[numbered=false]",
-          "example": "Alpha.\n\n<$$ -numbered | a = b $$>\n\n<$$ c = d $$>\n\nBravo.",
+          "example": "Alpha.\n\n<display-math -numbered>a = b</display-math>\n\n<$$ c = d $$>\n\nBravo.",
           "disposition": "maps",
           "to": "disp-formula",
           "back": "display-math[numbered=false]",
@@ -3267,7 +3267,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math-align",
           "from": "display-math[environment=align]",
-          "example": "<$$ align |\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n$$>",
+          "example": "<display-math align>\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n</display-math>",
           "disposition": "choice",
           "choice": "math",
           "to": "disp-formula",
@@ -3338,7 +3338,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math-cases",
           "from": "display-math[environment=cases]",
-          "example": "<$$ cases |\nx^2 & \\text{if } x \\ge 0 \\\\\n-x^2 & \\text{if } x < 0\n$$>",
+          "example": "<display-math cases>\nx^2 & \\text{if } x \\ge 0 \\\\\n-x^2 & \\text{if } x < 0\n</display-math>",
           "disposition": "choice",
           "choice": "math",
           "to": "disp-formula",
@@ -3409,7 +3409,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math-eqnarray",
           "from": "display-math[environment=eqnarray]",
-          "example": "<$$ eqnarray |\nf(x) &=& x^2 \\\\\ng(x) &=& 2x\n$$>",
+          "example": "<display-math eqnarray>\nf(x) &=& x^2 \\\\\ng(x) &=& 2x\n</display-math>",
           "disposition": "choice",
           "choice": "math",
           "to": "disp-formula",
@@ -3480,7 +3480,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math-matrix",
           "from": "display-math[environment=matrix]",
-          "example": "<$$ matrix |\n1 & 2 \\\\\n3 & 4\n$$>",
+          "example": "<display-math matrix>\n1 & 2 \\\\\n3 & 4\n</display-math>",
           "disposition": "choice",
           "choice": "math",
           "to": "disp-formula",
@@ -17565,7 +17565,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "xref",
           "from": "xref",
-          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <xref @eqn:sum> shows.",
+          "example": "<display-math #eqn:sum>a + b = c</display-math>\n\nAs <xref @eqn:sum> shows.",
           "disposition": "maps",
           "to": "RawInline[format=latex]",
           "back": "xref",
@@ -17635,7 +17635,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "xref-type",
           "from": "xref[type]",
-          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <xref type=see @eqn:sum> shows.",
+          "example": "<display-math #eqn:sum>a + b = c</display-math>\n\nAs <xref type=see @eqn:sum> shows.",
           "disposition": "degrades",
           "to": "RawInline[format=latex]",
           "message": "The `type` of a reference is not written.",
@@ -17675,7 +17675,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "xref-unlinked",
           "from": "xref[link=false]",
-          "example": "<$$ #eqn:sum | a + b = c $$>\n\nAs <xref @eqn:sum -link> shows.",
+          "example": "<display-math #eqn:sum>a + b = c</display-math>\n\nAs <xref @eqn:sum -link> shows.",
           "disposition": "maps",
           "to": "RawInline[format=latex]",
           "back": "xref",
@@ -17716,7 +17716,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-numbered",
           "from": "display-math",
           "variant": "numbered by the render",
-          "example": "Alpha.\n\n<$$ #eqn:sum | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<display-math #eqn:sum>\\sum_{i=1}^{n} x_i = X</display-math>\n\nBravo.",
           "disposition": "maps",
           "to": "RawInline[format=latex]",
           "back": "display-math",
@@ -17750,7 +17750,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math-environment",
           "from": "display-math[environment]",
-          "example": "<$$ align -numbered |\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n$$>",
+          "example": "<display-math align -numbered>\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n</display-math>",
           "disposition": "maps",
           "to": "RawInline[format=latex]",
           "back": "display-math",
@@ -17790,7 +17790,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-inner",
           "from": "display-math[environment]",
           "variant": "whose word is no display of LaTeX's (cases, a matrix)",
-          "example": "<$$ cases #eqn:sign |\n1 & x > 0 \\\\\n0 & x \\le 0\n$$>",
+          "example": "<display-math cases #eqn:sign>\n1 & x > 0 \\\\\n0 & x \\le 0\n</display-math>",
           "disposition": "maps",
           "to": "RawInline[format=latex]",
           "back": "display-math",
@@ -20450,7 +20450,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -28092,7 +28092,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-numbered",
           "from": "display-math",
           "variant": "numbered by the render",
-          "example": "Alpha.\n\n<$$ +numbered | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<display-math +numbered>\\sum_{i=1}^{n} x_i = X</display-math>\n\nBravo.",
           "disposition": "degrades",
           "to": "Math[type=DisplayMath]",
           "message": "An equation's number is not written: Pandoc's tree has no numbered equation.",
@@ -28128,7 +28128,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math-environment",
           "from": "display-math[environment]",
-          "example": "<$$ align |\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n$$>",
+          "example": "<display-math align>\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n</display-math>",
           "disposition": "degrades",
           "to": "Math[type=DisplayMath]",
           "message": "A display's environment is not written: Pandoc's display math has none, so the display holds the form that prints no number of its own (`align` as `aligned`).",
@@ -32787,7 +32787,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -38074,7 +38074,7 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "display-math-environment",
           "from": "display-math[environment]",
-          "example": "<$$ align |\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n$$>",
+          "example": "<display-math align>\nx^2 + y^2 &= z^2 \\\\\na + b &= c\n</display-math>",
           "disposition": "degrades",
           "to": "Math[type=DisplayMath]",
           "message": "A display's environment is not written: Pandoc's display math has none, so the display holds the form that prints no number of its own (`align` as `aligned`).",
@@ -41119,7 +41119,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "book-body",
           "from": "book-body",
           "frame": "book",
-          "example": "<chapter | Origins>\n\n<$$ #eqn:one | a = b $$>",
+          "example": "<chapter | Origins>\n\n<display-math #eqn:one>a = b</display-math>",
           "disposition": "choice",
           "choice": "chapter-numbers",
           "to": "Pandoc",
@@ -41232,7 +41232,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-labelled",
           "from": "display-math",
           "variant": "numbered by the render",
-          "example": "Alpha.\n\n<$$ #eqn:sum | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<display-math #eqn:sum>\\sum_{i=1}^{n} x_i = X</display-math>\n\nBravo.",
           "disposition": "maps",
           "to": "RawInline[format=markdown]",
           "back": "display-math",
@@ -41267,7 +41267,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-unlabelled",
           "from": "display-math",
           "variant": "numbered by the render, with no id",
-          "example": "Alpha.\n\n<$$ +numbered | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<display-math +numbered>\\sum_{i=1}^{n} x_i = X</display-math>\n\nBravo.",
           "disposition": "degrades",
           "to": "RawInline[format=markdown]",
           "message": "An equation with no id is given a label, which Quarto needs to number it: the label comes back as its id.",
@@ -41303,7 +41303,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-classes",
           "from": "display-math",
           "variant": "numbered by the render, with classes",
-          "example": "Alpha.\n\n<$$ #eqn:sum .boxed | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<display-math #eqn:sum .boxed>\\sum_{i=1}^{n} x_i = X</display-math>\n\nBravo.",
           "disposition": "degrades",
           "to": "RawInline[format=markdown]",
           "message": "A numbered equation's classes are not written: Quarto's numbered equation carries its label alone, and a class beside the label would hide the label from the import.",
@@ -41339,7 +41339,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-unlabelled-classes",
           "from": "display-math",
           "variant": "numbered by the render, with no id and with classes",
-          "example": "Alpha.\n\n<$$ +numbered .boxed | \\sum_{i=1}^{n} x_i = X $$>\n\nBravo.",
+          "example": "Alpha.\n\n<display-math +numbered .boxed>\\sum_{i=1}^{n} x_i = X</display-math>\n\nBravo.",
           "disposition": "degrades",
           "to": "RawInline[format=markdown]",
           "message": "An equation with no id is given a label, which Quarto needs to number it, and its classes are not written: Quarto's numbered equation carries its label alone.",
@@ -41375,7 +41375,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "display-math-id",
           "from": "display-math",
           "variant": "with an id, not numbered by the render",
-          "example": "Alpha.\n\n<$$ -numbered #eqn:plain | a = b $$>\n\nBravo.",
+          "example": "Alpha.\n\n<display-math -numbered #eqn:plain>a = b</display-math>\n\nBravo.",
           "disposition": "degrades",
           "to": "Math[type=DisplayMath]",
           "message": "An equation the render does not number keeps its id on a span round it, which Quarto leaves unnumbered; the Quarto import keeps no span's id, so the id does not come back.",
@@ -41675,7 +41675,7 @@ export const INTERCHANGE = deepFreeze({
           "id": "xref-numbered",
           "from": "xref",
           "variant": "to any other element Quarto numbers as the page does (a numbered equation, figure or table with its label, a section where the document numbers its sections)",
-          "example": "<$$ #eqn:sum | a = b $$>\n\nAs <xref @eqn:sum> shows.",
+          "example": "<display-math #eqn:sum>a = b</display-math>\n\nAs <xref @eqn:sum> shows.",
           "disposition": "maps",
           "to": "Cite",
           "back": "xref",
@@ -44347,7 +44347,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -49584,7 +49584,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -55369,7 +55369,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {

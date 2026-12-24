@@ -60,7 +60,7 @@ function theSentenceOf540() {
   // ── 1. The sentence of #540 ─────────────────────────────────────────────────────────────
   {
     const { html, messages } = render([
-      '<$$ #eqn:x | a = b $$>', '',
+      '<display-math #eqn:x>a = b</display-math>', '',
       '<fig #fig:f src=x.png | A figure.>', '',
       '<section #sec:m | Methods>', '',
       'See <xref @eqn:x>, Equation <xref @eqn:x format=number>, <xref @fig:f>, and Section <xref @sec:m>.', '',
@@ -80,7 +80,7 @@ function everyKindPrintsItsNumberAlone() {
   const covered = new Set();
   {
     const cases = [
-      { counter: 'equation', id: 'eqn:e', word: 'equation', num: '1', src: '<$$ #eqn:e | a = b $$>' },
+      { counter: 'equation', id: 'eqn:e', word: 'equation', num: '1', src: '<display-math #eqn:e>a = b</display-math>' },
       { counter: 'figure', id: 'fig:f', word: 'figure', num: '1', src: '<fig #fig:f src=x.png | A figure.>' },
       { counter: 'table', id: 'tab:t', word: 'table', num: '1', src: '<table #tab:t md caption="A table.">\n| x |\n|---|\n| 1 |\n</table>' },
       { counter: 'theorem', id: 'thm:t', word: 'theorem', num: '1', src: '<theorem #thm:t | A theorem.>' },
@@ -127,7 +127,7 @@ function everyKindPrintsItsNumberAlone() {
       '<chapter #chapter:two | Second>', '',
       '<section #sec:m | Methods>', '',
       '<fig #fig:f src=x.png | A figure.>', '',
-      '<$$ #eqn:x | a = b $$>', '',
+      '<display-math #eqn:x>a = b</display-math>', '',
       '<theorem #thm:t | A theorem.>', '',
       'Text.<note #note:n | The second note.>', '',
       xrefLines(cases), '',
@@ -197,7 +197,7 @@ function aValueThatIsNotAccepted() {
   {
     assert.deepEqual(ACCEPTED, ['number', 'default'], 'xref.md declares the built values, number and default (premise)');
     for (const bad of ['numbr', 'Number', 'name', 'full', 'label-only', '""']) {
-      const { html, messages } = render(`<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=${bad}>.\n`);
+      const { html, messages } = render(`<display-math #eqn:x>a = b</display-math>\n\nEquation <xref @eqn:x format=${bad}>.\n`);
       const shown = bad === '""' ? '' : bad;
       assert.ok(html.includes('Equation <a href="#eqn:x" class="xref">equation 1</a>'),
         `format=${bad}: the default text, and no data-xref-format in the page, as if no format were written`);
@@ -209,7 +209,7 @@ function aValueThatIsNotAccepted() {
       assert.ok(invalid[0].line != null, `format=${bad}: the warning carries the reference's position`);
     }
     for (const good of ACCEPTED) {
-      const { html, messages } = render(`<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=${good}>.\n`);
+      const { html, messages } = render(`<display-math #eqn:x>a = b</display-math>\n\nEquation <xref @eqn:x format=${good}>.\n`);
       assert.equal(rule(messages, 'xref:invalid-format').length, 0, `format=${good} is accepted: no warning`);
       assert.ok(html.includes(`data-xref-format="${good}"`), `format=${good} is written as data-xref-format`);
     }
@@ -236,7 +236,7 @@ function aValueThatIsNotAccepted() {
 function linkOffAndAMissingTarget() {
   // ── 5. -link, and a missing target ──────────────────────────────────────────────────────
   {
-    const { html, messages } = render('<$$ #eqn:x | a = b $$>\n\nEquation <xref @eqn:x format=number -link>.\n');
+    const { html, messages } = render('<display-math #eqn:x>a = b</display-math>\n\nEquation <xref @eqn:x format=number -link>.\n');
     assert.ok(html.includes('Equation <xref data-xref-format="number">1</xref>'), '-link with format=number: the number alone, in a <xref> with no href');
     assert.deepEqual(messages.filter((m) => m.source === 'xref').map(String), [], '-link: no cross-reference warning');
   }
@@ -264,7 +264,7 @@ function theWordsAnExportWrites() {
   const src = [
     '<config xref-prefix-eqn="Eq." />', '',
     '<section #sec:intro | Intro>', '',
-    '<$$ #eqn:x | a = b $$>', '',
+    '<display-math #eqn:x>a = b</display-math>', '',
     '<fig #fig:a src=a.png | A figure.>', '',
     'See <xref @eqn:x>, <xref @fig:a format=number>, <xref @sec:intro> and <xref @eqn:missing>.', '',
   ].join('\n');

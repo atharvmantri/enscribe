@@ -299,7 +299,7 @@ First <cite @Smith2020>, then <cite @Jones2018>.
 
 Inline <$ E = mc^2 $> and a display:
 
-<$$ #eqn:newton | F = ma $$>`;
+<display-math #eqn:newton>F = ma</display-math>`;
     const proc = buildEnscribePipeline({ embedResources: false });
     const jats = enscribeToJats(proc.runSync(proc.parse(emd)));
     assert.ok(/<tex-math><!\[CDATA\[E = mc\^2\]\]><\/tex-math>/.test(jats), 'RT: export emits inline tex-math');
