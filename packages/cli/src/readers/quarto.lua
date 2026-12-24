@@ -20,8 +20,11 @@
 -- table", "bookdown's own forms"; #700): a theorem chunk is written as its block before the pre-pass, and on
 -- Pandoc's tree a theorem block takes the label bookdown names it by, a table its caption's label, a text
 -- reference its text, and an `(APPENDIX)` heading is read as LaTeX's `\appendix`.
+-- A document of a Quarto project takes the project's metadata: as soon as the document is read, its metadata is merged
+-- into what the project's files give, as Quarto merges them (interchange.md, "A project's metadata"; #906).
 -- It runs inside the one call to Pandoc (packages/cli/src/pandoc-import.js), in the source's folder and
--- under its limits; it reads the files it pastes, and writes only the entries, into the file the call names.
+-- under its limits; it reads the files it pastes and the project's metadata the call names, and writes only the
+-- entries, into the file the call names.
 
 -- The extensions of Pandoc's Markdown, so the reader is named with them (`quarto.lua-smart`).
 Extensions = pandoc.format.extensions 'markdown'
@@ -1001,6 +1004,45 @@ local function bookdown_tree(doc)
   return doc
 end
 
+-- A Quarto project's metadata (interchange.md, "A project's metadata"; #906): the file the call names
+-- (`ENSCRIBE_QUARTO_PROJECT`), front matter alone, which the importer wrote of the project's files merged. It is read as
+-- the document's own front matter is, and the document's metadata is merged into it as Quarto merges (the importer's
+-- `quartoMerge` merges the project's files by the same rule): a map key by key; a list joined with a list, or with a
+-- single value, which joins as a list of one, without repeats, the first of two equal items kept; else the document's.
+-- Pandoc gives a list as a `List` and a map as a table (measured, Pandoc 3.10).
+local function same(a, b) return pandoc.json.encode(a) == pandoc.json.encode(b) end
+local function is_map(v) local t = pandoc.utils.type(v); return t == 'table' or t == 'Meta' end
+local merged
+local function merged_map(a, b)
+  local out = {}
+  for k, v in pairs(a) do out[k] = v end
+  for k, v in pairs(b) do
+    if a[k] ~= nil then out[k] = merged(a[k], v) else out[k] = v end
+  end
+  return out
+end
+merged = function(a, b)
+  if is_map(a) and is_map(b) then return merged_map(a, b) end
+  local la, lb = pandoc.utils.type(a) == 'List', pandoc.utils.type(b) == 'List'
+  if not (la or lb) then return b end
+  local out = pandoc.List{}
+  for _, x in ipairs(pandoc.List{}:extend(la and a or { a }):extend(lb and b or { b })) do
+    if not out:find_if(function(y) return same(x, y) end) then out:insert(x) end
+  end
+  return out
+end
+
+local function with_project(doc, opts)
+  local file = os.getenv('ENSCRIBE_QUARTO_PROJECT')
+  if not file then return doc end
+  local f = assert(io.open(file, 'r'))
+  local text = f:read('a')
+  f:close()
+  local project = read_sources({ { name = 'project', text = text } }, opts)
+  doc.meta = merged_map(project.meta, doc.meta)
+  return doc
+end
+
 function Reader(inputs, opts)
   local pasted = paste_includes(inputs)
   -- What bookdown does before Pandoc, in an .Rmd ("The R Markdown table"; #700); a .qmd keeps its forms as typed.
@@ -1008,7 +1050,7 @@ function Reader(inputs, opts)
   if knitr then for _, source in ipairs(pasted) do source.text = bookdown_text(source.text) end end
   local written = {} -- the passages written in the text, by their condition: where each stands, in order
   for _, source in ipairs(pasted) do passages_written(source.text, source.origins, written) end
-  local doc = read_sources(pasted, opts)
+  local doc = with_project(read_sources(pasted, opts), opts)
   if knitr then doc = bookdown_tree(doc) end
   -- The options Pandoc gave this reader for the file, handed on in the tree's metadata: the import takes them out at
   -- once, and its second call reads the Markdown written in an attribute with them, so a caption is read as the body was

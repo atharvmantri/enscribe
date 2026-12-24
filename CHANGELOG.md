@@ -274,7 +274,8 @@ and the date. The commit log is the record of every change.
   `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
   and every citation showed the missing-work mark. The import names the project's files it does not read, such as a
-  profile's `_quarto-<name>.yml`.
+  profile's `_quarto-<name>.yml`. A passage shown or hidden for a value of the metadata (`when-meta="draft"`) follows
+  the project's value too, unless the document gives its own.
 
 ## 0.5.1 — 2026-12-15
 
