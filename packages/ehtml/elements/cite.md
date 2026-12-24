@@ -252,6 +252,7 @@ Worked forms (with the document's citation style rendering the result):
 <cite @smith2023, pp. 1--3>                  →  (Smith, 2023, pp. 1–3)   (a range)
 <cite @smith2023, sec. 3.4.1, p. 24>         →  (Smith, 2023, Section 3.4.1, p. 24)   (the suffix keeps its comma)
 <cite @smith2023, Theorem 2.2>               →  (Smith, 2023, Theorem 2.2)   (no locator: all of it is suffix)
+<cite @smith2023, p. 4, and 7--9 there>      →  (Smith, 2023, p. 4, and 7–9 there)   (the suffix's typography)
 ```
 
 Each item's `{prefix, key, locator, label, suffix}` flows through the CSL renderer
@@ -259,6 +260,12 @@ Each item's `{prefix, key, locator, label, suffix}` flows through the CSL render
 labels, punctuation, and ordering. The suffix is handed over as it was read, with its own
 leading comma or space. The label's number (`p.` or `pp.`) is the style engine's choice,
 made from the value it is handed.
+
+**A prefix and a suffix are words of the sentence.** On the page they get the typography
+the rest of the text gets: `--` is an en dash, `---` an em dash, `...` an ellipsis, and a
+straight quote curls (`<cite compare @smith2023, and 7--9 there>` shows "and 7–9 there"),
+as Pandoc's reading of them does (#492). This holds for `prefix=` and `suffix=` too. The
+source keeps what the author typed.
 
 **Locator vocabulary (v1)** — the recognized locator terms and the CSL label each maps to:
 
