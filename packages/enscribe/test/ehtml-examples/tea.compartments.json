@@ -56,8 +56,12 @@
       "slots": {}
     },
     "<emd-note>": {
-      "compartment": "<sup id=\"noteref-1\" data-note-id=\"note-1\"><a href=\"#note-1\">1</a></sup>",
-      "slots": {}
+      "compartment": "<slot name=\"slot-1\"></slot>",
+      "slots": {
+        "slot-1": [
+          "<sup data-emd-added>"
+        ]
+      }
     },
     "<emd-xref target=\"fig:cup\">": {
       "compartment": "<a href=\"#fig:cup\" class=\"xref\">figure 1</a>",
@@ -142,13 +146,15 @@
   "added": [
     {
       "into": "<emd-article>",
-      "tag": "<emd-endnotes data-emd-added>",
-      "children": "<note-list class=\"endnotes\" data-emd-added=\"\">\n      <ol>\n        <li id=\"note-1\">\n          <p><sup>1</sup> Measured with a probe thermometer. <a href=\"#noteref-1\" class=\"note-backref\" aria-label=\"back to text\">↩</a></p>\n        </li>\n      </ol>\n    </note-list>"
+      "added": "<emd-endnotes data-emd-added=\"\"><note-list class=\"endnotes\" data-emd-added=\"\">\n      <ol>\n        <li id=\"note-1\">\n          <p><sup>1</sup> Measured with a probe thermometer. <a href=\"#noteref-1\" class=\"note-backref\" aria-label=\"back to text\">↩</a></p>\n        </li>\n      </ol>\n    </note-list></emd-endnotes>"
     },
     {
       "into": "<emd-article>",
-      "tag": "<emd-bibliography data-emd-added>",
-      "children": "<bibliography data-emd-added=\"\"><h2>References</h2><div class=\"csl-bib-body\">\n  <div id=\"ref-lee2020\" data-csl-entry-id=\"lee2020\" class=\"csl-entry\">Lee, A. (2020). Steeping and heat. <i>Journal of Tea</i>.</div>\n</div></bibliography>"
+      "added": "<emd-bibliography data-emd-added=\"\"><bibliography data-emd-added=\"\"><h2>References</h2><div class=\"csl-bib-body\">\n  <div id=\"ref-lee2020\" data-csl-entry-id=\"lee2020\" class=\"csl-entry\">Lee, A. (2020). Steeping and heat. <i>Journal of Tea</i>.</div>\n</div></bibliography></emd-bibliography>"
+    },
+    {
+      "into": "<emd-note>",
+      "added": "<sup id=\"noteref-1\" data-note-id=\"note-1\" data-emd-added=\"\"><a href=\"#note-1\">1</a></sup>"
     }
   ],
   "twoPlaces": [],
