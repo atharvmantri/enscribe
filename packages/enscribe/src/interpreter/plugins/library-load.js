@@ -506,6 +506,7 @@ export function buildCitationIndex(tree, file, options = {}) {
     // #923: a path that ends in `.csl`, or a web address, names a CSL file. It is read by the one reader, as a library's
     // `src` is (so it is fetched, recorded and carried as one is), and its words are added to citation-js's register.
     // What keeps it from giving a style is said once, by its path, and the default applies.
+    let styleForm = null;   // a style file's form, as citeproc read it (the LaTeX export follows it)
     const styleOfFile = (path) => {
       const got = readNamedFile(path, { file, loaded, assetsDir });
       const added = typeof got.content === 'string' ? addStyleFile(got.content) : null;
@@ -515,7 +516,7 @@ export function buildCitationIndex(tree, file, options = {}) {
         : added.problem === 'no-list' ? 'it makes no list of references (it has no <bibliography>), and Enscribe always shows one'
         : added.problem === 'prints-nothing' ? 'its citation prints nothing (citeproc gives no words for it)'
         : added.problem ? 'citeproc cannot use it as a CSL style' : null;
-      if (why === null) return added.name;
+      if (why === null) { styleForm = added.form; return added.name; }
       file?.message?.(`config: citation-style="${path}": ${why}; the default, ${DEFAULT_CITATION_STYLE}, applies`, undefined, 'cite:style-file');
       return DEFAULT_CITATION_STYLE;
     };
@@ -534,6 +535,9 @@ export function buildCitationIndex(tree, file, options = {}) {
       cite: mergedCite,
       order: [],   // filled by cite-resolution in citation-document order
       style,
+      // A style file's form (`numeric`, `author-date`, …), unset for a style citation-js has by name and for a file
+      // that names none (interpreter.md §3.5, "Its form").
+      ...(styleForm ? { styleForm } : {}),
       incomplete,
       // Each library read, in the document's order: { node, src, content, bibtex, cite }.
       sources: citeOrigins,

@@ -942,6 +942,18 @@ function stepTwoB() {
     const file = exported('<config citation-style=square.csl />\n\n');
     assert.deepEqual(file.value, { t: 'MetaString', c: 'authoryear' }, JSON.stringify(file.value));
     assert.deepEqual(file.reports, [choice.message], 'said once');
+    // A file that says its form (reply 24): a numbered one is biblatex-vancouver's style, and nothing is said; any other form is.
+    const formed = (name, form) => writeFileSync(join(folder, name), readFileSync(join(folder, 'square.csl'), 'utf8').replace('<updated>', `<category citation-format="${form}"/><updated>`));
+    formed('numbered.csl', 'numeric');
+    formed('dated.csl', 'author-date');
+    const numbered = exported('<config citation-style=numbered.csl />\n\n');
+    // biblatex-vancouver numbers the works in the order they are first cited, as the page does; biblatex's own numeric
+    // numbers them by the order of its list, by name (spec: interchange.md, the citation style).
+    assert.deepEqual(numbered.value, { t: 'MetaString', c: 'vancouver' }, JSON.stringify(numbered.value));
+    assert.deepEqual(numbered.reports, [], 'a numbered file has biblatex\'s form: nothing is said');
+    const dated = exported('<config citation-style=dated.csl />\n\n');
+    assert.deepEqual(dated.value, { t: 'MetaString', c: 'authoryear' }, JSON.stringify(dated.value));
+    assert.deepEqual(dated.reports, [choice.message]);
     // A file the page could not read: the page shows the default, and so does the export, which says nothing.
     const none = exported('<config citation-style=missing.csl />\n\n');
     assert.deepEqual(none.value, { t: 'MetaString', c: 'apa' }, JSON.stringify(none.value));
