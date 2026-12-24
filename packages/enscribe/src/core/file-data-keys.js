@@ -28,6 +28,10 @@ export const ENSCRIBE_STRICT_MODE        = 'enscribeStrictMode';
 // (the master only). Its value is the master's resolved mode ('sigil' | 'canonical').
 export const ENSCRIBE_STRICT_ASSEMBLED    = 'enscribeStrictAssembled';
 export const ENSCRIBE_CITATIONS          = 'enscribeCitations';
+// The run's citations, in citing order (interpreter.md, "The citations are recorded in citing order", #763): each
+// { marker, clusters, keys }, written by cite-resolution. The document's bibliography step words them; a box's run
+// hands its record up with its body (node.minipageCitations), and the document takes it where the box stands.
+export const ENSCRIBE_CITING             = 'enscribeCiting';
 // #190: the embedded-asset store — a Map(id → { format, base64 }) harvested by
 // buildAssetIndex (plugins/asset-load.js) from <fig #id fmt>base64</fig>
 // declarations inside <data>, and read by enscribeAssetResolution to rewrite a

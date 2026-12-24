@@ -283,7 +283,7 @@ The format word (or the `format=` kwarg) names the parser. Every parser is citat
 |--------------|--------|
 | `bibtex` | citation-js's BibTeX reader (forced as `@bibtex/text`). |
 | `csl-json` | citation-js's CSL-JSON reader, found by auto-detect (the word forces no type). |
-| `ris` | citation-js's RIS reader (`@ris/file`); RIS does not auto-detect, so the word is what selects it. |
+| `ris` | citation-js's RIS reader (`@ris/file`), forced by the word. An RIS file is also found by auto-detect. |
 | `endnote-xml` | Accepted, but citation-js has no parser for it: the library is not loaded, and the page and the build warnings say so. |
 | `other` | No forced parser: citation-js auto-detects the payload. |
 | *(omitted)* | citation-js auto-detects the payload (reliable for BibTeX and CSL-JSON). |

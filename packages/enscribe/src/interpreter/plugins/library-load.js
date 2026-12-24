@@ -243,9 +243,10 @@ export function countCites(nodes, n = 0) {
 // through to citation-js auto-detect, the default-when-omitted behavior.
 // citation-js auto-detects BibTeX reliably, so forcing `@bibtex/text` yields the
 // same parse as the bare form — proven by a round-trip unit test.
-// #413 L4: RIS is now wired — @citation-js/plugin-ris is a first-party plugin auto-loaded by
-// citation-js, and `@ris/file` is its file-body (String) parser. RIS does NOT auto-detect cleanly,
-// so the forceType is what makes `<library ris | …>` honor the format word.
+// #413 L4: RIS is wired — @citation-js/plugin-ris is a first-party plugin, loaded in lib/citation-js.js,
+// and `@ris/file` is its file-body (String) parser. Since citation-js 0.9 an RIS file is also found by
+// auto-detect (library.md, "Supported formats"); the forceType makes `<library ris | …>` read as RIS
+// whatever the payload looks like, as the format word says.
 const FORMAT_FORCETYPE = {
   bibtex: '@bibtex/text',
   ris: '@ris/file',
