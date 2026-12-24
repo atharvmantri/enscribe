@@ -360,13 +360,15 @@ export function formatOfFile(name) {
 // `{ text }` or a parsed `{ inline: <canonical inline mdast> }` (an opted-in cell, #21; already
 // resolved — cross-references/cites resolved by the resolution plugins, which the shared walkers route through
 // the carried cell arrays). This builder renders that structure, a `<th>` the way a `<td>`, then
-// one flag row for each flag. A literal cell renders as the text node it always did.
+// one flag row for each flag. A literal cell renders as the text node it always did. A cell's
+// alignment (`align`, a Markdown table's column's, #514) is its `align` attribute, as a cell of the
+// grid below writes it.
 
 function makeParsedCell(state, node, cell, tagName) {
   const children = Array.isArray(cell?.inline)
     ? convertChildren(state, node, cell.inline)
     : [makeTextNode(cell?.text ?? '')];
-  return { type: 'element', tagName, properties: {}, children };
+  return { type: 'element', tagName, properties: cell?.align ? { align: cell.align } : {}, children };
 }
 
 function makeParsedRow(state, node, cells, tagName) {

@@ -1014,6 +1014,14 @@ td {
   vertical-align: top;
 }
 
+/* A cell's alignment, its `align` attribute: a Markdown table's column's (the colons of its alignment row) or
+ * a cell's written in HTML (#514). A browser reads the attribute as a style below every rule of the page, so the
+ * rule above would beat it: these rules, more specific, show it. */
+:is(th, td)[align="left" i] { text-align: left; }
+:is(th, td)[align="center" i] { text-align: center; }
+:is(th, td)[align="right" i] { text-align: right; }
+:is(th, td)[align="justify" i] { text-align: justify; }
+
 th {
   background: var(--enscribe-bg-subtle);
   font-weight: 700;

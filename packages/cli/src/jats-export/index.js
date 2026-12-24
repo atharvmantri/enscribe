@@ -1363,6 +1363,9 @@ function cellContentXml(cell) {
     : escapeXmlText(String(cell?.text ?? ''));
 }
 
+/** A carried cell's alignment (`align`, in either carrier) as JATS's `align` attribute, or nothing. */
+const alignAttr = (cell) => (cell?.align ? ` align="${escapeXmlAttr(String(cell.align))}"` : '');
+
 /**
  * #21, #478: emit the inner `<table>` from the cells the table carries
  * (`_parsedCells`: the gate's, for a Markdown table; the table-cell-parse plugin's,
@@ -1375,11 +1378,12 @@ function cellContentXml(cell) {
  */
 function emitParsedCellsTable(parsedCells, indent) {
   const pad = ' '.repeat(indent);
+  // A cell of an aligned column of a Markdown table carries its alignment (#514).
   let out = `${pad}<table>\n`;
   if (parsedCells.headers) {
     out += `${pad}  <thead>\n${pad}    <tr>\n`;
     for (const cell of parsedCells.headers) {
-      out += `${pad}      <th>${cellContentXml(cell)}</th>\n`;
+      out += `${pad}      <th${alignAttr(cell)}>${cellContentXml(cell)}</th>\n`;
     }
     out += `${pad}    </tr>\n${pad}  </thead>\n`;
   }
@@ -1388,7 +1392,7 @@ function emitParsedCellsTable(parsedCells, indent) {
     for (const row of parsedCells.rows) {
       out += `${pad}    <tr>\n`;
       for (const cell of row) {
-        out += `${pad}      <td>${cellContentXml(cell)}</td>\n`;
+        out += `${pad}      <td${alignAttr(cell)}>${cellContentXml(cell)}</td>\n`;
       }
       out += `${pad}    </tr>\n`;
     }
@@ -1414,7 +1418,7 @@ function emitHtmlTableGrid(grid, indent) {
     let attrs = '';
     if (cell.colspan) attrs += ` colspan="${escapeXmlAttr(String(cell.colspan))}"`;
     if (cell.rowspan) attrs += ` rowspan="${escapeXmlAttr(String(cell.rowspan))}"`;
-    if (cell.align) attrs += ` align="${escapeXmlAttr(String(cell.align))}"`;
+    attrs += alignAttr(cell);
     return `${pad}      <${tag}${attrs}>${cellContentXml(cell)}</${tag}>\n`;
   };
 

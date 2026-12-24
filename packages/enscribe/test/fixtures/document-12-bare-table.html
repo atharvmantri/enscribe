@@ -1012,6 +1012,14 @@ td {
   vertical-align: top;
 }
 
+/* A cell's alignment, its `align` attribute: a Markdown table's column's (the colons of its alignment row) or
+ * a cell's written in HTML (#514). A browser reads the attribute as a style below every rule of the page, so the
+ * rule above would beat it: these rules, more specific, show it. */
+:is(th, td)[align="left" i] { text-align: left; }
+:is(th, td)[align="center" i] { text-align: center; }
+:is(th, td)[align="right" i] { text-align: right; }
+:is(th, td)[align="justify" i] { text-align: justify; }
+
 th {
   background: var(--enscribe-bg-subtle);
   font-weight: 700;
@@ -1970,23 +1978,23 @@ note-list > ol > li {
       <table>
         <thead>
           <tr>
-            <th>Left</th>
-            <th>Right</th>
-            <th>Center</th>
+            <th align="left">Left</th>
+            <th align="right">Right</th>
+            <th align="center">Center</th>
             <th>Default</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>A</td>
-            <td>B</td>
-            <td>C</td>
+            <td align="left">A</td>
+            <td align="right">B</td>
+            <td align="center">C</td>
             <td>D</td>
           </tr>
           <tr>
-            <td>1</td>
-            <td>2</td>
-            <td>3</td>
+            <td align="left">1</td>
+            <td align="right">2</td>
+            <td align="center">3</td>
             <td>4</td>
           </tr>
         </tbody>
