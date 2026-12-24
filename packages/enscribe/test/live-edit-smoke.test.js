@@ -105,8 +105,9 @@ export async function run() {
       'edit view: the left chapter rail is present');
     assert.ok(root.querySelector('nav.enscribe-onthispage'),
       'edit view: the on-this-page rail is present ');
-    assert.ok(root.querySelector('.enscribe-layout--book-3col'),
-      'edit view: the 3-col book grid (rail + content + on-this-page) — both rails');
+    assert.ok(root.querySelector('.enscribe-layout--book > .enscribe-book-dock--left > nav.enscribe-chapter-rail')
+      && root.querySelector('.enscribe-layout--book > .enscribe-book-dock--right > nav.enscribe-onthispage'),
+      'edit view: the book\'s one layout (#952) — the chapter rail in the left box, on-this-page in the right one');
     assert.ok(root.querySelector('main.enscribe-body .enscribe-edit-main [data-edit-pane="preview"]'),
       'edit view: the editor\'s frame sits inside the content column (no nested <main>)');
     console.log('PASS: book chapter edit view — the chapter\'s own layout, with the editor in the content column');

@@ -8,39 +8,29 @@
 // static build and the live render gate the same chrome with the same assets.
 // Authority: notes/specs/book-navigation.md.
 
-// The book layout class list (the base; `--book-3col` / `--book-noleft` are added by
-// composeBookBody per the chrome present). Single-sourced here so the static and live
-// book bodies cannot drift.
+// The book layout class list. Single-sourced here so the static and live book bodies cannot drift.
 import { MARGIN_CSS } from './margin-css.js';
 
 export const BOOK_LAYOUT = 'enscribe-layout enscribe-layout--toc enscribe-layout--book';
 
-/** #459 part 1 — resolve the nav-placement decision from a bookNav config. The two navs
- *  (chapter rail, on-this-page) each float LEFT or RIGHT; the defaults (rail left,
- *  on-this-page right) reproduce today's sticky-grid, so `floating` is false unless the
- *  author moved a nav — keeping a default book byte-identical. Shared by BOTH book layout
- *  assemblers (composeBookBody here + applyBookToc in lib/toc.js) so the placement rule
- *  has one source. `floating` is also forced on by margin notes, but that is decided by the
- *  --margin class (added later by markMarginLayout), not here — see notes/specs/book-navigation.md. */
+/** #459 part 1 — which side each of the two navs (chapter rail, on-this-page) stands on, from a bookNav
+ *  config: the chapter rail left and the on-this-page rail right unless the author moved one. Shared by BOTH
+ *  book layout assemblers (composeBookBody here + applyBookToc in lib/toc.js) so the placement rule has one
+ *  source (notes/specs/book-navigation.md, "The columns"). */
 export function resolveBookPlacement(bookNav = {}) {
   const chapterNavSide = bookNav?.chapterNavSide === 'right' ? 'right' : 'left';
   const onThisPageSide = bookNav?.onThisPageSide === 'left' ? 'left' : 'right';
-  // #459 part 2: the combined nav is a single scrollable panel on ONE side, so it always rides the
-  // floating regime (the panel floats on chapter-nav-side; the other margin stays free for notes).
-  const floating = bookNav?.combined === true || chapterNavSide !== 'left' || onThisPageSide !== 'right';
-  return { chapterNavSide, onThisPageSide, floating };
+  return { chapterNavSide, onThisPageSide };
 }
 
-/** Compose a book chapter/cover body from the chrome pieces present (#221 / #459). At default
- *  placement (rail left, on-this-page right) this is exactly the pre-#221 sticky-grid layout;
- *  chapter-nav off drops the left rail — `--book-noleft` (the contents' column at no width, then the
- *  text and the on-this-page rail; #951) when a right rail remains, or no grid at all when neither
- *  rail is present (#952). When the author moves a nav to a
- *  non-default side (#459 part 1), the layout switches to the FLOATING regime: `--book-float`
- *  on the wrapper + a fixed per-side DOCK holding whichever navs chose that side (so same-side
- *  navs stack in one dock, and each nav floats independently). The back-to-top control rides
- *  inside `<main>` (fixed-positioned, so DOM location is immaterial). Shared by the static
- *  separate-pages build (publish-pages.js) and the live render (live-book.js). */
+/** Compose a book chapter/cover body from the chrome pieces present (#221 / #459 / #952). Every page is the
+ *  same layout, whatever the book shows (notes/specs/book-navigation.md, "The columns"): a box for each side's
+ *  lists (`enscribe-book-dock`), the text, and the other side's box, which default.css lays out in the book's
+ *  three columns. Two navs on one side stand in its box, the chapter rail first. A side with no nav has no box,
+ *  and its margin stays empty, at its width, so the text keeps its width and its place. The back-to-top control
+ *  rides inside `<main>` (fixed-positioned, so DOM location is immaterial). Shared by the static separate-pages
+ *  build (publish-pages.js) and the live render (live-book.js); applyBookToc in lib/toc.js builds the same
+ *  layout for the single scroll. */
 export function composeBookBody({ rail = '', content = '', prevNext = '', onThisPage = '', backToTop = '', arrows = '', bookNav = {} }) {
   // `arrows` (#293): the persistent edge prev/next chapter arrows. Like back-to-top they are
   // fixed-positioned, so DOM location is immaterial — they ride inside `<main>` (per-chapter, so the
@@ -54,40 +44,15 @@ export function composeBookBody({ rail = '', content = '', prevNext = '', onThis
   // leave it falsy → BOOK_LAYOUT is byte-identical to before.
   const layout = bookNav.margin ? `${BOOK_LAYOUT} enscribe-layout--margin` : BOOK_LAYOUT;
 
-  const { chapterNavSide, onThisPageSide, floating } = resolveBookPlacement(bookNav);
-  if (floating) {
-    // Group the present navs by their chosen side; within a side, the whole-book rail sits above
-    // the in-page on-this-page rail (reading order). An empty dock is omitted.
-    const dock = (side, cls) => {
-      const inner = [chapterNavSide === side ? rail : '', onThisPageSide === side ? onThisPage : ''].filter(Boolean).join('');
-      return inner ? `<div class="enscribe-book-dock ${cls}">${inner}</div>` : '';
-    };
-    const left = dock('left', 'enscribe-book-dock--left');
-    const right = dock('right', 'enscribe-book-dock--right');
-    return `<div class="${layout} enscribe-layout--book-float">${left}${main}${right}</div>`;
-  }
-
-  // Default placement — the sticky-grid (byte-identical to before #459 for a non-margin book).
-  if (rail && onThisPage) return `<div class="${layout} enscribe-layout--book-3col">${rail}${main}${onThisPage}</div>`;
-  if (rail) return `<div class="${layout}">${rail}${main}</div>`;
-  if (onThisPage) return `<div class="${layout} enscribe-layout--book-noleft">${main}${onThisPage}</div>`;
-  return bookNav.margin ? `<div class="${layout}">${main}</div>` : main;
+  const { chapterNavSide, onThisPageSide } = resolveBookPlacement(bookNav);
+  // Group the present navs by their chosen side; within a side, the whole-book rail sits above the in-page
+  // on-this-page rail (reading order). A side with no nav has no box.
+  const dock = (side) => {
+    const inner = [chapterNavSide === side ? rail : '', onThisPageSide === side ? onThisPage : ''].filter(Boolean).join('');
+    return inner ? `<div class="enscribe-book-dock enscribe-book-dock--${side}">${inner}</div>` : '';
+  };
+  return `<div class="${layout}">${dock('left')}${main}${dock('right')}</div>`;
 }
-
-// chapter-nav OFF while the right "on this page" rail is still present: NO left rail. The base
-// `.enscribe-layout--toc` desktop rule reserves a 14rem left column; this overrides it (its
-// selector is the more specific, and the conditional-append below injects it after default.css as
-// well). The base rule places each part by its column's name (toc-and-numbering.md, "The
-// columns"); this orders the names. The contents' column stays, at no width, so the grid's gap
-// gives the text a gutter on its left, as a chapter with a rail has: the previous-chapter chevron
-// sits there (CHAPTER_ARROWS_CSS; #951).
-export const BOOK_NAV_NOLEFT_CSS = `@media (min-width: 900px) {
-  .enscribe-layout--book.enscribe-layout--book-noleft {
-    grid-template-columns: 0 minmax(0, var(--enscribe-content-width)) 13rem;
-    grid-template-areas: "contents text this-page";
-    max-width: calc(var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
-  }
-}`;
 
 // chapter-nav-depth >= 2: the rail nests each chapter's sections beneath it. The nested
 // list reuses the rail anchor styling; this indents and de-emphasises the section links.
@@ -112,15 +77,17 @@ export const BOOK_NAV_DEPTH_CSS = `.enscribe-chapter-rail .enscribe-rail-section
 //    a reader who finishes the chapter lands right on them). The redundant text foot links
 //    (`.enscribe-chapter-nav`) are HIDDEN below 984px, so the foot has ONE coherent affordance (the
 //    arrows REPLACE the text links on mobile). No overlap, no shrinking the narrow column.
-//  - DESKTOP (>= 984px): each arrow is a fixed GUTTER chevron CENTERED in the free gutter between the
-//    reading column and its rail (14rem left rail, 13rem right rail in 3-col), tracking the grid via
-//    inherited per-variant vars — with clearance on BOTH sides, never over the rail or the content, at
-//    any width; the text foot links stay. The mobile title label is hidden here (bare chevron).
-//    (#420 shipped the chevrons here but its calc omitted the grid's own horizontal padding, dropping
-//    the right chevron onto the on-this-page rail at every desktop width — corrected below.)
+//  - DESKTOP (>= 984px): each arrow is a fixed GUTTER chevron CENTERED in the gap between the text and
+//    a margin, placed from the book's columns (default.css: the margins' widths and the whole grid's,
+//    which no list changes; book-navigation.md, "The columns", #952) — with clearance on BOTH sides,
+//    never over a list, margin notes or the text, at any width; the text foot links stay. The mobile
+//    title label is hidden here (bare chevron). (#420 shipped the chevrons here but its calc omitted the
+//    grid's own horizontal padding, dropping the right chevron onto the on-this-page rail at every
+//    desktop width — corrected below.)
 //
 // Guarded by a headless width-sweep-vs-all-neighbors check (packages/cli/test/arrows-clearance.test.js):
-// both chevrons rect-intersect none of {column, left rail, right rail, back-to-top} across 984–1700px.
+// both chevrons rect-intersect none of {column, left rail, right rail, back-to-top} across 984–1700px;
+// and in every combination of a book's lists by packages/cli/test/book-columns.test.js.
 export const CHAPTER_ARROWS_CSS = `.enscribe-chapter-arrows {
   display: flex;
   align-items: stretch;
@@ -156,22 +123,10 @@ export const CHAPTER_ARROWS_CSS = `.enscribe-chapter-arrows {
 @media (min-width: 984px) {
   .enscribe-chapter-arrows { margin-top: 0; }   /* fixed children → no in-flow foot row */
   .enscribe-layout--book {
-    --enscribe-book-gridw: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width));
-    --enscribe-book-lrail: 14rem;
-    --enscribe-book-rrail: 0px;
-    /* The chevron centers in the FREE GUTTER (the grid's column-gap = --enscribe-space-12) between the
-       content column and a rail. Its diameter is therefore < the gutter, and the clearance each side is
-       (--enscribe-space-12 - this) / 2. At 3rem gutter / 2rem diameter that is 0.5rem each side. */
+    /* The chevron centers in the gap (the grid's column-gap = --enscribe-space-12) between the text and a
+       margin. Its diameter is therefore < the gap, and the clearance each side is
+       (--enscribe-space-12 - this) / 2. At 3rem gap / 2rem diameter that is 0.5rem each side. */
     --enscribe-book-arrow-size: 2rem;
-  }
-  .enscribe-layout--book.enscribe-layout--book-3col {
-    --enscribe-book-gridw: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
-    --enscribe-book-rrail: 13rem;
-  }
-  .enscribe-layout--book.enscribe-layout--book-noleft {
-    --enscribe-book-gridw: calc(var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
-    --enscribe-book-lrail: 0px;   /* the contents' column, at no width: the chevron centers in the gap after it */
-    --enscribe-book-rrail: 13rem;
   }
   .enscribe-chapter-arrow {
     position: fixed;
@@ -196,79 +151,23 @@ export const CHAPTER_ARROWS_CSS = `.enscribe-chapter-arrows {
   .enscribe-chapter-arrow-label { display: none; }   /* bare chevron in the gutter */
   .enscribe-chapter-arrow:hover,
   .enscribe-chapter-arrow:focus-visible { opacity: 1; }
-  /* Sit the chevron CENTERED in the free gutter between the content column and the rail, on both the
-     standalone book and the website-embedded book page. The offset is, from the viewport edge:
-       grid-box margin  +  the grid's own horizontal padding  +  the rail width  +  half the leftover gutter.
-     The margin is max(0px, (100vw - gridw)/2) — 0px (not space-2) because the grid fills the viewport when
-     it is narrower than its gridw, so its real side margin is 0 there; a space-2 floor there shoved the
-     chevron toward the rail. The --enscribe-content-padding term was the missing piece (#420 sized the
-     grid box but not its padding), which is exactly what dropped the chevron onto the on-this-page rail. */
+  /* Sit the chevron CENTERED in the gap between the text and a margin, on every book surface. The offset
+     is, from the viewport edge:
+       grid-box margin  +  the grid's own horizontal padding  +  the margin's width  +  half the leftover gap.
+     The grid-box margin is max(0px, (100vw - the book's width)/2) — 0px when the grid fills the viewport,
+     as it does when the window is narrower than the book's width. The --enscribe-content-padding term was
+     the missing piece in #420 (it sized the grid box but not its padding). */
   .enscribe-chapter-arrow--prev {
-    left: calc(max(0px, (100vw - var(--enscribe-book-gridw, 0px)) / 2) + var(--enscribe-content-padding) + var(--enscribe-book-lrail, 0px) + (var(--enscribe-space-12) - var(--enscribe-book-arrow-size)) / 2);
+    left: calc(max(0px, (100vw - var(--enscribe-book-width)) / 2) + var(--enscribe-content-padding) + var(--enscribe-book-margin-left) + (var(--enscribe-space-12) - var(--enscribe-book-arrow-size)) / 2);
   }
   .enscribe-chapter-arrow--next {
-    right: calc(max(0px, (100vw - var(--enscribe-book-gridw, 0px)) / 2) + var(--enscribe-content-padding) + var(--enscribe-book-rrail, 0px) + (var(--enscribe-space-12) - var(--enscribe-book-arrow-size)) / 2);
+    right: calc(max(0px, (100vw - var(--enscribe-book-width)) / 2) + var(--enscribe-content-padding) + var(--enscribe-book-margin-right) + (var(--enscribe-space-12) - var(--enscribe-book-arrow-size)) / 2);
   }
-}`;
-
-// #459 part 1 — the FLOATING book-nav regime. Engaged when the author moves a nav to a
-// non-default side (composeBookBody / applyBookToc add `.enscribe-layout--book-float` + per-side
-// docks). The reading column centers as a single column and each nav becomes a FIXED dock on its
-// chosen side, z-index ABOVE the scrolling content — so a right dock over right-margin notes lets the
-// notes pass BEHIND it (the ruling's required stacking; margin-css.js owns the note gutter itself).
-// The `top:` offset reads `--enscribe-site-nav-height` (0 on a standalone/single-page book; on a website
-// page the bar's height, stated once, #782), so the same rule tucks the docks under the website top bar automatically — no
-// per-surface override. Injected only when floating (default books stay the sticky-grid, byte-stable),
-// so it lives OUTSIDE default.css like BOOK_NAV_NOLEFT_CSS; it must be injected AFTER the base sheet
-// (all four channels do) and AFTER CHAPTER_ARROWS_CSS (so the float override of the gutter chevrons
-// wins). Below the desktop breakpoint the docks fall back into normal flow (stacked with the content).
-// Authority: notes/specs/book-navigation.md ("Floating placement" + "The stacking rule").
-export const BOOK_FLOAT_CSS = `.enscribe-layout--book-float {
-  display: block;
-  max-width: var(--enscribe-content-width);
-  margin: 0 auto;
-}
-.enscribe-layout--book-float .enscribe-book-dock { margin: var(--enscribe-space-6) 0; }
-@media (min-width: 900px) {
-  .enscribe-layout--book-float {
-    max-width: none;
-    padding: 0;
-  }
-  /* The reading column keeps the readable measure but SHRINKS to leave a fixed dock gutter
-     (14rem + gap) on each side, so the fixed docks never underlap the text at any width >= 900px. */
-  .enscribe-layout--book-float > .enscribe-body {
-    max-width: min(var(--enscribe-content-width), calc(100vw - 2 * (14rem + var(--enscribe-space-12))));
-    margin: 0 auto;
-  }
-  .enscribe-layout--book-float .enscribe-book-dock {
-    position: fixed;
-    top: calc(var(--enscribe-site-nav-height, 0px) + var(--enscribe-space-8));
-    width: 14rem;
-    max-height: calc(100vh - var(--enscribe-site-nav-height, 0px) - 2 * var(--enscribe-space-8));
-    overflow-y: auto;
-    z-index: 30;
-    margin: 0;
-    /* Opaque page-colour panel: invisible on a plain page (matches the body), but it OCCLUDES
-       scrolling margin notes that pass under it, so "notes pass behind the nav" is a clean pass
-       behind an opaque panel (the ruling's word), not text bleeding through. Theme-aware token. */
-    background: var(--enscribe-bg);
-  }
-  .enscribe-layout--book-float .enscribe-book-dock--left  { left: var(--enscribe-space-6); }
-  .enscribe-layout--book-float .enscribe-book-dock--right { right: var(--enscribe-space-6); }
-  /* Same-side navs stack in one dock (the whole-book rail above the in-page rail). */
-  .enscribe-layout--book-float .enscribe-book-dock > * + * { margin-top: var(--enscribe-space-8); }
-  /* A docked on-this-page rail is always shown (it is no longer a sticky grid column). */
-  .enscribe-layout--book-float .enscribe-onthispage { position: static; max-height: none; overflow: visible; }
-}
-@media (min-width: 984px) {
-  /* The #293 gutter chevrons anchor to the grid columns, which the float regime removes; drop them
-     here and let the foot prev/next text links (visible at this width) carry chapter navigation. */
-  .enscribe-layout--book-float .enscribe-chapter-arrows { display: none; }
 }`;
 
 // #459 part 2 — the scrollable expanding COMBINED nav. Engaged by `<config combined-nav>`: the chapter
 // rail becomes `.enscribe-chapter-rail--combined` and ABSORBS the on-this-page rail (one panel). It
-// rides the floating regime (BOOK_FLOAT_CSS gives it the fixed, scrollable, single-side dock), so this
+// stands in its side's box like any nav (default.css gives the box its place and its scroll), so this
 // block only adds the EXPAND/COLLAPSE behavior on top: every chapter's section list is collapsed by
 // default and shown ONLY under an `--open` chapter. The CURRENT chapter is `--open` in the static
 // markup (buildChapterRail combined) — so it is expanded with NO JS (the ruling's static-correctness
@@ -392,14 +291,12 @@ export function injectBookNavStyles(bookNav, doc) {
   const d = doc || (typeof document !== 'undefined' ? document : null);
   if (!d) return;
   const css = [];
-  if (!bookNav.chapterNav) css.push(BOOK_NAV_NOLEFT_CSS);
   // BOOK_NAV_DEPTH_CSS styles the nested section list — needed at chapter-nav-depth>=2 AND for the
   // combined nav (which renders the current chapter's sections). #459 part 2.
   if (bookNav.chapterNavDepth >= 2 || (bookNav.combined && bookNav.onThisPage)) css.push(BOOK_NAV_DEPTH_CSS);
   if (bookNav.backToTop) css.push(BACK_TO_TOP_CSS);
   if (bookNav.pageNavigation) css.push(CHAPTER_ARROWS_CSS);   // #293 — same gate as the bottom prev/next bar
-  if (resolveBookPlacement(bookNav).floating) css.push(BOOK_FLOAT_CSS);   // #459 — AFTER arrows so the float override wins
-  if (bookNav.combined) css.push(COMBINED_NAV_CSS);   // #459 part 2 — the expand/collapse layer, AFTER float
+  if (bookNav.combined) css.push(COMBINED_NAV_CSS);   // #459 part 2 — the expand/collapse layer
   if (bookNav.margin) css.push(MARGIN_CSS);   // #467 — the book+margin layering (extractBookPart stripped the compiler's copy)
   const text = css.join('\n');
   const existing = d.getElementById('enscribe-book-nav-style');

@@ -48,8 +48,8 @@ ${'Words of its section. '.repeat(8)}
 Words of the second chapter.
 `;
 
-// A website whose book has its chapter rail off (#735): the website keeps a book's cover in the chapter's three
-// columns, and a chapter with no rail keeps its own: the contents' column at no width, the text, this-page (#951).
+// A website whose book has its chapter rail off (#735): a book's page is laid out in the book's three columns, its
+// left margin empty at its width (#951, #952; book-navigation.md, "The columns").
 const WEBSITE = {
   'site.emd': '<meta type=website>\n<title | A site>\n</meta>\n\n<nav>\n<item src="home" +homepage | Home>\n'
     + '<item src="book" | The book>\n</nav>\n',
@@ -57,7 +57,8 @@ const WEBSITE = {
   'book.emd': book('\n<config chapter-nav=false />\n'),
 };
 
-// Each source, and the pages of it to look at, with their columns from left to right.
+// Each source, and the pages of it to look at, with their parts from left to right. A book's parts are the boxes of
+// its two margins and its text; `empty` counts the margins with no box, which keep their column.
 const SOURCES = {
   'left.emd': article('left'),
   'right.emd': article('right'),
@@ -67,13 +68,13 @@ const SOURCES = {
 const PAGES = [
   { page: 'left.html', what: 'toc-location=left', order: ['contents', 'text'] },
   { page: 'right.html', what: 'toc-location=right', order: ['text', 'contents'] },
-  { page: 'book.html/index.html', what: "a book's cover", order: ['contents', 'text'] },
-  { page: 'book.html/the-first-chapter.html', what: "a book's chapter", order: ['contents', 'text', 'this-page'] },
-  // With its chapter list off, a chapter keeps the contents' column at no width: a gutter for the chevron (#951).
+  { page: 'book.html/index.html', what: "a book's cover", order: ['left-margin', 'text'], empty: 1 },
+  { page: 'book.html/the-first-chapter.html', what: "a book's chapter", order: ['left-margin', 'text', 'right-margin'] },
+  // With its chapter list off, a chapter keeps its left margin, empty, at its width (#951, #952).
   { page: 'book-noleft.html/the-first-chapter.html', what: "a book's chapter with chapter-nav=false",
-    order: ['text', 'this-page'], empty: 1 },
+    order: ['text', 'right-margin'], empty: 1 },
   { page: 'site/out/a-small-book/the-first-chapter.html', what: "a website's book chapter with chapter-nav=false",
-    order: ['text', 'this-page'], empty: 1 },
+    order: ['text', 'right-margin'], empty: 1 },
 ];
 const WIDTHS = [1600, 1000];
 
@@ -86,12 +87,15 @@ const measure = () => {
     const b = el.getBoundingClientRect();
     return { left: b.left, right: b.right, top: b.top };
   };
+  const tracks = layout ? getComputedStyle(layout).gridTemplateColumns.split(' ') : [];
   return {
-    tracks: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ').length : 0,
-    firstTrack: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ')[0] : null,
+    tracks: tracks.length,
+    book: !!layout?.classList.contains('enscribe-layout--book'),
+    margins: [tracks[0], tracks[tracks.length - 1]],
     contents: edges(part('enscribe-toc')),
     text: edges(part('enscribe-body')),
-    'this-page': edges(part('enscribe-onthispage')),
+    'left-margin': edges(part('enscribe-book-dock--left')),
+    'right-margin': edges(part('enscribe-book-dock--right')),
   };
 };
 
@@ -140,9 +144,9 @@ export async function run_tests() {
         if (before.tracks !== order.length + empty) {
           faults.push(`${where}: the grid has ${before.tracks} columns, not ${order.length + empty}`);
         }
-        // The empty column is the contents' own, first, at no width: the text's gutter (#951).
-        if (empty && before.firstTrack !== '0px') {
-          faults.push(`${where}: the first column is ${before.firstTrack}, not 0px`);
+        // A book's two margins are as wide as each other, a list's width, with a box in them or none (#952).
+        if (before.book && before.margins[0] !== before.margins[1]) {
+          faults.push(`${where}: the margins are ${before.margins.join(' and ')} wide, not one width`);
         }
         // Side by side: in one row of the grid, each part starts where the text starts.
         for (const name of order) {

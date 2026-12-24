@@ -410,7 +410,7 @@ export async function run() {
     const layout = () => root.querySelector('main').parentNode.className;
     const read = seen(root);
     await press('edit'); s.type(`${s.text}\n<section #sec:n | New>\n\nText.\n`); await press('view');
-    assert.ok(layout().includes('enscribe-layout--book-noleft') && root.querySelector('main + nav.enscribe-onthispage'), `the first section brings the list, and the layout that has room for it: ${layout()}`);
+    assert.ok(layout().includes('enscribe-layout--book') && root.querySelector('main + .enscribe-book-dock--right > nav.enscribe-onthispage'), `the first section brings the list, into the right margin's box: ${layout()}`);
     await press('edit'); s.type(SERVED['b1.emd']); await press('view');
     assert.equal(seen(root), read, 'the section gone, the chapter is laid out as it was');
   });

@@ -61,9 +61,11 @@ const BACK_TO_TOP_BTN = '<button type="button" class="enscribe-back-to-top"';
 const BACK_TO_TOP_RULE = '.enscribe-back-to-top--visible';   // a distinctive injected-CSS rule
 const RAIL_SECTIONS = '<ul class="enscribe-rail-sections"';
 const ON_THIS_PAGE = '<nav class="enscribe-onthispage"';   // #248: the per-chapter on-this-page rail
-// #459 part 1 — the floating-placement markers. --book-float switches on the floating regime;
-// each nav is grouped into a per-side dock. A DEFAULT book carries none of these (sticky-grid).
-const BOOK_FLOAT = 'enscribe-layout--book-float';
+// #459 part 1 / #952 — every page of a book is one layout (book-navigation.md, "The columns"): the book's wrapper with
+// no variant of its own, and a box for each side's navs. A variant class (the old three-column, no-left and floating
+// layouts) appears nowhere, not even in the stylesheet.
+const BOOK_LAYOUT = '<div class="enscribe-layout enscribe-layout--toc enscribe-layout--book">';
+const NO_VARIANT = 'enscribe-layout--book-';
 const DOCK_LEFT = '<div class="enscribe-book-dock enscribe-book-dock--left">';
 const DOCK_RIGHT = '<div class="enscribe-book-dock enscribe-book-dock--right">';
 // #459 part 2 — the combined expanding nav markers. The combined rail carries the `--combined` class;
@@ -86,10 +88,13 @@ export async function run() {
     assert.ok(!staticPage.includes(RAIL_SECTIONS), 'default: rail is chapters-only (depth 1)');
     assert.ok(staticPage.includes(ON_THIS_PAGE), 'default: static on-this-page rail present');
     assert.ok(chapterView.includes(ON_THIS_PAGE), 'default: live on-this-page rail present');
-    // #459 part 1: default placement (rail left, on-this-page right) stays the sticky-grid — no
-    // floating regime, no docks — so a book that sets no side is byte-identical to pre-#459.
-    assert.ok(!staticPage.includes(BOOK_FLOAT) && !staticPage.includes('enscribe-book-dock'), 'default: static is the sticky-grid (no floating regime)');
-    assert.ok(!chapterView.includes(BOOK_FLOAT) && !chapterView.includes('enscribe-book-dock'), 'default: live is the sticky-grid (no floating regime)');
+    // #952: default placement (rail left, on-this-page right) is the one layout: the rail in the left box, before
+    // the text, and the on-this-page rail in the right box, after it.
+    for (const [label, page] of [['static', staticPage], ['live', chapterView]]) {
+      assert.ok(page.includes(BOOK_LAYOUT) && !page.includes(NO_VARIANT), `default: ${label} is the one book layout`);
+      const at = [DOCK_LEFT, RAIL, '<main', DOCK_RIGHT, ON_THIS_PAGE].map((m) => page.indexOf(m));
+      assert.ok(at.every((i, k) => i > -1 && (k === 0 || i > at[k - 1])), `default: ${label} has the rail in the left box and on-this-page in the right one`);
+    }
     console.log('PASS: book-nav defaults — full chrome present, both paths');
   }
 
@@ -98,6 +103,8 @@ export async function run() {
     const { staticPage, chapterView } = chrome('<config chapter-nav=false />');
     assert.ok(!staticPage.includes(RAIL), 'chapter-nav=false: static rail gone');
     assert.ok(!chapterView.includes(RAIL), 'chapter-nav=false: live rail gone');
+    // #952: the layout stays; the left side has no box, and its margin stays empty.
+    for (const page of [staticPage, chapterView]) assert.ok(page.includes(BOOK_LAYOUT) && !page.includes(DOCK_LEFT), 'chapter-nav=false: the same layout, with no left box');
     console.log('PASS: chapter-nav=false removes the chapter rail (static + live)');
   }
 
@@ -112,8 +119,8 @@ export async function run() {
   }
 
   // ── single-scroll book interface (applyBookToc, the compiler `toc` path): on-this-page
-  //    gates the 3rd column, collapsing 3-col → the existing 2-col layout — #248. (The
-  //    blocks above cover the separate-pages + live paths; this covers the third shape.) ─
+  //    gates its rail and nothing else; the layout stays — #248, #952. (The blocks above
+  //    cover the separate-pages + live paths; this covers the third shape.) ─
   {
     const BOOK = [
       '<meta type=book>', '<title | Field Guide>', '</meta>', '',
@@ -122,16 +129,14 @@ export async function run() {
       '<chapter #c3 | Three>', '', 'Body.', '', '<# #s3 | Gamma #>', '', 'c', '',
       '<chapter #c4 | Four>', '', 'Body.', '', '<# #s4 | Delta #>', '', 'd',
     ].join('\n');
-    const THREE_COL = 'enscribe-layout--book enscribe-layout--book-3col"';
     const render = (src) => String(buildEnscribePipeline({ embedResources: false, toc: true }).processSync(src));
     const on = render(BOOK);
     assert.ok(on.includes(ON_THIS_PAGE), 'single-scroll default: on-this-page rail present');
-    assert.ok(on.includes(THREE_COL), 'single-scroll default: 3-col book layout');
+    assert.ok(on.includes(BOOK_LAYOUT) && on.includes(DOCK_RIGHT) && !on.includes(NO_VARIANT), 'single-scroll default: the one layout, on-this-page in the right box');
     const off = render(BOOK.replace('</meta>', '</meta>\n\n<config on-this-page=false />'));
     assert.ok(!off.includes(ON_THIS_PAGE), 'single-scroll on-this-page=false: rail gone');
-    assert.ok(!off.includes(THREE_COL), 'single-scroll on-this-page=false: not 3-col');
-    assert.ok(off.includes('enscribe-layout--book"'), 'single-scroll on-this-page=false: dropped to the existing 2-col --book layout');
-    console.log('PASS: single-scroll applyBookToc — on-this-page gates the 3rd column (3-col → 2-col)');
+    assert.ok(off.includes(BOOK_LAYOUT) && !off.includes(DOCK_RIGHT), 'single-scroll on-this-page=false: the same layout, with no right box');
+    console.log('PASS: single-scroll applyBookToc — on-this-page gates its rail; the layout stays (#952)');
   }
 
   // ── page-navigation=false: prev/next gone, rail untouched ─────────────────────────
@@ -171,28 +176,28 @@ export async function run() {
     console.log('PASS: chapter-nav-depth=2 nests sections under chapters in the rail');
   }
 
-  // ── #459 part 1: chapter-nav-side / on-this-page-side float each nav independently ──
-  // A non-default side switches the book to the floating regime (--book-float + per-side docks),
-  // on EVERY book surface. chapter-nav-side=right + on-this-page-side=left → the chapter rail in
-  // the RIGHT dock, the on-this-page rail in the LEFT dock. Asserted positionally (the left dock
-  // opens before <main>, the right dock after it) so it verifies WHICH nav floats WHERE, not just
-  // that a dock exists. Static (publishBookPages) + live (renderLiveChapterView).
+  // ── #459 part 1: chapter-nav-side / on-this-page-side place each nav independently ──
+  // A side chooses the box a nav stands in, and nothing else: the layout is the same (#952), on
+  // EVERY book surface. chapter-nav-side=right + on-this-page-side=left → the chapter rail in
+  // the RIGHT box, the on-this-page rail in the LEFT box. Asserted positionally (the left box
+  // opens before <main>, the right box after it) so it verifies WHICH nav stands WHERE, not just
+  // that a box exists. Static (publishBookPages) + live (renderLiveChapterView).
   {
     const { staticPage, chapterView } = chrome('<config chapter-nav-side=right on-this-page-side=left />');
     for (const [label, page] of [['static', staticPage], ['live', chapterView]]) {
-      assert.ok(page.includes(BOOK_FLOAT), `${label}: non-default side → floating regime (--book-float)`);
+      assert.ok(page.includes(BOOK_LAYOUT) && !page.includes(NO_VARIANT), `${label}: a moved nav keeps the one layout`);
       assert.ok(page.includes(DOCK_LEFT) && page.includes(DOCK_RIGHT), `${label}: both per-side docks emitted`);
       const iLeft = page.indexOf(DOCK_LEFT), iRight = page.indexOf(DOCK_RIGHT), iMain = page.indexOf('<main');
-      // on-this-page floats LEFT: its <nav> sits inside the left dock (after DOCK_LEFT, before <main>).
+      // on-this-page stands LEFT: its <nav> sits inside the left box (after DOCK_LEFT, before <main>).
       const iOtp = page.indexOf(ON_THIS_PAGE), iRail = page.indexOf(RAIL);
       assert.ok(iLeft < iOtp && iOtp < iMain, `${label}: on-this-page-side=left puts the on-this-page rail in the LEFT dock`);
-      // chapter rail floats RIGHT: its <nav> sits inside the right dock (after <main>, after DOCK_RIGHT).
+      // chapter rail stands RIGHT: its <nav> sits inside the right box (after <main>, after DOCK_RIGHT).
       assert.ok(iMain < iRight && iRight < iRail, `${label}: chapter-nav-side=right puts the chapter rail in the RIGHT dock`);
     }
-    console.log('PASS: #459 chapter-nav-side / on-this-page-side float each nav independently (static + live)');
+    console.log('PASS: #459 chapter-nav-side / on-this-page-side place each nav independently, in the one layout (static + live)');
   }
 
-  // ── #459 part 1: the single-scroll compiler surface (applyBookToc) floats identically ──
+  // ── #459 part 1: the single-scroll compiler surface (applyBookToc) places identically ──
   {
     const BOOK = [
       '<meta type=book>', '<title | Placed>', '</meta>', 'CFG', '',
@@ -201,22 +206,24 @@ export async function run() {
     ].join('\n');
     const render = (cfg) => String(buildEnscribePipeline({ embedResources: false, toc: true }).processSync(BOOK.replace('CFG', cfg)));
     const def = render('');
-    assert.ok(!def.includes(BOOK_FLOAT) && !def.includes('enscribe-book-dock'), 'single-scroll default: sticky-grid (no floating regime)');
+    assert.ok(def.includes(BOOK_LAYOUT) && def.indexOf(DOCK_LEFT) < def.indexOf(RAIL) && def.indexOf(RAIL) < def.indexOf('<main'),
+      'single-scroll default: the chapter rail in the left box');
     const placed = render('<config chapter-nav-side=right on-this-page-side=left />');
-    assert.ok(placed.includes(BOOK_FLOAT), 'single-scroll placement: floating regime engaged');
+    assert.ok(placed.includes(BOOK_LAYOUT) && !placed.includes(NO_VARIANT), 'single-scroll placement: the same layout');
     assert.ok(placed.indexOf(DOCK_LEFT) < placed.indexOf(ON_THIS_PAGE) && placed.indexOf(ON_THIS_PAGE) < placed.indexOf('<main'),
       'single-scroll: on-this-page-side=left → on-this-page in the left dock');
     assert.ok(placed.indexOf('<main') < placed.indexOf(DOCK_RIGHT) && placed.indexOf(DOCK_RIGHT) < placed.indexOf(RAIL),
       'single-scroll: chapter-nav-side=right → chapter rail in the right dock');
-    console.log('PASS: #459 single-scroll applyBookToc floats each nav independently (compiler surface)');
+    console.log('PASS: #459 single-scroll applyBookToc places each nav independently (compiler surface)');
   }
 
   // ── #459 part 1: margin notes on a single-scroll book — the layering model, conflict gone ──
   // note-position=margin projects sidenotes into the content margin AND marks --margin on the book
   // wrapper. The two-grids collision (--toc.--margin manufacturing a phantom third track for books)
-  // is now scoped :not(--book), so the book routes through its own book+margin section: the on-this-
-  // page rail floats (fixed) over the note gutter, so scrolling notes pass BEHIND it (the ruling's
-  // stacking). We assert the DOM/CSS carriers of that model, since it is a visible-output behavior.
+  // is scoped :not(--book), so the book keeps its own columns and only widens its right margin to the
+  // notes' width (#952); the on-this-page rail's box stays in place above the notes, so scrolling
+  // notes pass BEHIND it (the ruling's stacking). We assert the DOM/CSS carriers of that model, since
+  // it is a visible-output behavior.
   {
     const BOOK = [
       '<meta type=book>', '<title | Tufte Book>', '</meta>',
@@ -230,8 +237,8 @@ export async function run() {
     // the book+margin section (its selector proves the phantom combined grid is scoped away from books)
     assert.ok(html.includes('.enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book)'),
       'book margin: the article combined grid is scoped :not(--book) — the two-grid conflict is gone');
-    assert.ok(html.includes('.enscribe-layout--book.enscribe-layout--margin'),
-      'book margin: the book+margin layering section is delivered');
+    assert.ok(html.includes('.enscribe-layout--book.enscribe-layout--margin { --enscribe-book-margin-right: 18rem; }'),
+      'book margin: the notes widen the right margin, in one place');
     console.log('PASS: #459 book + note-position=margin — projected notes + layering CSS, conflict resolved (single-scroll)');
   }
 
@@ -310,8 +317,8 @@ export async function run() {
       assert.ok(html.includes(RAIL_SECTIONS), `combined ${surface}: the current chapter's sections are rendered`);
       // A (hidden) caret rides a chapter with sections; the click-to-expand script reveals + binds it.
       assert.ok(html.includes(RAIL_TOGGLE), `combined ${surface}: a caret toggle is present`);
-      // Combined rides the floating regime: ONE dock on the default (left) side, the reading column centered.
-      assert.ok(html.includes(BOOK_FLOAT), `combined ${surface}: floating regime engaged`);
+      // Combined stands in its side's box like any nav: ONE box on the default (left) side, the same layout.
+      assert.ok(html.includes(BOOK_LAYOUT) && !html.includes(NO_VARIANT), `combined ${surface}: the one layout`);
       assert.ok(html.includes(DOCK_LEFT) && !html.includes(DOCK_RIGHT), `combined ${surface}: one dock on the left (right margin free for notes)`);
     }
     // The enhancement script ships (both surfaces), so it re-runs on live swaps (executeAssets).
@@ -324,7 +331,7 @@ export async function run() {
   {
     const { staticPage } = chrome('<config combined-nav chapter-nav-side=right />');
     assert.ok(staticPage.includes(COMBINED_RAIL) && staticPage.includes(DOCK_RIGHT) && !staticPage.includes(DOCK_LEFT),
-      'combined chapter-nav-side=right: the single panel floats right');
+      'combined chapter-nav-side=right: the single panel stands in the right box');
     console.log('PASS: #459 part 2 — combined nav takes one configurable side (chapter-nav-side)');
   }
 
@@ -350,7 +357,7 @@ export async function run() {
     assert.ok(combined.includes(COMBINED_RAIL), 'single-scroll combined: the combined nav renders');
     assert.ok(!combined.includes(ON_THIS_PAGE), 'single-scroll combined: on-this-page absorbed');
     assert.equal(combined.split(RAIL_ITEM_OPEN).length - 1, 1, 'single-scroll combined: exactly one chapter open (the first)');
-    assert.ok(combined.includes(BOOK_FLOAT) && combined.includes(DOCK_LEFT), 'single-scroll combined: one left dock, floating');
+    assert.ok(combined.includes(BOOK_LAYOUT) && combined.includes(DOCK_LEFT) && !combined.includes(DOCK_RIGHT), 'single-scroll combined: one left box, the one layout');
     assert.ok(combined.includes('enscribeCombinedBound'), 'single-scroll combined: the click-to-expand script is injected');
 
     // DEFAULT byte-stability: a book that does not set combined-nav carries NONE of the combined markup.

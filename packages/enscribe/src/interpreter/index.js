@@ -249,7 +249,7 @@ import { SCROLL_SPY_JS } from './assets/scroll-spy-asset.js';
 // non-default rail — the SAME shared assets the separate-pages pageShell injects (one source,
 // book-nav-asset.js): the no-left grid when chapter-nav is off, the sub-section styling at
 // chapter-nav-depth >= 2. default.css carries only the default (rail on, depth 1) layout.
-import { BOOK_NAV_NOLEFT_CSS, BOOK_NAV_DEPTH_CSS, BOOK_FLOAT_CSS, COMBINED_NAV_CSS, COMBINED_NAV_JS, resolveBookPlacement } from './assets/book-nav-asset.js';
+import { BOOK_NAV_DEPTH_CSS, COMBINED_NAV_CSS, COMBINED_NAV_JS } from './assets/book-nav-asset.js';
 
 export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly
 export { INLINE_TAGNAMES, FLOW_TAGNAMES, showsParagraphBare, languageParser } from './lib/content-model.js';
@@ -1055,14 +1055,10 @@ export function enscribeRendering(options = {}) {
       // #454: inject the conditional book-nav CSS the non-default rail needs (the same shared blocks
       // pageShell injects for separate-pages) — only when the interface actually rendered as a book.
       if (tocType === 'book' && bookNav) {
-        if (!bookNav.chapterNav) hast.children.unshift(makeStyleElement(BOOK_NAV_NOLEFT_CSS));
         if (bookNav.chapterNavDepth >= 2 || (bookNav.combined && bookNav.onThisPage)) hast.children.unshift(makeStyleElement(BOOK_NAV_DEPTH_CSS));
-        // #459 part 2: the combined expand/collapse layer (unshifted BEFORE the float block so it lands
-        // AFTER BOOK_FLOAT_CSS in DOM source order, per its comment).
+        // #459 part 2: the combined expand/collapse layer. (Where each nav stands is default.css's book
+        // columns, the same on every surface, #952: nothing to deliver for it here.)
         if (bookNav.combined) hast.children.unshift(makeStyleElement(COMBINED_NAV_CSS));
-        // #459 part 1: a non-default nav side floats the navs — applyBookToc emitted the docks + the
-        // --book-float wrapper; deliver its stylesheet (the same BOOK_FLOAT_CSS all four surfaces share).
-        if (resolveBookPlacement(bookNav).floating) hast.children.unshift(makeStyleElement(BOOK_FLOAT_CSS));
       }
     }
     if (configTocShape) {

@@ -92,57 +92,20 @@ sidenote { display: none; }
     grid-template-columns: minmax(0, var(--enscribe-content-width)) 18rem 14rem;
     grid-template-areas: "text notes contents";
   }
-  /* In the combined grid the gutter is the track right of the body, on either side
-     the contents stand, so the floats use the column-gap offset, not the
-     single-layout negative margin against the body. */
-  .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) .enscribe-body { margin-right: 0; }
-  .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) sidenote {
+  /* In a grid with a notes' column — an article's beside its contents, or a book's right margin (below) — the
+     notes' column is a track right of the text, on either side the contents stand, so the body keeps no margin
+     of its own and the floats cross the column gap, not the single-layout negative margin against the body. */
+  .enscribe-layout--toc.enscribe-layout--margin .enscribe-body { margin-right: 0; }
+  .enscribe-layout--toc.enscribe-layout--margin sidenote {
     margin-right: calc(-1 * (18rem + var(--enscribe-space-12)));
   }
 
-  /* ── BOOK + margin (#459 part 1 — the ruling's layering model) ──────────────
-     A book's reading interface owns its own layout, so margin notes on a book do
-     NOT reuse the article combined grid (disabled above). Instead the book drops
-     its grid and lays out as a single reading column with the two navs FLOATING
-     (fixed) above it: the chapter rail on the left, the on-this-page rail on the
-     right OVER an 18rem note gutter, and the margin-note copies float into that gutter
-     and SCROLL with the text — so they pass BEHIND the fixed right rail (required
-     author's-choice behavior, never a bug — notes/specs/book-navigation.md).
-     The top offset reads --enscribe-site-nav-height so the fixed navs clear a website
-     top bar automatically. Delivered on the single-page compiler surface (the one
-     that projects book margin notes today); the per-chapter surfaces get the rules
-     but not yet the projection (#467). Explicit placement (--book-float) supplies
-     its own docks, so the class-based nav fixing here is guarded :not(--book-float). */
-  .enscribe-layout--book.enscribe-layout--margin {
-    display: block;
-    max-width: none;
-    padding: 0;
-  }
-  .enscribe-layout--book.enscribe-layout--margin > .enscribe-body {
-    max-width: var(--enscribe-content-width);
-    margin-left: calc(13rem + var(--enscribe-space-12));    /* clear the fixed left rail */
-    margin-right: calc(18rem + var(--enscribe-space-12));   /* the note gutter (right rail floats over it) */
-  }
-  .enscribe-layout--book.enscribe-layout--margin > .enscribe-body sidenote {
-    margin-right: calc(-1 * (18rem + var(--enscribe-space-12)));
-  }
-  .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-chapter-rail,
-  .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-onthispage {
-    position: fixed;
-    top: calc(var(--enscribe-site-nav-height, 0px) + var(--enscribe-space-8));
-    width: 13rem;
-    max-height: calc(100vh - var(--enscribe-site-nav-height, 0px) - 2 * var(--enscribe-space-8));
-    overflow-y: auto;
-    z-index: 30;   /* above the scrolling margin notes; below the website top bar (100) */
-    background: var(--enscribe-bg);   /* opaque page-colour panel so the notes pass cleanly BEHIND it */
-  }
-  .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-chapter-rail { left: var(--enscribe-space-6); }
-  .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-onthispage { right: var(--enscribe-space-6); }
-}
-@media (min-width: 984px) {
-  /* The chapter chevrons are placed from the book's grid columns (CHAPTER_ARROWS_CSS), which a margin book drops
-     above: like the floating regime it switches to (book-navigation.md, "Floating placement"; BOOK_FLOAT_CSS), it
-     draws none, and the foot prev/next links, shown at this width, lead between chapters (#957). */
-  .enscribe-layout--book.enscribe-layout--margin .enscribe-chapter-arrows { display: none; }
+  /* ── BOOK + margin notes (book-navigation.md, "The columns"; #952) ───────────
+     A book lays out every page in its own three columns (default.css), whatever
+     lists it shows, and each margin is as wide as what stands in it. The notes
+     stand in the right margin, so here, and only here, that margin is as wide as
+     the notes; the text keeps its width and its place. A list in the right margin
+     stays in place above the notes, which pass behind it (the stacking rule). */
+  .enscribe-layout--book.enscribe-layout--margin { --enscribe-book-margin-right: 18rem; }
 }
 `;
