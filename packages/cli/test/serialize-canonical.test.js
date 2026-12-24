@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { defaultEnscribeTagAttrs } from '@enscribejs/enscribe/interpreter/lib/default-tag-attrs';
 import { TAGNAME_TO_SIGIL } from '@enscribejs/enscribe/core/tagname-sigil-map';
+import { parse as parseTag } from '@enscribejs/enscribe/parser/generated/parser';
 import { parseCiteInterior } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
 // The targets are the serializer's own list: a target added there is tested here.
@@ -57,17 +58,18 @@ const NAMED_FORMS = [
   { tagname: 'hr',    source: 'Alpha.\n\n<hr ATTRS />\n\nBravo.\n' },
 ];
 // The named tags of mathematics, where a math tag's attributes are written (#482). Every
-// attribute field is checked on them; the awkward values below are not, as a value that ends
-// in `/` cannot yet be written last in a long-form opener (#962: the aside's long form above
-// loses its content there, and a math tag gets the writer's marker).
+// form is checked on them, but for an awkward value that ends in `/`, which cannot yet be
+// written last in a long-form opener (#962: the aside's long form above loses its content
+// there, and a math tag gets the writer's marker; mathSettingsNeverInASign holds that case).
 const MATH_NAMED_FORMS = [
   { tagname: 'display-math', source: 'Alpha.\n\n<display-math ATTRS>\nbravo\n</display-math>\n\nCharlie.\n' },
   { tagname: 'inline-math', source: 'Alpha <inline-math ATTRS>bravo</inline-math> charlie.\n' },
 ];
-// A math sign takes no settings (#482, ruled 2026-12-24): everything between its signs is the
-// formula, so it is no form for attributes. A math tag's attributes are written in its named tag.
-const SIGNS_WITHOUT_SETTINGS = new Set(['inline-math', 'display-math']);
-const SIGIL_FORMS = Object.entries(TAGNAME_TO_SIGIL).filter(([tagname]) => !SIGNS_WITHOUT_SETTINGS.has(tagname)).map(([tagname, sigil]) => ({
+// A sign that takes no settings is no form for attributes: everything between a math sign's
+// signs is the formula (#482, ruled 2026-12-24), and a math tag's attributes are written in its
+// named tag. Which signs take settings is the grammar's, asked here as the writer asks it.
+const takesSettings = (sigil) => parseTag(`<${sigil} #probe | x ${sigil}>`).id === 'probe';
+const SIGIL_FORMS = Object.entries(TAGNAME_TO_SIGIL).filter(([, sigil]) => takesSettings(sigil)).map(([tagname, sigil]) => ({
   tagname,
   source: `Alpha.\n\n<${sigil} ATTRS | bravo ${sigil}>\n\nCharlie.\n`,
 }));
@@ -139,8 +141,8 @@ const isQuoted = (written, value) => written.includes(`"${value}"`) || written.i
 
 function attributeValuesReadBack() {
   let checks = 0;
-  for (const { tagname, source } of [...NAMED_FORMS, ...SIGIL_FORMS]) {
-    for (const value of ALL_AWKWARD_VALUES) {
+  for (const { tagname, source, math } of [...NAMED_FORMS, ...MATH_NAMED_FORMS.map((f) => ({ ...f, math: true })), ...SIGIL_FORMS]) {
+    for (const value of ALL_AWKWARD_VALUES.filter((v) => !(math && v.endsWith('/')))) {   // #962, above
       const tree = liftToCanonicalMdast(source.replace('ATTRS', 'width=PLACEHOLDER'));
       findTag(tree, tagname).kwargs.width = value;
       for (const target of TARGETS) {
@@ -162,7 +164,7 @@ function attributeValuesReadBack() {
 // where a bare item can go wrong (`a\` before a `,` would read as an escaped comma).
 function listItemsReadBack() {
   const items = [...ALL_AWKWARD_VALUES, 'last'];
-  for (const { tagname, source } of [...NAMED_FORMS, ...SIGIL_FORMS]) {
+  for (const { tagname, source } of [...NAMED_FORMS, ...MATH_NAMED_FORMS, ...SIGIL_FORMS]) {
     const tree = liftToCanonicalMdast(source.replace('ATTRS', '[x]'));
     assert.deepStrictEqual(findTag(tree, tagname).positional, [['x']], `[x] on <${tagname}> parses to one list positional (the premise of this test)`);
     findTag(tree, tagname).positional = ['word', items];

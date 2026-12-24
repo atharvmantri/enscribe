@@ -184,23 +184,23 @@ export function run_tests() {
   // formula's, and what was a label before a bar is now the formula's words, written back as they were typed.
   {
     const cases = [
-      ['<math equation>\nE = mc^2\n</math>\n', /^<\$\$\s+E = mc\^2\s+\$\$>\n$/],
-      ['<math align*>\nx &= a \\\\ &= c\n</math>\n', /^<display-math align -numbered>/],
-      ['<math #eqn:s align* +numbered>\nx &= a\n</math>\n', /^<display-math #eqn:s align \+numbered>/],
-      ['<math gather>\na \\\\\nb\n</math>\n', /^<display-math gather>/],
-      ['<math pmatrix>\n1 & 2\n</math>\n', /^<display-math pmatrix>/],
-      ['<math bogus>\nx\n</math>\n', /^<display-math bogus>/],
-      ['<align #eqn:al>\nx &= a \\\\\n  &= c\n</align>\n', /^<display-math #eqn:al align>/],
-      ['<matrix>\n1 & 2\n</matrix>\n', /^<display-math matrix>/],
-      ['<$$ P(A | B) = 1 $$>\n', /^<\$\$ P\(A \| B\) = 1 \$\$>\n$/],
-      ['<$$ |x| + 1 $$>\n', /^<\$\$ \|x\| \+ 1 \$\$>\n$/],
-      ['<$$ x = |y| $$>\n', /^<\$\$ x = \|y\| \$\$>\n$/],
-      ['<$$ #eq:x | E $$>\n', /^<\$\$ #eq:x \| E \$\$>\n$/],
+      ['<math equation>\nE = mc^2\n</math>\n', '<$$\nE = mc^2\n$$>\n'],
+      ['<math align*>\nx &= a \\\\ &= c\n</math>\n', '<display-math align -numbered>\nx &= a \\\\ &= c\n</display-math>\n'],
+      ['<math #eqn:s align* +numbered>\nx &= a\n</math>\n', '<display-math #eqn:s align +numbered>\nx &= a\n</display-math>\n'],
+      ['<math gather>\na \\\\\nb\n</math>\n', '<display-math gather>\na \\\\\nb\n</display-math>\n'],
+      ['<math pmatrix>\n1 & 2\n</math>\n', '<display-math pmatrix>\n1 & 2\n</display-math>\n'],
+      ['<math bogus>\nx\n</math>\n', '<display-math bogus>\nx\n</display-math>\n'],
+      ['<align #eqn:al>\nx &= a \\\\\n  &= c\n</align>\n', '<display-math #eqn:al align>\nx &= a \\\\\n  &= c\n</display-math>\n'],
+      ['<matrix>\n1 & 2\n</matrix>\n', '<display-math matrix>\n1 & 2\n</display-math>\n'],
+      ['<$$ P(A | B) = 1 $$>\n', '<$$ P(A | B) = 1 $$>\n'],
+      ['<$$ |x| + 1 $$>\n', '<$$ |x| + 1 $$>\n'],
+      ['<$$ x = |y| $$>\n', '<$$ x = |y| $$>\n'],
+      ['<$$ #eq:x | E $$>\n', '<$$ #eq:x | E $$>\n'],
     ];
     for (const [src, want] of cases) {
       for (const [command, target] of Object.entries(COMMAND_TARGETS)) {
         const out = serializeCanonical(liftToCanonicalMdast(src), { target });
-        assert.match(out, want, `${command} ${JSON.stringify(src)}: ${JSON.stringify(out)}`);
+        assert.equal(out, want, `${command} ${JSON.stringify(src)}`);
       }
       checkRoundTrip(`#543 ${JSON.stringify(src)}`, src);
     }
