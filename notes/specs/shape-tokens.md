@@ -49,13 +49,25 @@ Mixing categories within one content model is normal: section bodies mix `block`
 
 `contains` records what an element holds, never where the element itself sits. `<note>` shows the difference: its marker sits in a line of prose, and it holds block content (a note may have paragraphs), so it declares `contains: [block]` and `source_position: inline`.
 
-Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Three things read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`):
+Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `display-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. An element's shorthands (`shorthand_expansions`) are spellings of it, and sit where it sits: `<align>` … `</align>` sits in a line of text as `<math align>` does (#482). These read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`):
 
 - the parser's rule that a tag which sits in a line of text never changes whether a line is a paragraph (`shorthand-syntax.md`, §"A tag that sits in a line of text");
 - the serializer, which writes content holding such a tag as pipe content (`lift-lower-round-trip.md`, §"Pipe content or the long form");
-- the LaTeX import's rule that a mark of the macro file ends its paragraph only where its row makes a block: a mark whose row makes such an element stays in its sentence (`interchange.md`, "A mark ends its paragraph"; #908).
+- the LaTeX import's rule that a mark of the macro file ends its paragraph only where its row makes a block: a mark whose row makes such an element stays in its sentence (`interchange.md`, "A mark ends its paragraph"; #908);
+- the recovery of a tag left open: such a tag, opened alone on its line with arguments, is the tag with no content, unless its content is a language of its own (`shorthand-syntax.md`, "A long form whose closer starts a later line");
+- the reader of a document written in HTML, for which of an element's children make one paragraph (`elements/read-elements.js`);
+- the stylesheet's rule for a document written in HTML, for which tags keep no block box (less those that show as a block, below).
 
 A test in `packages/ehtml` holds that every element of the `inline-formatting` category declares it, so a formatting tag cannot be added without it. `block` and `section` are not values of the field: one word per element is not enough for every question of where an element may stand (a display equation may stand in a paragraph but not inside bold), and that design belongs to the content-model check (§"What a tag may hold is checked", #597).
+
+## How an element shows: `shows_as`
+
+Where an element sits in the source and how it shows on the page are two facts. A display equation sits in a line of text, as in LaTeX, and shows as a block: the words after it go on with its paragraph, below it.
+
+How an element shows is the frontmatter field `shows_as`. It has one value, `block`: the element shows as a block wherever it stands. It is declared on `display-math` and on no other element; an element without it shows as where it sits says. An element's shorthands show as it does. Two rules read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`), and neither names an element:
+
+- a paragraph that holds nothing but such elements is shown as those elements alone (`tagsShownBare`), so a display between two blank lines shows as a display, not inside a paragraph. The page asks it, and so do the writer of `lift` and `lower` (which writes such a paragraph's elements where a block stands), the JATS export and the Pandoc export;
+- the stylesheet's rule for a document written in HTML gives such an element a block box wherever it stands, so a link to it scrolls to it (`ehtml-spelling.md`, "One stylesheet for every compartment").
 
 Asides and blockquotes count as `block` content in whatever holds them, even when their content is short.
 

@@ -60,7 +60,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, tagsShownBare, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
 import { opensWithTag } from '@enscribejs/enscribe/core/tag';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
@@ -172,7 +172,11 @@ function serializeBlocks(nodes, where = PROSE) {
 
 function serializeBlock(node, previousSibling, where = PROSE) {
   switch (node.type) {
-    case 'paragraph':     return serializeInline(node.children ?? [], where);
+    // A paragraph shown as its tags alone (tagsShownBare; shape-tokens.md, "How an element shows") is written as those
+    // tags, each where a block stands and one under the other, so it reads back as the one paragraph it was: a display
+    // alone between blank lines is written as it was read.
+    case 'paragraph':     return tagsShownBare(node)?.map((tag) => serializeTag(tag, /* block */ true, where)).join('\n')
+      ?? serializeInline(node.children ?? [], where);
     case 'text':          return writeText(node.value ?? '', where, '\n', '\n'); // stray top-level text
     case 'thematicBreak': return '---';
     // A native blockquote is written by the tag writer, as the `<blockquote>` tag it reads
@@ -380,16 +384,21 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     if (opening) node = { ...node, content: opening + node.content, partsInBody: new Set(inside) };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
-    // content as attributes (signReadsWhole asks it).
+    // content as attributes (signOf asks it).
     if (CALL.target === 'markdown' && node.contentHandler === 'code-block') {
       const idiom = fenceOf(node, block, where, { languageOnly: true });
       if (idiom !== undefined) return idiom;
     }
     const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
-    if (sigilHolds(tag, raw)) return sigilForm(node, text, !signReadsWhole(tag, text));
+    // A math sign takes no settings (#482), so a display with a label or a word is written as its named tag, below.
+    const sign = signOf(node);
+    if (sign !== undefined) return sign;
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
-      const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, text, true)] : [])];
-      return forms.find((form) => readsBack(form, block) && standsHere(form))
+      const sign = CALL.readsSigils ? sigilForm(node, text, true) : undefined;
+      const forms = [rawLongForm(node, block), ...(sign !== undefined && signReadsAs(node, sign, text) ? [sign] : [])];
+      // A tag that begins a line of its paragraph is read there, where its opener alone on its line holds the paragraph
+      // open (shorthand-syntax.md, "A tag that sits in a line of text"; #596), so it is asked there; elsewhere, in the line.
+      return forms.find((form) => readsBack(form, block || beginsALine) && standsHere(form))
         ?? (node.contentHandler === 'code-block' ? fenceOf(node, block, where) : undefined) ?? noSourceForm(node);
     }
     if (raw !== '') return verbatim(node, rawLongForm(node, block));
@@ -444,8 +453,12 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   return aroundVerbatim(content, block, asUsual, () => longForm(node, block, where), onItsLines);
 }
 
-/** A run of blocks, and not the one paragraph that a tag's content unwraps. */
-const holdsBlocks = (content) => content.some((n) => BLOCK_TYPES.has(n?.type)) && !(content.length === 1 && content[0].type === 'paragraph');
+/**
+ * A run of blocks, and not the one paragraph that a tag's content unwraps. A paragraph shown as its tags alone
+ * (tagsShownBare) is shown as blocks, so it counts as one.
+ */
+const isOneParagraphOfWords = (content) => content.length === 1 && content[0].type === 'paragraph' && !tagsShownBare(content[0]);
+const holdsBlocks = (content) => content.some((n) => BLOCK_TYPES.has(n?.type)) && !isOneParagraphOfWords(content);
 
 /**
  * `<tag attrs | content>`. Pipe content that holds blocks (inside a paragraph: a note of two
@@ -525,19 +538,33 @@ function sigilHolds(tag, raw) {
 }
 
 /**
- * Does the reader read the sign written with no separator, `<SIGIL content SIGIL>`, as `content` and no attributes? Its
- * rule for a sign's opener (attributes, then `|`; else everything is content) is the grammar's, stated once there and
- * asked here (escape-rules-spec.md, "Writing text back").
+ * The raw-text tag written in its sign, or undefined where no sign holds it. The one statement of when a raw node is
+ * written in its sign: serializeTag writes the sign it gives, and holdsVerbatim counts every other raw node as text
+ * written as it stands, so the two cannot disagree. A sign holds the node where it holds the content (sigilHolds) and
+ * reads back as the node, its settings and its content (signReadsAs): with no separator where the reader reads the
+ * content whole, else with one (escape-rules-spec.md, "Writing text back"). A math sign takes no settings and reads
+ * every `|` as the formula's (#482), so a math tag with settings has no sign.
  */
-function signReadsWhole(tag, content) {
-  const sigil = TAGNAME_TO_SIGIL[tag];
+function signOf(node) {
+  const raw = node.content;
+  if (typeof raw !== 'string' || !sigilHolds(node.tagname, raw)) return undefined;
+  const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
+  return [false, true].map((separator) => sigilForm(node, text, separator)).find((sign) => signReadsAs(node, sign, text));
+}
+
+/**
+ * Does the sign, as written, read back as the node: its attributes, and the text it was given as its content? Which
+ * signs take settings, and where a `|` separates, is the grammar's (a code or heading sign takes settings, a math sign
+ * takes none, so a bar in it is the formula's: shorthand-syntax.md; #482), stated once there and asked here.
+ */
+function signReadsAs(node, written, text) {
   let read;
   try {
-    read = parseTag(`<${sigil}${content}${sigil}>`);
+    read = parseTag(written);
   } catch {
     return false;
   }
-  return read.content === content && genericAttrs(read) === '';
+  return attrs(read) === attrs(node) && read.content === text;
 }
 
 /**
@@ -680,9 +707,10 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
 /**
  * The sigil spelling of a tag the cipher map has a sigil for: `<SIGIL attrs | content SIGIL>`.
  * The first `|` separates attributes from content. It is written when there are attributes,
- * and where the reader would read the content's words before a `|` as attributes
- * (signReadsWhole) — with no attributes that leaves an empty attribute region (`<$ | |S| $>`),
- * which the sigil grammar reads as none.
+ * and where it is asked for (needsSeparator: signOf asks for it where the reader would read the content's
+ * words before a `|` as attributes) — with no attributes that leaves an empty attribute region
+ * (`` <` | |S| `> ``), which the sigil grammar reads as none. In a math sign every `|` is the formula's
+ * (#482): signOf asks signReadsAs, which refuses a math sign written with attributes or a separator.
  */
 function sigilForm(node, content, needsSeparator = false) {
   const sigil = TAGNAME_TO_SIGIL[node.tagname];
@@ -910,7 +938,7 @@ function hasNonEmptyContent(node) {
 function isPipeContent(content, atBlockPosition, tag) {
   if (!atBlockPosition) return true;
   if (content.length === 0) return true;
-  if (content.length === 1 && content[0].type === 'paragraph') return true;
+  if (isOneParagraphOfWords(content)) return true;
   return holdsPhrasing(content, tag);
 }
 
@@ -928,7 +956,7 @@ function holdsVerbatim(nodes) {
   return (nodes ?? []).some((n) => n?.type === 'html'
     || (n?.type === 'inlineCode' && (n.value ?? '').includes('`'))
     || (Array.isArray(n?.children) && holdsVerbatim(n.children))
-    || (n?.type === 'enscribeTag' && (typeof n.content === 'string' ? n.content !== '' && !sigilHolds(n.tagname, n.content) : holdsVerbatim(n.content))));
+    || (n?.type === 'enscribeTag' && (typeof n.content === 'string' ? n.content !== '' && signOf(n) === undefined : holdsVerbatim(n.content))));
 }
 
 /** A tag that sits in a line of text (`source_position: inline`): phrasing wherever it stands. */

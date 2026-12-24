@@ -15,7 +15,7 @@ scope numbering renders cross-references with the chapter prefix.
 
 <fig #fig:intro src=intro.png | An introductory diagram.>
 
-<$$ #eqn:intro | E = mc^2 $$>
+<display-math #eqn:intro>E = mc^2</display-math>
 
 A reference to <xref @fig:intro> renders chapter-prefixed (the
 exact prefix depends on book-part numbering — preface counts as

@@ -95,10 +95,11 @@ export function run_tests() {
     console.log('PASS: #6 — dense display math survives the <$$ … $$> round-trip');
   }
 
-  // ── Math: an id-bearing math node keeps its id + content through the sigil ────
+  // ── Math: an id-bearing math node keeps its id + content through the named tag ─
+  // (a math sign takes no settings, #482: a display with a label is written in the tag)
   {
     const X = 'E > mc^2 \\mid \\alpha';
-    const src = `<$$ #eqn:dense |${X}$$>`;
+    const src = `<display-math #eqn:dense>${X}</display-math>`;
     const tree0 = liftToCanonicalMdast(src);
     const m0 = findTag(tree0, 'display-math')[0];
     assert.ok(m0 && m0.id === 'eqn:dense', 'id-bearing dense math parses with its id');
@@ -106,7 +107,7 @@ export function run_tests() {
     const m1 = findTag(liftToCanonicalMdast(emd), 'display-math')[0];
     assert.ok(m1 && m1.id === 'eqn:dense', 'dense math keeps its id on re-parse');
     assert.strictEqual((m1.content ?? '').trim(), (m0.content ?? '').trim(), 'dense math keeps its content on re-parse');
-    console.log('PASS: #6 — id-bearing dense math survives the <$$ … $$> round-trip');
+    console.log('PASS: #6 — id-bearing dense math survives the <display-math> round-trip');
   }
 
   // ── #141: a dense serialized document re-parses in BOUNDED time ──────────────

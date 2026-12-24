@@ -21,7 +21,7 @@ const numbers = (html) => [...html.matchAll(/<([a-z-]+)-label>([\s\S]*?)<\/\1-la
 const KINDS = {
   fig: (a) => `<fig ${a} src=a.png | A caption.>`,
   table: (a) => `<table ${a} md |\n| x |\n|---|\n| 1 |\n>`,
-  'display-math': (a) => `<$$ ${a} | a = b $$>`,
+  'display-math': (a) => `<display-math ${a}>a = b</display-math>`,   // a math sign takes no settings (#482)
   theorem: (a) => `<theorem ${a} | T.>`,
   lemma: (a) => `<lemma ${a} | L.>`,
   corollary: (a) => `<corollary ${a} | C.>`,

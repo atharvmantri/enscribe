@@ -33,7 +33,7 @@ a,b,c
 
 A numbered equation:
 
-<$$ #eqn:euler | e^{i\pi} + 1 = 0 $$>
+<display-math #eqn:euler>e^{i\pi} + 1 = 0</display-math>
 
 A theorem:
 

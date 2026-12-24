@@ -37,7 +37,7 @@ const BOOK = `<meta type=book>
 | 1 |
 >
 
-<$$ #eqn:one | a = b $$>
+<display-math #eqn:one>a = b</display-math>
 
 <theorem #thm:one | A theorem.>
 
@@ -71,7 +71,7 @@ const BOOK = `<meta type=book>
 
 <fig #fig:a1 src=x.png | In appendix A.>
 
-<$$ #eqn:a1 | c = d $$>
+<display-math #eqn:a1>c = d</display-math>
 
 <theorem #thm:a1 | Another theorem.>
 
