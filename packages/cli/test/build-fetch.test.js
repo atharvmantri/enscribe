@@ -111,7 +111,9 @@ test('build of a book fetches the master\'s library, on one page and cut into pa
   const written = readdirSync(join(dir, 'pages'), { recursive: true }).filter((f) => String(f).endsWith('.html'));
   const all = written.map((f) => readFileSync(join(dir, 'pages', String(f)), 'utf8')).join('\n');
   assert.doesNotMatch(all, /\?\?cite/, 'no chapter page shows a citation as missing');
-  assert.match(all, /Bark of the Birch/);
+  // A book cut into pages shows its list on no page yet (#764): the citations' words show that the works were read.
+  assert.match(all, /Ash, 2001/);
+  assert.match(all, /Birch, 2002/);
 });
 
 test('export to LaTeX fetches the library, and writes its works beside the file', async () => {

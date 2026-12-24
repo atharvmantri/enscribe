@@ -325,6 +325,10 @@ and the date. The commit log is the record of every change.
 - A link to a page by its name, such as `<a install | the install page>`, in a document that is not a website is
   said once in the run: it goes nowhere, since a page has a name only on a website. Its words stay, and a link with
   no words shows its address, `install`. Before, nothing was said, and a link with no words showed nothing.
+- `enscribe build`, `enscribe export` and `enscribe export-jats` fetch a library or a citation style named by a web
+  address, as `enscribe render` does, and each command now says once for each address that it fetched it. With no
+  network, the file is said as one that could not be read, and the page is still written. Before, those three wrote
+  the page without the file, and said it "needs an async render".
 
 ## 0.5.1 — 2026-12-15
 
