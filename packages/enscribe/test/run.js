@@ -41,6 +41,8 @@ import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
 import { run as runHtmlReaderReadings } from './html-reader-readings.test.js';
 import { run as runDataTableRead } from './data-table-read.test.js';
 import { run as runEhtmlSameTree } from './ehtml-same-tree.test.js';
+import { run as runEhtmlParagraphBlock } from './ehtml-paragraph-block.test.js';
+import { run as runHtmlNameWhole } from './html-name-whole.test.js';
 import { run as runEhtmlBookWords } from './ehtml-book-words.test.js';
 import { run as runEhtmlPieces } from './ehtml-pieces.test.js';
 import { run as runEhtmlCompartments } from './ehtml-compartments.test.js';
@@ -222,6 +224,8 @@ const suites = [
   ['plugins/html-table-skips',     runHtmlTableSkips],   // #865 #869
   ['html-reader-readings',         runHtmlReaderReadings], // how parse5 builds five kinds of HTML, and its fault (reply 9 to session 41)
   ['ehtml-same-tree',              runEhtmlSameTree],      // a document read from HTML is the shorthand's tree (first eHTML slice, test 6)
+  ['ehtml-paragraph-block',        runEhtmlParagraphBlock], // a paragraph that holds a block is <emd-p> (reply 14)
+  ['html-name-whole',              runHtmlNameWhole],      // html_name_whole, held from the HTML parser (reply 14)
   ['ehtml-book-words',             runEhtmlBookWords],     // <emd-chapter> is <emd-book-part type="chapter"> (first eHTML slice, test 7)
   ['ehtml-pieces',                 runEhtmlPieces],        // every Enscribe tag of tea has its part of the page, in one place (test 5)
   ['ehtml-compartments',           runEhtmlCompartments],  // each tag's compartment, worked out with no browser (reply 5, condition b)

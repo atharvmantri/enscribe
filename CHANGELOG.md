@@ -119,6 +119,9 @@ and the date. The commit log is the record of every change.
 - `enscribe build` reads a document written in HTML with Enscribe's tags (an `.html` file whose root is
   `<emd-article>` or `<emd-book>`) into the same tree as the same document written in `.emd`. In a browser,
   `enscribe.defineElements()` shows such a document as written: numbered, linked, with its notes and references.
+- In a document written in HTML, a paragraph whose note holds paragraphs or a list is written `<emd-p>`, and it looks
+  like a `<p>`. `enscribe build` says where a browser would cut a `<p>` short, and where an Enscribe tag has no
+  closing tag.
 - `enscribe build paper.html` writes the built file of an article written in HTML: the file as written, with
   Enscribe's parts written into its tags, and `default.css` beside it. A browser shows it whole with no JavaScript.
   `--fragment` gives the page the same document written in `.emd` gives.
