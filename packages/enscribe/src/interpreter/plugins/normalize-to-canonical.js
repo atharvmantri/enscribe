@@ -1517,12 +1517,12 @@ export function hostFormatWord(node) {
 
 // #817 (idioms.md, "What the run says where a form is not read"): a `\label{…}` in a formula's words is LaTeX's, and
 // Enscribe does not read it: in Enscribe a label goes on the tag. The formula is drawn as before; the tip names the
-// label and the form to write, with the formula's own sign, once in a file with the count of the others.
+// label and the form to write, with the formula's own tag (a math sign takes no label), once in a file with the
+// count of the others.
 function sayLabelInMath(node, file) {
   if (typeof file?.message !== 'function' || typeof node.content !== 'string') return;
   for (const [, label] of node.content.matchAll(/\\label\{([^}\n]*)\}/g)) {
-    const sign = node.tagname === 'display-math' ? '$$' : '$';
-    sayTipOnce(file, 'math-label', tipText('math-label', { label, sign }, { plain: false }),
+    sayTipOnce(file, 'math-label', tipText('math-label', { label, tag: node.tagname }, { plain: false }),
       { node, origin: 'math:label-inside', seen: [node, `math-label:${label}`] });
   }
 }
