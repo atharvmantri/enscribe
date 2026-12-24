@@ -1326,6 +1326,13 @@ not referenceable (AUD-09, `notes/archive/audit-findings-2026-05.md`). Switching
 flipping `numbered: false` to `numbered: true` here, adding `'code'` to
 `NUMBERED_TAGNAMES`, and adding a `CONFIG_KEY` entry for `'code'`.
 
+**Glossary entry registration (#794):** a `<glossary-entry>` with an id is
+registered under registry type `glossary-entry` with `numbered: false`, as a code
+block is, so `<xref @term:otter>` resolves into the entry by the same
+`registry.findByLabel()` path (`glossary-entry.md`, "Cross-referencing"). It has no
+number and no title, so the reference prints the label's tail (`otter`), by the
+table of §3.9. An entry with no id is not referenceable.
+
 **The numbering decision** (#836; ruled 2026-12-17). This is the one statement of how
 an element of a counted kind gets a number; every other page that speaks of numbering
 points here. In Ariel's words: "Nothing gets numbered unless at least one of the
