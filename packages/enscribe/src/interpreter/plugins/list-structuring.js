@@ -4,8 +4,8 @@
 // markdown-equivalent list node (`type: 'list'` with `listItem` children) — the
 // SAME shape a bare `-` list produces — so it inherits the existing HTML render
 // (`<ul>` / `<ol>` + `<li>`) and JATS mapping with no second emitter. `<list>` is
-// the canonical element; `<ul>` / `<ol>` / `<li>` are render output, not authoring
-// vocabulary.
+// the canonical element (packages/ehtml/elements/list.md); in HTML a list is `<ul>`
+// or `<ol>` with `<li>` (notes/specs/ehtml-spelling.md).
 //
 // Open-marker / peer-close model (notes/specs/lists.md). Inside a `<list>` an item
 // is introduced by a marker — `<li>` (named) or the `<->` / `<*>` sigils, built by
@@ -32,8 +32,8 @@ import { isEnscribeTag } from '../../core/tag.js';
 // value outside this set is flagged and falls back to the browser default rather
 // than emitting an arbitrary style string.
 /**
- * The tag this step reads as a list (lists.md). The vocabulary has no entry for it: this step turns it into Markdown's
- * list before the vocabulary is asked, so it is known by this name (source-constructs.md, "an unknown tag").
+ * The tag this step reads as a list (lists.md, and its entry in the vocabulary, list.md, #873): this step turns it
+ * into Markdown's list.
  */
 export const LIST_TAGNAME = 'list';
 
@@ -118,9 +118,10 @@ function parseStart(v) {
  * @returns {object} mdast list node
  */
 export function lowerList(node, file) {
-  const positional = node.positional ?? [];
+  // `ordered` and `reversed` are flags (list.md): the gate reads `ordered`, `+ordered` and `ordered=true` alike.
+  const flags = node.booleans ?? {};
   const kwargs = node.kwargs ?? {};
-  const ordered = positional.includes('ordered');
+  const ordered = flags.ordered === true;
   const content = Array.isArray(node.content) ? node.content : [];
   const children = collectItems(content, file);
 
@@ -151,7 +152,7 @@ export function lowerList(node, file) {
       );
     }
   }
-  if (ordered && positional.includes('reversed')) {
+  if (ordered && flags.reversed === true) {
     hProperties.reversed = true;
   }
   if (Object.keys(hProperties).length) {

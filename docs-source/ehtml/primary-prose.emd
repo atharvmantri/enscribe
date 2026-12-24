@@ -1,4 +1,57 @@
-The running-text unit — the paragraph.
+The running text: the paragraph and the list.
+
+<# #eh-list | <`<list>`> #>
+
+<## Specification ##>
+
+<`category`> <`block-prose`> · eHTML <`<ul>`> · JATS <`list[list-type=bullet]`> (maps) · <`content`> <`structured`> → <`<children>`>
+
+<table md>
+| attribute | kind | values / default | notes |
+|---|---|---|---|
+| `start` | kwarg |  | The number of an ordered list's first item. |
+| `marker` | kwarg |  | The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on any list, written as the list's style="list-style-type: |
+| `+ordered` / `-ordered` | flag | default off | An ordered list: |
+| `+reversed` / `-reversed` | flag | default off | An ordered list numbered downward. |
+</table>
+
+Produced by: canonical <`<list>`>.
+
+In HTML: <`<ul>`>. With its flag <`ordered`> on, it is written <`<ol>`>. Its other flags and settings are attributes of the same names. A flag that is off has the value false: <`reversed="false"`>.
+
+<## Examples ##>
+
+<``` #code:eh-list-1 enscribe |
+<list>
+<li> green
+<li> black
+</list>
+```>
+
+<minipage #mp:eh-list-1 -numbered>
+<list>
+<li> green
+<li> black
+</list>
+</minipage>
+
+<i | A list of two items. Markdown's <`- green`> and <`- black`> make the same list.>
+
+<``` #code:eh-list-2 enscribe |
+<list ordered start=3>
+<li> first
+<li> second
+</list>
+```>
+
+<minipage #mp:eh-list-2 -numbered>
+<list ordered start=3>
+<li> first
+<li> second
+</list>
+</minipage>
+
+<i | An ordered list whose first item is numbered 3.>
 
 <# #eh-p | <`<p>`> #>
 

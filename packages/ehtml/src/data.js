@@ -1,7 +1,7 @@
 // GENERATED — do not edit.
 // Regenerated from `packages/ehtml/elements/*.md` by
 // `packages/ehtml/build/generate-data-module.js`.
-// Source files: 104 vocabulary entries.
+// Source files: 105 vocabulary entries.
 //
 // The generator is build-time-only (it uses `fs` / `js-yaml`); the
 // emitted module below is pure data — no `fs`, no dependencies,
@@ -4431,6 +4431,91 @@ const _license = Object.freeze({
     "_sourceFile": "license.md",
   });
 
+const _list = Object.freeze({
+    "semantic_role": "list",
+    "html_name": "ul",
+    "category": "block-prose",
+    "semantic_family": "primary-prose",
+    "html_output": {
+      "element": "ul",
+      "is_html_native": true,
+      "default_attributes": {},
+    },
+    "enscribe_attributes": {
+      "id": {
+        "maps_to": {
+          "html": "id",
+        },
+      },
+      "classes": {
+        "maps_to": {
+          "html": "class",
+        },
+      },
+      "booleans": {
+        "ordered": {
+          "default": false,
+          "html_name": "ol",
+          "notes": "An ordered list: `<list ordered>`, or `+ordered`. In HTML the flag is the element's name: an\nordered list is <ol>, any other <ul> (packages/ehtml/SPEC.md, the html_name field).\n",
+        },
+        "reversed": {
+          "default": false,
+          "notes": "An ordered list numbered downward. HTML's own boolean attribute on <ol>.\n",
+        },
+      },
+      "kwargs": {
+        "start": {
+          "maps_to": {
+            "html": "start",
+          },
+          "notes": "The number of an ordered list's first item. HTML's own attribute on <ol>.\n",
+        },
+        "marker": {
+          "maps_to": {
+            "html": "style",
+          },
+          "notes": "The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on\nany list, written as the list's style=\"list-style-type: …\". A marker HTML's type can say (1, a, A, i, I) is written type\nin a document written in HTML (notes/specs/ehtml-spelling.md).\n",
+        },
+      },
+    },
+    "content": {
+      "shape": {
+        "contains": [
+          "block",
+        ],
+      },
+      "becomes": "children",
+      "notes": "The list's items, each begun by a marker: `<li>`, the `<->` and `<*>` signs, or Markdown's\n`-` and `*`. An item holds what follows its marker, up to the next marker, a nested <list>,\nor </list> (notes/specs/lists.md). The marker is a sign the parser reads, not a tag.\n",
+    },
+    "html_counterparts": {
+      "ul": {
+        "what": "a list",
+        "write": "<list><li> …</list>",
+      },
+      "ol": {
+        "what": "a numbered list",
+        "write": "<list ordered><li> …</list>",
+      },
+    },
+    "jats_counterpart": {
+      "element": "list",
+      "notes": "JATS <list list-type=\"bullet|order\"> with a <list-item> for each item.\n",
+    },
+    "shorthand_examples": [
+      {
+        "source": "<list>\n<li> green\n<li> black\n</list>\n",
+        "ehtml": "<ul>\n  <li>green</li>\n  <li>black</li>\n</ul>\n",
+        "notes": "A list of two items. Markdown's `- green` and `- black` make the same list.\n",
+      },
+      {
+        "source": "<list ordered start=3>\n<li> first\n<li> second\n</list>\n",
+        "ehtml": "<ol start=\"3\">\n  <li>first</li>\n  <li>second</li>\n</ol>\n",
+        "notes": "An ordered list whose first item is numbered 3.\n",
+      },
+    ],
+    "_sourceFile": "list.md",
+  });
+
 const _lost = Object.freeze({
     "semantic_role": "lost",
     "html_name": "emd-lost",
@@ -7345,6 +7430,7 @@ export const VOCABULARY = Object.freeze({
   "lemma": _lemma,
   "library": _library,
   "license": _license,
+  "list": _list,
   "lost": _lost,
   "meta": _meta,
   "minipage": _minipage,

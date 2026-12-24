@@ -20,6 +20,12 @@ const PAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'd
 const KNOWN = new Map([
   ['p type', 948],        // a paragraph written in HTML loses its settings
   ['svg viewBox', 949],   // HTML gives the reader the name in lower case
+  // A list written in HTML stays HTML's own <ul> or <ol> until the lists' third branch reads it as the shorthand's list
+  // (read-elements.js, the LIFESPAN line in NAMES).
+  ['list ordered', 886],
+  ['list reversed', 886],
+  ['list start', 886],
+  ['list marker', 886],
 ]);
 
 /** The plain text of a node: its text, and the words of the codes in it. */
@@ -108,7 +114,12 @@ export function run_tests() {
     for (const [, d] of children) says(true, `<${VOCABULARY[d.lifts_to_child].html_name}>`);
     says(children.length > 0, 'child tag');
     const flags = Object.keys(attrs.booleans ?? {});
-    says(flags.length > 0, `${flags[0]}="false"`, 'A flag that is off');
+    // A flag that declares its own name is written as that name, not as an attribute (SPEC.md, `html_name`).
+    const namedFlags = flags.filter((f) => attrs.booleans[f].html_name);
+    const attributeFlags = flags.filter((f) => !attrs.booleans[f].html_name);
+    for (const f of namedFlags) says(true, `With its flag ${f} on, it is written <${attrs.booleans[f].html_name}>.`);
+    if (!namedFlags.length) says(false, '', 'With its flag');
+    says(attributeFlags.length > 0, `${attributeFlags[0]}="false"`, 'A flag that is off');
     const kinds = (entry.shorthand_expansions ?? []).map((k) => [k, /^(\S+) (\S+)="([^"]*)"$/.exec(k.expands_to)])
       .filter(([, m]) => m);
     const named = kinds.filter(([k]) => k.html_name);
@@ -122,7 +133,7 @@ export function run_tests() {
     const childSentence = /(?:^|\. )Its ([^.]+?) (?:is a child tag|are child tags)/.exec(line);
     const claimedChildren = childSentence ? listOf(childSentence[1]) : [];
     const rootSays = /Its (\S+) is not an attribute: the document's root tag says it, (.+?)\./.exec(line);
-    const sameNames = /Its (?:flags|settings|flags and settings) are attributes of the same names\./.test(line);
+    const sameNames = /Its (?:other )?(?:flags and settings|flags|settings) are attributes of the same names\./.test(line);
     claimedWords.forEach((w, i) => {
       if (readBack(`<${entry.html_name} ${w}="w1">x</${entry.html_name}>`, name)?.positional?.[i] !== 'w1') {
         fault(`the reader does not read ${w}="w1" as its bare word`);
@@ -148,13 +159,18 @@ export function run_tests() {
         if (!tag || tag.kwargs?.[rootSays[1]] === 'zzz') fault(`in <${root}>, the reader keeps ${rootSays[1]}="zzz"`);
       }
     }
+    // A flag with its own name: the element written with that name reads back with the flag on.
+    for (const f of namedFlags) {
+      const html = attrs.booleans[f].html_name;
+      if (readBack(`<${html}>x</${html}>`, name)?.booleans?.[f] !== true) lost.add(`${name} ${f}`);
+    }
     // Every other setting and flag keeps its name: written with it, it reads back under it.
-    const other = [...Object.keys(attrs.kwargs ?? {}), ...flags].filter((k) => !claimedWords.includes(k)
+    const other = [...Object.keys(attrs.kwargs ?? {}), ...attributeFlags].filter((k) => !claimedWords.includes(k)
       && k !== claimedKey && !children.some(([c]) => c === k) && k !== rootSays?.[1]);
     if (other.length && !sameNames) fault(`it does not say that ${other.join(', ')} keep their names`);
     if (!other.length && sameNames) fault('it says settings keep their names, and the entry has none left');
     for (const k of other) {
-      const flag = flags.includes(k);
+      const flag = attributeFlags.includes(k);
       const tag = readBack(`<${entry.html_name} ${k}="${flag ? 'false' : 'v1'}">x</${entry.html_name}>`, name);
       const ok = flag ? tag?.booleans?.[k] === false : tag?.kwargs?.[k] === 'v1';
       if (!ok) lost.add(`${name} ${k}`);

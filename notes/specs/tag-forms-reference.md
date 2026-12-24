@@ -118,7 +118,7 @@ typed there. The structural `src=` forms (`<section src>`, `<chapter src>`,
 | `<dl>` | — | — | ✓ | Definition list; long form only. |
 | `<dt>` | ✓ | — | ✓ | Pipe form for short terms; long form for richer content. |
 | `<dd>` | ✓ | — | ✓ | Pipe form for short definitions; long form for richer content. |
-| `<list>` | — | — | ✓ | Canonical list container; explicit `</list>` close (long form). `<list ordered>` for ordered. Items are **bare markers**, not wrapped: `<li>` (canonical), the `<->` / `<*>` sigils, or the `-` / `*` markdown idiom — each item's content runs until the next marker, a nested `<list>`, or `</list>` (see `lists.md`). `<ul>` / `<ol>` / `<li>` are its render output, not authoring vocabulary. |
+| `<list>` | — | — | ✓ | Canonical list container; explicit `</list>` close (long form). `<list ordered>` for ordered. Items are **bare markers**, not wrapped: `<li>` (canonical), the `<->` / `<*>` sigils, or the `-` / `*` markdown idiom — each item's content runs until the next marker, a nested `<list>`, or `</list>` (see `lists.md`). `<ul>` / `<ol>` / `<li>` are how HTML writes it (its entry, `list.md`). |
 
 ### Frameables (figures, tables, diagrams)
 

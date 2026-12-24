@@ -100,9 +100,11 @@ function check(label, cond) {
 //   and kin). Net: 107 → 103 primary. (The aliases are three: `quote`, `figure` and `math`.)
 // #187 (pandoc-mapper): `<lost>`, the loss mark an import writes where it could not bring something
 //   across (elements/lost.md). Net: 103 → 104 primary.
+// #873 (list-entry): `<list>`, which authors write and the list step turns into Markdown's list (elements/list.md).
+//   Net: 104 → 105 primary.
 check(
-  `VOCABULARY has 107 entries (104 primary + the 'quote', 'figure' and 'math' aliases)`,
-  Object.keys(VOCABULARY).length === 107,
+  `VOCABULARY has 108 entries (105 primary + the 'quote', 'figure' and 'math' aliases)`,
+  Object.keys(VOCABULARY).length === 108,
 );
 
 // Build-time loader has nothing to report in normal state.
@@ -181,6 +183,13 @@ const SEMANTIC_FAMILIES = new Set([
   check(`every html_name is emd- and the entry's own name, or a name with no hyphen (bad: ${badForm.join(', ') || 'none'})`, badForm.length === 0);
   check(`no entry an author never writes has an html_name (named: ${outputOnlyNamed.join(', ') || 'none'})`, outputOnlyNamed.length === 0);
   check(`no two entries share an html_name (shared: ${shared.join('; ') || 'none'})`, shared.length === 0);
+  // A flag may name the element (SPEC.md, the html_name field): `list` is <ul>, and <ol> when it is ordered.
+  // Such a name is HTML's own, and no other entry's.
+  const flagNamed = primaries.flatMap(([key, e]) => Object.entries(e.enscribe_attributes?.booleans ?? {}).filter(([, f]) => f?.html_name !== undefined).map(([name, f]) => [key, name, f.html_name]));
+  const flagBad = flagNamed.filter(([, , n]) => !/^[a-z][a-z0-9]*$/.test(n) || byName.has(n)).map(([key, name, n]) => `${key} ${name}=${n}`);
+  check(`every flag's html_name is HTML's own name and no entry's (bad: ${flagBad.join(', ') || 'none'})`, flagBad.length === 0);
+  check('the list is written <ul>, and <ol> when it is ordered', VOCABULARY.list?.html_name === 'ul'
+    && VOCABULARY.list?.enscribe_attributes?.booleans?.ordered?.html_name === 'ol');
   check('the two list tags an author may place have an html_name',
     VOCABULARY.endnotes?.html_name === 'emd-endnotes' && VOCABULARY.bibliography?.html_name === 'emd-bibliography');
 

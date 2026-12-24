@@ -2495,7 +2495,6 @@ export:
     to: BulletList
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: list-ordered
     from: list[ordered=true]
     example: |-
@@ -2505,7 +2504,6 @@ export:
     to: OrderedList[start][style]
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
     note: "Its start and its number style are kept."
   - id: list-task
     from: list
@@ -2517,10 +2515,9 @@ export:
     to: BulletList
     back: list
     round-trip: degrades
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
     note: "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters."
   - id: list-marker
-    from: list
+    from: list[marker]
     variant: "a bullet list with a `marker=`"
     example: |-
       <list marker=square>
@@ -2533,7 +2530,6 @@ export:
     limit: format
     back: list
     round-trip: degrades
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: dl
     from: dl
     example: |-
