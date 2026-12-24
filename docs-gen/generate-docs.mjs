@@ -601,6 +601,18 @@ function partTables(headers, rows) {
   return out;
 }
 
+// The known problems of each format's import and export (reply 29-86; notes/specs/documentation.md, "What translates"):
+// hand-written in docs-gen/known-problems.json, one plain line each, in a reader's words and with no issue number. Each
+// format's list closes its section; the list `all` stands in a section of its own after the formats.
+const KNOWN_PROBLEMS = JSON.parse(readFileSync(new URL('./known-problems.json', import.meta.url), 'utf8'));
+/** A list of known problems, with its opening words where the file gives some, or nothing. */
+function knownProblemsList(key) {
+  const lines = KNOWN_PROBLEMS[key] ?? [];
+  if (!lines.length) return '';
+  const intro = KNOWN_PROBLEMS.intro?.[key];
+  return (intro ? `${intro}\n\n` : '') + lines.map((p) => `- ${p.line}`).join('\n') + '\n\n';
+}
+
 /** The issues that will make a row work, where the registry marks it (notYet), else nothing. */
 const issuesOf = (mark) => (mark ? (mark.match(/#\d+/g) ?? []).join(', ') : '');
 
@@ -728,7 +740,11 @@ function buildInterchangeEmd() {
         [c.follows ? 'any other the page takes' : 'any other', cell(`${c.options[c.unmatched].description}, and the run says: ${c.message}`)],
       ]) + '\n';
     }
+    const problems = knownProblemsList(format);
+    if (problems) out += `<sub-section | Known problems>\n\n${problems}`;
   }
+  const everywhere = knownProblemsList('all');
+  if (everywhere) out += `<section | Known problems in every format>\n\n${everywhere}`;
   return out;
 }
 
