@@ -12,6 +12,7 @@
 // shows every check that does not hold.
 
 import { buildEnscribePipeline, liftToCanonicalMdast, INLINE_TAGNAMES } from '../src/interpreter/index.js';
+import { canonicalTagname } from '../src/interpreter/plugins/normalize-to-canonical.js';
 import { unified } from 'unified';
 import remarkParse from 'remark-parse';
 import { enscribeParser } from '../src/parser/index.js';
@@ -60,15 +61,17 @@ function ok(cond, what) {
 // The set is the vocabulary's (source_position: inline), not a list kept here.
 check('the set the parser is handed is the vocabulary\'s', () => {
   ok(INLINE_TAGNAMES.size >= 21, `INLINE_TAGNAMES has ${INLINE_TAGNAMES.size} names`);
-  for (const t of ['b', 'i', 'a', 'q', 'inline-code', 'inline-math', 'xref', 'cite', 'note']) ok(INLINE_TAGNAMES.has(t), `${t} sits in a line`);
-  for (const t of ['aside', 'p', 'code', 'display-math', 'section', 'fig']) ok(!INLINE_TAGNAMES.has(t), `${t} does not`);
+  // A display sits in a line of text too, and shows as a block (#482, ruled 2026-12-24).
+  for (const t of ['b', 'i', 'a', 'q', 'inline-code', 'inline-math', 'display-math', 'xref', 'cite', 'note']) ok(INLINE_TAGNAMES.has(t), `${t} sits in a line`);
+  for (const t of ['aside', 'p', 'code', 'section', 'fig']) ok(!INLINE_TAGNAMES.has(t), `${t} does not`);
 });
 
 for (const tagname of INLINE_TAGNAMES) {
   check(`<${tagname} | …> alone between blank lines is a paragraph holding it`, () => {
     const parts = liftToCanonicalMdast(L('Before.', '', `<${tagname} | word>`, '', 'After.')).children;
     equal(parts.map((n) => n.type).join(' '), 'paragraph paragraph paragraph', 'three paragraphs');
-    equal(parts[1].children.map((n) => n.tagname ?? n.type).join(' '), tagname, 'the middle paragraph holds the tag alone');
+    // An alias (`<math>`) is held under the name the gate gives it (`display-math`).
+    equal(parts[1].children.map((n) => n.tagname ?? n.type).join(' '), canonicalTagname(tagname), 'the middle paragraph holds the tag alone');
   });
   check(`<${tagname} /> alone on a line is a paragraph holding it`, () => {
     const parts = liftToCanonicalMdast(L(`<${tagname} />`)).children;

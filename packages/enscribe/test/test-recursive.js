@@ -570,8 +570,10 @@ function parseInlineShortcut(src, tagname) {
     return shape(node.content)
   }
 
-  assert.equal(built(tag('theorem', [para(text('One.')), display()])), 'p["One."] <display-math>',
-    'RC-26a: a theorem built with a paragraph and a display holds the display as a block, as its source reads')
+  // A display sits in a line of text (#482): alone, it is a paragraph that holds it, as its source reads, and the page
+  // shows that paragraph as the display alone (paragraphShowsBare).
+  assert.equal(built(tag('theorem', [para(text('One.')), display()])), 'p["One."] p[<display-math>]',
+    'RC-26a: a theorem built with a paragraph and a display holds the display in a paragraph of its own, as its source reads')
   assert.equal(built(tag('note', [para(text('One.')), tag('cite', [])])), 'p["One."] p[<cite>]',
     'RC-26b: a tag that sits in a line of text, built beside a paragraph, is a paragraph holding it')
   assert.equal(built(tag('i', [text('a '), display(), text(' b')])), '"a " <display-math> " b"',
