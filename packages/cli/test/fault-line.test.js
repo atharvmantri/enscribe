@@ -86,7 +86,13 @@ export async function run_tests() {
         assert.ok(result && typeof result.then === 'function', 'a render that fetches a library answers later');
         const code = await result;
         assert.equal(code, 1, 'a fault after the fetch: the command exits 1');
-        assert.equal(err.text, 'enscribe: the sink broke\n' + FAULT_LINE, `a fault after the fetch: the same two lines (got ${JSON.stringify(err.text)})`);
+        // The two lines come last. Before them stands only the run's note that it fetched the library (#944,
+        // delivery-modes.md, "Every command reads a file named by a web address").
+        const lines = 'enscribe: the sink broke\n' + FAULT_LINE;
+        assert.ok(err.text.endsWith(lines), `a fault after the fetch: the same two lines, last (got ${JSON.stringify(err.text)})`);
+        const before = err.text.slice(0, -lines.length);
+        assert.match(before, /info fetched from the web: https:\/\/example\.com\/teas\.bib/, `the run notes its fetch (got ${JSON.stringify(before)})`);
+        assert.doesNotMatch(before, /warning|error/, `nothing else is said before the fault (got ${JSON.stringify(before)})`);
       } finally {
         global.fetch = origFetch;
       }

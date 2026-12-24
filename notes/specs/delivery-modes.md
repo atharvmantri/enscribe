@@ -186,8 +186,8 @@ at one seam (`packages/cli/src/diagnostics.js`); no pipeline plugin knows channe
    the terminal finds the messages *at the artifact*. Each entry carries every provenance field
    the producer supplied: `message`, `file`, `line`, `column`, `kind`, `fatal` (#412's
    as-much-provenance-as-possible principle). Console shape:
-   `[enscribe] file:line:col — message [kind]` (console.error when fatal, console.warn
-   otherwise). **Zero messages ⇒ zero bytes** (no empty script blocks). Escape-safe: every `<`
+   `[enscribe] file:line:col — message [kind]` (console.error when fatal, console.info for a note, a
+   message with no `fatal`, and console.warn otherwise). **Zero messages ⇒ zero bytes** (no empty script blocks). Escape-safe: every `<`
    in the JSON payload is emitted as `\u003c`, so `</script>`/`<!--` cannot occur in the block.
    A `--fragment` output carries no script (shell furniture belongs to the host page), and neither does
    the built file of a document written in HTML, which a browser shows with no JavaScript
@@ -594,6 +594,27 @@ record says it asked for and did not have, and runs again, until nothing is miss
 book's chapters as the reader opens them. Only the last run's messages are said. So a chapter's own
 library or table loads live as it does built. A one-file page is the same live page with another reader:
 the carried files. A file named by a URL is read the same way, on every surface that can fetch.
+
+**Every command reads a file named by a web address (#944).** A library's `src` or a citation style's file can be a web
+address. Every command that reads a document reads it the way the live page does: the command line's one function
+(`readFetching`, `packages/cli/src/cli.js`) runs the command's read step, fetches each web address the run's record says
+it missed, once each, with Node's `fetch`, and runs the read step again with the fetched text given
+(`enscribeLoadedSources`). A read step writes nothing; the command writes what the last run made. A document that names no web address
+is read once, as before. Design: `design-build-fetch-1.md`, accepted in reply 27 to session 41.
+
+- **Which commands.** `render`; `build` of an article and of a book, on one page or cut into pages, and of a document
+  written in HTML; `export`; and `export-jats`, with `--package` too. The second part of this work: a website's build
+  (#761), which fetches nothing yet, not even for its main file; `import` and `import-jats`, whose page fetches
+  nothing yet; and a one-file page and a live folder carrying the fetched text. `lift` and `lower` write the
+  document's source, which needs no file's text.
+- **The run says it reached out.** For each address it fetched, the run says so once, as a note, not a warning:
+  "fetched from the web: https://…" (`read:fetched`, a message with no `fatal`). So an author can see that a build
+  used the network. It is a note on every channel: the terminal prints it as `info`, and the page's own list shows
+  it with `console.info` (channel 3). It follows the document's `<config quiet>`, as the run's other messages do.
+- **With no network,** or an address that answers with an error, the file is said in the reader's words, once ("the
+  file could not be read: fetch failed"), the page is written without it, and the command ends with exit 0, as a
+  warning does. A library's citations show as missing, and a style falls back to the default. Pandoc stops instead
+  (exit 61, with no output); Enscribe writes the page and says what is missing.
 
 ## Cross-cutting axis: Asset delivery
 

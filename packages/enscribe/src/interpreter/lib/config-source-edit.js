@@ -33,7 +33,8 @@ const kwargRe = (key) => new RegExp(`\\s*\\b${key.replace(/[.*+?^${}()|[\]\\]/g,
 function setKwargInSpan(span, key, value) {
   const re = kwargRe(key);
   if (re.test(span)) return span.replace(re, ` ${key}=${value}`);
-  return span.replace(/\s*\/?>\s*$/, ` ${key}=${value} />`);
+  // The slash form may hold spaces or tabs between the `/` and the `>` (#482).
+  return span.replace(/\s*(?:\/[ \t]*)?>\s*$/, ` ${key}=${value} />`);
 }
 
 /** Remove `key=…` from a single `<config …>` source span (leaves `<config />` if it was the only kwarg). */

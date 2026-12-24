@@ -119,9 +119,11 @@ export function diagnosticsScript(messages) {
     const kind = m.source ? (m.ruleId ? `${m.source}:${m.ruleId}` : m.source) : m.ruleId;
     if (kind) o.kind = kind;
     if (m.fatal) o.fatal = true;
+    // A note (a message with no `fatal`, as `file.info` makes): shown as information, not as a warning (#944).
+    else if (m.fatal == null) o.info = true;
     return o;
   });
   if (list.length === 0) return '';
   const json = JSON.stringify(list).replace(/</g, '\\u003c');
-  return `<script data-enscribe-diagnostics>(function(d){for(var i=0;i<d.length;i++){var m=d[i],w=m.file?m.file+(m.line!=null?":"+m.line+(m.column!=null?":"+m.column:""):"")+" — ":"";(m.fatal?console.error:console.warn)("[enscribe] "+w+m.message+(m.kind?" ["+m.kind+"]":""))}})(${json})</script>\n`;
+  return `<script data-enscribe-diagnostics>(function(d){for(var i=0;i<d.length;i++){var m=d[i],w=m.file?m.file+(m.line!=null?":"+m.line+(m.column!=null?":"+m.column:""):"")+" — ":"";(m.fatal?console.error:m.info?console.info:console.warn)("[enscribe] "+w+m.message+(m.kind?" ["+m.kind+"]":""))}})(${json})</script>\n`;
 }

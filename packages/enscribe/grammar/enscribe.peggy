@@ -382,10 +382,11 @@ SigilBodyBt1 = (!"`>" ("\n" / "\r" / .))*
 // nested-construct alternative in ContentItem).
 
 SelfClosingNamedTag
-  = "<" name:TagName attrs:Attributes "/" ">" {
+  // Spaces or tabs may stand between the `/` and the `>`, as the finder reads the slash form (#482).
+  = "<" name:TagName attrs:Attributes "/" gap:$[ \t]* ">" {
       const node = makeNode(name, { selfClosing: true })
       Object.assign(node, attrs)
-      node.constructs = tagConstructs(location(), { name, attrs, close: "/>" })
+      node.constructs = tagConstructs(location(), { name, attrs, close: `/${gap}>` })
       return node
     }
 
