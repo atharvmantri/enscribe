@@ -80,11 +80,23 @@ export const PANDOC_LIMITS = Object.freeze({ seconds: 120, memory: '2g' });
 export const UNFINISHED_MESSAGES_LISTED = 20;
 
 /**
- * What each limit may be: a whole number of seconds above zero, and a size as Pandoc's runtime reads
- * it (a whole number and k, m or g). The one place below refuses anything else, and the CLI reads its
- * flags with the same forms.
+ * What each limit may be: a whole number of seconds above zero, at most LONGEST_TIME_LIMIT
+ * (`isTimeLimit`), and a size as Pandoc's runtime reads it (a whole number and k, m or g). The one place
+ * below refuses anything else, and the CLI reads its flags with the same checks.
  */
 export const LIMIT_FORMS = Object.freeze({ seconds: /^[1-9]\d*$/, memory: /^[1-9]\d*[kKmMgG]$/ });
+
+/**
+ * The longest time limit, in seconds: one day (#932). Node holds a number of 17 digits or more only
+ * roughly, and from 21 digits on writes it back as `1e+21`, so with no longest value the flag and the
+ * call would read different limits. A day is far more than any document needs.
+ */
+export const LONGEST_TIME_LIMIT = 86400;
+
+/** Whether `v`, a flag's text or a number, is a time limit the call takes: the one check of it (#932). */
+export function isTimeLimit(v) {
+  return LIMIT_FORMS.seconds.test(String(v)) && Number(v) <= LONGEST_TIME_LIMIT;
+}
 
 /** Pandoc's tree of a long document is large; Node's own default for captured output is 1 MB. */
 const MAX_OUTPUT = 256 * 1024 * 1024;
@@ -104,9 +116,10 @@ const EXIT_HEAP_EXHAUSTED = 251;
  */
 function startPandoc(args, { cwd, limits, input, env }) {
   // A limit that is not one of its forms could leave Pandoc unbounded (Node reads a timeout of 0 as
-  // none), so it is refused here, before Pandoc starts.
-  if (!LIMIT_FORMS.seconds.test(String(limits?.seconds)) || !LIMIT_FORMS.memory.test(String(limits?.memory))) {
-    throw new TypeError(`Pandoc's limits must be whole seconds above zero and a size such as 2g (got ${JSON.stringify(limits)})`);
+  // none), or be read as another limit than the one given (#932), so it is refused here, before
+  // Pandoc starts.
+  if (!isTimeLimit(limits?.seconds) || !LIMIT_FORMS.memory.test(String(limits?.memory))) {
+    throw new TypeError(`Pandoc's limits must be whole seconds from 1 to ${LONGEST_TIME_LIMIT} and a size such as 2g (got ${JSON.stringify(limits)})`);
   }
   return spawnSync('pandoc', ['+RTS', `-M${limits.memory}`, '-RTS', ...args], {
     cwd,
