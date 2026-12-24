@@ -252,7 +252,7 @@ export function injectWebsiteNavStyles(doc) {
 // One top-bar item: a page → a link; a <nav-group> → a NATIVE <details> disclosure dropdown (the panel
 // lists the group's child pages — the first cut is shallow, one level). <details>/<summary> OPEN on summary
 // click with no script (the CSS reveals the panel on `[open]`), so opening works identically on a static
-// page and in the live shell; the small dismissal layer (outside-click + Escape, bindWebsiteNavDismiss
+// page and in the live shell; the small dismissal layer (outside-click + Escape, bindWebsiteDropdowns
 // below) ships to both. data-less; the active mover keys on href.
 function topItemHtml(entry) {
   if (entry.kind === 'group') {
@@ -329,7 +329,7 @@ export function setActivePage(root, slug) {
 
 // The top-bar dropdown is a native <details>/<summary> disclosure: it OPENS on summary click and the CSS
 // reveals the panel on `[open]` — no script needed to open. But a native <details> does NOT dismiss on an
-// outside-click or on Escape, which is broken dropdown UX (an audit-7.1 finding). bindWebsiteNavDismiss adds
+// outside-click or on Escape, which is broken dropdown UX (an audit-7.1 finding). bindWebsiteDropdowns adds
 // exactly that missing dismissal and nothing else: the element stays a <details>, native open/close (summary
 // click, keyboard) and its native expanded-state semantics are kept — so no aria-expanded bookkeeping is
 // added to fight them (a native <summary> already exposes its open/closed state to assistive tech).
@@ -342,9 +342,9 @@ export function setActivePage(root, slug) {
 // string form (WEBSITE_DROPDOWN_JS) as an inline <script>; the live website shell imports and calls this
 // function directly (its chrome is set via innerHTML, where an injected <script> would not execute) — the
 // same dual delivery book-nav-asset.js uses for bindBackToTop / BACK_TO_TOP_JS.
-export function bindWebsiteNavDismiss() {
-  if (typeof document === 'undefined' || document.__enscribeNavDismissBound) return;
-  document.__enscribeNavDismissBound = true;
+export function bindWebsiteDropdowns() {
+  if (typeof document === 'undefined' || document.__enscribeDropdownsBound) return;
+  document.__enscribeDropdownsBound = true;
   function openDropdowns() {
     return Array.prototype.slice.call(document.querySelectorAll('details.enscribe-site-dropdown[open]'));
   }
@@ -377,8 +377,8 @@ export function bindWebsiteNavDismiss() {
 // The IIFE-wrapped string form for STATIC pages — injected as an inline <script>, which the browser runs at
 // parse time. Derived from the one function above (so the bind logic has a single source), exactly as
 // book-nav-asset.js derives BACK_TO_TOP_JS from bindBackToTop. The live path cannot use this string (its
-// chrome is innerHTML-set, where a <script> stays inert) and calls bindWebsiteNavDismiss() directly instead.
-export const WEBSITE_DROPDOWN_JS = `(${bindWebsiteNavDismiss.toString()})();`;
+// chrome is innerHTML-set, where a <script> stays inert) and calls bindWebsiteDropdowns() directly instead.
+export const WEBSITE_DROPDOWN_JS = `(${bindWebsiteDropdowns.toString()})();`;
 
 // #782: the top bar's height, measured and said once. The bar stays at the top of the window and takes as many rows
 // as its name, menu and corner need, so its height is read from the bar itself and written on the page's root,
@@ -388,7 +388,7 @@ export const WEBSITE_DROPDOWN_JS = `(${bindWebsiteNavDismiss.toString()})();`;
 // can grow after the page went to a heading's address (its corner's controls appear once the page's editor is ready,
 // a font arrives): then the element the address names, if it now stands under the bar, is brought below it again —
 // only where the page keeps a top clear (its computed scroll-padding-top; below 900 px it keeps none). The same dual
-// delivery as bindWebsiteNavDismiss: the live shell calls this once its chrome stands; a static page runs
+// delivery as bindWebsiteDropdowns: the live shell calls this once its chrome stands; a static page runs
 // BAR_HEIGHT_JS, the IIFE form, inline, right after the bar. Idempotent per bar.
 export function bindBarHeight() {
   if (typeof document === 'undefined') return;

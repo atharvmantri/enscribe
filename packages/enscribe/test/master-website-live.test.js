@@ -200,7 +200,7 @@ export async function run() {
       console.log('PASS: chrome — the top-bar dropdown OPENS via the native <details> (CSS-revealed panel, no aria-expanded)');
 
       // ── dismissal (the fix): an OPEN dropdown closes on an outside-click and on Escape (was broken: a
-      //    native <details> stays open until the summary is re-clicked). bindWebsiteNavDismiss() wired the
+      //    native <details> stays open until the summary is re-clicked). bindWebsiteDropdowns() wired the
       //    document-level handlers in mountLiveWebsite for the persistent chrome. ──
       toggle.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
       assert.strictEqual(details.open, true, 're-opened for the outside-click check');

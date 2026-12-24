@@ -67,7 +67,7 @@ import { classifyDocType } from './lib/classify-doc-type.js';
 import { injectBookNavStyles, bindBackToTop } from './assets/book-nav-asset.js';
 import {
   injectWebsiteNavStyles, buildWebsiteTopBar, buildWebsiteSidebar, composeWebsiteShell,
-  setActivePage, bindWebsiteNavDismiss, bindBarHeight, buildShellActions, SHELL_ACTIONS_CSS,
+  setActivePage, bindWebsiteDropdowns, bindBarHeight, buildShellActions, SHELL_ACTIONS_CSS,
 } from './assets/website-nav-asset.js';
 import { bindSettingsPanel, buildDocumentTier, gearControlSpecs, readerVariant } from './assets/settings-panel.js';
 import { readersState, readersChange, sayStatus } from './assets/page-editor-asset.js';
@@ -1908,7 +1908,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // The top-bar dropdown opens natively (<details>/<summary>); wire the missing dismissal — close on
   // outside-click + Escape — once for the persistent chrome. Document-level + idempotent, so it stays live
   // across every content swap and never double-binds (the static shell gets the same via WEBSITE_DROPDOWN_JS).
-  bindWebsiteNavDismiss();
+  bindWebsiteDropdowns();
   bindSettingsPanel();   // #430: the reader-tier gear (settings live on documentElement → survive page swaps)
   bindBarHeight();   // #782: the persistent bar's height, measured, for the scroll padding and the rails (the static shell runs BAR_HEIGHT_JS)
   const contentRegion = root.querySelector('[data-enscribe-content]');
@@ -2030,7 +2030,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   };
 
   // The rider: a dropdown item is a `?page=` link INSIDE the open `<details>` panel, so the outside-click /
-  // Escape dismissal (bindWebsiteNavDismiss) correctly does NOT fire on it — close any open nav dropdown
+  // Escape dismissal (bindWebsiteDropdowns) correctly does NOT fire on it — close any open nav dropdown
   // after a route nav so picking an item navigates AND closes the panel. (Static is moot: a full reload
   // resets the dropdown.) Single dismissal action, shared by every query-nav click via bindRouteNav.
   const closeOpenDropdowns = () => {

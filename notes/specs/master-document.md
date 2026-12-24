@@ -389,7 +389,7 @@ Site chrome is minimal and mostly metadata:
 - **A group's menu.** A group (`<nav-group>`) stands in the top bar as its name, and its pages are a list
   below it: a native disclosure (`<details>`, its name the `<summary>`). The list opens by a click or a tap on
   the name, and by Enter or Space while the name has the keyboard's focus. A click elsewhere closes it, and so does
-  Escape, which gives the focus back to the name (`bindWebsiteNavDismiss`). Where a pointer can hover (a mouse or a
+  Escape, which gives the focus back to the name (`bindWebsiteDropdowns`). Where a pointer can hover (a mouse or a
   trackpad: `@media (hover: hover) and (pointer: fine)`), the list also shows while the pointer is over the name
   or the list, with no click. The pointer can move from the name down into the list: the list's box reaches up to
   the name, so no gap lies between them where the pointer would leave the menu. Tab does not open a list, so a

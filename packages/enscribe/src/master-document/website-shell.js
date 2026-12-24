@@ -132,7 +132,7 @@ function universalHeadStyle(defaultCss) {
 // `nav.enscribe-onthispage` / `[data-enscribe-back-to-top]`) and returns immediately when it is absent,
 // so they are pure no-ops on a page without that chrome (e.g. a plain article). The last is the website
 // nav-bar dropdown dismissal (outside-click + Escape) — the static counterpart of the live shell's direct
-// bindWebsiteNavDismiss() call, so a static page's "Reference" dropdown closes like the live one's. It is
+// bindWebsiteDropdowns() call, so a static page's "Reference" dropdown closes like the live one's. It is
 // a no-op on a page whose chrome has no dropdown (its handlers find no open `.enscribe-site-dropdown`).
 // Uniform shell, no per-page-type branching.
 const SHELL_BODY_SCRIPTS =
