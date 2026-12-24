@@ -13,6 +13,10 @@
 // Algorithm: single-pass stack. For each node in a content array:
 //   - Section node (depth D): pop the stack down to depth < D; add this
 //     section to the current parent (or to result if stack empty); push.
+//   - A list of references (`<bibliography>`, #521): a section of its own where it is
+//     written, at the level of the section it is written in: pop that section, add the
+//     list to its parent (or to result), and mark its level for its heading. Content
+//     after it goes on in that parent.
 //   - Non-section node: add to the innermost open section, or to result.
 //
 // Title extraction: the section's own content (pipe or long form, already parsed by
