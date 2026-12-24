@@ -14,6 +14,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { serializeCanonical } from '../src/serialize-canonical.js';
 import { COMMAND_TARGETS } from '../src/cli.js';
+import { brokenLaws, render } from './round-trip-law.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // The interpreter fixture corpus now lives in the consolidated `enscribe`
@@ -205,6 +206,34 @@ export function run_tests() {
       checkRoundTrip(`#543 ${JSON.stringify(src)}`, src);
     }
     console.log('PASS: lift / lower / lower --markdown write a display\'s environment word in its one form (#543)');
+  }
+
+  // #482 (reply 32): a display sits in a line of text and shows as a block. Wherever it stands, in its sign or its named
+  // tag, lift, lower and lower --markdown write it so that it reads the same: the same page, written once, no error.
+  {
+    const spellings = ['<$$ a = b $$>', '<display-math #eqn:x>a = b</display-math>', '<display-math #eqn:x>\na = b\n</display-math>'];
+    const places = [
+      'Alpha.\n\nDM\n\nBravo.\n',
+      'Alpha.\n\nDM and words.\n',
+      'Words DM more words.\n',
+      'Words before DM\n\nNext.\n',
+      '<list>\n<li> Item DM after.\n<li> Two\n</list>\n',
+      'Text<note>A note DM done.</note> end.\n',
+      '<fig src=a.png>\n<caption | A cup DM here.>\n</fig>\n',
+      '<minipage>\nBox words DM after.\n</minipage>\n',
+    ];
+    const cases = [
+      ...places.flatMap((place) => spellings.map((dm) => place.replace('DM', () => dm))),
+      ...spellings.slice(0, 2).map((dm) => '| A | B |\n|---|---|\n| DM | b |\n'.replace('DM', () => dm)),   // a row is one line
+    ];
+    const path = join(__dirname, 'display-in-a-line.emd');
+    for (const src of cases) {
+      const rendered = render(src, path);
+      for (const [command, target] of Object.entries(COMMAND_TARGETS)) {
+        assert.deepEqual(brokenLaws(liftToCanonicalMdast(src), path, target, rendered), [], `${command} ${JSON.stringify(src)}`);
+      }
+    }
+    console.log(`PASS: lift / lower / lower --markdown write a display so that it reads the same, wherever it stands (${cases.length} sources × 3)`);
   }
 
   console.log('All lift round-trip tests passed.');
