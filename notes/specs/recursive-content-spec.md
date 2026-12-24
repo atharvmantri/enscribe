@@ -178,6 +178,22 @@ The record is counted in the frame the tag was read in. A tag read from the file
 
 Each reading moves what it made into the frame of the words it read, and those words are already in the frame of the tag that holds them. So each level maps into its parent, and a node three tags deep stands in the file.
 
+**A place says its file (#619).** A book or an article may be written over several files (`master-document.md`,
+"Transclusion"). Assembly reads each file the master names and writes that file's one name into every place of what it
+read: into each point of each node's `position` and `constructs`, and into each entry of each tag's `contentPlaces` and
+`valuePlaces`, as `file` (`master-document.md`, "The files assembly reads"). A place in the master's own text carries
+no `file`: it stands in the file the run was given. The one function that moves places takes the file with the rest of
+the place, so a node read from a tag's words, at any depth, says the file its words stand in. A message made with the
+node names that file (`delivery-modes.md`, "Diagnostics").
+
+**A point made from another keeps everything the first says about where it is.** A step that makes a point from
+another changes its line, its column and its offset, and copies the rest: the file too. The one function that moves
+places does so in each point it makes. So do the always-render recovery, for each character of the escaped opener it
+reads ahead of the content, and the finder of Markdown forms, for each character of a run of words it says a tip
+about. The parse makes its points before assembly writes a file into any of them, so there is no file for it to keep;
+the tree builder's points made from another follow the rule all the same (`parser/from-markdown.js`). No step that runs
+on the assembled tree writes a point field by field from another point.
+
 **A node's constructs are places too.** A node keeps its parts as a list, `constructs` (`source-constructs.md`): a tag's brackets, name, settings and bar, recorded by the grammar; Markdown's marks, recorded from micromark's tokens. Each entry's `start` and `end` are places, and the one function moves them with the node's `position`. A piece the grammar builds counts its constructs in the tag's words, as it counts its place.
 
 **What the grammar builds is placed in the words.** Before the words are read, the grammar builds one kind of piece out of them: an escape error, which carries places counted in the tag's words. (A `^{…}` or `_{…}` it keeps as typed, #799.) The reading moves them with the rest. In a mixed array, a string of words begins where the piece before it ends.

@@ -23,6 +23,13 @@ and the date. The commit log is the record of every change.
   `{ node }`, in place of `{ position }`, and the entry keeps that node's position; `onCollision` is given `node` in
   place of `position`. A call that still gives `{ position }` gets no error, but its entry has no position, and the
   message about a duplicate id no longer says where the first one stood.
+- A message about a place in a chapter's file or an included file names that file, by its path from the folder of
+  the file the command was given: `enscribe build book/master.emd` names `book/ch1.emd`. Before, it named the main file
+  with the other file's line and column. The terminal lists each file's messages under that file's name, the summary
+  counts each file on its own line, and each page's record (`data-enscribe-diagnostics`) and the browser's console give
+  that file. The message about a duplicate id names the first one's file when it is another file (`first declared at
+  book/ch1.emd:7:1`), and the tip for a Markdown form or an HTML tag is given once in each file, not once in the whole
+  document.
 - On a website, a link or a cross-reference to an id that its own page's author wrote stays on that page, also when
   the author of a later page wrote the same id (the build warns of that id as a duplicate anchor). Before, it went to
   the later page. A link from a third page still goes to the later page.

@@ -392,7 +392,7 @@ function recordOf(pieces, inTable) {
       continue
     }
     const spaces = text.length - (end.offset - start.offset)
-    for (let k = 0; k < spaces; k++) places.push({ at: at + k, line: start.line, column: start.column - 1, offset: start.offset - 1 })
+    for (let k = 0; k < spaces; k++) places.push({ at: at + k, ...point(start), column: start.column - 1, offset: start.offset - 1 })
     at += spaces
     places.push({ at, ...point(start) })
     const own = text.slice(spaces)
@@ -402,7 +402,7 @@ function recordOf(pieces, inTable) {
         if (match[1] !== '|') continue
         taken += 1
         const kept = match.index + 1
-        places.push({ at: at + kept - taken, line: start.line, column: start.column + kept, offset: start.offset + kept })
+        places.push({ at: at + kept - taken, ...point(start), column: start.column + kept, offset: start.offset + kept })
       }
     }
     at += own.length - taken
@@ -422,7 +422,7 @@ function partsInFile(parts, record, shift, inTable) {
     if (shift && part.start.offset < shift + 2) continue
     let start = placeAt(record, part.start.offset - shift)
     const end = endAt(record, part.end.offset - shift)
-    if (inTable && part.kind === 'bar') start = { line: start.line, column: start.column - 1, offset: start.offset - 1 }
+    if (inTable && part.kind === 'bar') start = { ...start, column: start.column - 1, offset: start.offset - 1 }
     placed.push({ ...part, start, end })
   }
   return placed
@@ -475,7 +475,9 @@ function indexAt(places, filePoint) {
   return entry.at + (filePoint.offset - entry.offset)
 }
 
-/** A token's point, as a node's place has it. */
+/** A token's point, as a node's place has it: its line, column and offset, without the tokenizer's own fields. A point
+ *  made from one keeps the rest of it (#619; recursive-content-spec.md, "A point made from another keeps everything
+ *  the first says about where it is"). */
 function point(p) {
   return { line: p.line, column: p.column, offset: p.offset }
 }
@@ -737,7 +739,7 @@ function exitEnscribeLongFormClose(token) {
   const open = text.indexOf('</')
   const close = text.indexOf('>', open)
   if (node.constructs && open !== -1 && close !== -1) {
-    const at = (i) => ({ line: token.start.line, column: token.start.column + i, offset: token.start.offset + i })
+    const at = (i) => ({ ...point(token.start), column: token.start.column + i, offset: token.start.offset + i })
     if (node.contentPlaces?.length && node.content) node.constructs.push({ kind: 'words', start: placeAt(node.contentPlaces, 0), end: at(open) })
     node.constructs.push(
       { kind: 'bracket', start: at(open), end: at(open + 2) },

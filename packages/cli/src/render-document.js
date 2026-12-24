@@ -122,11 +122,14 @@ export function renderArticleDocument(source, pipeOpts = {}) {
  * @param {object} tree     - an mdast root `{ type: 'root', children: [...] }`.
  * @param {object} [pipeOpts] - pipeline options (assetsDir, …), verbatim.
  * @param {object} [data]    - VFile data seeded before runSync (e.g. the site registry read-through).
+ * @param {string} [path]    - the source file the tree was read from, when it has one (a website page assembled from
+ *   its file and the files it names): the run's file takes it, as renderArticleFile's does, so each message names its
+ *   file (#619). An inline page has none.
  * @returns {import('vfile').VFile}
  */
-export function renderArticleTreeFile(tree, pipeOpts = {}, data = {}) {
+export function renderArticleTreeFile(tree, pipeOpts = {}, data = {}, path) {
   const proc = buildDocumentPipeline(pipeOpts);
-  const file = new VFile({ data });
+  const file = new VFile(path ? { data, path } : { data });
   const ran = proc.runSync(tree, file);              // transforms push diagnostics onto `file`
   file.value = String(proc.stringify(ran, file));    // compile → the vfile's value is the HTML
   return file;                                       // String(file) === HTML; file.messages === diagnostics
