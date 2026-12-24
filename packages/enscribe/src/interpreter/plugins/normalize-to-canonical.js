@@ -1620,12 +1620,15 @@ function booleanHome(tagname) {
 }
 
 /**
- * Is `name` a known boolean ON `tagname`, as written? Config: a boolean config kwarg; else: a vocab boolean. A sign is a
- * spelling of its element (`##` is `sub-section`), as an alias is, so it is asked as its element (#554); a shorthand is
- * not (rule 1 of the walk below: it injects words of its own).
+ * The name the vocabulary is asked about for a tag as written, when its words are read before the gate runs: a sign's
+ * element (`##` is `sub-section`), as an alias is a key of its own target's entry (#554); every other name as written.
+ * A shorthand is not looked through (rule 1 of the walk below: it injects words of its own).
  */
+const elementAsWritten = (tagname) => (isSigilTagname(tagname) ? SIGIL_TO_TAGNAME[tagname] : tagname);
+
+/** Is `name` a known boolean ON `tagname`, as written? Config: a boolean config kwarg; else: a vocab boolean. */
 export function isKnownBoolean(tagname, name) {
-  const element = isSigilTagname(tagname) ? SIGIL_TO_TAGNAME[tagname] : tagname;
+  const element = elementAsWritten(tagname);
   if (booleanHome(element) === 'config') return isBooleanConfigKwarg(name);
   const attrs = VOCABULARY?.[element]?.enscribe_attributes;
   if (attrs?.booleans?.[name]) return true;
@@ -1664,8 +1667,8 @@ export function readLinkTarget(node) {
 /** Promote a single node's bare known-boolean positionals (see header). */
 /**
  * Whether the bare word `word`, one of `node`'s positionals, is one of its flags (#219): the tag lists it as a flag,
- * by the tag's name as written, before a shorthand becomes its host (a `<csv …>` has no entry, so its words stay
- * words). A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
+ * by the tag's name as written (a sign's by its element's, elementAsWritten), before a shorthand becomes its host (a
+ * `<csv …>` has no entry, so its words stay words). A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
  * download, and the flag is written `+download` (#824). The gate's promotion asks it; so does the walk of the
  * source's parts (lib/source-constructs.js), which reads a tag before the gate does.
  *
@@ -1714,7 +1717,7 @@ export function writtenFormatWord(node) {
 function promoteNodeBareBooleans(node) {
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
-  const isConfig = booleanHome(node.tagname) === 'config'; // the one home rule (#235)
+  const isConfig = booleanHome(elementAsWritten(node.tagname)) === 'config'; // the one home rule (#235), asked as isKnownBoolean asks
   const remaining = [];
   for (const p of positional) {
     if (isBareFlag(node, p)) {

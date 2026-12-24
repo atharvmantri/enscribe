@@ -316,6 +316,9 @@ export async function run() {
     // The gate makes a bare word a flag by the tag's name as written, before a shorthand becomes its host:
     // `<csv …>` has no entry, so its words stay words.
     assert.deepEqual(parts('<csv numbered | a,b>', kinds), ['format-word:numbered'], 'a shorthand\'s word is not its host\'s flag');
+    // A sign is a spelling of its element, so its bare flag is a flag, as in the named tag (#554).
+    assert.deepEqual(parts('<## listed | U ##>', kinds), parts('<sub-section listed | U>', kinds), 'a heading sign\'s bare flag is marked as the named tag\'s');
+    assert.deepEqual(parts('<## listed | U ##>', kinds), ['flag:listed'], '… a flag');
     // A link's first word is where it leads, never a flag (`+download` is the flag).
     assert.deepEqual(parts('A <a download | x>.', kinds), ['address:download'], 'a link\'s first word is its address');
     // The format word is read after the flags are taken out: `numbered` is a flag, `md` the format.
