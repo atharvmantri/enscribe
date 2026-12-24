@@ -157,7 +157,7 @@ export function run() {
       bar: '<list>\n<li | one>\n<li | two>\n</list>',
     };
     for (const [name, src] of Object.entries(spellings)) {
-      assert.strictEqual(shapeOf(src), 'list[li[text], li[text]]', `${name}: a <list> tag holding <li> tags after the gate`);
+      assert.strictEqual(shapeOf(src), 'list[li[paragraph[text]], li[paragraph[text]]]', `${name}: a <list> tag holding <li> tags, each its paragraph, after the gate`);
     }
     const ordered = liftToCanonicalMdast('1. one\n2. two').children[0];
     assert.ok(ordered?.tagname === 'list' && ordered.booleans?.ordered === true, 'Markdown\'s 1. is <list> with its flag ordered');
@@ -203,5 +203,26 @@ export function run() {
     assert.ok(/<li>[^]*Heading[^]*<\/li>\s*<li>two<\/li>/.test(html), 'the next item stays an item');
     assert.ok(said(src).some((m) => m.startsWith('<li> may not hold a heading')), `the heading is said: ${JSON.stringify(said(src))}`);
     console.log('PASS: a heading in an item is shown as a line, and the next item stays an item');
+  }
+
+  // ── an item's words stay one line: a note's number, a reference, a tag in the words (the review of #484) ───────
+  {
+    const note = render('<list>\n<li> Drawings<note | A note.>\n<li> Tables\n</list>');
+    assert.ok(/<li>Drawings<sup/.test(note), `a note's number stands right after the item's words: ${listOf(note)}`);
+    const xref = render('<fig #fig:a src=a.png | A.>\n\n- See <xref @fig:a>.\n- Two');
+    assert.ok(/<li>See <a[^>]*>[^<]*<\/a>\.<\/li>/.test(xref), `a reference and the stop after it stand together: ${listOf(xref)}`);
+    const tags = render('- Press <kbd | Enter> now.\n- Write to <email | me@example.org> today.');
+    assert.ok(/<li>Press <kbd>Enter<\/kbd> now\.<\/li>/.test(tags), `a tag in an item's words stays in its line: ${listOf(tags)}`);
+    console.log('PASS: an item\'s words stay one line, with a note\'s number, a reference or a tag in them');
+  }
+
+  // ── an author's own <list-item> is no marker: it stays an unknown tag (the review of #484) ───────────────────
+  {
+    const html = render('Golf <list-item | *hotel*>.');
+    assert.ok(html.includes('&#x3C;list-item | <i>hotel</i>>'), `it is shown as typed: ${html.match(/<p>[^]*?<\/p>/)?.[0]}`);
+    assert.ok(!said('Golf <list-item | *hotel*>.').some((m) => m.includes('stands only in a list')), 'it is not said to be an item');
+    const inList = render('<list>\n<li> one\n<list-item | two>\n</list>');
+    assert.ok(inList.includes('two'), 'inside a list it is kept, not an empty item');
+    console.log('PASS: an author\'s own <list-item> stays an unknown tag, in a sentence and in a list');
   }
 }

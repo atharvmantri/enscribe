@@ -111,7 +111,7 @@ export function readmeWords({ homeSource, pages, siteUrl }) {
   function block(n) {
     if (n.type === 'paragraph') return [{ type: 'paragraph', children: inline(n.children) }];
     // A list: the `<list>` tag holding `<li>` tags, in every spelling (lists.md, "One shape"; #484), written as
-    // GitHub's list. An item's run of words is its one paragraph; an item of more keeps its paragraphs.
+    // GitHub's list, each item's blocks as they stand. An item of more than one paragraph is spread.
     if (n.type === 'enscribeTag' && n.tagname === 'list') {
       const ordered = n.booleans?.ordered === true;
       bare({ ...n, booleans: {} }, ordered ? ['start'] : []);
@@ -119,13 +119,7 @@ export function readmeWords({ homeSource, pages, siteUrl }) {
         type: 'list', ordered, start: ordered ? Number(n.kwargs?.start ?? 1) : null, spread: false,
         children: (n.content ?? []).filter((li) => li.tagname === 'li').map((li) => {
           bare(li);
-          const blocks = [];
-          for (const c of li.content ?? []) {
-            const words = c.type !== 'paragraph' && !(c.type === 'enscribeTag' && c.tagname === 'list');
-            if (words && blocks.at(-1)?.words) blocks.at(-1).children.push(c);
-            else blocks.push(words ? { type: 'paragraph', words: true, children: [c] } : c);
-          }
-          const children = blocks.flatMap((b) => (b.words ? [{ type: 'paragraph', children: inline(b.children) }] : block(b)));
+          const children = (li.content ?? []).flatMap(block);
           return { type: 'listItem', spread: children.filter((c) => c.type === 'paragraph').length > 1, checked: null, children };
         }),
       }];

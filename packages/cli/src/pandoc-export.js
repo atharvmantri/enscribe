@@ -7,7 +7,7 @@ import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE, labelRules } from '@enscribejs/ehtml/interchange';
-import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf, showsParagraphBare } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/xref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
@@ -1587,15 +1587,12 @@ function pictureAddress(src, n, at) {
 }
 
 /**
- * A list's items, each the blocks it holds. Its paragraphs follow the page's rule (the tight/loose state,
- * notes/specs/shape-tokens.md; #484): an item that kept its paragraphs holds more than one, each a Para; any other
- * item's run of words is its one paragraph, a Plain.
+ * A list's items, each the blocks it holds. Its paragraphs follow the page's rule, asked of the one function that
+ * decides it (showsParagraphBare; the tight/loose state, notes/specs/shape-tokens.md; #484): an item that holds exactly
+ * one paragraph shows it bare, a Plain; any other item's paragraphs are each a Para.
  */
 function itemsOf(n, at) {
-  return children(n).filter((item) => isTagNamed(item, 'li')).map((item) => {
-    const loose = children(item).some((c) => c?.type === 'paragraph');
-    return blocksOf(item, at, !loose);
-  });
+  return children(n).filter((item) => isTagNamed(item, 'li')).map((item) => blocksOf(item, at, showsParagraphBare(item)));
 }
 
 // Every deciding row's `to`, in every table the exporter loads, names a kind a builder makes, or the
@@ -1689,6 +1686,15 @@ function mapNode(n, at) {
       throw new ExportRefusal(`export: a <${n.kwargs?.type ?? 'book-part'}> written round its body is not exported yet: its heading is the words its tag holds.`);
     }
     at.doc.partOpen = n;
+  }
+  // An item outside a list (a list's builder maps its own items, itemsOf): written as typed, as the page shows it
+  // (handlers/li.js), the way a tag the vocabulary does not hold is written, and said.
+  if (isTagNamed(n, 'li')) {
+    at.doc.say('<li> stands only in a list: it is written as typed, as the page shows it.', n, 'item-outside-a-list');
+    const typed = (value) => ({ type: 'text', value, literal: true });
+    if (n.form === 'item-marker') return mapNode(typed(`<${n.marker ?? 'li'}>`), at);
+    const echo = unknownTagEcho(n);
+    return mapNodes(echo.whole !== undefined ? [typed(echo.whole)] : [typed(echo.open), ...children(n), typed(echo.close)], at);
   }
   const taken = at.doc.rows.take(n, at);
   if (!taken) {

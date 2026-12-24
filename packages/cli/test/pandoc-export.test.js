@@ -276,7 +276,8 @@ function theReviewsCases() {
   check('a task list\'s box is the item\'s own words, as typed (#481)', () => {
     const { tree } = exportOf(ARTICLE('- [x] kilo done\n- [ ] lima open'), 'probe.emd');
     const list = nodesNamed(tree, 'BulletList')[0];
-    assert.deepEqual(list.c.map((item) => textOf(item[0]).slice(0, 8)), ['[x] kilo', '[ ] lima'], JSON.stringify(list.c));
+    // textOf puts a space before each word.
+    assert.deepEqual(list.c.map((item) => textOf(item[0]).trim()), ['[x] kilo done', '[ ] lima open'], JSON.stringify(list.c));
   });
   check('an id in the metadata is reported; a term\'s and a definition\'s id and classes are kept', () => {
     const { reports } = exportOf('<meta type=article>\n<title #doc-title | Probe>\n</meta>\n\nAlpha.\n', 'probe.emd');
@@ -589,6 +590,20 @@ function stepTwoA() {
     assert.ok(nodesNamed(tree, 'Emph').some((x) => textOf(x).trim() === 'hotel'), 'what an unknown tag holds is read');
     // A reference link is text since Markdown's link syntax is not read (autolinks): as typed, unsaid.
     for (const id of ['parse-error', 'unknown-tag', 'tag-error']) assert.ok(reports.includes(message(id)), `${id}: ${JSON.stringify(reports)}`);
+  });
+  check('an item outside a list is written as typed, as the page shows it, and said (#484)', () => {
+    const { tree, file } = exportPandocTree(ARTICLE('A sentence with <li> in it.\n\nAnd <li | an item> alone.'), 'probe.emd');
+    const words = [...nodesOf(tree.blocks)].map((x) => (x.t === 'Str' ? x.c : x.t === 'Space' ? ' ' : '')).join('');
+    for (const w of ['with <li> in', '<li | an item>']) assert.ok(words.includes(w), `"${w}" in: ${words}`);
+    assert.equal(nodesNamed(tree, 'BulletList').length, 0, 'no list is made of it');
+    const said = file.messages.map((m) => m.reason);
+    assert.ok(said.some((r) => r.includes('stands only in a list')), JSON.stringify(said));
+  });
+  check('an item\'s one paragraph is Plain, and an item of two paragraphs keeps both as Para (#484)', () => {
+    const { tree } = exportOf(ARTICLE('<list>\n<li> Alpha <kbd | Enter> now.\n<li> Bravo.\n\nCharlie.\n</list>'), 'probe.emd');
+    const [first, second] = nodesNamed(tree, 'BulletList')[0].c;
+    assert.deepEqual(first.map((b) => b.t), ['Plain'], JSON.stringify(first));
+    assert.deepEqual(second.map((b) => b.t), ['Para', 'Para'], JSON.stringify(second));
   });
   check('a date beside a publication date is left out and said; the publication date is the document\'s', () => {
     const { tree, reports } = exportOf(ARTICLE('Alpha.', '<date | 2026-06-01>\n<publication-date | 2026-06-07>\n'), 'probe.emd');

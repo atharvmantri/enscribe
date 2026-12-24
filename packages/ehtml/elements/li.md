@@ -17,8 +17,8 @@ content:
     contains: [inline, block]
   becomes: children
   notes: |
-    What follows the item's marker, up to the next marker, a nested <list>, or </list>: its
-    words, and any block after them. An item of exactly one paragraph shows it bare, beside any
+    What follows the item's marker, up to the next item's start or </list>: its words, and
+    any block after them, a nested <list> included. An item of exactly one paragraph shows it bare, beside any
     other block it holds; an item of more shows each paragraph in <p> (the tight/loose state,
     notes/specs/shape-tokens.md). It holds no heading: one written in it is shown as a line.
 interpreter_strategy: handler

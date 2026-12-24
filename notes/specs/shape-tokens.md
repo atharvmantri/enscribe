@@ -87,10 +87,13 @@ three content-model states:
 
 **The tight/loose state, for a list's item** (`li`; `lists.md`, "An item's paragraphs"; #484). It counts the
 item's paragraphs, not its blocks: an item that holds exactly one paragraph shows it bare, beside any other block it
-holds (a nested list, a code block); an item that holds more than one shows every paragraph in `<p>`. One function
-decides it (`recursive-content.js`, `applyContentModel`): at parse time for a pipe body (`<li | x>`, and the
-website's `<item | …>`), and at the gate for an item the gate assembles from a marker and the blocks after it.
-Nothing reads blank lines or Markdown's `spread`.
+holds (a nested list, a code block); an item that holds more than one shows every paragraph in `<p>`. The tree keeps
+every paragraph of an item, as the author wrote it, so every step after the gate reads the item's words where they
+stand. One function decides what is shown bare (`showsParagraphBare`, `lib/content-model.js`), and the two places
+that show an item ask it: the page (the list's handler) and the Pandoc export (a `Plain` or a `Para`). JATS writes
+every paragraph in `<p>`, and the writer of the source writes the paragraphs as they stand. Nothing reads blank lines
+or Markdown's `spread`. (A pipe body of one paragraph, `<li | x>`, is read bare, as the table says; in a list the
+gate gives it back its paragraph, as every item has.)
 
 The rule is therefore **derivable, not arbitrary**: classify any element by whether a `<p>` is valid in
 it (does `contains` include `block`?) and, when it is, whether a bare inline phrase is *also* valid
@@ -122,7 +125,7 @@ the flow goldens were re-baselined to the wrapped render.)*
 
 Every prose-bearing element, classified by `<p>`-validity and encoded as
 `content.shape.contains`. **The prose content model is a binary: flow or phrasing — the one prose
-tight/loose member is a list's item, `li`** (the website's structural `<item>` is the other). The interpreter gate
+tight/loose member is a list's item, `li`.** The interpreter gate
 consumes this directly; the goldens are re-baselined to match.
 
 **phrasing → unwrap** (`content.shape.contains: [inline]`):
@@ -143,8 +146,8 @@ consumes this directly; the goldens are re-baselined to match.
 - *(`aside`/`blockquote`/etc. unwrapped a single paragraph before #326; under this model they wrap — that behavior change is what #326 landed.)*
 
 **One prose tight/loose element: `li`**, a list's item (`contains: [inline, block]`; §"The tight/loose state,
-for a list's item" above). `<item>` keeps `content.shape.contains: [inline, block]` too, but it is a website's
-navigation entry (`category: navigation`), not a list's item and not a prose-bearing element.
+for a list's item" above). The website's `<item>` is a navigation entry (`category: navigation`), not a list's item;
+its content is a list of children, not a tight/loose state.
 
 **Out of scope of this prose table (not prose-bearing elements):**
 - `dl`, `glossary`, `glossary-entry` — containers whose `content.shape` is a nested sub-element list (no top-level `contains`); their single-paragraph `<dd>` children wrap because `dd` is flow, but the containers themselves carry no prose content model.

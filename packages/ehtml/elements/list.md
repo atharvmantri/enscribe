@@ -43,7 +43,7 @@ content:
   notes: |
     The list's items, each an <li>, begun by a marker: `<li>`, the `<->` and `<*>` signs, or
     Markdown's `-` and `*`, or written `<li | …>`. An item holds what follows its marker, up to
-    the next marker, a nested <list>, or </list> (notes/specs/lists.md). The gate makes every
+    the next item's start or </list>, a nested <list> included (notes/specs/lists.md). The gate makes every
     spelling one shape: the <list> holds only <li> tags.
 interpreter_strategy: handler
 handler_module: ./handlers/list.js

@@ -22,7 +22,8 @@ nesting, the content check, the page, the exports, the writer of the source — 
 All mark an item the same way: the gate makes each an `<li>`.
 
 ## Item content
-Runs after the marker until the next marker / nested `<list>` / `</list>`. It can be
+Runs after the marker until the next item's start, whatever starts it (a marker, `<li | …>`, a Markdown item), or
+`</list>`. A nested `<list>` belongs to the item, and so do the blocks after it, up to the next item. It can be
 multiple paragraphs — they follow the normal paragraph rules and need no indentation.
 
 **The marker is only the marker.** What follows it on its line (after the spaces) is read as
@@ -43,12 +44,13 @@ spellings of one list give one page.)
 shows it bare, beside any other block it holds (a nested list, a code block); an item that holds more than one
 shows every paragraph in `<p>`. This is the **tight/loose** content-model state (`li` carries
 `contains: [inline, block]`), defined in `notes/specs/shape-tokens.md` §"Content model and single-paragraph
-wrapping", and decided by one function for every item. Nothing reads blank lines between items, or Markdown's
+wrapping". The tree keeps an item's paragraphs as written; one function decides what is shown bare, and the page
+and the Pandoc export ask it. Nothing reads blank lines between items, or Markdown's
 `spread`: the same list written with and without blank lines gives one page. The space between items is the
 stylesheet's business (#631): a class on the list, not a flag or a setting.
 
-**What an author wrote is never dropped without a word.** Words before a list's first item are said, and kept
-as written before the list. An item written with a bar, `<li | x>`, is an item like any other. A heading in an
+**What an author wrote is never dropped without a word.** What stands before a list's first item is said, and
+kept as written before the list. An item written with a bar, `<li | x>`, is an item like any other. A heading in an
 item is shown as an ordinary line with its mark, as in a footnote, and is not a section (#616). A task list's box,
 `[ ]` or `[x]`, is the item's own words, printed as typed (#481).
 

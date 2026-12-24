@@ -1,22 +1,22 @@
 {
   "generatedFrom": "test/coverage/build-coverage.mjs (live VOCABULARY + sigil map + spec-data.mjs)",
   "totals": {
-    "cells": 381,
+    "cells": 384,
     "fixtures": 113,
     "annexed": 19
   },
   "byStatus": {
-    "gap": 289,
-    "pass": 71,
+    "gap": 291,
+    "pass": 73,
     "deferred": 18,
-    "needs-review": 3
+    "needs-review": 2
   },
   "byDisposition": {
-    "specified": 331,
+    "specified": 335,
     "generic-implicit": 19,
     "deferred-presentation": 18,
     "no-output": 8,
-    "needs-review": 3,
+    "needs-review": 2,
     "alias": 2
   },
   "cells": [
@@ -4549,11 +4549,63 @@
       "key": "li/base",
       "element": "li",
       "behavior": "base",
-      "area": "?",
-      "disposition": "needs-review",
-      "predicates": [],
+      "area": "RQ-BLK",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
+      ],
+      "coveredBy": [
+        "document-56-lists.emd"
+      ],
+      "status": "pass"
+    },
+    {
+      "key": "li/id",
+      "element": "li",
+      "behavior": "id",
+      "area": "RQ-BLK",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
+      ],
       "coveredBy": [],
-      "status": "needs-review"
+      "status": "gap"
+    },
+    {
+      "key": "li/class",
+      "element": "li",
+      "behavior": "class",
+      "area": "RQ-BLK",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
+    },
+    {
+      "key": "li/form:pipe",
+      "element": "li",
+      "behavior": "form:pipe",
+      "area": "RQ-BLK",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
     },
     {
       "key": "library/no-output",
@@ -4693,8 +4745,10 @@
         "RQ-BLK-S2",
         "RQ-BLK-M2"
       ],
-      "coveredBy": [],
-      "status": "gap"
+      "coveredBy": [
+        "document-56-lists.emd"
+      ],
+      "status": "pass"
     },
     {
       "key": "lost/base",

@@ -1443,7 +1443,7 @@ function emitListJats(node, indent, listType) {
   let out = `${pad}<list list-type="${listType}"${id}>\n`;
   for (const child of children) {
     if (!isEnscribeTag(child, 'li')) continue;
-    out += `${pad}  <list-item>\n`;
+    out += `${pad}  <list-item${child.id ? ` id="${escapeXmlAttr(child.id)}"` : ''}>\n`;
     // li content can be inline (single paragraph) or block (nested
     // lists, multi-paragraph). emitBodyChildrenInto's groupInlineRuns
     // pre-pass wraps loose inlines into paragraphs (#591: and a block a

@@ -1205,6 +1205,17 @@ ${dateXml}
   validateWithXmllint('doc616-heading-in-item', jats);
 }
 
+// ─── #484: a tight item's words, a tag among them, are one <p> of its <list-item>; its id is the item's ───────────
+{
+  const src = ['<meta type=article>', '<title | Items>', '</meta>', '', '<list>', '<li #first | Press <kbd | Enter> now.>', '<li> Write to <email | me@example.org> today.', '</list>'].join('\n');
+  const proc = buildEnscribePipeline();
+  const jats = enscribeToJats(proc.runSync(proc.parse(src)));
+  const items = jats.match(/<list-item[^>]*>[\s\S]*?<\/list-item>/g) ?? [];
+  check('doc484: each tight item is one <p>, its tags inside it', items.length === 2 && items.every((it) => (it.match(/<p>/g) ?? []).length === 1));
+  check('doc484: an item keeps its id', /<list-item id="first">/.test(jats));
+  validateWithXmllint('doc484-tight-items', jats);
+}
+
 // ─── #100: article appendices → <app-group> / <app> in <back> ───────────────
 //
 // Built through the full pipeline (buildEnscribePipeline → enscribeToJats), so

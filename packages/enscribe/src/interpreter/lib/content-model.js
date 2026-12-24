@@ -52,9 +52,7 @@ export const FLOW_TAGNAMES = new Set(
 
 /**
  * Tagnames whose content model is tight/loose: `content.shape.contains` holds both `inline` and `block` (a list's
- * item, `li`, and a website's `<item>`). Such a tag that holds exactly one paragraph shows it bare, beside any other
- * block it holds; one that holds more shows each in `<p>` (notes/specs/shape-tokens.md, "The tight/loose state, for a
- * list's item"; #484). Derived like FLOW_TAGNAMES, never listed.
+ * item, `li`). Derived like FLOW_TAGNAMES, never listed; showsParagraphBare reads it.
  *
  * @type {Set<string>}
  */
@@ -66,6 +64,20 @@ export const TIGHT_LOOSE_TAGNAMES = new Set(
     })
     .map(([tagname]) => tagname),
 );
+
+/**
+ * Whether a tag shows its one paragraph bare: its content model is tight/loose (TIGHT_LOOSE_TAGNAMES, a list's item)
+ * and it holds exactly one paragraph, beside any other block it holds (notes/specs/shape-tokens.md, "The tight/loose
+ * state, for a list's item"; #484). The tree keeps the paragraph, as the author wrote it; the page (handlers/list.js)
+ * and the Pandoc export ask this one function, and nothing reads blank lines or Markdown's `spread`.
+ *
+ * @param {object} node - a tag
+ * @returns {boolean}
+ */
+export function showsParagraphBare(node) {
+  if (!TIGHT_LOOSE_TAGNAMES.has(node?.tagname)) return false;
+  return (Array.isArray(node.content) ? node.content : []).filter((child) => child?.type === 'paragraph').length === 1;
+}
 
 /**
  * Tagnames that sit in a line of text — every entry that declares `source_position: inline`
