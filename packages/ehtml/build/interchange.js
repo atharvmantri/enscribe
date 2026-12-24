@@ -260,7 +260,13 @@ const MACRO_HEAD = /^\\(?:re)?newcommand\{\\([A-Za-z@]+)\}(?:\[([1-9])\](\[[^\]%
 const LATEX_FILE = /^[^\s/\\]+\.(?:sty|cls)$/;
 // A package's command that links its words holds its mark inside the package's own link, which holds the mark alone
 // (#908; "The macro file", condition 2): `{}\href{https://CRAN.R-project.org/package=#1}{\hypertarget{enscribe:…}{#1}}`.
-const LINKED_MARK = /^(?:\{\})?\\href\{[^{}%\s]+\}\{\\hypertarget\{enscribe:[^{}]+\}\{#1\}\}$/;
+const LINKED_MARK = /^\{\}\\href\{[^{}%\s\\]+\}\{\\hypertarget\{enscribe:[^{}]+\}\{#1\}\}$/;
+/**
+ * A package's or a class's line holds nothing but its mark after the empty group: the mark carrying its argument, as typed
+ * where the package sets it with ligatures off (`\texttt{#1}`: `\code`, `\samp`), or the words the command prints
+ * (`\R`), or the mark inside the package's own link (LINKED_MARK).
+ */
+const PACKAGE_MARK = /^\{\}\\hypertarget\{enscribe:[^{}]+\}\{(?:#1|\\texttt\{#1\}|[^{}\\%#]+)\}$/;
 // A reserved mark: a label, or an anchor that carries text (`\hypertarget{enscribe:…}{…}`).
 const RESERVED_MARK = /\\(?:label|hypertarget)\{(enscribe:[^{}]+)\}/g;
 /** Where the group opened at `open` closes: the index of its `}`, or -1 when its braces do not balance. */
@@ -296,9 +302,9 @@ export function macroLineOf(line) {
   if (body === '#1' && m[2] === '1' && m[3] === undefined) return { command, kind: 'template' };
   const marks = [...body.matchAll(RESERVED_MARK)].map((x) => x[1]);
   if (marks.length !== 1) return { problem: `sets ${marks.length} marks beginning "enscribe:", not one` };
-  if (!/\\href\b/.test(body)) return { command, kind: 'mark', label: marks[0] };
+  if (!/\\(?:href|hyperlink)\b/.test(body)) return { command, kind: 'mark', label: marks[0], body };
   if (!LINKED_MARK.test(body)) return { problem: 'holds a link that holds more than its mark (`\\href{…}{\\hypertarget{enscribe:…}{#1}}`, the whole body)' };
-  return { command, kind: 'mark', label: marks[0], linked: true };
+  return { command, kind: 'mark', label: marks[0], linked: true, body };
 }
 const REQUIRED = ['id', 'from', 'example', 'disposition'];
 const VALUES = {
@@ -415,8 +421,13 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
   }
   const packages = src['output-packages'];
   const word = (w) => typeof w === 'string' && /^\S+$/.test(w);
-  if (packages !== undefined && (!isObject(packages) || Object.entries(packages).some(([k, v]) => !word(k) || !Array.isArray(v) || !v.every((f) => LATEX_FILE.test(f))))) {
+  if (packages !== undefined && (!isObject(packages) || Object.entries(packages).some(([k, v]) => !word(k) || !Array.isArray(v) || !v.every((f) => typeof f === 'string' && LATEX_FILE.test(f))))) {
     err(13, `"output-packages" must map each output format to a list of packages' or classes' files (\`RJournal.sty\`), not ${JSON.stringify(packages)}`);
+  }
+  // Each file it names is some table's package or class (a row's `macro-for`): else its lines would never be given.
+  const given = new Set(Object.values(files).flatMap((f) => (Array.isArray(f?.import) ? f.import : [])).map((r) => r?.['macro-for']).filter((f) => typeof f === 'string'));
+  if (isObject(packages)) {
+    for (const f of new Set(Object.values(packages).flat())) if (typeof f === 'string' && LATEX_FILE.test(f) && !given.has(f)) err(13, `"output-packages" names ${f}, which no row's "macro-for" names: no line of it would be given`);
   }
   if (src.starred !== undefined && src.starred !== true) err(13, `"starred" is \`true\` or absent, not ${JSON.stringify(src.starred)}`);
   if (src['statement-words'] !== undefined && src['statement-words'] !== true) err(13, `"statement-words" is \`true\` or absent, not ${JSON.stringify(src['statement-words'])}`);
@@ -460,7 +471,7 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
   for (const r of (Array.isArray(src.import) ? src.import : [])) {
     if (isObject(r) && r['macro-for'] !== undefined) {
       if (r.macro === undefined) err(14, '"macro-for" is on a row with no "macro": it says to which documents a line is given', rowName(r, 0));
-      else if (!LATEX_FILE.test(r['macro-for'])) err(14, `"macro-for" must be the file of one package or one class (\`RJournal.sty\`, \`<name>.cls\`), not ${JSON.stringify(r['macro-for'])}`, rowName(r, 0));
+      else if (typeof r['macro-for'] !== 'string' || !LATEX_FILE.test(r['macro-for'])) err(14, `"macro-for" must be the file of one package or one class (\`RJournal.sty\`, \`<name>.cls\`), not ${JSON.stringify(r['macro-for'])}`, rowName(r, 0));
     }
     if (!isObject(r) || r.macro === undefined) continue;
     const name = rowName(r, 0);
@@ -470,6 +481,7 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
     let sel = null;
     try { sel = parseSelector(r.from); } catch { /* check 1 says it */ }
     const test = (attr) => sel?.attrs.find((a) => a.name === attr && a.op === '=')?.value ?? null;
+    if (r['macro-for'] !== undefined && !line.linked && line.kind === 'mark' && !PACKAGE_MARK.test(line.body)) err(14, '"macro" is a package\'s or a class\'s line, and holds more than its mark after the empty group (`{}\\hypertarget{enscribe:…}{#1}`)', name);
     if (line.linked && r['macro-for'] === undefined) err(14, '"macro" holds its mark inside a link, which only a package\'s or a class\'s line ("macro-for") may', name);
     if (line.kind === 'mark') {
       if (sel?.name !== 'Span' || test('id') !== line.label) err(14, `"macro" sets the mark ${line.label}, and the row's "from" is not the span of that id (Span[id=${line.label}])`, name);
@@ -479,8 +491,10 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
       if (sel?.name !== 'MacroAlreadyDefined' || test('command') !== line.command) err(14, `"macro" reads ${line.command} as its argument, and the row's "from" is not that command's entry (MacroAlreadyDefined[command=${line.command}])`, name);
       if (!/\bPandoc \d+\.\d+/.test(r.note ?? '') || !/#654\b/.test(r.note ?? '')) err(14, `"macro" reads ${line.command} as its argument, and the row's "note" does not name the Pandoc version it was measured with and the upstream report (#654)`, name);
     }
-    if (defined.has(line.command)) err(14, `"macro" defines ${line.command}, which the row ${defined.get(line.command)} defines too`, name);
-    else defined.set(line.command, name);
+    // Two packages may each define a command of one name (`\code`): no document is given both lines unless it uses both.
+    const clash = (defined.get(line.command) ?? []).find((other) => other.for === undefined || r['macro-for'] === undefined || other.for === r['macro-for']);
+    if (clash) err(14, `"macro" defines ${line.command}, which the row ${clash.name} defines too`, name);
+    defined.set(line.command, [...(defined.get(line.command) ?? []), { name, for: r['macro-for'] }]);
   }
 
   // 11 — frames.

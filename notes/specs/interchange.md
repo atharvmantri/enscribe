@@ -1214,7 +1214,11 @@ tree, where a row reads it. Ruled on #188 (Q2, 2026-12-11), on five conditions:
    the package's own definition makes, written as the package writes it
    (`\href{https://CRAN.R-project.org/package=#1}{\hypertarget{enscribe:rjournal-CRANpkg}{#1}}`,
    as `RJournal.sty` defines `\CRANpkg`): Pandoc reads the link as it reads an author's,
-   and the row says what the words inside it are. The row's
+   and the row says what the words inside it are. A command whose words the package sets
+   as typed, with LaTeX's ligatures off (`RJournal.sty`'s `\code`, `\samp`, `\kbd`), holds
+   them in `\texttt` inside its mark (`{}\hypertarget{enscribe:rjournal-code}{\texttt{#1}}`),
+   so that Pandoc reads them as typed: `--` two hyphens, not a dash (measured, Pandoc
+   3.10: without it, `\code{R CMD check --as-cran}` gave "–as-cran"). The row's
    `from` is the span Pandoc gives that mark (`Span[id=enscribe:appendix]`). The body
    begins with an empty group because Pandoc's reader looks ahead after a heading for
    a `\label`, expanding macros as it goes: a mark that began with `\label` would become
@@ -1227,12 +1231,22 @@ tree, where a row reads it. Ruled on #188 (Q2, 2026-12-11), on five conditions:
    for a class. A line with no `macro-for` is given to every document the table reads. A LaTeX file uses each package it loads
    (`\usepackage{RJournal}`, or among others in one `\usepackage`, with options or
    not) and the class it is (`\documentclass{…}`), in the main file or a file it reads
-   in, as the importer's reading of the source finds them (`latex-source.js`). An R
-   Markdown file uses the packages of the formats its `output:` names, by the R Markdown
-   table's `output-packages` ("The R Markdown table"): its LaTeX pieces are read with
-   those lines ("LaTeX written in Markdown"). In a document that uses neither, a command
+   in, as the importer's reading of the source finds them (`latex-source.js`), a comment
+   among the names in the braces left out, `\RequirePackage` counted with `\usepackage`
+   (a package a local `.sty` of the author's loads is not followed). An R Markdown file
+   uses the packages of the formats its `output:` names, by the R Markdown table's
+   `output-packages` ("The R Markdown table"), and those its header loads
+   (`header-includes`): its LaTeX pieces are read with those lines ("LaTeX written in
+   Markdown"). In a document that uses neither, a command
    of the same name is the author's own or another package's, and is read as any command
-   Pandoc does not know: left out, and said ("What the reader leaves out"). Each line
+   Pandoc does not know: left out, and said ("What the reader leaves out"). Where a
+   package's or a class's lines are given, the call gives Pandoc an empty file of its
+   name (`RJournal.sty`) first, in a folder of its own on `TEXINPUTS`, as for the files
+   restated ("Restated forms"): Pandoc reads that in place of the author's copy beside
+   the paper, as the R Journal's template keeps it, and the macro file's lines are the
+   package. Measured with Pandoc 3.10: reading the style's own file after the lines, its
+   `\let\pkg=\strong` made `\pkg` the bold of importance, and the run said each of its
+   definitions as the author's, not used. Each line
    still only sets a mark (condition 2), so nothing repairs an author's macro
    (condition 5). The model is LaTeXML's: a binding of its own for each package, used
    only where the document loads the package, which "avoids processing style files when
@@ -2787,18 +2801,18 @@ entry of Pandoc's log (below).
 
   | Command | What the style prints | What it is on the page |
   |---|---|---|
-  | `\code`, `\env`, `\command` | the words in typewriter | `<inline-code>` (HTML's `<code>`), the words as Pandoc read them |
-  | `\kbd`, `\key` | typewriter (`\key` in capitals) | `<kbd>` |
-  | `\samp`, `\option` | typewriter, in quotation marks | `<samp>` |
+  | `\code`, `\env`, `\command` | the words in typewriter, ligatures off | `<inline-code>` (HTML's `<code>`), the words as typed |
+  | `\kbd`, `\key` | typewriter (`\key` in capitals) | `<kbd>`, the words as typed |
+  | `\samp`, `\option` | typewriter, in quotation marks, ligatures off | `<samp>`, the words as typed |
   | `\var` | slanted | `<var>` |
-  | `\dfn` | slanted | `<i>`: the vocabulary has no element for a defined term |
+  | `\dfn` | slanted | `<term>`, the vocabulary's element for a term being introduced or defined |
   | `\strong` | bold | `<strong>`: the command itself says importance |
   | `\pkg` | bold | `<b>`, a name set apart |
   | `\CRANpkg`, `\cpkg` | bold, a link to `https://CRAN.R-project.org/package=` and the name | that link, holding the name in `<b>` |
   | `\BIOpkg` | bold, a link to Bioconductor's page of the package | that link, holding the name in `<b>` |
   | `\ctv` | italic, a link to `https://CRAN.R-project.org/view=` and the name | that link, holding the name in `<i>` |
   | `\email` | typewriter, a `mailto:` link | that link, holding the words |
-  | `\file` | sans-serif, in quotation marks | `<inline-code>` |
+  | `\file` | sans-serif, in quotation marks | `<inline-code>`, the words as typed |
   | `\acronym` | the words | the words |
   | `\R` | "R" | "R" |
 
@@ -2969,7 +2983,8 @@ The generator refuses to write the module, naming the file and the row, when:
     a file twice;
 13. `reader`, `labels`, `starred`, `numbered-outputs` or `output-packages` is in a file that extends no other;
     `starred` is not `true`; `numbered-outputs` is not a list of words; `output-packages`
-    is not a map from a word to a list of packages' or classes' files (`RJournal.sty`); `reader` is not a word
+    is not a map from a word to a list of packages' or classes' files (`RJournal.sty`), or
+    names one that no row's `macro-for` names; `reader` is not a word
     Pandoc's `-f` could take (a name, then `+` or `-` extensions); `labels` is neither
     the word `target`, nor a map of strings, nor a list of two whose first names a table
     the file extends, one whose `labels` is a map, and whose second is `target`; or, as a
@@ -2984,9 +2999,13 @@ The generator refuses to write the module, naming the file and the row, when:
     whose name is the `id` the row's `from` tests, or, for a command of Pandoc's template
     ("The macro file"), is `#1` alone, with one argument and no default, in a row keyed by `MacroAlreadyDefined` for that
     command whose note names the Pandoc version it was measured with and the upstream
-    report (#654); or two rows' lines define one command. A line whose row has `macro-for`
-    may hold its mark inside one link, `\href{…}{\hypertarget{enscribe:…}{#1}}`, the
-    whole body after the empty group. `macro-for` is on a row with no `macro`, or is not a
+    report (#654); or two rows' lines define one command, but where each is a different
+    package's or class's (`macro-for`), since no document is given both unless it uses
+    both. A line whose row has `macro-for` holds nothing but its mark after the empty
+    group: `\hypertarget{enscribe:…}{…}` carrying `#1`, `\texttt{#1}` or the words the
+    command prints, or that mark carrying `#1` inside one link,
+    `\href{<address>}{\hypertarget{enscribe:…}{#1}}`, whose address holds no command; no
+    other line holds a link. `macro-for` is on a row with no `macro`, or is not a
     package's or a class's file, one word ending `.sty` or `.cls`.
 15. a value that is not quoted is followed, on its line, by a space and `#`: YAML reads a
     comment there, and the value ends in the middle of its sentence (#771). Such a value is
@@ -3312,7 +3331,7 @@ carries) goes behind the same call, with the same shape.
 | | |
 |---|---|
 | Given | the input's path, Pandoc's reader (`-f`), the table that reads it, the limits, and a sink for what Pandoc says |
-| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file"); and, for a reader whose file holds its pictures inside it, with the filter that writes them out, and, for a Word file, a second that says what Pandoc's reader leaves out (below) |
+| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file's lines given to that document, when there are any ("The macro file", condition 3); and, for a reader whose file holds its pictures inside it, with the filter that writes them out, and, for a Word file, a second that says what Pandoc's reader leaves out (below) |
 | Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them, then, for a Word file, those of the second filter), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
 | Hands out | each message Pandoc gives, as `{ level, text, count }` (the same message once, with its count), however the run ends; on a run that did not finish, the first 20 different messages, then how many more. A message that is an entry of the log of a type the table has rows for is not handed out: its row says it |
 
@@ -3528,7 +3547,7 @@ and what it holds. These are the forms, all of them:
 | a `%` in a web address in a table (`\url`, `\href`, `\nolinkurl`, `\path`) | a comment begins there. In a row's first cell, the rest of the row is words of that cell or lost, and so is the next row's first cell; in a later one the whole table is loose words, without its caption (#797) | `\%` |
 | an `&` in a web address in a table, as in `?x=1&y=2` | a row with a cell too many: the whole table is loose words, without its caption (#800) | `\&` |
 | a web address between two signs of one kind, as `\url\|…\|` or `\nolinkurl+…+`, in the text or in a table | in the text, the import stops at the first sign ("unexpected \|"); in a table, the address is lost and the run says nothing (#814) | the address in braces, `\url{…}`; in a table, its `%` and `&` escaped as above |
-| `\bm{…}` in the text, outside mathematics (`bm`'s bold, as in `\bm{$r\in\{25,26\}$}`) | nothing: the command and all it holds are left out (#908, for Pandoc's tracker, #654). Inside mathematics Pandoc keeps `\bm`, which the page's mathematics reads | what it holds in bold, `\textbf{…}`, each piece of mathematics in it `$\bm{…}$`, so the mathematics stays bold (ruled 2026-12-23, reply 72). A document whose preamble defines `\bm` itself is left as it stands: Pandoc reads the author's definition |
+| `\bm{…}` in the text, outside mathematics (`bm`'s bold, as in `\bm{$r\in\{25,26\}$}`) | nothing: the command and all it holds are left out (#908, for Pandoc's tracker, #654). Inside mathematics Pandoc keeps `\bm`, which the page's mathematics reads | what it holds in bold, `\textbf{…}`, each piece of mathematics in it `$\bm{…}$`, so the mathematics stays bold (ruled 2026-12-23, reply 72). A source that defines `\bm` itself (in the main file, a file it reads in, or the header of a file of another format, `header-includes`) is left as it stands: Pandoc reads the author's definition. A `\bm` in a definition's body or in `\ensuremath` is mathematics or a definition, and is left as it stands. Its bold is kept, so nothing is lost, and, as for an address between two signs, the run says nothing of it |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
 form as an author writes it, and fails when Pandoc reads it right. The importer's list is
@@ -3632,10 +3651,12 @@ it says of a piece.
   that restates the forms Pandoc misreads ("Restated forms"), and one more call to
   Pandoc reads them all, with a filter of Enscribe's own
   (`packages/cli/src/latex-pieces.lua`): each piece by the LaTeX table's `reader`, with
-  the LaTeX table's macro file before it, and what the document's header
-  (`header-includes`) defines, as LaTeX reads the body after its preamble: its commands,
-  environments, kinds of theorem (`\newtheorem`) and operators, read by the parser of
-  "Restated forms"; not its packages and settings, which set nothing a piece holds. The
+  the lines of the LaTeX table's macro file the document is given before it (those of
+  the packages its output formats use and its header loads: "The macro file", condition
+  3), and what the document's header (`header-includes`) defines, as LaTeX reads the body
+  after its preamble: its commands, environments, kinds of theorem (`\newtheorem`) and
+  operators, read by the parser of "Restated forms"; not its settings, which set nothing
+  a piece holds. The
   call runs only when the tree holds a piece, of LaTeX or of Markdown written in an
   attribute (the next section): **one second call for a file at most**, which reads both
   kinds. A file a piece reads in (`\input`) is found

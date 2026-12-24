@@ -59,7 +59,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, readsQuarto, quartoProject, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces, sourceUses, outputUses } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, readsQuarto, quartoProject, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces, sourceUses, piecesUses } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
 import { restatedFiles, restateLatex, usesOf } from '../src/latex-source.js';
 
@@ -122,8 +122,8 @@ const filterFields = (from) => {
  */
 export function piecesSha256(from, tree, table = null) {
   const parts = [];
-  // The pieces are read with the LaTeX table's lines that the file's output formats use (outputUses; #908).
-  if (readerName(from) !== 'latex' && holdsLatexPieces(tree)) parts.push(`${readFileSync(PIECES_FILTER, 'utf8')}\n${macroFileText('latex', outputUses(tree?.meta, table))}`);
+  // The pieces are read with the LaTeX table's lines that the file's output formats and its header use (piecesUses; #908).
+  if (readerName(from) !== 'latex' && holdsLatexPieces(tree)) parts.push(`${readFileSync(PIECES_FILTER, 'utf8')}\n${macroFileText('latex', piecesUses(tree?.meta, table))}`);
   if (tree?.markdown !== undefined) parts.push(`${readFileSync(MARKDOWN_FILTER, 'utf8')}\n${JSON.stringify(MARKDOWN_TEXTS)}`);
   return parts.length ? textSha256(parts.join('\n')) : null;
 }

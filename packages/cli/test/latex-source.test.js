@@ -25,7 +25,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync,
 import { tmpdir } from 'node:os';
 import { run } from '../src/cli.js';
 import { runPandoc, pandocVersion, pandocNodes, PandocError } from '../src/pandoc-import.js';
-import { RESTATED, restateLatex, latexSourceFacts, readInFiles, droppedNoteWords } from '../src/latex-source.js';
+import { RESTATED, restateLatex, restatedFiles, latexSourceFacts, readInFiles, droppedNoteWords, usesOf, usesOfFile } from '../src/latex-source.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
@@ -286,6 +286,39 @@ export function run_tests() {
   check('each form restated is an entry, named as the author wrote it, at its line; a short rule is none', false, () => {
     const { entries } = restateLatex(documentOf('\\begin{table*}\n\\resizebox{1cm}{!}{\\begin{tabular}{l}x\\end{tabular}}\n\\cline{1-2}\n\\end{table*}\n\\begin{longtable}{l}\nH\\\\\n\\endhead\nF\\\\\n\\endfoot\n1\\\\\n\\end{longtable}\n'));
     assert.deepEqual(entries, [{ type: 'Restated', name: '\\begin{table*}', line: 4 }, { type: 'Restated', name: '\\resizebox', line: 5 }, { type: 'Restated', name: '\\begin{longtable}', line: 8 }]);
+  });
+
+  // The review of latex-known-commands (#908): bm's bold restated is no entry, since its bold is kept; where it is left as
+  // it stands: a definition's body, `\ensuremath`, a definition in the main file or another file, or one that names
+  // `\bm` with more after it (`\bm@saved`, another command).
+  check('bm\'s bold: no entry; left alone in a definition, in \\ensuremath, and where the source defines it, in any of its files', false, () => {
+    assert.deepEqual(restateLatex(documentOf('A \\bm{cup} here.\n')).entries, [], 'its bold is kept: nothing to say');
+    for (const body of ['\\newcommand{\\bbeta}{\\bm{\\beta}}', '\\def\\bvec#1{\\bm{#1}}', 'A \\ensuremath{\\bm{x}} here.', '\\NewDocumentCommand{\\bx}{m}{\\bm{#1}}']) {
+      assert.equal(restateLatex(documentOf(`${body}\n`)).text, documentOf(`${body}\n`), `in a definition or \\ensuremath: ${body}`);
+    }
+    for (const def of ['\\NewDocumentCommand{\\bm}{m}{\\boldsymbol{#1}}', '\\xdef\\bm{x}', '\\providecommand*{\\bm}[1]{#1}']) {
+      const doc = `\\documentclass{article}\n${def}\n\\begin{document}\nA \\bm{cup} here.\n\\end{document}\n`;
+      assert.equal(restateLatex(doc).text, doc, `the source defines \\bm: ${def}`);
+    }
+    const saved = '\\documentclass{article}\n\\let\\bm@saved\\bm\n\\begin{document}\nA \\bm{cup} here.\n\\end{document}\n';
+    assert.notEqual(restateLatex(saved).text, saved, '`\\let\\bm@saved\\bm` defines another command');
+    inFolder({ 'main.tex': '\\documentclass{article}\n\\newcommand{\\bm}[1]{\\boldsymbol{#1}}\n\\begin{document}\n\\input{body}\n\\end{document}\n', 'body.tex': 'The \\bm{x} vector.\n' }, (dir) => {
+      const { readIn } = restatedFiles(join(dir, 'main.tex'));
+      assert.deepEqual(readIn, [], 'a file read in, where the main file defines \\bm: no copy');
+    });
+  });
+
+  check('what a source uses: each package, by its file, a comment and a commented line left out; the class; a file read in', false, () => {
+    const uses = (text, files = []) => [...usesOf(text, files)].sort();
+    assert.deepEqual(uses('\\documentclass[a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{RJournal, amsmath}\n% \\usepackage{nope}\n\\RequirePackage{url}\n'),
+      ['RJournal.sty', 'amsmath.sty', 'article.cls', 'inputenc.sty', 'url.sty']);
+    assert.deepEqual(uses('\\usepackage{amsmath, % maths\n RJournal}\n'), ['RJournal.sty', 'amsmath.sty'], 'a comment among the names');
+    assert.deepEqual(uses('\\usepackage\n  [opt]\n  {RJournal}\n'), ['RJournal.sty'], 'options and line breaks');
+    assert.deepEqual(uses('\\documentclass{article}\n\\input{preamble}\n', [{ name: 'preamble.tex', text: '\\usepackage{RJournal}\n' }]), ['RJournal.sty', 'article.cls'], 'a file read in');
+    assert.deepEqual(uses('\\begin{verbatim}\n\\usepackage{RJournal}\n\\end{verbatim}\n'), [], 'literal text');
+    inFolder({ 'paper.tex': '\\documentclass{article}\n\\input{pre}\n', 'pre.tex': '\\usepackage{RJournal}\n' }, (dir) => {
+      assert.deepEqual([...usesOfFile(join(dir, 'paper.tex'))].sort(), ['RJournal.sty', 'article.cls'], 'a file on disk, with what it reads in');
+    });
   });
 
   check('a LaTeX file with none of the forms goes to Pandoc the same to the byte', false, () => {

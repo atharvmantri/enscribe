@@ -139,7 +139,7 @@
  "latex frame rjournal": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "5ee6491929842a153706fc6098ce11e1ee055f57997dcb6e8d6c02401cd5b356",
   "tree": {
    "pandoc-api-version": [
@@ -183,17 +183,7 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex frame unnumbered": {
@@ -6505,7 +6495,7 @@
  "latex row rjournal-code": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "e7213d58b1cb4193a7b17e6b42a47e85fbf8ed96a84bab0d55f821e0c4f7480b",
   "tree": {
    "pandoc-api-version": [
@@ -6552,8 +6542,15 @@
         ],
         [
          {
-          "t": "Str",
-          "c": "lmfit()"
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "lmfit()"
+          ]
          }
         ]
        ]
@@ -6584,23 +6581,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-env": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "343962d002dfc6c648184a15840016c70bcc25c27e83a3998a0b53f825592269",
   "tree": {
    "pandoc-api-version": [
@@ -6647,8 +6634,15 @@
         ],
         [
          {
-          "t": "Str",
-          "c": "R_HOME"
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "R_HOME"
+          ]
          }
         ]
        ]
@@ -6681,15 +6675,6 @@
    ],
    "log": [
     {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    },
-    {
      "type": "ParsingUnescaped",
      "verbosity": "INFO",
      "contents": "_",
@@ -6704,7 +6689,7 @@
  "latex row rjournal-command": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "b3a9b601dd96c46bd656bb7f9befcbf940723b01c80447e3395dbb4f845f8da4",
   "tree": {
    "pandoc-api-version": [
@@ -6751,8 +6736,15 @@
         ],
         [
          {
-          "t": "Str",
-          "c": "Rscript"
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "Rscript"
+          ]
          }
         ]
        ]
@@ -6783,23 +6775,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-kbd": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "e76153f73644e6480858a06c241975e69fd3641fc4449181d08f6ad4edc1f9cb",
   "tree": {
    "pandoc-api-version": [
@@ -6846,8 +6828,15 @@
         ],
         [
          {
-          "t": "Str",
-          "c": "Ctrl"
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "Ctrl"
+          ]
          }
         ]
        ]
@@ -6878,23 +6867,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-key": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "72c79715a6fb256218ca5dc20d5727d27e26110496eac067b222697584c6eafe",
   "tree": {
    "pandoc-api-version": [
@@ -6941,8 +6920,15 @@
         ],
         [
          {
-          "t": "Str",
-          "c": "tab"
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "tab"
+          ]
          }
         ]
        ]
@@ -6973,23 +6959,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-samp": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "d52468001152293176cc38e44dd91ae45faa42ee3dec538c8edd971138e44ce7",
   "tree": {
    "pandoc-api-version": [
@@ -7043,8 +7019,15 @@
         ],
         [
          {
-          "t": "Str",
-          "c": "done"
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "done"
+          ]
          }
         ]
        ]
@@ -7075,23 +7058,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-option": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "6ba490a0b45f2fab6a6b1eca563210f26ebb11cfaf793095fc34b95bc9f1b736",
   "tree": {
    "pandoc-api-version": [
@@ -7138,8 +7111,15 @@
         ],
         [
          {
-          "t": "Str",
-          "c": "verbose"
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "verbose"
+          ]
          }
         ]
        ]
@@ -7170,23 +7150,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-var": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "14aeae878715fd5006b4874c765a5edf5fca66e3c222c26183ccb0fea0b2800f",
   "tree": {
    "pandoc-api-version": [
@@ -7265,23 +7235,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-dfn": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "aa9011f29630f3287e9a8b1cf99605326d587bc39fe04d55d3be0da2325cd981",
   "tree": {
    "pandoc-api-version": [
@@ -7374,23 +7334,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-strong": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "ec5fb5c4645dcd20b43a28f382ce05a97cc9f4b1ac4550c58f6c56de35db2951",
   "tree": {
    "pandoc-api-version": [
@@ -7469,23 +7419,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-pkg": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "a4ade3ac797e6fe23654d7846c0f03a12f8f7d74fc7145dfa0e1a6b9ac542e6f",
   "tree": {
    "pandoc-api-version": [
@@ -7564,23 +7504,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-CRANpkg": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "ffec2bd422e9590ea2e3b54afd1ef8c99485075f124254527b9a60dea550b399",
   "tree": {
    "pandoc-api-version": [
@@ -7675,23 +7605,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-cpkg": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "0fcb9d30222c1cae08be2d94bb536e745fbc721d73e747f52fa1e26daef3f893",
   "tree": {
    "pandoc-api-version": [
@@ -7786,23 +7706,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-BIOpkg": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "a76c34befabc3c01d27db32f9e0b12ae0a37248e92ca83335d503a3c3be0fca5",
   "tree": {
    "pandoc-api-version": [
@@ -7897,23 +7807,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-ctv": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "3095a4abb164eaacfab76c9a92abfab61aff3608a090d3cb37883e8f79781f5b",
   "tree": {
    "pandoc-api-version": [
@@ -8008,23 +7908,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-email": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "f7426ea173160e246f6c2883233dc2bf52cc90c733b28e7c3e160dca9fe016c2",
   "tree": {
    "pandoc-api-version": [
@@ -8126,23 +8016,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-file": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "8f93bb95a5f9b866e43f1739916f630db78ca44eb217c4c541e825fa8697bb09",
   "tree": {
    "pandoc-api-version": [
@@ -8189,8 +8069,15 @@
         ],
         [
          {
-          "t": "Str",
-          "c": "data.csv"
+          "t": "Code",
+          "c": [
+           [
+            "",
+            [],
+            []
+           ],
+           "data.csv"
+          ]
          }
         ]
        ]
@@ -8221,23 +8108,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-acronym": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "adc7279d16a69577ea763d8d0f7da3015b4734b70f00b3d1202e507700ae04f2",
   "tree": {
    "pandoc-api-version": [
@@ -8316,23 +8193,13 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "latex row rjournal-R": {
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
-  "macros-sha256": "a8a6147cddbcccb8c1c3eb8916bb6b113f70740c1bdd6fdac52934d45e2f9cd1",
+  "macros-sha256": "2183d791b9fd672525da818b6b6b5a75be3dc86c6e646268c5988b51b7f96a18",
   "source-sha256": "c46184e325e4605517f1595d8e35de2203f5d12059e5e1a46564f4754f77e6f6",
   "tree": {
    "pandoc-api-version": [
@@ -8411,17 +8278,7 @@
      ]
     }
    ],
-   "log": [
-    {
-     "type": "CouldNotLoadIncludeFile",
-     "verbosity": "INFO",
-     "path": "RJournal.sty",
-     "source": "probe.md",
-     "line": 2,
-     "column": 22,
-     "pretty": "Could not load include file RJournal.sty at probe.md line 2 column 22"
-    }
-   ]
+   "log": []
   }
  },
  "frame body": {

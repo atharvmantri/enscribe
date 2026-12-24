@@ -23,7 +23,7 @@ This page shows what <`enscribe import`> does with a whole paper that other auth
 <list>
 <li> The plots and tables show the R code that makes them, because Enscribe does not run code yet (<a https://github.com/enscribejs/enscribe/issues/353 | #353>). A reference to a table that code makes shows the missing-reference mark.
 <li> Code the authors hid from readers is shown, such as the paper's setup at its start (<a https://github.com/enscribejs/enscribe/issues/760 | #760>).
-<li> Some sentences miss a package's name. The paper writes each name as <`\CRANpkg{longevity}`>, a command Enscribe does not read yet, and the import leaves it out with its words (<a https://github.com/enscribejs/enscribe/issues/908 | #908>).
+<li> A package's name, which the paper writes as <`\CRANpkg{longevity}`>, links to the package's page on CRAN, in bold, as the R Journal's own style links it. The import reads the style's commands because the paper's output is one of rjtools' formats (<a https://github.com/enscribejs/enscribe/issues/908 | #908>).
 </list>
 
 <!-- BEGIN generated: the import's lines and passages (scripts/gen-samples.mjs) -->

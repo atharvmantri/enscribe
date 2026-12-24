@@ -22679,7 +22679,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "The \\code{lmfit()} function.",
           "disposition": "maps",
           "to": "inline-code",
-          "macro": "\\newcommand{\\code}[1]{{}\\hypertarget{enscribe:rjournal-code}{#1}}",
+          "macro": "\\newcommand{\\code}[1]{{}\\hypertarget{enscribe:rjournal-code}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
           "note": "The style sets the words in typewriter; the page keeps them as code, as Pandoc read them.",
           "selectors": {
@@ -22708,7 +22708,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "Set \\env{R_HOME} first.",
           "disposition": "maps",
           "to": "inline-code",
-          "macro": "\\newcommand{\\env}[1]{{}\\hypertarget{enscribe:rjournal-env}{#1}}",
+          "macro": "\\newcommand{\\env}[1]{{}\\hypertarget{enscribe:rjournal-env}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
           "note": "The style's `\\env` is its `\\code`.",
           "selectors": {
@@ -22737,7 +22737,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "Run \\command{Rscript} there.",
           "disposition": "maps",
           "to": "inline-code",
-          "macro": "\\newcommand{\\command}[1]{{}\\hypertarget{enscribe:rjournal-command}{#1}}",
+          "macro": "\\newcommand{\\command}[1]{{}\\hypertarget{enscribe:rjournal-command}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
           "note": "The style's `\\command` is its `\\code`.",
           "selectors": {
@@ -22766,7 +22766,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "Press \\kbd{Ctrl} now.",
           "disposition": "maps",
           "to": "kbd",
-          "macro": "\\newcommand{\\kbd}[1]{{}\\hypertarget{enscribe:rjournal-kbd}{#1}}",
+          "macro": "\\newcommand{\\kbd}[1]{{}\\hypertarget{enscribe:rjournal-kbd}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
           "note": "The style sets the keys in typewriter.",
           "selectors": {
@@ -22795,7 +22795,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "Press \\key{tab} now.",
           "disposition": "maps",
           "to": "kbd",
-          "macro": "\\newcommand{\\key}[1]{{}\\hypertarget{enscribe:rjournal-key}{#1}}",
+          "macro": "\\newcommand{\\key}[1]{{}\\hypertarget{enscribe:rjournal-key}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
           "note": "The style sets the key in typewriter capitals; the capitals are typesetting, and the page keeps the words as written.",
           "selectors": {
@@ -22824,7 +22824,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "It prints \\samp{done} here.",
           "disposition": "maps",
           "to": "samp",
-          "macro": "\\newcommand{\\samp}[1]{{}\\hypertarget{enscribe:rjournal-samp}{#1}}",
+          "macro": "\\newcommand{\\samp}[1]{{}\\hypertarget{enscribe:rjournal-samp}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
           "note": "The style sets the words in typewriter, in quotation marks; the marks are typesetting.",
           "selectors": {
@@ -22853,7 +22853,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "Give \\option{verbose} here.",
           "disposition": "maps",
           "to": "samp",
-          "macro": "\\newcommand{\\option}[1]{{}\\hypertarget{enscribe:rjournal-option}{#1}}",
+          "macro": "\\newcommand{\\option}[1]{{}\\hypertarget{enscribe:rjournal-option}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
           "note": "The style's `\\option` is its `\\samp`.",
           "selectors": {
@@ -22910,10 +22910,10 @@ export const INTERCHANGE = deepFreeze({
           "frame": "rjournal",
           "example": "A \\dfn{hazard} is a rate.",
           "disposition": "maps",
-          "to": "i",
+          "to": "term",
           "macro": "\\newcommand{\\dfn}[1]{{}\\hypertarget{enscribe:rjournal-dfn}{#1}}",
           "macro-for": "RJournal.sty",
-          "note": "The style slants a term where it is defined. The vocabulary has no element for a defined term, so the page sets it apart in `<i>`.",
+          "note": "The style slants a term where it is defined: the page has the vocabulary's element for a term being introduced or defined, `<term>`.",
           "selectors": {
             "from": {
               "name": "Span",
@@ -22927,7 +22927,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "i",
+              "name": "term",
               "classes": [],
               "attrs": [],
             },
@@ -23138,7 +23138,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "Read \\file{data.csv} first.",
           "disposition": "maps",
           "to": "inline-code",
-          "macro": "\\newcommand{\\file}[1]{{}\\hypertarget{enscribe:rjournal-file}{#1}}",
+          "macro": "\\newcommand{\\file}[1]{{}\\hypertarget{enscribe:rjournal-file}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
           "note": "The style sets a file's name in sans-serif, in quotation marks; the page keeps it as code, as a file's name is.",
           "selectors": {

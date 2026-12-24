@@ -8,7 +8,7 @@
 //     read with the style's lines;
 //   - each mark stays in its sentence: the paragraph is one.
 import assert from 'node:assert';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,16 +30,33 @@ function importedFile(path) {
   const tree = convertPandoc(runPandoc(path, from, { table, onMessage: (m) => said.push(m.text) }), { table, source: { name: path.split('/').pop(), text }, onDropped: (m) => said.push(m) });
   return { tree, said };
 }
-/** A file of `text`, imported as `enscribe import` imports it, from a folder of its own. */
-function imported(name, text) {
+/** A file of `text`, imported as `enscribe import` imports it, from a folder of its own; `beside`, other files there. */
+function imported(name, text, beside = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-package-commands-'));
   try {
+    for (const [other, t] of Object.entries(beside)) writeFileSync(join(dir, other), t);
     writeFileSync(join(dir, name), text);
-    return importedFile(join(dir, name));
+    const got = importedFile(join(dir, name));
+    return { ...got, folder: readdirSync(dir).sort() };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+/** The ids of the elements of a tree that begin `enscribe:`: a mark's id, which no element may take. */
+function reservedIds(tree) {
+  const out = [];
+  (function walk(n) {
+    if (!n || typeof n !== 'object') return;
+    if (typeof n.id === 'string' && n.id.startsWith('enscribe:')) out.push(n.id);
+    for (const k of ['children', 'content']) if (Array.isArray(n[k])) n[k].forEach(walk);
+  })(tree);
+  return out;
+}
+// The R Journal's style as its file defines the commands these cases use (RJournal.sty v0.17's definitions, as the spec
+// quotes them): a paper's folder keeps it beside the paper.
+const STYLE_FILE = '\\ProvidesPackage{RJournal}[2025/10/05 v0.17 RJournal package]\n\\DeclareRobustCommand\\code{\\bgroup\\@noligs\\@codex}\n'
+  + '\\def\\@codex#1{{\\normalfont\\ttfamily\\hyphenchar\\font=-1 #1}\\egroup}\n\\newcommand{\\strong}[1]{{\\normalfont\\fontseries{b}\\selectfont #1}}\n'
+  + '\\let\\pkg=\\strong\n\\newcommand{\\CRANpkg}[1]{\\href{https://CRAN.R-project.org/package=#1}{\\pkg{#1}}}%\n';
 const PAPER = join(dirname(fileURLToPath(import.meta.url)), 'fixtures/import-readback/real-papers/rmarkdown/paper.Rmd');
 
 /** A node's name: a tag's name, or the tree's own kind; with its address where it has one. */
@@ -75,7 +92,7 @@ export function run_tests() {
       Icens: /^paragraph > (link|a)\(https:\/\/www\.bioconductor\.org\/packages\/release\/bioc\/html\/Icens\.html\) > b$/,
       Survival: /^paragraph > (link|a)\(https:\/\/CRAN\.R-project\.org\/view=Survival\) > i$/,
       'lmfit()': new RegExp(`^paragraph > ${CODE}$`),
-      hazard: /^paragraph > i$/,
+      hazard: /^paragraph > term$/,
       Ctrl: /^paragraph > kbd$/,
       tab: /^paragraph > kbd$/,
       sampled: /^paragraph > samp$/,
@@ -94,6 +111,35 @@ export function run_tests() {
     assert.deepEqual(wrong.map(([w]) => `${w}: ${got[w]}`), [], 'each word, as its element');
     const paragraphs = tree.children.filter((c) => c.type === 'paragraph');
     assert.equal(paragraphs.length, 1, `the sentence is one paragraph: ${paragraphs.length}`);
+    assert.deepEqual(reservedIds(tree), [], 'no element takes a mark\'s id');
+  });
+
+  check('what the style sets as typed comes in as typed: two hyphens, straight quotation marks', () => {
+    const { tree } = imported('paper.tex', RJ('Run \\code{R CMD check --as-cran} with \\code{type = "response"}, \\option{--vanilla} and \\kbd{C-x --}.'));
+    assert.match(trail(tree, '--as-cran') ?? '', new RegExp(`^paragraph > ${CODE}$`), '\\code keeps --');
+    assert.match(trail(tree, 'type = "response"') ?? '', new RegExp(`^paragraph > ${CODE}$`), '\\code keeps its quotation marks');
+    assert.match(trail(tree, '--vanilla') ?? '', /^paragraph > samp$/, '\\option keeps --');
+    assert.match(trail(tree, 'C-x --') ?? '', /^paragraph > kbd$/, '\\kbd keeps --');
+  });
+
+  check('a paper whose folder keeps the style\'s own file is read with the style\'s lines all the same, and the folder is left as it was', () => {
+    const { tree, said, folder } = imported('paper.tex', RJ('The \\pkg{survival} and \\CRANpkg{longevity} packages, and \\code{lm()}.'), { 'RJournal.sty': STYLE_FILE });
+    assert.match(trail(tree, 'survival') ?? '', /^paragraph > b$/, '\\pkg is a name set apart, as the row says, not the style\'s \\strong');
+    assert.match(trail(tree, 'longevity') ?? '', /^paragraph > (link|a)\(https:\/\/CRAN\.R-project\.org\/package=longevity\) > b$/, '\\CRANpkg');
+    assert.deepEqual(said.filter((m) => /definition|RJournal/.test(m)), [], `nothing is said of the style's file: ${JSON.stringify(said)}`);
+    assert.deepEqual(folder, ['RJournal.sty', 'paper.tex'], 'the folder holds what it held');
+  });
+
+  check('a mark that makes a block ends its paragraph, and a word mark in the same paragraph stays in it', () => {
+    const { tree } = imported('paper.tex', RJ('The \\pkg{survival} package.\\printbibliography'));
+    assert.match(trail(tree, 'survival') ?? '', /^paragraph > b$/, 'the word mark stays');
+    const kinds = tree.children.filter((c) => c.type === 'paragraph' || c.type === 'enscribeTag').map((c) => (c.type === 'paragraph' ? 'paragraph' : c.tagname));
+    assert.deepEqual(kinds.slice(-2), ['paragraph', 'bibliography'], `the list's mark ends the paragraph: ${JSON.stringify(kinds)}`);
+  });
+
+  check('an R Markdown file whose header loads the style reads its LaTeX with the style\'s lines', () => {
+    const { tree } = imported('paper.Rmd', '---\ntitle: A paper\nheader-includes: \\usepackage{RJournal}\n---\n\nThe \\CRANpkg{longevity} package.\n');
+    assert.match(trail(tree, 'longevity') ?? '', /> (link|a)\(https:\/\/CRAN\.R-project\.org\/package=longevity\) > b$/, '\\CRANpkg');
   });
 
   check('a file that does not use the style gets none of its lines: its \\code is left out and said', () => {
@@ -128,6 +174,9 @@ export function run_tests() {
   check('bm\'s bold in the text keeps what it holds, in bold', () => {
     const { tree } = imported('paper.tex', '\\documentclass{article}\n\\usepackage{bm}\n\\begin{document}\nA \\bm{bold cup} and $\\bm{\\beta}$.\n\\end{document}\n');
     assert.match(trail(tree, 'bold cup') ?? '', /^paragraph > b$/, 'the words in bold, as the LaTeX table reads \\textbf');
+    const maths = [];
+    (function walk(n) { if (n?.tagname === 'inline-math') maths.push(n.content); for (const k of ['children', 'content']) if (Array.isArray(n?.[k])) n[k].forEach(walk); })(tree);
+    assert.deepEqual(maths, ['\\bm{\\beta}'], 'inside mathematics it is left as it is, for the page\'s mathematics to read');
   });
 
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);

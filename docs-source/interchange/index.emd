@@ -1486,6 +1486,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <xref @sec:sh-strong> | maps | maps | degrades | not measured yet |
 | <xref @sec:sh-sub> | maps | maps | maps | not measured yet |
 | <xref @sec:sh-sup> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-term> | maps | degrades | degrades | not measured yet |
 | <xref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-var> | maps | degrades | degrades | not measured yet |
 | <xref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
@@ -1783,7 +1784,7 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Span[id=enscribe:rjournal-samp]` |  | `samp` |
 | `Span[id=enscribe:rjournal-option]` |  | `samp` |
 | `Span[id=enscribe:rjournal-var]` |  | `var` |
-| `Span[id=enscribe:rjournal-dfn]` |  | `i` |
+| `Span[id=enscribe:rjournal-dfn]` |  | `term` |
 | `Span[id=enscribe:rjournal-strong]` |  | `strong` |
 | `Span[id=enscribe:rjournal-pkg]` |  | `b` |
 | `Span[id=enscribe:rjournal-CRANpkg]` |  | `b` |

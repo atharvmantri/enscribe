@@ -158,7 +158,7 @@ function bodyOf(nodes) {
  * read in, where they are known; `stands`: where the text does, 'body', or 'preamble' for a file read in there, or
  * 'rows' for the rows of a table.
  */
-export function restateLatex(source, files = [], stands = 'body') {
+export function restateLatex(source, files = [], stands = 'body', ownBold = definesBold([source, ...files.map((f) => f.text)])) {
   // The rows of a table first: the other forms are then found in tables that hold their rows.
   const text = stands === 'preamble' ? source
     : changed(source, tablesUnder(bodyOf(nodesOf(source)).list).flatMap((rows) => rowsReadIn(source, rows, files)));
@@ -167,8 +167,8 @@ export function restateLatex(source, files = [], stands = 'body') {
   const entries = [];
   const long = [];
   const say = (name, node) => entries.push({ type: 'Restated', name, line: node.position.start.line });
-  // A source that defines `\bm` itself, in this file or one it reads in: Pandoc reads the author's definition.
-  const ownBold = [text, ...files.map((f) => f.text)].some((t) => defines(nodesOf(t), 'bm'));
+  // What a definition's body or `\ensuremath` holds is no text: a `\bm` there is left as it is.
+  const kept = ownBold ? [] : definitionRanges(nodes);
   for (const { node, list, i, math } of walk(nodes)) {
     const name = math ? null : fileNameAfter(text, list, i);
     if (name && RESTATED.names.includes(name.by) && !name.braces) pieces.push([start(node), name.end, `\\input{${text.slice(name.from, name.to)}}`]);
@@ -203,7 +203,8 @@ export function restateLatex(source, files = [], stands = 'body') {
       pieces.push([start(node), opening, `\\begin{${plain}}`], [stop(node) - `\\end{${node.env}}`.length, stop(node), `\\end{${plain}}`]);
       say(`\\begin{${node.env}}`, node);
     } else if (node.type === 'environment' && RESTATED.long.includes(node.env)) long.push(node);
-    else if (isMacro(node, RESTATED.bold) && !ownBold) {
+    else if (isMacro(node, RESTATED.bold) && !ownBold && !isNamePart(list, i) && !kept.some(([from, to]) => start(node) > from && start(node) < to)) {
+      // Its bold is kept, so nothing is lost and no entry is made, as for an address between two signs.
       const its = argumentsAfter(list, i, RESTATED.bold[node.content]);
       if (!its) continue;
       pieces.push([start(node), stop(node), '\\textbf']);
@@ -211,7 +212,6 @@ export function restateLatex(source, files = [], stands = 'body') {
         const opens = text.startsWith('\\(', start(math)) ? 2 : 1;
         pieces.push([start(math) + opens, start(math) + opens, '\\bm{'], [stop(math) - opens, stop(math) - opens, '}']);
       }
-      say('\\bm', node);
     }
   }
   // A long table last: the foot it moves is moved with the forms in it restated.
@@ -229,18 +229,45 @@ function inlineMathUnder(list) {
   return out;
 }
 
-/** The commands that define a command: their name, then the command, by itself or in braces. */
-const DEFINE_COMMAND = { newcommand: '', renewcommand: '', providecommand: '', DeclareRobustCommand: '', def: '', gdef: '', edef: '', let: '' };
-/** Whether `nodes` define the command `name` (`\newcommand{\bm}…`, `\def\bm…`, `\let\bm…`). */
-function defines(nodes, name) {
-  for (const { node, list, i } of walk(nodes)) {
-    if (!isMacro(node, DEFINE_COMMAND)) continue;
-    let k = i + 1;
-    while (['whitespace', 'comment'].includes(list[k]?.type) || isWord(list[k], '*')) k += 1;
-    const named = list[k]?.type === 'group' ? list[k].content.find((n) => !['whitespace', 'comment'].includes(n.type)) : list[k];
-    if (named?.type === 'macro' && named.content === name) return true;
+/**
+ * The commands that define a command, each with what follows it up to the body (argumentsAfter's signature): its name
+ * (by itself or in braces), its arguments, and the body. This asks whether a command is defined at all, and where a body
+ * stands; definitionAt reads the body of the three it expands.
+ */
+const DEFINE_COMMAND = { newcommand: '*{[[{', renewcommand: '*{[[{', providecommand: '*{[[{', DeclareRobustCommand: '*{[[{',
+  NewDocumentCommand: '{{{', RenewDocumentCommand: '{{{', ProvideDocumentCommand: '{{{', DeclareDocumentCommand: '{{{',
+  def: '{', gdef: '{', edef: '{', xdef: '{', let: '' };
+/**
+ * Whether a macro is only the start of a longer name: `\bm@saved` reads to this parser as `\bm`, then `@saved`, written
+ * against it (an `@` is a letter in a package's names).
+ */
+const isNamePart = (list, i) => list[i + 1]?.type === 'string' && list[i + 1].content.startsWith('@') && start(list[i + 1]) === stop(list[i]);
+/** Whether any of `texts` defines `\bm` (`\newcommand{\bm}…`, `\def\bm…`, `\let\bm…`): Pandoc then reads the author's definition. */
+export function definesBold(texts) {
+  for (const text of texts) {
+    for (const { node, list, i } of walk(nodesOf(text))) {
+      if (!isMacro(node, DEFINE_COMMAND)) continue;
+      let k = i + 1;
+      while (['whitespace', 'comment'].includes(list[k]?.type) || isWord(list[k], '*')) k += 1;
+      const inner = list[k]?.type === 'group' ? list[k].content : list;
+      const at = list[k]?.type === 'group' ? inner.findIndex((n) => !['whitespace', 'comment'].includes(n.type)) : k;
+      if (isMacro(inner[at] ?? {}, RESTATED.bold) && !isNamePart(inner, at)) return true;
+    }
   }
   return false;
+}
+/** Where a definition's body and what `\ensuremath` holds stand in `nodes`: `[from, to]`, each a definition or `\ensuremath` whole. */
+function definitionRanges(nodes) {
+  const out = [];
+  for (const { node, list, i } of walk(nodes)) {
+    const signature = isMacro(node, DEFINE_COMMAND) ? DEFINE_COMMAND[node.content] : isMacro(node, { ensuremath: '' }) ? '{' : null;
+    if (!signature) continue;
+    // `\def\name#1{…}` and `\let`: the name first, then, for `\def`, its body, the first group after it.
+    const its = node.content === 'let' ? null : argumentsAfter(list, i, ['def', 'gdef', 'edef', 'xdef'].includes(node.content) ? '' : signature);
+    const body = ['def', 'gdef', 'edef', 'xdef'].includes(node.content) ? list.findIndex((n, k) => k > i && n.type === 'group') : its?.at;
+    if (body !== undefined && body !== null && body > i) out.push([start(node), stop(list[body])]);
+  }
+  return out;
 }
 
 /**
@@ -255,7 +282,9 @@ export function usesOf(text, files = []) {
       const ending = isMacro(node, { usepackage: '', RequirePackage: '' }) ? 'sty' : isMacro(node, { documentclass: '' }) ? 'cls' : null;
       const its = ending && argumentsAfter(list, i, '[{');
       if (!its?.group) continue;
-      for (const name of t.slice(start(its.group) + 1, stop(its.group) - 1).split(',')) if (name.trim()) out.add(`${name.trim()}.${ending}`);
+      // The names in the braces, a comment among them left out.
+      const names = its.group.content.filter((n) => n.type !== 'comment').map((n) => t.slice(start(n), stop(n))).join('');
+      for (const name of names.split(',')) if (name.trim()) out.add(`${name.trim()}.${ending}`);
     }
   }
   return out;
@@ -724,7 +753,7 @@ export function readInFiles(path, by = textOf(path)?.text ?? '') {
  * Only a file that holds a form has a copy (`main` is null without one). A file read in by a path from the root of
  * the disk is found by no folder, and has none (the spec says so).
  */
-export function restatedFiles(path, pieces = null) {
+export function restatedFiles(path, pieces = null, header = []) {
   // The LaTeX written in a file of another format ("LaTeX written in Markdown"): what its pieces read in is looked for
   // from the file's folder, and given as it would be from a `.tex`; the file itself has no copy.
   const read = pieces === null ? textOf(path) : { text: pieces, encoding: 'utf8' };
@@ -732,8 +761,10 @@ export function restatedFiles(path, pieces = null) {
   const files = readInFiles(path, read.text);
   const stands = standsOf(read.text, files);
   const entries = [];
+  // A `\bm` the source defines, in any of its files or in a header of the document's (`header`, its TeX), is the author's.
+  const ownBold = definesBold([read.text, ...files.map((f) => f.text), ...header]);
   const copyOf = (file, where) => {
-    const restated = restateLatex(file.text, files, where);
+    const restated = restateLatex(file.text, files, where, ownBold);
     entries.push(...restated.entries.map((entry) => ({ ...entry, source: file.name })));
     // Rows from a file in another encoding can bring a letter that this file's own cannot hold.
     const encoding = /[^\0-\xff]/.test(restated.text) ? 'utf8' : file.encoding;
@@ -768,13 +799,17 @@ export function definitionsOf(text) {
  * the author's own folders, or `.`, the input's `folder`, where Pandoc runs. The copies' folder is named from there
  * (a path with a colon in it would be two folders), and stands as deep as a name climbs (`../x.tex` stays in `own`).
  */
-export function writeCopies({ main, readIn }, own, folder) {
+export function writeCopies({ main, readIn }, own, folder, bindings = []) {
   const write = (path, file) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, file.text, file.encoding); return path; };
   const climbs = Math.max(0, ...readIn.map((file) => file.name.split(/[\\/]/).filter((part) => part === '..').length));
   const copies = join(own, ...Array(climbs + 1).fill('read-in'));
   for (const file of readIn) write(join(copies, file.name), file);
+  // A package or a class whose lines of the macro file the document is given (`bindings`: `RJournal.sty`): an empty file
+  // of its name, met before the author's own copy of it, so that Pandoc reads the macro file's lines in its place, as
+  // LaTeXML reads its binding of a package in place of the package's file (#908; "The macro file", condition 3).
+  for (const name of bindings) write(join(copies, name), { text: '', encoding: 'utf8' });
   return {
     main: main ? write(join(own, 'main', main.name), main) : null,
-    env: readIn.length ? { TEXINPUTS: `${relative(realpathSync(folder), realpathSync(copies))}:${process.env.TEXINPUTS ?? '.'}` } : {},
+    env: readIn.length || bindings.length ? { TEXINPUTS: `${relative(realpathSync(folder), realpathSync(copies))}:${process.env.TEXINPUTS ?? '.'}` } : {},
   };
 }

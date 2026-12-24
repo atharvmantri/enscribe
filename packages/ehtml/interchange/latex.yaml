@@ -1555,7 +1555,7 @@ import:
     example: The \code{lmfit()} function.
     disposition: maps
     to: inline-code
-    macro: \newcommand{\code}[1]{{}\hypertarget{enscribe:rjournal-code}{#1}}
+    macro: \newcommand{\code}[1]{{}\hypertarget{enscribe:rjournal-code}{\texttt{#1}}}
     macro-for: RJournal.sty
     note: "The style sets the words in typewriter; the page keeps them as code, as Pandoc read them."
   - id: rjournal-env
@@ -1564,7 +1564,7 @@ import:
     example: Set \env{R_HOME} first.
     disposition: maps
     to: inline-code
-    macro: \newcommand{\env}[1]{{}\hypertarget{enscribe:rjournal-env}{#1}}
+    macro: \newcommand{\env}[1]{{}\hypertarget{enscribe:rjournal-env}{\texttt{#1}}}
     macro-for: RJournal.sty
     note: "The style's `\\env` is its `\\code`."
   - id: rjournal-command
@@ -1573,7 +1573,7 @@ import:
     example: Run \command{Rscript} there.
     disposition: maps
     to: inline-code
-    macro: \newcommand{\command}[1]{{}\hypertarget{enscribe:rjournal-command}{#1}}
+    macro: \newcommand{\command}[1]{{}\hypertarget{enscribe:rjournal-command}{\texttt{#1}}}
     macro-for: RJournal.sty
     note: "The style's `\\command` is its `\\code`."
   - id: rjournal-kbd
@@ -1582,7 +1582,7 @@ import:
     example: Press \kbd{Ctrl} now.
     disposition: maps
     to: kbd
-    macro: \newcommand{\kbd}[1]{{}\hypertarget{enscribe:rjournal-kbd}{#1}}
+    macro: \newcommand{\kbd}[1]{{}\hypertarget{enscribe:rjournal-kbd}{\texttt{#1}}}
     macro-for: RJournal.sty
     note: "The style sets the keys in typewriter."
   - id: rjournal-key
@@ -1591,7 +1591,7 @@ import:
     example: Press \key{tab} now.
     disposition: maps
     to: kbd
-    macro: \newcommand{\key}[1]{{}\hypertarget{enscribe:rjournal-key}{#1}}
+    macro: \newcommand{\key}[1]{{}\hypertarget{enscribe:rjournal-key}{\texttt{#1}}}
     macro-for: RJournal.sty
     note: "The style sets the key in typewriter capitals; the capitals are typesetting, and the page keeps the words as written."
   - id: rjournal-samp
@@ -1600,7 +1600,7 @@ import:
     example: It prints \samp{done} here.
     disposition: maps
     to: samp
-    macro: \newcommand{\samp}[1]{{}\hypertarget{enscribe:rjournal-samp}{#1}}
+    macro: \newcommand{\samp}[1]{{}\hypertarget{enscribe:rjournal-samp}{\texttt{#1}}}
     macro-for: RJournal.sty
     note: "The style sets the words in typewriter, in quotation marks; the marks are typesetting."
   - id: rjournal-option
@@ -1609,7 +1609,7 @@ import:
     example: Give \option{verbose} here.
     disposition: maps
     to: samp
-    macro: \newcommand{\option}[1]{{}\hypertarget{enscribe:rjournal-option}{#1}}
+    macro: \newcommand{\option}[1]{{}\hypertarget{enscribe:rjournal-option}{\texttt{#1}}}
     macro-for: RJournal.sty
     note: "The style's `\\option` is its `\\samp`."
   - id: rjournal-var
@@ -1626,10 +1626,10 @@ import:
     frame: rjournal
     example: A \dfn{hazard} is a rate.
     disposition: maps
-    to: i
+    to: term
     macro: \newcommand{\dfn}[1]{{}\hypertarget{enscribe:rjournal-dfn}{#1}}
     macro-for: RJournal.sty
-    note: "The style slants a term where it is defined. The vocabulary has no element for a defined term, so the page sets it apart in `<i>`."
+    note: "The style slants a term where it is defined: the page has the vocabulary's element for a term being introduced or defined, `<term>`."
   - id: rjournal-strong
     from: Span[id=enscribe:rjournal-strong]
     frame: rjournal
@@ -1699,7 +1699,7 @@ import:
     example: Read \file{data.csv} first.
     disposition: maps
     to: inline-code
-    macro: \newcommand{\file}[1]{{}\hypertarget{enscribe:rjournal-file}{#1}}
+    macro: \newcommand{\file}[1]{{}\hypertarget{enscribe:rjournal-file}{\texttt{#1}}}
     macro-for: RJournal.sty
     note: "The style sets a file's name in sans-serif, in quotation marks; the page keeps it as code, as a file's name is."
   - id: rjournal-acronym
