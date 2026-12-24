@@ -117,6 +117,7 @@ import { run as runMasterDocumentBrowser } from './master-document-browser.test.
 import { run as runInclude } from './include.test.js';
 import { run as runIncludeLoops } from './include-loops.test.js';
 import { run as runAssemblyReads } from './assembly-reads.test.js';
+import { run as runMessageFile } from './message-file.test.js';
 import { run as runLiveReads } from './live-reads.test.js';
 import { run as runRenderParity } from './render-parity.test.js';
 import { run as runCrossPageLinks } from './cross-page-links.test.js';
@@ -304,6 +305,7 @@ const suites = [
   ['include',                  runInclude],
   ['include-loops',            runIncludeLoops],
   ['assembly-reads',           runAssemblyReads],
+  ['message-file',             runMessageFile],
   ['live-reads',               runLiveReads],
   ['render-parity',                runRenderParity],
   ['cross-page-links',             runCrossPageLinks],

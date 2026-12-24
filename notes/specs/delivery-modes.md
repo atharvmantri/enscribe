@@ -195,6 +195,23 @@ at one seam (`packages/cli/src/diagnostics.js`); no pipeline plugin knows channe
    separate-pages book, every page carries the document's stream (any page is an entry point);
    a website page carries its own page-scoped stream.
 
+**A message names its own file (#619).** A book or an article may be written over several files, and
+each place in the tree says the file it stands in (`recursive-content-spec.md`, "Where a node stands").
+One function (`core/message-file.js`) says which file a message is about, and every channel asks it:
+the terminal, the summary, the page's record and the browser's console. A message whose place says a
+file names that file, by its one name joined to the folder of the file the run was given, as the
+command spelled it: for `enscribe build book/master.emd`, a warning about a place in `ch1.emd` names
+`book/ch1.emd`. A website's page runs on a file of its own, given the page's file, whether the page is
+read straight from its file or put together from it and the files it names. Text of the website's
+main file that a page shows (written after its `<item src>`) says no file of its own yet, so a message
+about it names the page's file (#974). A message whose place says no file, a place in the master's own
+text, names the file the run was given. So does a message with no place, and a message about a piece the engine makes
+itself (a list of notes, a contents list, a number): such a piece stands in no file, and the message
+gives no line. The terminal lists each file's messages under that file's name, and the summary counts
+each file on its own line, with the messages of every run about it. In the browser, a file the page was
+given with no name is named by the place's one name alone (the live page of a document written over
+several files prints no messages today, #973).
+
 **A message names no issue** (ruled 2026-12-13, replies 32-13 and 32-15). An author reading a run,
 a build or the browser's console does not know one; an issue number goes in a comment beside the
 code that makes the message. This holds for every message the engine and the builders print,
