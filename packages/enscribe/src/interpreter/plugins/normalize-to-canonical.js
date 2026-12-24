@@ -1717,10 +1717,18 @@ function booleanHome(tagname) {
   return CONFIGURATION_TAGS.has(tagname) ? 'config' : 'element';
 }
 
-/** Is `name` a known boolean ON `tagname`? Config: a boolean config kwarg; else: a vocab boolean. */
+/**
+ * The name the vocabulary is asked about for a tag as written, when its words are read before the gate runs: a sign's
+ * element (`##` is `sub-section`), as an alias is a key of its own target's entry (#554); every other name as written.
+ * A shorthand is not looked through (rule 1 of the walk below: it injects words of its own).
+ */
+const elementAsWritten = (tagname) => (isSigilTagname(tagname) ? SIGIL_TO_TAGNAME[tagname] : tagname);
+
+/** Is `name` a known boolean ON `tagname`, as written? Config: a boolean config kwarg; else: a vocab boolean. */
 export function isKnownBoolean(tagname, name) {
-  if (booleanHome(tagname) === 'config') return isBooleanConfigKwarg(name);
-  const attrs = VOCABULARY?.[tagname]?.enscribe_attributes;
+  const element = elementAsWritten(tagname);
+  if (booleanHome(element) === 'config') return isBooleanConfigKwarg(name);
+  const attrs = VOCABULARY?.[element]?.enscribe_attributes;
   if (attrs?.booleans?.[name]) return true;
   // #270: a boolean-VALUED kwarg — `values: ['true','false']`, e.g. <details>'s `open` — is also a
   // known boolean. Its bare form (`<details open>`) promotes to node.booleans like a `booleans:` entry,
@@ -1757,8 +1765,8 @@ export function readLinkTarget(node) {
 /** Promote a single node's bare known-boolean positionals (see header). */
 /**
  * Whether the bare word `word`, one of `node`'s positionals, is one of its flags (#219): the tag lists it as a flag,
- * by the tag's name as written, before a shorthand becomes its host (a `<csv …>` has no entry, so its words stay
- * words). A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
+ * by the tag's name as written (a sign's by its element's, elementAsWritten), before a shorthand becomes its host (a
+ * `<csv …>` has no entry, so its words stay words). A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
  * download, and the flag is written `+download` (#824). The gate's promotion asks it; so does the walk of the
  * source's parts (lib/source-constructs.js), which reads a tag before the gate does.
  *
@@ -1807,7 +1815,7 @@ export function writtenFormatWord(node) {
 function promoteNodeBareBooleans(node) {
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
-  const isConfig = booleanHome(node.tagname) === 'config'; // the one home rule (#235)
+  const isConfig = booleanHome(elementAsWritten(node.tagname)) === 'config'; // the one home rule (#235), asked as isKnownBoolean asks
   const remaining = [];
   for (const p of positional) {
     if (isBareFlag(node, p)) {
@@ -1834,7 +1842,8 @@ function promoteNodeBareBooleans(node) {
 // is byte-identical. Two order rules the pair encodes, both load-bearing:
 //   1. Promote BEFORE dispatch, per node — isKnownBoolean keys off the PRE-alias tagname
 //      (alias entries share the vocab target object, so `<figure …>` promotes like
-//      `<fig …>`; but `<csv …>`-class shorthands have no vocab entry, and promoting
+//      `<fig …>`, and a sign is asked as its element, so `<## listed | … ##>` promotes like
+//      `<sub-section listed | …>`, #554; but `<csv …>`-class shorthands have no vocab entry, and promoting
 //      after their expansion to `<table csv …>` would eat positionals against table's
 //      booleans — the eHTML attribute surface would change).
 //   2. Replacement nodes are never re-processed (walkNormalize's 1-to-1 path advances

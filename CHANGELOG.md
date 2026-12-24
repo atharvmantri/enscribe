@@ -230,6 +230,8 @@ and the date. The commit log is the record of every change.
   has a page for `<list>`.
 - `<list +ordered>` is an ordered list, as `<list ordered>` is: `ordered` and `reversed` are flags. Before,
   `<list +ordered>` gave a bulleted list.
+- A bare on/off word in a sign is the flag, as in the named tag: `<## listed | Title ##>` is
+  `<sub-section +listed | Title>`. Before, the word was kept as a stray word, and `lift` wrote `<sub-section listed | Title>`.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.
