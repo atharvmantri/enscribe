@@ -10100,9 +10100,10 @@ export const INTERCHANGE = deepFreeze({
               },
             },
             "vancouver": {
-              "description": "biblatex-vancouver's style (`vancouver`)",
+              "description": "biblatex-vancouver's style (`vancouver`), for `vancouver` and for a numbered style given as a CSL file",
               "for": [
                 "vancouver",
+                "numeric",
               ],
               "writes": "Meta[key=biblio-style][biblio-style=vancouver]",
               "selectors": {

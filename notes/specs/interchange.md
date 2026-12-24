@@ -423,9 +423,17 @@ paper.emd
     CSL file; Enscribe's default `apa`, #492, #923), as the render chose it (`citations.style`): biblatex's style where TeX Live has one Pandoc's LaTeX
     can load (`apa` and `vancouver`), written in the metadata (`biblio-style`), which
     Pandoc's template hands biblatex, where the document cites. A style with none
-    (`harvard1`, and a style given as a CSL file, which biblatex cannot read) is said, and biblatex's own `authoryear` is written, the closest form of an
+    (`harvard1`) is said, and biblatex's own `authoryear` is written, the closest form of an
     author-date style. A name citation-js does not have is no style: the page shows the
     default, and so does the export.
+    A style given as a CSL file has no name a table could list, and biblatex cannot read the file. So the value the
+    choice follows for it is the file's form, as the render read it (`citations.styleForm`: `numeric`,
+    `author-date`, `note`, …; reply 24 to session 41: "the file says its own form"). A numbered file is written as
+    biblatex-vancouver's style, the table's numbered style, which numbers the works in the order the document first
+    cites them, as the page does: so the page's [1] is a [1] in the PDF too. biblatex's own `numeric` would not do
+    it: it numbers the works in the order of its list, by the authors' names, so the page's [1] became [2] in the PDF
+    (measured 2026-12-23, `latexmk -xelatex`, "First [2], then [1]"). Every other form, and a file that names none,
+    is said, and `authoryear` is written.
   - **An SVG picture** is LaTeX's `\includesvg`, which needs Inkscape where the file is
     compiled: its row says so, once a run.
   - **A character** is written as typed; whether it prints depends on the LaTeX
