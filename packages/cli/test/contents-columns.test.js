@@ -1,9 +1,10 @@
 // Every contents sidebar names its columns (notes/specs/toc-and-numbering.md, "Placement", "The columns"): above the
 // breakpoint each part of the page takes its column by what it is, never by where it stands in the page's HTML. In a
 // real browser, for each layout with a contents sidebar, in a wide window (1600 px) and a narrower one (1000 px): the
-// parts stand in the order the spec gives; then the test reverses the parts in the page, and each must keep its
-// column. The layouts with margin notes have their own test (contents-beside-notes). Skipped, by the one rule for a
-// test with no browser (#874; delivery-browser.mjs, browserToUse).
+// parts stand side by side in the order the spec gives, and the text is the widest; then the test reverses the parts
+// in the page, and each must keep its column. The layouts with margin notes have their own test
+// (contents-beside-notes). Skipped, by the one rule for a test with no browser (#874; delivery-browser.mjs,
+// browserToUse).
 
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -59,7 +60,8 @@ const PAGES = [
   { page: 'right.html', what: 'toc-location=right', order: ['text', 'contents'] },
   { page: 'book.html/index.html', what: "a book's cover", order: ['contents', 'text'] },
   { page: 'book.html/the-first-chapter.html', what: "a book's chapter", order: ['contents', 'text', 'this-page'] },
-  { page: 'book-noleft.html/the-first-chapter.html', what: "a book's chapter with chapter-nav=false", order: ['text', 'this-page'] },
+  { page: 'book-noleft.html/the-first-chapter.html', what: "a book's chapter with chapter-nav=false",
+    order: ['text', 'this-page'] },
 ];
 const WIDTHS = [1600, 1000];
 
@@ -70,9 +72,13 @@ const measure = () => {
   const edges = (el) => {
     if (!el || el.getClientRects().length === 0) return null;
     const b = el.getBoundingClientRect();
-    return { left: b.left, right: b.right };
+    return { left: b.left, right: b.right, top: b.top };
   };
-  return { contents: edges(part('enscribe-toc')), text: edges(part('enscribe-body')), 'this-page': edges(part('enscribe-onthispage')) };
+  return {
+    contents: edges(part('enscribe-toc')),
+    text: edges(part('enscribe-body')),
+    'this-page': edges(part('enscribe-onthispage')),
+  };
 };
 
 export async function run_tests() {
@@ -88,12 +94,14 @@ export async function run_tests() {
     const use = await browserToUse();
     if (!use) {
       console.log('SKIP: contents-columns in a real browser — no browser to run in (#874).');
-      console.log('      Human check: an article with toc-location=right shows its text, then its contents; a book shows its chapter rail, its text and its on-this-page rail, in that order.');
+      console.log('      Human check: an article with toc-location=right shows its text, then its contents; '
+        + 'a book shows its chapter rail, its text and its on-this-page rail, in that order.');
       return;
     }
     browser = await openBrowser(use.driver, use.executable);
     const p = await browser.page(false);
     const faults = [];
+    const span = (c) => (c ? `${Math.round(c.left)}–${Math.round(c.right)}` : 'nowhere');
     for (const { page, what, order } of PAGES) {
       for (const width of WIDTHS) {
         await p.goto(pathToFileURL(join(dir, page)).href);
@@ -104,7 +112,23 @@ export async function run_tests() {
         if (missing.length) { faults.push(`${where}: no ${missing.join(', ')} shown`); continue; }
         for (let i = 1; i < order.length; i++) {
           const [a, b] = [before[order[i - 1]], before[order[i]]];
-          if (a.right > b.left + 1) faults.push(`${where}: the ${order[i - 1]} (${Math.round(a.left)}–${Math.round(a.right)}) does not stand left of the ${order[i]} (${Math.round(b.left)}–${Math.round(b.right)})`);
+          if (a.right > b.left + 1) {
+            const [left, right] = [order[i - 1], order[i]];
+            faults.push(`${where}: the ${left} (${span(a)}) does not stand left of the ${right} (${span(b)})`);
+          }
+        }
+        // Side by side: in one row of the grid, each part starts where the text starts.
+        for (const name of order) {
+          const [top, textTop] = [Math.round(before[name].top), Math.round(before.text.top)];
+          if (Math.abs(top - textTop) > 2) {
+            faults.push(`${where}: the ${name} starts at ${top} px, not beside the text (${textTop} px)`);
+          }
+        }
+        const wide = (c) => c.right - c.left;
+        const others = order.filter((name) => name !== 'text');
+        if (others.some((name) => wide(before[name]) >= wide(before.text))) {
+          const theirs = others.map((name) => `${name} ${Math.round(wide(before[name]))} px`).join(', ');
+          faults.push(`${where}: the text (${Math.round(wide(before.text))} px) is not the widest column (${theirs})`);
         }
         // The parts in the reverse order in the page: each keeps its column.
         await p.eval(() => {
@@ -115,13 +139,15 @@ export async function run_tests() {
         for (const name of order) {
           const [a, b] = [before[name], after[name]];
           if (!b || Math.abs(a.left - b.left) > 1 || Math.abs(a.right - b.right) > 1) {
-            faults.push(`${where}: with the parts reversed in the page, the ${name} moves from ${Math.round(a.left)}–${Math.round(a.right)} to ${b ? `${Math.round(b.left)}–${Math.round(b.right)}` : 'nowhere'}`);
+            faults.push(`${where}: with the parts reversed, the ${name} moves from ${span(a)} to ${span(b)}`);
           }
         }
       }
     }
     assert.deepEqual(faults, [], `the columns of each layout with a contents sidebar:\n  ${faults.join('\n  ')}`);
-    console.log(`PASS: contents-columns — in ${PAGES.length} layouts with a contents sidebar, at ${WIDTHS.join(' and ')} px, the parts stand in the spec's order, and each keeps its column when the parts are reversed in the page (Tier 2)`);
+    console.log(`PASS: contents-columns — in ${PAGES.length} layouts with a contents sidebar, `
+      + `at ${WIDTHS.join(' and ')} px, the parts stand side by side in the spec's order, the text is the widest, `
+      + 'and each part keeps its column when the parts are reversed in the page (Tier 2)');
   } finally {
     if (browser) await browser.close();
     rmSync(dir, { recursive: true, force: true });
