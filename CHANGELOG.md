@@ -93,6 +93,15 @@ and the date. The commit log is the record of every change.
 - `--pandoc-time`, on `enscribe import` and `enscribe export`, takes a whole number of seconds from 1 to 86400, one
   day, and its message says so. Before, it took any whole number above zero: one of 16 digits or more could be read as
   another number, and one of 21 digits or more could stop the run with the line for a fault inside Enscribe.
+- In a book whose figures are numbered by chapter, every numbered element counts within its chapter and carries the
+  chapter's number: a figure, a table, an equation, a statement, a box and a minipage alike. One in an appendix carries
+  the appendix's letter: "Figure A.1". One in a chapter left out of the numbering (`-numbered`) counts on with the
+  chapter before it, and the chapters after it keep their own numbers. Before, an appendix's elements counted on with
+  the last chapter's number ("Figure 2.3"); every chapter after a `-numbered` one carried the next chapter's number
+  ("Figure 3.1" in the chapter headed 2); and a box, a remark, a proof and a minipage counted through the whole book
+  behind their chapter's number ("Box 2.2" for the first box of chapter 2). `<config counter-reset-scope=none />`
+  gives one count through the book, for every kind alike. Cross-references, the JATS export and the LaTeX export's
+  counters (`\newtheorem{remark}{Remark}[chapter]`) carry the new numbers.
 
 ### New
 

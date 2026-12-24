@@ -1191,8 +1191,8 @@ cross-references, and edited-volume (per-chapter) authorship.
   book-part is absorbed into that book-part's synthesised `<title-block>`, distinct
   from the book-level author — so a chapter can carry its own author.
 - **`RQ-BOOK-M4`** (scoped numbering) — with the book default
-  `counter-reset-scope=chapter`, figures/tables/equations/theorems renumber per
-  chapter, and a resolved cross-reference renders chapter-prefixed:
+  `counter-reset-scope=chapter`, every counted kind (figures, tables, equations,
+  statements, boxes, minipages) renumbers per chapter, and a resolved cross-reference renders chapter-prefixed:
   `figure 1.3` (chapter.figure) or `figure 1.2.3` (chapter.section.figure). The
   caption label on the target carries the *same* chapter-prefixed number as the
   cross-reference resolving to it — a caption reading `Figure 1.3.` is referred

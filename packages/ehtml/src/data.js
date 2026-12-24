@@ -1453,7 +1453,7 @@ const _book_part = Object.freeze({
             "html": "numbered",
           },
           "default": true,
-          "notes": "Whether this book-part participates in numbering. On by default; -numbered\nputs it outside the numbered sequence, regardless of number-depth (#218) —\ne.g. an \"Introduction\" chapter with no number: no number, no counter advance\n(the next numbered chapter continues unbroken), the subtree carries no number.\n(Front-matter and non-appendix back-matter already carry no number by\nregion.) See notes/specs/toc-and-numbering.md. The default renders no\nattribute; -numbered renders numbered=\"false\".\n",
+          "notes": "Whether this book-part participates in numbering. On by default; -numbered\nputs it outside the numbered sequence, regardless of number-depth (#218) —\ne.g. an \"Introduction\" chapter with no number: no number, no counter advance\n(the next numbered chapter continues unbroken), and its sections carry no number.\nA figure, a table or an equation in it counts on with the numbered chapter\nbefore it (with no chapter number before the first), as in LaTeX's book\nclass (#560).\n(Front-matter and non-appendix back-matter already carry no number by\nregion.) See notes/specs/toc-and-numbering.md. The default renders no\nattribute; -numbered renders numbered=\"false\".\n",
         },
       },
     },

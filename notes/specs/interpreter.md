@@ -739,6 +739,29 @@ prefix) or "Figure 1.2.3" (chapter.section.figure) per the resolved
 scope. Articles render "Figure 3" (no prefix) — current behavior
 preserved.
 
+**The chapter's number is the one its heading shows (#560).** A scope's
+`chapter` is the number section numbering gives the book part the element
+stands in: a chapter's arabic number, an appendix's letter. So in a book a
+figure in appendix A is "Figure A.1", and a figure in the chapter headed
+"2" is "Figure 2.1", whatever unnumbered parts stand before it. A part that gets
+no number (front matter, a `-numbered` chapter, back matter other than an
+appendix) leaves the scope as it was: before the first chapter there is no
+number, and after a chapter it is that chapter's, as LaTeX's book class
+counts. One rule (`bookPartNumbers`) numbers the part's heading and its
+elements' scope, so the two cannot disagree. It numbers the parts whether
+or not the book shows its headings' numbers (`number-sections` off with
+`counter-reset-scope=chapter`, or `number-depth=0`): the elements carry the
+number the heading would show. A document with no `<book>` around its parts
+(an article, a chapter's file alone) gives its elements no chapter number.
+Every counted kind counts this way: a figure, a table, an equation, every
+statement (a theorem and the kinds that share its count, a definition, an
+example, a remark, a proof), a box and a minipage. Where a count starts again
+is one setting, `counter-reset-scope` (`none`, `chapter`, `section`), the
+same for every kind; an author who wants one count through the whole book
+writes `counter-reset-scope=none` (#560; Ariel, 2026-12-24: "Everything the
+same. For the default numbering scheme. If an author wants a global
+numbering scheme, that should be a thing they can request.").
+
 **Section numbering (`numberSections`, #57).** Optional, gated by
 `<config number-sections>` (its default: `toc-and-numbering.md`, "Defaults"). It
 runs in `enscribeApplyNumbers` after `fillNumbering` (so section registry
