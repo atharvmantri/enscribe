@@ -365,6 +365,11 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- In a book with numbered sections, a figure, a table, an equation or a theorem in an appendix carries the appendix's
+  letter, as in "Figure A.1", and one after a chapter left out of the numbering (`-numbered`) carries the number of
+  the chapter before it. Before, an appendix's elements went on counting with the last chapter's number ("Figure
+  2.3"), and a chapter left out of the numbering pushed every later chapter's elements one number on ("Figure 3.1" in
+  the chapter headed 2).
 
 ## 0.5.1 — 2026-12-15
 

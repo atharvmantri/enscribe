@@ -31,7 +31,7 @@ const BOOK = `<meta type=book>
 
 <fig #fig:one src=x.png | One.>
 
-<table #tbl:one md |
+<table #tab:one md |
 | x |
 |---|
 | 1 |
@@ -67,7 +67,7 @@ const BOOK = `<meta type=book>
 
 <fig #fig:b1 src=x.png | In appendix B.>
 
-See <xref @fig:pre>, <xref @fig:one>, <xref @fig:mid>, <xref @fig:two>, <xref @fig:a1>, <xref @fig:un>, <xref @fig:b1>, <xref @tbl:one>, <xref @eqn:one>, <xref @eqn:a1>, <xref @thm:one>, <xref @thm:a1>.
+See <xref @fig:pre>, <xref @fig:one>, <xref @fig:mid>, <xref @fig:two>, <xref @fig:a1>, <xref @fig:un>, <xref @fig:b1>, <xref @tab:one>, <xref @eqn:one>, <xref @eqn:a1>, <xref @thm:one>, <xref @thm:a1>.
 `;
 
 /** Each top-level part of the page, in order: the number its heading shows ('' for none) and the counted labels in it,

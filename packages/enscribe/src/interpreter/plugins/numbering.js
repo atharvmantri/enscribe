@@ -159,6 +159,8 @@ export const SCOPED_COUNTER_TYPES = new Set([
 // uniformly, so a preface pushed the first chapter to chapter 2 and a
 // chapter-prefixed cross-reference to fig:intro rendered as "figure 2.1"
 // instead of "figure 1.1" (visible in doc-38's pre-fix HTML snapshot).
+// #560: the gate now lives in bookPartNumbers (below), the one rule for a part's
+// number, which the headings and the walker both read.
 
 /**
  * Resolve the effective counter-reset-scope for a document, per Phase 4
@@ -288,7 +290,8 @@ export function enscribeNumbering() {
       discover(tree, merged);
     } else {
       discover(tree, notes.visitors);
-      walkWithScope(tree.children ?? [], visitors, scope);
+      const book = (tree.children ?? []).find((c) => isEnscribeTag(c, 'book')) ?? null;
+      walkWithScope(tree.children ?? [], visitors, scope, bookPartNumbers(book));
     }
     notes.commit();
 
@@ -303,9 +306,10 @@ export function enscribeNumbering() {
  * Phase 4 slice 4a (2026-05-29): scope-aware tree walker. Like discover(),
  * but tracks two contextual counters during the walk:
  *
- *   - chapterIndex: incremented on entering each top-level <book-part>
- *                   (i.e. the outermost book-part being walked into; nested
- *                   parts-containing-chapters use the outermost's index).
+ *   - chapter:      the number of the top-level <book-part> being walked
+ *                   into, as bookPartNumbers gives it ("2", "A"; #560), or 0
+ *                   before the first numbered part (nested
+ *                   parts-containing-chapters use the outermost's number).
  *   - sectionIndex: incremented on entering each outermost <section>
  *                   within the current chapter (book-part), reset to 0
  *                   on each chapter change. Only consulted when
@@ -321,10 +325,11 @@ export function enscribeNumbering() {
  * @param {Array} nodes
  * @param {Map<string, function>} visitors
  * @param {string} scope — 'chapter' | 'section'
+ * @param {Map<object, string>} partNumbers — each numbered top-level part's number (bookPartNumbers)
  */
-function walkWithScope(nodes, visitors, scope) {
+function walkWithScope(nodes, visitors, scope, partNumbers) {
   globalThis.__enscribeWalkTally?.('walkWithScope');   // walk-budget guard hook
-  let chapterIndex = 0;
+  let chapter = 0;
   let sectionIndex = 0;
   let insideBookPart = false;
   let insideSection = false;
@@ -346,33 +351,29 @@ function walkWithScope(nodes, visitors, scope) {
       // pushed to `pending`. We can't easily reach into pending here, but
       // we can stash a scope marker on the node itself; the post-pass
       // copies node._scope to entry.data.scope.
-      node._scope = { chapter: chapterIndex, section: sectionIndex };
+      node._scope = { chapter, section: sectionIndex };
     });
   }
 
   function visit(node) {
     if (node == null) return;
 
-    // Entering a top-level book-part: increment chapterIndex (only for
-    // body-type book-parts — see isBodyBookPart / lib/book-regions.js) and reset
-    // sectionIndex. Nested book-parts (parts containing chapters) do NOT
-    // get their own chapter index — they use the outermost's index, so
-    // figures inside <part 1><chapter 1> count as chapter 1 figures.
-    //
-    // Front-matter (preface/foreword/dedication) and back-matter
-    // (appendix/glossary/colophon) book-parts don't increment the
-    // chapter counter — their content gets scope.chapter=0 (no
-    // chapter-prefix in cross-references; sequential global counter in
-    // fillNumbering's per-group renumber). Pre-2026-05-28 behavior
-    // incremented for all book-parts uniformly, which produced wrong
-    // chapter-prefixed cross-reference text (doc-38's "figure 2.1" for
-    // fig:intro that should have been "figure 1.1").
+    // Entering a top-level book-part: its elements carry the number its heading
+    // gets (bookPartNumbers, #560): a chapter's number, an appendix's letter.
+    // The section count starts again with it. A part that gets no number (the
+    // front matter, a `-numbered` chapter or appendix, the other back matter)
+    // leaves the number as it was: 0 before the first chapter (no chapter
+    // number before an element's own; fillNumbering counts them in one group),
+    // the last part's after one, as LaTeX's book class counts. Nested
+    // book-parts (parts containing chapters) do NOT get their own number —
+    // they use the outermost's, so figures inside <part 1><chapter 1> count
+    // with the part.
     let enteredBookPart = false;
     let enteredSection = false;
     if (isEnscribeTag(node) && node.tagname === 'book-part' && !insideBookPart) {
-      const partType = node.kwargs?.type ?? 'other';
-      if (isBodyBookPart(partType)) {
-        chapterIndex += 1;
+      const number = partNumbers.get(node);
+      if (number != null) {
+        chapter = number;
         sectionIndex = 0;
       }
       // insideBookPart guards against nested book-parts double-
@@ -647,35 +648,37 @@ export function numberSections(tree, file) {
     return;
   }
 
-  // Book: number every book-part heading (#57 Layer 2). Body book-parts
-  // (chapters) get an arabic number; the same index prefixes their sections
-  // ("3.1"). Book-back appendices get an alphabetic letter; the letter prefixes
-  // their sections ("A.1"). Front-matter and non-appendix back-matter
-  // (preface / glossary / colophon / …) are conventionally unnumbered, so they
+  // Book: number every book-part heading (#57 Layer 2) by bookPartNumbers, the rule its elements' chapter
+  // number follows too (#560): a chapter's arabic number prefixes its sections ("3.1"), an appendix's letter
+  // its sections ("A.1"). Front-matter and non-appendix back-matter are conventionally unnumbered, so they
   // are left alone.
-  const body = findRegionChild(docRoot, 'book-body');
-  if (body) {
-    let chapterIdx = 0;
-    for (const part of structuralChildren(body)) {
-      if (!isEnscribeTag(part, 'book-part')) continue;
-      const partType = part.kwargs?.type ?? 'other';
-      if (!isBodyBookPart(partType)) continue;
-      if (part.booleans?.numbered === false) continue; // #218/#230: -numbered chapter — no number, no advance.
-      chapterIdx += 1;
-      numberBookPart(part, String(chapterIdx)); // chapter number → its sections "N.1"
-    }
-  }
+  for (const [part, number] of bookPartNumbers(docRoot)) numberBookPart(part, number);
+}
 
-  const back = findRegionChild(docRoot, 'book-back');
-  if (back) {
-    let appendixIdx = 0;
-    for (const part of structuralChildren(back)) {
-      if (!isEnscribeTag(part, 'book-part')) continue;
-      if ((part.kwargs?.type ?? 'other') !== 'appendix') continue;
-      if (part.booleans?.numbered === false) continue; // #218/#230: -numbered — no letter, no advance.
-      const letter = String.fromCharCode(65 + appendixIdx); // A, B, C, …
-      appendixIdx += 1;
-      numberBookPart(part, letter); // appendix letter → its sections "A.1"
+/**
+ * The number each top-level part of a book gets (#57 Layer 2; #560): a body part (a chapter, a part, …) its arabic
+ * number, counting only the parts in the sequence; an appendix in the back its letter. A part outside the sequence
+ * (`-numbered`), the front matter and the other back matter get none. One rule for the part's heading
+ * (numberSections) and for the chapter number before its elements' own (walkWithScope), so the two cannot disagree.
+ * It numbers the parts whether or not the book shows its headings' numbers: `counter-reset-scope=chapter` numbers
+ * elements by chapter without them.
+ *
+ * @param {object|null} book - the `<book>` node; anything else has no parts to number (an empty Map)
+ * @returns {Map<object, string>} each numbered part's node → its number ("1", "A")
+ */
+function bookPartNumbers(book) {
+  const numbers = new Map();
+  if (!isEnscribeTag(book, 'book')) return numbers;
+  const number = (region, counts, label) => {
+    let n = 0;
+    for (const part of structuralChildren(findRegionChild(book, region))) {
+      if (!isEnscribeTag(part, 'book-part') || !counts(part.kwargs?.type ?? 'other')) continue;
+      if (part.booleans?.numbered === false) continue; // #218/#230: -numbered — no number, no advance.
+      n += 1;
+      numbers.set(part, label(n));
     }
-  }
+  };
+  number('book-body', isBodyBookPart, String);
+  number('book-back', (type) => type === 'appendix', (n) => String.fromCharCode(64 + n)); // A, B, C, …
+  return numbers;
 }
