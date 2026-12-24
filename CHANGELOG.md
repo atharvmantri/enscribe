@@ -215,9 +215,12 @@ and the date. The commit log is the record of every change.
 - A heading that holds a note is listed by its title alone: in the contents, the book's chapter rail and "on this
   page" rail, and a separate chapter page's title. Before, the note's number was glued to the title ("A heading1").
 
-- In a book with its notes in the margin, the arrows to the next and the previous chapter are not drawn beside the
-  text on a wide screen, as in a book whose lists float; the links at the chapter's foot lead on. Before, the arrows
-  covered the text and its notes.
+- A book's text keeps one width and one place on every page, whichever lists the book shows and on whichever side:
+  a list turned off or moved leaves its margin empty, and margin notes widen the right margin, not the text. The text
+  is as wide as an article's, and the arrows to the next and the previous chapter stand beside it in every book.
+  Before, the text changed its width and its place with the lists and between a book's pages (on a website, a book
+  with no list ran its text across the whole window), and the arrows covered the text of some chapters, or were not
+  drawn in a book with its notes in the margin or a list moved.
 - After a note in the margin (`<note position=margin | …>`, or every note with `note-position=margin`), the space
   before the next word stays: "three seasons.¹ Each count". Before, the words ran into the note's number.
 - A box (`<aside>`, of any type, with or without its border) has space above and below it, as a figure has. Before,

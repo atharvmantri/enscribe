@@ -339,7 +339,7 @@ export function buildChapterRail(parts, chapterHref = (p) => `#${p.id}`, activeI
  *  `sectionHref` (in-page anchors on one scroll; `page#id` on separate-pages; routes live). `on-this-page`
  *  gates the expansion: on (default) → the current chapter expands to its sections (depth >= 2, deepened
  *  by `chapter-nav-depth`); off → chapters only. Returns null when `chapter-nav` is off (the combined nav
- *  IS the chapter nav — off means no nav at all). Rides the part-1 floating regime (one dock, one side).
+ *  IS the chapter nav — off means no nav at all). It stands in its side's box, like any nav (#952).
  *  @param {object} o
  *  @param {(p:object,s:object)=>string} o.sectionHref - project a section link to its target
  *  @param {object} o.bookNav - the resolveBookNavConfig output */
@@ -480,7 +480,7 @@ function applyBookToc(hast, docIdx, bookEl, toc, bookNav = {}) {
   // #459 part 2: the combined expanding nav absorbs BOTH the chapter rail and the on-this-page rail
   // into one panel. On this single scroll there is no per-page "current" chapter, so the FIRST chapter
   // (the top of the scroll — where the reader lands) is the statically-expanded one; click-to-expand
-  // (COMBINED_NAV_JS) opens the others. Rides the floating regime below (one dock on chapter-nav-side).
+  // (COMBINED_NAV_JS) opens the others. It stands in the box of chapter-nav-side, below.
   let chapterRail, onThisPage;
   if (bookNav?.combined === true) {
     chapterRail = buildCombinedNav(parts, undefined, parts[0]?.id ?? null, null, { sectionHref: (p, s) => `#${s.id}`, bookNav });
@@ -491,8 +491,8 @@ function applyBookToc(hast, docIdx, bookEl, toc, bookNav = {}) {
     chapterRail = chapterNav
       ? buildChapterRail(parts, undefined, null, null, { navDepth: chapterNavDepth, sectionHref: (p, s) => `#${s.id}` })
       : null;
-    // #248: the on-this-page rail (3rd column) is config-gated, default on. When off,
-    // `onThisPage` is null → the layout below drops the 3-col grid; no new layout or CSS.
+    // #248: the on-this-page rail is config-gated, default on. When off, `onThisPage` is null → its
+    // side's box holds nothing of it, and its margin stays empty (#952).
     onThisPage = onThisPageEnabled ? buildOnThisPage(parts) : null;
   }
   // page-navigation (#221): the foot prev/next chapter bar (in-page anchors on a single scroll) —
@@ -500,30 +500,18 @@ function applyBookToc(hast, docIdx, bookEl, toc, bookNav = {}) {
   if (pageNavigation) appendChapterNav(parts);
 
   const main = el('main', { className: ['enscribe-body'] }, [bookEl]);
-  const baseClasses = ['enscribe-layout', 'enscribe-layout--toc', 'enscribe-layout--book'];
 
-  // #459 part 1: a non-default nav side switches this book to the FLOATING regime — each nav becomes
-  // a fixed dock on its side (parallel to composeBookBody, the string assembler for the other three
-  // surfaces; resolveBookPlacement is the ONE shared placement rule). Default placement (rail left,
-  // on-this-page right) keeps the sticky-grid below → byte-identical.
-  const { chapterNavSide, onThisPageSide, floating } = resolveBookPlacement(bookNav ?? {});
-  if (floating) {
-    const dock = (side, cls) => {
-      const inner = [chapterNavSide === side ? chapterRail : null, onThisPageSide === side ? onThisPage : null].filter(Boolean);
-      return inner.length ? el('div', { className: ['enscribe-book-dock', cls] }, inner) : null;
-    };
-    const children = [dock('left', 'enscribe-book-dock--left'), main, dock('right', 'enscribe-book-dock--right')].filter(Boolean);
-    hast.children[docIdx] = el('div', { className: [...baseClasses, 'enscribe-layout--book-float'] }, children);
-    return 'book';
-  }
-
-  // Default placement — the sticky-grid. The `--book-noleft` variant (rail off) reuses the
-  // separate-pages no-left grid CSS; `--book-3col` is the full rail + on-this-page grid.
-  const layoutChildren = [chapterRail, main, onThisPage].filter(Boolean);
-  const layoutClasses = [...baseClasses];
-  if (chapterRail && onThisPage) layoutClasses.push('enscribe-layout--book-3col');
-  else if (!chapterRail && onThisPage) layoutClasses.push('enscribe-layout--book-noleft');
-  hast.children[docIdx] = el('div', { className: layoutClasses }, layoutChildren);
+  // Every page of a book is the same layout (notes/specs/book-navigation.md, "The columns"; #952), built here as
+  // composeBookBody builds it for the other three surfaces (resolveBookPlacement is the ONE shared placement rule): a
+  // box for each side's navs, the chapter rail first, around the text. A side with no nav has no box, and default.css
+  // keeps its margin empty, at its width.
+  const { chapterNavSide, onThisPageSide } = resolveBookPlacement(bookNav ?? {});
+  const dock = (side) => {
+    const inner = [chapterNavSide === side ? chapterRail : null, onThisPageSide === side ? onThisPage : null].filter(Boolean);
+    return inner.length ? el('div', { className: ['enscribe-book-dock', `enscribe-book-dock--${side}`] }, inner) : null;
+  };
+  const children = [dock('left'), main, dock('right')].filter(Boolean);
+  hast.children[docIdx] = el('div', { className: ['enscribe-layout', 'enscribe-layout--toc', 'enscribe-layout--book'] }, children);
   return 'book';
 }
 
