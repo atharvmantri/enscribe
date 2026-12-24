@@ -232,9 +232,13 @@ export async function run_tests() {
       for (const w of [1000, 1300, 1600]) {
         await page.setViewport({ width: w, height: 900 });
         const seen = await page.eval(() => ({
+          made: document.querySelectorAll('.enscribe-chapter-arrow').length,
+          floats: !!document.querySelector('.enscribe-layout--margin, .enscribe-layout--book-float'),
           chevrons: [...document.querySelectorAll('.enscribe-chapter-arrow')].filter((a) => a.getClientRects().length).length,
           foot: [...document.querySelectorAll('.enscribe-chapter-nav a')].filter((a) => a.getClientRects().length).length,
         }));
+        // Not vacuous: the page is a floating book and carries both chevrons, which it does not draw.
+        if (seen.made !== 2 || !seen.floats) floatFaults.push(`${what}, ${w}px: ${seen.made} chevrons made, floating ${seen.floats}`);
         if (seen.chevrons) floatFaults.push(`${what}, ${w}px: ${seen.chevrons} chevron(s) drawn`);
         if (!seen.foot) floatFaults.push(`${what}, ${w}px: no foot link to another chapter`);
       }
