@@ -264,7 +264,8 @@ through `enscribe lower`'s own step. No count and no date on the page is typed b
   names a row, a "no" too: that page says what is planned, and names the issue. A cell graded `partly` or `no`
   also says what is planned, what is not, or both (Ariel, reply 17 to session 41: "Anything marked as partial or no
   (x) for Enscribe should indicate whether or not it is planned"):
-  - `planned:` names the issues that plan the rest, by number;
+  - `planned:` names, by number, the issues that plan more of the need: the rest of what the cell lacks, or more of
+    what it does, as #640 plans more formats to import (reply 21 to session 41);
   - `not-planned:` says in a few words what is not planned, such as `importing without Pandoc` (reply 19 to session
     41: "'Not planned.' must say what is not planned"). A note that said only "Not planned." beside the mark for
     import would read as "import is not planned". The note writes the words after "Not planned:", and ends them with a
@@ -300,7 +301,8 @@ and `<!-- END generated: comparison -->`:
 - the main table, written as CSV (Ariel, reply 17: "Don't use markdown for the table. Use CSV."), in a minipage with
   no outline (`-border`), so that the table keeps the reading column's width. Each
   need is a row, and each tool a column, Enscribe first. Each cell holds its grade's word, and the word links to its
-  need's reasons under the table. Each Enscribe cell graded `partly` or `no` carries a note. The note says "Planned:"
+  need's reasons under the table. The word's title names its tool, for a reader who hears the page; the word itself
+  says the grade, so the title does not say it again. Each Enscribe cell graded `partly` or `no` carries a note. The note says "Planned:"
   with a link to each issue of `planned:`, then "Not planned:" with the words of `not-planned:`, each when the cell has
   it: "Planned: #496." or "Not planned: importing without Pandoc.". The minipage collects the notes at its own foot, directly under the table
   (`minipage.md`). The last row counts each tool's cells graded yes ("Number of Yes"). On a laptop the table stays
@@ -345,17 +347,16 @@ commit, with no network, it holds that:
 
 It fails with each problem named, and, when the page is stale, with the first line where it differs.
 
-The check once limited a mark to three characters. That limit protected a column that stays narrow, so that the
-table keeps the reading column's width on a laptop. A count of letters cannot tell whether a column stays narrow, so
-the check no longer counts them: a branch that changes a mark shows the table in pictures at a laptop's width and a
-phone's, in light and dark, and those pictures hold it (reply 21 to session 41).
-
 **What no check holds.** Whether a cell is still true: only a person who reads the tool's documentation
 can tell. At release, `node scripts/gen-comparison.mjs --stale --links` lists each cell read more than 90
 days ago, and each source address that no longer loads (it fetches each one, so it needs the network; without
 `--links` it lists the old cells alone). A
 cell's age never fails a test (reply 14 to session 41): a branch that changes nothing never turns red
 because time passed. The release audit's documentation step runs it (`notes/audits/release-audits.md`).
+
+Nor does a check hold that each column stays narrow, so that the table keeps the reading column's width on a laptop:
+no count of a mark's letters can tell that. A branch that changes a mark shows the table in pictures at a laptop's
+width and a phone's, in light and dark, and those pictures hold it (reply 21 to session 41).
 
 **Where the page sits.** It is the first item of the "About" menu, before "What Works Today". The home
 page links it in one sentence, at the end of "What Enscribe does differently"; the README's marked part
