@@ -1459,10 +1459,10 @@ function theReviewOfBooks() {
   check('2. a subtitle written in a chapter\'s own title stops the export, as one written after it does', () => {
     refused(BOOK('<chapter | Origins <subtitle | Where it began>>\n\nC.'), 'latex', /<subtitle> written in a <chapter>'s own title/);
   });
-  check('3. LaTeX: a counter shows its chapter\'s number only where the chapter has one; only the render\'s scoped counters start again in each chapter', () => {
+  check('3. LaTeX: a counter shows its chapter\'s number only where the chapter has one; every counter starts again in each chapter, as the render counts every kind (#560)', () => {
     const pre = JSON.stringify(exportOf(BOOK('<config number-sections=true number-theorems=true />\n\n<preface | P>\n\n<theorem | Early.>\n\n<chapter | One>\n\n<remark +numbered | R.>\n\n<theorem | A.>'), 'probe.emd', 'latex').tree.meta['header-includes']);
     assert.ok(pre.includes('\\\\newtheorem{theorem}{Theorem}[chapter]'), pre);
-    assert.ok(pre.includes('\\\\newtheorem{remark}{Remark}') && !pre.includes('{Remark}[chapter]'), pre);
+    assert.ok(pre.includes('\\\\newtheorem{remark}{Remark}[chapter]'), pre);
     assert.ok(pre.includes('\\\\renewcommand{\\\\thetheorem}{\\\\ifnum\\\\value{chapter}>0 \\\\thechapter.\\\\fi\\\\arabic{theorem}}'), pre);
     assert.ok(pre.includes('\\\\renewcommand{\\\\theremark}{\\\\ifnum\\\\value{chapter}>0 \\\\thechapter.\\\\fi\\\\arabic{remark}}'), pre);
   });

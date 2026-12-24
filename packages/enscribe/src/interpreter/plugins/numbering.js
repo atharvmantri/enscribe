@@ -110,9 +110,9 @@ export const NUMBERED_TAGNAMES = new Map([
   // #115: <minipage> joins the frameable class with its OWN 'minipage' counter
   // ("Minipage N", config key number-minipages, xref-prefix mp) — not the figure
   // counter (Ariel's ruling: a sealed sub-document is distinct from a figure and
-  // must not consume document figure numbers). Like 'box', it is NOT in
-  // SCOPED_COUNTER_TYPES, so it counts flat
-  // (globally) even in books. The minipage node's OWN label is what numbers
+  // must not consume document figure numbers). Like 'box', it counts as every
+  // counted kind does: within its chapter in a book numbered by chapter (#560).
+  // The minipage node's OWN label is what numbers
   // here; its sealed body is opaque (raw source) so the discover walk never
   // descends into it — body floats never reach this counter.
   ['minipage', 'minipage'],
@@ -135,17 +135,6 @@ export const CONFIG_KEY = Object.freeze({
 // SECTION_TAGNAMES (the three section depths, registered for cross-reference
 // lookup — AUD-09) is the single source of truth in lib/section-kinds.js.
 
-// Phase 4 slice 4a (2026-05-29): tagnames whose registry-type counters
-// start again at each numbered top-level part (bookPartNumbers, #560) when
-// counter-reset-scope is 'chapter' (book default). Section-level reset adds
-// outermost <section> boundaries when scope is 'section'. The set defines
-// WHICH counter types respect the scope; types not in this set count through
-// the whole document (today: box, minipage, remark, proof — how they should
-// count in a book is open in #560).
-export const SCOPED_COUNTER_TYPES = new Set([
-  'equation', 'figure', 'table',
-  'theorem', 'definition', 'example',
-]);
 
 // Phase 5 slice (book-side bugfixes, 2026-05-28): only BODY book-parts
 // (chapter, part, introduction, conclusion, other — the default region)
@@ -453,14 +442,14 @@ export function fillNumbering(file) {
     }
   }
 
-  // Group pending entries by registry type, then by scope-key. Only
-  // scoped-counter types get renumbered; other types (sections, etc.)
-  // keep their global numbering.
+  // Group pending entries by registry type, then by scope-key: every counted
+  // kind starts again where the scope says, a box, a remark, a proof and a
+  // minipage as a figure does (#560; Ariel, 2026-12-24: "Everything the same").
+  // Only the counted kinds are pending; sections and the like are not.
   const groups = new Map(); // `${type}|${chapter}|${section}` → entries[]
   for (const p of pending) {
     if (!p.entry.numbered) continue;
     const type = p.entry.type;
-    if (!SCOPED_COUNTER_TYPES.has(type)) continue;
     const sc = p.entry.data?.scope ?? { chapter: 0, section: 0 };
     const scopeKey = scope === 'chapter'
       ? `${type}|${sc.chapter}`
