@@ -2066,7 +2066,7 @@ function withProjectMetadata(tree, inputPath, { fromFormat, folder, own, limits,
   }
   if (Object.keys(project.metadata).length === 0) return;
   const file = join(own, 'project-metadata.qmd');
-  writeFileSync(file, `---\n${yaml.dump(project.metadata)}---\n`);
+  writeFileGuarded(file, `---\n${yaml.dump(project.metadata)}---\n`);   // a temporary file of the call's: through the guarded writer (#918)
   const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', '--', file], { cwd: folder, limits });
   if (run.error?.code === 'ENOENT') throw new PandocMissingError();
   const end = endingOf(run);
