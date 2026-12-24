@@ -18,7 +18,7 @@
 // (shell / fetch / asset seam, and the unbuilt single-file mode) is specced in
 // `notes/specs/delivery-modes.md`.
 
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync, statSync } from 'node:fs';
 import { dirname, basename, join, resolve, extname } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, collectDslNames, SINGLE_FILE_ASSETS } from '@enscribejs/enscribe';
@@ -60,7 +60,7 @@ export const SHELL_ASSET_SPECS = {
  * @returns {string[]} the copied filenames.
  */
 export function copyShellAssets(destDir, only) {
-  mkdirSync(destDir, { recursive: true });
+  mkdirGuarded(destDir);
   const names = only ?? Object.keys(SHELL_ASSET_SPECS);
   for (const name of names) {
     // #413 C3: a shipped asset (esp. the ~3 MB engine bundle) is a tsup build artifact, absent on a
@@ -231,7 +231,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
   const copyInto = (srcPath, name) => {
     const dest = join(out, name);
     if (resolve(srcPath) !== dest) {
-      mkdirSync(dirname(dest), { recursive: true });   // a website page may sit in a subdir (sources/…); flat for book/article (no-op)
+      mkdirGuarded(dirname(dest));   // a website page may sit in a subdir (sources/…); flat for book/article (no-op)
       copyFileGuarded(srcPath, dest);   // #413 no-stack sweep: clean CliError on a copy failure, not a raw stack
     }
   };

@@ -7,10 +7,12 @@
 // generalizes emit()'s C1 write-guard (cli.js) to the sibling raw writes the audit found: the
 // jats-package XML, the website pages + their asset copies, the separate-pages book pages, and the
 // live-shell write. A greppable source guard (test/no-stack.test.js) forbids a bare writeFileSync /
-// copyFileSync / cpSync from reappearing outside this module, keeping the "no CLI path leaks a stack"
-// invariant honest as new write sites are added.
+// copyFileSync / cpSync / mkdirSync from reappearing outside this module, keeping the "no CLI path leaks a stack"
+// invariant honest as new write sites are added. The importer's temporary files for Pandoc (pandoc-import.js,
+// latex-source.js) are written here too, so that a TMPDIR that is not there or a full disk is a refusal, not
+// called a fault inside Enscribe (#918).
 
-import { writeFileSync, copyFileSync, mkdirSync, readdirSync, statSync, realpathSync, existsSync } from 'node:fs';
+import { writeFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, statSync, realpathSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CliError } from './cli-error.js';
 import { readFailureReason, FOLDER_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
@@ -92,4 +94,11 @@ function copyInto(src, dest, inside, above, notCopied) {
 export function mkdirGuarded(path, opts = { recursive: true }) {
   try { mkdirSync(path, opts); }
   catch (e) { throw fsCliError('create directory', path, e); }
+}
+
+/** mkdtempSync, but an fs failure becomes a clean CliError naming the folder it could not make: the folder a call to
+ *  Pandoc works in, under the system's temporary folder (TMPDIR). Returns the folder's path. (#918) */
+export function mkdtempGuarded(prefix) {
+  try { return mkdtempSync(prefix); }
+  catch (e) { throw fsCliError('create directory', `${prefix}XXXXXX`, e); }
 }

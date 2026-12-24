@@ -275,6 +275,11 @@ and the date. The commit log is the record of every change.
 - An error inside Enscribe that the command did not expect is said in one line, such as
   `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. Before, a page of program detail
   (a stack trace) followed it.
+- When a command cannot go on, it says why in one line, such as
+  `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. When the cause is a fault inside
+  Enscribe, a second line says so and asks for a report at the project's issue tracker. With `ENSCRIBE_STACK=1` the
+  command also prints where the error happened (a stack trace). Before, a page of program detail followed an error
+  the command did not expect, and nothing said whether it was the author's mistake or a fault.
 - When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
   quietly. Before, it ended with a page of program detail about a broken pipe.
 - Importing an R Markdown file reads more of bookdown's forms. A theorem, lemma, corollary, proposition, definition or
