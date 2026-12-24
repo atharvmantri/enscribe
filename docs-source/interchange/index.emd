@@ -1874,7 +1874,7 @@ Enscribe reads a LaTeX paper through Pandoc. Pandoc carries out the commands and
 <li> A LaTeX paper comes in only as far as Pandoc can read it: commands from packages Pandoc does not know are left out with a warning, and fine typesetting is lost.
 <li> LaTeX numbers each row of an aligned display, but Enscribe gives the whole display one number, so later equation numbers differ from the author's PDF.
 <li> A LaTeX file written to make Pandoc warn many thousands of times can make the import list every warning and use gigabytes of memory, though no real paper is known to.
-<li> Exported to LaTeX, characters such as ↔, ≡ or ∎ stop pdfLaTeX, and XeLaTeX or LuaLaTeX print a blank in their place.
+<li> Exported to LaTeX, some symbols, such as a two-headed arrow, the sign for identical or the box that ends a proof, stop pdfLaTeX, and XeLaTeX or LuaLaTeX print a blank in their place.
 <li> A LaTeX paper's citation style, named with <`\bibliographystyle`>, is not read, so its citations take Enscribe's default style, and the import warns that the line was left out.
 <li> A list of references with its own heading, such as "Works cited", comes back headed "References" after it is exported to LaTeX and imported again.
 <li> A code listing in a LaTeX file that Enscribe or Pandoc wrote comes in as one line of italic text, with its line breaks gone.

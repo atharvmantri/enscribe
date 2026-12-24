@@ -167,7 +167,7 @@
   },
   {
    "issue": 663,
-   "line": "Exported to LaTeX, characters such as ↔, ≡ or ∎ stop pdfLaTeX, and XeLaTeX or LuaLaTeX print a blank in their place."
+   "line": "Exported to LaTeX, some symbols, such as a two-headed arrow, the sign for identical or the box that ends a proof, stop pdfLaTeX, and XeLaTeX or LuaLaTeX print a blank in their place."
   },
   {
    "issue": 678,
