@@ -327,7 +327,7 @@ export async function run() {
   // ── 11. A source that yields nothing is named on both channels (L6) ──
   withDir({ 'empty.bib': '', 'blank.bib': '  \n\n', 'prose.bib': 'This is not BibTeX.\nJust prose.\n' }, (dir) => {
     const cases = [
-      ['<library src=nope.bib />', /^could not load library source "nope\.bib": no such file or directory$/],   // #713: no code, no path
+      ['<library src=nope.bib />', /^could not load library source "nope\.bib": file not found$/],   // #713: no code, no path
       ['<library src=empty.bib />', /^could not load library source "empty\.bib": loaded source was empty$/],
       ['<library src=blank.bib />', /^could not load library source "blank\.bib": loaded source was empty$/],
       ['<library src=prose.bib />', /^could not load library source "prose\.bib": parse failed: This format is not supported or recognized$/],
