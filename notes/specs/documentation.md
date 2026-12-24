@@ -456,6 +456,21 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
     Markdown form (the Registers lists' "Markdown:", the eHTML vocabulary's "Produced by", the Authoring Guide's
     "Compiles to") from the rows of `core/markdown-forms.js` (#817; `idioms.md`, "The rows"). A spec points to the page or the module instead of copying
     the list, and the freshness guard holds the page.
+    Each element's section in the eHTML Vocabulary says how the element is written in HTML, in a paragraph "In HTML",
+    read from its vocabulary entry (`packages/ehtml/SPEC.md`, "The name an author writes in HTML" and "What an attribute
+    or a tag's words hold in HTML"; `ehtml-spelling.md`, "A document" and "What a tag carries"; #933), one fact a
+    sentence. An element with no HTML name is one Enscribe makes and no author writes, and says so. Any other gives its
+    tag, `html_name` (`<emd-fig>`), and says: its second name, `html_name_whole`, and where it is written; that Enscribe
+    makes what it holds, for an element an author places and Enscribe fills (`authoring: generated`); that its flags and
+    settings are attributes of the same names, and how a flag that is off is written (`numbered="false"`); that the
+    document's root tag says `<meta>`'s `type`, naming the roots the reader knows; that each setting the engine calls
+    content (`role: content` with `lifts_to_child`: a caption, a title, a name) is a child tag, naming it; the attribute
+    the shorthand's bare word is, the `name` of its entry in `positional`; the attribute a reference's key is,
+    `html_key`; for `html_words: arguments`, that its citation items are the tag's words; and, for each kind in
+    `shorthand_expansions` that sets one setting (`book-part type="chapter"`), its tag, `html_name` (`<emd-chapter>`),
+    or, for a kind with none, how it is written. The test `packages/cli/test/ehtml-book-names.test.js` holds the
+    paragraph to the entry, and each claim to the reader of HTML documents, which must read it back as the shorthand's.
+    Its examples stay in the shorthand until the writer of eHTML exists (#937).
 
 11. **An element's entry can be referred to from another page.** Each element's section in the
     Enscribe Shorthand Vocabulary carries the colon id `sec:sh-<element>`, the form a cross-page

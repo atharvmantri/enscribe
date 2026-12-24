@@ -15,6 +15,8 @@ The document’s skeleton — containers, regions, sections, the website page-se
 
 Produced by: canonical <`<article>`>.
 
+In HTML: <`<emd-article>`>. Its settings are attributes of the same names.
+
 <## Examples ##>
 
 <``` #code:eh-article-1 enscribe |
@@ -106,6 +108,8 @@ article. \<article-front\> is omitted because there's no metadata.>
 
 Produced by: canonical <`<article-back>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-article-body | <`<article-body>`> #>
 
 <## Specification ##>
@@ -116,6 +120,8 @@ Produced by: canonical <`<article-back>`>.
 
 Produced by: canonical <`<article-body>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-article-front | <`<article-front>`> #>
 
 <## Specification ##>
@@ -125,6 +131,8 @@ Produced by: canonical <`<article-body>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<article-front>`>.
+
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book | <`<book>`> #>
 
@@ -140,6 +148,8 @@ Produced by: canonical <`<article-front>`>.
 </table>
 
 Produced by: canonical <`<book>`>.
+
+In HTML: <`<emd-book>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -195,6 +205,8 @@ Content.
 
 Produced by: canonical <`<book-back>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-book-body | <`<book-body>`> #>
 
 <## Specification ##>
@@ -205,6 +217,8 @@ Produced by: canonical <`<book-back>`>.
 
 Produced by: canonical <`<book-body>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-book-front | <`<book-front>`> #>
 
 <## Specification ##>
@@ -214,6 +228,8 @@ Produced by: canonical <`<book-body>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<book-front>`>.
+
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book-part | <`<book-part>`> #>
 
@@ -232,6 +248,8 @@ Produced by: canonical <`<book-front>`>.
 </table>
 
 Produced by: canonical <`<book-part>`>.
+
+In HTML: <`<emd-book-part>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`listed="false"`>. Its kinds have tags of their own: <`<emd-chapter>`>, <`<emd-part>`>, <`<emd-appendix>`>, <`<emd-preface>`>, <`<emd-foreword>`>, <`<emd-introduction>`>, <`<emd-conclusion>`>, <`<emd-dedication>`>, <`<emd-afterword>`>, <`<emd-colophon>`>. <`<emd-chapter>`> means the same as <`<emd-book-part type="chapter">`>. The kind <`glossary`> has no tag of its own: it is written <`<emd-book-part type="glossary">`>.
 
 <## Examples ##>
 
@@ -295,6 +313,8 @@ title, and with number-sections on, its number is its heading.>
 
 Produced by: canonical <`<hr>`>.
 
+In HTML: <`<hr>`>. Its settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-hr-1 language=enscribe>
@@ -343,6 +363,8 @@ Produced by: canonical <`<hr>`>.
 
 Produced by: canonical <`<item>`>.
 
+In HTML: <`<emd-item>`>. Its settings are attributes of the same names.
+
 <# #eh-nav | <`<nav>`> #>
 
 <## Specification ##>
@@ -352,6 +374,8 @@ Produced by: canonical <`<item>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<nav>`>.
+
+In HTML: <`<emd-nav>`>.
 
 <# #eh-nav-group | <`<nav-group>`> #>
 
@@ -366,6 +390,8 @@ Produced by: canonical <`<nav>`>.
 </table>
 
 Produced by: canonical <`<nav-group>`>.
+
+In HTML: <`<emd-nav-group>`>. Its settings are attributes of the same names.
 
 <# #eh-section | <`<section>`> #>
 
@@ -383,6 +409,8 @@ Produced by: canonical <`<nav-group>`>.
 </table>
 
 Produced by: canonical <`<section>`>; markdown <`# A heading`>.
+
+In HTML: <`<emd-section>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`listed="false"`>.
 
 <## Examples ##>
 
@@ -447,6 +475,8 @@ Sub-section content.
 
 Produced by: canonical <`<sub-section>`>; markdown <`## A smaller heading`>.
 
+In HTML: <`<emd-sub-section>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`listed="false"`>.
+
 <## Examples ##>
 
 <``` #code:eh-sub-section-1 enscribe |
@@ -499,6 +529,8 @@ Sub-section content.
 </table>
 
 Produced by: canonical <`<sub-sub-section>`>; markdown <`### A third heading`>.
+
+In HTML: <`<emd-sub-sub-section>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`listed="false"`>.
 
 <## Examples ##>
 
