@@ -262,10 +262,11 @@ leading comma or space. The label's number (`p.` or `pp.`) is the style engine's
 made from the value it is handed.
 
 **A prefix and a suffix are words of the sentence.** On the page they get the typography
-the rest of the text gets: `--` is an en dash, `---` an em dash, `...` an ellipsis, and a
-straight quote curls (`<cite compare @smith2023, and 7--9 there>` shows "and 7–9 there"),
-as Pandoc's reading of them does (#492). This holds for `prefix=` and `suffix=` too. The
-source keeps what the author typed.
+the rest of the text gets for its dashes and dots: `--` is an en dash, `---` an em dash and
+`...` an ellipsis (`<cite compare @smith2023, and 7--9 there>` shows "and 7–9 there"), as
+Pandoc's reading of them does (#492). Their quotes and apostrophes are the style's: it curls
+them, in the form the document's language uses, as it always has. This holds for `prefix=`
+and `suffix=` too. The source keeps what the author typed.
 
 **Locator vocabulary (v1)** — the recognized locator terms and the CSL label each maps to:
 

@@ -2196,10 +2196,13 @@ Visible in the rendered output. Authors see unresolved cross-references immediat
 The citation HTML from citation-js is emitted as a raw node to preserve any
 markup citation-js produces (e.g., `<i>` for journal names). The typography step
 (`smart-typography.js`) does not enter a raw node, so an item's prefix and suffix,
-the author's words, are given the page's typography before the style engine is
-handed them: the resolver (`cite-resolution.js`, where it builds each citeproc
-item) applies the same rule, `educateProse` (`cite.md`, "A prefix and a suffix are
-words of the sentence"; #492). The reader (`cite-items.js`) keeps them as typed.
+the author's words, are given the page's dashes, arrows and ellipsis before the
+style engine is handed them: the resolver (`cite-resolution.js`, where it builds
+each citeproc item) applies that part of the rule, `educatePunctuation`, which the
+typography step's own rule begins with (`cite.md`, "A prefix and a suffix are words
+of the sentence"; #492). Their quotes are left to the style engine, which curls
+them for the document's language. The reader (`cite-items.js`) keeps them as
+typed.
 
 **`citeErrorHandler`** (`__cite-error` → missing citation key):
 ```html
