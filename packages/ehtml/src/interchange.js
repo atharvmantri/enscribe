@@ -51848,6 +51848,406 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "bookdown-theorem",
+          "from": "Div.theorem",
+          "example": "::: {.theorem #pyth name=\"Pythagoras\"}\nFor a right triangle, the squares of the sides add up.\n:::",
+          "disposition": "maps",
+          "to": "theorem[id][name]",
+          "note": "bookdown's block, and its older chunk, which the reader writes as the block (`fence_theorems()`): its id the label bookdown refers to it by (`thm:pyth`, renamed by the element it names), its name `name=`. bookdown numbers theorems by chapter or section; Enscribe counts theorem, lemma, corollary and proposition in one series (#528).",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "theorem",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "theorem",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-lemma",
+          "from": "Div.lemma",
+          "example": "::: {.lemma #helper name=\"A helper\"}\nEvery step is small.\n:::",
+          "disposition": "maps",
+          "to": "lemma[id][name]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "lemma",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "lemma",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-corollary",
+          "from": "Div.corollary",
+          "example": "::: {.corollary #next name=\"Next\"}\nThe last step is small too.\n:::",
+          "disposition": "maps",
+          "to": "corollary[id][name]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "corollary",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "corollary",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-proposition",
+          "from": "Div.proposition",
+          "example": "::: {.proposition #half name=\"Half\"}\nHalf of two is one.\n:::",
+          "disposition": "maps",
+          "to": "proposition[id][name]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proposition",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proposition",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-definition",
+          "from": "Div.definition",
+          "example": "::: {.definition #cup name=\"A cup\"}\nA cup holds coffee.\n:::",
+          "disposition": "maps",
+          "to": "definition[id][name]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "definition",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "definition",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-example",
+          "from": "Div.example",
+          "example": "::: {.example #mug name=\"A mug\"}\nA mug is a cup.\n:::",
+          "disposition": "maps",
+          "to": "example[id][name]",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "example",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "example",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "present",
+                },
+                {
+                  "name": "name",
+                  "op": "present",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "bookdown-theorem-attributes",
+          "from": "Div.theorem",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.theorem #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "theorem",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "theorem",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "theorem",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-lemma-attributes",
+          "from": "Div.lemma",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.lemma #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "lemma",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "lemma",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "lemma",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-corollary-attributes",
+          "from": "Div.corollary",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.corollary #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "corollary",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "corollary",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "corollary",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-proposition-attributes",
+          "from": "Div.proposition",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.proposition #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "proposition",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "proposition",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "proposition",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-definition-attributes",
+          "from": "Div.definition",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.definition #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "definition",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "definition",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "definition",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-example-attributes",
+          "from": "Div.example",
+          "variant": "with classes or attributes other than its own and `name=`",
+          "example": "::: {.example #a .column-margin}\nA statement in the margin.\n:::",
+          "disposition": "degrades",
+          "to": "example",
+          "message": "A statement's classes and attributes other than its title are not kept.",
+          "limit": "language",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "example",
+              ],
+              "attrs": [],
+            },
+            "to": {
+              "name": "example",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-conjecture",
+          "from": "Div.conjecture",
+          "example": "::: {.conjecture #guess}\nEvery cup cools.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "word": "Conjecture",
+          "message": "A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.",
+          "limit": "language",
+          "note": "Its text is headed by its word and its name in bold, with no number. The word is bookdown's English word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "conjecture",
+              ],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-exercise",
+          "from": "Div.exercise",
+          "example": "::: {.exercise #try}\nEvery cup cools.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "word": "Exercise",
+          "message": "A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.",
+          "limit": "language",
+          "note": "Its text is headed by its word and its name in bold, with no number. The word is bookdown's English word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "exercise",
+              ],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "bookdown-hypothesis",
+          "from": "Div.hypothesis",
+          "example": "::: {.hypothesis #warm}\nEvery cup cools.\n:::",
+          "disposition": "degrades",
+          "to": "text",
+          "word": "Hypothesis",
+          "message": "A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing.",
+          "limit": "language",
+          "note": "Its text is headed by its word and its name in bold, with no number. The word is bookdown's English word.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "Div",
+              "classes": [
+                "hypothesis",
+              ],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "output-number-sections",
           "from": "Meta[key=output]",
           "frame": "meta",

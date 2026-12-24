@@ -128,6 +128,16 @@ A formula, code and data keep their words exactly. Inside them, write <`<`> as <
 
 A table's rows are HTML's own table, inside <`<emd-table>`>, after its caption.
 
+<# A paragraph that holds a block #>
+
+A note's words can hold paragraphs or a list. A browser, though, ends a <`<p>`> where a paragraph, a list, a quote or a table starts inside it, even inside a note: the note loses its words, and they stand in the text. So a paragraph whose note holds a block is written <`<emd-p>`>, Enscribe's name for the same paragraph:
+
+<``` html |
+<emd-p>We waited.<emd-note><p>Ten minutes is enough.</p><p>Less for green tea.</p></emd-note> Then we poured.</emd-p>
+```>
+
+An <`<emd-p>`> looks like a <`<p>`>. A note of one paragraph needs no <`<emd-p>`>: write its words with no <`<p>`>, as in <`<p>We waited.<emd-note>Ten minutes is enough.</emd-note></p>`>. When a browser has cut a <`<p>`> short, <`enscribe build`> says so at the note's line and names <`<emd-p>`>. When a closing tag is missing, it says that instead.
+
 <# Sections #>
 
 A section is <`<emd-section>`>, with its title first. A part of a section is <`<emd-sub-section>`>. Enscribe ends a section where the next one starts, so write the next section after the end tag of the one before. Words written after a section's end tag, and before the next section, join the section before them, and Enscribe says so.
@@ -160,8 +170,7 @@ Some things a document in the shorthand can hold are not read from HTML yet:
 <list>
 <li> a minipage: Enscribe shows its words as you typed them, and says so;
 <li> a list, which Enscribe keeps as HTML's own list;
-<li> an Enscribe tag inside a table's cell;
-<li> a paragraph that holds a block, such as a long note.
+<li> an Enscribe tag inside a table's cell.
 </list>
 
 A book written in HTML builds as a book written in the shorthand does: <`enscribe build`> writes its pages, not a built file. <a what-works | What Works Today> lists what works now.

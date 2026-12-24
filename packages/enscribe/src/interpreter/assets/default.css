@@ -419,11 +419,16 @@ article-body > section:first-child {
 
 /* ─── Prose ─────────────────────────────────────────────────────────────────── */
 
-p {
+/* A paragraph, and a paragraph written with its whole name, <emd-p>, which keeps a note's blocks inside it
+ * (packages/ehtml/SPEC.md, `html_name_whole`): the same box in every place. */
+p,
+emd-p {
+  display: block;
   margin: 0 0 var(--enscribe-space-4);
 }
 
-p:last-child {
+p:last-child,
+emd-p:last-child {
   margin-bottom: 0;
 }
 
@@ -443,11 +448,13 @@ blockquote {
   font-style: italic;
 }
 
-blockquote p {
+blockquote p,
+blockquote emd-p {
   margin-bottom: var(--enscribe-space-2);
 }
 
-blockquote p:last-child {
+blockquote p:last-child,
+blockquote emd-p:last-child {
   margin-bottom: 0;
 }
 
