@@ -1783,6 +1783,18 @@ export:
     to: list[list-type=bullet]
     back: list
     round-trip: maps
+  - id: li
+    from: li
+    example: |-
+      <list>
+      <li> alpha
+      <li | bravo>
+      </list>
+    disposition: maps
+    to: list-item
+    back: li
+    round-trip: maps
+    note: An item of its list, begun by a marker or written with a bar.
   - id: list-ordered
     from: list[ordered=true]
     example: |-
@@ -1846,17 +1858,6 @@ export:
     to: list
     back: list
     round-trip: maps
-  - id: list-task
-    from: list
-    variant: a task list
-    example: |-
-      - [ ] alpha open
-      - [x] bravo done
-    disposition: degrades
-    to: list[list-type=bullet]
-    message: The boxes of a task list are not written.
-    back: list
-    round-trip: degrades
   - id: list-item-paragraphs
     from: list
     variant: an item holding two paragraphs

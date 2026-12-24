@@ -54,7 +54,7 @@ export function run() {
     const l = flagsOnce('A <b | <list>\n<li> x\n<li> y\n</list>> b.\n', 'bold holding a <list>');
     assert.ok(l.html.includes(`<b>${mark('b', 'holds a list, which it may not hold')}<ul>`), `a mark stands before a list — ${l.html}`);
     assert.ok(l.html.includes('<li>x</li>') && l.html.includes('<li>y</li>'), 'the list still renders');
-    console.log('PASS: content-model — an italic holding a list, and a bold holding a <list> (lowered first), are flagged');
+    console.log('PASS: content-model — an italic holding a list, and a bold holding a <list> (one tag in both spellings), are flagged');
   }
   {
     const r = flagsOnce('A <b | <sub-section | x>> b.\n', 'bold holding a heading on one line');

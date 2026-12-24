@@ -30,18 +30,23 @@ enscribe_attributes:
         The number of an ordered list's first item. HTML's own attribute on <ol>.
     marker:
       maps_to: style
+      values: [none, disc, circle, square, decimal, decimal-leading-zero, lower-alpha, lower-latin, upper-alpha, upper-latin, lower-roman, upper-roman, lower-greek]
       notes: |
         The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on
-        any list, written as the list's style="list-style-type: …". A marker HTML's type can say (1, a, A, i, I) is written type
-        in a document written in HTML (notes/specs/ehtml-spelling.md).
+        any list, written as the list's style="list-style-type: …". A value outside these is said, and
+        the list keeps the browser's own marker. A marker HTML's type can say (1, a, A, i, I) is written
+        type in a document written in HTML (notes/specs/ehtml-spelling.md).
 content:
   shape:
     contains: [block]
   becomes: children
   notes: |
-    The list's items, each begun by a marker: `<li>`, the `<->` and `<*>` signs, or Markdown's
-    `-` and `*`. An item holds what follows its marker, up to the next marker, a nested <list>,
-    or </list> (notes/specs/lists.md). The marker is a sign the parser reads, not a tag.
+    The list's items, each an <li>, begun by a marker: `<li>`, the `<->` and `<*>` signs, or
+    Markdown's `-` and `*`, or written `<li | …>`. An item holds what follows its marker, up to
+    the next item's start or </list>, a nested <list> included (notes/specs/lists.md). The gate makes every
+    spelling one shape: the <list> holds only <li> tags.
+interpreter_strategy: handler
+handler_module: ./handlers/list.js
 html_counterparts:
   ul: { what: a list, write: "<list><li> …</list>" }
   ol: { what: a numbered list, write: "<list ordered><li> …</list>" }
@@ -79,6 +84,6 @@ shorthand_examples:
 # list
 
 A list of items: `<list>`, or `<list ordered>` for a numbered one. Each item is begun by a marker. The
-list step turns a `<list>` into Markdown's list, so a list written with `<list>`, with the signs or
-with Markdown's `-` is one list (`notes/specs/lists.md`). In HTML, a list is `<ul>`, or `<ol>` when it
+gate makes every spelling one shape, a `<list>` holding an `<li>` for each item, so a list written with
+`<list>`, with the signs or with Markdown's `-` is one list (`notes/specs/lists.md`). In HTML, a list is `<ul>`, or `<ol>` when it
 is ordered, with an `<li>` for each item (`notes/specs/ehtml-spelling.md`).

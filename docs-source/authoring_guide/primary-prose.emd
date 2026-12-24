@@ -1,8 +1,29 @@
 The running text: the paragraph and the list.
 
+<# #ag-li | <`<li>`> #>
+
+Compiles to eHTML <`<li>`>.
+
+<``` #code:ag-li-1 enscribe |
+<list>
+<li> green
+<li | black>
+</list>
+```>
+
+<minipage #mp:ag-li-1 -numbered>
+<list>
+<li> green
+<li | black>
+</list>
+</minipage>
+
+<i | Two items: one begun by its marker, one written with its words after a bar. Markdown's
+<`- green`> makes the same item.>
+
 <# #ag-list | <`<list>`> #>
 
-Compiles to eHTML <`<ul>`>.
+Compiles to eHTML <`<ul>`>; markdown <`- one`>, <`* one`> or <`+ one`>, an item on each line.
 
 <``` #code:ag-list-1 enscribe |
 <list>

@@ -90,6 +90,11 @@ and the date. The commit log is the record of every change.
   the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
 - A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
   read. Before, the entry was fetched while the page was made.
+- `@enscribejs/enscribe` no longer exports `enscribeListStructuring`. The gate makes every list the `<list>` tag
+  holding `<li>` tags, and no step lowers it to Markdown's list any more. A script that imported it gets an error.
+- `enscribe lift` and `lower` write a list's flags as `+ordered` and `+reversed`, after its settings:
+  `<list ordered start=3>` is now written `<list start=3 +ordered>`. Before, the flags were written as bare words
+  first.
 - `--pandoc-time`, on `enscribe import` and `enscribe export`, takes a whole number of seconds from 1 to 86400, one
   day, and its message says so. Before, it took any whole number above zero: one of 16 digits or more could be read as
   another number, and one of 21 digits or more could stop the run with the line for a fault inside Enscribe.
@@ -369,6 +374,20 @@ and the date. The commit log is the record of every change.
 - In a document written in HTML, `<emd-svg viewBox="0 0 24 24">` sets the drawing's `viewBox`. Enscribe matches an
   attribute to a setting whatever its capitals, since a browser gives every attribute's name in lower case. Before,
   the drawing lost its `viewBox`, and nothing said so.
+- An item of a list that holds one paragraph shows it bare, and an item that holds more shows each in `<p>`; a blank
+  line between items changes nothing. A list written with `<list>` and `<li>` and the same list written with `-` give
+  one page. Before, a blank line between items, or a nested list in an item written with `<li>`, put every item of
+  the list in `<p>`.
+- `- [ ] to do` is an item whose words are `[ ] to do`, printed as typed. Before, it drew a checkbox.
+- Words before a list's first item are kept, before the list, and the run says so. `<li | words>` in a list is an
+  item. A heading in an item is shown as an ordinary line, with a warning, and the next item stays an item. Before,
+  the words and the `<li | …>` item vanished, and the heading became a section that took in the rest of the list.
+- `<li>` outside a list is shown as it was written, and the run says it stands only in a list. Before, it was shown
+  as `<list-item | >`.
+- A list's id and classes reach its `<ul>` or `<ol>`, and the JATS export's `<list>`. Before, they were dropped.
+- `enscribe lift` and `lower` write a list that stands in a tag's words, a section's title say, as
+  `<list | <li | …>>`, which reads back as the same list. Before, they wrote a marker that the list had no source
+  form, and the list was lost.
 - On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
   wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
   sections took the wide column.

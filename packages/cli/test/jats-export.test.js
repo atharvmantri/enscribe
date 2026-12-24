@@ -1147,8 +1147,8 @@ ${dateXml}
 // ─── #137: <list> construct → JATS <list> ─────────────────────────────────
 //
 // Built through buildEnscribePipeline (the canonical assembly the real CLI export
-// path runs), so enscribeListStructuring runs and `<list>` lowers to a markdown
-// list node, which the exporter emits as <list list-type="bullet|order">.
+// path runs), so the gate makes every list the `<list>` tag holding `<li>` tags
+// (#484), which the exporter emits as <list list-type="bullet|order">.
 {
   const src = [
     '<meta type=article>',
@@ -1178,6 +1178,42 @@ ${dateXml}
   check('doc137: no <ul>/<ol> leak into JATS',
     !jats.includes('<ul>') && !jats.includes('<ol>'));
   validateWithXmllint('doc137-lists', jats);
+}
+
+// ─── #616: a heading in a list's item → a line in the <list-item>, valid JATS ─────
+//
+// The gate groups a list's items before section nesting (#484), so a heading in an item stays in its item, and the
+// content check shows it as an ordinary line; the next item stays an item. JATS writes the line as a paragraph of
+// the item, where the format allows it, and the export is valid.
+{
+  const src = [
+    '<meta type=article>',
+    '<title | A heading in an item>',
+    '</meta>',
+    '',
+    '<list>',
+    '<li> ## A heading',
+    '<li> the second item',
+    '</list>',
+  ].join('\n');
+  const proc = buildEnscribePipeline();
+  const tree = proc.runSync(proc.parse(src));
+  const jats = enscribeToJats(tree);
+  const items = jats.match(/<list-item>[\s\S]*?<\/list-item>/g) ?? [];
+  check('doc616: the list keeps its two items', items.length === 2 && items[1].includes('the second item'));
+  check('doc616: the heading is a line of its item, no section', items[0]?.includes('A heading') && !jats.includes('<sec'));
+  validateWithXmllint('doc616-heading-in-item', jats);
+}
+
+// ─── #484: a tight item's words, a tag among them, are one <p> of its <list-item>; its id is the item's ───────────
+{
+  const src = ['<meta type=article>', '<title | Items>', '</meta>', '', '<list>', '<li #first | Press <kbd | Enter> now.>', '<li> Write to <email | me@example.org> today.', '</list>'].join('\n');
+  const proc = buildEnscribePipeline();
+  const jats = enscribeToJats(proc.runSync(proc.parse(src)));
+  const items = jats.match(/<list-item[^>]*>[\s\S]*?<\/list-item>/g) ?? [];
+  check('doc484: each tight item is one <p>, its tags inside it', items.length === 2 && items.every((it) => (it.match(/<p>/g) ?? []).length === 1));
+  check('doc484: an item keeps its id', /<list-item id="first">/.test(jats));
+  validateWithXmllint('doc484-tight-items', jats);
 }
 
 // ─── #100: article appendices → <app-group> / <app> in <back> ───────────────
