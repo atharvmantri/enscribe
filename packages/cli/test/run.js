@@ -57,12 +57,14 @@ import { run_tests as runDiagnosticsTests } from './diagnostics.test.js';
 import { run_tests as runDarkVariantTests } from './dark-variant.test.js';
 import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js';
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
+import { run_tests as runLongCodeBreaksTests } from './long-code-breaks.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
 import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
 import { run_tests as runSignsCheckTests } from './signs-check.test.js';
 import { run_tests as runCodeLanguagesCheckTests } from './code-languages-check.test.js';
 import { run_tests as runRegistersMarkdownTests } from './registers-markdown.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
+import { run_tests as runFaultLineTests } from './fault-line.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runContentsBesideNotesTests } from './contents-beside-notes.test.js';
@@ -79,6 +81,10 @@ import { run_tests as runEditorColoursTests } from './editor-colours.test.js';
 import { run_tests as runCodeBoxColoursTests } from './code-box-colours.test.js';
 import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
 import { run_tests as runXrefNameTests } from './xref-name.test.js';
+
+// ENSCRIBE_STACK=1 makes every failure print its stack (#918): a developer's own setting would change what the
+// tests read on standard error, here and in every command they start, so the suite runs without it.
+delete process.env.ENSCRIBE_STACK;
 
 try {
   runCliTests();
@@ -116,6 +122,7 @@ try {
   runFreshEngineTests(); // the browser tests run the engine built from the tree they sit in
   runBuildLiveTests(); // #215: enscribe build --live (the live-folder build helper)
   runNoStackTests(); // #413: no CLI path leaks a stack (source-grep + behavioral)
+  await runFaultLineTests(); // #918: a refusal is one line, and a fault says it is one (ENSCRIBE_STACK=1 shows the stack)
   runQuietTests(); // #738: no package Enscribe loads asks for Node's own punycode; a quiet render prints nothing
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
@@ -143,6 +150,7 @@ try {
   await runHeadingBelowBarTests(); // #782: a heading opened by its address stands below a website's top bar, in a wide window
   await runChangeStaysTests(); // #469: a reader's change stays in the browser tab, and the page says so (Tier 2)
   await runWideTablesTests(); // #703: a wide table keeps to the reading column; still a table; keyboard reaches it (Tier 2)
+  await runLongCodeBreaksTests(); // #705: long code in a sentence breaks at the column's edge on a phone (Tier 2)
   runWebsiteAssetLinksTests(); // #296: a website article links each head asset (KaTeX + fonts) exactly once
   await runLibrarySrcTests(); // #133: async (mocked URL fetch via the render command)
   runLibraryBadEntryTests(); // #539: a .bib with an entry the reader cannot read — render stderr, export-jats ref-list, import

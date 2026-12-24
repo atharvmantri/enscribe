@@ -27,6 +27,7 @@ import { parseCiteInterior, mergeKwargLocators, writeCiteInterior } from '@enscr
 import { unknownTagEcho } from '@enscribejs/enscribe/interpreter/interpret-plugin';
 import { citationForm } from '@enscribejs/enscribe/interpreter/plugins/cite-resolution';
 import { ensureRegistry } from '@enscribejs/enscribe/core/registry';
+import { Refusal } from '@enscribejs/enscribe/core/refusal';
 import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_ASSETS } from '@enscribejs/enscribe/core/file-data-keys';
 import { PANDOC_SIDE, PANDOC_FIELDS, PANDOC_ATTR_KINDS, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tieLine } from './pandoc-import.js';
 import { runArticleFile } from './render-document.js';
@@ -253,7 +254,7 @@ export { CASES as EXPORT_CASES };
 export const exportTableFor = (format) => (format !== 'pandoc' && EXPORT_TABLES[format] ? format : 'pandoc');
 
 /** Thrown for a document the export does not write: the CLI prints its message as one line. */
-export class ExportRefusal extends Error {
+export class ExportRefusal extends Refusal {
   constructor(message) { super(message); this.name = 'ExportRefusal'; }
 }
 

@@ -142,7 +142,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 
 ## RQ-INL — Inline prose
 
-**Predicates:** `RQ-INL-M1`, `RQ-INL-S1`, `RQ-INL-S2`, `RQ-INL-M2`
+**Predicates:** `RQ-INL-M1`, `RQ-INL-S1`, `RQ-INL-S2`, `RQ-INL-S3`, `RQ-INL-M2`
 
 | element | cell | disposition | covered-by | status |
 |---|---|---|---|---|

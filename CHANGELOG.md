@@ -119,6 +119,9 @@ and the date. The commit log is the record of every change.
 - `enscribe build` reads a document written in HTML with Enscribe's tags (an `.html` file whose root is
   `<emd-article>` or `<emd-book>`) into the same tree as the same document written in `.emd`. In a browser,
   `enscribe.defineElements()` shows such a document as written: numbered, linked, with its notes and references.
+- In a document written in HTML, a paragraph whose note holds paragraphs or a list is written `<emd-p>`, and it looks
+  like a `<p>`. `enscribe build` says where a browser would cut a `<p>` short, and where an Enscribe tag has no
+  closing tag.
 - `enscribe build paper.html` writes the built file of an article written in HTML: the file as written, with
   Enscribe's parts written into its tags, and `default.css` beside it. A browser shows it whole with no JavaScript.
   `--fragment` gives the page the same document written in `.emd` gives.
@@ -174,9 +177,15 @@ and the date. The commit log is the record of every change.
   an empty place on the page and in exports. A tag that runs over three or more lines inside a sentence no longer
   stops the whole document. `lift`, `lower` and the imports keep code and mathematics whole, and what no form can
   hold is marked, with a message that names the place.
+- Code in a sentence that is too long for a line of its own breaks at the edge of the column. Before, on a phone,
+  a long path or address ran past the edge, and the page slid sideways.
 - A value after `=` can begin with `-`, `+` or `@` without quotes, as in `href=-notes.pdf`. Before, the link or the
   picture was lost and nothing was said.
 - A heading written `<# … #>` can hold mathematics, code or another tag in its title. Before, it showed a tag error.
+- The docs site's menu is regrouped into Home, Usage, Import and Export, Try It! and About. Its pages' addresses
+  moved with it, as every website's do: Design is at `about/design/`, and the Authoring Guide, Writing in HTML,
+  Theming and both vocabularies are under `usage/`. Before, most of those pages stood alone in the bar, at the
+  site's top, and the vocabularies under `reference/`.
 - The first line of a Markdown code fence is read like the opening of a code tag: after the language it can take an
   id, classes and settings (```` ```python #code:a ````). Before, only the language was read. Words it cannot read are
   named in the run, and the code still shows. A code block written `` <``` python | `` with its code on the next line
@@ -258,9 +267,11 @@ and the date. The commit log is the record of every change.
 - When a library file that a document names is not there, the run and the page say
   `could not load library source "refs.bib": no such file or directory`. Before, they said Node's error code and the
   file's full path on the author's computer, and a published page showed that path.
-- An error inside Enscribe that the command did not expect is said in one line, such as
-  `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. Before, a page of program detail
-  (a stack trace) followed it.
+- When a command cannot go on, it says why in one line, such as
+  `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. When the cause is a fault inside
+  Enscribe, a second line says so and asks for a report at the project's issue tracker. With `ENSCRIBE_STACK=1` the
+  command also prints where the error happened (a stack trace). Before, a page of program detail followed an error
+  the command did not expect, and nothing said whether it was the author's mistake or a fault.
 - When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
   quietly. Before, it ended with a page of program detail about a broken pipe.
 - Importing an R Markdown file reads more of bookdown's forms. A theorem, lemma, corollary, proposition, definition or
@@ -270,6 +281,12 @@ and the date. The commit log is the record of every change.
   included. The headings after `# (APPENDIX) …` are appendices. Before, each came in as typed, and a reference to it
   showed as missing. A statement written in Quarto's form in an R Markdown file (`::: {#thm-x name="…"}`) now keeps its
   name; before, the name was lost.
+- In a numbered citation style, such as `vancouver`, each citation shows the number of its work in the list of
+  references. The works are numbered in the order the document first cites them. Before, every citation read (1). A
+  citation in a note counts where the note is marked, and a citation in a box counts where the box stands, in the
+  numbers and in the list; before, the box's works came first in the list. In an author-date style such as `apa`,
+  two works of one author and one year read 2020a and 2020b in the citations, as the list already shows them;
+  before, both citations read 2020.
 - Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of each folder's
   `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
