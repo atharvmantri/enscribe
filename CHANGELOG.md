@@ -431,6 +431,9 @@ and the date. The commit log is the record of every change.
   import`, `enscribe import-jats`), now says that the run does not fetch a web address, and what does: every enscribe
   command but import and import-jats, a live page and the engine's renderAsync. Before, the run said that the source
   "needs an async render", or, for a table, that only `enscribe render` and a live page read a web address.
+- A reference to a dataset in a table's cell, such as `<code src="@snip" />`, shows the dataset, as it does in a
+  paragraph. A reference to a dataset that does not exist shows its error there and is reported. Before, the cell
+  showed an empty code element and nothing was reported.
 
 ## 0.5.1 — 2026-12-15
 
