@@ -2205,6 +2205,55 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   holds the two readings together (`quarto-reader.test.js`): a header the reader reads as
   a child and the importer reads otherwise fails it. A stored tree holds the hash of each
   child, as of each included file.
+- **A project's metadata** (#906; ruled 2026-12-23, reply 67). A document of a Quarto
+  project takes the metadata of the project's files, as Quarto does: a document "will
+  automatically inherit the metadata defined at the project level", and "Document level
+  options take priority, followed by directory options and finally project-level options"
+  (<https://quarto.org/docs/projects/quarto-projects.html>). The import, before it maps the
+  tree:
+  1. **Finds the project:** the nearest folder, from the document's own up, that holds
+     `_quarto.yml` (or `_quarto.yaml`), as Quarto looks for it, up to the top of the disk.
+     With none, there is no project, and nothing more is read. It reads that file, then the
+     `_metadata.yml` (or `_metadata.yaml`) of each folder from the project's down to the
+     document's own. Each is read as Quarto reads YAML: JSON's schema, so a date stays the
+     text it is, with Quarto's tag `!expr`, whose value is kept as typed.
+  2. **Leaves out what Quarto keeps from Pandoc:** `project:`, `website:` and `about:`,
+     which Quarto removes before Pandoc reads the metadata, and `metadata-files:` and
+     `metadata-file:`, which name more files (below). It keeps `format:`, whose numbering
+     the import reads as of the document's own (Quarto removes it too, and applies its
+     options itself), and `book:`.
+  3. **Merges them as Quarto does,** in that order, and then the document's own front
+     matter: a map key by key; a list joined with a list, or with a single value, which
+     joins as a list of one, without repeats, the first of two equal items kept; and any
+     other value the later one. Pandoc's `--metadata-file` would let a document's list
+     replace the file's (measured, Pandoc 3.10: a document's `keywords` replaced the
+     file's), where Quarto joins the two. So the importer writes the merged files, as a
+     document of front matter alone, into the call's own folder, never into the author's;
+     Pandoc reads it with the same reader, and what that reading says is said as any
+     message of Pandoc's; and the importer merges what Pandoc gives into the document's
+     metadata itself.
+  4. **Reads a path** (`bibliography`, `csl`) from the folder of the file that names it,
+     where such a file is there, as Quarto does; any other stays as written.
+
+  The run says once which files of the project it does not read, naming each, as the call
+  to Pandoc says what it pasted: a `_quarto.yml.local`, a profile's `_quarto-<name>.yml`
+  (which Quarto reads only while that profile is active), a `_variables.yml` (whose
+  shortcodes it already says), each file a `metadata-files:` or `metadata-file:` entry
+  names, and a project file that is no YAML map. It says nothing of the files it merges:
+  they lose nothing. The line is the call's, so a stored tree does not hold it; a row of
+  the Quarto table, which would, needs files beside a row's example, which the guard's
+  frames do not write.
+
+  **What it does not do yet.** A passage shown only for a value of the metadata
+  (`when-meta`; "A passage written for one output") is decided by the reader on the
+  document's own metadata, before the project's is merged in: a project's `draft: true`
+  does not show a block shown when-meta `draft`. A notebook of a project (`.ipynb`, read
+  by Pandoc's own reader) takes no project metadata.
+
+  A stored tree (the read-back guard's) of such a document holds the hash of each file
+  merged into it, as of an included file, so an edit to the project's file makes it stale,
+  and so does a file of the project added since; the acceptance set reads the markers of
+  each such file.
 - **A passage written for one output** (#825). Quarto shows a block, a span or a code
   block with the class `.content-visible` where its conditions hold, and one with
   `.content-hidden` where they do not; it drops a passage it does not show in its first
@@ -3115,8 +3164,9 @@ translates". As designed on #187 (2026-12-10), and built where the table has the
   the run says so once. The vocabulary has no execution kwargs.
 - **Shortcodes** → kept as written, and reported; those with an Enscribe form are rows
   of their own, later.
-- **Project model** (`_quarto.yml`, multi-file) → the **master-document** system,
-  in a later slice.
+- **Project model** (`_quarto.yml`, multi-file) → a document of a project takes the
+  project's metadata ("The Quarto table", "A project's metadata"; #906); the project's
+  files as one document, the **master-document** system, in a later slice.
 
 A round trip is lossless for the rows that map in both directions, not for arbitrary
 Quarto (IX-Q1). Reading an article needs none of config-as-data, the master document

@@ -19,6 +19,7 @@ import { run_tests as runLatexSourceTests } from './latex-source.test.js';
 import { run_tests as runLatexInMarkdownTests } from './latex-in-markdown.test.js';
 import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
 import { run_tests as runQuartoBlocksTests } from './quarto-blocks.test.js';
+import { run_tests as runQuartoProjectTests } from './quarto-project.test.js';
 import { run_tests as runCellOptionsTests } from './cell-options.test.js';
 import { run_tests as runNumberingImportTests } from './numbering-import.test.js';
 import { run_tests as runMarkdownCaptionsTests } from './markdown-captions.test.js';
@@ -94,6 +95,7 @@ try {
   runLatexSourceTests(); // #744–#747, #671: the reading of a LaTeX file before Pandoc's, and the forms it restates
   runLatexInMarkdownTests(); // #741: LaTeX written in a Quarto, R Markdown or Markdown file
   runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
+  runQuartoProjectTests(); // #906: a Quarto document takes its project's metadata, as Quarto merges it
   runCellOptionsTests(); // #740: a cell labelled by its own options
   runNumberingImportTests(); // #836: no import loses a number its source showed
   runMarkdownCaptionsTests(); // #828: Markdown written in an attribute, read as Quarto reads it

@@ -122,6 +122,9 @@ and the date. The commit log is the record of every change.
 - `enscribe build paper.html` writes the built file of an article written in HTML: the file as written, with
   Enscribe's parts written into its tags, and `default.css` beside it. A browser shows it whole with no JavaScript.
   `--fragment` gives the page the same document written in `.emd` gives.
+- In a document written in HTML, a note's arrow back in the list of notes leads to the note's number in the text, in a
+  browser and in a built file with JavaScript off. Before, it led nowhere. A theme styles that number with an ordinary
+  rule, `sup[data-note-id]`, as on a page made from the shorthand.
 - A document written in HTML loads Enscribe's library with two lines: `dist/default.css` in its head and
   `dist/enscribe-elements.js`, which loads the library and calls `enscribe.defineElements()`. Before, an author copied
   the library and the stylesheet from two folders of the package and wrote the call. The package's `dist/` now holds
@@ -267,6 +270,11 @@ and the date. The commit log is the record of every change.
   included. The headings after `# (APPENDIX) …` are appendices. Before, each came in as typed, and a reference to it
   showed as missing. A statement written in Quarto's form in an R Markdown file (`::: {#thm-x name="…"}`) now keeps its
   name; before, the name was lost.
+- Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of each folder's
+  `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
+  them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
+  and every citation showed the missing-work mark. The import names the project's files it does not read, such as a
+  profile's `_quarto-<name>.yml`.
 
 ## 0.5.1 — 2026-12-15
 

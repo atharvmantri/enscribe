@@ -421,29 +421,6 @@
                 },
                 {
                   "type": "element",
-                  "tagName": "blockquote",
-                  "properties": {},
-                  "children": [
-                    {
-                      "type": "text",
-                      "value": "\n"
-                    }
-                  ],
-                  "position": {
-                    "start": {
-                      "line": 20,
-                      "column": 1,
-                      "offset": 737
-                    },
-                    "end": {
-                      "line": 20,
-                      "column": 2,
-                      "offset": 738
-                    }
-                  }
-                },
-                {
-                  "type": "element",
                   "tagName": "p",
                   "properties": {},
                   "children": [
@@ -452,28 +429,28 @@
                       "value": "An aside demo box:",
                       "position": {
                         "start": {
-                          "line": 22,
+                          "line": 21,
                           "column": 1,
-                          "offset": 740
+                          "offset": 738
                         },
                         "end": {
-                          "line": 22,
+                          "line": 21,
                           "column": 19,
-                          "offset": 758
+                          "offset": 756
                         }
                       }
                     }
                   ],
                   "position": {
                     "start": {
-                      "line": 22,
+                      "line": 21,
                       "column": 1,
-                      "offset": 740
+                      "offset": 738
                     },
                     "end": {
-                      "line": 22,
+                      "line": 21,
                       "column": 19,
-                      "offset": 758
+                      "offset": 756
                     }
                   }
                 },
@@ -496,28 +473,28 @@
                           "value": "An aside demo box:",
                           "position": {
                             "start": {
-                              "line": 24,
+                              "line": 23,
                               "column": 10,
-                              "offset": 769
+                              "offset": 767
                             },
                             "end": {
-                              "line": 24,
+                              "line": 23,
                               "column": 28,
-                              "offset": 787
+                              "offset": 785
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 24,
+                          "line": 23,
                           "column": 10,
-                          "offset": 769
+                          "offset": 767
                         },
                         "end": {
-                          "line": 24,
+                          "line": 23,
                           "column": 28,
-                          "offset": 787
+                          "offset": 785
                         }
                       }
                     },
@@ -543,14 +520,14 @@
                                   "value": "Aside demo heading",
                                   "position": {
                                     "start": {
-                                      "line": 25,
+                                      "line": 24,
                                       "column": 28,
-                                      "offset": 815
+                                      "offset": 813
                                     },
                                     "end": {
-                                      "line": 25,
+                                      "line": 24,
                                       "column": 46,
-                                      "offset": 833
+                                      "offset": 831
                                     }
                                   }
                                 }
@@ -568,57 +545,34 @@
                               "value": "Likewise box content, never a contents entry.",
                               "position": {
                                 "start": {
-                                  "line": 26,
+                                  "line": 25,
                                   "column": 1,
-                                  "offset": 835
+                                  "offset": 833
                                 },
                                 "end": {
-                                  "line": 26,
+                                  "line": 25,
                                   "column": 46,
-                                  "offset": 880
+                                  "offset": 878
                                 }
                               }
                             }
                           ],
                           "position": {
                             "start": {
-                              "line": 26,
+                              "line": 25,
                               "column": 1,
-                              "offset": 835
+                              "offset": 833
                             },
                             "end": {
-                              "line": 26,
+                              "line": 25,
                               "column": 46,
-                              "offset": 880
+                              "offset": 878
                             }
                           }
                         }
                       ]
                     }
                   ]
-                },
-                {
-                  "type": "element",
-                  "tagName": "blockquote",
-                  "properties": {},
-                  "children": [
-                    {
-                      "type": "text",
-                      "value": "\n"
-                    }
-                  ],
-                  "position": {
-                    "start": {
-                      "line": 28,
-                      "column": 1,
-                      "offset": 883
-                    },
-                    "end": {
-                      "line": 28,
-                      "column": 2,
-                      "offset": 884
-                    }
-                  }
                 },
                 {
                   "type": "element",
@@ -642,14 +596,14 @@
                               "value": "A real subsection",
                               "position": {
                                 "start": {
-                                  "line": 30,
+                                  "line": 28,
                                   "column": 26,
-                                  "offset": 911
+                                  "offset": 907
                                 },
                                 "end": {
-                                  "line": 30,
+                                  "line": 28,
                                   "column": 43,
-                                  "offset": 928
+                                  "offset": 924
                                 }
                               }
                             }
@@ -679,28 +633,28 @@
                           "value": "A genuine nested subsection sitting OUTSIDE any box — ordinary section nesting, so\nit still appears in the contents, nested under its parent section.",
                           "position": {
                             "start": {
-                              "line": 32,
+                              "line": 30,
                               "column": 1,
-                              "offset": 931
+                              "offset": 927
                             },
                             "end": {
-                              "line": 33,
+                              "line": 31,
                               "column": 67,
-                              "offset": 1080
+                              "offset": 1076
                             }
                           }
                         }
                       ],
                       "position": {
                         "start": {
-                          "line": 32,
+                          "line": 30,
                           "column": 1,
-                          "offset": 931
+                          "offset": 927
                         },
                         "end": {
-                          "line": 33,
+                          "line": 31,
                           "column": 67,
-                          "offset": 1080
+                          "offset": 1076
                         }
                       }
                     }
@@ -730,14 +684,14 @@
                           "value": "Second real section",
                           "position": {
                             "start": {
-                              "line": 35,
+                              "line": 33,
                               "column": 24,
-                              "offset": 1105
+                              "offset": 1101
                             },
                             "end": {
-                              "line": 35,
+                              "line": 33,
                               "column": 43,
-                              "offset": 1124
+                              "offset": 1120
                             }
                           }
                         }
@@ -767,28 +721,28 @@
                       "value": "A second first-level section, outside any box — it still appears.",
                       "position": {
                         "start": {
-                          "line": 37,
+                          "line": 35,
                           "column": 1,
-                          "offset": 1127
+                          "offset": 1123
                         },
                         "end": {
-                          "line": 37,
+                          "line": 35,
                           "column": 66,
-                          "offset": 1192
+                          "offset": 1188
                         }
                       }
                     }
                   ],
                   "position": {
                     "start": {
-                      "line": 37,
+                      "line": 35,
                       "column": 1,
-                      "offset": 1127
+                      "offset": 1123
                     },
                     "end": {
-                      "line": 37,
+                      "line": 35,
                       "column": 66,
-                      "offset": 1192
+                      "offset": 1188
                     }
                   }
                 }
@@ -806,9 +760,9 @@
       "offset": 0
     },
     "end": {
-      "line": 38,
+      "line": 36,
       "column": 1,
-      "offset": 1193
+      "offset": 1189
     }
   }
 }
