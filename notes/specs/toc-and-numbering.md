@@ -70,6 +70,20 @@ render as a sticky sidebar instead, and the top placement does not apply.
 (Explicit in-body placement via a `<toc>` marker — for an author who wants the contents somewhere other
 than the top — is deferred, not part of this spec.)
 
+**The columns.** Above the breakpoint, a page with a contents sidebar is a grid, and each of its columns has a
+name for what it holds: `contents` (an article's sidebar, or a book's chapter rail), `text`, and, in a book,
+`this-page` (the on-this-page rail). Margin notes add `notes` (`sidenotes.md`, "Beside a contents sidebar"). Each
+part takes its column by its name, never by where it stands in the page's HTML. One rule places every part, and
+each layout only orders the names:
+
+- `toc-location=left`, and a book's cover: contents, text;
+- `toc-location=right`: text, contents;
+- a book's chapter: contents, text, this-page;
+- a book's chapter with `chapter-nav=false`: text, this-page.
+
+A book whose navigation floats (`book-navigation.md`, "Floating placement") is not a grid, and its parts have no
+columns.
+
 ## Per-heading overrides
 
 Two per-heading booleans override the global depths for that heading only. Both are **named in the
