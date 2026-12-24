@@ -1,0 +1,129 @@
+// Every contents sidebar names its columns (notes/specs/toc-and-numbering.md, "Placement", "The columns"): above the
+// breakpoint each part of the page takes its column by what it is, never by where it stands in the page's HTML. In a
+// real browser, for each layout with a contents sidebar, in a wide window (1600 px) and a narrower one (1000 px): the
+// parts stand in the order the spec gives; then the test reverses the parts in the page, and each must keep its
+// column. The layouts with margin notes have their own test (contents-beside-notes). Skipped, by the one rule for a
+// test with no browser (#874; delivery-browser.mjs, browserToUse).
+
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { browserToUse, openBrowser } from './delivery-browser.mjs';
+
+const CLI = join(dirname(fileURLToPath(import.meta.url)), '..', 'bin', 'enscribe.js');
+
+const article = (side) => `<meta type=article>
+<title | Two parts>
+</meta>
+
+<config toc toc-location=${side} />
+
+<# The first part #>
+
+${'These words fill the first part of the page. '.repeat(8)}
+
+<# The second part #>
+
+${'These words fill the second part. '.repeat(10)}
+`;
+
+const book = (config) => `<meta type=book>
+<title | A small book>
+</meta>
+${config}
+<chapter | The first chapter>
+
+${'Words of the first chapter. '.repeat(8)}
+
+<# A section #>
+
+${'Words of its section. '.repeat(8)}
+
+<chapter | The second chapter>
+
+Words of the second chapter.
+`;
+
+// Each source, and the pages of it to look at, with their columns from left to right.
+const SOURCES = {
+  'left.emd': article('left'),
+  'right.emd': article('right'),
+  'book.emd': book(''),
+  'book-noleft.emd': book('\n<config chapter-nav=false />\n'),
+};
+const PAGES = [
+  { page: 'left.html', what: 'toc-location=left', order: ['contents', 'text'] },
+  { page: 'right.html', what: 'toc-location=right', order: ['text', 'contents'] },
+  { page: 'book.html/index.html', what: "a book's cover", order: ['contents', 'text'] },
+  { page: 'book.html/the-first-chapter.html', what: "a book's chapter", order: ['contents', 'text', 'this-page'] },
+  { page: 'book-noleft.html/the-first-chapter.html', what: "a book's chapter with chapter-nav=false", order: ['text', 'this-page'] },
+];
+const WIDTHS = [1600, 1000];
+
+/** Each part's left and right edge, in the page: the layout's own children, by their classes. */
+const measure = () => {
+  const layout = document.querySelector('.enscribe-layout');
+  const part = (cls) => [...(layout?.children ?? [])].find((el) => el.classList.contains(cls));
+  const edges = (el) => {
+    if (!el || el.getClientRects().length === 0) return null;
+    const b = el.getBoundingClientRect();
+    return { left: b.left, right: b.right };
+  };
+  return { contents: edges(part('enscribe-toc')), text: edges(part('enscribe-body')), 'this-page': edges(part('enscribe-onthispage')) };
+};
+
+export async function run_tests() {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-contents-columns-'));
+  let browser = null;
+  try {
+    for (const [file, source] of Object.entries(SOURCES)) {
+      writeFileSync(join(dir, file), source, 'utf8');
+      const out = file.replace(/\.emd$/, '.html');
+      const r = spawnSync(process.execPath, [CLI, 'build', file, '-o', out], { encoding: 'utf8', cwd: dir });
+      assert.equal(r.status, 0, r.stderr);
+    }
+    const use = await browserToUse();
+    if (!use) {
+      console.log('SKIP: contents-columns in a real browser — no browser to run in (#874).');
+      console.log('      Human check: an article with toc-location=right shows its text, then its contents; a book shows its chapter rail, its text and its on-this-page rail, in that order.');
+      return;
+    }
+    browser = await openBrowser(use.driver, use.executable);
+    const p = await browser.page(false);
+    const faults = [];
+    for (const { page, what, order } of PAGES) {
+      for (const width of WIDTHS) {
+        await p.goto(pathToFileURL(join(dir, page)).href);
+        await p.setViewport({ width, height: 900 });
+        const where = `${what}, ${width} px`;
+        const before = await p.eval(measure);
+        const missing = order.filter((name) => !before[name]);
+        if (missing.length) { faults.push(`${where}: no ${missing.join(', ')} shown`); continue; }
+        for (let i = 1; i < order.length; i++) {
+          const [a, b] = [before[order[i - 1]], before[order[i]]];
+          if (a.right > b.left + 1) faults.push(`${where}: the ${order[i - 1]} (${Math.round(a.left)}–${Math.round(a.right)}) does not stand left of the ${order[i]} (${Math.round(b.left)}–${Math.round(b.right)})`);
+        }
+        // The parts in the reverse order in the page: each keeps its column.
+        await p.eval(() => {
+          const layout = document.querySelector('.enscribe-layout');
+          layout.append(...[...layout.children].reverse());
+        });
+        const after = await p.eval(measure);
+        for (const name of order) {
+          const [a, b] = [before[name], after[name]];
+          if (!b || Math.abs(a.left - b.left) > 1 || Math.abs(a.right - b.right) > 1) {
+            faults.push(`${where}: with the parts reversed in the page, the ${name} moves from ${Math.round(a.left)}–${Math.round(a.right)} to ${b ? `${Math.round(b.left)}–${Math.round(b.right)}` : 'nowhere'}`);
+          }
+        }
+      }
+    }
+    assert.deepEqual(faults, [], `the columns of each layout with a contents sidebar:\n  ${faults.join('\n  ')}`);
+    console.log(`PASS: contents-columns — in ${PAGES.length} layouts with a contents sidebar, at ${WIDTHS.join(' and ')} px, the parts stand in the spec's order, and each keeps its column when the parts are reversed in the page (Tier 2)`);
+  } finally {
+    if (browser) await browser.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
