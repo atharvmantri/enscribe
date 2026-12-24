@@ -298,7 +298,7 @@ The <`anova`> method call uses the asymptotic null distribution for comparison o
 
 The bootstrap <$p$>-value for comparing models <$M_0 \subset M_1$> would be obtained by repeating the following steps <$B$> times and calculating the rank of the observed test statistic among alternatives:
 
-<list ordered>
+<list +ordered>
 <li> Simulate new birth dates <$d_i$> <$(i=1, \ldots, n)$> (e.g., drawing from a smoothed empirical distribution of birth dates); the latest possible birth date is one which ensures the person reached at least the threshold by the end of the period.
 <li> Subtract the endpoints of the sampling period, say <$c_1$> and <$c_2$> to get the minimum (maximum) age at death, <$c_1 - d_i$> (respectively <$c_2 - d_i$>) days, which define the truncation bounds.
 <li> Use the function <`samp_elife`> to simulate new observations from a parametric interval truncated distribution from the null model <$M_0$>

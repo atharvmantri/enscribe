@@ -69,7 +69,7 @@ class Library {
     this.applying = false;
     this.waiting = [];
     this.observer = new doc.defaultView.MutationObserver((records) => {
-      if (!this.applying && records.some((r) => !this.isOwn(r.target))) this.ask();
+      if (!this.applying && records.some((r) => !this.isOwn(r.target) && this.concerns(r))) this.ask();
     });
   }
 
@@ -85,6 +85,18 @@ class Library {
   /** Settles when no reading waits and one has been done. */
   whenRead() {
     return !this.pending && this.done ? Promise.resolve() : new Promise((resolve) => this.waiting.push(resolve));
+  }
+
+  /**
+   * Whether a change concerns Enscribe. Inside a root tag, every change does, as the author's own HTML there is part of
+   * the document. On a page whose root is its <body> (ehtml-spelling.md, "A document"), only a change in, to, or of an
+   * Enscribe tag does: the rest of the page is the author's, and its scripts may change it at any time.
+   */
+  concerns(record) {
+    const names = [...enscribeNames(), ...rootNames()].join(',');
+    const touches = (node) => node?.nodeType === 1 && (node.matches(names) || Boolean(node.querySelector(names)));
+    const within = (node) => (node?.nodeType === 1 ? node : node?.parentElement)?.closest(names);
+    return Boolean(within(record.target)) || [...record.addedNodes, ...record.removedNodes].some(touches);
   }
 
   /** Whether a node is part of what Enscribe added (a marked child, or something inside one). */
@@ -110,7 +122,9 @@ class Library {
   /** The page's documents: each outermost element whose name is the vocabulary's name for a class of document. */
   roots() {
     const names = rootNames().join(',');
-    return [...this.doc.querySelectorAll(names)].filter((el) => !el.parentElement?.closest(names));
+    const found = [...this.doc.querySelectorAll(names)].filter((el) => !el.parentElement?.closest(names));
+    // A page with no root tag is one loose article, whose root is its <body> (ehtml-spelling.md, "A document").
+    return found.length || !this.doc.body ? found : [this.doc.body];
   }
 
   /** Enscribe's stylesheet, KaTeX's (its fonts are the document's) and the fonts', in the page's head, once each. */

@@ -4359,7 +4359,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list[list-type=bullet]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4394,7 +4393,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list[list-type=bullet]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4421,6 +4419,34 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "li",
+          "from": "li",
+          "example": "<list>\n<li> alpha\n<li | bravo>\n</list>",
+          "disposition": "maps",
+          "to": "list-item",
+          "back": "li",
+          "round-trip": "maps",
+          "note": "An item of its list, begun by a marker or written with a bar.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "li",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "list-item",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "li",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "list-ordered",
           "from": "list[ordered=true]",
           "example": "1. alpha\n2. bravo",
@@ -4428,7 +4454,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list[list-type=order]",
           "back": "list[ordered=true]",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4476,7 +4501,6 @@ export const INTERCHANGE = deepFreeze({
           "message": "The start number of a list is not written.",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4518,7 +4542,6 @@ export const INTERCHANGE = deepFreeze({
           "message": "The marker of a list is not written.",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4554,7 +4577,6 @@ export const INTERCHANGE = deepFreeze({
           "message": "`reversed` is not written: the list counts up.",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4595,7 +4617,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4607,42 +4628,6 @@ export const INTERCHANGE = deepFreeze({
               "name": "list",
               "classes": [],
               "attrs": [],
-            },
-            "back": {
-              "name": "list",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
-          "id": "list-task",
-          "from": "list",
-          "variant": "a task list",
-          "example": "- [ ] alpha open\n- [x] bravo done",
-          "disposition": "degrades",
-          "to": "list[list-type=bullet]",
-          "message": "The boxes of a task list are not written.",
-          "back": "list",
-          "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "list",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "list",
-              "classes": [],
-              "attrs": [
-                {
-                  "name": "list-type",
-                  "op": "=",
-                  "value": "bullet",
-                },
-              ],
             },
             "back": {
               "name": "list",
@@ -4660,7 +4645,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list-item",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -4689,7 +4673,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "list-item",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "JATS holds a block in a list item, other than a list, inside a `<p>` (#591).",
           "frame": "body",
           "selectors": {
@@ -13659,7 +13642,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -13681,6 +13663,35 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "li",
+          "from": "li",
+          "example": "<list>\n<li> alpha one\n<li | bravo two>\n</list>",
+          "disposition": "maps",
+          "to": "BulletList",
+          "back": "li",
+          "round-trip": "maps",
+          "note": "An item of its list.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "li",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "BulletList",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "li",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "list-ordered",
           "from": "list[ordered=true]",
           "example": "3. alpha\n4. bravo",
@@ -13688,7 +13699,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "OrderedList[start][style]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Its start and its number style are kept.",
           "frame": "body",
           "selectors": {
@@ -13726,39 +13736,8 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "list-task",
-          "from": "list",
-          "variant": "a task list",
-          "example": "- [ ] alpha open\n- [x] bravo done",
-          "disposition": "maps",
-          "to": "BulletList",
-          "back": "list",
-          "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
-          "note": "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "list",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "BulletList",
-              "classes": [],
-              "attrs": [],
-            },
-            "back": {
-              "name": "list",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "list-marker",
-          "from": "list",
+          "from": "list[marker]",
           "variant": "a bullet list with a `marker=`",
           "example": "<list marker=square>\n<li> alpha\n<li> bravo\n</list>",
           "disposition": "degrades",
@@ -13767,13 +13746,17 @@ export const INTERCHANGE = deepFreeze({
           "limit": "format",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
               "name": "list",
               "classes": [],
-              "attrs": [],
+              "attrs": [
+                {
+                  "name": "marker",
+                  "op": "present",
+                },
+              ],
             },
             "to": {
               "name": "BulletList",
@@ -18659,10 +18642,10 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "plain",
           "from": "Plain",
-          "example": "- A tight item.",
+          "example": "Term\n: A tight definition.",
           "disposition": "maps",
           "to": "p",
-          "note": "A block with no paragraph of its own, as in a tight list item or a table cell.",
+          "note": "A block with no paragraph of its own, as in a tight definition, a tight list item or a table cell. It is a paragraph; an item that holds one paragraph shows it bare, as every item does (#484).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -26681,7 +26664,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -26702,6 +26684,34 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
+          "id": "li",
+          "from": "li",
+          "example": "<list>\n<li> alpha one\n<li | bravo two>\n</list>",
+          "disposition": "maps",
+          "to": "BulletList",
+          "back": "li",
+          "round-trip": "maps",
+          "note": "An item of its list.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "li",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "BulletList",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "li",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
           "id": "list-ordered",
           "from": "list[ordered=true]",
           "example": "3. alpha\n4. bravo",
@@ -26709,7 +26719,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "OrderedList[start][style]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Its start and its number style are kept.",
           "frame": "body",
           "selectors": {
@@ -26746,38 +26755,8 @@ export const INTERCHANGE = deepFreeze({
           },
         },
         {
-          "id": "list-task",
-          "from": "list",
-          "variant": "a task list",
-          "example": "- [ ] alpha open\n- [x] bravo done",
-          "disposition": "maps",
-          "to": "BulletList",
-          "back": "list",
-          "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
-          "note": "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "list",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "BulletList",
-              "classes": [],
-              "attrs": [],
-            },
-            "back": {
-              "name": "list",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-        },
-        {
           "id": "list-marker",
-          "from": "list",
+          "from": "list[marker]",
           "variant": "a bullet list with a `marker=`",
           "example": "<list marker=square>\n<li> alpha\n<li> bravo\n</list>",
           "disposition": "degrades",
@@ -26786,13 +26765,17 @@ export const INTERCHANGE = deepFreeze({
           "limit": "format",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
               "name": "list",
               "classes": [],
-              "attrs": [],
+              "attrs": [
+                {
+                  "name": "marker",
+                  "op": "present",
+                },
+              ],
             },
             "to": {
               "name": "BulletList",
@@ -31066,10 +31049,10 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "plain",
           "from": "Plain",
-          "example": "- A tight item.",
+          "example": "Term\n: A tight definition.",
           "disposition": "maps",
           "to": "p",
-          "note": "A block with no paragraph of its own, as in a tight list item or a table cell.",
+          "note": "A block with no paragraph of its own, as in a tight definition, a tight list item or a table cell. It is a paragraph; an item that holds one paragraph shows it bare, as every item does (#484).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -37121,7 +37104,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "BulletList",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
@@ -37143,6 +37125,35 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
+          "id": "li",
+          "from": "li",
+          "example": "<list>\n<li> alpha one\n<li | bravo two>\n</list>",
+          "disposition": "maps",
+          "to": "BulletList",
+          "back": "li",
+          "round-trip": "maps",
+          "note": "An item of its list.",
+          "frame": "body",
+          "selectors": {
+            "from": {
+              "name": "li",
+              "classes": [],
+              "attrs": [],
+            },
+            "to": {
+              "name": "BulletList",
+              "classes": [],
+              "attrs": [],
+            },
+            "back": {
+              "name": "li",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+          "inherited": "pandoc",
+        },
+        {
           "id": "list-ordered",
           "from": "list[ordered=true]",
           "example": "3. alpha\n4. bravo",
@@ -37150,7 +37161,6 @@ export const INTERCHANGE = deepFreeze({
           "to": "OrderedList[start][style]",
           "back": "list",
           "round-trip": "maps",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "note": "Its start and its number style are kept.",
           "frame": "body",
           "selectors": {
@@ -37188,39 +37198,8 @@ export const INTERCHANGE = deepFreeze({
           "inherited": "pandoc",
         },
         {
-          "id": "list-task",
-          "from": "list",
-          "variant": "a task list",
-          "example": "- [ ] alpha open\n- [x] bravo done",
-          "disposition": "maps",
-          "to": "BulletList",
-          "back": "list",
-          "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
-          "note": "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters.",
-          "frame": "body",
-          "selectors": {
-            "from": {
-              "name": "list",
-              "classes": [],
-              "attrs": [],
-            },
-            "to": {
-              "name": "BulletList",
-              "classes": [],
-              "attrs": [],
-            },
-            "back": {
-              "name": "list",
-              "classes": [],
-              "attrs": [],
-            },
-          },
-          "inherited": "pandoc",
-        },
-        {
           "id": "list-marker",
-          "from": "list",
+          "from": "list[marker]",
           "variant": "a bullet list with a `marker=`",
           "example": "<list marker=square>\n<li> alpha\n<li> bravo\n</list>",
           "disposition": "degrades",
@@ -37229,13 +37208,17 @@ export const INTERCHANGE = deepFreeze({
           "limit": "format",
           "back": "list",
           "round-trip": "degrades",
-          "vocabulary": "#484: `<list>` and `<li>` get a vocabulary page",
           "frame": "body",
           "selectors": {
             "from": {
               "name": "list",
               "classes": [],
-              "attrs": [],
+              "attrs": [
+                {
+                  "name": "marker",
+                  "op": "present",
+                },
+              ],
             },
             "to": {
               "name": "BulletList",
@@ -42556,10 +42539,10 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "plain",
           "from": "Plain",
-          "example": "- A tight item.",
+          "example": "Term\n: A tight definition.",
           "disposition": "maps",
           "to": "p",
-          "note": "A block with no paragraph of its own, as in a tight list item or a table cell.",
+          "note": "A block with no paragraph of its own, as in a tight definition, a tight list item or a table cell. It is a paragraph; an item that holds one paragraph shows it bare, as every item does (#484).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -47793,10 +47776,10 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "plain",
           "from": "Plain",
-          "example": "- A tight item.",
+          "example": "Term\n: A tight definition.",
           "disposition": "maps",
           "to": "p",
-          "note": "A block with no paragraph of its own, as in a tight list item or a table cell.",
+          "note": "A block with no paragraph of its own, as in a tight definition, a tight list item or a table cell. It is a paragraph; an item that holds one paragraph shows it bare, as every item does (#484).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -53578,10 +53561,10 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "plain",
           "from": "Plain",
-          "example": "- A tight item.",
+          "example": "Term\n: A tight definition.",
           "disposition": "maps",
           "to": "p",
-          "note": "A block with no paragraph of its own, as in a tight list item or a table cell.",
+          "note": "A block with no paragraph of its own, as in a tight definition, a tight list item or a table cell. It is a paragraph; an item that holds one paragraph shows it bare, as every item does (#484).",
           "frame": "body",
           "selectors": {
             "from": {

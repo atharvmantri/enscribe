@@ -320,7 +320,7 @@ function theMarkerIsHandedToTheCaller() {
       paragraph(text('See '), makeTag('span', [placed.inPipeContent]), text('.')),
       makeTag('aside', [paragraph(text('One.')), placed.inLongForm, paragraph(text('Two.'))]),
       makeTag('section', [paragraph(text('Title '), placed.inSectionTitle)]),
-      { type: 'list', ordered: false, children: [{ type: 'listItem', children: [paragraph(text('item '), placed.inListItem)] }] },
+      makeTag('list', [makeTag('li', [paragraph(text('item '), placed.inListItem)])]),
       { type: 'blockquote', children: [paragraph(text('quoted '), placed.inBlockquote)] },
       paragraph(makeTag('b', [text('bold '), placed.inIdiom])),
     ],
@@ -414,7 +414,8 @@ function aListenerMayCallBackIntoTheSerializer() {
 // built by hand, or by an importer, can.)
 function contentHoldingABlockTakesTheLongForm() {
   const paragraph = (value) => ({ type: 'paragraph', children: [{ type: 'text', value }] });
-  const list = { type: 'list', ordered: false, children: [{ type: 'listItem', children: [paragraph('one')] }] };
+  // A list is the `<list>` tag holding `<li>` tags from the gate on (lists.md, "One shape"; #484).
+  const list = makeTag('list', [makeTag('li', [paragraph('one')])]);
   const tree = { type: 'root', children: [makeTag('aside', [{ type: 'text', value: 'Alpha' }, list])] };
   for (const target of TARGETS) {
     const written = serializeCanonical(tree, { target });
@@ -502,7 +503,7 @@ const CODE_PLACES = {
   'a note': (n) => documentOf(paragraph(text('Words'), makeTag('note', [paragraph(text('see '), n, text(' here'))]), text('.'))),
   'a heading': (n) => documentOf(makeTag('section', [paragraph(text('Use '), n, text(' now'))]), paragraph(text('Text.'))),
   'bold': (n) => documentOf(paragraph(text('A '), makeTag('b', [paragraph(text('see '), n, text(' x'))]), text(' c'))),
-  'a list item': (n) => documentOf({ type: 'list', ordered: false, spread: false, children: [{ type: 'listItem', spread: false, children: [paragraph(text('see '), n, text(' here'))] }] }),
+  'a list item': (n) => documentOf(makeTag('list', [makeTag('li', [paragraph(text('see '), n, text(' here'))])])),
   'a quotation': (n) => documentOf({ type: 'blockquote', children: [paragraph(text('see '), n)] }),
   'a caption': (n) => documentOf(makeTag('fig', [makeTag('caption', [paragraph(text('see '), n, text(' here'))])], { kwargs: { src: 'a.png' } })),
   'a note of two paragraphs': (n) => documentOf(paragraph(text('Words'), makeTag('note', [paragraph(text('see '), n, text(' here')), paragraph(text('Two.'))]), text('.'))),
@@ -733,13 +734,16 @@ function everyTargetIsReadInEveryStrictMode() {
 // the other two it is the `<list>` form itself.
 function listsSurviveWhateverTheyCarry() {
   // (Its own recursion, not nodesOf: it needs each list's nesting depth.)
-  const ownText = (node) => (node.type === 'list' ? '' : node.type === 'text' ? node.value : (node.children ?? []).map(ownText).join(''));
+  // A list is the `<list>` tag holding `<li>` tags from the gate on (lists.md, "One shape"; #484).
+  const isListTag = (node) => node?.type === 'enscribeTag' && node.tagname === 'list';
+  const kids = (node) => (Array.isArray(node.content) ? node.content : (node.children ?? []));
+  const ownText = (node) => (isListTag(node) ? '' : node.type === 'text' ? node.value : kids(node).map(ownText).join(''));
   const signature = (node, depth = 0, out = []) => {
     if (!node || typeof node !== 'object') return out;
-    const isList = node.type === 'list';
+    const isList = isListTag(node);
     if (isList) {
-      out.push({ depth, ordered: node.ordered === true, start: node.start ?? null, style: node.data?.hProperties?.style ?? null,
-        reversed: Boolean(node.data?.hProperties?.reversed), items: node.children.map(ownText) });
+      out.push({ depth, ordered: node.booleans?.ordered === true, start: node.kwargs?.start ?? null, marker: node.kwargs?.marker ?? null,
+        reversed: node.booleans?.reversed === true, items: node.content.map(ownText) });
     }
     for (const key of ['children', 'content']) if (Array.isArray(node[key])) node[key].forEach((child) => signature(child, depth + (isList ? 1 : 0), out));
     return out;
@@ -774,6 +778,7 @@ function listsSurviveWhateverTheyCarry() {
   };
   for (const [name, source] of Object.entries(sources)) {
     const before = signature(liftToCanonicalMdast(source));
+    assert.ok(before.length > 0, `the source holds a list (${name}): the check reads the list tag`);
     for (const target of TARGETS) {
       const written = serializeCanonical(liftToCanonicalMdast(source), { target });
       assert.deepStrictEqual(signature(liftToCanonicalMdast(written)), before, `lists (${name}) read back the same after serializing to ${target}: ${JSON.stringify(written)}`);
@@ -782,7 +787,7 @@ function listsSurviveWhateverTheyCarry() {
 
   // "Next to" means next to in the output: a node that writes nothing between two lists
   // does not keep them apart. (No parser output holds an empty paragraph; a built tree can.)
-  const list = (value) => ({ type: 'list', ordered: false, children: [{ type: 'listItem', children: [{ type: 'paragraph', children: [{ type: 'text', value }] }] }] });
+  const list = (value) => makeTag('list', [makeTag('li', [{ type: 'paragraph', children: [{ type: 'text', value }] }])]);
   const tree = { type: 'root', children: [list('one'), { type: 'paragraph', children: [] }, list('two')] };
   for (const target of TARGETS) {
     const written = serializeCanonical(tree, { target });

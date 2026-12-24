@@ -49,7 +49,7 @@ export function run() {
   // A block written directly in an <emd-p>: said at its line, and kept as written.
   const direct = read([`<${whole}>We used`, '<ul><li>green</li></ul>', `and waited.</${whole}>`]);
   assert.deepEqual(direct.said.map((m) => m.line), [3], `a block directly in <${whole}> is said once, at its line: ${JSON.stringify(direct.said)}`);
-  assert.ok(direct.said[0].reason.includes(`end the <${p}> before it`), `the message says what to write: ${direct.said[0].reason}`);
+  assert.ok(direct.said[0].reason.includes('it stands between two paragraphs'), `the message says where the list stands: ${direct.said[0].reason}`);
   assert.ok(JSON.stringify(direct.tree).includes('"tagName":"ul"'), 'the list is kept as written');
   console.log(`PASS: a list written directly in <${whole}> is said at its line ("${direct.said[0].reason}"), and kept as written`);
 

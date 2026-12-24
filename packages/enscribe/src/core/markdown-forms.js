@@ -63,7 +63,7 @@ export const MARKDOWN_FORMS = Object.freeze([
   row({ id: 'list-nested', from: 'CommonMark', type: '- one\n  - inner\n- two', shown: '`  - inner`, indented under an item',
     happens: 'works', becomes: ['list'], html: ['<ul> <li>inner</li> </ul>'], says: 'a list inside the item' }),
   row({ id: 'list-loose', from: 'CommonMark', type: '- one\n\n- two', shown: 'a blank line between items',
-    happens: 'works', html: ['<p>one</p>'], says: 'a list whose items are paragraphs' }),
+    happens: 'works', html: ['<li>one</li>'], says: 'the same list: a blank line between items changes nothing (#484)' }),
   row({ id: 'fence', from: 'CommonMark', type: ['```python\nx = 1\n```', '~~~python\nx = 1\n~~~', '```\nx = 1\n```'],
     shown: '```` ``` ```` or `~~~` on lines of their own, with or without a language', happens: 'works',
     becomes: ['code-block'], says: 'a code block' }),
@@ -119,13 +119,13 @@ export const MARKDOWN_FORMS = Object.freeze([
     happens: 'works', becomes: ['code-block'], says: 'a code block', ruled: 480 }),
   row({ id: 'hard-break', from: 'CommonMark', type: ['One line  \nand the next line.', 'One line\\\nand the next line.'],
     shown: 'two spaces, or `\\`, at a line\'s end', happens: 'works', becomes: ['br'], says: 'a line break', ruled: 481 }),
-  row({ id: 'tasks', from: 'GitHub', type: '- [ ] to do\n- [x] done', shown: '`- [ ] to do`, `- [x] done`',
-    happens: 'works', becomes: ['list'], html: ['type="checkbox"'], says: 'a list of boxes, the second ticked', ruled: 481 }),
   row({ id: 'heading-4', from: 'CommonMark', type: ['#### A fourth heading', '##### A fifth heading', '###### A sixth heading'],
     shown: '`####` to `######`', happens: 'works', becomes: ['h4', 'h5', 'h6'], warns: ['heading-depth-out-of-range'],
     says: 'a plain heading, below the three levels of sections, with a warning', ruled: 481 }),
 
   // ── Works differently ────────────────────────────────────────────────────────────────────────────────
+  row({ id: 'tasks', from: 'GitHub', type: '- [ ] to do\n- [x] done', shown: '`- [ ] to do`, `- [x] done`',
+    happens: 'differs', becomes: ['list'], html: ['<li>[ ] to do</li>'], says: 'a list, each box shown as typed (#481)' }),
   row({ id: 'single-tilde', from: 'Pandoc', type: ['Some ~struck~ words.', 'Water is H~2~O.'],
     shown: '`~struck~`, and Pandoc\'s subscript `H~2~O`', happens: 'differs', becomes: ['s'], html: ['<s>2</s>'],
     says: 'struck through, as GitHub reads one tilde, so a subscript is struck through too (#896). Enscribe\'s subscript is `H_{2}O`.' }),
@@ -154,8 +154,8 @@ export const MARKDOWN_FORMS = Object.freeze([
   row({ id: 'email-in-brackets', from: 'CommonMark', type: 'Write to <me@example.com>.', shown: '`<me@example.com>`',
     happens: 'differs', warns: ['unknown-tag'], html: ['&#x3C;me>'], says: '`<me>`: the rest of the address is lost (#896)' }),
   row({ id: 'html-list', from: 'HTML', type: '<ul>\n<li>one</li>\n</ul>', shown: '`<ul>` and `<li>`', happens: 'differs',
-    warns: ['raw-html-passthrough', 'unknown-tag', 'unknown-tag'], html: ['list-item'],
-    says: 'the tags as text, with `<li>` shown under another name (#896)' }),
+    warns: ['item-outside-a-list', 'raw-html-passthrough', 'unknown-tag'], html: ['&#x3C;li>'], tip: 'html-tag',
+    says: 'the tags as text: `<li>` stands only in a list, and is said, and `</li>` passes through as HTML; the message for `<ul>` ends with the tip toward `<list>`' }),
   row({ id: 'html-picture-alone', from: 'HTML', type: '<img src="cup.png" alt="A cup">', shown: '`<img src="cup.png" alt="A cup">` alone on a line',
     happens: 'differs', html: ['<tag-error>', 'Enscribe\'s tag for a picture is'],
     says: 'an error on the page: the tag has no closing tag, and the error ends with the tip for `<img>`' }),
@@ -207,7 +207,8 @@ export const isIdiomRow = (row) => row.happens === 'works' && row.from !== 'HTML
 
 /**
  * The tags of the vocabulary the gate makes of a row's examples, each read as a file holds it (ending with a line
- * end). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and
+ * end): the outermost ones, each with what it holds, so a list's items are the list's, and the list's Markdown form is
+ * its items' too (#484). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and
  * markdownFormOf ask it with the engine's.
  *
  * @param {object} row - a row of MARKDOWN_FORMS
@@ -218,7 +219,11 @@ export function tagsOfRow(row, lift) {
   const tags = new Set();
   for (const example of row.type) {
     (function walk(node) {
-      if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) tags.add(node.tagname);
+      // A tag the row makes is its outermost one, with what it holds: a list's items are the list's (#484).
+      if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) {
+        tags.add(node.tagname);
+        return;
+      }
       for (const child of node.children ?? []) walk(child);
       if (Array.isArray(node.content)) for (const child of node.content) walk(child);
     })(lift(example.endsWith('\n') ? example : `${example}\n`));

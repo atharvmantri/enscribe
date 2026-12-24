@@ -101,13 +101,13 @@ set of tags that sit in a line of text (#483) — not mdast transforms; they aff
 so the wiring is visible in one place. The **fractional
 step numbers** — `1.5` (`enscribeNormalizeToCanonical`), and likewise `0c`
 (`resolveStrictMode`), `2.5` (`enscribeBookStructuring`), `4.5`
-(`enscribeListStructuring`), `5.5` (`enscribeTableCellParse`), and `5.6`
+(`enscribeHeadingLevels`), `5.5` (`enscribeTableCellParse`), and `5.6`
 (`enscribeHtmlTableCells`) — mark plugins inserted *between* the
 originally-numbered steps, so the existing integer step-2 through step-12
 references throughout §3 stay unchanged. `enscribeNormalizeToCanonical`'s `1.5`
 matches the inline `1.5.` comment in the source
 ([src/index.js](../../packages/enscribe/src/interpreter/index.js)). Of the
-inserted plugins, book-structuring has its own detail in §3.3.5, list-structuring
+inserted plugins, book-structuring has its own detail in §3.3.5, a list's one shape (made at the gate)
 in `notes/specs/lists.md`, strict-mode in `notes/specs/strict-mode.md`, and the
 opt-in table-cell passes `enscribeTableCellParse` / `enscribeHtmlTableCells`
 (#21/#105, #108) in §3.5.5 / §3.5.6.
@@ -1232,8 +1232,8 @@ show a heading that stands where no section may stand as an ordinary line
 `notes/specs/shape-tokens.md` §"What a tag may hold is checked".
 
 **When it runs:** Step 5.6, after `enscribeTableCellParse` (a data table's cells
-hold parsed nodes) and so after `enscribeHeadingLevelsAndLists` (a `<list>` is
-lowered to the Markdown list a `- item` list already is), and before numbering (a
+hold parsed nodes) and so after the gate (a list in any spelling is the one `<list>` tag holding `<li>`
+tags, #484), and before numbering (a
 heading shown as a line is never numbered or registered). Render pipeline only: `liftToCanonicalMdast` does not run it, so
 `lift` and `lower` write back what the author wrote.
 
@@ -1371,6 +1371,16 @@ label index as the sigil does. A code block with no id, in any spelling, is
 not referenceable (AUD-09, `notes/archive/audit-findings-2026-05.md`). Switching to numbered listings later requires
 flipping `numbered: false` to `numbered: true` here, adding `'code'` to
 `NUMBERED_TAGNAMES`, and adding a `CONFIG_KEY` entry for `'code'`.
+
+**Glossary entry registration (#794):** a `<glossary-entry>` with an id is
+registered under registry type `glossary-entry` with `numbered: false`, so
+`<xref @term:otter>` resolves into the entry by the same `registry.findByLabel()`
+path a code block's label takes (`glossary-entry.md`, "Cross-referencing"). Its term
+(`<dt>`) is its name, as a section's title is (reply 29-91), so the entry is registered
+with the term's plain words as its title, and a reference on its page prints the term
+(`Otter`), by the table of §3.9's rule for a target with a title. An empty term leaves
+the label's tail (`otter`). An entry with no id is not registered, as an element with no
+number and no label is not.
 
 **The numbering decision** (#836; ruled 2026-12-17). This is the one statement of how
 an element of a counted kind gets a number; every other page that speaks of numbering
@@ -2694,7 +2704,6 @@ packages/enscribe/src/interpreter/
     book-structuring.js         enscribeBookStructuring (books; runs before article-structuring)
     article-structuring.js      enscribeArticleStructuring
     section-nesting.js          enscribeSectionNesting
-    list-structuring.js         enscribeListStructuring (#137; lowers <list>/<li> to ul/ol/li)
     library-load.js             buildCitationIndex; enscribeLibraryLoad (wrapper for external callers)
     table-cell-parse.js         enscribeTableCellParse (#21/#105; opt-in DATA-cell inline parse)
     html-table-cells.js         enscribeHtmlTableCells (#108; raw-HTML table cell re-resolution)

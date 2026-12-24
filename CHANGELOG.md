@@ -90,6 +90,11 @@ and the date. The commit log is the record of every change.
   the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
 - A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
   read. Before, the entry was fetched while the page was made.
+- `@enscribejs/enscribe` no longer exports `enscribeListStructuring`. The gate makes every list the `<list>` tag
+  holding `<li>` tags, and no step lowers it to Markdown's list any more. A script that imported it gets an error.
+- `enscribe lift` and `lower` write a list's flags as `+ordered` and `+reversed`, after its settings:
+  `<list ordered start=3>` is now written `<list start=3 +ordered>`. Before, the flags were written as bare words
+  first.
 - `--pandoc-time`, on `enscribe import` and `enscribe export`, takes a whole number of seconds from 1 to 86400, one
   day, and its message says so. Before, it took any whole number above zero: one of 16 digits or more could be read as
   another number, and one of 21 digits or more could stop the run with the line for a fault inside Enscribe.
@@ -131,6 +136,8 @@ and the date. The commit log is the record of every change.
 - `enscribe build` reads a document written in HTML with Enscribe's tags (an `.html` file whose root is
   `<emd-article>` or `<emd-book>`) into the same tree as the same document written in `.emd`. In a browser,
   `enscribe.defineElements()` shows such a document as written: numbered, linked, with its notes and references.
+- A page of ordinary HTML with some of Enscribe's tags and no `<emd-article>` is read as a loose article:
+  `enscribe build` writes its built file, and in a browser the library shows its tags.
 - In a document written in HTML, a paragraph whose note holds paragraphs or a list is written `<emd-p>`, and it looks
   like a `<p>`. `enscribe build` says where a browser would cut a `<p>` short, and where an Enscribe tag has no
   closing tag.
@@ -185,14 +192,26 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
+- A reference to a glossary entry with an id (`<xref @term:otter>`) is a link into the entry, showing its term ("Otter"). Before,
+  the page showed an error mark and the run said the target was not found.
 - A note's number sits against the word before it when one space or a line break stands between them: "every
   prime.¹". Before, the page showed a space before the number ("every prime. ¹"), as did the JATS export. Two spaces
   still show one. Citations and cross-references keep their space.
 - A heading that holds a note is listed by its title alone: in the contents, the book's chapter rail and "on this
   page" rail, and a separate chapter page's title. Before, the note's number was glued to the title ("A heading1").
 
+- In a book with its notes in the margin, the arrows to the next and the previous chapter are not drawn beside the
+  text on a wide screen, as in a book whose lists float; the links at the chapter's foot lead on. Before, the arrows
+  covered the text and its notes.
+- After a note in the margin (`<note position=margin | …>`, or every note with `note-position=margin`), the space
+  before the next word stays: "three seasons.¹ Each count". Before, the words ran into the note's number.
 - A box (`<aside>`, of any type, with or without its border) has space above and below it, as a figure has. Before,
   the text after it touched the box.
+- A `<ul>` or an `<ol>` written in a `.emd` file gets the tip toward `<list>` in its message, as `<img>` and `<h1>`
+  get theirs: "Enscribe's tag for a list is `<list>`". Before, the message named the tag only. The element reference
+  has a page for `<list>`.
+- `<list +ordered>` is an ordered list, as `<list ordered>` is: `ordered` and `reversed` are flags. Before,
+  `<list +ordered>` gave a bulleted list.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.
@@ -359,6 +378,23 @@ and the date. The commit log is the record of every change.
 - An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
   notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
   contents, and the notes were drawn over the contents.
+- In a document written in HTML, `<emd-svg viewBox="0 0 24 24">` sets the drawing's `viewBox`. Enscribe matches an
+  attribute to a setting whatever its capitals, since a browser gives every attribute's name in lower case. Before,
+  the drawing lost its `viewBox`, and nothing said so.
+- An item of a list that holds one paragraph shows it bare, and an item that holds more shows each in `<p>`; a blank
+  line between items changes nothing. A list written with `<list>` and `<li>` and the same list written with `-` give
+  one page. Before, a blank line between items, or a nested list in an item written with `<li>`, put every item of
+  the list in `<p>`.
+- `- [ ] to do` is an item whose words are `[ ] to do`, printed as typed. Before, it drew a checkbox.
+- Words before a list's first item are kept, before the list, and the run says so. `<li | words>` in a list is an
+  item. A heading in an item is shown as an ordinary line, with a warning, and the next item stays an item. Before,
+  the words and the `<li | …>` item vanished, and the heading became a section that took in the rest of the list.
+- `<li>` outside a list is shown as it was written, and the run says it stands only in a list. Before, it was shown
+  as `<list-item | >`.
+- A list's id and classes reach its `<ul>` or `<ol>`, and the JATS export's `<list>`. Before, they were dropped.
+- `enscribe lift` and `lower` write a list that stands in a tag's words, a section's title say, as
+  `<list | <li | …>>`, which reads back as the same list. Before, they wrote a marker that the list had no source
+  form, and the list was lost.
 - On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
   wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
   sections took the wide column.

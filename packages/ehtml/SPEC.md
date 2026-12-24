@@ -122,7 +122,10 @@ one although they are `authoring: generated`. A shorthand alias (`figure`, `quot
 its own: it is written with the name of the element it stands for. A kind of book part has one: each entry
 under `book-part`'s `shorthand_expansions` declares `html_name`, `emd-` and the kind (`emd-chapter`), except
 `glossary`, which is another element's name (ehtml-spelling.md, "A book's parts"). The gate reads the
-shorthand names of a book part's kinds from the same entries. `test/data.test.js` holds every element an
+shorthand names of a book part's kinds from the same entries. A flag may name the element too, where HTML spells
+the flag as the element's name and not as an attribute: `list` is written `<ul>`, and its flag `ordered` declares
+`html_name: ol`, the name it is written with when the flag is on. A flag with no `html_name` is written as an
+attribute (`reversed`, HTML's own). `test/data.test.js` holds every element an
 author writes to declaring a name of the rule's form, every kind of book part but `other` to having a
 shorthand name, every kind but `glossary` and `other` to having its HTML name, and no two to sharing one;
 the engine's `test/html-names.test.js` holds a name with no hyphen to being HTML's own element, which a
@@ -164,12 +167,16 @@ html_counterparts:
 `what` is the plain name of what the tag is for, and `write` is the form to write, in which `{src}` stands for the
 HTML tag's `src` and `{words}` for its words. The run reads the field when a tag is unknown, and its message ends
 with the tip: "unknown tag `<img>`. Enscribe's tag for a picture is `<fig>`: `<fig src=x.png | …>`." No code names
-an HTML tag. `<ul>` and `<ol>` get their tip when `<list>` has an entry of its own (#873): today it has none.
+an HTML tag. `list` declares `ul` and `ol`, so the run's message for a `<ul>` or an `<ol>` written in the shorthand
+ends with the tip toward `<list>` (#873).
 
 ### What an attribute or a tag's words hold in HTML (`html_key`, `html_words`)
 
-Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. A bare word is written as the
-attribute its entry names for it (the `name` of its entry in `positional`): `<code-block js>` is
+Most settings keep their name in HTML: `src=cup.png` is `src="cup.png"`. An HTML parser gives every attribute's name
+in lower case, so the reader of HTML documents matches an attribute to a setting, a flag or a bare word by its name
+without regard to capitals: `<emd-svg viewBox="0 0 24 24">` sets `viewBox`, the name SVG itself uses. So no two of
+them on one element differ only in their capitals, and `test/data.test.js` holds it (#949). A bare word is written as
+the attribute its entry names for it (the `name` of its entry in `positional`): `<code-block js>` is
 `<emd-code-block language="js">`, and `<table csv>` is `<emd-table format="csv">`. Two elements, besides, write in
 HTML what the shorthand writes another way, and their files say how. `xref` declares `html_key: target`: the reference's
 key, `@fig:cup` in the shorthand, is the attribute `target` in HTML. `cite` declares `html_words: arguments`:
@@ -317,14 +324,14 @@ Almost all standard HTML.
 |---------|------------------|---------|
 | `<p>` | `<p>` | Paragraph. |
 | `<table>` | `<table>` | Table (with full HTML `<thead>`, `<tbody>`, etc.). |
-| `<ul>`, `<ol>`, `<li>` | `<list>` | Lists — render output of the `<list>` construct (see *Lists* below). |
+| `<ul>`, `<ol>`, `<li>` | `<list>`, `<list-item>` | Lists — render output of the `<list>` and `<li>` tags (see *Lists* below). |
 | `<dl>`, `<dt>`, `<dd>` | `<def-list>` | Definition lists. *(Deferred — to be specified when the relevant slice arrives.)* |
 | `<blockquote>` | `<disp-quote>` | Long quotation. |
 | `<pre><code>` | `<code>` | Display code. *(Deferred — `<pre>` does not yet have a per-element entry; to be specified with the code-block slice.)* |
 | `<aside>` | `<boxed-text>` | Sidebar / pull-out box. |
 | `<hr>` | `<hr>` | Horizontal rule. |
 
-**Lists (#137).** `<list>` / `<list ordered>` is the canonical authoring container (explicit `</list>` close); `<ul>` / `<ol>` / `<li>` are its HTML **render output, not authoring vocabulary**. The `ordered` positional selects an ordered list (`<ol>`); the default is unordered (`<ul>`). Items are written with **bare markers** — `<li>` (canonical), the `<->` / `<*>` sigils, or the `-` / `*` markdown idiom — each item's content being the flow that follows its marker, peer-closed by the next marker, a nested `<list>`, or `</list>` (no pipe, no per-item wrapper). Markers are recognized only at flow position, never inline, so prose `<-` / `->` is safe. Multi-paragraph items and nested `<list>`s are supported; `marker=` (CSS `list-style-type`), `start=N`, and `reversed` are honored on ordered lists. A `<list>` lowers to a markdown list node and reuses the existing list render; on export it becomes JATS `<list list-type="bullet|order">` with `<list-item>`. See `notes/specs/lists.md`.
+**Lists (#137).** `<list>` / `<list ordered>` is the canonical authoring container (explicit `</list>` close). Its entry, `list.md` (#873), names its HTML: `<ul>`, or `<ol>` when it is ordered, with `<li>` for each item (`notes/specs/ehtml-spelling.md`, "HTML's structures inside Enscribe's tags"). `ordered` and `reversed` are flags: `<list ordered>` and `<list +ordered>` are one list. A document written in HTML keeps a list as HTML until the reader reads it as the shorthand's list (#886, item 2). The `ordered` flag selects an ordered list (`<ol>`); the default is unordered (`<ul>`). Items are written with **bare markers** — `<li>` (canonical), the `<->` / `<*>` sigils, or the `-` / `*` markdown idiom — each item's content being the flow that follows its marker, peer-closed by the next marker, a nested `<list>`, or `</list>` (no per-item wrapper); `<li | …>` writes an item's words after a bar. Every spelling is one shape after the gate: a `<list>` tag holding only `<li>` tags, the item's own entry, `li.md` (#484). Markers are recognized only at flow position, never inline, so prose `<-` / `->` is safe. Multi-paragraph items and nested `<list>`s are supported; `marker=` (CSS `list-style-type`) is honored on any list, and `start=N` and `reversed` on ordered lists. An item of exactly one paragraph shows it bare; an item of more shows each in `<p>` (`li` is tight/loose, `notes/specs/shape-tokens.md`). The list renders as `<ul>` or `<ol>` with an `<li>` for each item; on export it becomes JATS `<list list-type="bullet|order">` with `<list-item>`. See `notes/specs/lists.md`.
 
 ### Inline content
 

@@ -185,6 +185,20 @@ export function canonicalTagname(tagname) {
   return shorthandRegistry.map.get(tagname)?.tagname ?? tagname;
 }
 
+/**
+ * Whether a shorthand name expands in a document of this kind (`ctx.isBook`): a book part's kind expands only in a
+ * book, except `appendix` (#100). The reader of a document written in HTML asks the same of a book part's short HTML
+ * name (`<emd-chapter>`), so the two forms agree (ehtml-spelling.md, "A document").
+ *
+ * @param {string} shorthand - a shorthand name, such as `chapter`
+ * @param {{ isBook: boolean }} ctx
+ * @returns {boolean}
+ */
+export function shorthandExpandsIn(shorthand, ctx) {
+  const entry = shorthandRegistry.map.get(shorthand);
+  return Boolean(entry) && (!entry.condition || entry.condition(ctx));
+}
+
 shorthandRegistry.register('appendix', {
   tagname: 'book-part',
   kwargs: { type: 'appendix' },
@@ -1190,6 +1204,78 @@ function canonicalEnvironmentWord(node, file) {
 // `<csv caption=…>` must alias FIRST, then lift (#448). The order otherwise
 // follows the reading order in the file header.
 
+// ─── Lists in one shape (#484, part 2) ────────────────────────────────────────
+//
+// Every spelling of a list is, after the gate, a `<list>` tag that holds only `<li>` tags (lists.md, "One shape"):
+// Markdown's `-`, `*`, `+` and `1.`; the markers `<li>`, `<->` and `<*>`, which the parser reads as an empty `<li>` of
+// the form `item-marker`, the item's blocks after it; `<li | …>`; a `-` item inside a `<list>`; an importer's tree. An
+// item runs from its start to the next item's start, whatever starts it. The tree keeps each item's paragraphs as
+// written; whether an item shows its one paragraph bare is decided where it is shown (showsParagraphBare,
+// lib/content-model.js). An `<li>` outside a list is left as it is: the page shows it as written, and says so
+// (handlers/li.js).
+
+/** A marker the parser read (`<li>`, `<->`, `<*>`): an `<li>` with nothing in it, which the blocks after it fill. */
+const isItemMarker = (node) => isEnscribeTag(node, 'li') && node.form === 'item-marker';
+
+/** A list already in its one shape: it holds only items, none a bare marker, each holding its blocks. */
+const isGrouped = (node) => (Array.isArray(node.content) ? node.content : [])
+  .every((child) => isEnscribeTag(child, 'li') && !isItemMarker(child) && !child.paragraphUnwrapped);
+
+/** Markdown's list → the `<list>` tag: `ordered` is its flag, and a start other than 1 its setting. */
+function markdownListToTag(node) {
+  const items = (node.children ?? []).filter((item) => item.type === 'listItem').map((item) => {
+    const li = makeTag('li', [...(item.children ?? [])]);
+    if (item.position) li.position = item.position;
+    return li;
+  });
+  const booleans = node.ordered ? { ordered: true } : {};
+  const kwargs = node.ordered && typeof node.start === 'number' && node.start !== 1 ? { start: String(node.start) } : {};
+  return standingWhere(node, makeTag('list', items, { booleans, kwargs }));
+}
+
+/**
+ * A `<list>`'s content, grouped into its items. A marker opens an item; `<li | …>` is an item, which keeps its
+ * attributes; a Markdown list's items are items. Every other block extends the item open before it. What stands before
+ * the first item is said, and stands before the list.
+ */
+function groupListItems(node, file) {
+  const items = [];
+  const before = [];
+  let open = null;
+  for (const child of Array.isArray(node.content) ? node.content : []) {
+    if (isItemMarker(child)) {
+      open = makeTag('li', []);
+      if (child.position) open.position = child.position;
+      items.push(open);
+    } else if (isEnscribeTag(child, 'li')) {
+      // Its words were read when the tag was: a pipe body of one paragraph is read bare (shape-tokens.md, the
+      // single-paragraph pipe body). In a list's item the tree keeps that paragraph, as it keeps every item's.
+      if (child.paragraphUnwrapped) {
+        child.content = [{ type: 'paragraph', children: Array.isArray(child.content) ? child.content : [] }];
+        delete child.paragraphUnwrapped;
+      }
+      if (!Array.isArray(child.content)) child.content = [];
+      open = child;
+      items.push(open);
+    } else if (child?.type === 'list') {
+      for (const item of child.children ?? []) {
+        if (item.type !== 'listItem') continue;
+        open = makeTag('li', [...(item.children ?? [])]);
+        if (item.position) open.position = item.position;
+        items.push(open);
+      }
+    } else if (open) {
+      open.content.push(child);
+    } else {
+      before.push(child);
+    }
+  }
+  node.content = items;
+  if (!before.length) return node;
+  file?.message?.('<list> holds something before its first item: it is shown before the list.', before[0], 'list:before-first-item');
+  return [...before, node];
+}
+
 const NORMALIZATIONS = [
   // ─── Delegated-parser nodes (the historical "normalize-markdown" job) ───
   //
@@ -1232,6 +1318,17 @@ const NORMALIZATIONS = [
     predicate: (node) => node.type === 'table',
     // Where it stands, as every block the gate makes: the export asks the render about it by its place (#836).
     normalize: (node, file, run) => standingWhere(node, gfmTableToParsedCellsTag(node, file, run)),
+  },
+
+  // A list, in one shape (#484, part 2; lists.md, "One shape"): Markdown's list becomes the `<list>` tag, and a
+  // `<list>` groups its items.
+  {
+    predicate: (node) => node.type === 'list',
+    normalize: (node) => markdownListToTag(node),
+  },
+  {
+    predicate: (node) => isEnscribeTag(node, 'list') && !isGrouped(node),
+    normalize: (node, file) => groupListItems(node, file),
   },
 
   // ─── Group A: sigil tagname rewrite (the tagname↔sigil cipher, lift) ───

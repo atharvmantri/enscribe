@@ -354,10 +354,12 @@ import:
     to: p
   - id: plain
     from: Plain
-    example: '- A tight item.'
+    example: |-
+      Term
+      : A tight definition.
     disposition: maps
     to: p
-    note: A block with no paragraph of its own, as in a tight list item or a table cell.
+    note: "A block with no paragraph of its own, as in a tight definition, a tight list item or a table cell. It is a paragraph; an item that holds one paragraph shows it bare, as every item does (#484)."
   - id: line-block
     from: LineBlock
     example: |-
@@ -2495,7 +2497,18 @@ export:
     to: BulletList
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
+  - id: li
+    from: li
+    example: |-
+      <list>
+      <li> alpha one
+      <li | bravo two>
+      </list>
+    disposition: maps
+    to: BulletList
+    back: li
+    round-trip: maps
+    note: "An item of its list."
   - id: list-ordered
     from: list[ordered=true]
     example: |-
@@ -2505,22 +2518,9 @@ export:
     to: OrderedList[start][style]
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
     note: "Its start and its number style are kept."
-  - id: list-task
-    from: list
-    variant: "a task list"
-    example: |-
-      - [ ] alpha open
-      - [x] bravo done
-    disposition: maps
-    to: BulletList
-    back: list
-    round-trip: degrades
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
-    note: "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters."
   - id: list-marker
-    from: list
+    from: list[marker]
     variant: "a bullet list with a `marker=`"
     example: |-
       <list marker=square>
@@ -2533,7 +2533,6 @@ export:
     limit: format
     back: list
     round-trip: degrades
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: dl
     from: dl
     example: |-

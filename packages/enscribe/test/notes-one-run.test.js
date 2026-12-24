@@ -51,8 +51,8 @@ export function run() {
   // The copy of a note in the margin stands inside a sentence: it holds what may stand there, as before #816.
   const margin = String(buildEnscribePipeline({ notePosition: 'margin' }).processSync(NOTES));
   assert.deepEqual(margin.match(/<sidenote>[^]*?<\/sidenote>/g).slice(0, 2), [
-    '<sidenote><sup>1</sup> short note </sidenote>',
-    '<sidenote><sup>2</sup> Its first paragraph, with <i>emphasis</i>.<br><br>Its second paragraph. </sidenote>',
-  ], 'the margin copies are as they were: the number and the words, no paragraph, no arrow');
-  console.log('PASS: notes-one-run — the copy of a note in the margin is as it was');
+    '<sidenote><sup>1</sup> short note</sidenote>',
+    '<sidenote><sup>2</sup> Its first paragraph, with <i>emphasis</i>.<br><br>Its second paragraph.</sidenote>',
+  ], 'the margin copies: the number and the words, no paragraph, no arrow, and not the space before it (#790)');
+  console.log('PASS: notes-one-run — the copy of a note in the margin holds its number and words, and no space after them');
 }

@@ -28,6 +28,7 @@ import { ejectsFromParagraph } from '../interpreter/lib/split-block-paragraphs.j
 import { keepsWhole } from './keeps-whole.js';
 import { APPARATUS_TAGS } from '../interpreter/lib/apparatus-allowlists.js';
 import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
+import { shorthandExpandsIn } from '../interpreter/plugins/normalize-to-canonical.js';
 
 // Rule 3 (ehtml-spelling.md, "Names"): a tag Enscribe acts on is written with this prefix.
 const OWN = 'emd-';
@@ -53,13 +54,17 @@ const NAMES = (() => {
   const names = new Map();
   for (const [key, entry] of Object.entries(VOCABULARY)) {
     if (entry._sourceFile !== `${key}.md`) continue;   // a shorthand alias has no name of its own
+    // LIFESPAN: until a list written in HTML is read as the shorthand's list (#886, item 2), it stays HTML's own <ul>
+    // or <ol>, with its <li>s, as before `list.md` and `li.md` were written. The lists' third branch reads them into
+    // the one shape the gate makes (#484), and this line goes.
+    if (key === 'list' || key === 'li') continue;
     if (entry.html_name) names.set(entry.html_name, { key, kwargs: {} });
     // A name that keeps the element's content whole (packages/ehtml/SPEC.md, `html_name_whole`): the element under
     // another name, written only where HTML's own name would be cut short.
     if (entry.html_name_whole) names.set(entry.html_name_whole, { key, kwargs: {}, whole: true });
     for (const e of entry.shorthand_expansions ?? []) {
       const m = e.html_name ? /^(\S+) (\S+)="([^"]*)"$/.exec(e.expands_to ?? '') : null;
-      if (m) names.set(e.html_name, { key: m[1], kwargs: { [m[2]]: m[3] } });
+      if (m) names.set(e.html_name, { key: m[1], kwargs: { [m[2]]: m[3] }, shorthand: e.shorthand });
     }
   }
   return names;
@@ -90,7 +95,6 @@ export function enscribeKeyOf(el) {
 // a book part, which stands in a book).
 const META_TYPE = VOCABULARY.meta.enscribe_attributes.kwargs.type;
 const ROOTS = new Set(META_TYPE.values.filter((key) => VOCABULARY[key]?.html_name && !VOCABULARY[key]['requires-context']));
-const ROOT_NAMES = [...ROOTS].map((key) => `<${VOCABULARY[key].html_name}>`).join(' or ');
 
 /** The HTML names of the tags Enscribe acts on (rule 3), a book part's kinds included: the one list of them. */
 export function enscribeNames() {
@@ -124,12 +128,10 @@ export function readHtmlDocument(text, options = {}) {
  * @returns {{ tree: import('mdast').Root, nodes: object[] }} the tree, and the numbered elements and texts
  */
 export function readElements(hast, { file } = {}) {
-  const root = findRoot(hast);
+  // A page with no root tag is one loose article, whose root is its <body> (ehtml-spelling.md, "A document"); a page
+  // with no <body> either (a frameset) is read whole.
+  const root = findRoot(hast) ?? findBody(hast) ?? hast;
   const nodes = [];
-  if (!root) {
-    say({ file }, `This page holds no document: Enscribe reads what stands inside ${ROOT_NAMES}.`, null, hast, 'no-root');
-    return { tree: { type: 'root', children: [] }, nodes };
-  }
   const number = new Map();
   // The elements a built file can give a slot attribute: each child of an Enscribe tag (ehtml-spelling.md, "A built
   // file names the same slots"). Only theirs is dropped; a slot attribute elsewhere is the author's.
@@ -143,14 +145,16 @@ export function readElements(hast, { file } = {}) {
     for (const child of node.children ?? []) count(child, node);
   };
   count(root, null);
-  // The strict flag is a flag like any other: present is on, `="false"` is off.
-  const strict = Object.hasOwn(root.properties ?? {}, 'strict') && String(root.properties.strict) !== 'false';
-  const reader = { file, nodes, number, placed, strict, forbidden: 0, keepSpaces: 0 };
+  // The strict flag is a flag like any other: present is on, `="false"` is off. A page whose root is its <body> has no
+  // root tag to carry it, so it is loose.
+  const ownRoot = NAMES.has(root.tagName);
+  const strict = ownRoot && Object.hasOwn(root.properties ?? {}, 'strict') && String(root.properties.strict) !== 'false';
+  // The root's name gives the document's class, which the shorthand writes on its <meta>; a <body> is an article's.
+  const docClass = ownRoot ? NAMES.get(root.tagName).key : META_TYPE.default;
+  const reader = { file, nodes, number, placed, strict, docClass, forbidden: 0, keepSpaces: 0 };
   sayClosedByTheParser(nodes, parentOf, reader);
 
   const children = readBlocks(root.children, reader);
-  // The root's name gives the document's class, which the shorthand writes on its <meta>.
-  const docClass = NAMES.get(root.tagName).key;
   const meta = children.find((n) => n.type === 'enscribeTag' && n.tagname === 'meta');
   if (meta) meta.kwargs = { type: docClass, ...omit(meta.kwargs, 'type') };
   else if (docClass !== META_TYPE.default) children.unshift(makeTag('meta', null, { kwargs: { type: docClass } }));
@@ -161,6 +165,16 @@ export function readElements(hast, { file } = {}) {
 }
 
 // ─── What is read ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** A page's <body>, which is the root of a page that holds no root tag. */
+function findBody(node) {
+  if (node.type === 'element' && node.tagName === 'body') return node;
+  for (const child of node.children ?? []) {
+    const found = findBody(child);
+    if (found) return found;
+  }
+  return null;
+}
 
 /** The document's root: the outermost element whose name is the vocabulary's name for a class of document. */
 function findRoot(node) {
@@ -270,6 +284,11 @@ function textOf(kids) {
 function readElement(el, reader) {
   const named = NAMES.get(el.tagName);
   if (!named) return [htmlElement(el, reader)];
+  // A book part's short name where the shorthand's name does not expand (every kind but an appendix stands only in a
+  // book, #100): kept as written, its words shown, as the shorthand shows `<chapter>` in an article.
+  if (named.shorthand && !shorthandExpandsIn(named.shorthand, { isBook: reader.docClass === 'book' })) {
+    return [htmlElement(el, reader, `<${el.tagName}> stands only in a book: its words are shown as they stand.`)];
+  }
   const { key } = named;
   if (named.whole) sayWholeName(el, named, reader);
   // A paragraph is the tree's own paragraph, as the shorthand's are.
@@ -389,7 +408,7 @@ function rowsText(table) {
  * writes as the same element around what Enscribe made of its children (ehtml-spelling.md, "Strict and loose"). An
  * `emd-` name the vocabulary does not hold is flagged in either mode; any other is flagged in a strict document.
  */
-function htmlElement(el, reader) {
+function htmlElement(el, reader, why) {
   const unknown = el.tagName.startsWith(OWN);
   // In a strict document, the outermost tag the mode forbids is said; what stands inside it is not said again.
   const forbidden = !unknown && reader.strict && !reader.forbidden && !LIST_STRUCTURES.has(el.tagName);
@@ -405,7 +424,7 @@ function htmlElement(el, reader) {
   const properties = { ...el.properties };
   if (reader.placed.has(el)) delete properties.slot;
   const node = made({ type: 'enscribeHtmlElement', tagName: el.tagName, properties, children }, el, reader);
-  if (unknown) say(reader, `<${el.tagName}> is not a tag of Enscribe's: its words are shown as they stand.`, node, el, 'unknown-tag');
+  if (unknown) say(reader, why ?? `<${el.tagName}> is not a tag of Enscribe's: its words are shown as they stand.`, node, el, why ? 'not-here' : 'unknown-tag');
   if (forbidden) say(reader, `<${el.tagName}> is not in Enscribe's vocabulary, and this document is strict: write it with a tag of the vocabulary, or take the strict flag off the root.`, node, el, 'not-in-vocabulary');
   return node;
 }
@@ -413,17 +432,32 @@ function htmlElement(el, reader) {
 // ─── Settings ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Each entry's settings, flags and bare words by their names in lower case. An HTML parser gives every attribute's name
+ * in lower case, so the reader matches a name without regard to capitals: `viewbox` sets SVG's `viewBox` (SPEC.md,
+ * "What an attribute or a tag's words hold in HTML"; #949). No two names of one entry differ only in their capitals
+ * (`packages/ehtml/test/data.test.js`).
+ */
+const DECLARED = new Map(Object.entries(VOCABULARY).map(([key, entry]) => {
+  const attrs = entry.enscribe_attributes ?? {};
+  const names = [...Object.keys(attrs.kwargs ?? {}), ...Object.keys(attrs.booleans ?? {}), ...(attrs.positional ?? []).map((p) => p.name)];
+  return [key, new Map(names.map((name) => [name.toLowerCase(), name]))];
+}));
+
+/**
  * An element's attributes as the shorthand's settings (ehtml-spelling.md, "What a tag carries"): its id, its classes,
  * its flags (an attribute the entry names as a boolean: present is on, `="false"` is off), its bare words (an
- * attribute the entry names as a positional word) and its settings (every other attribute).
+ * attribute the entry names as a positional word) and its settings (every other attribute). Each name is the entry's
+ * own, whatever the capitals it reaches the reader with (`DECLARED`).
  */
 function settingsOf(el, named, reader) {
   const attrs = VOCABULARY[named.key].enscribe_attributes ?? {};
   const words = (attrs.positional ?? []).map((p) => p.name);
   const flags = attrs.booleans ?? {};
+  const declared = DECLARED.get(named.key);
   const out = { id: null, classes: [], kwargs: { ...named.kwargs }, booleans: {}, positional: [] };
   for (const [property, value] of Object.entries(el.properties ?? {})) {
-    const name = find(htmlSchema, property).attribute;
+    const written = find(htmlSchema, property).attribute;
+    const name = declared.get(written.toLowerCase()) ?? written;
     const text = Array.isArray(value) ? value.join(' ') : value === true ? '' : String(value);
     if (name === 'slot' && reader.placed.has(el)) continue;   // a built file's, placing the tag in its host's slot
     if (name === 'id') out.id = text;
@@ -488,7 +522,7 @@ function sayWholeName(el, named, reader) {
   for (const kid of el.children ?? []) {
     if (kid.type !== 'element' || isLeftOut(kid) || (kid.tagName.startsWith(OWN) && NAMES.has(kid.tagName))) continue;
     if (!keepsWhole(own, toHtml(withoutEnscribeWords(kid)))) {
-      say(reader, `<${kid.tagName}> cannot stand inside <${whole}>, which holds what a <${own}> holds: end the <${own}> before it. It is kept as written.`, null, kid, 'block-in-whole-name');
+      say(reader, `<${kid.tagName}> cannot stand inside <${whole}>, which holds what a <${own}> holds: it stands between two paragraphs, so close the <${whole}> before it and open another after it. It is kept as written.`, null, kid, 'block-in-whole-name');
     }
   }
   if (reader.strict && keepsWhole(own, toHtml({ type: 'root', children: el.children ?? [] }))) {
