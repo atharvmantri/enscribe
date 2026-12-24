@@ -186,12 +186,14 @@ export function run() {
     }, 'book.emd');
     assert.match(front, /<book-back>[\s\S]*?<bibliography>[\s\S]*?csl-entry-id="h1"[\s\S]*?csl-entry-id="h3"/, 'a list standing before the first chapter is the book\'s list');
     assert.ok(!/<book-front>[\s\S]*?<bibliography>[\s\S]*?<\/book-front>/.test(front), 'and no empty list is left in the front matter');
-    // an article is unchanged: a section file's list is the article's list, at its end
+    // an article: a section file's list is the article's list, and it stands where it is written, between that section
+    // and the next (#521; ruled by Ariel, 2026-12-24: "if they choose it, that's where it goes")
     const article = render({
       'a.emd': `<meta type=article title="A" />\n\nLead cites <cite @h1>.\n\n<section src=s.emd | S>\n\n<section | Next>\n\nNext cites <cite @h3>.\n\n${LIB}`,
       's.emd': 'S cites <cite @h2>.\n\n<bibliography />\n',
     }, 'a.emd');
-    assert.match(article, /<article-back>[\s\S]*?<bibliography>[\s\S]*?csl-entry-id="h3"/, 'article: the list is the article\'s, at its end');
+    assert.match(article, /<h2>S<\/h2>[\s\S]*?<bibliography>[\s\S]*?csl-entry-id="h1"[\s\S]*?csl-entry-id="h3"[\s\S]*?<\/bibliography>[\s\S]*?<h2>Next<\/h2>/, 'article: the list is the article\'s, where it is written, between S and Next');
+    assert.ok(!/<article-back>[\s\S]*<bibliography>/.test(article), 'article: and not at its end');
     console.log('PASS: #620 — a reference list in any named file, by any route, is the list of the chapter it stands in');
     passed++;
   }

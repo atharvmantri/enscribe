@@ -1200,9 +1200,9 @@ function listHeadingOf(h) {
  * notes/specs/interchange.md), read from the structure alone, never from a heading's words: `heading`, the
  * heading of the section it is the whole of (it is one of the document's own blocks and holds nothing, the
  * heading stands right before it with a title of words, and after it comes a heading of its level or
- * above, `\appendix`, or the end), or null; and `moved`, whether the list, which the pipeline places after
- * the last section, will not stand where the block does: anything but the end or `\appendix` comes after it
- * (after `\appendix`, anything at all), or it stands inside another block (#521).
+ * above, `\appendix`, or the end), or null; and `moved`, whether the list will not stand where the block does:
+ * the page places it where it is written, except after the back matter has begun, so it moves only when it stands
+ * after `\appendix` and anything comes after it (#521).
  */
 function listPlace(n, at) {
   const sib = at.siblings ?? [];
@@ -1216,7 +1216,9 @@ function listPlace(n, at) {
   if (own && before?.t === 'Header' && blocksOf(n).length === 0 && listHeadingOf(before)) {
     if (next === undefined || (next.t === 'Header' && next.c[0] <= before.c[0]) || appendixBlock(next, at)) heading = before;
   }
-  const moved = !own || (next !== undefined && !(at.afterAppendix !== true && appendixBlock(next, at)));
+  // The page places a list where it is written, except after the back matter has begun (lib/back-matter.js
+  // listStandsInBody, #521): so a list after `\appendix` with anything after it moves, and only that.
+  const moved = at.afterAppendix === true && next !== undefined;
   return { heading, moved };
 }
 /**

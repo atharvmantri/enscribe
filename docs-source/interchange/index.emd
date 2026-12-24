@@ -1424,7 +1424,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Figure` | whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it) | `fig[id]` | A picture's width that is not a share of the column, a length or a share of the line is not kept. (a limit of Enscribe) | each time |
 | `Figure` | holding more than one image | `fig` | A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure. (a limit of Enscribe) | each time |
 | `Div` |  | its words only | A block that groups other blocks is not kept, nor its id, classes and attributes; what it holds is imported as it stands. (a limit of Enscribe) | each time |
-| `Div[id=refs]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), or inside another block | `bibliography` | The list of references is placed after the document's last section, not where the `refs` block stands. (a limit of Enscribe) | each time |
+| `Div[id=refs]` | after `\appendix`, with anything after it | `bibliography` | The list of references is placed at the end of the document, not where the `refs` block stands. (a limit of Enscribe) | each time |
 | `Div[id=refs]` | not the whole of a section of its own (a block of the author's between it and the heading before it, in it or after it; no heading before it; a heading whose title is more than words; or inside another block) | `bibliography` | The list of references has a heading of its own; a heading of the author's before it stays a section, with what that section holds. (a limit of Enscribe) | each time |
 | `Div[id=refs]` | with classes or attributes | `bibliography` | The `refs` block's classes and attributes are not kept. (a limit of Enscribe) | each time |
 | `SmallCaps` |  | its words only | Small capitals are not kept; the words are. (a limit of Enscribe) | each time |
@@ -1819,8 +1819,8 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Link[reference-type=ref+Label][reference]` |  | `xref` | The capital of `\Cref` is not kept; the reference prints Enscribe's word in small letters. (a limit of Enscribe) | each time |
 | `Div` | a theorem-like environment of a name no row knows, headed by no statement's word (Pandoc prints a name and a number in bold at its head) | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. (a limit of Enscribe) | each time |
 | `Span[id=enscribe:printbibliography]` | with options (`[title=…]`, `[heading=none]`) | `bibliography` | The options given to the list of references are not read. (a limit of Enscribe) | each time |
-| `Span[id=enscribe:printbibliography]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title | `bibliography` | The list of references is placed after the document's last section, not where it stands in the file. (a limit of Enscribe) | each time |
-| `Span[id=enscribe:bibliography]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title | `bibliography` | The list of references is placed after the document's last section, not where it stands in the file. (a limit of Enscribe) | each time |
+| `Span[id=enscribe:printbibliography]` | after `\appendix`, with anything after it, or inside an inline or a heading's title | `bibliography` | The list of references is placed at the end of the document, not where it stands in the file. (a limit of Enscribe) | each time |
+| `Span[id=enscribe:bibliography]` | after `\appendix`, with anything after it, or inside an inline or a heading's title | `bibliography` | The list of references is placed at the end of the document, not where it stands in the file. (a limit of Enscribe) | each time |
 </table>
 
 <b | Not brought over (does not translate)>
@@ -2445,4 +2445,5 @@ Word is read through Pandoc's tree (every format Pandoc reads and writes): every
 <li> When you name the format by hand with a name that is no format, such as <`tex`>, the import stops and wrongly advises changing the file or updating Pandoc.
 <li> A figure or table in a Typst, Org or AsciiDoc file that has a caption but no label comes in without the number those tools give it.
 <li> A labelled sub-figure in a Quarto or LaTeX paper gets a figure number of its own, so later figure numbers differ from the author's, and no warning is shown.
+<li> An export to Quarto or LaTeX writes the list of references after the last section, even where the author placed it between two sections, and prints no warning.
 </list>

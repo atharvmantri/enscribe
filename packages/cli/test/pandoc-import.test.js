@@ -1362,8 +1362,12 @@ export function run_tests() {
     const options = emdOf([H(1, 'sec:main', 'Main'), P(S('Text.')), P(list([S('title='), { t: 'Span', c: [['', [], []], [S('Works'), { t: 'Space' }, S('cited')]] }]))]);
     assert.ok(/<bibliography \/>/.test(options.emd), 'a list with options: the list there');
     assert.deepEqual(options.said, [`${msg('latex-printbibliography-options')}: \`title=Works cited\`.`], `its options named, not read: ${JSON.stringify(options.said)}`);
-    const moved = emdOf([P(list()), H(1, 'sec:after', 'After'), P(S('Text.'))]);
-    assert.deepEqual(moved.said, [`${msg('latex-printbibliography-moved')}`.replace(/$/, '.')], `a list with a section after it is placed elsewhere, and says so: ${JSON.stringify(moved.said)}`);
+    // #521: the page places a list where it is written, so a list with a section after it stands there, and nothing is
+    // said; after \appendix it stays back matter, at the end, and the run says so.
+    const stays = emdOf([P(list()), H(1, 'sec:after', 'After'), P(S('Text.'))]);
+    assert.deepEqual(stays.said, [], `a list with a section after it stands there, and nothing is said: ${JSON.stringify(stays.said)}`);
+    const moved = emdOf([H(1, 'sec:main', 'Main'), P(appendix), H(1, 'sec:extra', 'Extra'), P(list()), H(1, 'sec:after', 'After'), P(S('Text.'))]);
+    assert.deepEqual(moved.said, [`${msg('latex-printbibliography-moved')}`.replace(/$/, '.')], `a list after \\appendix with a section after it is placed at the end, and says so: ${JSON.stringify(moved.said)}`);
     const natbib = emdOf([H(1, 'sec:main', 'Main'), P(S('Text.')), P(mark('enscribe:bibliography')), P(appendix), H(1, 'sec:extra', 'Extra')],
       { bibliography: { t: 'MetaList', c: [{ t: 'MetaInlines', c: [S('a.bib')] }, { t: 'MetaInlines', c: [S('b.bib')] }] } });
     assert.ok(/Text\.\n\n<bibliography \/>\n\n<book-part/.test(natbib.emd), `\\bibliography{…}: the list where it stands, before the appendix:\n${natbib.emd}`);
@@ -1444,11 +1448,12 @@ export function run_tests() {
     const options = read('options');
     assert.ok(options.emd.endsWith(before), `with options, the list stands where it was written:\n${options.emd}`);
     assert.deepEqual(options.said, [`${msg('latex-printbibliography-options')}: \`title=Works cited\`.`], `and only the options are said: ${JSON.stringify(options.said)}`);
-    // In the middle of a sentence: the mark ends the paragraph; the words after it are another; the list's place has
-    // a paragraph after it, so the page places the list after the last section, and the run says so.
+    // In the middle of a sentence: the mark ends the paragraph; the words after it are another. No `\appendix`
+    // comes before it, so the page places the list where it is written, between the two paragraphs, and nothing
+    // is said (#521).
     const middle = read('mid-sentence');
     assert.ok(/The works are listed\n\n<bibliography \/>\n\nhere in the middle of a sentence\.\n$/.test(middle.emd), `the sentence is two paragraphs round the list's place:\n${middle.emd}`);
-    assert.deepEqual(middle.said, [`${msg('latex-printbibliography-moved')}.`], `and the run says where the list is placed: ${JSON.stringify(middle.said)}`);
+    assert.deepEqual(middle.said, [], `and nothing is said: ${JSON.stringify(middle.said)}`);
     // A brace group round the command (`{\small\printbibliography}`, Pandoc's span of no id, class or attribute)
     // is no inline of its own: the mark in it ends the paragraph, and the list stands there.
     const moved = msg('latex-printbibliography-moved');
@@ -1916,16 +1921,16 @@ export function run_tests() {
       const last = run([H(1, 'introduction', 'Introduction'), CITE, H(1, 'references', 'References', ['unnumbered']), REFS()]);
       assert.deepEqual([last.taken, last.reports, last.headings.filter((h) => h === 'References').length], [['div-refs'], [], 1], `the list last: one heading, nothing reported: ${order(last)}`);
 
-      // Between two sections: the heading is taken in, and the list is placed after the last section (div-refs-moved).
+      // Between two sections: the heading is taken in, and the list stands there (#521): nothing to report.
       const between = run([H(1, 'introduction', 'Introduction'), CITE, H(1, 'references', 'References', ['unnumbered']), REFS(), H(1, 'afterword', 'Afterword'), P('A closing note.')]);
-      assert.deepEqual(between.taken, ['div-refs + div-refs-moved'], `between two sections: div-refs-moved: ${JSON.stringify(between.taken)}`);
-      assert.deepEqual([between.reports, between.heading, between.sections], [[message('div-refs-moved')], 'References', ['introduction', 'afterword']],
+      assert.deepEqual(between.taken, ['div-refs'], `between two sections: the list stands there: ${JSON.stringify(between.taken)}`);
+      assert.deepEqual([between.reports, between.heading, between.sections], [[], 'References', ['introduction', 'afterword']],
         `between two sections: reported once, the heading taken in: ${JSON.stringify(between.reports)}`);
 
       // A paragraph of the author's between the heading and the block: the section stays, the list has its own heading.
       const para = run([H(1, 'introduction', 'Introduction'), CITE, H(1, 'references', 'References', ['unnumbered']), P('The works below are cited.'), REFS(), H(1, 'afterword', 'Afterword'), P('A closing note.')]);
-      assert.deepEqual(para.taken, ['div-refs + div-refs-moved + div-refs-own-heading'], `a paragraph before the block: both rows: ${JSON.stringify(para.taken)}`);
-      assert.deepEqual([[...para.reports].sort(), para.lists.map((n) => n.id), para.sections], [[message('div-refs-moved'), message('div-refs-own-heading')].sort(), ['refs'], ['introduction', 'references', 'afterword']],
+      assert.deepEqual(para.taken, ['div-refs + div-refs-own-heading'], `a paragraph before the block: its heading stays a section: ${JSON.stringify(para.taken)}`);
+      assert.deepEqual([[...para.reports].sort(), para.lists.map((n) => n.id), para.sections], [[message('div-refs-own-heading')], ['refs'], ['introduction', 'references', 'afterword']],
         `a paragraph before the block: the section stays, the list keeps the block's id, both reported: ${JSON.stringify(para.reports)}`);
       // What the block holds stands before the marker, and the section stays.
       const inside = run([H(1, 'introduction', 'Introduction'), CITE, H(1, 'references', 'References', ['unnumbered']), REFS([P('A note before the list.')])]);
@@ -1971,13 +1976,13 @@ export function run_tests() {
         assert.deepEqual([got.taken, got.sections, got.heading], [['div-refs + div-refs-own-heading'], ['introduction', 'references'], undefined],
           `a heading holding ${label} is not taken in: ${JSON.stringify([got.taken, got.sections, got.heading])}`);
       }
-      // A refs block inside a fenced block is not the document's own block: not taken in; both rows report.
+      // A refs block inside a fenced block is not the document's own block: its heading is not taken in, and the list stands there.
       const wrapped = run([H(1, 'introduction', 'Introduction'), CITE, { t: 'Div', c: [['', ['content-visible'], []], [H(1, 'references', 'References', ['unnumbered']), REFS()]] }, H(1, 'afterword', 'Afterword'), P('A closing note.')]);
-      assert.deepEqual(wrapped.taken, ['div-refs + div-refs-moved + div-refs-own-heading', 'div'], `a refs block in a fenced block: both rows: ${JSON.stringify(wrapped.taken)}`);
+      assert.deepEqual(wrapped.taken, ['div-refs + div-refs-own-heading', 'div'], `a refs block in a fenced block: its heading stays a section, and the list stands there (#521): ${JSON.stringify(wrapped.taken)}`);
       assert.deepEqual(wrapped.sections, ['introduction', 'references', 'afterword'], 'and its heading stays a section');
-      // Inside a quotation: both rows.
+      // Inside a quotation: the heading's row; the list stands there.
       const quotedRefs = run([H(1, 'introduction', 'Introduction'), CITE, { t: 'BlockQuote', c: [REFS()] }]);
-      assert.deepEqual(quotedRefs.taken, ['div-refs + div-refs-moved + div-refs-own-heading'], `a refs block in a quotation: both rows: ${JSON.stringify(quotedRefs.taken)}`);
+      assert.deepEqual(quotedRefs.taken, ['div-refs + div-refs-own-heading'], `a refs block in a quotation: the list stands there (#521): ${JSON.stringify(quotedRefs.taken)}`);
       // After \appendix, anything after the block moves: div-refs-moved.
       const late = run([H(1, 'introduction', 'Introduction'), CITE, APPENDIX, H(1, 'a', 'A'), REFS(), H(2, 'a-1', 'A.1'), P('Text.')]);
       assert.ok(late.taken[0].includes('div-refs-moved'), `a refs block after \\appendix, with a section after it: moved: ${JSON.stringify(late.taken)}`);

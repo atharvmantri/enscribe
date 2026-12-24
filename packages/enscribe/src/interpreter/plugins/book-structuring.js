@@ -53,7 +53,7 @@ import { readConfigBool } from '../lib/config-helpers.js';   // #439: read the `
 // the back-matter tag set are single sources of truth in lib/. numbering.js
 // derives its chapter-counter gate from the same book-regions sets (F4).
 import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES, COVER_OFF_LEAD_REGIONS } from '../lib/book-regions.js';
-import { BACK_MATTER_TAGS, takeOutConfiguration } from '../lib/back-matter.js';
+import { BACK_MATTER_TAGS, isComment, takeOutConfiguration } from '../lib/back-matter.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { markMadeFrom } from '../../core/emd-from.js';
 
@@ -168,7 +168,7 @@ function takeOwnTitle(bookPart) {
 const ASCII_SPACE_START = /^[ \t\n\r\f]+/;
 const ASCII_SPACE_END = /[ \t\n\r\f]+$/;
 const isText = (node) => node?.type === 'text';
-const isComment = (node) => node?.type === 'html' && /^\s*<!--/.test(node.value ?? '');
+// A comment the author wrote: the one test, in lib/back-matter.js (imported above).
 
 /**
  * What is left of a book part's own content once the metadata written in it is set aside (the

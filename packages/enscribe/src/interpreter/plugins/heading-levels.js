@@ -43,6 +43,9 @@ function stamp(nodes, outlineDepth) {
     if (tag && OUTLINE_TITLES.has(tag)) {
       node.computedHeadingLevel = 1 + outlineDepth;
     }
+    // A list of references heads with a heading of the level it stands at, as a title there would (#521). Its own
+    // field: computedHeadingLevel would wrap the marker itself as a title.
+    if (tag === 'bibliography') node.listHeadingLevel = 1 + outlineDepth;
     const deeper = tag && OUTLINE_CONTAINERS.has(tag) ? outlineDepth + 1 : outlineDepth;
     stamp(node.content, deeper);
     stamp(node.children, deeper);

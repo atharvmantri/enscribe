@@ -566,7 +566,7 @@ is emitted; the pipe-supplied title is discarded.
 | Bucket | Which nodes | Wrapping element |
 |--------|-------------|-----------------|
 | front | `<meta>` | `<article-front>` |
-| back | `<bibliography>`, `<note-list>` | `<article-back>` |
+| back | `<note-list>`; a `<bibliography>` after the body (one written before the body's end stands in the body, `lib/back-matter.js` `listStandsInBody`, #521) | `<article-back>` |
 | root siblings | `<data>`, `<config>` | (no wrapping; stay at root) |
 | body | everything else | `<article-body>` |
 
@@ -1746,7 +1746,7 @@ in a paragraph, so it is the free one.
 
 **Source:** `packages/enscribe/src/interpreter/plugins/bibliography.js`
 
-**Purpose:** Render the bibliography HTML and inject it into the back-matter
+**Purpose:** Render the bibliography HTML where the list stands (in an article's body, #521) or inject it into the back-matter
 region — `<article-back>` for an article, `<book-back>` for a book.
 
 **When it runs:** After `enscribeCiteResolution` (`citations.order` and the record of citations are written) and after
@@ -1793,9 +1793,16 @@ when the libraries are: it needs no citation in the text.
 
 **Placement:**
 
-- If the author placed an explicit `<bibliography>` tag in the document
-  (which structuring puts in the back-matter region), it is found and replaced
-  in-place with a `__bibliography` internal node.
+- **Where the author wrote it** (#521; ruled by Ariel, 2026-12-24: "if they choose it,
+  that's where it goes"). A `<bibliography>` written before the end of the body stays in
+  the body: article structuring keeps it there, and section nesting gives it a section
+  of its own where it stands, at the level of the section it is written in: that
+  section ends, the list stands beside it, and its heading is a heading of that level
+  ("References" between two sections, as at the end). Text written after it, up to the
+  next heading, goes on in the section around it. One written after the body (the usual
+  place, after the last section, or among the back matter) is back matter, as before,
+  and JATS keeps its `<ref-list>` in `<back>`. Either is found where it stands and
+  replaced in place with a `__bibliography` internal node.
 - Otherwise: the back-matter region is found or created — `<article-back>` for
   an article, `<book-back>` for a book — and `__bibliography` is appended
   (`push`) to its content, after notes (which used `unshift`).
@@ -1817,7 +1824,8 @@ attribute. This gives the hover-preview JavaScript something to look up via
 `document.getElementById('ref-KEY')`.
 
 **`__bibliography` kwargs:** `{ headingHtml, bibBodyHtml }`. The heading is
-`<h2>{text}</h2>`, where `{text}` is the `bibliography-heading` config value when
+`<h2>{text}</h2>`, or, for an article's list in the body, a heading of the level it stands at, which the
+heading-level step stamps on the marker (`listHeadingLevel`, #521), where `{text}` is the `bibliography-heading` config value when
 set, else `References`. The author-supplied text is HTML-escaped (the heading is
 emitted as a raw hast node).
 

@@ -312,6 +312,10 @@
   {
    "issue": 899,
    "line": "A labelled sub-figure in a Quarto or LaTeX paper gets a figure number of its own, so later figure numbers differ from the author's, and no warning is shown."
+  },
+  {
+   "issue": 983,
+   "line": "An export to Quarto or LaTeX writes the list of references after the last section, even where the author placed it between two sections, and prints no warning."
   }
  ]
 }
