@@ -566,7 +566,7 @@ is emitted; the pipe-supplied title is discarded.
 | Bucket | Which nodes | Wrapping element |
 |--------|-------------|-----------------|
 | front | `<meta>` | `<article-front>` |
-| back | `<bibliography>`, `<note-list>` | `<article-back>` |
+| back | `<note-list>`; a `<bibliography>` after the body (one written before the body's end stands in the body, `lib/back-matter.js` `listStandsInBody`, #521) | `<article-back>` |
 | root siblings | `<data>`, `<config>` | (no wrapping; stay at root) |
 | body | everything else | `<article-body>` |
 
@@ -1726,7 +1726,7 @@ in a paragraph, so it is the free one.
 
 **Source:** `packages/enscribe/src/interpreter/plugins/bibliography.js`
 
-**Purpose:** Render the bibliography HTML and inject it into the back-matter
+**Purpose:** Render the bibliography HTML where the list stands (in an article's body, #521) or inject it into the back-matter
 region — `<article-back>` for an article, `<book-back>` for a book.
 
 **When it runs:** After `enscribeCiteResolution` (`citations.order` and the record of citations are written) and after
@@ -1804,7 +1804,8 @@ attribute. This gives the hover-preview JavaScript something to look up via
 `document.getElementById('ref-KEY')`.
 
 **`__bibliography` kwargs:** `{ headingHtml, bibBodyHtml }`. The heading is
-`<h2>{text}</h2>`, where `{text}` is the `bibliography-heading` config value when
+`<h2>{text}</h2>`, or, for an article's list in the body, a heading of the level it stands at, which the
+heading-level step stamps on the marker (`listHeadingLevel`, #521), where `{text}` is the `bibliography-heading` config value when
 set, else `References`. The author-supplied text is HTML-escaped (the heading is
 emitted as a raw hast node).
 
