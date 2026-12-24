@@ -3307,8 +3307,14 @@ An author changes either for one run: `enscribe import --pandoc-time <seconds>
 --pandoc-memory <size>` (a size as Pandoc's runtime writes it: `512m`, `4g`), and the
 same two flags on `enscribe export`. They
 are flags, not `<config>` keys: they govern the run, not the document. The call
-itself refuses a limit that is not of these forms (whole seconds above zero; a size),
-before Pandoc starts: Node reads a timeout of 0 as none.
+itself refuses a limit that is not of these forms (whole seconds from 1 to 86400, one
+day; a size), before Pandoc starts: Node reads a timeout of 0 as none. The command
+reads its flags with the call's own check, so a value the flag takes is one the call
+takes, and a value it refuses is said in one line, `enscribe: --pandoc-time takes a
+whole number of seconds from 1 to 86400 (got 2x)` (#932). The time has a largest value
+because Node holds a number of 17 digits or more only roughly: it would read another
+limit than the author wrote, and from 21 digits on it writes it back as `1e+21`. A day
+is far more than any document needs; a run that long is reading without end.
 
 The memory limit is always on Pandoc's command line, never in its `GHCRTS`
 environment variable. A Pandoc built without runtime options refuses `+RTS -M` and
