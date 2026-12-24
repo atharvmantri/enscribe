@@ -369,7 +369,8 @@ marked child that differs, because the author's tags changed since the build, is
 holds mathematics; a browser fetches each once. The rules for a compartment's host are in Enscribe's
 stylesheet, where `:host` matches nothing outside a compartment: the host's own box steps aside
 (`display: contents`), and a tag a link can point to keeps a block box, because a browser scrolls to no
-element without one. A tag that stands in a line of text needs no such box. These rules, and the rule that
+element without one. A tag that stands in a line of text needs no such box, unless it shows as a block
+(`shows_as: block`, `shape-tokens.md`): a display keeps its box wherever it stands. These rules, and the rule that
 hides the tags of `html_words`, are made from the vocabulary into the stylesheet, as the rule for every
 exhibit's label is. No compartment holds a `<style>`. The rule that hides tags applies only to a page whose
 head holds no stylesheet marked as Enscribe's, a file written by hand before the library runs, so a built
