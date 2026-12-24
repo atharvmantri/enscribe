@@ -1129,12 +1129,7 @@ function liveBook({
     const src = fileOfChapter(addresses, current);
     control.say();
     let beside = model && asHtml(besideOf(textOf(parsed(viewOf(current)))));
-    const text = textOf(region);
-    if (text.parentNode === region) {   // nothing stands beside the text: give it the place where a list can
-      const around = document.createElement('div');
-      text.before(around);
-      around.append(text);
-    }
+    const text = textOf(region);   // in the book's layout, whatever lists it shows (#952)
     // In the frame the chapter stands in a layout of its own, as an article does. Side by side it is laid out by it,
     // and the book's own layout, around the frame, steps aside (enscribe-shell.css). Otherwise it changes nothing.
     const own = document.createElement('div');
@@ -1159,7 +1154,7 @@ function liveBook({
           beside = asHtml(lists);
           for (const el of besideOf(text)) el.remove();
           const after = lists.filter((el) => fresh.compareDocumentPosition(el) & 4 /* Node.DOCUMENT_POSITION_FOLLOWING */);
-          text.parentNode.className = fresh.parentNode.className ?? '';   // the fragment has none: no list, no layout
+          text.parentNode.className = fresh.parentNode.className;   // the book's layout, as the view writes it
           text.before(...lists.filter((el) => !after.includes(el)));
           text.after(...after);
         }

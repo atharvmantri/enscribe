@@ -28,7 +28,7 @@ const ARTICLE = [
   '',
   'A labeled display equation:',
   '',
-  '<$$ #eqn:line | y = m x + b $$>',
+  '<display-math #eqn:line>y = m x + b</display-math>',
   '',
   'See <xref @eqn:line> for the line model.',
 ].join('\n');
@@ -44,11 +44,11 @@ const ARTICLE_EDITED = [
   '',
   'A prior labeled display equation:',
   '',
-  '<$$ #eqn:zero | a = b $$>',
+  '<display-math #eqn:zero>a = b</display-math>',
   '',
   'A labeled display equation:',
   '',
-  '<$$ #eqn:line | y = m x + b $$>',
+  '<display-math #eqn:line>y = m x + b</display-math>',
   '',
   'See <xref @eqn:line> for the line model.',
 ].join('\n');
@@ -74,7 +74,7 @@ const PART = [
   '',
   '<section | Foundations>',
   '',
-  '<$$ #eqn:child | a = b $$>',
+  '<display-math #eqn:child>a = b</display-math>',
 ].join('\n');
 
 // The shared book master fixtures, so the dispatch can be exercised both ways from the one entry.

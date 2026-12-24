@@ -699,8 +699,10 @@ pipeline: the note visitors (built by `buildNoteRegistration`, notes.js) ride
 `enscribeNumbering`'s ONE discover walk — disjoint visitor keys, both
 register-only, per-type registry sequences. DISCOVER-BRANCH ONLY: a scoped
 document (`counter-reset-scope` chapter/section) keeps notes' own discover walk
-beside `walkWithScope`, which lacks cell descent and stamps `_scope` on visited
-nodes — two properties note registration must not acquire. `enscribeNotes`
+beside `walkWithScope`, which stamps `_scope` on the nodes it visits, and note
+registration must not acquire that stamp. Both of numbering's walks reach a table's cells by
+the shared descent (`descendCarried`, `core/walkers/cell-descent.js`): a float in a
+cell is numbered under a scoped counter as under none (#475). `enscribeNotes`
 remains a standalone public plugin composing the same visitor builder.
 
 **Output:** `file.data.enscribeNotesPending` (array of `{ node, entry }` pairs);
@@ -1107,7 +1109,9 @@ convertContent: content is [text("emphasized")] (already inline, no para unwrap 
 
 **Source:**
 ```
-<$$ #eqn:newton | F = ma $$>
+<display-math #eqn:newton>
+F = ma
+</display-math>
 
 See <xref @eqn:newton>.
 ```

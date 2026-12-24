@@ -2,7 +2,7 @@
 
 The setting is written with the standard spelling labelled. An equation with an id is numbered:
 
-<$$ #eqn:a | a = b $$>
+<display-math #eqn:a>a = b</display-math>
 
 and an equation with no id is not:
 

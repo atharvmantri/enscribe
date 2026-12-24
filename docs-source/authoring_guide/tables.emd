@@ -36,8 +36,8 @@ To put a <` | |`> inside a cell, write <`\|`>. In an Enscribe tag, you write the
 <` | |`>, as in <`<b | bold>`>. In a cell, write that <` | |`> as <`\|`> too:
 <`<a https://example.org \| a site>`>. The link still works.
 
-Enscribe does not yet align a column: it ignores the colons in a line such as <` | |---:|`>
-(<a https://github.com/enscribejs/enscribe/issues/514 | #514>).
+A colon in the line under the first row aligns a column. Write <`:---`> for the left,
+<`:---:`> for the center and <`---:`> for the right.
 
 <# Adding a caption and a label #>
 

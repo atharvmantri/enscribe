@@ -3,7 +3,7 @@
 This preamble is loose book content, before the first chapter — it lives in the
 book's FRONT region and renders on the cover (index.html).
 
-<$$ #eqn:loose | E = mc^2 $$>
+<display-math #eqn:loose>E = mc^2</display-math>
 
 <chapter src=ch1.emd />
 <chapter src=ch2.emd />

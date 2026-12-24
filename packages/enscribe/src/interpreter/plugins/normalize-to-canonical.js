@@ -445,10 +445,10 @@ function signOpener(line, run) {
 // So what a row means does not depend on the spelling. In particular every `|` in a row is a
 // column boundary unless escaped, a tag's own pipe included (interpreter.md §3.1.5).
 //
-// Residual limitation (named, not silent):
-//   - Column alignment (`node.align`) is not rendered or carried as a field. (The delimiter
-//     row itself is in `content`, so `lift` keeps it.) Rendering it is a separate,
-//     output-adding follow-up (#514).
+// A column's alignment (`node.align`, which the library reads from the alignment row) is each
+// of its cells' `align` (#514; interpreter.md, "A column's alignment is each of its cells'"): the
+// field a cell of a table written in HTML carries, so the writers of a table read one field. The
+// alignment row itself is in `content`, so `lift` keeps it as typed.
 
 /**
  * The text of a table cell that holds only text, or `null` for a cell that holds markup.
@@ -480,7 +480,9 @@ function plainCellText(children) {
  *   - markup  → `{ inline }`   (the cell's inline children, normalized in place to canonical
  *                               inline mdast by the in-module gate — so cross-references/cites/math then
  *                               resolve in the mdast phase via the `_parsedCells`-descending walkers)
- * So a header cell holds whatever a body cell can. Alignment is not carried.
+ * So a header cell holds whatever a body cell can. A cell of an aligned column carries its
+ * column's alignment as `align` (`left`, `center` or `right`), the header cell too; a cell of a
+ * column with no colon, or past the last column, carries none (#514).
  *
  * @param {object} table - remark-gfm table node
  * @param {object} file - unified VFile (may be a plain object with .message)
@@ -488,7 +490,7 @@ function plainCellText(children) {
  * @param {object} [options]
  * @param {boolean} [options.hasHeaders=true] - false (`-headers`, a tagged-only attribute):
  *   the first row is a body row like the others, and there is no header row
- * @returns {{ headers: Array<{text: string}|{inline: object[]}>|null, rows: Array<Array<{text: string}|{inline: object[]}>>, flags?: string[] }}
+ * @returns {{ headers: Array<{text: string, align?: string}|{inline: object[], align?: string}>|null, rows: Array<Array<{text: string, align?: string}|{inline: object[], align?: string}>>, flags?: string[] }}
  *   `flags` (present only when there is one) are the table's in-document diagnostics: the
  *   handler renders each as a flag row. See rowCellCountFlags.
  */
@@ -500,16 +502,17 @@ function markdownTableCells(table, file, run, { hasHeaders = true } = {}) {
   const flags = rowCellCountFlags(tableRows, file, { hasHeaders });
 
   // A plain cell stays `{ text }`; a cell that holds markup normalizes its inline children
-  // in place and carries them as `{ inline }`.
-  const readCell = (cell) => {
+  // in place and carries them as `{ inline }`. Either takes its column's alignment, if it has one.
+  const aligned = (cell, column) => (table.align?.[column] ? { ...cell, align: table.align[column] } : cell);
+  const readCell = (cell, column) => {
     const children = cell.children ?? [];
     const text = plainCellText(children);
-    if (text !== null) return { text };
+    if (text !== null) return aligned({ text }, column);
     // Same merged pair as the main walk (wave-1): pre-merge, the standalone promotion
     // walk reached these cell interiors through the raw mdast table's children BEFORE
     // this lift ran; with promotion riding the rule walk, the sub-walk must carry it.
     walkNormalize(children, needsGateVisit, (n) => promoteThenNormalize(n, file, run));
-    return { inline: children };
+    return aligned({ inline: children }, column);
   };
   // Rows in the order of the document: the header row (always the first row of a GFM
   // table), then the body rows.
@@ -1425,14 +1428,15 @@ const NORMALIZATIONS = [
 
   // ─── Group A1.8: display math's environment word in canonical form (#543) ───
   //
-  // A display names its LaTeX environment as its leading word (`<$$ align | … $$>`). What
+  // A display names its LaTeX environment as its leading word, on the named tag (`<math align>`; a math sign takes no
+  // word, #482). What
   // each word means is stated once, in core/math-environments.js; here the word is put in
   // the one form every reader then sees (format-words.md, "The math environments"):
   //   - a starred word whose LaTeX form numbers is the word with -numbered (`align*` →
   //     `align -numbered`). With +numbered (or numbered=true) also written, a warning, and
   //     the flag decides. A mathtools star (`matrix*`) is not read: it stays a word, and the
   //     validation below warns about it;
-  //   - the default, `equation`, written out, is dropped, so `<$$ equation | … $$>` and
+  //   - the default, `equation`, written out, is dropped, so `<math equation>` … `</math>` and
   //     `<$$ … $$>` are one node — only when it is the one positional, so that no other
   //     word moves into its place.
   // Reached after the sigil/alias rules re-dispatch (`$$` and `math` → `display-math`).
@@ -1613,12 +1617,12 @@ export function hostFormatWord(node) {
 
 // #817 (idioms.md, "What the run says where a form is not read"): a `\label{…}` in a formula's words is LaTeX's, and
 // Enscribe does not read it: in Enscribe a label goes on the tag. The formula is drawn as before; the tip names the
-// label and the form to write, with the formula's own sign, once in a file with the count of the others.
+// label and the form to write, with the formula's own tag (a math sign takes no label), once in a file with the
+// count of the others.
 function sayLabelInMath(node, file) {
   if (typeof file?.message !== 'function' || typeof node.content !== 'string') return;
   for (const [, label] of node.content.matchAll(/\\label\{([^}\n]*)\}/g)) {
-    const sign = node.tagname === 'display-math' ? '$$' : '$';
-    sayTipOnce(file, 'math-label', tipText('math-label', { label, sign }, { plain: false }),
+    sayTipOnce(file, 'math-label', tipText('math-label', { label, tag: node.tagname }, { plain: false }),
       { node, origin: 'math:label-inside', seen: [node, `math-label:${label}`] });
   }
 }

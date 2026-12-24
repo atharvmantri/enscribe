@@ -431,7 +431,7 @@
       "id": "RQ-MATH-M3",
       "area": "RQ-MATH",
       "kind": "M",
-      "asserts": "a display renders `<display-math>` whatever its environment word or authored form: `<$$ align | … $$>`, `<math gather>`, and the shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` render no element of their own. The word changes only how the content is set."
+      "asserts": "a display renders `<display-math>` whatever its environment word or authored form: `<math align>`, `<display-math gather>`, and the shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` render no element of their own. The word changes only how the content is set."
     },
     {
       "id": "RQ-MATH-M4",
@@ -491,7 +491,7 @@
       "id": "RQ-XREF-M2",
       "area": "RQ-XREF",
       "kind": "M",
-      "asserts": "resolved ref text is `{prefix-word} {number}` for a known id prefix (`figure 3`, `equation 1`, `table 2`, `section 2.1`, `theorem 4`, `listing 1` for code), the bare number for an unknown prefix, and the id's label-tail for an unnumbered target. The prefix word is config-overridable per document (`xref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is chapter-prefixed (§15)."
+      "asserts": "resolved ref text is `{prefix-word} {number}` for a known id prefix (`figure 3`, `equation 1`, `table 2`, `section 2.1`, `theorem 4`, `listing 1` for code), the bare number for an unknown prefix, and the id's label-tail for an unnumbered target. The prefix word is config-overridable per document (`xref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is chapter-prefixed (§15). A ref with words of its own (`<xref @id | the first part>`) has those words as its text, their markup kept, whatever `format` says."
     },
     {
       "id": "RQ-XREF-M3",
@@ -635,7 +635,7 @@
       "id": "RQ-BOOK-S2",
       "area": "RQ-BOOK",
       "kind": "S",
-      "asserts": "the default theme styles the book reading interface (`RQ-BOOK-M7`), book-gated on `.enscribe-layout--book` so an article ToC is untouched: a desktop three-column grid (chapter rail | reading column | on-this-page rail) when the right rail is present, the active chapter in the left rail a tinted block with a left accent (driven by the scroll-spy `.enscribe-toc-active` hook, from the `--enscribe-toc-active-bg` / `--enscribe-toc-active-accent` tokens), and the on-this-page rail showing only the current chapter's group once its script runs (all groups with JS off)."
+      "asserts": "the default theme styles the book reading interface (`RQ-BOOK-M7`), book-gated on `.enscribe-layout--book` so an article ToC is untouched: on every page a desktop three-column grid (left margin | text | right margin), each list in its side's margin and a margin with no list empty at its width (`book-navigation.md`, \"The columns\"), the active chapter in the left rail a tinted block with a left accent (driven by the scroll-spy `.enscribe-toc-active` hook, from the `--enscribe-toc-active-bg` / `--enscribe-toc-active-accent` tokens), and the on-this-page rail showing only the current chapter's group once its script runs (all groups with JS off)."
     },
     {
       "id": "RQ-TOC-M1",
@@ -1724,6 +1724,10 @@
     },
     {
       "bare": "table-cells",
+      "tagname": "table"
+    },
+    {
+      "bare": "table-alignment",
       "tagname": "table"
     },
     {

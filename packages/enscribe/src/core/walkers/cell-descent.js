@@ -9,13 +9,11 @@
 // two carriers hold per-cell inline node arrays on the table node:
 // `_parsedCells` (the gate, for a Markdown table, #478; table-cell-parse, for a
 // data table that opted in, #21 — `headers[].inline` and `rows[][].inline`) and
-// `_htmlTable` (#106, the JATS importer — `rows[].cells[].inline`). Both
-// discover.js and walk-replace.js must descend those inline arrays so cell
-// content (cross-references / cites / notes / math) is seen / rewritten like body content;
-// walk-normalize.js deliberately does not. This is the one descent the two
-// share, kept here so the two stamps live in a single place — a prior copy of
-// this logic drifted (see walk-replace.js's header). No-op for any node without
-// a stamp → byte-identical.
+// `_htmlTable` (#106, the JATS importer — `rows[].cells[].inline`). Every walk that must see cell content
+// (cross-references / cites / notes / math) as body content descends those inline arrays here: discover.js,
+// walk-replace.js, numbering's scoped walk (#475) and the plugins that keep a walk of their own; walk-normalize.js
+// deliberately does not. This is the one descent they share, kept here so the two stamps live in a single place — a
+// prior copy of this logic drifted (see walk-replace.js's header). No-op for any node without a stamp → byte-identical.
 
 /**
  * Descend a (table) node's parsed / complex-HTML cell inline arrays.

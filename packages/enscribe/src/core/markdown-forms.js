@@ -92,6 +92,9 @@ export const MARKDOWN_FORMS = Object.freeze([
     shown: '`**bold**`, `` `code` ``, or a bar written with a backslash before it, in a cell', happens: 'works', becomes: ['table'],
     html: ['<td><b>bold</b></td>', '<td><code>code</code></td>', '<td>x | y</td>'],
     says: 'a table whose cells hold bold, code, or a bar' }),
+  row({ id: 'table-alignment', from: 'GitHub', type: '| a | b |\n|:--|--:|\n| 1 | 2 |',
+    shown: 'colons in the line under the first row: `:--`, `--:`', happens: 'works', becomes: ['table'],
+    html: ['<td align="left">1</td>', '<td align="right">2</td>'], says: 'a table whose columns are aligned as the colons say' }),
   row({ id: 'strikethrough', from: 'GitHub', type: 'Some ~~struck~~ words.', shown: '`~~struck~~`', happens: 'works',
     becomes: ['s'], says: 'struck through' }),
   row({ id: 'address', from: 'GitHub', type: ['See https://example.com today.', 'See www.example.com today.', 'Write to me@example.com today.'],
@@ -123,9 +126,6 @@ export const MARKDOWN_FORMS = Object.freeze([
   // ── Works differently ────────────────────────────────────────────────────────────────────────────────
   row({ id: 'tasks', from: 'GitHub', type: '- [ ] to do\n- [x] done', shown: '`- [ ] to do`, `- [x] done`',
     happens: 'differs', becomes: ['list'], html: ['<li>[ ] to do</li>'], says: 'a list, each box shown as typed (#481)' }),
-  row({ id: 'table-alignment', from: 'GitHub', type: '| a | b |\n|:--|--:|\n| 1 | 2 |',
-    shown: 'colons in the line under the first row: `:--`, `--:`', happens: 'differs', becomes: ['table'],
-    html: ['<td>2</td>'], says: 'a table, but its columns are not aligned (#514)' }),
   row({ id: 'single-tilde', from: 'Pandoc', type: ['Some ~struck~ words.', 'Water is H~2~O.'],
     shown: '`~struck~`, and Pandoc\'s subscript `H~2~O`', happens: 'differs', becomes: ['s'], html: ['<s>2</s>'],
     says: 'struck through, as GitHub reads one tilde, so a subscript is struck through too (#896). Enscribe\'s subscript is `H_{2}O`.' }),
@@ -271,7 +271,7 @@ export const MARKDOWN_TIPS = Object.freeze({
   // A footnote whose line is not in sight (a strict mark on the reference alone): the same words, without the line.
   'footnote-alone': 'Enscribe does not read Markdown footnotes, so `%typed%` shows as typed. Write the note where it belongs: `<^ …>`.',
   'named-link': 'Enscribe does not read Markdown\'s named links, so the line `%typed%` shows as typed. Write the address where the link stands: `<a %address% | …>`.',
-  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%sign% #%label% | … %sign%>`.',
+  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%tag% #%label%>` … `</%tag%>`.',
   'html-tag': 'unknown tag `<%tag%>`. %counterpart%.',
   'html-counterpart': 'Enscribe\'s tag for %what% is `<%element%>`: `%write%`',
   braces: 'Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```` %typed% ```` gives the code the language `%language%`. Write ```` %write% ````.',
