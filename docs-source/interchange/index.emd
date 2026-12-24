@@ -2445,4 +2445,5 @@ Word is read through Pandoc's tree (every format Pandoc reads and writes): every
 <li> When you name the format by hand with a name that is no format, such as <`tex`>, the import stops and wrongly advises changing the file or updating Pandoc.
 <li> A figure or table in a Typst, Org or AsciiDoc file that has a caption but no label comes in without the number those tools give it.
 <li> A labelled sub-figure in a Quarto or LaTeX paper gets a figure number of its own, so later figure numbers differ from the author's, and no warning is shown.
+<li> An export to Quarto or LaTeX writes the list of references after the last section, even where the author placed it between two sections, and prints no warning.
 </list>
