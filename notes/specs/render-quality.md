@@ -637,16 +637,19 @@ styling), and the external DSLs (§9, which share the figure counter).
   names) renders `font-weight: 700`, with a small space after (the number/label is
   prominent within the caption), by one rule whose selector is made from the code's
   words (`frameable.md`, "Every exhibit's label has one look").
-- **`RQ-FRM-S2`** — `figure` renders `display: block` with vertical margin. Its
-  text content (prose, lists, code, tables — common in a `<frame>` / `<minipage>`,
-  which also lower to `<figure>`) flows **left-aligned** like ordinary HTML — the
-  lean-on-conventions default (none of HTML / markdown / Quarto / LaTeX / bookdown
-  centre lists / code / prose / tables; #274). Only the figure MEDIA is centred —
-  `figure img` and a figure's direct-child `figure > svg` centre via `margin: 0 auto`
-  (the academic convention for a figure's image); display equations centre via
-  KaTeX's own `.katex-display`, independent of the `figure` rule. `figcaption` and
-  `caption` render at small size, secondary colour, left-aligned (caption text reads
-  as caption, not body).
+- **`RQ-FRM-S2`** — `figure` and `aside` render `display: block` with one vertical
+  margin, in one rule: every frameable's box — a figure, a `<frame>` and a
+  `<minipage>` (which lower to `<figure>`), and the boxed prose of an `<aside>`
+  (`RQ-FRM-M10`) — is set off by the same space from the blocks before and after
+  it (#916). A figure's text content (prose, lists, code, tables — common in a
+  `<frame>` / `<minipage>`, which also lower to `<figure>`) flows **left-aligned**
+  like ordinary HTML — the lean-on-conventions default (none of HTML / markdown /
+  Quarto / LaTeX / bookdown centre lists / code / prose / tables; #274). Only the
+  figure MEDIA is centred — `figure img` and a figure's direct-child `figure >
+  svg` centre via `margin: 0 auto` (the academic convention for a figure's image);
+  display equations centre via KaTeX's own `.katex-display`, independent of the
+  `figure` rule. `figcaption` and `caption` render at small size, secondary
+  colour, left-aligned (caption text reads as caption, not body).
 - **`RQ-FRM-S3`** (#703) — **a table is its own box** (`display: block`), and
   keeps to the reading column (`RQ-DOC-S6`). A table no wider than the column is
   as wide as its contents, as in LaTeX, Pandoc and GitHub, not stretched across
