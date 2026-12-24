@@ -18,6 +18,8 @@ The author steps aside in their own secondary voice — notes, boxed asides, and
 
 Produced by: canonical <`<aside>`>.
 
+In HTML: <`<emd-aside>`>. Its flags and settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-aside-1 language=enscribe>
@@ -68,6 +70,8 @@ It can contain multiple paragraphs and other content like
 
 Produced by: canonical <`<details>`>.
 
+In HTML: <`<details>`>. Its flags and settings are attributes of the same names.
+
 <## Examples ##>
 
 <``` #code:eh-details-1 enscribe |
@@ -117,6 +121,8 @@ Maps to HTML's standard open attribute.>
 
 Produced by: canonical <`<endnotes>`>.
 
+In HTML: not written. Enscribe makes it on the page.
+
 <# #eh-note | <`<note>`> #>
 
 <## Specification ##>
@@ -132,6 +138,8 @@ Produced by: canonical <`<endnotes>`>.
 </table>
 
 Produced by: canonical <`<note>`>.
+
+In HTML: <`<emd-note>`>. Its flags and settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -188,6 +196,8 @@ A definition<note position=margin | A margin note.>.
 
 Produced by: canonical <`<note-list>`>.
 
+In HTML: not written. Enscribe makes it on the page.
+
 <# #eh-summary | <`<summary>`> #>
 
 <## Specification ##>
@@ -197,6 +207,8 @@ Produced by: canonical <`<note-list>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<summary>`>.
+
+In HTML: <`<summary>`>.
 
 <## Examples ##>
 

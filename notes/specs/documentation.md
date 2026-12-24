@@ -458,12 +458,12 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
     the list, and the freshness guard holds the page.
     Each element's section in the eHTML Vocabulary says how the element is written in HTML, in a line "In HTML", read
     from its vocabulary entry (`packages/ehtml/SPEC.md`, "The name an author writes in HTML" and "What an attribute or a
-    tag's words hold in HTML"; #933): its tag, `html_name` (`<emd-fig>`); that its settings and flags are attributes of
-    the same names; the attribute a bare word is, the `name` of its entry in `positional` (`language` for
-    `<code-block js>`); the attribute a reference's key is, `html_key` (`target`); and, for `html_words: arguments`,
-    that what the shorthand writes after the tag's name is the tag's words. An element the page makes and no author
-    writes (`authoring: generated`) says that it is not written. Its examples stay in the shorthand until the writer of
-    eHTML exists (#937).
+    tag's words hold in HTML"; #933), one fact a sentence: its tag, `html_name` (`<emd-fig>`); when it has flags or
+    settings, that they are attributes of the same names; the attribute a bare word is, the `name` of its entry in
+    `positional` (`language` for `<code-block js>`); the attribute a reference's key is, `html_key` (`target`); and, for
+    `html_words: arguments`, that what the shorthand writes after the tag's name is the tag's words. An element the page
+    makes and no author writes (`authoring: generated` or `output-only`) says that it is not written. Its examples stay
+    in the shorthand until the writer of eHTML exists (#937).
 
 11. **An element's entry can be referred to from another page.** Each element's section in the
     Enscribe Shorthand Vocabulary carries the colon id `sec:sh-<element>`, the form a cross-page

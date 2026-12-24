@@ -15,6 +15,8 @@ Labeled formal units asserted in the argument — theorems, proofs, definitions,
 
 Produced by: canonical <`<corollary>`>.
 
+In HTML: <`<emd-corollary>`>. Its flags and settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-corollary-1 language=enscribe>
@@ -46,6 +48,8 @@ Any continuous function on a closed interval is bounded.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<dd>`>.
+
+In HTML: <`<dd>`>.
 
 <## Examples ##>
 
@@ -94,6 +98,8 @@ paragraph structure is preserved.>
 
 Produced by: canonical <`<definition>`>.
 
+In HTML: <`<emd-definition>`>. Its flags and settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-definition-1 language=enscribe>
@@ -127,6 +133,8 @@ $\cdot$ satisfying associativity, identity, and inverses.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<dl>`>.
+
+In HTML: <`<dl>`>.
 
 <## Examples ##>
 
@@ -183,6 +191,8 @@ authoring pattern.>
 
 Produced by: canonical <`<dt>`>.
 
+In HTML: <`<dt>`>.
+
 <## Examples ##>
 
 <code #code:eh-dt-1 language=enscribe>
@@ -221,6 +231,8 @@ pipe content normally.>
 
 Produced by: canonical <`<example>`>.
 
+In HTML: <`<emd-example>`>. Its flags and settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-example-1 language=enscribe>
@@ -256,6 +268,8 @@ integer has an additive inverse.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<glossary>`>.
+
+In HTML: <`<emd-glossary>`>.
 
 <## Examples ##>
 
@@ -323,6 +337,8 @@ followed by its entries. With none of these it has no title.>
 
 Produced by: canonical <`<glossary-entry>`>.
 
+In HTML: <`<emd-glossary-entry>`>.
+
 <## Examples ##>
 
 <``` #code:eh-glossary-entry-1 enscribe |
@@ -357,6 +373,8 @@ resolve into the entry.>
 </table>
 
 Produced by: canonical <`<lemma>`>.
+
+In HTML: <`<emd-lemma>`>. Its flags and settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -396,6 +414,8 @@ an upper bound contains a maximal element.
 </table>
 
 Produced by: canonical <`<proof>`>.
+
+In HTML: <`<emd-proof>`>. Its flags and settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -451,6 +471,8 @@ intervening text).>
 
 Produced by: canonical <`<proposition>`>.
 
+In HTML: <`<emd-proposition>`>. Its flags and settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-proposition-1 language=enscribe>
@@ -490,6 +512,8 @@ $|\langle u, v \rangle| \le \|u\| \, \|v\|$.
 
 Produced by: canonical <`<remark>`>.
 
+In HTML: <`<emd-remark>`>. Its flags and settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-remark-1 language=enscribe>
@@ -528,6 +552,8 @@ the conclusion fails (consider $f(x) = 1/x$ on $(0, 1]$).
 </table>
 
 Produced by: canonical <`<theorem>`>.
+
+In HTML: <`<emd-theorem>`>. Its flags and settings are attributes of the same names.
 
 <## Examples ##>
 

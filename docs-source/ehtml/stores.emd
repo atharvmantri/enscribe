@@ -10,6 +10,8 @@ Opaque data held under an id for a consumer to interpret — the data container,
 
 Produced by: canonical <`<data>`>.
 
+In HTML: <`<emd-data>`>.
+
 <## Examples ##>
 
 <``` #code:eh-data-1 enscribe |
@@ -47,6 +49,8 @@ produces no rendered output.>
 
 Produced by: canonical <`<dataset>`>.
 
+In HTML: <`<emd-dataset>`>. Its flags and settings are attributes of the same names. A bare word is the attribute <`format`>.
+
 <## Examples ##>
 
 <``` #code:eh-dataset-1 enscribe |
@@ -83,6 +87,8 @@ consuming element decides how to present the opaque bytes.>
 </table>
 
 Produced by: canonical <`<library>`>.
+
+In HTML: <`<emd-library>`>. Its flags and settings are attributes of the same names. A bare word is the attribute <`format`>.
 
 <## Examples ##>
 

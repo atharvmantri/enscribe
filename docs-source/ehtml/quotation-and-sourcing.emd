@@ -19,6 +19,8 @@ Others’ words, and pointers at sources — quotation, citation, cross-referenc
 
 Produced by: canonical <`<a>`>; markdown <`https://example.com`>, <`www.example.com`> or <`me@example.com`> in a sentence.
 
+In HTML: <`<a>`>. Its flags and settings are attributes of the same names. A bare word is the attribute <`href`>.
+
 <## Examples ##>
 
 <code #code:eh-a-1 language=enscribe>
@@ -133,6 +135,8 @@ the in-scope \<section #section-2\> the link targets.>
 
 Produced by: canonical <`<bib-entry>`>.
 
+In HTML: not written. Enscribe makes it on the page.
+
 <# #eh-bibliography | <`<bibliography>`> #>
 
 <## Specification ##>
@@ -149,6 +153,8 @@ Produced by: canonical <`<bib-entry>`>.
 
 Produced by: canonical <`<bibliography>`>.
 
+In HTML: not written. Enscribe makes it on the page.
+
 <# #eh-blockquote | <`<blockquote>`> #>
 
 <## Specification ##>
@@ -163,6 +169,8 @@ Produced by: canonical <`<bibliography>`>.
 </table>
 
 Produced by: canonical <`<blockquote>`>.
+
+In HTML: <`<blockquote>`>. Its flags and settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -234,6 +242,8 @@ the same eHTML output.>
 </table>
 
 Produced by: canonical <`<cite>`>.
+
+In HTML: <`<emd-cite>`>. Its flags and settings are attributes of the same names. What the shorthand writes after the tag's name is the tag's words.
 
 <## Examples ##>
 
@@ -343,6 +353,8 @@ printed as typed.>
 
 Produced by: canonical <`<doi>`>.
 
+In HTML: <`<emd-doi>`>.
+
 <## Examples ##>
 
 <``` #code:eh-doi-1 enscribe |
@@ -385,6 +397,8 @@ DESIGN.md §"Apparatus-tag positioning").>
 
 Produced by: canonical <`<q>`>.
 
+In HTML: <`<q>`>. Its flags and settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-q-1 language=enscribe>
@@ -424,6 +438,8 @@ The phrase <q cite=https://example.com | to be or not to be> is iconic.
 </table>
 
 Produced by: canonical <`<xref>`>.
+
+In HTML: <`<emd-xref>`>. Its flags and settings are attributes of the same names. The id the reference points to is the attribute <`target`>.
 
 <## Examples ##>
 

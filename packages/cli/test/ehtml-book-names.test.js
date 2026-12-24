@@ -1,13 +1,14 @@
 // Each element's section in the eHTML Vocabulary says how the element is written in HTML (notes/specs/
-// documentation.md, rule 10; #933): one line "In HTML", which names the element's HTML tag (`html_name`), the
-// attribute a bare word is (the `name` in `positional`), the attribute a reference's key is (`html_key`) and, for
-// `html_words: arguments`, that the words after the tag's name are the tag's words; an element the page makes
-// (`authoring: generated`) says it is not written. The facts are read from the vocabulary here too, and each is
-// looked for in the line the page shows.
+// documentation.md, rule 10; #933): one paragraph "In HTML", which names the element's HTML tag (`html_name`); says,
+// when it has flags or settings, that they are attributes of the same names; names the attribute a bare word is (the
+// `name` in `positional`) and the attribute a reference's key is (`html_key`); and, for `html_words: arguments`, says
+// that the words after the tag's name are the tag's words. An element the page makes (`authoring: generated` or
+// `output-only`) says it is not written. The facts are read from the vocabulary here too, and each is looked for in
+// the paragraph the page shows.
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { VOCABULARY } from '@enscribejs/ehtml';
@@ -48,18 +49,25 @@ export function run_tests() {
   const faults = [];
   let named = 0;
   for (const [name, entry] of Object.entries(VOCABULARY)) {
-    if (entry.alias_of) continue;
+    // An element is a name that is its own file's name; a second name for it (`quote`, `figure`) has no section.
+    if (basename(entry._sourceFile ?? '', '.md') !== name) continue;
     const lines = sections.get(name);
     if (!lines) { faults.push(`<${name}> has no section in the eHTML Vocabulary`); continue; }
     if (lines.length !== 1) { faults.push(`<${name}>: ${lines.length} "In HTML" lines`); continue; }
     const [line] = lines;
-    if (entry.authoring === 'generated') {
+    if (entry.authoring === 'generated' || entry.authoring === 'output-only') {
       if (!/not written/.test(line)) faults.push(`<${name}> (the page makes it) does not say it is not written: ${JSON.stringify(line)}`);
       continue;
     }
     if (!entry.html_name) { faults.push(`<${name}> is authored and has no html_name in the vocabulary`); continue; }
     const want = [`<${entry.html_name}>`];
-    for (const p of entry.enscribe_attributes?.positional ?? []) if (p?.name) want.push(`attribute ${p.name}`);
+    const attrs = entry.enscribe_attributes ?? {};
+    const hasSettings = Object.keys(attrs.booleans ?? {}).length + Object.keys(attrs.kwargs ?? {}).length > 0;
+    if (hasSettings) want.push('attributes of the same names');
+    else if (line.includes('flags and settings')) {
+      faults.push(`<${name}> has no flags or settings, and its line names them: ${JSON.stringify(line)}`);
+    }
+    for (const p of attrs.positional ?? []) if (p?.name) want.push(`attribute ${p.name}`);
     if (entry.html_key) want.push(`attribute ${entry.html_key}`);
     if (entry.html_words === 'arguments') want.push("the tag's words");
     const missing = want.filter((w) => !line.includes(w));
