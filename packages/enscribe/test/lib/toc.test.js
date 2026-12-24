@@ -216,6 +216,9 @@ c`;
   // (toc-and-numbering.md, "Scope and links"). Inputs written for this test.
   {
     const ARTICLE_NOTE = '<# #sec:one | A heading<note | WORDSINNOTE.> #>\n\nSee <xref @sec:one>.\n\n<# Second heading #>\n\nText.';
+    // The <config toc> listing (built through entryLabel), with the note at the foot.
+    const listing = (render('<config toc />\n\n' + ARTICLE_NOTE).match(/<nav class="enscribe-contents"[\s\S]*?<\/nav>/) || [''])[0];
+    assert.ok(/<a href="#sec:one">A heading<\/a>/.test(listing), `#791: the <config toc> listing names the heading by its title alone: ${listing.match(/#sec:one">[^<]*/)?.[0]}`);
     for (const [what, opts] of [['a note at the foot', { toc: true }], ['a note in the margin', { toc: true, notePosition: 'margin' }]]) {
       const html = render(ARTICLE_NOTE, opts);
       const nav = (html.match(/<nav class="enscribe-toc[^"]*"[\s\S]*?<\/nav>/) || [''])[0];
@@ -242,7 +245,9 @@ Intro two.`;
     assert.ok(/<a href="#sec:one">One<\/a>/.test(rail) && !/One1|WORDSINNOTE/.test(rail), `#791: the chapter rail names the chapter by its title alone: ${rail.match(/#sec:one">[^<]*/)?.[0]}`);
     const right = (html.match(/<nav class="enscribe-onthispage"[\s\S]*?<\/nav>/) || [''])[0];
     assert.ok(/>Alpha</.test(right) && !/Alpha\d|MOREWORDS/.test(right), `#791: the "on this page" rail names the section by its title alone: ${right.match(/Alpha[^<]*/)?.[0]}`);
-    console.log('PASS: #791 — a note in a heading is no word of its title: the contents listing (foot and margin), the chapter rail, the "on this page" rail');
+    const bars = (html.match(/<nav class="enscribe-chapter-nav"[\s\S]*?<\/nav>/g) || []).join('\n');
+    assert.ok(/enscribe-chapter-prev[^>]*>[\s\S]*?<toc-title>One<\/toc-title>/.test(bars) && !/One1|WORDSINNOTE/.test(bars), `#791: chapter Two's prev link names chapter One by its title alone: ${bars.match(/<toc-title>[^<]*/)?.[0]}`);
+    console.log('PASS: #791 — a note in a heading is no word of its title: the <config toc> listing, the sidebar (foot and margin), the chapter rail, the "on this page" rail, the prev link');
   }
 
   console.log('All ToC tests passed.');
