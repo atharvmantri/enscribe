@@ -1362,8 +1362,12 @@ export function run_tests() {
     const options = emdOf([H(1, 'sec:main', 'Main'), P(S('Text.')), P(list([S('title='), { t: 'Span', c: [['', [], []], [S('Works'), { t: 'Space' }, S('cited')]] }]))]);
     assert.ok(/<bibliography \/>/.test(options.emd), 'a list with options: the list there');
     assert.deepEqual(options.said, [`${msg('latex-printbibliography-options')}: \`title=Works cited\`.`], `its options named, not read: ${JSON.stringify(options.said)}`);
-    const moved = emdOf([P(list()), H(1, 'sec:after', 'After'), P(S('Text.'))]);
-    assert.deepEqual(moved.said, [`${msg('latex-printbibliography-moved')}`.replace(/$/, '.')], `a list with a section after it is placed elsewhere, and says so: ${JSON.stringify(moved.said)}`);
+    // #521: the page places a list where it is written, so a list with a section after it stands there, and nothing is
+    // said; after \appendix it stays back matter, at the end, and the run says so.
+    const stays = emdOf([P(list()), H(1, 'sec:after', 'After'), P(S('Text.'))]);
+    assert.deepEqual(stays.said, [], `a list with a section after it stands there, and nothing is said: ${JSON.stringify(stays.said)}`);
+    const moved = emdOf([H(1, 'sec:main', 'Main'), P(appendix), H(1, 'sec:extra', 'Extra'), P(list()), H(1, 'sec:after', 'After'), P(S('Text.'))]);
+    assert.deepEqual(moved.said, [`${msg('latex-printbibliography-moved')}`.replace(/$/, '.')], `a list after \\appendix with a section after it is placed at the end, and says so: ${JSON.stringify(moved.said)}`);
     const natbib = emdOf([H(1, 'sec:main', 'Main'), P(S('Text.')), P(mark('enscribe:bibliography')), P(appendix), H(1, 'sec:extra', 'Extra')],
       { bibliography: { t: 'MetaList', c: [{ t: 'MetaInlines', c: [S('a.bib')] }, { t: 'MetaInlines', c: [S('b.bib')] }] } });
     assert.ok(/Text\.\n\n<bibliography \/>\n\n<book-part/.test(natbib.emd), `\\bibliography{…}: the list where it stands, before the appendix:\n${natbib.emd}`);
