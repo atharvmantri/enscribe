@@ -1448,11 +1448,12 @@ export function run_tests() {
     const options = read('options');
     assert.ok(options.emd.endsWith(before), `with options, the list stands where it was written:\n${options.emd}`);
     assert.deepEqual(options.said, [`${msg('latex-printbibliography-options')}: \`title=Works cited\`.`], `and only the options are said: ${JSON.stringify(options.said)}`);
-    // In the middle of a sentence: the mark ends the paragraph; the words after it are another; the list's place has
-    // a paragraph after it, so the page places the list after the last section, and the run says so.
+    // In the middle of a sentence: the mark ends the paragraph; the words after it are another. No `\appendix`
+    // comes before it, so the page places the list where it is written, between the two paragraphs, and nothing
+    // is said (#521).
     const middle = read('mid-sentence');
     assert.ok(/The works are listed\n\n<bibliography \/>\n\nhere in the middle of a sentence\.\n$/.test(middle.emd), `the sentence is two paragraphs round the list's place:\n${middle.emd}`);
-    assert.deepEqual(middle.said, [`${msg('latex-printbibliography-moved')}.`], `and the run says where the list is placed: ${JSON.stringify(middle.said)}`);
+    assert.deepEqual(middle.said, [], `and nothing is said: ${JSON.stringify(middle.said)}`);
     // A brace group round the command (`{\small\printbibliography}`, Pandoc's span of no id, class or attribute)
     // is no inline of its own: the mark in it ends the paragraph, and the list stands there.
     const moved = msg('latex-printbibliography-moved');
