@@ -213,6 +213,47 @@ export async function run_tests() {
     }
   }
 
+  // ── #619: a message about a chapter's file names that file, on every channel. The terminal lists each file's
+  //    messages under its name, the summary counts each file on its own line, and each page's record names the file.
+  //    The name is the chapter's path joined to the folder of the main file, as the command was given it. ──
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-619-'));
+    const cwd = process.cwd();
+    try {
+      mkdirSync(join(dir, 'book', 'parts'), { recursive: true });
+      writeFileSync(join(dir, 'book', 'master.emd'), '<meta type=book>\n<title | Files>\n</meta>\n\n<chapter src=ch1.emd />\n\n<chapter src=parts/ch2.emd />\n');
+      writeFileSync(join(dir, 'book', 'ch1.emd'), '<meta title="One" />\n\nA missing reference <xref @fig:nowhere>.\n');
+      writeFileSync(join(dir, 'book', 'parts', 'ch2.emd'), '<meta title="Two" />\n\nWords.\n\nAnother <xref @eq:missing>.\n');
+      const given = join(dir, 'book', 'master.emd');
+      const one = join(dir, 'book', 'ch1.emd');
+      const two = join(dir, 'book', 'parts', 'ch2.emd');
+      const outDir = join(dir, 'out');
+      const { code, err } = invoke(['build', given, '-o', outDir]);
+      assert.equal(code, 0, '#619: the build exits 0');
+      const lines = err.split('\n');
+      const under = (name) => lines[lines.indexOf(name) + 1] ?? '';
+      assert.ok(lines.includes(one) && under(one).startsWith('3:21'), `#619: the terminal lists the first chapter's message under its file:\n${err}`);
+      assert.ok(lines.includes(two) && under(two).startsWith('5:9'), `#619: the terminal lists the second chapter's message under its file:\n${err}`);
+      assert.ok(!lines.includes(given), `#619: no message is listed under the main file:\n${err}`);
+      assert.ok(err.includes('2 messages in 2 files') && lines.includes(`  ${one}: 1`) && lines.includes(`  ${two}: 1`),
+        `#619: the summary counts each file on its own line:\n${err}`);
+      for (const page of readdirSync(outDir).filter((f) => f.endsWith('.html'))) {
+        const html = readFileSync(join(outDir, page), 'utf8');
+        assert.ok(html.includes(`"file":${JSON.stringify(one)},"line":3`) && html.includes(`"file":${JSON.stringify(two)},"line":5`),
+          `#619: the page's record names each chapter's file (${page})`);
+      }
+      // The name follows the path as the command was given it.
+      process.chdir(dir);
+      const typed = invoke(['build', 'book/master.emd', '-o', 'out-typed']);
+      assert.ok(typed.err.split('\n').includes('book/ch1.emd') && typed.err.split('\n').includes('book/parts/ch2.emd'),
+        `#619: a path given from the folder above names book/ch1.emd and book/parts/ch2.emd:\n${typed.err}`);
+      console.log('PASS: diagnostics (#619) — a message about a chapter names its file: terminal, summary and record');
+    } finally {
+      process.chdir(cwd);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
   // ── #465: a LATE producer (publishBookPages → resolveBookNavConfig split-by warning) reaches ALL
   //    THREE channels. Before the seam fix it reached NONE — the warning is produced after diag.report
   //    + diagnosticsScript already ran. Uses split-by=none as the SOLE diagnostic (unlike the block
