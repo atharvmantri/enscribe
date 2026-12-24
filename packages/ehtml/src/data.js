@@ -3516,7 +3516,7 @@ const _fig = Object.freeze({
       {
         "source": "<fig #fig:elephant src=elephant.jpg | An adult African elephant.>",
         "ehtml": "<figure id=\"fig:elephant\"><img alt=\"An adult African elephant.\" src=\"elephant.jpg\"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>",
-        "notes": "The simplest case. The src kwarg generates the <img>; the pipe\ncontent generates the figcaption. The alt text defaults to the\nfigcaption text when not specified explicitly. The eHTML\nelement is HTML-native <figure> (not the custom-element <fig>)\nbecause the HTML rendering surface is the HTML5 native element\nwhile the enscribe canonical name follows JATS's shorter <fig>.\n",
+        "notes": "The simplest case. The src kwarg generates the <img>; the pipe\ncontent generates the figcaption. The alt text defaults to the\nfigcaption text when not specified explicitly. The eHTML\nelement is HTML-native <figure> (not the custom-element <fig>)\nbecause the HTML rendering surface is the HTML5 native element\nwhile the enscribe canonical name follows JATS's shorter <fig>.\nA picture in PDF, such as src=contour.pdf, is shown from the SVG\na build makes of its first page, contour.pdf.svg, since no browser\nshows a PDF; the build needs Poppler's pdftocairo for it.\n",
       },
       {
         "source": "<figure #fig:elephant src=elephant.jpg | An adult African elephant.>",

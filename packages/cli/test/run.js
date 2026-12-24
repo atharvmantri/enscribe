@@ -104,7 +104,7 @@ try {
   runLatexInMarkdownTests(); // #741: LaTeX written in a Quarto, R Markdown or Markdown file
   runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
   runQuartoProjectTests(); // #906: a Quarto document takes its project's metadata, as Quarto merges it
-  runPdfPicturesTests(); // #907: a picture in PDF is shown from the SVG a build makes of it
+  await runPdfPicturesTests(); // #907: a picture in PDF is shown from the SVG a build makes of it (Tier 2: the mark)
   runCellOptionsTests(); // #740: a cell labelled by its own options
   runNumberingImportTests(); // #836: no import loses a number its source showed
   runMarkdownCaptionsTests(); // #828: Markdown written in an attribute, read as Quarto reads it

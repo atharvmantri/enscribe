@@ -572,9 +572,11 @@ author's own picture, which LaTeX reads.
 - **A live page no build has made**, a document opened from its own folder, has no SVG: the engine in the browser cannot
   make one, and a build writes into its own output only. The handler writes the PDF's name beside the SVG's
   (`data-enscribe-pdf="contour.pdf"`). Where the live page cannot load the SVG, it puts the mark of a picture that is not
-  shown in its place: the picture's words, in a box the stylesheet draws (`<span class="picture-not-shown">`), and the
-  page's status says `Build the page to show its pictures in PDF`. A live folder (`build --live`) is a build's output,
-  and has the SVGs, so its page shows them.
+  shown in its place (`markUnbuiltPdfPictures`, `interpreter/browser.js`): the picture's words, then what to do, `A
+  picture in PDF: build the page to show it.`, in a box the stylesheet draws (`<span class="picture-not-shown">`), its
+  words also its label for a screen reader. The mark says it where the picture is, not the status beside the editor's
+  buttons, which says where the reader's change is and is written again at each edit. A live folder (`build --live`)
+  is a build's output, and has the SVGs, so its page shows them.
 
 **The run says what happened**, in plain words: the files it copied or carried, by name, and once each,
 every file the document names that is not there (the page shows it missing: a flagged box for a file

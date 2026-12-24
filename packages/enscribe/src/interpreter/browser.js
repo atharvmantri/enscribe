@@ -1546,6 +1546,29 @@ function showFiles(region, { pageSrcDir = null, files = null, site = null } = {}
   if (pageSrcDir != null) resolveWebsitePageAssets(region, pageSrcDir);
   if (files) showCarriedFiles(region, files);
   if (site) resolveWebsitePageAssets(region, publishedAt(site, site.slug));
+  markUnbuiltPdfPictures(region);
+}
+
+/**
+ * A picture in PDF whose SVG no build has made (#907; delivery-modes.md, "A picture in PDF"): the engine in a browser
+ * cannot make one, so where the page cannot load it, the mark of a picture that is not shown takes its place: the
+ * picture's words, then what to do, in a box the stylesheet draws. A one-file page carries its SVGs, and a live folder
+ * holds them: there every one loads.
+ */
+function markUnbuiltPdfPictures(region) {
+  for (const img of region.querySelectorAll('img[data-enscribe-pdf]')) {
+    const mark = () => {
+      const box = document.createElement('span');
+      box.className = 'picture-not-shown';
+      box.setAttribute('role', 'img');
+      const words = img.getAttribute('alt') || img.getAttribute('data-enscribe-pdf');
+      box.setAttribute('aria-label', words);
+      box.textContent = `${words} — A picture in PDF: build the page to show it.`;
+      img.replaceWith(box);
+    };
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) mark();
+    else img.addEventListener('error', mark, { once: true });
+  }
 }
 
 /** Where a page of a site is published, for a one-file copy of one of its pages (#824): its folder, or a book's chapter. */

@@ -10,8 +10,10 @@ import assert from 'node:assert';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { createServer } from 'node:http';
+import { extname, join } from 'node:path';
 import { run } from '../src/cli.js';
+import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
 
 const failures = [];
 const skipped = [];
@@ -58,7 +60,7 @@ const listing = (dir, at = '') => readdirSync(join(dir, at), { withFileTypes: tr
 const isSvgOfTheBox = (text) => /^<\?xml[^>]*\?>\s*<svg\b/.test(text) && /fill="rgb\(0%, 0%, 100%\)"/.test(text);
 const PAPER = '<fig #fig:contour src=contour.pdf | The contour.>\n\nSee <xref @fig:contour>.\n';
 
-export function run_tests() {
+export async function run_tests() {
   check('the page names the SVG made of a picture in PDF, and the PDF beside it; a URL is left as it is', () => {
     const root = folderOf({ 'paper.emd': `${PAPER}\n<fig src=https://example.org/far.pdf | Far away.>\n`, 'contour.pdf': pdfOf() });
     try {
@@ -156,6 +158,50 @@ export function run_tests() {
       assert.ok(isSvgOfTheBox(Buffer.from(carried['contour.pdf.svg'].b64, 'base64').toString('utf8')), 'an SVG of the PDF\'s page');
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
+
+  // Tier 2, in a real browser: a live page whose SVG no build has made (an author added the picture in the editor since)
+  // shows the mark of a picture that is not shown; a live folder's own SVG loads.
+  const driver = await detectDriver();
+  const chromium = findChromium();
+  if (!hasPdftocairo || !driver || (/-core$/.test(driver.name) && !chromium)) {
+    console.log('  SKIPPED (no pdftocairo, or no headless browser): a live page shows the SVG a build made, and the mark where none did');
+  } else {
+    const root = folderOf({ 'in/paper.emd': `${PAPER}\n<fig src=added.pdf alt="Added since" | Added since the build.>\n`, 'in/contour.pdf': pdfOf(), 'in/added.pdf': pdfOf() });
+    const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.emd': 'text/plain' };
+    const live = join(root, 'live');
+    const server = createServer((q, s) => {
+      const f = join(live, decodeURIComponent(new URL(q.url, 'http://x').pathname.replace(/\/$/, '/index.html')));
+      if (!f.startsWith(live) || !existsSync(f)) { s.writeHead(404); s.end(); return; }
+      s.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream' });
+      s.end(readFileSync(f));
+    });
+    try {
+      const r = invoke(['build', join(root, 'in/paper.emd'), '--live', '-o', live]);
+      assert.equal(r.code, 0, r.err);
+      rmSync(join(live, 'added.pdf.svg'));   // made by the build; gone, as for a picture added after it
+      await new Promise((done) => server.listen(0, '127.0.0.1', done));
+      const browser = await openBrowser(driver, /-core$/.test(driver.name) ? chromium : undefined);
+      try {
+        const pg = await browser.page(false);
+        await pg.goto(`http://127.0.0.1:${server.address().port}/`);
+        let seen = null;
+        for (let i = 0; i < 200 && !seen?.done; i++) {
+          seen = await pg.eval(() => {
+            const img = document.querySelector('img[data-enscribe-pdf="contour.pdf"]');
+            const mark = document.querySelector('.picture-not-shown');
+            return { done: Boolean(img && img.complete && mark), loaded: img ? img.naturalWidth > 0 : null, mark: mark ? mark.textContent : null, label: mark?.getAttribute('aria-label') ?? null };
+          }).catch(() => null);
+          if (!seen?.done) await new Promise((w) => setTimeout(w, 100));
+        }
+        assert.ok(seen?.done, `the page was drawn, with its two pictures: ${JSON.stringify(seen)}`);
+        assert.equal(seen.loaded, true, 'the SVG the build made is shown');
+        assert.equal(seen.mark, 'Added since — A picture in PDF: build the page to show it.', 'the mark: the picture\'s words, and what to do');
+        assert.equal(seen.label, 'Added since', 'and its words for a screen reader');
+        console.log('  a live page shows the SVG a build made, and the mark where none did (Tier 2)');
+      } finally { await browser.close(); }
+    } catch (err) { failures.push('Tier 2: the live page'); console.log(`  FAILED: Tier 2: the live page\n    ${String(err.message).split('\n').join('\n    ')}`); }
+    finally { server.close(); rmSync(root, { recursive: true, force: true }); }
+  }
 
   for (const name of skipped) console.log(`  SKIPPED (no pdftocairo): ${name}`);
   if (failures.length) throw new assert.AssertionError({ message: `pdf-pictures: ${failures.length} case(s) failed` });

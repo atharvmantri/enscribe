@@ -137,7 +137,10 @@ content generates the figcaption. The alt text defaults to the
 figcaption text when not specified explicitly. The eHTML
 element is HTML-native \<figure\> (not the custom-element \<fig\>)
 because the HTML rendering surface is the HTML5 native element
-while the enscribe canonical name follows JATS's shorter \<fig\>.>
+while the enscribe canonical name follows JATS's shorter \<fig\>.
+A picture in PDF, such as src=contour.pdf, is shown from the SVG
+a build makes of its first page, contour.pdf.svg, since no browser
+shows a PDF; the build needs Poppler's pdftocairo for it.>
 
 <code #code:sh-fig-2 language=enscribe>
 <figure #fig:elephant src=elephant.jpg | An adult African elephant.>
