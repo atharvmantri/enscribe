@@ -62,8 +62,8 @@ const L = (...lines) => lines.join('\n') + '\n';
   assert.equal(body(L('<list ordered>', '<li> First: <b | alpha', 'bravo> here.', '<li> Second.', '</list>')),
     '<ol> <li>First: <b>alpha bravo</b> here.</li> <li>Second.</li> </ol>', 'a tag opened on the marker\'s line is held open');
   assert.equal(body(L('<list>', '<li> one <note | a note', 'across lines> end', '<li> two', '</list>')),
-    '<ul> <li>one <sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup> end</li> <li>two</li> </ul>',
-    'a note opened on the marker\'s line is held open');
+    '<ul> <li>one<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup> end</li> <li>two</li> </ul>',
+    'a note opened on the marker\'s line is held open (its one space before it not shown, #613)');
 
   assert.equal(body(L('<list>', '<li> ```', 'code line', '```', '<li> b', '</list>')),
     '<ul> <li> <pre><code>code line </code></pre> </li> <li>b</li> </ul>', 'a code fence opened on the marker\'s line is in the item');

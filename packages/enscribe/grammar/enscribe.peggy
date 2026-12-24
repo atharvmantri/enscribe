@@ -66,36 +66,6 @@
     return { positional: [], booleans: {}, kwargs: {}, id: null, classes: [], atRefs: [], rawArgs: '' }
   }
 
-  // #256: the default-attribute block for the shortcut rules, matching
-  // from-markdown.js's defaultEnscribeTagAttrs() field-for-field (the two surfaces
-  // must emit the same node shape). A fresh object per call (mutable [] / {} unaliased).
-  function defaultAttrs() {
-    return { positional: [], booleans: {}, kwargs: {}, id: null, classes: [], atRefs: [], rawArgs: '', selfClosing: false }
-  }
-
-  // A `^{…}` / `_{…}` shortcut: the node, or its error. One shape for the named-tag rules and a heading
-  // sign's (SuperscriptShortcut, SubscriptShortcut, HashShortcut1/2/3; #796). `loc` is where the rule read it
-  // (Peggy's location()): the node stands there, and its words begin after the mark and the brace.
-  function shortcutNode(mark, content, loc) {
-    const at = { line: loc.start.line, column: loc.start.column + 2, offset: loc.start.offset + 2 }
-    return placed({
-      type: 'enscribeTag', form: 'shortcut', tagname: mark === '^' ? 'sup' : 'sub',
-      contentHandler: 'default',
-      content: processContentItems(content, at),
-      contentPlaces: [{ at: 0, ...at }],
-      constructs: [part('sign', loc.start, along(loc.start, 2)), part('words', along(loc.start, 2), along(loc.end, -1)), part('sign', along(loc.end, -1), loc.end)],
-      isOpaqueContent: false,
-      ...defaultAttrs(),
-    }, loc)
-  }
-  function shortcutError(subtype, source, loc) {
-    const error = placed({ type: 'enscribeParseError', subtype, source }, loc)
-    // A shortcut with no closing brace is like a tag with no closer: its opening is the error, and what follows it is
-    // words (#815; source-constructs.md).
-    if (subtype === 'unterminated-shortcut') error.constructs = [part('error', loc.start, along(loc.start, 2))]
-    return error
-  }
-
   // ─── A tag's parts (#815; source-constructs.md) ───────────────────────────
   // The grammar records each part of a tag as it reads it: its brackets, its name or sign, each argument, its bar and
   // its closer, each a span of the source the grammar reads (from location()). from-markdown.js places them in the
@@ -160,8 +130,8 @@
   }
 
   // ─── Where a piece built out of a tag's words stands (#524) ───────────────
-  // recursive-content-spec.md, "Where a node stands": a piece the grammar builds out of a tag's words (a
-  // `^{…}` / `_{…}`, an escape error) stands where the rule read it, and the tag's rule counts that place in
+  // recursive-content-spec.md, "Where a node stands": a piece the grammar builds out of a tag's words (an
+  // escape error; a `^{…}` / `_{…}` is kept as typed, #799) stands where the rule read it, and the tag's rule counts that place in
   // the tag's words (processContentItems): line 1, column 1, offset 0 is their first character. The reading
   // of the words moves it into the file with the rest (core/content-places.js).
 
@@ -181,11 +151,9 @@
       offset: p.offset - at.offset,
     }
   }
-  /** A piece of words that begin at `at`: its place, and where its own words stand, counted in those words. */
+  /** A piece of words that begin at `at`: its place, counted in those words. */
   function intoWords(piece, at) {
     if (piece.position) piece.position = { start: inWords(piece.position.start, at), end: inWords(piece.position.end, at) }
-    if (piece.contentPlaces) piece.contentPlaces = piece.contentPlaces.map((e) => ({ at: e.at, ...inWords(e, at) }))
-    if (piece.constructs) piece.constructs = piece.constructs.map((c) => ({ ...c, start: inWords(c.start, at), end: inWords(c.end, at) }))
     return piece
   }
 
@@ -295,20 +263,20 @@ SigilTag1
 // "Closing rules — Short form"; #796): `ContentItem`, so an escape is one unit, a span or a nested math
 // or code sign is read whole (backslashes kept), and any other `<` + letter opens a nested construct. The
 // sign's own closer takes the place of the `>`: the outer !("#>") stops the * loop there, and a `>` that
-// closes nothing is a character of the title (`<# Why a > b #>`), in a `^{…}` / `_{…}` too (HashShortcut1/2/3,
-// tried before ContentItem's own shortcuts, whose braces end at a `>`). The tag finder reads the same body by
+// closes nothing is a character of the title (`<# Why a > b #>`), in a `^{…}` / `_{…}` too, which is kept as typed
+// for the prose reading to read (#799). The tag finder reads the same body by
 // the same rule (src/parser/syntax.js, `tagContent` with the sign's closer), so the two end it at the
 // same place. Until #796 these rules read the body character by character (HashSigilBodyChar1/2/3), so a
 // backslash in a title's mathematics or code was read as an escape.
 
 HashSigilBodyItem1
-  = !("#>") item:(HashShortcut1 / ContentItem / ">")  { return item }
+  = !("#>") item:(ContentItem / ">")  { return item }
 
 HashSigilBodyItem2
-  = !("##>") item:(HashShortcut2 / ContentItem / ">")  { return item }
+  = !("##>") item:(ContentItem / ">")  { return item }
 
 HashSigilBodyItem3
-  = !("###>") item:(HashShortcut3 / ContentItem / ">")  { return item }
+  = !("###>") item:(ContentItem / ">")  { return item }
 
 // ─── Dollar sigil tags ─────────────────────────────────────────────────────
 // Opaque content — no escape processing.
@@ -419,7 +387,8 @@ Here = "" { return location().start }
 // prose (the recursive-content pass: remark + Enscribe's extension) reads it, so the grammar keeps
 // `\X` as written; it flags an X that is not ASCII punctuation. The content is handed over as typed
 // too (`typedContent`): that is what a tag whose content is not prose keeps (`<code | …>`,
-// `<table md | …>`; from-markdown.js), where a `\` is a `\` (#482, Q6).
+// `<table md | …>`; from-markdown.js), where a `\` is a `\` (#482, Q6). A `^{…}` / `_{…}` is kept as typed
+// the same way: the prose reading makes it, with the words on both sides of it (#799).
 
 PipeContent = items:ContentItem* { return { items, typed: text() } }
 
@@ -427,8 +396,6 @@ ContentItem
   = "\\" c:[!-/:-@\[-`{-~]              { return "\\" + c }
   / "\\" c:[^\n]                       { return placed({ type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" + c }, location()) }
   / "\\"                               { return placed({ type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" }, location()) }
-  / SuperscriptShortcut
-  / SubscriptShortcut
   / NestedSigil
   / NestedLongForm
   / $("<" [a-zA-Z#$`/^] ContentChar* ">")
@@ -507,81 +474,14 @@ AnyChar = "\n" / "\r" / .
 // swallow the named-tag closer (consistent with ContentItem's $[^>\\] rule). A
 // delimiter with no matching closer before > fails this rule and the opening
 // character falls through to the regular-character rule (e.g. a lone currency $
-// stays literal). NOT applied to BraceContentItem (^{…}/_{…}): its } closer is
-// ambiguous with math braces (\mathbb{Y}); super/subscript math is a deliberate,
-// documented exclusion. Hash sigil bodies read it too: they are read by ContentItem (#796).
+// stays literal). A `^{…}` / `_{…}` is no span: its } closer is ambiguous with math braces (\mathbb{Y}), and it is
+// kept as typed for the prose reading (#799). Hash sigil bodies read it too: they are read by ContentItem (#796).
 
 OpaqueSpan
   = $("$$" (!"$$" [^>])* "$$")     // display math  $$…$$
   / $("$"  (!"$"  [^>])* "$")      // inline math   $…$
   / $("``" (!"``" [^>])* "``")     // code span     ``…``
   / $("`"  (!"`"  [^>])* "`")      // code span     `…`
-
-// ─── Inline shortcut rules: ^{...} → <sup>, _{...} → <sub> ───────────────
-//
-// Braced form only. Bare ^ and _ (without following {) fall through to the
-// regular-character rule in ContentItem and are treated as literal text.
-//
-// contentHandler: 'default' is set explicitly because makeNode() does not set
-// it, and remarkRecursiveContent skips nodes where contentHandler !== 'default'.
-//
-// BraceContentItem stops at } (the brace closer) and > (the named-tag closer).
-// Recursion inside BraceContentItem handles nested ^{}/_{} constructs.
-//
-// Error cases:
-//   ^{} / _{} (empty braces)       → enscribeParseError (empty-shortcut)
-//   ^{abc / _{abc (unterminated)   → enscribeParseError (unterminated-shortcut)
-
-SuperscriptShortcut
-  = "^" "{" content:BraceContentItem+ "}" { return shortcutNode('^', content, location()) }
-  / "^" "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
-  / "^" "{" BraceContentItem* { return shortcutError('unterminated-shortcut', text(), location()) }
-
-SubscriptShortcut
-  = "_" "{" content:BraceContentItem+ "}" { return shortcutNode('_', content, location()) }
-  / "_" "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
-  / "_" "{" BraceContentItem* { return shortcutError('unterminated-shortcut', text(), location()) }
-
-// A `^{…}` / `_{…}` in a heading sign's title (#796): the shortcut rule with the sign's closer in place of the
-// `>`, as the title's own items have it (HashSigilBodyItem1/2/3). Inside the braces a `>` is a character, and the
-// sign's closer ends them: an open brace there is an unterminated shortcut, kept in the title, and the closer
-// ends the title (the finder ends it there too: `tagContent` tries the closer at depth 0, braces open or not).
-// A shortcut nested in the braces is read by the same rule. One rule per level: a Peggy rule takes no closer.
-
-HashShortcut1
-  = mark:[\^_] "{" content:HashBraceItem1+ "}" { return shortcutNode(mark, content, location()) }
-  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
-  / [\^_] "{" HashBraceItem1* { return shortcutError('unterminated-shortcut', text(), location()) }
-HashBraceItem1 = !("#>") item:(HashShortcut1 / BraceContentItem / ">") { return item }
-
-HashShortcut2
-  = mark:[\^_] "{" content:HashBraceItem2+ "}" { return shortcutNode(mark, content, location()) }
-  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
-  / [\^_] "{" HashBraceItem2* { return shortcutError('unterminated-shortcut', text(), location()) }
-HashBraceItem2 = !("##>") item:(HashShortcut2 / BraceContentItem / ">") { return item }
-
-HashShortcut3
-  = mark:[\^_] "{" content:HashBraceItem3+ "}" { return shortcutNode(mark, content, location()) }
-  / [\^_] "{" "}" { return shortcutError('empty-shortcut', text(), location()) }
-  / [\^_] "{" HashBraceItem3* { return shortcutError('unterminated-shortcut', text(), location()) }
-HashBraceItem3 = !("###>") item:(HashShortcut3 / BraceContentItem / ">") { return item }
-
-// BraceContentItem: content rule for the interior of ^{...} and _{...}.
-//
-// Mirrors ContentItem's escape structure but stops at } (brace closer) and
-// > (named-tag closer) rather than at > alone. Recursive: calls
-// SuperscriptShortcut / SubscriptShortcut for nested shortcuts.
-
-BraceContentItem
-  = "\\" c:[!-/:-@\[-`{-~]              { return "\\" + c }
-  / "\\" c:[^\n}]                      { return placed({ type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" + c }, location()) }
-  / "\\"                               { return placed({ type: 'enscribeParseError', subtype: 'unknown-escape-sequence', source: "\\" }, location()) }
-  / SuperscriptShortcut
-  / SubscriptShortcut
-  / NestedSigil
-  / NestedLongForm
-  / $("<" [a-zA-Z#$`/^] ContentChar* ">")
-  / $[^>}\\]
 
 // ─── Attribute rules ────────────────────────────────────────────────────────
 //

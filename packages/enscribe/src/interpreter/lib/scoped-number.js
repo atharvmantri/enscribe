@@ -29,9 +29,10 @@
 //
 // FORMAT (must mirror the pre-slice-B inline logic in computeXrefText
 // exactly — see that function's history):
-//   - no scope, or chapter === 0 (front/back-matter, articles)  → "N"
+//   - no scope, or chapter 0 (before the first chapter, articles) → "N"
 //   - flat scope (#246, websites: reset per page, article labels) → "N"
 //   - chapter scope (section === 0)                              → "C.N"
+//     (C is the number the part's heading gets: "2", or an appendix's "A"; #560)
 //   - section scope (section > 0)                                → "C.S.N"
 
 /**
@@ -41,7 +42,7 @@
  * @param {number|null|undefined} number - the bare per-scope registry
  *        number (node.computedNumber / entry.number). null/undefined for
  *        an unnumbered target.
- * @param {{chapter:number, section:number}|null|undefined} scope - the
+ * @param {{chapter:(string|0), section:number}|null|undefined} scope - the
  *        node's `_scope` stamp (numbering.js's walkWithScope) or an
  *        entry's `data.scope`. Absent for articles / unscoped documents.
  * @returns {string|null} the display string, or null when `number` is
@@ -49,7 +50,7 @@
  */
 export function formatScopedNumber(number, scope) {
   if (number == null) return null;
-  if (scope && scope.chapter > 0) {
+  if (scope?.chapter) {
     // 'section' scope includes the section index when non-zero.
     if (scope.section > 0) return `${scope.chapter}.${scope.section}.${number}`;
     return `${scope.chapter}.${number}`;

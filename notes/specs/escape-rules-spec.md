@@ -55,9 +55,7 @@ These spans embed notation that carries its own backslash conventions: LaTeX com
 
 The opening delimiter must be balanced by a closing delimiter before the content's terminating `>`. An unbalanced delimiter is treated as a literal character — a lone `$` used as currency stays literal, and `$5 … $10` round-trips unchanged. To force a literal delimiter where a span would otherwise open, escape it: `\$` and `` \` `` pass through to remark as markdown literals and no span opens.
 
-One scope is deliberately excluded:
-
-- **Superscript and subscript interiors** (`^{…}`, `_{…}`): the brace closer `}` is ambiguous with math braces such as `\mathbb{Y}`, so spans inside these shortcuts are not recognised. Author math there with an explicit math sigil.
+A `^{…}` / `_{…}` shortcut is no exception: the grammar keeps it as typed (#799), so a span inside its braces is read whole, as anywhere in the content.
 
 A heading sign's body was excluded until #796, and a span holding a backslash there was read as escapes (`<# The $\alpha$ test #>` showed an unknown-escape error). It is now read by the named-tag content rule with the sign's closer (`shorthand-syntax.md`, "Closing rules — Short form"): spans and nested math or code signs are read whole, and a `>` outside them is a character of the title.
 
@@ -94,7 +92,7 @@ The content of a raw-text tag (`<code | …>`, `<table md | …>`) has no escape
 Which characters are escape-significant — and what an escape produces — is decided by the grammar rule that processes the region, not by one global table:
 
 - **Named-tag content:** the rule just above. Every ASCII punctuation escape, `\<` and `\>` included, is one unit for the tag's extent and is read once, by the prose parse of the content; anything else is an `enscribeParseError`.
-- **Super/subscript interiors** (`^{…}` / `_{…}`): the same escape structure (the interior is read as prose too, once), but the interior stops at `}` (the brace closer) as well as `>`, and opaque-span recognition is **not** applied there (the `}` closer is ambiguous with math braces such as `\mathbb{Y}`).
+- **Super/subscript interiors** (`^{…}` / `_{…}`): kept as typed by the grammar, as part of the content around them (#799); the prose reading of the content reads the shortcut and its interior, once.
 - **Bracketed list items:** exactly one grammar-level escape, `\,`, producing a literal comma that does not split items.
 - **Quoted attribute values:** a backslash escapes the value's own quote mark and a backslash, and nothing else ("Escapes in attributes"; #573).
 - **Opaque bodies** (math / code sigils, DSL-tag content): stored verbatim — no escape processing, the escape rules do not apply.
@@ -281,7 +279,7 @@ Same here. Inside `<csv>`, the content is CSV source. The CSV parser handles its
 Escapes are found in two places and read in one:
 
 - **The tag finder** (`packages/enscribe/src/parser/syntax.js`) reads a backslash and the character after it as one unit while it scans a tag's content, so `\<` opens no nested tag, `\>` closes nothing, and `\$` opens no span. It shares this with the grammar's reading of the same content (`shorthand-syntax.md`, "Closing rules — Short form").
-- **The grammar** (Peggy: `ContentItem`, which a heading sign's body reads too, and `BraceContentItem`) recognises each `\X` as one unit, keeps it as written when `X` is ASCII punctuation, and emits `enscribeParseError` when it is not.
+- **The grammar** (Peggy: `ContentItem`, which a heading sign's body reads too) recognises each `\X` as one unit, keeps it as written when `X` is ASCII punctuation, and emits `enscribeParseError` when it is not.
 - **The prose parse of the content** (the recursive-content pass: remark with Enscribe's extension) reads each kept escape once, by CommonMark's rule.
 
 A raw-text tag's pipe content has no prose parse afterwards, and is kept as typed: the grammar hands it over beside its reading of it (`typedContent`), and `from-markdown.js` takes it where the tag's content handler is not prose.

@@ -1522,6 +1522,17 @@ ${dateXml}
   validateWithXmllint('483-lone-inline-tags', jats);
 }
 
+// ─── #613: one free space before a note's marker, in the export too ─────────────────────────────
+// The space is left where the marker takes the note's place (interpreter.md, enscribeNotePlacement),
+// so the JATS made from that tree has none: the <xref> sits against the word, as on the page.
+{
+  const proc = buildEnscribePipeline({ assetsDir: FIXTURES_DIR });
+  const jatsOf = (src) => enscribeToJats(proc.runSync(proc.parse(src)));
+  check('#613 JATS: one space before a note is left out', /rivers<xref ref-type="fn"/.test(jatsOf('Its source rivers <^ Mostly at night.> end.')));
+  check('#613 JATS: a line break before a note is left out', /rivers\.<xref ref-type="fn"/.test(jatsOf('Its source rivers.\n<^ Mostly at night.>')));
+  check('#613 JATS: of two spaces, one stays', /rivers <xref ref-type="fn"/.test(jatsOf('Its source rivers  <^ Mostly at night.> end.')));
+}
+
 // ─── Summary ──────────────────────────────────────────────────────────────
 
 console.log('');
