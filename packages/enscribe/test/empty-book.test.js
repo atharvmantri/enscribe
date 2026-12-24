@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline, publishBookPages, buildLiveBook, renderLiveCoverView, resolveRoute } from '../src/interpreter/index.js';
+import { buildEnscribePipeline, publishBookPages, buildLiveBook, renderLiveCoverView, renderLiveChapterView, resolveRoute } from '../src/interpreter/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_CSS = readFileSync(join(__dirname, '..', 'src', 'interpreter', 'assets', 'default.css'), 'utf8');
@@ -19,10 +19,47 @@ const RAIL = '<nav class="enscribe-toc enscribe-chapter-rail"';
 const CONTENTS = '<nav class="enscribe-contents"';
 const RULE = 'book-navigation:no-chapters';
 
-function numbered(config) {
+function numbered(config, source = SHELF(config)) {
   const proc = buildEnscribePipeline({});
-  const file = new VFile({ value: SHELF(config), path: 'shelf.emd' });
+  const file = new VFile({ value: source, path: 'shelf.emd' });
   return { proc, file, numbered: proc.runSync(proc.parse(file), file) };
+}
+
+// #946 — a book with a preface or an appendix but no chapter. With the cover off, the words written before the first
+// part lead that part, right after its title: the page the book opens on. With the cover on, they stay on the cover.
+const NOTES = (part, config) => `<meta type=book title="Tea Notes" />\n\n${config ? `<config ${config} />\n\n` : ''}`
+  + `These notes come before any part.\n\n<${part.tag} | ${part.title}>\n\nIts own words come here.\n`;
+const PARTS = [{ tag: 'preface', title: 'Preface', page: 'preface.html' },
+  { tag: 'appendix', title: 'Water temperatures', page: 'water-temperatures.html' }];
+const LOOSE = 'These notes come before any part.';
+const OWN = 'Its own words come here.';
+
+function wordsBeforeTheFirstPart() {
+  for (const part of PARTS) {
+    // ── Cover off: the separate pages ──
+    const s = numbered(null, NOTES(part, 'cover=false'));
+    const pages = publishBookPages({ numbered: s.numbered, file: s.file, proc: s.proc, defaultCss: DEFAULT_CSS });
+    assert.deepEqual([...pages.keys()].sort(), ['index.html', part.page].sort(), `${part.tag}, cover off: the redirect and the part`);
+    assert.ok(pages.get('index.html').includes(`url=${part.page}`), `${part.tag}, cover off: index.html opens the ${part.tag}`);
+    const page = pages.get(part.page);
+    const at = page.indexOf(LOOSE);
+    assert.ok(at >= 0, `${part.tag}, cover off: the words before the first part show on the ${part.tag}'s page`);
+    assert.ok(page.indexOf(part.title) < at && at < page.indexOf(OWN), `${part.tag}, cover off: after its title, before its own words`);
+    assert.equal(warnings(s.file).length, 0, `${part.tag}, cover off: no warning that the book has no chapters`);
+
+    // ── Cover off: the live book ──
+    const l = numbered(null, NOTES(part, 'cover=false'));
+    const model = buildLiveBook({ numbered: l.numbered, file: l.file });
+    assert.deepEqual(resolveRoute('', '', model), { cover: false, index: 0, anchor: null }, `${part.tag}, live: opens on the ${part.tag}`);
+    assert.ok(renderLiveChapterView(model, 0, { proc: l.proc, file: l.file }).includes(LOOSE), `${part.tag}, live: the words show on it`);
+
+    // ── Cover on: the words stay on the cover ──
+    const c = numbered(null, NOTES(part, ''));
+    const covered = publishBookPages({ numbered: c.numbered, file: c.file, proc: c.proc, defaultCss: DEFAULT_CSS });
+    assert.ok(covered.get('index.html').includes(LOOSE), `${part.tag}, cover on: the words show on the cover`);
+    assert.ok(!covered.get(part.page).includes(LOOSE), `${part.tag}, cover on: and not on the ${part.tag}'s page`);
+  }
+  console.log('PASS: #946 — a cover-off book with a preface or an appendix but no chapter: the words before it lead that part, built and live');
 }
 /** The run's warnings that the book has no chapters (`file.message(…, 'book-navigation:no-chapters')`). */
 const warnings = (file) => file.messages.filter((m) => `${m.source}:${m.ruleId}` === RULE);
@@ -53,4 +90,5 @@ export function run() {
     assert.equal(warnings(l.file).length, 1, `${label}, live: one warning`);
   }
   console.log('PASS: #931 — a book with no chapters: its cover on every surface, saying so, with one warning at its <meta> (cover on, off, with a contents)');
+  wordsBeforeTheFirstPart();
 }
