@@ -1619,10 +1619,15 @@ function booleanHome(tagname) {
   return CONFIGURATION_TAGS.has(tagname) ? 'config' : 'element';
 }
 
-/** Is `name` a known boolean ON `tagname`? Config: a boolean config kwarg; else: a vocab boolean. */
+/**
+ * Is `name` a known boolean ON `tagname`, as written? Config: a boolean config kwarg; else: a vocab boolean. A sign is a
+ * spelling of its element (`##` is `sub-section`), as an alias is, so it is asked as its element (#554); a shorthand is
+ * not (rule 1 of the walk below: it injects words of its own).
+ */
 export function isKnownBoolean(tagname, name) {
-  if (booleanHome(tagname) === 'config') return isBooleanConfigKwarg(name);
-  const attrs = VOCABULARY?.[tagname]?.enscribe_attributes;
+  const element = isSigilTagname(tagname) ? SIGIL_TO_TAGNAME[tagname] : tagname;
+  if (booleanHome(element) === 'config') return isBooleanConfigKwarg(name);
+  const attrs = VOCABULARY?.[element]?.enscribe_attributes;
   if (attrs?.booleans?.[name]) return true;
   // #270: a boolean-VALUED kwarg — `values: ['true','false']`, e.g. <details>'s `open` — is also a
   // known boolean. Its bare form (`<details open>`) promotes to node.booleans like a `booleans:` entry,
@@ -1736,7 +1741,8 @@ function promoteNodeBareBooleans(node) {
 // is byte-identical. Two order rules the pair encodes, both load-bearing:
 //   1. Promote BEFORE dispatch, per node — isKnownBoolean keys off the PRE-alias tagname
 //      (alias entries share the vocab target object, so `<figure …>` promotes like
-//      `<fig …>`; but `<csv …>`-class shorthands have no vocab entry, and promoting
+//      `<fig …>`, and a sign is asked as its element, so `<## listed | … ##>` promotes like
+//      `<sub-section listed | …>`, #554; but `<csv …>`-class shorthands have no vocab entry, and promoting
 //      after their expansion to `<table csv …>` would eat positionals against table's
 //      booleans — the eHTML attribute surface would change).
 //   2. Replacement nodes are never re-processed (walkNormalize's 1-to-1 path advances
