@@ -1192,6 +1192,23 @@ export function run_tests() {
     console.log('PASS: pandoc-import — LaTeX, what the export writes read back: every statement element, a starred one unnumbered, "Proof (X)" the name X, an empty date nothing, \\maketitle and \\tableofcontents taken');
   }
 
+  // ── bookdown's blocks in an .Rmd (#700): a case says what else a block carries that is not kept, as the Quarto table's
+  //    statements do; a statement in Quarto's form keeps its name, read by the Quarto table's step.
+  {
+    const str = (w) => ({ t: 'Str', c: w });
+    const div = (id, classes, kvs, words) => ({ t: 'Div', c: [[id, classes, kvs], [{ t: 'Para', c: [str(words)] }]] });
+    const said = [];
+    const tree = convertPandoc({ meta: {}, blocks: [
+      div('thm:margin', ['theorem', 'column-margin'], [], 'Margin.'),
+      div('thm-quarto', [], [['name', 'Quarto\'s form']], 'Kept.'),
+    ] }, { table: 'rmarkdown', onDropped: (m) => said.push(String(m)) });
+    const stmts = tree.children.filter((c) => c.tagname === 'theorem');
+    assert.deepEqual(stmts.map((n) => n.id), ['thm:margin', 'thm:quarto'], 'both are theorems');
+    assert.ok(contentWords(stmts[1], 'name') === 'Quarto\'s form', `the Quarto form keeps its name in an .Rmd: ${JSON.stringify(stmts[1])}`);
+    assert.ok(said.some((m) => /A statement's classes and attributes other than its title are not kept/.test(m)), `the extra class is said: ${JSON.stringify(said)}`);
+    console.log('PASS: pandoc-import — R Markdown: a bookdown block\'s other classes said; a Quarto statement keeps its name in an .Rmd');
+  }
+
   // ── A statement read by the word its `\newtheorem` line gives it (#905): only an environment the source declares,
   //    starred where its line is; and the line that says where the author's lines count the statements otherwise.
   {

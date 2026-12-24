@@ -70,8 +70,9 @@ sidenote { display: none; }
 
   /* ── ARTICLE ToC + margin combined (#33 part 2, folded loose end) ───────────
      An ARTICLE with BOTH a ToC sidebar and margin content uses a three-track
-     grid — ToC | body | margin gutter — so the floats land in a real gutter
-     track instead of overrunning the ToC layout's two-column grid.
+     grid — ToC | body | margin gutter, or body | margin gutter | ToC when the
+     contents are on the right — so the floats land in a real gutter track
+     instead of overrunning the ToC layout's two-column grid.
      #459 part 1: gated :not(.enscribe-layout--book) — a book ALWAYS carries
      .enscribe-layout--toc (BOOK_LAYOUT), so this rule used to match books too and
      manufacture a phantom third track that fought the book's own 3-column grid and
@@ -80,12 +81,22 @@ sidenote { display: none; }
   .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) {
     display: grid;
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 18rem;
+    grid-template-areas: "contents text notes";
     column-gap: var(--enscribe-space-12);
     max-width: calc(14rem + var(--enscribe-content-width) + 18rem + 2 * var(--enscribe-space-12));
   }
-  /* In the combined grid the body is the middle track and the gutter is the
-     third track, so the floats use the column-gap offset, not the single-layout
-     negative margin against the body. */
+  /* Contents on the right (#705; sidenotes.md, "Beside a contents sidebar"): the notes keep their place next to the
+     text, and the contents move to the right edge. Each part takes its column by what it is, because the layout
+     writes a right-hand listing after the text and a left-hand one before it. */
+  .enscribe-layout--toc-right.enscribe-layout--margin:not(.enscribe-layout--book) {
+    grid-template-columns: minmax(0, var(--enscribe-content-width)) 18rem 14rem;
+    grid-template-areas: "text notes contents";
+  }
+  .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) > .enscribe-toc { grid-area: contents; }
+  .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) > .enscribe-body { grid-area: text; }
+  /* In the combined grid the gutter is the track right of the body, on either side
+     the contents stand, so the floats use the column-gap offset, not the
+     single-layout negative margin against the body. */
   .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) .enscribe-body { margin-right: 0; }
   .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) sidenote {
     margin-right: calc(-1 * (18rem + var(--enscribe-space-12)));

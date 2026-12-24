@@ -411,6 +411,72 @@ export function run_tests() {
     }
   });
 
+  // ── What bookdown does before Pandoc (#700; interchange.md, "The R Markdown table", "What bookdown does before Pandoc"):
+  //    in an .Rmd, a theorem chunk is its block, a block's id the label bookdown refers to it by, a table's label leaves its
+  //    caption, a text reference is written in, and the headings after `(APPENDIX)` are appendices; a .qmd keeps each as typed.
+  const divs = (tree) => nodes(tree, 'Div').map((d) => ({ id: d.c[0][0], classes: d.c[0][1], attrs: d.c[0][2], text: d.c[1].map((b) => textOf(b.c ?? [])).join(' ') }));
+  check('bookdown, in an .Rmd: a theorem written as a chunk is its block, and each block of a kind takes the label bookdown refers to it by', true, () => {
+    const tree = read('bookdown/forms.Rmd');
+    // bookdown's blocks (the LaTeX pieces' own block, round the appendix's mark, is not one).
+    const blocks = divs(tree).filter((d) => d.classes.length && !d.classes.includes('enscribe-latex'));
+    assert.deepEqual(blocks.map(({ id, classes, attrs }) => ({ id, classes, attrs })), [
+      { id: 'thm:pyth', classes: ['theorem'], attrs: [['name', 'Pythagoras']] },
+      { id: 'prp:half', classes: ['proposition'], attrs: [] },
+      { id: '', classes: ['proof'], attrs: [] },
+      { id: 'thm:cool', classes: ['theorem'], attrs: [['name', 'Decay']] },
+    ], `the blocks: ${JSON.stringify(blocks)}`);
+    assert.deepEqual(blocks.map((d) => d.text), ['For a right triangle, .', 'Half of two is one.', 'By counting.', 'A cup cools.'], 'each holds its words (its mathematics apart)');
+    assert.ok(!codeBlocks(tree).some((b) => b.classes.includes('theorem')), 'no chunk of a theorem is left');
+  });
+  check('bookdown, in an .Rmd: a table\'s label leaves its caption for its id', true, () => {
+    const table = nodes(read('bookdown/forms.Rmd'), 'Table')[0];
+    assert.equal(table.c[0][0], 'tab:rates', 'its id');
+    assert.equal(textOf(table.c[1][1][0].c), 'Rates of cooling.', 'its caption');
+  });
+  check('bookdown, in an .Rmd: a text reference is written where it is used, a chunk\'s caption included, and its own paragraph stands nowhere', true, () => {
+    const tree = read('bookdown/forms.Rmd');
+    const paras = nodes(tree, 'Para').map((p) => textOf(p.c));
+    assert.ok(!paras.some((p) => p.startsWith('(ref:')), `the defining paragraph is gone: ${JSON.stringify(paras)}`);
+    // (textOf leaves out emphasis: its words are checked just below.)
+    assert.ok(paras.includes('As the figure shows, A cup that holds  coffee.'), `written in a sentence: ${JSON.stringify(paras)}`);
+    assert.ok(nodes(tree, 'Emph').some((e) => textOf(e.c) === 'hot'), 'its emphasis is read');
+    const options = codeBlocks(tree).map((b) => (b.attrs.find(([k]) => k === 'options') ?? [])[1]);
+    assert.deepEqual(options, ['cupfig, fig.cap="A cup that holds *hot* coffee."', 'echo-me'], 'in a chunk\'s caption');
+    assert.ok(codeBlocks(tree).some((b) => b.text.includes('(ref:cupcap)')), 'a chunk\'s lines are left as they are');
+  });
+  check('bookdown, in an .Rmd: a heading `(APPENDIX)` is read as LaTeX\'s \\appendix, which the LaTeX table reads', true, () => {
+    const tree = read('bookdown/forms.Rmd');
+    assert.deepEqual(nodes(tree, 'Header').map((h) => textOf(h.c[2])), ['Results', 'Notation', 'More'], 'the heading is not kept');
+    assert.ok(nodes(tree, 'Span').some((s) => s.c[0][0] === 'enscribe:appendix'), 'in its place, the mark LaTeX\'s \\appendix leaves');
+  });
+  // The review of bookdown-forms: each form read on Pandoc's tree, as bookdown reads it, so tables and code stay as read.
+  check('bookdown, in an .Rmd: a text reference reaches the metadata, a table\'s cells (one laid out by its columns too) and a `#|` caption, and leaves a code span; a definition may end in spaces', true, () => {
+    const tree = read('bookdown/review.Rmd');
+    assert.equal(textOf(tree.meta.title.c), 'Notes on cooling', 'the title');
+    assert.ok(!nodes(tree, 'Para').some((p) => textOf(p.c).startsWith('(ref:')), 'no defining paragraph is kept, one that ends in spaces included');
+    const tables = nodes(tree, 'Table');
+    assert.equal(tables.length, 2, 'both tables are tables');
+    assert.deepEqual(tables.map((t) => textOf(nodes(t.c[4], 'Plain').at(-1).c)), ['cooling', 'cooling'], 'each cell holds the text');
+    assert.deepEqual(nodes(tree, 'Code').map((c) => c.c[1]), ['(ref:short)'], 'the code span stays as typed');
+    const chart = codeBlocks(tree).find((b) => b.text.startsWith('#| fig.cap'));
+    assert.equal(chart.text.split('\n')[0], '#| fig.cap: "A cup that holds \\"hot\\" coffee."', `the #| caption, its quotation marks escaped: ${JSON.stringify(chart.text)}`);
+  });
+  check('bookdown, in an .Rmd: a theorem chunk inside a list item stays in it; a block in Quarto\'s form keeps its id; one with another class keeps it', true, () => {
+    const tree = read('bookdown/review.Rmd');
+    const list = nodes(tree, 'BulletList')[0];
+    assert.ok(list && nodes(list, 'Div').some((d) => d.c[0][0] === 'lem:inlist'), 'the lemma stands in the list item');
+    assert.deepEqual(divs(tree).map(({ id, classes }) => ({ id, classes })), [
+      { id: 'lem:inlist', classes: ['lemma'] }, { id: 'thm-quarto', classes: ['theorem'] }, { id: 'thm:margin', classes: ['theorem', 'column-margin'] }]);
+  });
+  check('bookdown\'s forms in a .qmd are kept as typed, as Quarto keeps them', true, () => {
+    const tree = read('bookdown/forms.qmd');
+    assert.deepEqual(divs(tree).filter((d) => d.classes.length).map((d) => d.id), ['pyth', 'half', ''], 'no id is changed');
+    assert.ok(codeBlocks(tree).some((b) => b.classes.includes('theorem')), 'the theorem chunk stays a chunk');
+    assert.equal(nodes(tree, 'Table')[0].c[0][0], '', 'the table has no id');
+    assert.ok(nodes(tree, 'Para').some((p) => textOf(p.c).startsWith('(ref:cupcap)')), 'the text reference stays');
+    assert.ok(nodes(tree, 'Header').some((h) => textOf(h.c[2]).startsWith('(APPENDIX)')), 'the appendix heading stays');
+  });
+
   for (const name of passed) console.log(`PASS: quarto-reader — ${name}`);
   for (const name of skipped) console.log(`SKIP: quarto-reader — ${name} (no Pandoc on PATH)`);
   assert.equal(failures.length, 0, `quarto-reader: ${failures.length} case(s) failed:\n${failures.map((f) => `  - ${f}`).join('\n')}`);

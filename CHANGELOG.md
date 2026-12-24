@@ -269,6 +269,13 @@ and the date. The commit log is the record of every change.
   (a stack trace) followed it.
 - When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
   quietly. Before, it ended with a page of program detail about a broken pipe.
+- Importing an R Markdown file reads more of bookdown's forms. A theorem, lemma, corollary, proposition, definition or
+  example written as a block (`::: {.theorem #pyth name="…"}`) or as a chunk (```` ```{theorem, pyth} ````) comes in as
+  that statement, and `\@ref(thm:pyth)` reaches it. A table's label in its caption (`Table: (\#tab:x) …`) is the
+  table's id. A text reference, `(ref:label)`, is written where it is used, a table's cells and a chunk's caption
+  included. The headings after `# (APPENDIX) …` are appendices. Before, each came in as typed, and a reference to it
+  showed as missing. A statement written in Quarto's form in an R Markdown file (`::: {#thm-x name="…"}`) now keeps its
+  name; before, the name was lost.
 - Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of each folder's
   `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
@@ -276,6 +283,9 @@ and the date. The commit log is the record of every change.
   profile's `_quarto-<name>.yml`.
 - A note, an id or a link in a table's cell inside a minipage leads where it should: the box renames it with its
   other ids. Before, a note's mark in such a cell led nowhere, and a link to a row's anchor there found nothing.
+- An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
+  notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
+  contents, and the notes were drawn over the contents.
 
 ## 0.5.1 — 2026-12-15
 
