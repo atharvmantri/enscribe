@@ -33,9 +33,20 @@ Enscribe has done its work. `DESIGN.md` and some older specs still use "eHTML" f
 </emd-article>
 ```
 
-The document sits inside one root tag. `<emd-article>` holds an article and `<emd-book>` a book; the
-root's name says what `type=` on `<meta>` says in the shorthand. HTML outside the root is the page's
-own, and Enscribe does not read it.
+The document sits inside one root tag, or, on a page with no root tag, in the page's `<body>` (below).
+`<emd-article>` holds an article and `<emd-book>` a book; the root's name says what `type=` on `<meta>` says in
+the shorthand. HTML outside the root is the page's own, and Enscribe does not read it.
+
+**A page with no root tag** is one loose article, whose root is the page's `<body>`. Ariel ruled on 22 December
+that a page of ordinary HTML with some Enscribe tags in it is a document Enscribe reads: Enscribe reads each of its
+Enscribe tags, and keeps the rest of the page as written, as in any loose document (see "Strict and loose"). Such a
+page has no root to carry the strict flag, so it is always loose. Its `<body>` is HTML's own element, so it has no
+compartment, but the lists Enscribe adds to a document's root (the list of notes, the list of references) are added
+to the `<body>`, as marked children, at its end. A page with no `<body>` either, a frameset, is read whole.
+
+A book part's short name, such as `<emd-chapter>`, stands only where the shorthand's name expands: in a book, for
+every kind but an appendix, which an article may hold too (#100). Anywhere else Enscribe says so and keeps the tag as
+written, its words shown, as the shorthand shows `<chapter>` in an article.
 
 ## Names
 
@@ -158,7 +169,8 @@ a quote too, before the library runs, with JavaScript turned off, and in a built
 An `<emd-p>` holds what a `<p>` holds: words and the tags of a line, whose own words may hold blocks. A block
 written directly inside it, or inside an HTML tag in it (`<emd-p>We used <ul><li>green</li></ul> and
 waited.</emd-p>`), is not a paragraph the shorthand can write. Enscribe says so at its line ("`<ul>` cannot stand
-inside `<emd-p>`, which holds what a `<p>` holds: end the `<p>` before it") and keeps the block as written. A note's
+inside `<emd-p>`, which holds what a `<p>` holds: it stands between two paragraphs, so close the `<emd-p>` before it
+and open another after it") and keeps the block as written. A note's
 blocks are not such a block, wherever the note stands in the paragraph.
 
 Whether a `<p>` would keep some content whole is a fact about HTML's parser, and one function asks the parser
@@ -517,8 +529,8 @@ document, and every step after the reading is the same for both forms.
   `xref.md`). A citation's words are its items, read by the citation item grammar, as the shorthand reads
   them after the tag's name.
 - **The root** gives the document's class: `<emd-article>` becomes `type=article` on the document's
-  `<meta>`, and `<emd-book>` becomes `type=book`. Only these two are roots: a book part or a chapter on its
-  own is not a document, and a page holding no root is said.
+  `<meta>`, and `<emd-book>` becomes `type=book`. Only these two are roots. A page holding neither is read as an
+  article whose root is its `<body>` (see "A document"), where a chapter is said and kept as written.
 - **A section or a book part** becomes its title, from its `<emd-title>`, with its body after it, as the
   shorthand writes `<section #sec:method | Method>` before the section's paragraphs. Enscribe's tree ends a
   section only where the next one starts, so two things an author can write in HTML have no place there, and
