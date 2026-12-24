@@ -225,7 +225,7 @@ export function ensureRegistry(file) {
         // #619: the first declaration's file is named when it is another file than this one's (a chapter's, an
         // included file's, or the master's), by the one reader of a place's file, in the console's form.
         const start = prior?.position?.start;
-        const priorFile = start && start.file !== node?.position?.start?.file ? placeFile(prior.position, file.path) : null;
+        const priorFile = start && placeFile(prior.position) !== placeFile(node?.position) ? placeFile(prior.position, file.path) : null;
         const priorAt = start
           ? `first declared at ${priorFile ? `${priorFile}:` : ''}${start.line}:${start.column}${prior.type !== type ? ` (a ${prior.type})` : ''}`
           : (prior?.type !== type ? `first declared as a ${prior.type}` : 'declared earlier in the document');

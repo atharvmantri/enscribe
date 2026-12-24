@@ -247,6 +247,22 @@ export async function run_tests() {
       const typed = invoke(['build', 'book/master.emd', '-o', 'out-typed']);
       assert.ok(typed.err.split('\n').includes('book/ch1.emd') && typed.err.split('\n').includes('book/parts/ch2.emd'),
         `#619: a path given from the folder above names book/ch1.emd and book/parts/ch2.emd:\n${typed.err}`);
+      // A website: a page put together from its file and a file it includes runs on the page's own file, and the
+      // summary counts on one line a file that two pages include.
+      const site = join(dir, 'site');
+      mkdirSync(join(site, 'pages'), { recursive: true });
+      writeFileSync(join(site, 'index.emd'), '<meta type=website>\n<title|S>\n</meta>\n\n<nav>\n<item src="pages/one.emd" +homepage | One>\n<item src="pages/two.emd" | Two>\n</nav>\n');
+      writeFileSync(join(site, 'pages', 'one.emd'), '<meta type=article>\n<title|One>\n</meta>\n\nOwn <xref @fig:own>.\n\n<include src=shared.emd />\n');
+      writeFileSync(join(site, 'pages', 'two.emd'), '<meta type=article>\n<title|Two>\n</meta>\n\n<include src=shared.emd />\n');
+      writeFileSync(join(site, 'pages', 'shared.emd'), 'Shared <xref @fig:shared>.\n');
+      const built = invoke(['build', join(site, 'index.emd'), '-o', join(dir, 'site-out')]);
+      const siteLines = built.err.split('\n');
+      const pageOne = join(site, 'pages', 'one.emd');
+      const shared = join(site, 'pages', 'shared.emd');
+      assert.ok(siteLines.includes(pageOne) && siteLines.includes(shared) && !siteLines.includes('<stdin>'),
+        `#619: a website page's own message names the page, and an included file's names that file:\n${built.err}`);
+      assert.ok(built.err.includes('3 messages in 2 files') && siteLines.includes(`  ${shared}: 2`),
+        `#619: the summary counts on one line a file two pages include:\n${built.err}`);
       console.log('PASS: diagnostics (#619) — a message about a chapter names its file: terminal, summary and record');
     } finally {
       process.chdir(cwd);

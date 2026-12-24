@@ -112,14 +112,18 @@ export function createDiagnostics({ quiet = false, err = process.stderr } = {}) 
     summary() {
       if (quiet || files.length === 0) return;
       const total = files.reduce((n, f) => n + f.messages.length, 0);
-      const named = files.flatMap((f) => byFile(f));
-      const fileWord = named.length === 1 ? 'file' : 'files';
-      const lines = [`enscribe: diagnostics summary — ${total} message${total === 1 ? '' : 's'} in ${named.length} ${fileWord}`];
-      for (const f of named) {
+      // Each file once, with the messages of every run about it (#619): two pages of a website can include one file.
+      const named = new Map();
+      for (const f of files.flatMap((run) => byFile(run))) {
         const name = f.path || f.history?.[0] || '(input)';
+        named.set(name, [...(named.get(name) ?? []), ...f.messages]);
+      }
+      const fileWord = named.size === 1 ? 'file' : 'files';
+      const lines = [`enscribe: diagnostics summary — ${total} message${total === 1 ? '' : 's'} in ${named.size} ${fileWord}`];
+      for (const [name, messages] of named) {
         const counts = new Map();
-        for (const m of f.messages) counts.set(messageKind(m), (counts.get(messageKind(m)) ?? 0) + 1);
-        lines.push(`  ${name}: ${f.messages.length}`);
+        for (const m of messages) counts.set(messageKind(m), (counts.get(messageKind(m)) ?? 0) + 1);
+        lines.push(`  ${name}: ${messages.length}`);
         for (const [kind, n] of counts) lines.push(`    ${n} × ${kind}`);
       }
       err.write(lines.join('\n') + '\n');

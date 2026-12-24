@@ -212,11 +212,12 @@ export async function run() {
   });
 
   check('a point made from another keeps everything the first says about where it is', () => {
-    // Words of two lines, a character the parser took out before the second (its entry is two offsets on).
-    const record = [{ at: 0, line: 3, column: 5, offset: 40, file: 'ch1.emd' }, { at: 4, line: 4, column: 1, offset: 45, file: 'ch1.emd' }];
-    assert.deepEqual(placeAt(record, 2), { line: 3, column: 7, offset: 42, file: 'ch1.emd' });
-    assert.deepEqual(endAt(record, 4), { line: 4, column: 1, offset: 44, file: 'ch1.emd' }, 'an end after a line ending');
-    assert.deepEqual(endAt(record, 3), { line: 3, column: 8, offset: 43, file: 'ch1.emd' }, 'an end before the next character');
+    // The words "ab\ncd" of a block quotation: "ab" and its line ending on line 3 (offsets 40 to 42), and "cd" on line 4
+    // after the quotation's "> ", so "c" stands at column 3, offset 45.
+    const record = [{ at: 0, line: 3, column: 1, offset: 40, file: 'ch1.emd' }, { at: 3, line: 4, column: 3, offset: 45, file: 'ch1.emd' }];
+    assert.deepEqual(placeAt(record, 1), { line: 3, column: 2, offset: 41, file: 'ch1.emd' });
+    assert.deepEqual(endAt(record, 3), { line: 4, column: 1, offset: 43, file: 'ch1.emd' }, 'an end after a line ending');
+    assert.deepEqual(endAt(record, 2), { line: 3, column: 3, offset: 42, file: 'ch1.emd' }, 'an end before the next character');
     // One line with a character taken out at offset 2.
     const taken = [{ at: 0, line: 1, column: 1, offset: 0, file: 'ch1.emd' }, { at: 2, line: 1, column: 4, offset: 3, file: 'ch1.emd' }];
     assert.deepEqual(endAt(taken, 2), { line: 1, column: 3, offset: 2, file: 'ch1.emd' }, 'an end before a character taken out');

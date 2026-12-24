@@ -190,8 +190,9 @@ node names that file (`delivery-modes.md`, "Diagnostics").
 another changes its line, its column and its offset, and copies the rest: the file too. The one function that moves
 places does so in each point it makes. So do the always-render recovery, for each character of the escaped opener it
 reads ahead of the content, and the finder of Markdown forms, for each character of a run of words it says a tip
-about. The parse makes the first points from its tokens' points, keeping only their line, column and offset; a point it
-makes from one of those follows the same rule. No step writes a point field by field from another point.
+about. The parse makes its points before assembly writes a file into any of them, so there is no file for it to keep;
+the tree builder's points made from another follow the rule all the same (`parser/from-markdown.js`). No step that runs
+on the assembled tree writes a point field by field from another point.
 
 **A node's constructs are places too.** A node keeps its parts as a list, `constructs` (`source-constructs.md`): a tag's brackets, name, settings and bar, recorded by the grammar; Markdown's marks, recorded from micromark's tokens. Each entry's `start` and `end` are places, and the one function moves them with the node's `position`. A piece the grammar builds counts its constructs in the tag's words, as it counts its place.
 

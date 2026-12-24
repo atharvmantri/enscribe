@@ -181,8 +181,10 @@ from there; none keeps a list of its own, and nothing parses a file only to find
 **Each place says its file (#619).** Assembly writes each file's one name into every place of what
 it read from that file (`recursive-content-spec.md`, "Where a node stands"), as it reads the file. A
 place in the master's own text carries no name: it stands in the file the run was given. So every
-message about a node in a section's, a chapter's or an included file names that file
-(`delivery-modes.md`, "Diagnostics").
+message made with a node of a section's, a chapter's or an included file names that file
+(`delivery-modes.md`, "Diagnostics"). Assembly's own warnings (a file it cannot read, an include
+cycle, a child's `strict-mode`) are made with no place: they name the file the run was given, with
+no line.
 
 A library or a table's data is not a document: assembly does not read it, and no list counts it as
 one. The engine reads it, through one reader that keeps the same record (`delivery-modes.md` §What
