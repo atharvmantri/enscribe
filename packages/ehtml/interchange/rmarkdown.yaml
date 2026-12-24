@@ -53,6 +53,15 @@ numbered-outputs:
   - bookdown::epub_book
   - bookdown::bs4_book
 
+# The packages each output format uses, whose lines of the macro file the LaTeX written in the file is read with
+# (#908; "The macro file", condition 3). rjtools' three article formats define the R Journal's commands: `RJournal.sty`
+# for the PDF, the same commands for the web page (rjtools 1.0.21:
+# https://rjournal.github.io/rjtools/reference/rjournal_article.html).
+output-packages:
+  rjtools::rjournal_article: [RJournal.sty]
+  rjtools::rjournal_pdf_article: [RJournal.sty]
+  rjtools::rjournal_web_article: [RJournal.sty]
+
 frames:
   import:
     body: |
