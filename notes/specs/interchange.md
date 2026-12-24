@@ -814,7 +814,7 @@ keyed.
 | `message` | both | one sentence: what is lost, in the words a user will read, naming no issue (an issue the loss belongs to goes in the `note`) | when `degrades` or `none` |
 | `report` | both | `each`, `summary` (once per run, in one line) or `page` (on "What translates" alone: "The four dispositions") | no; `each`; only with `none`; `page` only on an import row of a format with an outside reader |
 | `macro` | import | one line Pandoc reads before the document, which marks a construct Pandoc's reader skips ("The macro file") | no; only in a file with a `reader` |
-| `macro-for` | import | the package or class whose command the row's `macro` line marks (`{ package: RJournal }`): the line is given only to a document that uses it ("The macro file", condition 3) | no; only on a row with a `macro` |
+| `macro-for` | import | the file of the package or class whose command the row's `macro` line marks (`RJournal.sty`, `<name>.cls`): the line is given only to a document that uses it ("The macro file", condition 3) | no; only on a row with a `macro` |
 | `limit` | both | whose limit the loss is: `format` (the other format has no form for it), `reader` (the outside reader or writer, Pandoc, does not hand it over; `note` names the upstream issue when one is known), `language` (Enscribe has no form for it) | no; only with `degrades` or `none` |
 | `back` | export | a selector on the Enscribe side, or `text` | when the format has an import list and something comes back |
 | `round-trip` | export | `maps`, `degrades`, `none` | when the format has an import list |
@@ -1223,8 +1223,8 @@ tree, where a row reads it. Ruled on #188 (Q2, 2026-12-11), on five conditions:
    written (check 14).
 3. **A class's or a package's lines are given only when the document uses that class
    or package** (ruled 2026-12-23, reply 72, #908). A row says which in its field
-   `macro-for`, `{ package: RJournal }` or `{ class: … }`; a line with no `macro-for` is
-   given to every document the table reads. A LaTeX file uses each package it loads
+   `macro-for`, the file LaTeX loads for it: `RJournal.sty` for a package, `<name>.cls`
+   for a class. A line with no `macro-for` is given to every document the table reads. A LaTeX file uses each package it loads
    (`\usepackage{RJournal}`, or among others in one `\usepackage`, with options or
    not) and the class it is (`\documentclass{…}`), in the main file or a file it reads
    in, as the importer's reading of the source finds them (`latex-source.js`). An R
@@ -2965,7 +2965,7 @@ The generator refuses to write the module, naming the file and the row, when:
     a file twice;
 13. `reader`, `labels`, `starred`, `numbered-outputs` or `output-packages` is in a file that extends no other;
     `starred` is not `true`; `numbered-outputs` is not a list of words; `output-packages`
-    is not a map from a word to a list of words; `reader` is not a word
+    is not a map from a word to a list of packages' or classes' files (`RJournal.sty`); `reader` is not a word
     Pandoc's `-f` could take (a name, then `+` or `-` extensions); `labels` is neither
     the word `target`, nor a map of strings, nor a list of two whose first names a table
     the file extends, one whose `labels` is a map, and whose second is `target`; or, as a
@@ -2983,7 +2983,7 @@ The generator refuses to write the module, naming the file and the row, when:
     report (#654); or two rows' lines define one command. A line whose row has `macro-for`
     may hold its mark inside one link, `\href{…}{\hypertarget{enscribe:…}{#1}}`, the
     whole body after the empty group. `macro-for` is on a row with no `macro`, or is not a
-    map of one key, `package` or `class`, to a word.
+    package's or a class's file, one word ending `.sty` or `.cls`.
 15. a value that is not quoted is followed, on its line, by a space and `#`: YAML reads a
     comment there, and the value ends in the middle of its sentence (#771). Such a value is
     quoted, and a comment in a table is on a line of its own.
