@@ -10,6 +10,8 @@ output:
     toc: true
     number_sections: true
     fig_caption: true
+  rjtools::rjournal_web_article:
+    toc: false
 bibliography: refs.bib
 link-citations: yes
 ---
@@ -24,6 +26,7 @@ temps <- read.csv("temps.csv")
 Newton described cooling [@newton1701], and @fourier1822 gave the heat equation.
 We timed `r nrow(temps)` cups INLR1.
 A note^[Note words FNR1.] goes here. Section \@ref(methods) says how.
+The \CRANpkg{PKGR1} package's \code{CODER1} reads the times.
 
 # Methods {#methods}
 
