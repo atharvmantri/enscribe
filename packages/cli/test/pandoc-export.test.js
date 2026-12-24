@@ -1391,6 +1391,11 @@ function booksInOneFile() {
     assert.deepEqual(cover, ['R:latex:\\frontmatter', 'Para', 'R:latex:\\mainmatter', 'H1:::One', 'Para']);
     const nocover = shapeOf(exportOf(BOOK('<config cover=false />\n\nBefore.\n\n<chapter | One>\n\nC.'), 'probe.emd', 'latex').tree);
     assert.deepEqual(nocover, ['R:latex:\\mainmatter', 'H1:::One', 'Para', 'Para']);
+    // #946: with no chapter, the words lead the first part of the front, else of the back, as the render puts them.
+    const preface = shapeOf(exportOf(BOOK('<config cover=false />\n\nBefore.\n\n<preface | Preface>\n\nP.\n\n<appendix | Data>\n\nA.'), 'probe.emd', 'latex').tree);
+    assert.deepEqual(preface, ['R:latex:\\frontmatter', 'H1::unnumbered:Preface', 'Para', 'Para', 'R:latex:\\backmatter', 'R:latex:\\appendix', 'H1:::Data', 'Para'], `the preface leads: ${JSON.stringify(preface)}`);
+    const appendix = shapeOf(exportOf(BOOK('<config cover=false />\n\nBefore.\n\n<appendix | Data>\n\nA.'), 'probe.emd', 'latex').tree);
+    assert.deepEqual(appendix, ['R:latex:\\backmatter', 'R:latex:\\appendix', 'H1:::Data', 'Para', 'Para'], `the appendix leads: ${JSON.stringify(appendix)}`);
   });
   check('\\backmatter stands after the last part the page numbers, so an appendix after a glossary keeps its letter', () => {
     const body = '<config number-sections=true />\n\n<chapter | One>\n\nC.\n\n<glossary | Terms>\n\nG.\n\n<appendix | Data>\n\nA.';

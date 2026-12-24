@@ -44,7 +44,8 @@ function wordsBeforeTheFirstPart() {
     const page = pages.get(part.page);
     const at = page.indexOf(LOOSE);
     assert.ok(at >= 0, `${part.tag}, cover off: the words before the first part show on the ${part.tag}'s page`);
-    assert.ok(page.indexOf(part.title) < at && at < page.indexOf(OWN), `${part.tag}, cover off: after its title, before its own words`);
+    assert.ok(page.indexOf('<book-part-title>') >= 0 && page.indexOf('<book-part-title>') < at && at < page.indexOf(OWN),
+      `${part.tag}, cover off: after its heading, before its own words`);
     assert.equal(warnings(s.file).length, 0, `${part.tag}, cover off: no warning that the book has no chapters`);
 
     // ── Cover off: the live book ──
@@ -59,7 +60,20 @@ function wordsBeforeTheFirstPart() {
     assert.ok(covered.get('index.html').includes(LOOSE), `${part.tag}, cover on: the words show on the cover`);
     assert.ok(!covered.get(part.page).includes(LOOSE), `${part.tag}, cover on: and not on the ${part.tag}'s page`);
   }
-  console.log('PASS: #946 — a cover-off book with a preface or an appendix but no chapter: the words before it lead that part, built and live');
+
+  // ── A preface and an appendix: the front comes first (COVER_OFF_LEAD_REGIONS), and a figure in the words is numbered
+  // as the preface's own figures are, before them ──
+  const both = numbered(null, '<meta type=book title="Tea Notes" />\n\n<config cover=false />\n\n'
+    + `${LOOSE}\n\n<fig #fig:kettle src=kettle.png | A kettle.>\n\n<preface | Preface>\n\nWhy tea.\n\n`
+    + '<fig #fig:cup src=cup.png | A cup.>\n\n<appendix | Water temperatures>\n\nNinety degrees.\n');
+  const bothPages = publishBookPages({ numbered: both.numbered, file: both.file, proc: both.proc, defaultCss: DEFAULT_CSS });
+  assert.ok(bothPages.get('index.html').includes('url=preface.html'), 'a preface and an appendix: index.html opens the preface');
+  assert.ok(bothPages.get('preface.html').includes(LOOSE), 'a preface and an appendix: the words lead the preface');
+  assert.ok(!bothPages.get('water-temperatures.html').includes(LOOSE), 'a preface and an appendix: and not the appendix');
+  const caption = (html, id) => (html.match(new RegExp(`<figure[^>]*id="${id}"[\\s\\S]*?</figcaption>`)) ?? ['(absent)'])[0];
+  assert.match(caption(bothPages.get('preface.html'), 'fig:kettle'), /Figure 1\./, 'the figure in the words is Figure 1');
+  assert.match(caption(bothPages.get('preface.html'), 'fig:cup'), /Figure 2\./, 'the preface\'s own figure is Figure 2');
+  console.log('PASS: #946 — a cover-off book with a preface or an appendix but no chapter: the words before it lead that part, built and live; the front first; a figure in them numbered first');
 }
 /** The run's warnings that the book has no chapters (`file.message(…, 'book-navigation:no-chapters')`). */
 const warnings = (file) => file.messages.filter((m) => `${m.source}:${m.ruleId}` === RULE);
