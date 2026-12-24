@@ -1231,6 +1231,16 @@ export function run_tests() {
     ], '\\newtheorem{thm}{Theorem}\n\\newtheorem*{thmu}{Theorem}');
     assert.deepEqual(declared.stmts, [['theorem', 'thm:main', 'as its element is'], ['theorem', null, 'unnumbered']],
       `a declared environment is its word's statement, a starred one unnumbered: ${JSON.stringify(declared.stmts)}`);
+    // An environment of a statement's own name whose \newtheorem* line is starred is unnumbered, as LaTeX prints it
+    // (reply 29-70): Pandoc gives it the tree of one with no star, so only its line says it. Its line with no star numbers it.
+    const own = read([
+      div('rem:a', ['remark'], [strong('Remark.'), sp, ...words('A', 'remark.')]),
+      div('lem:a', ['lemma'], [strong('Lemma.'), sp, ...words('A', 'lemma.')]),
+    ], '\\theoremstyle{remark}\n\\newtheorem*{remark}{Remark}\n\\newtheorem*{lemma}{Lemma}');
+    assert.deepEqual(own.stmts, [['remark', 'rem:a', 'unnumbered'], ['lemma', 'lem:a', 'unnumbered']],
+      `a statement of Enscribe's own name declared starred is unnumbered: ${JSON.stringify(own.stmts)}`);
+    const plain = read([div('rem:b', ['remark'], [strong('Remark', '1'), str('.'), sp, ...words('A', 'remark.')])], '\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}');
+    assert.deepEqual(plain.stmts, [['remark', 'rem:b', 'as its element is']], `and with no star it is numbered: ${JSON.stringify(plain.stmts)}`);
     // A block that only looks like one, a box the author opens in bold, stays what it is.
     const box = read([div('', ['center'], [strong('Example.'), sp, ...words('Two', 'and', 'two.')])], '\\newtheorem{thm}{Theorem}');
     assert.deepEqual(box.stmts, [], `a box opened in bold with a statement's word is no statement: ${JSON.stringify(box.stmts)}`);
