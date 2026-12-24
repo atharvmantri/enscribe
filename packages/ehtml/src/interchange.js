@@ -18556,7 +18556,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "csl: probe.csl",
           "disposition": "none",
-          "message": "A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name.",
+          "message": "A citation style given as a CSL file is not imported; to keep it, write the file's path in Enscribe's `<config citation-style>`.",
           "report": "summary",
           "limit": "language",
           "selectors": {
@@ -30431,7 +30431,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "csl: probe.csl",
           "disposition": "none",
-          "message": "A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name.",
+          "message": "A citation style given as a CSL file is not imported; to keep it, write the file's path in Enscribe's `<config citation-style>`.",
           "report": "summary",
           "limit": "language",
           "selectors": {
@@ -41917,7 +41917,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "csl: probe.csl",
           "disposition": "none",
-          "message": "A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name.",
+          "message": "A citation style given as a CSL file is not imported; to keep it, write the file's path in Enscribe's `<config citation-style>`.",
           "report": "summary",
           "limit": "language",
           "selectors": {
@@ -47143,7 +47143,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "csl: probe.csl",
           "disposition": "none",
-          "message": "A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name.",
+          "message": "A citation style given as a CSL file is not imported; to keep it, write the file's path in Enscribe's `<config citation-style>`.",
           "report": "summary",
           "limit": "language",
           "selectors": {
@@ -52928,7 +52928,7 @@ export const INTERCHANGE = deepFreeze({
           "frame": "meta",
           "example": "csl: probe.csl",
           "disposition": "none",
-          "message": "A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name.",
+          "message": "A citation style given as a CSL file is not imported; to keep it, write the file's path in Enscribe's `<config citation-style>`.",
           "report": "summary",
           "limit": "language",
           "selectors": {
