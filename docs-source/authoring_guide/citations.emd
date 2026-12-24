@@ -124,7 +124,16 @@ add a setting such as <`<config citation-style=harvard1 />`>. The settings are l
 
 Enscribe uses the citation styles that its citation library, citation-js, has: <`apa`>,
 <`vancouver`> and <`harvard1`>. If you name another style, such as <`chicago`> or <`ieee`>,
-Enscribe warns you, names these three, and writes APA. With <`vancouver`>, each citation
+Enscribe warns you, names these three, and writes APA.
+
+For any other CSL style, give its file in place of a name:
+<`<config citation-style=styles/nature.csl />`>. The path starts from the folder of your
+<`.emd`> file, as every path does, and a web address works too. The Zotero Style Repository
+(<a https://www.zotero.org/styles | zotero.org/styles>) offers CSL styles to download. A
+dependent style, which only names its parent style, does not work: give the parent's file.
+If Enscribe cannot read the file, or it is not a CSL style, Enscribe warns you and writes APA.
+
+With <`vancouver`>, each citation
 shows the number of its work in the list. The works are numbered in the order the document
 first cites them.
 

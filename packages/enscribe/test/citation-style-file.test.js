@@ -51,7 +51,8 @@ function render(source, { given = null, folder = null } = {}) {
   const html = String(out);
   return { file: out, cites: citesOf(html.slice(html.indexOf('<article-body'), html.indexOf('</article-body>'))), list: words((html.match(/<bibliography[\s\S]*?<\/bibliography>/) ?? [''])[0]), messages: out.messages };
 }
-const said = (r, rule) => r.messages.filter((m) => m.ruleId === rule).map((m) => m.reason);
+// A message's rule, as the run names it: `cite:style-file` is the source `cite` and the rule `style-file`.
+const said = (r, rule) => r.messages.filter((m) => `${m.source}:${m.ruleId}` === rule).map((m) => m.reason);
 
 const CASES = [];
 const test = (name, fn) => CASES.push([name, fn]);
@@ -62,7 +63,7 @@ test('a path that ends in .csl, from the document\'s folder, gives the citations
   writeFileSync(join(folder, 'styles', 'square.csl'), SQUARE);
   const r = render(doc('styles/square.csl'), { folder });
   assert.deepEqual(r.cites, ['[1]', '[2]'], r.cites.join(' | '));
-  assert.match(r.list, /1\. Birch, Bo\. Birch/, r.list);
+  assert.match(r.list, /1\. Bo Birch\. Birch/, r.list);   // this test's style writes the given name first
   assert.deepEqual(said(r, 'cite:style-file').concat(said(r, 'cite:unknown-style')), [], 'nothing to say');
   assert.ok(r.file.data[ENSCRIBE_FILES_READ]?.has('styles/square.csl'), 'the run\'s record holds the file, so a page that moves takes it');
 });

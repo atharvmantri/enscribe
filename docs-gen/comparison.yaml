@@ -58,7 +58,7 @@ tools:
     cells:
       plain-text: { grade: yes, reason: "You write a `.emd` text file, and `enscribe build` makes the page.", works: ww-source-file }
       cross-references: { grade: yes, reason: "You label a figure, a table, an equation, a section or a theorem, and refer to it. Enscribe writes “figure 1” and links it.", works: ww-basics }
-      citation-styles: { grade: partly, reason: "Citations and the list of references work from a BibTeX, CSL-JSON or RIS file, in the three citation styles citation-js has: `apa`, `vancouver` and `harvard1`. Another name gets a warning.", works: ww-citations, planned: [923] }
+      citation-styles: { grade: yes, reason: "Citations and the list of references work from a BibTeX, CSL-JSON or RIS file, in any CSL style: one of the three citation-js has, `apa`, `vancouver` and `harvard1`, or a style's own CSL file, by its path or web address.", works: ww-citations }
       equation-numbers: { grade: yes, reason: "You write TeX, in a line or displayed. A labelled equation shows its number, such as (1).", works: ww-basics }
       theorems: { grade: yes, reason: "Theorems, definitions and proofs are built in. Enscribe numbers them, and you refer to one by its label.", works: ww-theorems }
       books-websites: { grade: partly, reason: "A book from chapter files, and a website of many pages, as this site is. In a book built as separate pages, the list of references shows on no page.", works: ww-books-websites, planned: [764] }
