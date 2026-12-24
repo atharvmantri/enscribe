@@ -245,7 +245,14 @@ Both default to on. `-link` produces an `<xref>` instead of `<a>`; `-preview` ad
 
 **Pipe content (`<xref @id | custom text>`).**
 
-Still deferred to a future slice — the resolver-generated text is always used as the link text. Pipe content on `<xref>` is not surfaced in the rendered output.
+The words after the pipe are the link's text, in place of the text Enscribe makes (#558, ruled 2026-12-11). They keep their markup:
+
+```
+<xref @sec:soil | the soil chapter>    →  the soil chapter
+<xref @sec:soil | the *first* part>    →  the <i>first</i> part
+```
+
+The link, the hover preview and `-link` work as for any `<xref>`. With words, `format` changes no text. Its value is still checked, and an accepted value still reaches the link as `data-xref-format`. A target with no number is no fault then, since no number is printed, so `xref:no-number` is not said. An empty pipe (`<xref @sec:soil | >`) gives no words, and the reference prints its usual text. A reference whose target is not found shows the error above, not the words.
 
 ## Content
 
@@ -255,7 +262,7 @@ The element's content is optional. When present, it is intended to override the 
 <xref @fig:scatter | the scatter plot>
 ```
 
-This is rarely needed. The resolver-generated text is usually preferred because it stays consistent with the document's numbering and updates automatically when figures get renumbered. Note: pipe content override is currently deferred — the resolver-generated text is always used regardless of any pipe content.
+This is rarely needed. The resolver-generated text is usually preferred because it stays consistent with the document's numbering and updates automatically when figures get renumbered. The words are the link's text, as "Pipe content" above says.
 
 ## Attributes
 
@@ -290,11 +297,11 @@ JATS export writes Enscribe's `<xref>` as JATS's `<xref>`, as follows:
 | `<xref @note:galton>` | `<xref ref-type="fn" rid="note:galton">note 1</xref>` |
 | `Equation <xref @eqn:newton format=number>` | `Equation <xref ref-type="disp-formula" rid="eqn:newton">1</xref>` |
 
-The `ref-type` is derived from the id prefix via a prefix-to-JATS-ref-type map (defined at export time, not in the interpreter). The `<xref>` holds the text the reference prints, so `format=number` exports the number alone.
+The `ref-type` is derived from the id prefix via a prefix-to-JATS-ref-type map (defined at export time, not in the interpreter). The `<xref>` holds the text the reference prints, so `format=number` exports the number alone. A reference's own words are not exported yet: the export writes the text the reference prints without them (#961).
 
 ## Render-mode lowering
 
-In render mode, `<xref>` lowers to `<a href="#id" class="xref">text</a>` for clickable cross-references. The link text is the resolver-generated text. Unresolved cross-references lower to `<a href="#id" class="xref-error">??xref: id??</a>`.
+In render mode, `<xref>` lowers to `<a href="#id" class="xref">text</a>` for clickable cross-references. The link text is the reference's own words when it has any, and otherwise the resolver-generated text. Unresolved cross-references lower to `<a href="#id" class="xref-error">??xref: id??</a>`.
 
 ## Authoring patterns
 

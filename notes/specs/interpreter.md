@@ -1524,8 +1524,13 @@ stated in `xref.md`. The `type` kwarg flows through to `data-xref-type` and does
 not change the text. The `+link` / `+preview` boolean
 flags control the rendered output's anchor-vs-span shape and hover-preview
 attachment respectively (both default true). The `+title` flag is reserved.
-Author-supplied pipe content in `<xref>` (custom link text override) is
-still deferred.
+A reference's own words (its content: `<xref @id | the first part>`) are the
+marker's `content`, and the page's handler and the plain words (`plain-words.js`)
+read them in place of the generated `text`, their markup kept (`xref.md`, "Pipe
+content"; #502). With words, `format` changes no text, though its value is still
+checked; `xref:no-number` is not said, since no number is printed. An empty
+pipe gives no words. The JATS and Pandoc exports still write the generated
+text (#961).
 
 ---
 

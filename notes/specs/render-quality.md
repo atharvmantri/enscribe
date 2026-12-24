@@ -1010,7 +1010,8 @@ required to).
   `listing 1` for code), the bare number for an unknown prefix, and the id's
   label-tail for an unnumbered target. The prefix word is config-overridable per
   document (`xref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is
-  chapter-prefixed (§15).
+  chapter-prefixed (§15). A ref with words of its own (`<xref @id | the first
+  part>`) has those words as its text, their markup kept, whatever `format` says.
 - **`RQ-XREF-M3`** — an unresolved ref renders
   `<a href="#id" class="xref-error">??xref: id??</a>` — visible in output, so
   authors see broken references immediately.
@@ -1028,8 +1029,7 @@ required to).
 
 **Out of spec.** Sentence-position capitalisation of the cross-reference prefix word (the
 resolver emits the configured word verbatim — "figure 3", not "Figure 3" at a
-sentence start); author-supplied custom cross-reference link text; per-`format`/`type`
-variation of the resolved text.
+sentence start); per-`format`/`type` variation of the resolved text.
 
 ---
 
