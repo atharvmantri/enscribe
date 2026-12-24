@@ -126,6 +126,7 @@ import { toHtml } from 'hast-util-to-html';
 // them). See lib/format-html.js for the why; block custom elements are unaffected.
 import { formatHtml } from './lib/format-html.js';
 import { splitBlockParagraphs } from './lib/split-block-paragraphs.js';
+import { splitNestedLinks } from './lib/split-nested-links.js';
 import { enscribeContentModel } from './plugins/content-model.js';
 import { enscribeHeadingAddresses } from './plugins/heading-addresses.js';
 import { smartTypography } from './smart-typography.js';
@@ -1284,6 +1285,10 @@ export function enscribeRendering(options = {}) {
     // Runs first (before typography / asset detection / injection) so every downstream pass
     // sees corrected paragraph structure. Byte-identical for a document with no inline blocks.
     splitBlockParagraphs(hast);
+
+    // #502: a link inside a link (a note's mark, a reference, a second link in a link's words) is written in pieces
+    // around it, as one rule for every kind of link: a browser would end the outer link at the inner one.
+    splitNestedLinks(hast);
 
     // #54: smart typography — curly quotes / en-em dashes / ellipsis on the prose
     // text of the rendered hast. Runs right after toHast, on the content tree only
