@@ -212,5 +212,38 @@ c`;
     console.log('PASS: #293 chapter arrows — one prevNext source, ‹/› + rel + labels, ends omit, one-chapter null, targets match the bar');
   }
 
+  // ── #791: a note in a heading is no word of its title, in every list that names the heading ──
+  // (toc-and-numbering.md, "Scope and links"). Inputs written for this test.
+  {
+    const ARTICLE_NOTE = '<# #sec:one | A heading<note | WORDSINNOTE.> #>\n\nSee <xref @sec:one>.\n\n<# Second heading #>\n\nText.';
+    for (const [what, opts] of [['a note at the foot', { toc: true }], ['a note in the margin', { toc: true, notePosition: 'margin' }]]) {
+      const html = render(ARTICLE_NOTE, opts);
+      const nav = (html.match(/<nav class="enscribe-toc[^"]*"[\s\S]*?<\/nav>/) || [''])[0];
+      assert.ok(nav, `#791 (${what}): the contents listing is emitted`);
+      assert.ok(/>A heading<\/a>/.test(nav), `#791 (${what}): the listing names the heading by its title alone: ${nav.match(/A heading[^<]*/)?.[0]}`);
+      assert.ok(!/WORDSINNOTE|A heading1/.test(nav), `#791 (${what}): neither the note's words nor its number`);
+      assert.ok(/See <a href="#sec:one"[^>]*>A heading<\/a>/.test(html), `#791 (${what}): the reference prints the title alone, as before`);
+    }
+    const BOOK_NOTE = `<meta type=book>
+<title | Test Book>
+</meta>
+
+<chapter | One<note | WORDSINNOTE.>>
+Intro.
+
+## Alpha<note | MOREWORDS.>
+
+a
+
+<chapter | Two>
+Intro two.`;
+    const html = render(BOOK_NOTE, { toc: true });
+    const rail = (html.match(/<nav class="enscribe-toc enscribe-chapter-rail"[\s\S]*?<\/nav>/) || [''])[0];
+    assert.ok(/<toc-title>One<\/toc-title>/.test(rail), `#791: the chapter rail names the chapter by its title alone: ${rail.match(/<toc-title>[^<]*/)?.[0]}`);
+    const right = (html.match(/<nav class="enscribe-onthispage"[\s\S]*?<\/nav>/) || [''])[0];
+    assert.ok(/>Alpha</.test(right) && !/Alpha\d|MOREWORDS/.test(right), `#791: the "on this page" rail names the section by its title alone: ${right.match(/Alpha[^<]*/)?.[0]}`);
+    console.log('PASS: #791 — a note in a heading is no word of its title: the contents listing (foot and margin), the chapter rail, the "on this page" rail');
+  }
+
   console.log('All ToC tests passed.');
 }
