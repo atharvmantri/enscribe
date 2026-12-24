@@ -73,8 +73,8 @@ import { run_tests as runEmptyBookTests } from './empty-book.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runContentsBesideNotesTests } from './contents-beside-notes.test.js';
-import { run_tests as runContentsColumnsTests } from './contents-columns.test.js';
 import { run_tests as runTocNumGapTests } from './toc-num-gap.test.js';
+import { run_tests as runContentsColumnsTests } from './contents-columns.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
@@ -152,8 +152,8 @@ try {
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
   await runNotesInSightTests(); // #773: every note a page marks is on it, and in sight once (Tier 2)
   await runContentsBesideNotesTests(); // #705: contents beside the text and notes in the margin, each in its own column (Tier 2)
-  await runContentsColumnsTests(); // every contents sidebar's parts take their columns by name, not by their place in the page (Tier 2)
   await runTocNumGapTests(); // #509: a space stands after a list entry's number, whatever its width (Tier 2)
+  await runContentsColumnsTests(); // every contents sidebar's parts take their columns by name, not by their place in the page (Tier 2)
   await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
   await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
