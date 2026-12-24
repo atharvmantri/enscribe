@@ -51,7 +51,7 @@ export function run_tests() {
       ].join('\n'),
     }, 'eq.Rmd');
     assert.equal(code, 0, said);
-    const displays = [...emd.matchAll(/<\$\$([^|]*)\|([^]*?)\$\$>/g)].map((m) => [m[1].trim(), m[2].trim()]);
+    const displays = [...emd.matchAll(/<display-math([^>]*)>([^]*?)<\/display-math>/g)].map((m) => [m[1].trim(), m[2].trim()]);
     assert.deepEqual(displays, [['#eqn:cooling', 'T(t) = T_0 e^{-kt}'], ['#eqn:mid', 'a = b']], emd);
     assert.match(emd, /By Equation \(<xref @eqn:cooling format=number>\), and \(\(<xref @eqn:mid format=number>\)\)\./);
     assert.ok(!/\?\?import|\(\\#eq/.test(emd), `no mark and no label left as typed:\n${emd}`);
@@ -125,7 +125,7 @@ export function run_tests() {
       ].join('\n'),
     }, 'notes.md');
     assert.equal(code, 0, said);
-    assert.match(emd, /<\$\$ #eqn:a \|\s*a = b\s*\$\$>/);
+    assert.match(emd, /<display-math #eqn:a>\s*a = b\s*<\/display-math>/);
     assert.deepEqual(reached(emd), [], emd);
     assert.equal((emd.match(/<lost what=RawBlock\(latex\)/g) ?? []).length, 1, `the piece Pandoc cannot read is a marker:\n${emd}`);
     assert.match(emd, /<book-part #more type=appendix \| More>\n\nWords\./);

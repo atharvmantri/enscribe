@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync, copyFileSync, statSync } from 'node:fs';
 import { dirname, basename, join, resolve, extname, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, collectDslNames, SINGLE_FILE_ASSETS } from '@enscribejs/enscribe';
-import { ENSCRIBE_NAV_MODEL, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_NAV_MODEL, ENSCRIBE_FILES_READ, ENSCRIBE_LOADED_SOURCES } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { CliError } from './lib/cli-error.js';
@@ -169,19 +169,25 @@ export function discoverWebsitePages(masterSource) {
 // the reading itself. The document is rendered once, as `render` renders it; the run's record holds every
 // file it read — the files assembly read and the libraries and tables' data the engine read — and the
 // rendered page names the files it shows (its relative `src`s) and links to (its relative `href`s). A URL
-// names no file here. Each name is in the one spelling, relative to the master's folder. The same page says
-// whether it holds a diagram (`diagrams`), whose library no delivery puts inside (#715).
+// names no file here, except one whose text the command fetched and gave the run (`given`, #944): the record
+// holds that text, and the page carries it under its address (`fetched`). Each name is in the one spelling,
+// relative to the master's folder. The same page says whether it holds a diagram (`diagrams`), whose library no
+// delivery puts inside (#715). `file` is the run's file, whose record says what the run missed.
 const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
-function documentFiles(masterPath) {
-  const file = renderArticleFile({ value: readFileSync(masterPath, 'utf8'), path: masterPath }, { assetsDir: dirname(masterPath) });
+function documentFiles(masterPath, given = null) {
+  const file = renderArticleFile({ value: readFileSync(masterPath, 'utf8'), path: masterPath, ...(given ? { data: { [ENSCRIBE_LOADED_SOURCES]: given } } : {}) },
+    { assetsDir: dirname(masterPath) });
   const record = file.data[ENSCRIBE_FILES_READ] instanceof Map ? [...file.data[ENSCRIBE_FILES_READ]] : [];
   const documents = record.filter(([, r]) => r.document).map(([name]) => name);
   const read = [...documents, ...record.filter(([name, r]) => !r.document && !URL_SCHEME.test(name)).map(([name]) => name)];
+  const fetched = record.filter(([name, r]) => URL_SCHEME.test(name) && typeof r.content === 'string');
+  // A web address the command could not fetch: the reader's words (a run that fetched nothing holds none).
+  const unfetched = record.filter(([name, r]) => URL_SCHEME.test(name) && r.error != null);
   const html = String(file);
   const page = pageFileNames(html);
   const shown = page.shown.filter((name) => !read.includes(name));
   const linked = page.linked.filter((name) => !read.includes(name) && !shown.includes(name));
-  return { documents, read, shown, linked, pdfs: page.pdfs, diagrams: collectDslNames(html).size > 0 };
+  return { file, documents, read, fetched, unfetched, shown, linked, pdfs: page.pdfs, diagrams: collectDslNames(html).size > 0 };
 }
 
 const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
@@ -413,11 +419,14 @@ const FILE_MIME = {
  *   the page's name, where the site is published, its references (each page's place and each target's) and its look; the
  *   files the page links to are the site's
  * @param {(msg:string)=>void} [opts.warn=console.warn] - warning sink (the CLI silences it under --quiet).
- * @returns {{ html: string, master: string, editable: boolean, childSrcs: string[], websitePages: string[], type: string, carried: string[], linked: string[], missing: string[], diagrams: boolean|null, delivery: string }}
+ * @param {object|null} [opts.given] - the files the command fetched, by address (#944, readFetching): the run reads
+ *   with them, and the page carries each one the run read. `file` (returned) is the run's file, whose record says
+ *   what the run missed.
+ * @returns {{ html: string, master: string, editable: boolean, childSrcs: string[], websitePages: string[], type: string, carried: string[], linked: string[], missing: string[], diagrams: boolean|null, delivery: string, file: import('vfile').VFile|null }}
  *   `carried`: the files in the page; `linked`: the files it links to and does not carry; `missing`: the
  *   files it names that are not there; `diagrams`: whether it draws a diagram (null for a website).
  */
-export function buildSingleFile({ master, title, edit = false, assetBase, delivery = 'cdn', site = null, warn = (m) => console.warn(m), pdfSaid = null }) {
+export function buildSingleFile({ master, title, edit = false, assetBase, delivery = 'cdn', site = null, warn = (m) => console.warn(m), pdfSaid = null, given = null }) {
   if (delivery === 'siblings') {
     throw new CliError('buildSingleFile: --assets siblings is invalid for a single file (it has no siblings); use cdn or inlined');
   }
@@ -437,7 +446,7 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   const editable = !hasMasterSrcEntries(tree) && websitePages.length === 0;
 
   // #626: the files the document reads and shows are carried; a file it only links to is not.
-  const doc = type === 'website' ? null : documentFiles(masterPath);
+  const doc = type === 'website' ? null : documentFiles(masterPath, given);
   const files = {};
   const carried = [];
   const missing = [];
@@ -458,6 +467,15 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
     files[name] = { mime: FILE_MIME[extname(name).toLowerCase()] ?? 'application/octet-stream', b64: readFileSync(abs).toString('base64') };
     carried.push(name);
   }
+  // A file the command fetched (#944): carried under the address the document names, which the page's reader reads
+  // first (delivery-modes.md, "What a page carries"), so the page shows it with no network.
+  for (const [name, read] of doc ? doc.fetched : []) {
+    files[name] = { mime: FILE_MIME[extname(new URL(name).pathname).toLowerCase()] ?? 'text/plain', b64: Buffer.from(read.content, 'utf8').toString('base64') };
+    carried.push(name);
+  }
+  // One the command could not fetch is said once, in the reader's words: the page does not hold it (delivery-modes.md,
+  // "The run says it reached out").
+  for (const [name, read] of doc ? doc.unfetched : []) warn(`${masterName} names ${name}: ${read.error}; the page does not hold it, and fetches it when it is opened`);
   if (!pdfSaid) for (const line of pdfLines(said)) warn(line);
   // In a one-file copy of a website's page, a file it links to is where the page is published (#824), the site's to hold.
   const linked = [];
@@ -479,7 +497,7 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   // diagram, #715).
   const inline = delivery === 'inlined' ? readInlineChrome() : undefined;
   const html = emitSingleFileShell({ source: masterSource, title: fileTitle, edit, editable, assetBase, inline, master: masterName, files, site });   // #630: its name heads the include chain
-  return { html, master: masterName, editable, childSrcs: doc ? doc.documents : [], websitePages, type, carried, linked, missing, diagrams: doc ? doc.diagrams : null, delivery };
+  return { html, master: masterName, editable, childSrcs: doc ? doc.documents : [], websitePages, type, carried, linked, missing, diagrams: doc ? doc.diagrams : null, delivery, file: doc?.file ?? null };
 }
 
 /**

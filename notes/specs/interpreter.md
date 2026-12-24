@@ -101,13 +101,13 @@ set of tags that sit in a line of text (#483) — not mdast transforms; they aff
 so the wiring is visible in one place. The **fractional
 step numbers** — `1.5` (`enscribeNormalizeToCanonical`), and likewise `0c`
 (`resolveStrictMode`), `2.5` (`enscribeBookStructuring`), `4.5`
-(`enscribeListStructuring`), `5.5` (`enscribeTableCellParse`), and `5.6`
+(`enscribeHeadingLevels`), `5.5` (`enscribeTableCellParse`), and `5.6`
 (`enscribeHtmlTableCells`) — mark plugins inserted *between* the
 originally-numbered steps, so the existing integer step-2 through step-12
 references throughout §3 stay unchanged. `enscribeNormalizeToCanonical`'s `1.5`
 matches the inline `1.5.` comment in the source
 ([src/index.js](../../packages/enscribe/src/interpreter/index.js)). Of the
-inserted plugins, book-structuring has its own detail in §3.3.5, list-structuring
+inserted plugins, book-structuring has its own detail in §3.3.5, a list's one shape (made at the gate)
 in `notes/specs/lists.md`, strict-mode in `notes/specs/strict-mode.md`, and the
 opt-in table-cell passes `enscribeTableCellParse` / `enscribeHtmlTableCells`
 (#21/#105, #108) in §3.5.5 / §3.5.6.
@@ -739,6 +739,29 @@ prefix) or "Figure 1.2.3" (chapter.section.figure) per the resolved
 scope. Articles render "Figure 3" (no prefix) — current behavior
 preserved.
 
+**The chapter's number is the one its heading shows (#560).** A scope's
+`chapter` is the number section numbering gives the book part the element
+stands in: a chapter's arabic number, an appendix's letter. So in a book a
+figure in appendix A is "Figure A.1", and a figure in the chapter headed
+"2" is "Figure 2.1", whatever unnumbered parts stand before it. A part that gets
+no number (front matter, a `-numbered` chapter, back matter other than an
+appendix) leaves the scope as it was: before the first chapter there is no
+number, and after a chapter it is that chapter's, as LaTeX's book class
+counts. One rule (`bookPartNumbers`) numbers the part's heading and its
+elements' scope, so the two cannot disagree. It numbers the parts whether
+or not the book shows its headings' numbers (`number-sections` off with
+`counter-reset-scope=chapter`, or `number-depth=0`): the elements carry the
+number the heading would show. A document with no `<book>` around its parts
+(an article, a chapter's file alone) gives its elements no chapter number.
+Every counted kind counts this way: a figure, a table, an equation, every
+statement (a theorem and the kinds that share its count, a definition, an
+example, a remark, a proof), a box and a minipage. Where a count starts again
+is one setting, `counter-reset-scope` (`none`, `chapter`, `section`), the
+same for every kind; an author who wants one count through the whole book
+writes `counter-reset-scope=none` (#560; Ariel, 2026-12-24: "Everything the
+same. For the default numbering scheme. If an author wants a global
+numbering scheme, that should be a thing they can request.").
+
 **Section numbering (`numberSections`, #57).** Optional, gated by
 `<config number-sections>` (its default: `toc-and-numbering.md`, "Defaults"). It
 runs in `enscribeApplyNumbers` after `fillNumbering` (so section registry
@@ -756,8 +779,13 @@ stamp on the section / book-part node itself would print a second copy
 outside the title. Every reader of the number takes it from the title
 node: the HTML emission, the JATS `<label>`, and the book scaffold's rail
 and contents entries. The number is also written onto the element's
-registry `entry.number` — book-parts are **registered here** (they have
-no numbering-visitor entry) so cross-references resolve. Emission is one
+registry entry (`entry.number`), so that a cross-reference shows it. That
+entry is the one the numbering visitor made for the element: every section
+and every book-part has one (§3.7, #246). `numberSections` finds it by the
+element's registry type (`section` or `book-part`) and its id, whatever the
+id's form, and **registers nothing itself**. So an element's id is declared
+once: a chapter or an appendix with a plain id such as `#intro` raises no
+`registry:duplicate-id` warning (#505). Emission is one
 mechanism: the number is real DOM content, a
 `<section-number>` prepended in `schemaDispatch` (HTML), and
 a `<label>` before `<title>` in JATS — `<sec><label>` for sections and
@@ -929,8 +957,8 @@ shows, from `<config citation-style>`, when the document declares a library.
   take a CSL file the same way.
   - The file is read by the one reader of named files (`lib/named-files.js`), as a library's `src` is. A path starts
     from the folder of the `.emd`. A web address is fetched where a library's is: by every command that reads a
-    document (`delivery-modes.md`, "Every command reads a file named by a web address"; a website's build fetches
-    none yet, #761) and by a run that fetches (`renderAsync`), before the run whose page they keep. The run's record holds the file, so a one-file page carries it and a
+    document (`delivery-modes.md`, "Every command reads a file named by a web address"; a website's build too, #761)
+    and by a run that fetches (`renderAsync`), before the run whose page they keep. The run's record holds the file, so a one-file page carries it and a
     moved document takes it (`delivery-modes.md`, "What travels with a document").
   - Its words are added to citation-js's register (`addStyleFile`, in `lib/citation-styles.js`), under a name made from
     its words: `csl-file-` and a hash of them. citation-js builds a style's engine once for each name and keeps it.
@@ -968,9 +996,12 @@ shows, from `<config citation-style>`, when the document declares a library.
 
 1. `kwargs.src` is set → the node's own body is ignored, and:
    - if the async pre-load pass supplied this `src` on
-     `file.data.enscribeLoadedSources` (the browser's `renderAsync`, the CLI render
-     command), its `{ content }` is used, and its `{ error }` is flagged;
-   - otherwise a URL (`scheme://…`) is flagged as needing an async render;
+     `file.data.enscribeLoadedSources` (the browser's `renderAsync`, and the command
+     line's commands that read a document), its `{ content }` is used, and its
+     `{ error }` is flagged;
+   - otherwise a URL (`scheme://…`) is flagged: the run does not fetch it, and every
+     command but `import` and `import-jats` does, as a live page does
+     (`unreachedReason`, `lib/named-files.js`; #761);
    - otherwise the path is read synchronously at `resolve(assetsDir ?? '.', src)`,
      and a read error is flagged.
 2. `node.content` is a string → use it as the inline payload.
@@ -1187,8 +1218,8 @@ show a heading that stands where no section may stand as an ordinary line
 `notes/specs/shape-tokens.md` §"What a tag may hold is checked".
 
 **When it runs:** Step 5.6, after `enscribeTableCellParse` (a data table's cells
-hold parsed nodes) and so after `enscribeHeadingLevelsAndLists` (a `<list>` is
-lowered to the Markdown list a `- item` list already is), and before numbering (a
+hold parsed nodes) and so after the gate (a list in any spelling is the one `<list>` tag holding `<li>`
+tags, #484), and before numbering (a
 heading shown as a line is never numbered or registered). Render pipeline only: `liftToCanonicalMdast` does not run it, so
 `lift` and `lower` write back what the author wrote.
 
@@ -1274,8 +1305,9 @@ nodes) and mdast `.children` arrays.
 
 **Purpose:** Register the numbered kinds (`NUMBERED_TAGNAMES`: display math and
 the math environments, figures, tables, the theorem family, boxes, minipages, …)
-with the registry; register `section`, `sub-section`, and `sub-sub-section` nodes
-for cross-reference lookup; and register code-block sigil nodes (tagname
+with the registry; register `section`, `sub-section`, and `sub-sub-section` nodes,
+and every `book-part` (a chapter, an appendix, a preface, …; #246), for
+cross-reference lookup; and register code-block sigil nodes (tagname
 `` ``` ``) for cross-reference lookup. Stores `{ node, entry }` pairs for
 numbered elements in `file.data.enscribeNumberingPending`. Display numbers
 are assigned by `enscribeApplyNumbers` (step 8) after `numberRegistry()`
@@ -1325,6 +1357,16 @@ label index as the sigil does. A code block with no id, in any spelling, is
 not referenceable (AUD-09, `notes/archive/audit-findings-2026-05.md`). Switching to numbered listings later requires
 flipping `numbered: false` to `numbered: true` here, adding `'code'` to
 `NUMBERED_TAGNAMES`, and adding a `CONFIG_KEY` entry for `'code'`.
+
+**Glossary entry registration (#794):** a `<glossary-entry>` with an id is
+registered under registry type `glossary-entry` with `numbered: false`, so
+`<xref @term:otter>` resolves into the entry by the same `registry.findByLabel()`
+path a code block's label takes (`glossary-entry.md`, "Cross-referencing"). Its term
+(`<dt>`) is its name, as a section's title is (reply 29-91), so the entry is registered
+with the term's plain words as its title, and a reference on its page prints the term
+(`Otter`), by the table of §3.9's rule for a target with a title. An empty term leaves
+the label's tail (`otter`). An entry with no id is not registered, as an element with no
+number and no label is not.
 
 **The numbering decision** (#836; ruled 2026-12-17). This is the one statement of how
 an element of a counted kind gets a number; every other page that speaks of numbering
@@ -1499,7 +1541,7 @@ the entry's number:
 | Known prefix + numbered | `"equation 3"`, `"figure 1"`, etc. |
 | Unknown prefix + numbered | just `"3"` |
 | `format=number` + numbered | just the number, whatever the prefix: `"3"`, `"2.1"`, `"A"` |
-| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` |
+| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` unless the reference has words of its own |
 
 The built-in words are one dictionary, `DEFAULT_PREFIXES` in
 `core/xref-prefixes.js` (id prefix → word); the reference pages publish it
@@ -1518,14 +1560,20 @@ Any other value gets one `xref:invalid-format` warning (the kwarg, the value,
 the accepted values, "the default applies"), the default text and no
 `xrefFormat`; the node keeps the authored kwarg, so `lift` / `lower` write it
 back. `format=number` on an unnumbered target gets one `xref:no-number`
-warning. Neither is flagged in the document (`principles.md`, "Always both
+warning, unless the reference has words of its own. Neither is flagged in the document (`principles.md`, "Always both
 channels"). What each value prints is
 stated in `xref.md`. The `type` kwarg flows through to `data-xref-type` and does
 not change the text. The `+link` / `+preview` boolean
 flags control the rendered output's anchor-vs-span shape and hover-preview
 attachment respectively (both default true). The `+title` flag is reserved.
-Author-supplied pipe content in `<xref>` (custom link text override) is
-still deferred.
+The marker's `content` is the words the reference prints, decided here and
+nowhere else: the reference's own words (its content: `<xref @id | the first
+part>`), their markup kept, else one text node holding the generated `text`
+(`xref.md`, "Pipe content"; #502). The page's handler and the plain words
+(`plain-words.js`) read that content as any content is read. With words, `format` changes no text, though its value is still
+checked; `xref:no-number` is not said, since no number is printed. An empty
+pipe gives no words. The JATS and Pandoc exports still write the generated
+text (#961).
 
 ---
 
@@ -1653,6 +1701,40 @@ falls back to `notes` (neutral).
 
 **Tree walk:** Uses `walkReplace()` from `core/walkers/walk-replace.js` to splice
 `__note-marker` nodes in place of the found `<note>` nodes.
+
+**One free space before the marker (#613).** Ruled by Ariel, 2026-12-12: "You get one
+free space." One space in front of a note is not shown: the note's number sits against the
+word before it. A line break in front of a note reads as one space, as it does everywhere
+in a paragraph, so it is the free one.
+
+| The author writes | The page shows |
+|---|---|
+| `rivers<^ Mostly at night.>` | rivers¹ |
+| `rivers <^ Mostly at night.>` | rivers¹ |
+| `rivers.` and the note on the next line | rivers.¹ |
+| `rivers  <^ Mostly at night.>` (two spaces) | rivers ¹ |
+
+- The rule is built in one place: the splice above. Where the node before a `<note>` is text
+  that ends in one space, one tab or one line break (CR LF counts as one), that one space or
+  line break is left out as the marker takes the note's place. Only the node directly before
+  the note is read: a space outside a tag the note opens (`rivers <b | <^ n> fast>`) stays.
+- A no-break space (U+00A0, `&nbsp;`) is a character, as the HTML reader reads it, not a
+  space: it stays, and the number shows after it on the same line.
+- It holds for every spelling of a note (`<^ …>`, `<note | …>`, `<note>…</note>`) and every
+  position (foot, end, margin), since each is a `<note>` here. It holds wherever a note
+  stands: after a bracket or a quotation mark, after another note, in a table's cell, in a
+  heading. A note at the start of its paragraph has no space before it, and nothing changes.
+- It is about notes only. A citation or a cross-reference keeps the space before it: each
+  is a word of the sentence.
+- The source is not changed: `lift` and `lower` write back the spaces the author typed. The
+  space is left out of what is rendered and of the JATS export, which is made from this tree.
+
+  **What it does not do yet.** The export through Pandoc (LaTeX, Quarto, Word) is made from
+  the source before this step, and still writes the space (`rivers \footnote{…}`). Whether
+  this fix reaches it waits for Ariel (#613).
+- A browser shows a run of spaces as one (CSS `white-space: normal`; measured in Chrome).
+  So two or more spaces before a note show as one space: the author who wants a space
+  writes two.
 
 ---
 
@@ -2194,7 +2276,14 @@ Visible in the rendered output. Authors see unresolved cross-references immediat
 <cite class="cite" data-keys="Smith2020">(Smith, 2020)</cite>
 ```
 The citation HTML from citation-js is emitted as a raw node to preserve any
-markup citation-js produces (e.g., `<i>` for journal names).
+markup citation-js produces (e.g., `<i>` for journal names). The typography step
+(`smart-typography.js`) does not enter a raw node, so an item's prefix and suffix,
+the author's words, are given the page's typography before the style engine is
+handed them: the resolver (`cite-resolution.js`, where it builds each citeproc item)
+applies the same rule to each, as one run of prose (`educateProse`), unless the
+pipeline's `smartTypography` is `false` (`cite.md`, "A prefix and a suffix are words
+of the sentence"; #492). The style engine keeps the curled quotes it is handed. The
+reader (`cite-items.js`) keeps the prefix and the suffix as typed.
 
 **`citeErrorHandler`** (`__cite-error` → missing citation key):
 ```html
@@ -2467,7 +2556,7 @@ Some plugins use `file.message()` to attach diagnostics to the unified VFile:
   not allow (`content-model:not-allowed`), located at the tag's range.
 - `enscribeNormalizeToCanonical` (the gate): a host's leading format word is
   outside its accept-set (`HOST_ACCEPT_SETS`) — e.g. `<table xml>`, `<diagram
-  mermaidx>`, `<$$ bogus | … $$>`. Located on the offending node; the document
+  mermaidx>`, `<math bogus>`. Located on the offending node; the document
   still renders (#85). Also a starred environment word written with `+numbered`
   (`normalize-to-canonical:starred-environment-numbered`, #543).
 
@@ -2607,7 +2696,6 @@ packages/enscribe/src/interpreter/
     book-structuring.js         enscribeBookStructuring (books; runs before article-structuring)
     article-structuring.js      enscribeArticleStructuring
     section-nesting.js          enscribeSectionNesting
-    list-structuring.js         enscribeListStructuring (#137; lowers <list>/<li> to ul/ol/li)
     library-load.js             buildCitationIndex; enscribeLibraryLoad (wrapper for external callers)
     table-cell-parse.js         enscribeTableCellParse (#21/#105; opt-in DATA-cell inline parse)
     html-table-cells.js         enscribeHtmlTableCells (#108; raw-HTML table cell re-resolution)

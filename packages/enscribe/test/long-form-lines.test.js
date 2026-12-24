@@ -117,6 +117,17 @@ check('a footnote opened alone on its line and never closed is flagged where it 
   equal(page, '<p><tag-error>??tag: note — long-form tag has no closing tag??</tag-error> A note opened on its own line and never closed.</p><p>Next paragraph.</p>', 'the page');
   ok(!page.includes('noteref'), 'no empty footnote marker');
 });
+// A tag whose content is a language of its own (a formula, code) is unfinished even with arguments: its words are its
+// content, and no argument stands for them (#482). Read before as an empty display, with no flag.
+check('a display opened alone on its line with a label and never closed is flagged where it opens', () => {
+  const page = body(L('A.', '', '<display-math #eqn:u>', 'a = b', '', 'B.'));
+  ok(page.includes('??tag: display-math — long-form tag has no closing tag??'), `flagged — ${page}`);
+  ok(!/<display-math id="eqn:u"/.test(page), `no empty display — ${page}`);
+});
+check('inline math opened alone on its line with a class and never closed is flagged where it opens', () => {
+  const page = body(L('A.', '', '<inline-math .k>', 'x', '', 'B.'));
+  ok(page.includes('??tag: inline-math — long-form tag has no closing tag??'), `flagged — ${page}`);
+});
 check('a bold opened alone on its line and never closed is flagged where it opens', () => {
   equal(body(L('Words.', '', '<b>', 'Bold opened and never closed.', '', 'Next paragraph.')),
     '<p>Words.</p><p><tag-error>??tag: b — long-form tag has no closing tag??</tag-error> Bold opened and never closed.</p><p>Next paragraph.</p>', 'the page');

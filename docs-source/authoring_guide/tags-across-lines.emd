@@ -109,10 +109,12 @@ that closes on the next line>.
 </minipage>
 
 The same holds for every tag that sits in a line of text: bold and italic and the other
-formatting tags, a link, inline code, inline maths, a cross-reference, a citation and
-a footnote. A box, a figure, a display equation or a heading on a line of its own is
-set apart from the paragraph around it, blank line or not. Under a table, leave a blank
-line first: a line directly under a table's rows is part of the table, whatever it holds.
+formatting tags, a link, inline code, inline maths, a display equation, a cross-reference,
+a citation and a footnote. A display equation shows on lines of its own, and the words
+after it go on with its paragraph, as in LaTeX. A box, a figure or a heading on a line of
+its own is set apart from the paragraph around it, blank line or not. Under a table, leave
+a blank line first: a line directly under a table's rows is part of the table, whatever it
+holds.
 
 <# A long form across lines #>
 

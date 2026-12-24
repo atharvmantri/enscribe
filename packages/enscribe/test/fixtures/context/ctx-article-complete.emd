@@ -35,8 +35,8 @@ Woody cover came from MODIS at 250 m resolution.
 <section #results sec-type=results | Results>
 The relationship between density $d$ and turnover is summarised by the model
 
-<!-- cell: display-math/register:sigil -->
-<$$ #eq:turnover | T = \alpha d + \beta \log(r) $$>
+<!-- cell: display-math/id -->
+<display-math #eq:turnover>T = \alpha d + \beta \log(r)</display-math>
 
 A robust positive correlation holds across all parks (see <xref @eq:turnover>).
 

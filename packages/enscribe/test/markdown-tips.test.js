@@ -82,7 +82,7 @@ export async function run() {
   check('a label inside the mathematics: the tip, word for word, and the formula drawn as before', () => {
     const { messages, page } = runOf('Words.\n\n<$$ \\label{eq:sum} x = y + z $$>\n');
     assert.deepEqual(messages.filter((m) => m.rule === 'label-inside').map((m) => [m.text, m.line]),
-      [['In Enscribe a label goes on the tag, not inside the mathematics, so \\label{eq:sum} is not a label. Write <$$ #eq:sum | … $$>.', 3]]);
+      [['In Enscribe a label goes on the tag, not inside the mathematics, so \\label{eq:sum} is not a label. Write <display-math #eq:sum> … </display-math>.', 3]]);
     assert.match(page, /<display-math>/);
   });
 
@@ -92,6 +92,11 @@ export async function run() {
       ['unknown tag <img>. Enscribe\'s tag for a picture is <fig>: <fig src=x.png | …>.']);
     assert.deepEqual(tipsOf('<h1>A heading</h1>\n', 'unknown-tag').map((m) => m.text),
       ['unknown tag <h1>. Enscribe\'s tag for a heading is <section>: <# A heading #>.']);
+    // A list, since `<list>` has its entry (#873).
+    assert.deepEqual(tipsOf('<ul><li>green</li></ul>\n', 'unknown-tag').map((m) => m.text).slice(0, 1),
+      ['unknown tag <ul>. Enscribe\'s tag for a list is <list>: <list><li> …</list>.']);
+    assert.deepEqual(tipsOf('<ol><li>first</li></ol>\n', 'unknown-tag').map((m) => m.text).slice(0, 1),
+      ['unknown tag <ol>. Enscribe\'s tag for a numbered list is <list>: <list ordered><li> …</list>.']);
   });
 
   check('an HTML tag with no tag of Enscribe\'s for it keeps today\'s warning', () => {
@@ -150,7 +155,7 @@ export async function run() {
     const braces = said('```{r}\na\n```\n\n```{r}\nb\n```\n\n```{r}\nc\n```\n', 'fence-braces').map(([t]) => t);
     assert.deepEqual(braces, ['Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```{r} gives the code the language {r}. Write ```r. (and 2 more in this file)']);
     const labels = said('<$$ \\label{a} x $$>\n\n<$$ \\label{b} y $$>\n', 'label-inside').map(([t]) => t);
-    assert.deepEqual(labels, ['In Enscribe a label goes on the tag, not inside the mathematics, so \\label{a} is not a label. Write <$$ #a | … $$>. (and 1 more in this file)']);
+    assert.deepEqual(labels, ['In Enscribe a label goes on the tag, not inside the mathematics, so \\label{a} is not a label. Write <display-math #a> … </display-math>. (and 1 more in this file)']);
     assert.deepEqual(said('A <img src="a.png"> and <img src="b.png">.\n', 'unknown-tag').map(([t]) => t),
       ['unknown tag <img>. Enscribe\'s tag for a picture is <fig>: <fig src=a.png | …>.', 'unknown tag <img>']);
   });

@@ -6,7 +6,7 @@
 
 A <!-- hidden --> b. See <cite @k, p. 4> and <cite style=narrative @k, sec. 2, p. 9>.
 
-<$$ -numbered | a = b $$>
+<display-math -numbered>a = b</display-math>
 
 <bibliography>
 </bibliography>

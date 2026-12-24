@@ -293,7 +293,7 @@
       "id": "RQ-FRM-S2",
       "area": "RQ-FRM",
       "kind": "S",
-      "asserts": "`figure` renders `display: block` with vertical margin. Its text content (prose, lists, code, tables — common in a `<frame>` / `<minipage>`, which also lower to `<figure>`) flows **left-aligned** like ordinary HTML — the lean-on-conventions default (none of HTML / markdown / Quarto / LaTeX / bookdown centre lists / code / prose / tables; #274). Only the figure MEDIA is centred — `figure img` and a figure's direct-child `figure > svg` centre via `margin: 0 auto` (the academic convention for a figure's image); display equations centre via KaTeX's own `.katex-display`, independent of the `figure` rule. `figcaption` and `caption` render at small size, secondary colour, left-aligned (caption text reads as caption, not body)."
+      "asserts": "`figure` and `aside` render `display: block` with one vertical margin, in one rule: a figure, a `<frame>` and a `<minipage>` (which lower to `<figure>`) and the boxed prose of an `<aside>` (`RQ-FRM-M10`) are set off by the same space from the blocks before and after them (#916). A figure's text content (prose, lists, code, tables — common in a `<frame>` / `<minipage>`) flows **left-aligned** like ordinary HTML — the lean-on-conventions default (none of HTML / markdown / Quarto / LaTeX / bookdown centre lists / code / prose / tables; #274). Only the figure MEDIA is centred — `figure img` and a figure's direct-child `figure > svg` centre via `margin: 0 auto` (the academic convention for a figure's image); display equations centre via KaTeX's own `.katex-display`, independent of the `figure` rule. `figcaption` and `caption` render at small size, secondary colour, left-aligned (caption text reads as caption, not body)."
     },
     {
       "id": "RQ-FRM-S3",
@@ -431,7 +431,7 @@
       "id": "RQ-MATH-M3",
       "area": "RQ-MATH",
       "kind": "M",
-      "asserts": "a display renders `<display-math>` whatever its environment word or authored form: `<$$ align | … $$>`, `<math gather>`, and the shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` render no element of their own. The word changes only how the content is set."
+      "asserts": "a display renders `<display-math>` whatever its environment word or authored form: `<math align>`, `<display-math gather>`, and the shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` render no element of their own. The word changes only how the content is set."
     },
     {
       "id": "RQ-MATH-M4",
@@ -491,7 +491,7 @@
       "id": "RQ-XREF-M2",
       "area": "RQ-XREF",
       "kind": "M",
-      "asserts": "resolved ref text is `{prefix-word} {number}` for a known id prefix (`figure 3`, `equation 1`, `table 2`, `section 2.1`, `theorem 4`, `listing 1` for code), the bare number for an unknown prefix, and the id's label-tail for an unnumbered target. The prefix word is config-overridable per document (`xref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is chapter-prefixed (§15)."
+      "asserts": "resolved ref text is `{prefix-word} {number}` for a known id prefix (`figure 3`, `equation 1`, `table 2`, `section 2.1`, `theorem 4`, `listing 1` for code), the bare number for an unknown prefix, and the id's label-tail for an unnumbered target. The prefix word is config-overridable per document (`xref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is chapter-prefixed (§15). A ref with words of its own (`<xref @id | the first part>`) has those words as its text, their markup kept, whatever `format` says."
     },
     {
       "id": "RQ-XREF-M3",
@@ -599,7 +599,7 @@
       "id": "RQ-BOOK-M4",
       "area": "RQ-BOOK",
       "kind": "M",
-      "asserts": "with the book default `counter-reset-scope=chapter`, figures/tables/equations/theorems renumber per chapter, and a resolved cross-reference renders chapter-prefixed: `figure 1.3` (chapter.figure) or `figure 1.2.3` (chapter.section.figure). The caption label on the target carries the *same* chapter-prefixed number as the cross-reference resolving to it — a caption reading `Figure 1.3.` is referred to as `figure 1.3`, never as a bare `Figure 3.` — so captions and references agree. This agreement is output-target-independent: it holds both in the HTML rendering (the caption/label and the `<a class=\"xref\">` cross-reference both carry the chapter-prefixed number) and in the JATS export (the `<label>` on the `<fig>` / `<table-wrap>` / `<disp-formula>` / `<statement>` and the `<xref>` resolving to it both carry it). In no output target does a target's label show a bare `Figure 3.` while a reference to it shows `figure 1.3`."
+      "asserts": "with the book default `counter-reset-scope=chapter`, every counted kind (figures, tables, equations, statements, boxes, minipages) renumbers per chapter, and a resolved cross-reference renders chapter-prefixed: `figure 1.3` (chapter.figure) or `figure 1.2.3` (chapter.section.figure). The caption label on the target carries the *same* chapter-prefixed number as the cross-reference resolving to it — a caption reading `Figure 1.3.` is referred to as `figure 1.3`, never as a bare `Figure 3.` — so captions and references agree. This agreement is output-target-independent: it holds both in the HTML rendering (the caption/label and the `<a class=\"xref\">` cross-reference both carry the chapter-prefixed number) and in the JATS export (the `<label>` on the `<fig>` / `<table-wrap>` / `<disp-formula>` / `<statement>` and the `<xref>` resolving to it both carry it). In no output target does a target's label show a bare `Figure 3.` while a reference to it shows `figure 1.3`."
     },
     {
       "id": "RQ-BOOK-M5",
@@ -915,6 +915,10 @@
     },
     "lemma": {
       "area": "RQ-THM",
+      "disposition": "specified"
+    },
+    "li": {
+      "area": "RQ-BLK",
       "disposition": "specified"
     },
     "library": {
@@ -1421,6 +1425,11 @@
       "—",
       "✓"
     ],
+    "li": [
+      "✓",
+      "—",
+      "—"
+    ],
     "library": [
       "✓",
       "✓",
@@ -1670,6 +1679,26 @@
       "tagname": "sub-section"
     },
     {
+      "bare": "bullets",
+      "tagname": "list"
+    },
+    {
+      "bare": "numbers",
+      "tagname": "list"
+    },
+    {
+      "bare": "numbers-start",
+      "tagname": "list"
+    },
+    {
+      "bare": "list-nested",
+      "tagname": "list"
+    },
+    {
+      "bare": "list-loose",
+      "tagname": "list"
+    },
+    {
       "bare": "fence",
       "tagname": "code-block"
     },
@@ -1679,10 +1708,6 @@
     },
     {
       "bare": "bold",
-      "tagname": "b"
-    },
-    {
-      "bare": "bold-italic",
       "tagname": "b"
     },
     {

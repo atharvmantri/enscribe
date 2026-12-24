@@ -23,7 +23,7 @@ is $440$ Hz, and the perfect fifth above it stands in the ratio $3/2$.
 
 The equal-tempered scale divides the octave into twelve equal ratios:
 
-<$$ #eqn:equal | f_n = f_0 \cdot 2^{n/12} $$>
+<display-math #eqn:equal>f_n = f_0 \cdot 2^{n/12}</display-math>
 
 Benson's treatment <cite @Benson2007> develops this from first principles. A
 reference to <xref @thm:octave> resolves to the theorem above.<note | A foundations footnote, collected at the end of chapter 1.>

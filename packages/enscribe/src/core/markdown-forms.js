@@ -63,7 +63,7 @@ export const MARKDOWN_FORMS = Object.freeze([
   row({ id: 'list-nested', from: 'CommonMark', type: '- one\n  - inner\n- two', shown: '`  - inner`, indented under an item',
     happens: 'works', becomes: ['list'], html: ['<ul> <li>inner</li> </ul>'], says: 'a list inside the item' }),
   row({ id: 'list-loose', from: 'CommonMark', type: '- one\n\n- two', shown: 'a blank line between items',
-    happens: 'works', html: ['<p>one</p>'], says: 'a list whose items are paragraphs' }),
+    happens: 'works', html: ['<li>one</li>'], says: 'the same list: a blank line between items changes nothing (#484)' }),
   row({ id: 'fence', from: 'CommonMark', type: ['```python\nx = 1\n```', '~~~python\nx = 1\n~~~', '```\nx = 1\n```'],
     shown: '```` ``` ```` or `~~~` on lines of their own, with or without a language', happens: 'works',
     becomes: ['code-block'], says: 'a code block' }),
@@ -116,13 +116,13 @@ export const MARKDOWN_FORMS = Object.freeze([
     happens: 'works', becomes: ['code-block'], says: 'a code block', ruled: 480 }),
   row({ id: 'hard-break', from: 'CommonMark', type: ['One line  \nand the next line.', 'One line\\\nand the next line.'],
     shown: 'two spaces, or `\\`, at a line\'s end', happens: 'works', becomes: ['br'], says: 'a line break', ruled: 481 }),
-  row({ id: 'tasks', from: 'GitHub', type: '- [ ] to do\n- [x] done', shown: '`- [ ] to do`, `- [x] done`',
-    happens: 'works', becomes: ['list'], html: ['type="checkbox"'], says: 'a list of boxes, the second ticked', ruled: 481 }),
   row({ id: 'heading-4', from: 'CommonMark', type: ['#### A fourth heading', '##### A fifth heading', '###### A sixth heading'],
     shown: '`####` to `######`', happens: 'works', becomes: ['h4', 'h5', 'h6'], warns: ['heading-depth-out-of-range'],
     says: 'a plain heading, below the three levels of sections, with a warning', ruled: 481 }),
 
   // ── Works differently ────────────────────────────────────────────────────────────────────────────────
+  row({ id: 'tasks', from: 'GitHub', type: '- [ ] to do\n- [x] done', shown: '`- [ ] to do`, `- [x] done`',
+    happens: 'differs', becomes: ['list'], html: ['<li>[ ] to do</li>'], says: 'a list, each box shown as typed (#481)' }),
   row({ id: 'table-alignment', from: 'GitHub', type: '| a | b |\n|:--|--:|\n| 1 | 2 |',
     shown: 'colons in the line under the first row: `:--`, `--:`', happens: 'differs', becomes: ['table'],
     html: ['<td>2</td>'], says: 'a table, but its columns are not aligned (#514)' }),
@@ -154,8 +154,8 @@ export const MARKDOWN_FORMS = Object.freeze([
   row({ id: 'email-in-brackets', from: 'CommonMark', type: 'Write to <me@example.com>.', shown: '`<me@example.com>`',
     happens: 'differs', warns: ['unknown-tag'], html: ['&#x3C;me>'], says: '`<me>`: the rest of the address is lost (#896)' }),
   row({ id: 'html-list', from: 'HTML', type: '<ul>\n<li>one</li>\n</ul>', shown: '`<ul>` and `<li>`', happens: 'differs',
-    warns: ['raw-html-passthrough', 'unknown-tag', 'unknown-tag'], html: ['list-item'],
-    says: 'the tags as text, with `<li>` shown under another name (#896)' }),
+    warns: ['item-outside-a-list', 'raw-html-passthrough', 'unknown-tag'], html: ['&#x3C;li>'], tip: 'html-tag',
+    says: 'the tags as text: `<li>` stands only in a list, and is said, and `</li>` passes through as HTML; the message for `<ul>` ends with the tip toward `<list>`' }),
   row({ id: 'html-picture-alone', from: 'HTML', type: '<img src="cup.png" alt="A cup">', shown: '`<img src="cup.png" alt="A cup">` alone on a line',
     happens: 'differs', html: ['<tag-error>', 'Enscribe\'s tag for a picture is'],
     says: 'an error on the page: the tag has no closing tag, and the error ends with the tip for `<img>`' }),
@@ -207,7 +207,8 @@ export const isIdiomRow = (row) => row.happens === 'works' && row.from !== 'HTML
 
 /**
  * The tags of the vocabulary the gate makes of a row's examples, each read as a file holds it (ending with a line
- * end). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and
+ * end): the outermost ones, each with what it holds, so a list's items are the list's, and the list's Markdown form is
+ * its items' too (#484). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and
  * markdownFormOf ask it with the engine's.
  *
  * @param {object} row - a row of MARKDOWN_FORMS
@@ -218,7 +219,11 @@ export function tagsOfRow(row, lift) {
   const tags = new Set();
   for (const example of row.type) {
     (function walk(node) {
-      if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) tags.add(node.tagname);
+      // A tag the row makes is its outermost one, with what it holds: a list's items are the list's (#484).
+      if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) {
+        tags.add(node.tagname);
+        return;
+      }
       for (const child of node.children ?? []) walk(child);
       if (Array.isArray(node.content)) for (const child of node.content) walk(child);
     })(lift(example.endsWith('\n') ? example : `${example}\n`));
@@ -266,7 +271,7 @@ export const MARKDOWN_TIPS = Object.freeze({
   // A footnote whose line is not in sight (a strict mark on the reference alone): the same words, without the line.
   'footnote-alone': 'Enscribe does not read Markdown footnotes, so `%typed%` shows as typed. Write the note where it belongs: `<^ …>`.',
   'named-link': 'Enscribe does not read Markdown\'s named links, so the line `%typed%` shows as typed. Write the address where the link stands: `<a %address% | …>`.',
-  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%sign% #%label% | … %sign%>`.',
+  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%tag% #%label%>` … `</%tag%>`.',
   'html-tag': 'unknown tag `<%tag%>`. %counterpart%.',
   'html-counterpart': 'Enscribe\'s tag for %what% is `<%element%>`: `%write%`',
   braces: 'Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```` %typed% ```` gives the code the language `%language%`. Write ```` %write% ````.',
