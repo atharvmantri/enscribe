@@ -116,6 +116,36 @@ test('on a website, a page\'s own places are its own run\'s, which an editor kee
   assert.equal(siteOwnerOf({ idToOwner: new Map(), site: sitePlacesOf(stale, 'a') }, new Map([[null, new Map()]]))('sec:old'), 'b', 'a place this page no longer holds goes to the page that holds it');
 });
 
+// ── A link to a page off a website (#917; reply 18 to session 41: it warns, and leaves its words) ──────────────
+
+const offWebsite = (r) => r.file.messages.filter((m) => m.ruleId === 'page-off-website').map((m) => m.reason);
+
+test('off a website, each link to a page by its name says once that it goes nowhere, and keeps its words (#917)', () => {
+  const r = render('See <a install | the install page> and <a install#sec:windows | the Windows steps>.\n');
+  const said = offWebsite(r);
+  assert.equal(said.length, 2, JSON.stringify(r.file.messages.map((m) => m.reason)));
+  assert.match(said[0], /the link to the page `install` goes nowhere: a page has a name only on a website/);
+  assert.deepEqual(r.said, [], 'not as a missing place: there is no page to look in');
+  assert.match(r.main, />the install page<\/a>/, 'its words stay');
+  assert.match(r.main, />the Windows steps<\/a>/);
+});
+
+test('off a website, a page link with no words shows its address as written (#917)', () => {
+  const r = render('See <a install> and <a install#sec:windows>.\n');
+  assert.match(r.main, />install<\/a>/, r.main);
+  assert.match(r.main, />install#sec:windows<\/a>/, r.main);
+});
+
+test('a website\'s page, whose builder gives the run its page resolver, says nothing of its page links (#917)', () => {
+  const proc = buildEnscribePipeline({ embedResources: false });
+  const file = new VFile({ path: '/x/places.emd', value: HEAD + 'See <a install | the install page> and <a install>.\n',
+    data: { [keys.ENSCRIBE_PAGE_LINK_RESOLVER]: (slug, { empty }) => ({ href: `../${slug}/`, label: empty ? 'Install' : undefined }) } });
+  const html = String(proc.stringify(proc.runSync(proc.parse(file), file), file));
+  assert.deepEqual(file.messages.filter((m) => m.ruleId === 'page-off-website'), []);
+  assert.match(html, /<a href="\.\.\/install\/">the install page<\/a>/);
+  assert.match(html, /<a href="\.\.\/install\/">Install<\/a>/, 'a link with no words takes its page\'s title, as before');
+});
+
 test('a cross-reference keeps its own warning and is not counted here', () => {
   const r = render('See <xref @fig:none>.\n');
   assert.deepEqual(r.said, []);

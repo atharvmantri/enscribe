@@ -36,6 +36,7 @@ import { run as runLibraryLoad } from './plugins/library-load.test.js';
 import { run as runCitationJsInPart } from './citation-js-in-part.test.js';
 import { run as runReadFailure } from './read-failure.test.js';
 import { run as runFileNotFound } from './file-not-found.test.js';
+import { run as runEmptyBook } from './empty-book.test.js';
 import { run as runAssetLoad } from './plugins/asset-load.test.js';
 import { run as runAssetWarnings } from './plugins/asset-warnings.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
@@ -214,6 +215,7 @@ const suites = [
   ['citation-js-in-part',          runCitationJsInPart],
   ['read-failure',                 runReadFailure],
   ['file-not-found',               runFileNotFound],     // #919: a file that is not there, from the disk as from the web
+  ['empty-book',                   runEmptyBook],        // #931: a book with no chapters yet, on every surface
   ['plugins/asset-load',           runAssetLoad],
   ['plugins/asset-warnings',       runAssetWarnings],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517

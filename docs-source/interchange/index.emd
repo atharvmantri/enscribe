@@ -1806,7 +1806,7 @@ The choice <`citation-style`> (for <`cite`>, <`bibliography[type=full]`>) follow
 | The document's `citation-style` | What Enscribe writes |
 |---|---|
 | `apa` (the default) | biblatex-apa's style (`apa`) |
-| `vancouver` | biblatex-vancouver's style (`vancouver`) |
+| `vancouver`, `numeric` | biblatex-vancouver's style (`vancouver`), for `vancouver` and for a numbered style given as a CSL file |
 | a value the page does not take | as the page's default, biblatex-apa's style (`apa`); the render says so, and the export does not |
 | any other the page takes | biblatex's own author-year style (`authoryear`), written for a style biblatex has none of, and the run says: The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written. |
 </table>

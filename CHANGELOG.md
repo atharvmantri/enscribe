@@ -169,8 +169,9 @@ and the date. The commit log is the record of every change.
   not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
 - A citation style can be any CSL style, given as its file: `<config citation-style=styles/nature.csl />`. The path
   starts from the `.emd`'s folder, and a one-file page carries the file; with `enscribe render`, the file can be a
-  web address. Every style is written in English. Before, the setting took only the three styles citation-js has,
-  `apa`, `vancouver` and `harvard1`.
+  web address. Every style is written in English. The LaTeX export writes a numbered style file as biblatex's
+  `vancouver` style, which numbers the works as the page does, and any other style file as `authoryear`, with a
+  warning. Before, the setting took only the three styles citation-js has, `apa`, `vancouver` and `harvard1`.
 
 ### Changed
 
@@ -179,6 +180,9 @@ and the date. The commit log is the record of every change.
   has a page for `<list>`.
 - `<list +ordered>` is an ordered list, as `<list ordered>` is: `ordered` and `reversed` are flags. Before,
   `<list +ordered>` gave a bulleted list.
+- A book with no chapters yet, built as separate pages, is built as its cover, `index.html`, and the build warns once
+  that the book has no chapters. Before, the build stopped and made nothing. A website's page that is such a book is
+  built too; before, its address showed the page that says it failed.
 - A caption of one paragraph stands on its label's line: "Figure 3. Compilation flow". Before, it stood under the
   label. "Minipage 1." and "Box 1." are bold, as "Figure 1." is.
 - In a note's list, each note's number, words and arrow back sit in one run, as in a printed footnote. A numbered list
@@ -344,6 +348,9 @@ and the date. The commit log is the record of every change.
 - `<li>` outside a list is shown as it was written, and the run says it stands only in a list. Before, it was shown
   as `<list-item | >`.
 - A list's id and classes reach its `<ul>` or `<ol>`, and the JATS export's `<list>`. Before, they were dropped.
+- A link to a page by its name, such as `<a install | the install page>`, in a document that is not a website is
+  said once in the run: it goes nowhere, since a page has a name only on a website. Its words stay, and a link with
+  no words shows its address, `install`. Before, nothing was said, and a link with no words showed nothing.
 
 ## 0.5.1 — 2026-12-15
 

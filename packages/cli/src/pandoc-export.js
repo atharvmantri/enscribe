@@ -21,7 +21,7 @@ import { SECTION_TAGNAMES, findTitleNode } from '@enscribejs/enscribe/interprete
 import { BACK_MATTER_TAGS } from '@enscribejs/enscribe/interpreter/lib/back-matter';
 import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES } from '@enscribejs/enscribe/interpreter/lib/book-regions';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
-import { isCitationStyle, DEFAULT_CITATION_STYLE } from '@enscribejs/enscribe/interpreter/lib/citation-styles';
+import { isCitationStyle, DEFAULT_CITATION_STYLE, CITATION_FORMATS } from '@enscribejs/enscribe/interpreter/lib/citation-styles';
 import { enscribeTableCellParse } from '@enscribejs/enscribe/interpreter/plugins/table-cell-parse';
 import { parseCiteInterior, mergeKwargLocators, writeCiteInterior } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { unknownTagEcho } from '@enscribejs/enscribe/interpreter/interpret-plugin';
@@ -855,10 +855,15 @@ function writeChoices(tree, table, doc) {
 
 /** The settings of the render a choice can follow: the values it accepts, and its default. */
 const RENDER_SETTINGS = {
-  // A style is one citation-js has (#492): the export follows the style the page shows, as the render chose it, so a
-  // style the page gives as a CSL file is one biblatex has none of (#923), and a file the page could not read is the
-  // default, as on the page. A document with no library has no such choice made: its setting is read as written.
-  'citation-style': { accepts: { has: isCitationStyle }, default: DEFAULT_CITATION_STYLE, of: (doc) => doc.citationStyle ?? doc.config?.get('citation-style') },
+  // A style is one citation-js has (#492): the export follows the style the page shows, as the render chose it, and a
+  // file the page could not read is the default, as on the page. A style the page gives as a CSL file has no name a
+  // table could list: it is followed by its form, as the render read it (`numeric`, `author-date`, …), and a file that
+  // names none by its register name, which no option is for (#923). A document with no library has no such choice
+  // made: its setting is read as written.
+  'citation-style': {
+    accepts: { has: (value) => isCitationStyle(value) || CITATION_FORMATS.includes(value) }, default: DEFAULT_CITATION_STYLE,
+    of: (doc) => doc.citationStyleForm ?? doc.citationStyle ?? doc.config?.get('citation-style'),
+  },
   // A boolean, false unless the document sets it (numbering.js, resolveNumberSections).
   'number-sections': { accepts: new Set(['true', 'false']), default: 'false' },
   // Whether a book numbers its chapters and what they hold (a book whose sections are numbered).
@@ -1949,8 +1954,9 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   const sources = file.data[ENSCRIBE_CITATIONS]?.sources ?? [];
   const doc = {
     meta: {}, summarized: new Set(), onDropped, onTaken, rows, folder, inData, lists, config, assets: file.data[ENSCRIBE_ASSETS] ?? null,
-    // The style the render chose (library-load.js), which the choice of style follows (RENDER_SETTINGS).
+    // The style the render chose (library-load.js), and a style file's form, which the choice of style follows.
     citationStyle: file.data[ENSCRIBE_CITATIONS]?.style,
+    citationStyleForm: file.data[ENSCRIBE_CITATIONS]?.styleForm,
     // The pictures the document holds, written beside the output: the path the output names them by.
     media: new Map(),
     hold(mime, bytes) {
