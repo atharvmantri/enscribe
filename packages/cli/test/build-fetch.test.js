@@ -290,11 +290,16 @@ test('a one-file page whose fetch fails says so once, and carries nothing for it
   const dead = await deadAddress();
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
   writeFileSync(join(dir, 'doc.emd'), ARTICLE(dead));
-  const r = await cli(['build', join(dir, 'doc.emd'), '--single-file', '-o', join(dir, 'one.html')]);
+  // A one-file build says its warnings with console.warn, as it says a file that is not there.
+  const warned = [];
+  const consoleWarn = console.warn;
+  console.warn = (m) => warned.push(String(m));
+  let r;
+  try { r = await cli(['build', join(dir, 'doc.emd'), '--single-file', '-o', join(dir, 'one.html')]); } finally { console.warn = consoleWarn; }
   assert.equal(r.code, 0, r.err);
   for (const name of ['refs.bib', 'square.csl']) {
-    const said = r.err.split('\n').filter((l) => l.includes(`${dead}/${name}`) && /fetch failed/.test(l));
-    assert.equal(said.length, 1, `${name}: said once, with the reader's reason:\n${r.err}`);
+    const said = warned.filter((l) => l.includes(`${dead}/${name}`) && /fetch failed/.test(l));
+    assert.equal(said.length, 1, `${name}: said once, with the reader's reason:\n${warned.join('\n')}`);
   }
   assert.deepEqual(Object.keys(carriedOf(readFileSync(join(dir, 'one.html'), 'utf8'))), [], 'nothing is carried for an address it could not fetch');
 });

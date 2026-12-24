@@ -181,11 +181,13 @@ function documentFiles(masterPath, given = null) {
   const documents = record.filter(([, r]) => r.document).map(([name]) => name);
   const read = [...documents, ...record.filter(([name, r]) => !r.document && !URL_SCHEME.test(name)).map(([name]) => name)];
   const fetched = record.filter(([name, r]) => URL_SCHEME.test(name) && typeof r.content === 'string');
+  // A web address the command could not fetch: the reader's words (a run that fetched nothing holds none).
+  const unfetched = record.filter(([name, r]) => URL_SCHEME.test(name) && r.error != null);
   const html = String(file);
   const page = pageFileNames(html);
   const shown = page.shown.filter((name) => !read.includes(name));
   const linked = page.linked.filter((name) => !read.includes(name) && !shown.includes(name));
-  return { file, documents, read, fetched, shown, linked, pdfs: page.pdfs, diagrams: collectDslNames(html).size > 0 };
+  return { file, documents, read, fetched, unfetched, shown, linked, pdfs: page.pdfs, diagrams: collectDslNames(html).size > 0 };
 }
 
 const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
@@ -471,6 +473,9 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
     files[name] = { mime: FILE_MIME[extname(new URL(name).pathname).toLowerCase()] ?? 'text/plain', b64: Buffer.from(read.content, 'utf8').toString('base64') };
     carried.push(name);
   }
+  // One the command could not fetch is said once, in the reader's words: the page does not hold it (delivery-modes.md,
+  // "The run says it reached out").
+  for (const [name, read] of doc ? doc.unfetched : []) warn(`${masterName} names ${name}: ${read.error}; the page does not hold it, and fetches it when it is opened`);
   if (!pdfSaid) for (const line of pdfLines(said)) warn(line);
   // In a one-file copy of a website's page, a file it links to is where the page is published (#824), the site's to hold.
   const linked = [];

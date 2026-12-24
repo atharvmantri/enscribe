@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync, existsSync, copyFileSync, cpSync, statSync
 import { dirname, resolve, join, basename, extname, isAbsolute, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, readNamedFile, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
-import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_CONFIG, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
 import { VFile } from 'vfile';
@@ -617,10 +617,12 @@ function librarySources(tree) {
  * no web address is read once, and what it read comes back as it is, not as a Promise.
  *
  * A read step can hold the runs of several documents: a website's build reads every page (#761). `filesOf` gives
- * them, in their order; what they missed is fetched once for all of them, and each address is noted once, on the
- * first file that missed it.
+ * them; what they missed is fetched once for all of them. The note of each address goes on the first run file whose
+ * record read it and that keeps the note, past a quiet document (`<config quiet>`): `note(file)`, which the read step
+ * may call itself on each file it reports before it says it (a website's pages list their messages in the page), and
+ * which is called on each of the result's files after the read.
  * @template T
- * @param {(given: Record<string, { content: string } | { error: string }> | null) => T} read
+ * @param {(given: Record<string, { content: string } | { error: string }> | null, note: ((file: import('vfile').VFile) => void) | null) => T} read
  * @param {object} [o]
  * @param {(first: T) => boolean} [o.fetches] - whether to fetch for what the first read found: no for a website's
  *   main file, read only to tell its kind (its pages are read by the site's own read step, which fetches)
@@ -628,39 +630,39 @@ function librarySources(tree) {
  * @returns {T | Promise<T>}
  */
 function readFetching(read, { fetches = () => true, filesOf = (r) => [r.file] } = {}) {
-  const first = read(null);
-  // Each address, with the first file (by its place in filesOf) whose run missed it.
-  const missedBy = new Map();
-  if (fetches(first)) {
-    filesOf(first).forEach((file, at) => {
-      for (const s of missedReads(file)) if (URL_SCHEME.test(s) && !missedBy.has(s)) missedBy.set(s, at);
-    });
-  }
-  if (missedBy.size === 0) return first;
-  return preloadSources([...missedBy.keys()], fetchSourceText).then((given) => {
-    const result = read(given);
-    const files = filesOf(result);
-    for (const [url, at] of missedBy) {
-      if (typeof given[url]?.content === 'string') files[at]?.info(`fetched from the web: ${url}`, undefined, 'read:fetched');
-    }
-    // The note follows the document's <config quiet>, as the run's other messages do: the run cleared them already.
-    for (const file of files) suppressMessagesIfQuiet(file);
+  const first = read(null, null);
+  const urls = fetches(first) ? [...new Set(filesOf(first).flatMap((file) => missedReads(file)).filter((s) => URL_SCHEME.test(s)))] : [];
+  if (urls.length === 0) return first;
+  return preloadSources(urls, fetchSourceText).then((given) => {
+    const said = new Set();
+    const note = (file) => {
+      const notes = [];
+      for (const [name, got] of file.data?.[ENSCRIBE_FILES_READ] ?? []) {
+        if (!urls.includes(name) || said.has(name) || typeof got.content !== 'string') continue;
+        notes.push([name, file.info(`fetched from the web: ${name}`, undefined, 'read:fetched')]);
+      }
+      // The note follows the document's <config quiet>, as the run's other messages do: the run cleared them already.
+      suppressMessagesIfQuiet(file);
+      for (const [name, message] of notes) if (file.messages.includes(message)) said.add(name);
+    };
+    const result = read(given, note);
+    for (const file of filesOf(result)) note(file);
     return result;
   });
 }
 
 /**
- * A diagnostics seam that holds what it is given (`report`, `reportLate`), to say it later: a read step writes
- * nothing (#944), and a website's build reports each page as it reads it. `files` are the files it was given, in
- * order; `replay(diag)` says them through the command's own seam.
+ * A diagnostics seam that holds the files it is given (`report`), to say them later: a read step writes nothing
+ * (#944), and a website's build reports each page as it reads it. `files` are the files it was given, in order;
+ * `replay(diag)` says each through the command's own seam, with what it holds then. (The site's builder reports with
+ * `report` alone.)
  */
 function holdReports() {
-  const calls = [];
+  const files = [];
   return {
-    report: (file) => { calls.push(['report', file]); },
-    reportLate: (file, since) => { calls.push(['reportLate', file, since]); },
-    get files() { return [...new Set(calls.map(([, file]) => file))]; },
-    replay: (diag) => { for (const [method, file, since] of calls) diag[method]?.(file, since); },
+    report: (file) => { if (!files.includes(file)) files.push(file); },
+    get files() { return [...files]; },
+    replay: (diag) => { for (const file of files) diag.report(file); },
   };
 }
 
@@ -1133,7 +1135,7 @@ function doBuild(opts, diag) {
       // #761: the site's read step is its whole build. It writes nothing: the builder's reports are held, and said
       // through the command's seam once the last read is done, which is the second when a page names a file on the
       // web (readFetching: fetched once for every page).
-      const readSite = (given) => withQuiet(opts.quiet, () => {
+      const readSite = (given, note) => withQuiet(opts.quiet, () => {
         const held = holdReports();
         const built = buildStaticWebsite({
           masterSource: source,
@@ -1142,6 +1144,7 @@ function doBuild(opts, diag) {
           diagnostics: held,
           siteBaseUrl: opts.siteUrl ?? null,
           given,
+          onRun: note,
         });
         return { ...built, held, given };
       });
@@ -1548,7 +1551,9 @@ export function run(argv, io = {}) {
             if (notes.length) {
               const noted = new VFile({ path: res.file.path });
               noted.messages.push(...notes);
-              createDiagnostics({ quiet: opts.quiet, err }).report(noted);
+              const diag = createDiagnostics({ quiet: opts.quiet, err });
+              diag.report(noted);
+              diag.summary();
             }
             emit(res.html, opts, out);
             if (!opts.quiet && opts.output) {

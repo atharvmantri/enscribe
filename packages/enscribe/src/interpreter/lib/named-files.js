@@ -29,7 +29,7 @@ export const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
  */
 export const unreachedReason = (got) => (got.url
   // A run that fetches nothing (#761): `enscribe import` and `import-jats`, and the engine's own render().
-  ? 'a web address, which this run does not fetch (every enscribe command but import and import-jats fetches it, and so does a live page)'
+  ? "a web address, which this run does not fetch (every enscribe command but import and import-jats fetches it, and so do a live page and the engine's renderAsync)"
   : 'not loaded: this render was given no copy of the file, and has no folder to read it from');
 
 /** The run's record of the files it read (created on first use); null when there is no run file. */

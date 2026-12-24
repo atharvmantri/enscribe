@@ -1596,7 +1596,7 @@ export function canonicalizeTree(tree, file) {
 /**
  * #133: discover every external `<library src="…">` source string in a document,
  * deduped, in document order. Used by the async pre-load (browser renderAsync /
- * the CLI render command) to know what to fetch before the synchronous render.
+ * the command line's commands that read a document) to know what to fetch before the synchronous render.
  *
  * Reuses `liftToCanonicalMdast` (parse + recursive-content + normalize) so the
  * `<library>` nodes inside `<data>` are revealed exactly as the real pipeline
@@ -1605,7 +1605,7 @@ export function canonicalizeTree(tree, file) {
  * @param {string} source - enscribe/markdown source text.
  * @returns {string[]} the unique `src` strings.
  */
-// #133: re-exported so the CLI render command can run the same load-then-fill
+// #133: re-exported so the command line's commands can run the same load-then-fill
 // pre-load (the browser uses them directly from this module).
 export { preloadSources } from './lib/preload-library-sources.js';
 export { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
