@@ -635,7 +635,7 @@
       "id": "RQ-BOOK-S2",
       "area": "RQ-BOOK",
       "kind": "S",
-      "asserts": "the default theme styles the book reading interface (`RQ-BOOK-M7`), book-gated on `.enscribe-layout--book` so an article ToC is untouched: a desktop three-column grid (chapter rail | reading column | on-this-page rail) when the right rail is present, the active chapter in the left rail a tinted block with a left accent (driven by the scroll-spy `.enscribe-toc-active` hook, from the `--enscribe-toc-active-bg` / `--enscribe-toc-active-accent` tokens), and the on-this-page rail showing only the current chapter's group once its script runs (all groups with JS off)."
+      "asserts": "the default theme styles the book reading interface (`RQ-BOOK-M7`), book-gated on `.enscribe-layout--book` so an article ToC is untouched: on every page a desktop three-column grid (left margin | text | right margin), each list in its side's margin and a margin with no list empty at its width (`book-navigation.md`, \"The columns\"), the active chapter in the left rail a tinted block with a left accent (driven by the scroll-spy `.enscribe-toc-active` hook, from the `--enscribe-toc-active-bg` / `--enscribe-toc-active-accent` tokens), and the on-this-page rail showing only the current chapter's group once its script runs (all groups with JS off)."
     },
     {
       "id": "RQ-TOC-M1",

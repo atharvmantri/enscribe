@@ -135,23 +135,23 @@ export const CONFIG_KWARGS = new Map([
   // section|none are deferred. See notes/specs/book-navigation.md.
   ['chapter-nav',             boolean()],   // book-scaffold → buildChapterRail (the chapter rail)
   ['chapter-nav-depth',       valued('live', { int: { min: 1 } })],    // rail depth: 1 = chapters; >=2 = chapters + their sections
-  // #459 part 1: independent left/right FLOATING placement of the two book navs. Sibling `-side`
+  // #459 part 1: independent left/right placement of the two book navs. Sibling `-side`
   // modifiers (the chapter-nav-depth precedent) — the booleans stay booleans, so false=off /
-  // bare=on-at-default-side keep meaning; the side only chooses where an on nav floats. Default sides
-  // reproduce today's layout (rail left, on-this-page right), so a book that sets neither is byte-
-  // identical. Read in resolveBookNavConfig; the layout is the opt-in floating regime. book-only.
-  ['chapter-nav-side',        valued('live', { enum: ['left', 'right'] })],    // which side the chapter rail floats (default left)
+  // bare=on-at-default-side keep meaning; the side only chooses which margin an on nav stands in, and
+  // nothing else moves (book-navigation.md, "The columns", #952). Default sides: rail left,
+  // on-this-page right. Read in resolveBookNavConfig. book-only.
+  ['chapter-nav-side',        valued('live', { enum: ['left', 'right'] })],    // which margin the chapter rail stands in (default left)
   ['page-navigation',         boolean()],   // prev/next chapter links (chapterNavBar)
   ['cover',                   boolean()],   // cover landing page; off = land on the first chapter
   ['back-to-top',             boolean()],   // scroll-to-top control within a chapter
-  ['on-this-page',            boolean()],   // book-scaffold resolveBookNavConfig / lib/toc.js applyBookToc — the per-chapter on-this-page rail (right column); default on; #248
-  ['on-this-page-side',       valued('live', { enum: ['left', 'right'] })],    // which side the on-this-page rail floats (default right; #459 part 1)
+  ['on-this-page',            boolean()],   // book-scaffold resolveBookNavConfig / lib/toc.js applyBookToc — the per-chapter on-this-page rail (right margin by default); default on; #248
+  ['on-this-page-side',       valued('live', { enum: ['left', 'right'] })],    // which margin the on-this-page rail stands in (default right; #459 part 1)
   // #459 part 2: the scrollable expanding combined nav (bookdown/Quarto style). A book-nav MODE
   // switch (boolean, default OFF = the two separate navs, byte-stable). ON: ONE scrollable panel
   // ABSORBS the chapter rail + on-this-page rail, the CURRENT chapter expanded to its sections. The
   // panel takes ONE side (chapter-nav-side, default left → the right note gutter stays clear — the
   // ruling's margin pairing); on-this-page toggles whether the current chapter expands; on-this-page-
-  // side is inert. Read in resolveBookNavConfig; rides the part-1 floating regime. See book-navigation.md.
+  // side is inert. Read in resolveBookNavConfig; it stands in its side's margin like any nav. See book-navigation.md.
   ['combined-nav',            boolean()],
   ['split-by',                valued('live', { enum: ['chapter', 'section', 'none'] })],    // pagination unit: chapter (built) | section | none (deferred)
 
