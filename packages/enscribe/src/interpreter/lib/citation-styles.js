@@ -6,6 +6,7 @@
 // the author gives as a CSL file is added to that register here (addStyleFile, #923).
 
 import { plugins } from './citation-js.js';
+import { URL_SCHEME } from './named-files.js';
 
 /** citation-js's register of CSL styles (plugin-csl's `styles`). */
 const styles = () => plugins.config.get('@csl').styles;
@@ -21,49 +22,62 @@ export const isCitationStyle = (name) => styles().has(String(name));
 
 // A style given as a CSL file (#923; interpreter.md §3.5, "The citation style, and a style given as a file"): the setting
 // holds a name, or the path or web address of a CSL file. The library step reads the file with the one reader of named
-// files and adds its words here.
-const WEB_ADDRESS = /^[a-z][a-z0-9+.-]*:\/\//i;
+// files and adds its words here; citeproc, the one reader of CSL, says whether it can use them.
 
 /** Does the setting's value name a CSL file: a path that ends in `.csl`, or a web address? */
-export const namesStyleFile = (value) => WEB_ADDRESS.test(String(value)) || /\.csl$/i.test(String(value));
+export const namesStyleFile = (value) => URL_SCHEME.test(String(value)) || /\.csl$/i.test(String(value));
 
 // The names this module added for files' styles. They are not styles citation-js has of its own, so the list of those
 // leaves them out.
 const added = new Set();
 
-/** A name for a file's words (FNV-1a, 32 bits): words that differ get names that differ. */
+/** A name for a file's words (FNV-1a, 32 bits). Two files' words can meet in one; addStyleFile makes it longer then. */
 function nameOf(words) {
   let hash = 0x811c9dc5;
   for (let i = 0; i < words.length; i++) hash = Math.imul(hash ^ words.charCodeAt(i), 0x01000193) >>> 0;
   return `csl-file-${hash.toString(16).padStart(8, '0')}`;
 }
 
-/**
- * What keeps a file's words from being a style: null when they are one; `dependent` for a style that only names its
- * parent (`independent-parent`) and holds no citation; `not-a-style` when they hold no `<style>` of CSL's namespace, or
- * no `<citation>`.
- * @param {string} words
- */
-export function styleFileProblem(words) {
-  const text = String(words);
-  const style = /<style\b[^>]*\bxmlns\s*=\s*["']http:\/\/purl\.org\/net\/xbiblio\/csl["']/.test(text);
-  const citation = /<citation\b/.test(text);
-  if (style && !citation && /\brel\s*=\s*["']independent-parent["']/.test(text)) return 'dependent';
-  return style && citation ? null : 'not-a-style';
+// The made-up work citeproc formats once with a file's words, to say whether it can use them.
+const MADE_UP = { id: 'enscribe-style-probe', type: 'book', title: 'Title', author: [{ family: 'Author', given: 'Ann' }], issued: { 'date-parts': [[2000]] } };
+const NO_WORDS = /\[NO_PRINTED_FORM\]|\[CSL STYLE ERROR/;
+
+/** What citeproc says of a style in the register: null when it formats a citation and a list of the made-up work. */
+function refusedBy(name) {
+  try {
+    const engine = plugins.config.get('@csl').engine([MADE_UP], name, 'en-US', 'html');
+    const [[, , citation]] = engine.rebuildProcessorState([{ citationID: 'probe', citationItems: [{ id: MADE_UP.id }], properties: { noteIndex: 0 } }], 'html', []);
+    engine.updateItems([MADE_UP.id]);
+    const list = engine.makeBibliography();
+    if (list === false) return 'no-list';
+    return NO_WORDS.test(citation) || NO_WORDS.test(list[1].join('')) ? 'prints-nothing' : null;
+  } catch {
+    return 'unusable';
+  }
 }
 
 /**
- * Add a CSL file's words to citation-js's register, and give the name they stand under. The name is made from the
- * words, not the path: citation-js builds a style's engine once for each name and keeps it, so a path would keep an
- * edited file's first engine, and give one page of a website another page's file at the same path.
- * @param {string} words - a file's words that styleFileProblem accepts
- * @returns {string} the name; isCitationStyle holds it from then on
+ * Add a CSL file's words to citation-js's register, under a name made from them. The name is made from the words, not
+ * the path: citation-js builds a style's engine once for each name and keeps it, so a path would keep an edited file's
+ * first engine, and give one page of a website another page's file at the same path. citeproc is asked once whether it
+ * can use the words; a style it refuses is taken out of the register again.
+ * @param {string} words - a file's words
+ * @returns {{ name: string } | { problem: 'dependent'|'unusable'|'no-list'|'prints-nothing' }} the name, which
+ *   isCitationStyle holds from then on; or why citeproc cannot use the words
  */
 export function addStyleFile(words) {
-  const name = nameOf(String(words));
-  if (!styles().has(name)) styles().add(name, String(words));
+  const text = String(words);
+  // A dependent style only names its parent: said as such, so its warning can ask for the parent's file.
+  if (!/<citation\b/.test(text) && /\brel\s*=\s*["']independent-parent["']/.test(text)) return { problem: 'dependent' };
+  let name = nameOf(text);
+  for (let n = 2; styles().has(name) && styles().get(name) !== text; n++) name = `${nameOf(text)}-${n}`;
+  if (!styles().has(name)) {
+    styles().add(name, text);
+    const problem = refusedBy(name);
+    if (problem) { styles().remove(name); return { problem }; }
+  }
   added.add(name);
-  return name;
+  return { name };
 }
 
 /** The styles citation-js has of its own, by name, in its register's order: not the files a page added. */

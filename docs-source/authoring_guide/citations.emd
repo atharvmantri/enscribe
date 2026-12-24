@@ -128,10 +128,14 @@ Enscribe warns you, names these three, and writes APA.
 
 For any other CSL style, give its file in place of a name:
 <`<config citation-style=styles/nature.csl />`>. The path starts from the folder of your
-<`.emd`> file, as every path does, and a web address works too. The Zotero Style Repository
-(<a https://www.zotero.org/styles | zotero.org/styles>) offers CSL styles to download. A
-dependent style, which only names its parent style, does not work: give the parent's file.
-If Enscribe cannot read the file, or it is not a CSL style, Enscribe warns you and writes APA.
+<`.emd`> file, as every path does. With <`enscribe render`>, the file can also be a web address.
+The Zotero Style Repository (<a https://www.zotero.org/styles | zotero.org/styles>) offers CSL
+styles to download. A dependent style, which only names its parent style, does not work: give
+the parent's file. If Enscribe cannot read the file, or cannot use it as a style, Enscribe warns
+you and writes APA.
+
+Enscribe writes every style in English, with words such as "and" and "p.", even a style made
+for another language (<a https://github.com/enscribejs/enscribe/issues/945 | #945>).
 
 With <`vancouver`>, each citation
 shows the number of its work in the list. The works are numbered in the order the document

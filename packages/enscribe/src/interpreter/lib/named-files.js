@@ -19,7 +19,17 @@ import { resolve } from 'node:path';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_FILES_READ } from '../../core/file-data-keys.js';
 import { readFailureReason } from '../../core/read-failure.js';
 
-const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+/** A name that is a web address: it carries a scheme (`https://`). */
+export const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+
+/**
+ * Why a file nobody could read in this run was not read (readNamedFile's `missing`), in the words every reader of a
+ * named file says it with: a library's `src` and a citation style's file (#923).
+ * @param {{ url: boolean }} got
+ */
+export const unreachedReason = (got) => (got.url
+  ? 'remote source needs an async render (renderAsync, or the CLI render command); not loaded in a synchronous render'
+  : 'not loaded: this render was given no copy of the file, and has no folder to read it from');
 
 /** The run's record of the files it read (created on first use); null when there is no run file. */
 export function filesReadRecord(file) {

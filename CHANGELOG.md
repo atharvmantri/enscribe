@@ -160,9 +160,10 @@ and the date. The commit log is the record of every change.
   book built as one page. A link to a place that no page holds gets a warning, `link:place-missing`, in a lone document
   too. Before, `<a install#sec:windows>` was written out as the address `install#sec:windows`, which a built site does
   not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
-- A citation style can be any CSL style, given as its file: `<config citation-style=styles/nature.csl />`, or the
-  file's web address. The path starts from the `.emd`'s folder, and a one-file page carries the file. Before, the
-  setting took only the three styles citation-js has, `apa`, `vancouver` and `harvard1`.
+- A citation style can be any CSL style, given as its file: `<config citation-style=styles/nature.csl />`. The path
+  starts from the `.emd`'s folder, and a one-file page carries the file; with `enscribe render`, the file can be a
+  web address. Every style is written in English. Before, the setting took only the three styles citation-js has,
+  `apa`, `vancouver` and `harvard1`.
 
 ### Changed
 
