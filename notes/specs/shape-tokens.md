@@ -49,10 +49,11 @@ Mixing categories within one content model is normal: section bodies mix `block`
 
 `contains` records what an element holds, never where the element itself sits. `<note>` shows the difference: its marker sits in a line of prose, and it holds block content (a note may have paragraphs), so it declares `contains: [block]` and `source_position: inline`.
 
-Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Two things read it:
+Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Three things read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`):
 
-- the parser's rule that a tag which sits in a line of text never changes whether a line is a paragraph (`shorthand-syntax.md`, §"A tag that sits in a line of text"), through the set the interpreter derives from it (`interpreter/lib/content-model.js`);
-- the serializer, which writes content holding such a tag as pipe content (`lift-lower-round-trip.md`, §"Pipe content or the long form").
+- the parser's rule that a tag which sits in a line of text never changes whether a line is a paragraph (`shorthand-syntax.md`, §"A tag that sits in a line of text");
+- the serializer, which writes content holding such a tag as pipe content (`lift-lower-round-trip.md`, §"Pipe content or the long form");
+- the LaTeX import's rule that a mark of the macro file ends its paragraph only where its row makes a block: a mark whose row makes such an element stays in its sentence (`interchange.md`, "A mark ends its paragraph"; #908).
 
 A test in `packages/ehtml` holds that every element of the `inline-formatting` category declares it, so a formatting tag cannot be added without it. `block` and `section` are not values of the field: one word per element is not enough for every question of where an element may stand (a display equation may stand in a paragraph but not inside bold), and that design belongs to the content-model check (§"What a tag may hold is checked", #597).
 
