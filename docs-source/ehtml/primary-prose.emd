@@ -17,6 +17,8 @@ The running text: the paragraph and the list.
 
 Produced by: canonical <`<list>`>.
 
+In HTML: <`<ul>`>. With its flag <`ordered`> on, it is written <`<ol>`>. Its other flags and settings are attributes of the same names. A flag that is off has the value false: <`reversed="false"`>.
+
 <## Examples ##>
 
 <``` #code:eh-list-1 enscribe |
