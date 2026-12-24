@@ -3,7 +3,7 @@
  "from": "quarto.lua-smart",
  "reader-sha256": "164fa20eb97c39d7e0b7d5fd65776973aba4457d7016550cbad9ff7878eaf765",
  "source-sha256": "d37ace3939ec99f54f1356551db8513fdbed3891412bb7ec1390f2960cd2d23c",
- "pieces-sha256": "9d75683e8b7acf4aaef89a5b17869d42a655bc5e94d2d16c89cfe71cb17dc001",
+ "pieces-sha256": "fedbe27d60bdf79e4d66ee1cc66466a5b88eec56b12ca2a5fdd44b37d37b89fd",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -1766,7 +1766,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -3161,7 +3194,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "evd"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=evd",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -3207,7 +3273,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "mev"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=mev",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -3230,7 +3329,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "extRemes"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=extRemes",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -3290,7 +3422,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "evgam"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=evgam",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -3577,7 +3742,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -3606,7 +3804,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -3846,7 +4077,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-ctv",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "ActuarialScience"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/view=ActuarialScience",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -4114,7 +4378,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "survival"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=survival",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -4247,7 +4544,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "MortCast"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=MortCast",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -4419,7 +4749,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "demography"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=demography",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -4561,7 +4924,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "MortalityLaws"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=MortalityLaws",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -4857,7 +5253,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "vitality"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=vitality",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -5021,7 +5450,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "fitdistrplus"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=fitdistrplus",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -5497,7 +5959,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "VGAM"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=VGAM",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -5616,7 +6111,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -5821,7 +6349,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -6963,7 +7524,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-ctv",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "Survival"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/view=Survival",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -7084,7 +7678,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "survival"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=survival",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -7286,7 +7913,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "prodlim"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=prodlim",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -7381,7 +8041,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "icenReg"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=icenReg",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -7430,7 +8123,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-BIOpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "Icens"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://www.bioconductor.org/packages/release/bioc/html/Icens.html",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -7569,7 +8295,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "dblcens"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=dblcens",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -7596,7 +8355,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "interval"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=interval",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -7778,7 +8570,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "survival"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=survival",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -7805,7 +8630,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "tranSurv"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=tranSurv",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -8225,7 +9083,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "DTDA"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=DTDA",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -8255,7 +9146,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -8765,7 +9689,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -8809,7 +9766,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "Rsolnp"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=Rsolnp",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -10554,7 +11544,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -10717,7 +11740,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -10775,7 +11831,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "survival"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=survival",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -11274,7 +12363,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "survival"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=survival",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -12071,7 +13193,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "survival"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=survival",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -14312,7 +15467,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -14824,7 +16012,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "MortalityLaws"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=MortalityLaws",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -15542,7 +16763,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "Rsolnp"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=Rsolnp",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -17999,7 +19253,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -29563,7 +30850,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "ggplot2"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=ggplot2",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -29952,7 +31272,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "ggplot2"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=ggplot2",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -30344,7 +31697,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -32269,7 +33655,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -39557,7 +40976,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -39727,7 +41179,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "casebase"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=casebase",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -39951,7 +41436,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "flexsurv"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=flexsurv",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -40074,7 +41592,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "bshazard"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=bshazard",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -40174,7 +41725,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "muhaz"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=muhaz",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -40358,7 +41942,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "rstpm2"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=rstpm2",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -40915,7 +42532,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -41763,7 +43413,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "rust"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=rust",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -42050,7 +43733,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "fda"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=fda",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -47911,7 +49627,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -48050,7 +49799,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "longevity"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=longevity",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -49945,980 +51727,7 @@
     ]
    }
   ],
-  "log": [
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 54,
-    "column": 177,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 54,
-    "column": 177,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{evd}",
-    "pretty": "Skipped '\\CRANpkg{evd}' at line 5 column 14",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 505,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{evd}",
-    "pretty": "Skipped '\\CRANpkg{evd}' at line 5 column 14",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 505,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{mev}",
-    "pretty": "Skipped '\\CRANpkg{mev}' at line 5 column 14",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 527,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{mev}",
-    "pretty": "Skipped '\\CRANpkg{mev}' at line 5 column 14",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 527,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{extRemes}",
-    "pretty": "Skipped '\\CRANpkg{extRemes}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 550,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{extRemes}",
-    "pretty": "Skipped '\\CRANpkg{extRemes}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 550,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{evgam}",
-    "pretty": "Skipped '\\CRANpkg{evgam}' at line 5 column 16",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 588,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{evgam}",
-    "pretty": "Skipped '\\CRANpkg{evgam}' at line 5 column 16",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 588,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 867,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 56,
-    "column": 867,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 24,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 24,
-    "table": "latex"
-   },
-   {
-    "contents": "\\ctv{ActuarialScience}",
-    "pretty": "Skipped '\\ctv{ActuarialScience}' at line 5 column 23",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 262,
-    "table": "latex"
-   },
-   {
-    "contents": "\\ctv{ActuarialScience}",
-    "pretty": "Skipped '\\ctv{ActuarialScience}' at line 5 column 23",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 262,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 508,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 508,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{MortCast}",
-    "pretty": "Skipped '\\CRANpkg{MortCast}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 637,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{MortCast}",
-    "pretty": "Skipped '\\CRANpkg{MortCast}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 637,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{demography}",
-    "pretty": "Skipped '\\CRANpkg{demography}' at line 5 column 21",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 802,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{demography}",
-    "pretty": "Skipped '\\CRANpkg{demography}' at line 5 column 21",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 802,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{MortalityLaws}",
-    "pretty": "Skipped '\\CRANpkg{MortalityLaws}' at line 5 column 24",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 951,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{MortalityLaws}",
-    "pretty": "Skipped '\\CRANpkg{MortalityLaws}' at line 5 column 24",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 951,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{vitality}",
-    "pretty": "Skipped '\\CRANpkg{vitality}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 1218,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{vitality}",
-    "pretty": "Skipped '\\CRANpkg{vitality}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 1218,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{fitdistrplus}",
-    "pretty": "Skipped '\\CRANpkg{fitdistrplus}' at line 5 column 23",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 1380,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{fitdistrplus}",
-    "pretty": "Skipped '\\CRANpkg{fitdistrplus}' at line 5 column 23",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 1380,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{VGAM}",
-    "pretty": "Skipped '\\CRANpkg{VGAM}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 1891,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{VGAM}",
-    "pretty": "Skipped '\\CRANpkg{VGAM}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 1891,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 2005,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 2005,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 2216,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 58,
-    "column": 2216,
-    "table": "latex"
-   },
-   {
-    "contents": "\\ctv{Survival}",
-    "pretty": "Skipped '\\ctv{Survival}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 37,
-    "table": "latex"
-   },
-   {
-    "contents": "\\ctv{Survival}",
-    "pretty": "Skipped '\\ctv{Survival}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 37,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 179,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 179,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{prodlim}",
-    "pretty": "Skipped '\\CRANpkg{prodlim}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 356,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{prodlim}",
-    "pretty": "Skipped '\\CRANpkg{prodlim}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 356,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{icenReg}",
-    "pretty": "Skipped '\\CRANpkg{icenReg}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 448,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{icenReg}",
-    "pretty": "Skipped '\\CRANpkg{icenReg}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 448,
-    "table": "latex"
-   },
-   {
-    "contents": "\\BIOpkg{Icens}",
-    "pretty": "Skipped '\\BIOpkg{Icens}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 479,
-    "table": "latex"
-   },
-   {
-    "contents": "\\BIOpkg{Icens}",
-    "pretty": "Skipped '\\BIOpkg{Icens}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 479,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{dblcens}",
-    "pretty": "Skipped '\\CRANpkg{dblcens}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 600,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{dblcens}",
-    "pretty": "Skipped '\\CRANpkg{dblcens}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 600,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{interval}",
-    "pretty": "Skipped '\\CRANpkg{interval}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 624,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{interval}",
-    "pretty": "Skipped '\\CRANpkg{interval}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 624,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 783,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 783,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{tranSurv}",
-    "pretty": "Skipped '\\CRANpkg{tranSurv}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 807,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{tranSurv}",
-    "pretty": "Skipped '\\CRANpkg{tranSurv}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 807,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{DTDA}",
-    "pretty": "Skipped '\\CRANpkg{DTDA}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 1187,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{DTDA}",
-    "pretty": "Skipped '\\CRANpkg{DTDA}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 1187,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 1220,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 1220,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 1767,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 1767,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{Rsolnp}",
-    "pretty": "Skipped '\\CRANpkg{Rsolnp}' at line 5 column 17",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 1803,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{Rsolnp}",
-    "pretty": "Skipped '\\CRANpkg{Rsolnp}' at line 5 column 17",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 62,
-    "column": 1803,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 24,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 24,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 168,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 168,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 224,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 224,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 605,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 605,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 1284,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{survival}",
-    "pretty": "Skipped '\\CRANpkg{survival}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 91,
-    "column": 1284,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 184,
-    "column": 54,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 184,
-    "column": 54,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{MortalityLaws}",
-    "pretty": "Skipped '\\CRANpkg{MortalityLaws}' at line 5 column 24",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 184,
-    "column": 495,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{MortalityLaws}",
-    "pretty": "Skipped '\\CRANpkg{MortalityLaws}' at line 5 column 24",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 184,
-    "column": 495,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{Rsolnp}",
-    "pretty": "Skipped '\\CRANpkg{Rsolnp}' at line 5 column 17",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 242,
-    "column": 594,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{Rsolnp}",
-    "pretty": "Skipped '\\CRANpkg{Rsolnp}' at line 5 column 17",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 242,
-    "column": 594,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 260,
-    "column": 528,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 260,
-    "column": 528,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{ggplot2}",
-    "pretty": "Skipped '\\CRANpkg{ggplot2}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 433,
-    "column": 81,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{ggplot2}",
-    "pretty": "Skipped '\\CRANpkg{ggplot2}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 433,
-    "column": 81,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{ggplot2}",
-    "pretty": "Skipped '\\CRANpkg{ggplot2}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 433,
-    "column": 441,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{ggplot2}",
-    "pretty": "Skipped '\\CRANpkg{ggplot2}' at line 5 column 18",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 433,
-    "column": 441,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 437,
-    "column": 282,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 437,
-    "column": 282,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 441,
-    "column": 20,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 441,
-    "column": 20,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 640,
-    "column": 170,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 640,
-    "column": 170,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{casebase}",
-    "pretty": "Skipped '\\CRANpkg{casebase}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 640,
-    "column": 347,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{casebase}",
-    "pretty": "Skipped '\\CRANpkg{casebase}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 640,
-    "column": 347,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{flexsurv}",
-    "pretty": "Skipped '\\CRANpkg{flexsurv}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 640,
-    "column": 573,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{flexsurv}",
-    "pretty": "Skipped '\\CRANpkg{flexsurv}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 640,
-    "column": 573,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{bshazard}",
-    "pretty": "Skipped '\\CRANpkg{bshazard}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 641,
-    "column": 23,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{bshazard}",
-    "pretty": "Skipped '\\CRANpkg{bshazard}' at line 5 column 19",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 641,
-    "column": 23,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{muhaz}",
-    "pretty": "Skipped '\\CRANpkg{muhaz}' at line 5 column 16",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 641,
-    "column": 117,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{muhaz}",
-    "pretty": "Skipped '\\CRANpkg{muhaz}' at line 5 column 16",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 641,
-    "column": 117,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{rstpm2}",
-    "pretty": "Skipped '\\CRANpkg{rstpm2}' at line 5 column 17",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 641,
-    "column": 282,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{rstpm2}",
-    "pretty": "Skipped '\\CRANpkg{rstpm2}' at line 5 column 17",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 641,
-    "column": 282,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 643,
-    "column": 123,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 643,
-    "column": 123,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{rust}",
-    "pretty": "Skipped '\\CRANpkg{rust}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 644,
-    "column": 657,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{rust}",
-    "pretty": "Skipped '\\CRANpkg{rust}' at line 5 column 15",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 644,
-    "column": 657,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{fda}",
-    "pretty": "Skipped '\\CRANpkg{fda}' at line 5 column 14",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 644,
-    "column": 924,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{fda}",
-    "pretty": "Skipped '\\CRANpkg{fda}' at line 5 column 14",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 644,
-    "column": 924,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 804,
-    "column": 65,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 804,
-    "column": 65,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 804,
-    "column": 212,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{longevity}",
-    "pretty": "Skipped '\\CRANpkg{longevity}' at line 5 column 20",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 804,
-    "column": 212,
-    "table": "latex"
-   }
-  ],
+  "log": [],
   "markdown": {
    "Relationship between parametric models showing nested relations. Dashed arrows represent restrictions that lead to nonregular asymptotic null distribution for comparison of nested models. Comparisons between models with Makeham components and exponential are not permitted by the software because of nonidentifiability issues.": [
     {

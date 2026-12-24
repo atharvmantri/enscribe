@@ -25,11 +25,11 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync,
 import { tmpdir } from 'node:os';
 import { run } from '../src/cli.js';
 import { runPandoc, pandocVersion, pandocNodes, PandocError } from '../src/pandoc-import.js';
-import { RESTATED, restateLatex, latexSourceFacts, readInFiles, droppedNoteWords } from '../src/latex-source.js';
+import { RESTATED, restateLatex, restatedFiles, latexSourceFacts, readInFiles, droppedNoteWords, usesOf, usesOfFile } from '../src/latex-source.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
-const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...RESTATED.rows.map((name) => `${name} among rows`), ...RESTATED.addresses, ...RESTATED.signs.map((name) => `${name} between two signs`)];
+const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...RESTATED.rows.map((name) => `${name} among rows`), ...RESTATED.addresses, ...RESTATED.signs.map((name) => `${name} between two signs`), ...Object.keys(RESTATED.bold)];
 
 const lines = (text) => text.split('\n').length;
 const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -99,6 +99,8 @@ const PROBES = {
       [[...OTTERS.slice(0, 4), 'http://a.b/c | 9 | 4', '1 | 12 | http://a.b/%20d']]],
   ]])),
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
+  // bm's bold in the text, outside mathematics: Pandoc leaves it out with all it holds (#908).
+  bm: [['A \\bm{cup} here.\n', [['words', 'A cup here.']]], ['A \\bm{bold cup} and \\bm{tea}.\n', [['words', 'A bold cup and tea.']]]],
   // A heading across the columns, and a number a row begins with, after the space or the dashed rule.
   addlinespace: ['\\addlinespace', '\\addlinespace[4pt]'].map(panel),
   hdashline: ['\\hdashline', '\\hdashline[1pt/2pt]'].map(panel),
@@ -161,6 +163,10 @@ export function run_tests() {
       // A web address between two signs: in braces, in the text and in a table; in a table its `%` and `&` escaped too.
       ['see \\url|http://a.b/c| and \\nolinkurl +a b+, \\url\n!a%20b!', 'see \\url{http://a.b/c} and \\nolinkurl {a b}, \\url\n{a%20b}'],
       ['\\begin{tabular}{l}\n\\url|a%b&c| & \\nolinkurl!x%y! \\\\\n\\end{tabular}', '\\begin{tabular}{l}\n\\url{a\\%b\\&c} & \\nolinkurl{x\\%y} \\\\\n\\end{tabular}'],
+      // bm's bold in the text: what it holds in bold, each piece of mathematics in it bold as mathematics (#908).
+      ['\\bm{$r\\in\\{25,26\\}$}', '\\textbf{$\\bm{r\\in\\{25,26\\}}$}'],
+      ['a \\bm{cup $x$ and \\(y\\)} b', 'a \\textbf{cup $\\bm{x}$ and \\(\\bm{y}\\)} b'],
+      ['a \\bm {two\nlines} b', 'a \\textbf {two\nlines} b'],
       // A short rule: a rule.
       ['\\begin{tabular}{l}a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline  \\hline \nb\\end{tabular}'],
       ['\\begin{tabular}{l}a \\\\ \\cmidrule %\n (lr) {1-2} b\\end{tabular}', '\\begin{tabular}{l}a \\\\ %\n\\hline  b\\end{tabular}'],
@@ -214,6 +220,8 @@ export function run_tests() {
       '\\begin{table}x\\end{table}', '\\begin{figure*}x\\end{figure*}',
       // A rule outside a table, where LaTeX itself stops.
       'a \\addlinespace b', 'a \\hdashline[1pt/1pt] b', 'a \\cline{1-2} b',
+      // bm's bold inside mathematics, which Pandoc keeps and the page's mathematics reads; and one not all there.
+      '$\\bm{\\beta} = 1$', '\\[ \\bm{x} \\]', '\\begin{equation}\\bm{x}\\end{equation}', '\\(\\bm{x}\\)', 'a \\bm b', 'a \\bm',
     ];
     for (const text of alone) assert.deepEqual(restateLatex(`${text}\n`), { text: `${text}\n`, entries: [] }, text);
     // A wide table whose file holds no table Pandoc reads: its caption would go without a word.
@@ -223,6 +231,11 @@ export function run_tests() {
     // The preamble holds settings and the author's own commands.
     const own = '\\documentclass{article}\n\\newcommand{\\wide}[1]{\\resizebox{\\textwidth}{!}{#1}}\n\\begin{document}\n\\wide{x}\n\\end{document}\n';
     assert.equal(restateLatex(own).text, own, 'a command of the author\'s own, in the preamble');
+    // A document that defines \bm itself: Pandoc reads the author's definition, so it is left as it stands.
+    for (const def of ['\\newcommand{\\bm}[1]{\\mathbf{#1}}', '\\renewcommand\\bm[1]{\\textbf{#1}}', '\\def\\bm#1{\\textbf{#1}}', '\\let\\bm\\boldsymbol', '\\DeclareRobustCommand{\\bm}[1]{#1}']) {
+      const doc = `\\documentclass{article}\n${def}\n\\begin{document}\nA \\bm{cup} here.\n\\end{document}\n`;
+      assert.equal(restateLatex(doc).text, doc, `\\bm the document defines itself: ${def}`);
+    }
     // But for an \input with no braces, which Pandoc does not read there; and in a file that the preamble reads in.
     assert.equal(restateLatex(`\\input defs\n${own}`).text, `\\input{defs}\n${own}`, 'an \\input in the preamble');
     assert.equal(restateLatex('\\input more\n\\newcommand{\\x}{\\cline{1-2}}\n', [], 'preamble').text, '\\input{more}\n\\newcommand{\\x}{\\cline{1-2}}\n', 'a file of the preamble');
@@ -273,6 +286,39 @@ export function run_tests() {
   check('each form restated is an entry, named as the author wrote it, at its line; a short rule is none', false, () => {
     const { entries } = restateLatex(documentOf('\\begin{table*}\n\\resizebox{1cm}{!}{\\begin{tabular}{l}x\\end{tabular}}\n\\cline{1-2}\n\\end{table*}\n\\begin{longtable}{l}\nH\\\\\n\\endhead\nF\\\\\n\\endfoot\n1\\\\\n\\end{longtable}\n'));
     assert.deepEqual(entries, [{ type: 'Restated', name: '\\begin{table*}', line: 4 }, { type: 'Restated', name: '\\resizebox', line: 5 }, { type: 'Restated', name: '\\begin{longtable}', line: 8 }]);
+  });
+
+  // The review of latex-known-commands (#908): bm's bold restated is no entry, since its bold is kept; where it is left as
+  // it stands: a definition's body, `\ensuremath`, a definition in the main file or another file, or one that names
+  // `\bm` with more after it (`\bm@saved`, another command).
+  check('bm\'s bold: no entry; left alone in a definition, in \\ensuremath, and where the source defines it, in any of its files', false, () => {
+    assert.deepEqual(restateLatex(documentOf('A \\bm{cup} here.\n')).entries, [], 'its bold is kept: nothing to say');
+    for (const body of ['\\newcommand{\\bbeta}{\\bm{\\beta}}', '\\def\\bvec#1{\\bm{#1}}', 'A \\ensuremath{\\bm{x}} here.', '\\NewDocumentCommand{\\bx}{m}{\\bm{#1}}']) {
+      assert.equal(restateLatex(documentOf(`${body}\n`)).text, documentOf(`${body}\n`), `in a definition or \\ensuremath: ${body}`);
+    }
+    for (const def of ['\\NewDocumentCommand{\\bm}{m}{\\boldsymbol{#1}}', '\\xdef\\bm{x}', '\\providecommand*{\\bm}[1]{#1}']) {
+      const doc = `\\documentclass{article}\n${def}\n\\begin{document}\nA \\bm{cup} here.\n\\end{document}\n`;
+      assert.equal(restateLatex(doc).text, doc, `the source defines \\bm: ${def}`);
+    }
+    const saved = '\\documentclass{article}\n\\let\\bm@saved\\bm\n\\begin{document}\nA \\bm{cup} here.\n\\end{document}\n';
+    assert.notEqual(restateLatex(saved).text, saved, '`\\let\\bm@saved\\bm` defines another command');
+    inFolder({ 'main.tex': '\\documentclass{article}\n\\newcommand{\\bm}[1]{\\boldsymbol{#1}}\n\\begin{document}\n\\input{body}\n\\end{document}\n', 'body.tex': 'The \\bm{x} vector.\n' }, (dir) => {
+      const { readIn } = restatedFiles(join(dir, 'main.tex'));
+      assert.deepEqual(readIn, [], 'a file read in, where the main file defines \\bm: no copy');
+    });
+  });
+
+  check('what a source uses: each package, by its file, a comment and a commented line left out; the class; a file read in', false, () => {
+    const uses = (text, files = []) => [...usesOf(text, files)].sort();
+    assert.deepEqual(uses('\\documentclass[a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage{RJournal, amsmath}\n% \\usepackage{nope}\n\\RequirePackage{url}\n'),
+      ['RJournal.sty', 'amsmath.sty', 'article.cls', 'inputenc.sty', 'url.sty']);
+    assert.deepEqual(uses('\\usepackage{amsmath, % maths\n RJournal}\n'), ['RJournal.sty', 'amsmath.sty'], 'a comment among the names');
+    assert.deepEqual(uses('\\usepackage\n  [opt]\n  {RJournal}\n'), ['RJournal.sty'], 'options and line breaks');
+    assert.deepEqual(uses('\\documentclass{article}\n\\input{preamble}\n', [{ name: 'preamble.tex', text: '\\usepackage{RJournal}\n' }]), ['RJournal.sty', 'article.cls'], 'a file read in');
+    assert.deepEqual(uses('\\begin{verbatim}\n\\usepackage{RJournal}\n\\end{verbatim}\n'), [], 'literal text');
+    inFolder({ 'paper.tex': '\\documentclass{article}\n\\input{pre}\n', 'pre.tex': '\\usepackage{RJournal}\n' }, (dir) => {
+      assert.deepEqual([...usesOfFile(join(dir, 'paper.tex'))].sort(), ['RJournal.sty', 'article.cls'], 'a file on disk, with what it reads in');
+    });
   });
 
   check('a LaTeX file with none of the forms goes to Pandoc the same to the byte', false, () => {

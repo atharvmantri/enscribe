@@ -21,6 +21,7 @@ import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
 import { run_tests as runQuartoBlocksTests } from './quarto-blocks.test.js';
 import { run_tests as runQuartoProjectTests } from './quarto-project.test.js';
 import { run_tests as runPdfPicturesTests } from './pdf-pictures.test.js';
+import { run_tests as runLatexPackageCommandsTests } from './latex-package-commands.test.js';
 import { run_tests as runCellOptionsTests } from './cell-options.test.js';
 import { run_tests as runNumberingImportTests } from './numbering-import.test.js';
 import { run_tests as runMarkdownCaptionsTests } from './markdown-captions.test.js';
@@ -111,6 +112,7 @@ try {
   runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
   runQuartoProjectTests(); // #906: a Quarto document takes its project's metadata, as Quarto merges it
   await runPdfPicturesTests(); // #907: a picture in PDF is shown from the SVG a build makes of it (Tier 2: the mark)
+  runLatexPackageCommandsTests(); // #908: a package's commands that print words, where the document uses the package
   runCellOptionsTests(); // #740: a cell labelled by its own options
   runNumberingImportTests(); // #836: no import loses a number its source showed
   runMarkdownCaptionsTests(); // #828: Markdown written in an attribute, read as Quarto reads it

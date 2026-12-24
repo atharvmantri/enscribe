@@ -20,6 +20,10 @@
 // each of them, "included-sha256" (keyed by its path from the source's folder, as the reader names it),
 // so that an edit to an included file makes the tree of the file that includes it stale too.
 //
+// A document of a Quarto project whose files give it metadata (#906) also records the hash of the text the
+// import gives the reader for the project, "project-sha256" (#943), so that the tree is stale whenever the
+// import would give the reader other metadata, as "restated-sha256" does for a LaTeX file.
+//
 // The tree is made by the importer's own runPandoc, so it is what `enscribe import` gets.
 //
 //   node packages/cli/test/make-pandoc-trees.mjs <source>... [--from <reader>]
@@ -56,12 +60,12 @@ import { wordFile } from './word-file.js';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, readsQuarto, quartoProject, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, projectOfRead, projectMetadataText, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces, sourceUses, piecesUses } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
-import { restatedFiles, restateLatex } from '../src/latex-source.js';
+import { restatedFiles, restateLatex, usesOf } from '../src/latex-source.js';
 
 // The version of the Pandoc on this machine (`3.10`), or null when there is none: read by the
 // importer's one call to Pandoc (#538), and passed on to the guard.
@@ -120,27 +124,30 @@ const filterFields = (from) => {
  * reader, which reads them, is the record's `reader-sha256`). Null where the call read neither. A tree with LaTeX pieces
  * alone hashes as it did before the Markdown texts were read.
  */
-export function piecesSha256(from, tree) {
+export function piecesSha256(from, tree, table = null) {
   const parts = [];
-  if (readerName(from) !== 'latex' && holdsLatexPieces(tree)) parts.push(`${readFileSync(PIECES_FILTER, 'utf8')}\n${macroFileText('latex')}`);
+  // The pieces are read with the LaTeX table's lines that the file's output formats and its header use (piecesUses; #908).
+  if (readerName(from) !== 'latex' && holdsLatexPieces(tree)) parts.push(`${readFileSync(PIECES_FILTER, 'utf8')}\n${macroFileText('latex', piecesUses(tree?.meta, table))}`);
   if (tree?.markdown !== undefined) parts.push(`${readFileSync(MARKDOWN_FILTER, 'utf8')}\n${JSON.stringify(MARKDOWN_TEXTS)}`);
   return parts.length ? textSha256(parts.join('\n')) : null;
 }
-const piecesField = (from, tree) => {
-  const hash = piecesSha256(from, tree);
+const piecesField = (from, tree, table) => {
+  const hash = piecesSha256(from, tree, table);
   return hash ? { 'pieces-sha256': hash } : {};
 };
 
-/** The hash of a table's macro file ("The macro file"), or null for a table with none. */
-export function macrosSha256(table) {
-  const text = macroFileText(table);
+/** The hash of a table's macro file ("The macro file") for a document that uses `uses` (condition 3), or null for none. */
+export function macrosSha256(table, uses = new Set()) {
+  const text = macroFileText(table, uses);
   return text ? textSha256(text) : null;
 }
 /** The record's field for the macro file's hash, where the table that reads the tree has one. */
-const macrosField = (table) => {
-  const hash = macrosSha256(table);
+const macrosField = (table, uses) => {
+  const hash = macrosSha256(table, uses);
   return hash ? { 'macros-sha256': hash } : {};
 };
+/** What a text read with `reader` uses, whose lines of the macro file it is read with (#908): a LaTeX text's packages and class. */
+export const textUses = (reader, text) => (readerName(reader) === 'latex' ? usesOf(text) : new Set());
 
 /** The hash of the copies Pandoc is given in place of a LaTeX file and what it reads in ("Restated forms"), or null with none. */
 const copiesSha256 = ({ main, readIn }) => (main || readIn.length ? textSha256([main?.text ?? '', ...readIn.flatMap((f) => [f.name, f.text])].join('\n')) : null);
@@ -153,6 +160,17 @@ export function restatedTextSha256(from, text) {
 }
 /** The record's field for it, where there is one. */
 const restatedField = (hash) => (hash ? { 'restated-sha256': hash } : {});
+
+/**
+ * The hash of the text the import gives the reader for the Quarto project of `source`, read with `from` (#943; interchange.md,
+ * "A project's metadata"); null where the reader is given none. It asks the importer's own two functions, as runPandoc does.
+ */
+export function projectSha256(from, source) {
+  const text = projectMetadataText(projectOfRead(source, from));
+  return text === null ? null : textSha256(text);
+}
+/** The record's field for it, where there is one. */
+const projectField = (hash) => (hash ? { 'project-sha256': hash } : {});
 
 /** A file `enscribe import` reads: one whose format the importer can tell from its name. */
 export function isPandocSource(name) {
@@ -168,8 +186,8 @@ export function changedIncludes(source, stored) {
 }
 
 /**
- * Why a stored tree is not the one its source, the files it pastes in, its reader, the filters and the table make today,
- * or null. The read-back guard asks it of every stored tree, and the real papers' check (scripts/gen-samples.mjs) of
+ * Why a stored tree is not the one its source, the files it pastes in, its Quarto project's metadata, its reader, the
+ * filters and the table make today, or null. The read-back guard asks it of every stored tree, and the real papers' check (scripts/gen-samples.mjs) of
  * each paper's. Whether this machine's Pandoc gives the same tree is asked apart, where the Pandoc that made it is here.
  */
 export function staleBecause(source, stored) {
@@ -177,17 +195,15 @@ export function staleBecause(source, stored) {
   if (sourceSha256(source) !== stored['source-sha256']) return 'the source changed after its tree was made';
   const changed = changedIncludes(source, stored);
   if (changed.length > 0) return `a file it includes changed after its tree was made (${changed.join(', ')})`;
-  // A file of its Quarto project that its record does not name: one added since, merged into its metadata now (#906).
-  const added = projectFilesOf(source, stored.from).filter((p) => !Object.hasOwn(stored['included-sha256'] ?? {}, p));
-  if (added.length > 0) return `a file of its Quarto project was added after its tree was made (${added.join(', ')})`;
+  if ((stored['project-sha256'] ?? null) !== projectSha256(stored.from, source)) return 'its tree was made with other metadata of its Quarto project than the import gives the reader now, or before its record held it';
   if (isPandocSource(source) && detectFormat(source) !== stored.from) return `its tree was read with -f ${stored.from}, and import reads it with -f ${detectFormat(source)}`;
   if ((stored['reader-sha256'] ?? null) !== readerSha256(stored.from)) return `its tree was made by another version of the reader ${stored.from}`;
   // The pictures a file holds inside are named in its record by the filter that wrote them out (#677).
   if ((stored['media-filter-sha256'] ?? null) !== mediaFilterSha256(stored.from)) return 'its pictures were written out by another version of the filter, or before it';
   if ((stored['left-out-filter-sha256'] ?? null) !== leftOutFilterSha256(stored.from)) return 'what Pandoc leaves out of it was said by another version of the filter, or before it';
-  if ((stored['pieces-sha256'] ?? null) !== piecesSha256(stored.from, stored.tree)) return 'the LaTeX or the attributes\' Markdown written in it was read by another version of the filters or the macro file, or not read';
+  if ((stored['pieces-sha256'] ?? null) !== piecesSha256(stored.from, stored.tree, treeTable(source, stored.from))) return 'the LaTeX or the attributes\' Markdown written in it was read by another version of the filters or the macro file, or not read';
   if (!Array.isArray(stored.tree?.log)) return 'its tree was made before Pandoc\'s log was kept beside it';
-  if ((stored['macros-sha256'] ?? null) !== macrosSha256(treeTable(source, stored.from))) return 'its tree was read with another macro file than its table\'s';
+  if ((stored['macros-sha256'] ?? null) !== macrosSha256(treeTable(source, stored.from), sourceUses(source, stored.from))) return 'its tree was read with another macro file than its table\'s';
   if ((stored['restated-sha256'] ?? null) !== restatedSha256(stored.from, source)) return 'its tree was made of other restated forms than the importer gives Pandoc now';
   return null;
 }
@@ -222,27 +238,19 @@ export function makeTree(source, from) {
     'pandoc': pandocVersion(),
     'from': from,
     ...readerField(from),
-    ...macrosField(table),
+    ...macrosField(table, sourceUses(source, from)),
     ...restatedField(restatedSha256(from, source)),
+    ...projectField(projectSha256(from, source)),
     'source-sha256': sourceSha256(source),
-    ...includedField(source, [...pasted, ...projectFilesOf(source, from).filter((p) => !pasted.includes(p))]),
+    ...includedField(source, pasted),
     ...filterFields(from),
-    ...piecesField(from, tree),
+    ...piecesField(from, tree, table),
     ...(media.length ? { 'media': heldPictureNames(media) } : {}),
     'tree': tree,
   };
 }
 
-/**
- * The files of a Quarto document's project merged into its metadata (#906; interchange.md, "A project's metadata"), each
- * by its path from the document's folder, as a pasted file is named; none for a document read otherwise.
- */
-function projectFilesOf(source, from) {
-  if (!readsQuarto(from)) return [];
-  return (quartoProject(source)?.files ?? []).map((f) => relative(dirname(resolve(source)), f).split('\\').join('/'));
-}
-
-/** The record's field for the hashes of the files pasted into `source`, and of its project's files merged into it, where there are any. */
+/** The record's field for the hashes of the files pasted into `source`, where there are any. */
 function includedField(source, pasted) {
   // A path from the source's folder; a child's that starts with `/` as it stands ("Child documents").
   return pasted.length === 0 ? {} : { 'included-sha256': Object.fromEntries(pasted.map((p) => [p, sourceSha256(resolve(dirname(resolve(source)), p))])) };
@@ -342,7 +350,7 @@ export function makeTextTree(text, reader, table = 'pandoc') {
     writeFileSync(file, readsWord(reader) ? wordFile(text) : text);
     const tree = runPandoc(file, reader, { table });
     delete tree.media;
-    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table), ...restatedField(restatedTextSha256(reader, text)), 'source-sha256': textSha256(text), ...filterFields(reader), ...piecesField(reader, tree), 'tree': tree };
+    return { 'pandoc': pandocVersion(), 'from': reader, ...readerField(reader), ...macrosField(table, textUses(reader, text)), ...restatedField(restatedTextSha256(reader, text)), 'source-sha256': textSha256(text), ...filterFields(reader), ...piecesField(reader, tree, table), 'tree': tree };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -477,7 +485,7 @@ export function makeExportTrip(table, tree) {
     const reader = detectFormat(file);
     const table = tableFor(file);
     const read = runPandoc(file, reader, { table, onMessage: () => {} });
-    return { 'pandoc': pandocVersion(), 'tree-sha256': exportTreeSha256(tree), 'from': reader, ...readerField(reader), ...macrosField(table), ...restatedField(restatedTextSha256(reader, written)), 'written': written, 'tree': read, ...piecesField(reader, read) };
+    return { 'pandoc': pandocVersion(), 'tree-sha256': exportTreeSha256(tree), 'from': reader, ...readerField(reader), ...macrosField(table, textUses(reader, written)), ...restatedField(restatedTextSha256(reader, written)), 'written': written, 'tree': read, ...piecesField(reader, read, table) };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

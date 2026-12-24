@@ -1480,10 +1480,15 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-kbd> | maps | degrades | degrades | not measured yet |
 | <xref @sec:sh-s> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-samp> | maps | degrades | degrades | not measured yet |
+| <xref @sec:sh-strong> | maps | maps | degrades | not measured yet |
 | <xref @sec:sh-sub> | maps | maps | maps | not measured yet |
 | <xref @sec:sh-sup> | maps | maps | maps | not measured yet |
+| <xref @sec:sh-term> | maps | degrades | degrades | not measured yet |
 | <xref @sec:sh-u> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
+| <xref @sec:sh-var> | maps | degrades | degrades | not measured yet |
 | <xref @sec:sh-note> | maps | maps; of its 6 cases, 3 degrade | maps; of its 6 cases, 3 degrade | not measured yet |
 | <xref @sec:sh-a> | maps; of its 7 cases, 5 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 3 degrade | not measured yet |
 | <xref @sec:sh-bibliography> | maps; of its 10 cases, 6 degrade | maps; of its 5 cases, 2 degrade | maps; of its 5 cases, 2 degrade | not measured yet |
@@ -1505,7 +1510,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 | <xref @sec:sh-code> | maps | maps | maps | not measured yet |
 | <xref @sec:sh-code-block> | maps; of its 2 cases, 1 degrades | maps | maps; of its 3 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/837" \| #837>) | not measured yet |
 | <xref @sec:sh-display-math> | maps; of its 13 cases, 5 degrade | maps | maps; of its 4 cases, 1 degrades | not measured yet |
-| <xref @sec:sh-inline-code> | maps; of its 2 cases, 1 degrades | maps | maps | not measured yet |
+| <xref @sec:sh-inline-code> | maps; of its 6 cases, 1 degrades | maps | maps | not measured yet |
 | <xref @sec:sh-inline-math> | maps | maps | maps | not measured yet |
 | <xref @sec:sh-library> | maps; of its 3 cases, 1 degrades | maps; of its 2 cases, 1 degrades | maps | not measured yet |
 | <xref @sec:sh-abstract> | maps | maps; of its 4 cases, 3 degrade | degrades | not measured yet |
@@ -1755,14 +1760,14 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Div.proposition` |  | `proposition[id][name]` |
 | `Div.example` |  | `example[id][name]` |
 | `Div.remark` |  | `remark[id][name]` |
-| `Div.theorem` | starred, which LaTeX does not number (`\begin{theorem*}`) | `theorem[numbered=false]` |
-| `Div.lemma` | starred, which LaTeX does not number (`\begin{lemma*}`) | `lemma[numbered=false]` |
-| `Div.corollary` | starred, which LaTeX does not number (`\begin{corollary*}`) | `corollary[numbered=false]` |
-| `Div.proposition` | starred, which LaTeX does not number (`\begin{proposition*}`) | `proposition[numbered=false]` |
-| `Div.definition` | starred, which LaTeX does not number (`\begin{definition*}`) | `definition[numbered=false]` |
-| `Div.example` | starred, which LaTeX does not number (`\begin{example*}`) | `example[numbered=false]` |
+| `Div.theorem` | starred, which LaTeX does not number (`\begin{theorem*}`, or `theorem` declared with `\newtheorem*`) | `theorem[numbered=false]` |
+| `Div.lemma` | starred, which LaTeX does not number (`\begin{lemma*}`, or `lemma` declared with `\newtheorem*`) | `lemma[numbered=false]` |
+| `Div.corollary` | starred, which LaTeX does not number (`\begin{corollary*}`, or `corollary` declared with `\newtheorem*`) | `corollary[numbered=false]` |
+| `Div.proposition` | starred, which LaTeX does not number (`\begin{proposition*}`, or `proposition` declared with `\newtheorem*`) | `proposition[numbered=false]` |
+| `Div.definition` | starred, which LaTeX does not number (`\begin{definition*}`, or `definition` declared with `\newtheorem*`) | `definition[numbered=false]` |
+| `Div.example` | starred, which LaTeX does not number (`\begin{example*}`, or `example` declared with `\newtheorem*`) | `example[numbered=false]` |
 | `Div.remark` | not starred, which LaTeX numbers (Enscribe's remark is unnumbered unless told) | `remark[numbered=true]` |
-| `Div.remark` | starred, which LaTeX does not number (`\begin{remark*}`) | `remark[numbered=false]` |
+| `Div.remark` | starred, which LaTeX does not number (`\begin{remark*}`, or `remark` declared with `\newtheorem*`) | `remark[numbered=false]` |
 | `Div.proof` |  | `proof[name]` |
 | `SkippedContent[command=\maketitle]` |  | `title` |
 | `SkippedContent[command=\tableofcontents]` |  | `config[toc=true]` |
@@ -1771,6 +1776,25 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Span[id=enscribe:printbibliography]` |  | `bibliography` |
 | `Span[id=enscribe:bibliography]` |  | `bibliography` |
 | `Span[id=enscribe:appendix]` |  | `book-part[type=appendix]` |
+| `Span[id=enscribe:rjournal-code]` |  | `inline-code` |
+| `Span[id=enscribe:rjournal-env]` |  | `inline-code` |
+| `Span[id=enscribe:rjournal-command]` |  | `inline-code` |
+| `Span[id=enscribe:rjournal-kbd]` |  | `kbd` |
+| `Span[id=enscribe:rjournal-key]` |  | `kbd` |
+| `Span[id=enscribe:rjournal-samp]` |  | `samp` |
+| `Span[id=enscribe:rjournal-option]` |  | `kbd` |
+| `Span[id=enscribe:rjournal-var]` |  | `var` |
+| `Span[id=enscribe:rjournal-dfn]` |  | `term` |
+| `Span[id=enscribe:rjournal-strong]` |  | `strong` |
+| `Span[id=enscribe:rjournal-pkg]` |  | `b` |
+| `Span[id=enscribe:rjournal-CRANpkg]` |  | `b` |
+| `Span[id=enscribe:rjournal-cpkg]` |  | `b` |
+| `Span[id=enscribe:rjournal-BIOpkg]` |  | `b` |
+| `Span[id=enscribe:rjournal-ctv]` |  | `i` |
+| `Span[id=enscribe:rjournal-email]` |  | its words only |
+| `Span[id=enscribe:rjournal-file]` |  | `inline-code` |
+| `Span[id=enscribe:rjournal-acronym]` |  | its words only |
+| `Span[id=enscribe:rjournal-R]` |  | its words only |
 </table>
 
 <b | Comes across changed (degrades)>
