@@ -163,6 +163,9 @@ and the date. The commit log is the record of every change.
 
 ### Changed
 
+- A book with no chapters yet, built as separate pages, is built as its cover, `index.html`, and the build warns once
+  that the book has no chapters. Before, the build stopped and made nothing. A website's page that is such a book is
+  built too; before, its address showed the page that says it failed.
 - A caption of one paragraph stands on its label's line: "Figure 3. Compilation flow". Before, it stood under the
   label. "Minipage 1." and "Box 1." are bold, as "Figure 1." is.
 - In a note's list, each note's number, words and arrow back sit in one run, as in a printed footnote. A numbered list

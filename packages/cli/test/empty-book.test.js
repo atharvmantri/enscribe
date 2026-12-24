@@ -50,8 +50,9 @@ export function run_tests() {
       const r = enscribe(['build', join(site, 'index.emd'), '-o', join(dir, 'built')]);
       assert.equal(r.code, 0, `the site builds (got ${r.code}: ${r.said})`);
       assert.ok(!/failed/.test(r.said), `no page fails (got: ${r.said})`);
-      assert.ok(existsSync(join(dir, 'built', 'shelf', 'index.html')), 'the book page is at its address');
-      assert.ok(readFileSync(join(dir, 'built', 'shelf', 'index.html'), 'utf8').includes('Tea Shelf'), 'and shows the book\'s title');
+      // The page's address is made from its title: "Tea Shelf" is at tea-shelf/.
+      assert.ok(existsSync(join(dir, 'built', 'tea-shelf', 'index.html')), 'the book page is at its address');
+      assert.ok(readFileSync(join(dir, 'built', 'tea-shelf', 'index.html'), 'utf8').includes('Tea Shelf'), 'and shows the book\'s title');
       console.log('PASS: #931 — a website\'s page that is a book with no chapters is built, not shipped as a failed page');
     }
   } finally {

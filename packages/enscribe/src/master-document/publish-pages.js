@@ -41,7 +41,6 @@ import { ENSCRIBE_SITE_PLACES } from '../core/file-data-keys.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
 import { isEnscribeTag } from '../interpreter/lib/ast-helpers.js';
 import { makeTag } from '../core/tag.js';
-import { Refusal } from '../core/refusal.js';
 import {
   collectBookParts,
   assignSlugStems,
@@ -355,6 +354,14 @@ function renderIndex(parts, opts) {
  * @param {string} opts.defaultCss - default.css text, inlined into each page's shell
  * @returns {Map<string, string>} filename ('counting-elephants.html', 'index.html', …) → HTML
  */
+/** Where a message about the book as a whole stands: its `<meta>`, the line that declares it a book. The book element
+ *  that structuring makes has no place in the source, and the meta is in its front region (#931). */
+function bookDeclaration(bookEl) {
+  const inside = (n) => [...(n?.children ?? []), ...(Array.isArray(n?.content) ? n.content : [])];
+  const front = inside(bookEl).find((c) => isEnscribeTag(c, 'book-front'));
+  return inside(front).find((c) => isEnscribeTag(c, 'meta') && c.position) ?? bookEl;
+}
+
 // Exported (#300 slice 2): the static website composition builder calls this in its Phase-1 site-registry
 // pass to get a book-page's `idToUrl` (chapter `<book-part>` id → `<stem>.html`) + cross-reference `registry`
 // WITHOUT rendering, so it can tag each book anchor with the CHAPTER-PAGE it renders on. PURE (tree-only).
@@ -366,9 +373,13 @@ export function prepareBook(numbered, file, addresses) {
   bookNav.margin = isMarginBook(numbered, file);   // #467 — drives composeBookBody's --margin class + the extraCss MARGIN_CSS
   const bookTitle = bookTitleOf(bookEl);
   const parts = collectBookParts(bookEl);
-  // A book with no chapters gives separate pages nothing to cut it into: the author can add one, or build it as
-  // one page (#918). (Every caller checks first that the document is a book, so the throw above stays a fault.)
-  if (parts.length === 0) throw new Refusal('publishBookPages: the book has no chapters');
+  // A book with no chapters yet is built too (principles.md, "Structure never fails the build"; #931): its pages are
+  // its cover alone, made even when the cover is off, since there is no first chapter to open on. The run says so
+  // once, at the book. (Every caller checks first that the document is a book, so the throw above stays a fault.)
+  if (parts.length === 0) {
+    bookNav.cover = true;
+    file?.message?.('the book has no chapters yet: its pages are its cover alone', bookDeclaration(bookEl), 'book-navigation:no-chapters');
+  }
 
   computeSlugs(parts, addresses);
   tellListedAddresses(file, parts, bookNav);
