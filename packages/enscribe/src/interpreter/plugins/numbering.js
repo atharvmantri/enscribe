@@ -263,6 +263,12 @@ export function enscribeNumbering() {
       registry.assign('code', node.id || null, { numbered: false, data: {}, node });
     });
 
+    // A glossary entry with an id (#794; interpreter.md, "Glossary entry registration"): findable by its label, as a
+    // code block is, so <xref @term:otter> resolves into it (glossary-entry.md, "Cross-referencing"). Not numbered.
+    visitors.set('glossary-entry', (node) => {
+      if (node.id) registry.assign('glossary-entry', node.id, { numbered: false, data: {}, node });
+    });
+
     // Phase 4 slice 4a (2026-05-29): for books / scoped documents, use a
     // custom walker that tracks the current chapter index and section
     // index, stamping each registered entry's `data.scope` with that
