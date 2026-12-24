@@ -36,6 +36,7 @@ import { walkReplace } from '../../core/walkers/walk-replace.js';
 import { ENSCRIBE_CITATIONS, ENSCRIBE_CITING, ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
 import { parseCiteInterior, mergeKwargLocators } from '../lib/cite-items.js';
 import { extractPlainText } from '../lib/ast-helpers.js';
+import { educateProse } from '../smart-typography.js';
 
 // ─── Key extraction ───────────────────────────────────────────────────────────
 
@@ -133,7 +134,10 @@ export function citationForm(styleRaw, count) {
   return { form, authored, unknown, group };
 }
 
-export function enscribeCiteResolution() {
+export function enscribeCiteResolution({ smartTypography = true } = {}) {
+  // A citation's prefix and suffix are words of the sentence (#492): they get the page's typography, which is the
+  // pipeline's to turn off (`smartTypography: false`).
+  const prose = smartTypography === false ? (text) => text : educateProse;
   return (tree, file) => {
     const citations = file?.data?.[ENSCRIBE_CITATIONS] ?? null;
     const { cite, order } = citations ?? {};
@@ -239,12 +243,19 @@ export function enscribeCiteResolution() {
         // #409: an item with locator/prefix/suffix flows through citation-js as a full
         // citeproc citation item — the CSL style renders labels, punctuation, and order
         // (Phase 0: 0.7.22 supports this natively); a bare key is an item with its id alone. The suffix is passed
-        // as the reader returned it: it carries its own comma or leading space (#492).
+        // as the reader returned it, with the page's typography (prose): it carries its own comma or leading space (#492).
+        // The prefix and the suffix are words of the sentence: they get the page's typography, which the typography
+        // step cannot give them inside the citation's HTML (#492).
+        const prefixOf = (it) => {
+          if (!it.prefix) return {};
+          const prefix = prose(it.prefix);
+          return { prefix: prefix.endsWith(' ') ? prefix : prefix + ' ' };
+        };
         const itemProps = (it, extra = {}) => ({
           id: it.key,
           ...(it.locator ? { locator: it.locator, label: it.label || 'page' } : {}),
-          ...(it.prefix ? { prefix: it.prefix.endsWith(' ') ? it.prefix : it.prefix + ' ' } : {}),
-          ...(it.suffix ? { suffix: it.suffix } : {}),
+          ...prefixOf(it),
+          ...(it.suffix ? { suffix: prose(it.suffix) } : {}),
           ...extra,
         });
         // The citation's citeproc citations. The narrative form is two (#418), joined with one space once formatted:
@@ -255,7 +266,7 @@ export function enscribeCiteResolution() {
         const first = foundItems[0];
         const clusters = form === 'narrative'
           ? [
-            cluster([{ id: first.key, 'author-only': true, ...(first.prefix ? { prefix: first.prefix.endsWith(' ') ? first.prefix : first.prefix + ' ' } : {}) }]),
+            cluster([{ id: first.key, 'author-only': true, ...prefixOf(first) }]),
             cluster([itemProps({ ...first, prefix: '' }, { 'suppress-author': true })]),
           ]
           : [cluster(foundItems.map((it) => itemProps(it, suppress ? { 'suppress-author': true } : {})))];

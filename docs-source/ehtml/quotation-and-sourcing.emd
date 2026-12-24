@@ -340,8 +340,8 @@ The point recurs <cite @goodall2024, pp. 85, 110, 120--125>.
 
 <i | A locator value may be a list, and may hold ranges (#492 — Pandoc's
 reading): every number after the term belongs to the locator, and
-<`--`> is read as an en dash. Text after the value is the suffix,
-printed as typed.>
+<`--`> is read as an en dash. Text after the value is the suffix: it
+keeps its own comma or space, and gets the page's typography.>
 
 <# #eh-doi | <`<doi>`> #>
 

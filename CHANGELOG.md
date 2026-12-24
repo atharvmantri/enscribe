@@ -90,9 +90,23 @@ and the date. The commit log is the record of every change.
   the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
 - A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
   read. Before, the entry was fetched while the page was made.
+- `@enscribejs/enscribe` no longer exports `enscribeListStructuring`. The gate makes every list the `<list>` tag
+  holding `<li>` tags, and no step lowers it to Markdown's list any more. A script that imported it gets an error.
+- `enscribe lift` and `lower` write a list's flags as `+ordered` and `+reversed`, after its settings:
+  `<list ordered start=3>` is now written `<list start=3 +ordered>`. Before, the flags were written as bare words
+  first.
 - `--pandoc-time`, on `enscribe import` and `enscribe export`, takes a whole number of seconds from 1 to 86400, one
   day, and its message says so. Before, it took any whole number above zero: one of 16 digits or more could be read as
   another number, and one of 21 digits or more could stop the run with the line for a fault inside Enscribe.
+- In a book whose figures are numbered by chapter, every numbered element counts within its chapter and carries the
+  chapter's number: a figure, a table, an equation, a statement, a box and a minipage alike. One in an appendix carries
+  the appendix's letter: "Figure A.1". One in a chapter left out of the numbering (`-numbered`) counts on with the
+  chapter before it, and the chapters after it keep their own numbers. Before, an appendix's elements counted on with
+  the last chapter's number ("Figure 2.3"); every chapter after a `-numbered` one carried the next chapter's number
+  ("Figure 3.1" in the chapter headed 2); and a box, a remark, a proof and a minipage counted through the whole book
+  behind their chapter's number ("Box 2.2" for the first box of chapter 2). `<config counter-reset-scope=none />`
+  gives one count through the book, for every kind alike. Cross-references, the JATS export and the LaTeX export's
+  counters (`\newtheorem{remark}{Remark}[chapter]`) carry the new numbers.
 
 ### New
 
@@ -122,6 +136,8 @@ and the date. The commit log is the record of every change.
 - `enscribe build` reads a document written in HTML with Enscribe's tags (an `.html` file whose root is
   `<emd-article>` or `<emd-book>`) into the same tree as the same document written in `.emd`. In a browser,
   `enscribe.defineElements()` shows such a document as written: numbered, linked, with its notes and references.
+- A page of ordinary HTML with some of Enscribe's tags and no `<emd-article>` is read as a loose article:
+  `enscribe build` writes its built file, and in a browser the library shows its tags.
 - In a document written in HTML, a paragraph whose note holds paragraphs or a list is written `<emd-p>`, and it looks
   like a `<p>`. `enscribe build` says where a browser would cut a `<p>` short, and where an Enscribe tag has no
   closing tag.
@@ -178,7 +194,19 @@ and the date. The commit log is the record of every change.
 ### Changed
 - A list of references written between two sections (`<bibliography />`) stands there, as a section of its own at their
   level. Before, it was moved after the last section. A list written after the last section stays at the end.
+- A note's number sits against the word before it when one space or a line break stands between them: "every
+  prime.¹". Before, the page showed a space before the number ("every prime. ¹"), as did the JATS export. Two spaces
+  still show one. Citations and cross-references keep their space.
+- A heading that holds a note is listed by its title alone: in the contents, the book's chapter rail and "on this
+  page" rail, and a separate chapter page's title. Before, the note's number was glued to the title ("A heading1").
 
+- A box (`<aside>`, of any type, with or without its border) has space above and below it, as a figure has. Before,
+  the text after it touched the box.
+- A `<ul>` or an `<ol>` written in a `.emd` file gets the tip toward `<list>` in its message, as `<img>` and `<h1>`
+  get theirs: "Enscribe's tag for a list is `<list>`". Before, the message named the tag only. The element reference
+  has a page for `<list>`.
+- `<list +ordered>` is an ordered list, as `<list ordered>` is: `ordered` and `reversed` are flags. Before,
+  `<list +ordered>` gave a bulleted list.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.
@@ -345,6 +373,23 @@ and the date. The commit log is the record of every change.
 - An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
   notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
   contents, and the notes were drawn over the contents.
+- In a document written in HTML, `<emd-svg viewBox="0 0 24 24">` sets the drawing's `viewBox`. Enscribe matches an
+  attribute to a setting whatever its capitals, since a browser gives every attribute's name in lower case. Before,
+  the drawing lost its `viewBox`, and nothing said so.
+- An item of a list that holds one paragraph shows it bare, and an item that holds more shows each in `<p>`; a blank
+  line between items changes nothing. A list written with `<list>` and `<li>` and the same list written with `-` give
+  one page. Before, a blank line between items, or a nested list in an item written with `<li>`, put every item of
+  the list in `<p>`.
+- `- [ ] to do` is an item whose words are `[ ] to do`, printed as typed. Before, it drew a checkbox.
+- Words before a list's first item are kept, before the list, and the run says so. `<li | words>` in a list is an
+  item. A heading in an item is shown as an ordinary line, with a warning, and the next item stays an item. Before,
+  the words and the `<li | …>` item vanished, and the heading became a section that took in the rest of the list.
+- `<li>` outside a list is shown as it was written, and the run says it stands only in a list. Before, it was shown
+  as `<list-item | >`.
+- A list's id and classes reach its `<ul>` or `<ol>`, and the JATS export's `<list>`. Before, they were dropped.
+- `enscribe lift` and `lower` write a list that stands in a tag's words, a section's title say, as
+  `<list | <li | …>>`, which reads back as the same list. Before, they wrote a marker that the list had no source
+  form, and the list was lost.
 - On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
   wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
   sections took the wide column.
@@ -364,9 +409,30 @@ and the date. The commit log is the record of every change.
   sections took the wide column.
 - A tag closed with spaces or a tab between its `/` and its `>`, such as `<code / >`, is closed at once, as `<code />`
   is. Before, it showed a tag error, and with a tab a tag on a line of its own took in the rest of the document.
+- In a book or an article with numbered sections, a chapter or an appendix whose id has no colon, such as `#intro`, no
+  longer gets a warning that its id is a duplicate. Before, the build warned once for each such id and named its own
+  line as the first one.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- A `^{…}` or `_{…}` in a tag written with a bar, or in a heading sign's title, is read with the words around it,
+  as in a paragraph: an italic, a bold or a link around it keeps its formatting, and `<note | see <i>H_{2}O</i>>`
+  shows H₂O in italics. Before, the formatting was lost and a closing tag such as `</i>` showed as text. A shortcut
+  there now closes on its line, as in a paragraph: one whose `}` is on a later line shows an error.
+- A citation's prefix and suffix get the typography of the rest of the text: `--` shows as an en dash, `---` as an
+  em dash, `...` as an ellipsis, and a straight quote curls as it does in the text. `<cite @smith2023, p. 4, and
+  7--9 there>` shows "and 7–9 there", and `suffix=", and 'passim'"` shows ‘passim’. Before, the dashes and dots
+  showed as typed, and 'passim' showed “passim”.
+- `enscribe build` of a website fetches a library or a citation style that a page names by a web address, once for
+  all the pages that name it, and says once that it fetched it. Before, each such page showed its citations as
+  missing and said the library "needs an async render". A page built as one file (`--single-file`, or a website's
+  `--one-file` copy) holds what was fetched, so it shows its citations with no network; before, it fetched the
+  address again when it was opened. Such a build says each address it could not fetch. An editable website
+  publishes the fetched file with each page's other files.
+- A library, a citation style or a table's data named by a web address, in a run that fetches nothing (`enscribe
+  import`, `enscribe import-jats`), now says that the run does not fetch a web address, and what does: every enscribe
+  command but import and import-jats, a live page and the engine's renderAsync. Before, the run said that the source
+  "needs an async render", or, for a table, that only `enscribe render` and a live page read a web address.
 
 ## 0.5.1 — 2026-12-15
 

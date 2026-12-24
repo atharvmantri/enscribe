@@ -304,9 +304,9 @@ paper.emd
     tables and equations within each chapter (1.1), as the page does, and the export
     declares each statement's counter as the page counts it: every counter shows its
     chapter's number before its own, where the chapter has one (none before the first
-    chapter: Theorem 1), and a counter the render counts within each chapter (its
-    `SCOPED_COUNTER_TYPES`) starts again in each (`\newtheorem{theorem}{Theorem}[chapter]`,
-    Theorem 2.1), the others count on (Remark 2.3);
+    chapter: Theorem 1), and every counter starts again in each chapter, as the render
+    counts every kind (`\newtheorem{theorem}{Theorem}[chapter]`, Theorem 2.1;
+    `\newtheorem{remark}{Remark}[chapter]`, Remark 2.1);
     Quarto does so with `crossref: chapters: true`, the choice `chapter-numbers`, written as
     an entry of a map in the metadata (`crossref:chapters`). An appendix Quarto numbers on
     from the chapters (3 where the page has A) is said in one line ("An appendix" in

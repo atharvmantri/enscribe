@@ -243,17 +243,18 @@ export async function run_tests() {
   // emitted, so channels 1 + 2 are the whole of it. What is written — to standard output or
   // to -o — is the serializer's bytes, the same with and without --quiet.
   //
-  // Event 1 — a node the serializer has no case for where it stands. A list in a section's title is
+  // Event 1 — a node the serializer has no case for where it stands. A rule in a section's title is
   // one (a block where only inline content is written). (A reference-style link was the example until
   // Markdown's link syntax stopped being read: shorthand-syntax.md, "Markdown links and images are
-  // not read".)
+  // not read"; then a list, until every list became the `<list>` tag, which is written there and reads
+  // back, #484.)
   {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-rewrite-'));
     try {
-      const listTitle = join(dir, 'list-title.emd');
-      writeFileSync(listTitle, 'Alpha.\n\n<section | - one\n- two>\n', 'utf8');
+      const listTitle = join(dir, 'rule-title.emd');
+      writeFileSync(listTitle, 'Alpha.\n\n<section | ---\n>\n', 'utf8');
       // The section is written in each command's register; the marker stands in its title.
-      const MARKER = '??serializer: no source form for a "list" node??';
+      const MARKER = '??serializer: no source form for a "thematicBreak" node??';
       const WRITTEN = {
         'lift': `Alpha.\n\n<section | ${MARKER}>\n`,
         'lower': `Alpha.\n\n<# ${MARKER} #>\n`,
@@ -263,11 +264,11 @@ export async function run_tests() {
         const name = argv.join(' ');
         const { out, err } = runBothWays(argv, listTitle, dir);
         assert.equal(out, WRITTEN[name], `${name}: standard output is what the serializer writes, marker included`);
-        const named = err.indexOf('list-title.emd');
+        const named = err.indexOf('rule-title.emd');
         assert.ok(named !== -1 && named < err.indexOf('no source form'), `${name}: channel 1 names the file, ahead of its messages: ${err}`);
-        assert.ok(err.includes('no source form for a "list" node'), `${name}: channel 1 names the node type: ${err}`);
-        // The node's own position, in the file: the list in the section's words begins at 3:12 (#524).
-        assert.ok(/3:12-4:6 warning no source form for a "list" node/.test(err), `${name}: channel 1 carries the node's own position: ${err}`);
+        assert.ok(err.includes('no source form for a "thematicBreak" node'), `${name}: channel 1 names the node type: ${err}`);
+        // The node's own position, in the file: the rule in the section's words begins at 3:12 (#524).
+        assert.ok(/3:12-3:15 warning no source form for a "thematicBreak" node/.test(err), `${name}: channel 1 carries the node's own position: ${err}`);
         assert.ok(err.includes('diagnostics summary — 1 message in 1 file') && err.includes('1 × serializer:no-source-form'),
           `${name}: channel 2 counts the one message under its rule: ${err}`);
         assert.equal(invoke([...argv, CLEAN]).err, '', `${name}: a run with nothing to report is silent`);

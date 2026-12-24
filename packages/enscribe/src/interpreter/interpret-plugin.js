@@ -354,7 +354,7 @@ export function unknownTagEcho(node) {
   return { open: opener + ' | ', close: '>' };
 }
 
-function makeUnknownElement(state, node) {
+export function makeUnknownElement(state, node) {
   const echo = unknownTagEcho(node);
   if (echo.whole !== undefined) return lit(echo.whole);
   // Render re-parsed array content (so a recognized tag nested inside an
