@@ -1770,7 +1770,7 @@ are kept.
   each, and once for a file however its path is written (`a.png`, `./a.png`). A picture the
   import does not write (one inside a link, a figure's panels after its first) is not
   looked for. A path is read as written, with its %-escapes read, and without a `?` or a
-  `#` and what follows. The line is "The picture `kingfisher.png` is not there." Not
+  `#` and what follows. The line is "The picture `kingfisher.png`: file not found." Not
   looked for: a picture the import writes out (below), one given as an address (a
   scheme, as `https:` or `data:`, or `//` and a host), and one with no path. The look
   needs the source's folder, so it is made where the import is given one (`enscribe
@@ -2183,7 +2183,7 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      1.11.9 crashes there.)
   4. **A file that is not there, or cannot be read** (a folder, a file that is not UTF-8
      text): the line stays as typed, the rest of the document imports, and the run says
-     why: "include: could not load `_gone.qmd`: no such file". (Quarto stops.) A byte-order
+     why: "include: could not load `_gone.qmd`: file not found". (Quarto stops.) A byte-order
      mark at the start of a file is dropped, and a Windows line ending is read as a line
      ending, as Pandoc reads its own input.
   5. **A picture** in an included file keeps its path as written, read from the main
@@ -2242,7 +2242,7 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      (ruled 2026-12-22, reply 59: nothing vanishes without a word): a child named by R
      code, or one whose `eval` is R code ("child: the chunk names its child document by R
      code, `parts`, which is not run; the chunk is kept as typed."); a file that cannot be
-     read ("child: could not load `part.Rmd`: no such file; the chunk is kept as
+     read ("child: could not load `part.Rmd`: file not found; the chunk is kept as
      typed."); a file already in the chain, and the cap, as for an include. A chunk
      whose `eval` is false keeps its chunk with no line (2).
 
@@ -2272,15 +2272,30 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      the import reads as of the document's own (Quarto removes it too, and applies its
      options itself), and `book:`.
   3. **Merges them as Quarto does,** in that order, and then the document's own front
-     matter: a map key by key; a list joined with a list, or with a single value, which
-     joins as a list of one, without repeats, the first of two equal items kept; and any
-     other value the later one. Pandoc's `--metadata-file` would let a document's list
+     matter (`mergeConfigs` and `mergeArrayCustomizer` in Quarto's `config.ts`, Quarto
+     1.11.9): a map key by key; a list with none beside it (`false`, or an empty text,
+     which YAML's null is) stays the list; a list with any other value is the two joined,
+     a single value as a list of one, without repeats, the first of two equal items kept;
+     any other value the later one. Pandoc's `--metadata-file` would let a document's list
      replace the file's (measured, Pandoc 3.10: a document's `keywords` replaced the
-     file's), where Quarto joins the two. So the importer writes the merged files, as a
-     document of front matter alone, into the call's own folder, never into the author's;
-     Pandoc reads it with the same reader, and what that reading says is said as any
-     message of Pandoc's; and the importer merges what Pandoc gives into the document's
-     metadata itself.
+     file's), where Quarto joins the two. So the importer writes what each of the
+     project's files gives the document (steps 2 and 4), unmerged, into a file in the
+     call's own folder, never in the author's, and names it to the reader
+     (`ENSCRIBE_QUARTO_PROJECT`, empty for a document of no project), in the one call that
+     reads the document. The reader reads each as it reads the document's own front
+     matter, with the same options, and merges them and then the document's metadata, as
+     soon as it has read the document: before anything reads the metadata. The rule has
+     that one place, in the reader. So a passage shown for a value of the metadata
+     (`when-meta`; "A passage written for one output") and the second call's texts
+     ("Markdown written in an attribute") read the merged metadata, as Quarto's filters
+     read it. The file is YAML the importer wrote from YAML it had read, so Pandoc reads
+     it as it reads any front matter.
+
+     Two items are equal where Pandoc writes them the same, since the reader has Pandoc's
+     reading of each and Quarto compares the YAML. So, where Quarto keeps both, the
+     import keeps one of two author maps whose keys differ only in their order, and one
+     of `*a*` and `_a_`; and a `0` beside a list is joined to it, where Quarto, for which
+     0 is none, keeps the list.
   4. **Reads a path** (`bibliography`, `csl`) from the folder of the file that names it,
      where such a file is there, as Quarto does; any other stays as written.
 
@@ -2293,11 +2308,14 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   the Quarto table, which would, needs files beside a row's example, which the guard's
   frames do not write.
 
-  **What it does not do yet.** A passage shown only for a value of the metadata
-  (`when-meta`; "A passage written for one output") is decided by the reader on the
-  document's own metadata, before the project's is merged in: a project's `draft: true`
-  does not show a block shown when-meta `draft`. A notebook of a project (`.ipynb`, read
-  by Pandoc's own reader) takes no project metadata.
+  A project's `draft: true` shows a block shown `when-meta="draft"`, and hides one hidden
+  for it, as Quarto does (ruled 2026-12-23, reply 73; before, the reader decided the
+  passages on the document's own metadata, and the importer merged the project's in
+  afterwards, in a second call to Pandoc). A document's own `draft: false` wins over the
+  project's, as any value of the document's does.
+
+  **What it does not do yet.** A notebook of a project (`.ipynb`, read by Pandoc's own
+  reader) takes no project metadata.
 
   A stored tree (the read-back guard's) of such a document holds the hash of each file
   merged into it, as of an included file, so an edit to the project's file makes it stale,
@@ -2314,9 +2332,10 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      format holds where Quarto's web page is that format: `html` and `html:js` do, and
      every other name does not (`html5`, `revealjs`, `pdf`, `latex`, `docx`), as
      `isFormat` reads it (measured with `quarto render --to html`). A key of the metadata
-     holds where the document's metadata gives it the value `true` (a dotted key, `a.b`,
-     is a key inside a map); a key that is not there, or not `true`, does not. No profile
-     is active: an import has no project, so `when-profile` never holds and
+     holds where the document's metadata, its project's merged in ("A project's
+     metadata"), gives it the value `true` (a dotted key, `a.b`, is a key inside a map); a
+     key that is not there, or not `true`, does not. No profile is active: the import
+     reads no profile's file ("A project's metadata"), so `when-profile` never holds and
      `unless-profile` always does.
   2. **A passage the page shows** is itself without its class and its conditions, as Quarto
      keeps a span or a code block, and nothing is said of it; a block with nothing else of

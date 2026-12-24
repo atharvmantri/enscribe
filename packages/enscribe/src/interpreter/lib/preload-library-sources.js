@@ -8,6 +8,8 @@
 // [ENSCRIBE_LOADED_SOURCES]), until nothing is missing. A file that fails to load renders visibly
 // (always-renders). The sync pipeline is untouched; the async work is confined to this step.
 
+import { readFailureReason } from '../../core/read-failure.js';
+
 /**
  * Load every unique src via `loadOne`, returning a src → result map. always-
  * resolves: a load failure is captured as `{ error }` (never throws), so the
@@ -25,7 +27,8 @@ export async function preloadSources(srcs, loadOne) {
       try {
         out[src] = { content: await loadOne(src) };
       } catch (err) {
-        out[src] = { error: err?.message ?? String(err), ...(err?.status ? { status: err.status } : {}) };   // a fetch's HTTP status
+        // The reason in plain words: a fetch answered "not found" is `file not found`, as a file not on the disk is (#919).
+        out[src] = { error: readFailureReason(err) };
       }
     }),
   );

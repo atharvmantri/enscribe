@@ -384,7 +384,7 @@ export function run_tests() {
     const html = proc2.stringify(proc2.runSync(tree));
     assert.ok(html.includes('src="chapters/img.png"'), 'a child TOP-LEVEL figure src rebases child-relative');
     assert.ok(html.includes('src="chapters/deep.png"'), 'a child NESTED (inside a section) figure src rebases too — no tag/topology alternation');
-    assert.ok(/Table: Enscribe cannot find the file chapters\/data\/rows\.csv\./.test(html),
+    assert.ok(/Table: could not load chapters\/data\/rows\.csv: file not found\./.test(html),
       "a child table src rebases (the visible error names the CHILD-relative path — the file is deliberately absent)");
     assert.ok(html.includes('src="root.png"'), 'master-authored content stays master-relative (no boundary bleed)');
     console.log('PASS: #408 — universal child-relative src rebase (body-level, nested, master unaffected)');
@@ -553,9 +553,9 @@ export function run_tests() {
     const html = String(file);
     const messages = file.messages.map((m) => String(m.reason));
     const sentences = [
-      'could not load <section src=missing.emd> (resolved "ch/missing.emd"): no such file or directory',
-      'could not load <include src=gone.emd> (resolved "ch/gone.emd"): no such file or directory',
-      'could not load <chapter src=ch/absent.emd>: no such file or directory',
+      'could not load <section src=missing.emd> (resolved "ch/missing.emd"): file not found',
+      'could not load <include src=gone.emd> (resolved "ch/gone.emd"): file not found',
+      'could not load <chapter src=ch/absent.emd>: file not found',
     ];
     const pageText = html.replace(/&#x3C;/g, '<').replace(/&#x3E;/g, '>').replace(/&#x22;|[“”]/g, '"');
     for (const s of sentences) {
