@@ -396,7 +396,9 @@ Site chrome is minimal and mostly metadata:
   keyboard reader moves past a closed group to the next item, as the W3C's guidance on fly-out menus asks. A tap
   opens a list as a click does, since a touch screen has no hover. A page that stands in the bar by itself, not in
   a group, is a link, as before. The rules are the website's stylesheet (`WEBSITE_NAV_CSS`, `website-nav-asset.js`):
-  the list opens on hover with no script, as it opens on a click.
+  the list opens on hover with no script, as it opens on a click. A closed `<details>` does not draw its content
+  (the browser gives its `::details-content` `content-visibility: hidden`), so the hover shows that box as well as
+  the list. A browser without `::details-content` (before 2025) opens the list on a click only, as before.
 
 A page's content — inline body or referenced `.emd` — is an ordinary document body, the same vocabulary an
 article uses, and it **numbers as one**: each page numbers as a standalone article — top-level sections
