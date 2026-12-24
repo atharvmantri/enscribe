@@ -258,8 +258,10 @@ and the date. The commit log is the record of every change.
   quietly. Before, it ended with a page of program detail about a broken pipe.
 - In a numbered citation style, such as `vancouver`, each citation shows the number of its work in the list of
   references. The works are numbered in the order the document first cites them. Before, every citation read (1). A
-  citation in a box counts where the box stands, in the numbers and in the list; before, the box's works came first
-  in the list.
+  citation in a note counts where the note is marked, and a citation in a box counts where the box stands, in the
+  numbers and in the list; before, the box's works came first in the list. In an author-date style such as `apa`,
+  two works of one author and one year read 2020a and 2020b in the citations, as the list already shows them;
+  before, both citations read 2020.
 
 ## 0.5.1 — 2026-12-15
 

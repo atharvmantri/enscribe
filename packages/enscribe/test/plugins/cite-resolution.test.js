@@ -14,6 +14,7 @@
 import assert from 'node:assert/strict';
 import { Cite } from '../../src/interpreter/lib/citation-js.js';
 import { enscribeCiteResolution } from '../../src/interpreter/plugins/cite-resolution.js';
+import { enscribeBibliography } from '../../src/interpreter/plugins/bibliography.js';
 import { makeTag } from '../../src/core/tag.js';
 import { isEnscribeTag } from '../../src/interpreter/lib/ast-helpers.js';
 
@@ -78,6 +79,11 @@ const TEST_BIBTEX = `
 }
 `.trim();
 
+// A citation's words are written by the bibliography step, from the record the citation step makes (#763;
+// interpreter.md, "The citations' words"). So each case runs the two steps, in the pipeline's order; note placement,
+// which stands between them there, has no note to move here.
+const resolveCitations = (tree, file) => { enscribeCiteResolution()(tree, file); enscribeBibliography()(tree, file); };
+
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 export function run() {
@@ -88,7 +94,7 @@ export function run() {
     const file = makeFile(cite);
     const citeNode = makeCiteNode({ atRefs: ['Smith2020'] });
     const tree = makeArticleTree([citeNode]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const children = getParagraphChildren(tree);
     assert.equal(children.length, 1, 'one replacement node');
@@ -106,7 +112,7 @@ export function run() {
     // Parser produces atRefs: ['Jones2019', 'Smith2020'] from <cite @Jones2019, @Smith2020>.
     const citeNode = makeCiteNode({ atRefs: ['Jones2019', 'Smith2020'] });
     const tree = makeArticleTree([citeNode]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const children = getParagraphChildren(tree);
     assert.equal(children[0].tagname, '__cite-marker', 'multi-key → __cite-marker');
@@ -126,7 +132,7 @@ export function run() {
     // <cite @Smith2020 | custom text> — the custom-text form has no citation meaning.
     const citeNode = makeCiteNode({ content: 'custom text' });
     const tree = makeArticleTree([citeNode]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const children = getParagraphChildren(tree);
     assert.equal(children[0].tagname, '__cite-error', 'pipe-form content → visible marker (#409: retired)');
@@ -141,7 +147,7 @@ export function run() {
     const file = makeFile(cite);
     const citeNode = makeCiteNode({ atRefs: ['MISSING1', 'MISSING2'] });
     const tree = makeArticleTree([citeNode]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const children = getParagraphChildren(tree);
     assert.equal(children.length, 1, 'one replacement for all-missing');
@@ -158,7 +164,7 @@ export function run() {
     // Smith2020 is found; GHOST is not.
     const citeNode = makeCiteNode({ atRefs: ['Smith2020', 'GHOST'] });
     const tree = makeArticleTree([citeNode]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const children = getParagraphChildren(tree);
     assert.equal(children.length, 2, 'two nodes for partial missing');
@@ -176,7 +182,7 @@ export function run() {
     const citeA = makeCiteNode({ atRefs: ['Jones2019'] });
     const citeB = makeCiteNode({ atRefs: ['Smith2020'] });
     const tree = makeArticleTree([citeA, citeB]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const order = file.data.enscribeCitations.order;
     assert.equal(order[0], 'Jones2019', 'Jones2019 cited first');
@@ -191,7 +197,7 @@ export function run() {
     const cite1 = makeCiteNode({ atRefs: ['Smith2020'] });
     const cite2 = makeCiteNode({ atRefs: ['Smith2020'] });
     const tree = makeArticleTree([cite1, cite2]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const order = file.data.enscribeCitations.order;
     const smithCount = order.filter(k => k === 'Smith2020').length;
@@ -207,7 +213,7 @@ export function run() {
     const file = makeFile(null); // no enscribeCitations
     const citeNode = makeCiteNode({ atRefs: ['Smith2020'] });
     const tree = makeArticleTree([citeNode]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const children = getParagraphChildren(tree);
     assert.equal(children.length, 1, 'one replacement node');
@@ -221,7 +227,7 @@ export function run() {
     const file = makeFile(null);
     const citeNode = makeCiteNode({ atRefs: ['Smith2020', 'Jones2019'] });
     const tree = makeArticleTree([citeNode]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const children = getParagraphChildren(tree);
     assert.equal(children.length, 1, 'one replacement node');
@@ -240,7 +246,7 @@ export function run() {
     // <cite [@Smith2020, @Jones2019]>. Resolver must flatten and strip @.
     const citeNode = makeCiteNode({ positional: [['@Smith2020', '@Jones2019']] });
     const tree = makeArticleTree([citeNode]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
 
     const children = getParagraphChildren(tree);
     assert.equal(children.length, 1, 'bracketed-list: one replacement node');
@@ -263,7 +269,7 @@ export function run() {
     node.rawArgs = rawArgs;
     node.kwargs = kwargs;
     const tree = makeArticleTree([node]);
-    enscribeCiteResolution()(tree, file);
+    resolveCitations(tree, file);
     return getParagraphChildren(tree).map((n) => ({ tag: n.tagname, kwargs: n.kwargs }));
   };
 
@@ -346,7 +352,7 @@ export function run() {
       node.kwargs = kwargs;
       if (rawArgs) node.rawArgs = rawArgs;
       const tree = makeArticleTree([node]);
-      enscribeCiteResolution()(tree, file);
+      resolveCitations(tree, file);
       return { children: getParagraphChildren(tree), file };
     };
 

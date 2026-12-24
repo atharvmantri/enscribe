@@ -1,9 +1,13 @@
 // bibliography plugin — render the citation bibliography and inject it into
 // the document after all citations have been resolved.
 //
-// Runs after enscribeCiteResolution (so citations.order is populated) and
-// before hast conversion (the __bibliography internal node it produces is
-// rendered by the cite handler).
+// Runs after enscribeCiteResolution (so citations.order and the record of citations are written), after
+// enscribeNotePlacement (so the notes stand where the page shows them), and before hast conversion (the
+// __bibliography internal node it produces is rendered by the cite handler).
+//
+// The citations' words (#763; interpreter.md, "The citations' words"): this step formats the citations of the run's
+// record (enscribeCiting, in citing order) and makes the lists from the same record, one group for each list, so a
+// citation's number and its work's place in a list cannot disagree.
 //
 // Placement strategy (article → article-back; book → book-back):
 //   - If the author placed an explicit <bibliography> tag in the document, it
@@ -25,7 +29,8 @@
 // getCiteContent() something to look up with document.getElementById('ref-KEY').
 
 import { makeTag, makeInternalMarker } from '../../core/tag.js';
-import { ENSCRIBE_CITATIONS, ENSCRIBE_CONFIG, ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
+import { ENSCRIBE_CITATIONS, ENSCRIBE_CITING, ENSCRIBE_CONFIG, ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
+import { plugins } from '../lib/citation-js.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { isBookRegionTag } from '../lib/book-regions.js';
 import { escapeHtmlAttr } from '../../core/escape-html.js';
@@ -190,7 +195,7 @@ function findBibWithParent(root) {
 // so book-structuring keeps it in the book-part instead of routing it to back-matter —
 // see master-document.md §Citations). Distinct from the document-wide one in <book-back>.
 // Returns one { unit, parent, index } per book-part holding a <bibliography>.
-export function findChapterPlacedBibliographies(treeChildren) {
+function findChapterPlacedBibliographies(treeChildren) {
   const out = [];
   for (const unit of findBookPartUnits(treeChildren)) {
     const at = findBibWithParent(unit);
@@ -199,33 +204,13 @@ export function findChapterPlacedBibliographies(treeChildren) {
   return out;
 }
 
-// The cited keys, in first-cited order, that appear INSIDE this book-part's subtree —
-// the split_bib entry set. After cite-resolution each <cite> is a __cite-marker
-// (kwargs.keys = comma-joined keys) physically inside the chapter that cited it, so a
-// subtree DFS recovers per-chapter ownership with NO change to the cite pipeline: it reaches a
-// table's cells and a box's body, which stand on their node apart from its content. Keys
-// absent from the registry (a missing @key — its inline cite already shows the error)
-// are dropped; a per-chapter bibliography lists only resolvable references.
-function collectChapterCiteKeys(unit, cslById) {
-  const ordered = [];
-  const seen = new Set();
-  for (const marker of citeMarkersWithin(unit)) {
-    for (const raw of String(marker.kwargs?.keys ?? '').split(',')) {
-      const key = raw.trim();
-      if (key && cslById.has(key) && !seen.has(key)) { seen.add(key); ordered.push(key); }
-    }
-  }
-  return ordered;
-}
-
 /**
- * The citations' markers inside a subtree, in the document's order: also in a table's cells and a box's body, which
- * stand on their node apart from its content. The chapter's list asks it (collectChapterCiteKeys), and so does the
- * citation step, which formats a chapter's citations with that chapter's list (cite-resolution.js, #763).
+ * The citations' markers inside a subtree, as it stands now: also in a table's cells and a box's body, which stand on
+ * their node apart from its content. A chapter's group of the record is the records whose markers it holds (#763).
  * @param {object} unit
  * @returns {object[]}
  */
-export function citeMarkersWithin(unit) {
+function citeMarkersWithin(unit) {
   const out = [];
   const visitAll = (nodes) => { for (const c of nodes) visit(c); };
   const visit = (node) => {
@@ -236,6 +221,43 @@ export function citeMarkersWithin(unit) {
   };
   visit(unit);
   return out;
+}
+
+/** The works of a group of the record, in citing order, each once. */
+const worksOf = (group) => [...new Set(group.flatMap((r) => r.keys))];
+
+/**
+ * Format a group of the record with citation-js's own engine, the one its `citation` output uses, over the data
+ * `Cite#format` gives every output (cleaned): one `rebuildProcessorState` for the group, so citeproc numbers each work
+ * where the group first cites it. The records `takes` accepts take their words (the narrative form's two, joined by a
+ * space). If citeproc throws, each of them shows its error, and one message names the group's first citation.
+ */
+function formatGroup(file, { cite, style }, group, takes) {
+  const clusters = group.flatMap((r) => r.clusters).map((c, i) => ({ ...structuredClone(c), citationID: `citation-${i}` }));
+  const owner = [];
+  group.forEach((r) => r.clusters.forEach(() => owner.push(r)));
+  try {
+    const engine = plugins.config.get('@csl').engine(plugins.input.util.clean(cite.data), style, 'en-US', 'html');
+    const words = new Map(engine.rebuildProcessorState(clusters, 'html', []).map(([id, , html]) => [id, html]));
+    const said = new Map();
+    clusters.forEach((c, i) => { said.set(owner[i], [...(said.get(owner[i]) ?? []), words.get(c.citationID)]); });
+    for (const r of group) if (takes(r)) r.marker.kwargs.html = said.get(r).join(' ');
+  } catch (err) {
+    file?.message?.(`bibliography: the citations could not be formatted, so each shows its keys: ${err.message}`, group[0].marker, 'cite:format-error');
+    for (const r of group) if (takes(r)) r.marker.kwargs.html = `??cite-error: ${String(r.marker.kwargs.keys).split(',').join(', ')}??`;
+  }
+}
+
+/**
+ * Word every citation of the record (#763): each chapter that keeps a list of its own words its group; the document's
+ * group is every record, since the document's list holds every work cited, and it words the citations no chapter's
+ * group holds.
+ */
+function wordCitations(file, citations, record, chapterGroups) {
+  if (!citations || record.length === 0) return;
+  const inChapter = new Set(chapterGroups.flat());
+  if (record.some((r) => !inChapter.has(r))) formatGroup(file, citations, record, (r) => !inChapter.has(r));
+  for (const group of chapterGroups) if (group.length) formatGroup(file, citations, group, () => true);
 }
 
 // ─── Plugin ───────────────────────────────────────────────────────────────────
@@ -250,12 +272,13 @@ export function enscribeBibliography() {
     const citations = file?.data?.[ENSCRIBE_CITATIONS];
 
     // #411: a minipage sub-run never renders a bibliography — one document, one
-    // References. The seal seeds the DOCUMENT's citation index into the box (so
-    // boxed cites resolve and join the shared `order`), which would otherwise
-    // make this plugin auto-place a full document References inside every
-    // citing box. Authored <bibliography> markers in a box are removed with a
-    // warning (their home is the document); the box's cites are listed by the
-    // DOCUMENT's References via the shared order (see index.js's deferred-phase
+    // References — and words no citation: the box's citations are in the
+    // document's record, where the box stands, and the document's run words them
+    // (#763). The seal seeds the DOCUMENT's citation index into the box (so boxed
+    // cites resolve), which would otherwise make this plugin auto-place a full
+    // document References inside every citing box. Authored <bibliography> markers
+    // in a box are removed with a warning (their home is the document); the box's
+    // cites are listed by the DOCUMENT's References (see index.js's deferred-phase
     // seeding comment — the contract lives there).
     if (file?.data?.[ENSCRIBE_MINIPAGE_SUBRUN]) {
       const boxAuthorPlaced = findAuthorPlacedBibliography(tree.children);
@@ -285,6 +308,16 @@ export function enscribeBibliography() {
     const registry = { cite, style, cslById: new Map((cite?.data ?? []).map((e) => [e.id, e])) };
     const cited = citations?.order ?? [];
 
+    // The citations' words and the chapters' lists, from one record in citing order (#763). A chapter's group is the
+    // records whose markers it holds now that the notes have moved: a note the page collects at the book's end has
+    // left its chapter.
+    const record = file?.data?.[ENSCRIBE_CITING] ?? [];
+    const chapterGroups = chapterPlaced.map(({ unit }) => {
+      const held = new Set(citeMarkersWithin(unit));
+      return record.filter((r) => held.has(r.marker));
+    });
+    wordCitations(file, citations, record, chapterGroups);
+
     // The works a list holds (#155): those cited where it stands; where its author asks for every work
     // (`type=full`), the rest of the registry after them.
     const listFor = (marker, citedHere, { chapterScoped = false, authored = true } = {}) => {
@@ -305,9 +338,9 @@ export function enscribeBibliography() {
     // #190 split_bib: a <bibliography> authored inside a chapter holds that chapter's works (drawn from the one
     // merged registry, so a key cited in two chapters appears in each — see master-document.md §Citations). Each
     // is replaced in place. (Each {parent,index} is an independent array, no shift.)
-    for (const { unit, parent, index } of chapterPlaced) {
-      replaceMarker(parent, index, listFor(parent[index], collectChapterCiteKeys(unit, registry.cslById), { chapterScoped: true }));
-    }
+    chapterPlaced.forEach(({ parent, index }, i) => {
+      replaceMarker(parent, index, listFor(parent[index], worksOf(chapterGroups[i]), { chapterScoped: true }));
+    });
 
     if (authorPlaced) {
       // An explicit back-matter <bibliography> → the document's list, in place. It coexists with any
