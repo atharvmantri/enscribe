@@ -169,6 +169,20 @@ body:has(.enscribe-site) { max-width: none; margin: 0; padding: 0; }
   background: var(--enscribe-bg, #fff); box-shadow: 0 2px 8px rgba(0,0,0,0.1); z-index: 110;
 }
 .enscribe-site-dropdown[open] > .enscribe-site-dropdown-panel { display: block; }
+/* Where a pointer can hover, the list also shows while the pointer is over the name or the list, with no click
+   (master-document.md, "A group's menu"). A closed <details> does not draw its content: the browser gives its
+   ::details-content content-visibility: hidden. So the hover shows that box as well as the list. A browser without
+   ::details-content (before 2025) shows the list on a click only, as before. A touch screen has no hover: a tap
+   opens the list as a click does. */
+@media (hover: hover) and (pointer: fine) {
+  .enscribe-site-dropdown:hover::details-content { content-visibility: visible; }
+  .enscribe-site-dropdown:hover > .enscribe-site-dropdown-panel { display: block; }
+}
+/* The list stands a little below the name. This strip fills the gap, so a pointer moving down from the name into
+   the list never leaves the menu on the way. It exists only while the list shows. */
+.enscribe-site-dropdown-panel::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: calc(0.4rem + 1px);
+}
 .enscribe-site-dropdown-item {
   display: block; padding: 0.35rem 0.9rem; font-size: 0.9rem;
   color: var(--enscribe-text-muted, #57606a); text-decoration: none; white-space: nowrap;

@@ -181,6 +181,9 @@ and the date. The commit log is the record of every change.
   moved with it, as every website's do: Design is at `about/design/`, and the Authoring Guide, Writing in HTML,
   Theming and both vocabularies are under `usage/`. Before, most of those pages stood alone in the bar, at the
   site's top, and the vocabularies under `reference/`.
+- On a website, a group's list in the top bar opens when a mouse pointer is over the group's name, and stays
+  while the pointer moves down into it. A click, a tap, Enter and Escape work as before. Before, only a click or a
+  key opened the list.
 - The first line of a Markdown code fence is read like the opening of a code tag: after the language it can take an
   id, classes and settings (```` ```python #code:a ````). Before, only the language was read. Words it cannot read are
   named in the run, and the code still shows. A code block written `` <``` python | `` with its code on the next line

@@ -43,11 +43,14 @@ export async function run_tests() {
       console.log('      Human check: on a laptop, a group\'s list in the top bar shows while the pointer is over its name, and stays while the pointer moves down into it.');
       return;
     }
-    browser = await openBrowser(use.driver, use.executable);
+    // A laptop's browser, which says it has a mouse; the phone below gets a browser of its own, which does not.
+    browser = await openBrowser(use.driver, use.executable, { mouse: true });
     const url = pathToFileURL(join(dir, 'out', 'index.html')).href;
+    // Whether the list is drawn. A closed <details> keeps its content's boxes but does not draw them (its
+    // ::details-content is content-visibility: hidden), so a box alone does not say it: checkVisibility does.
     const shown = () => {
       const panel = document.querySelector('.enscribe-site-dropdown-panel');
-      return !!panel && panel.getClientRects().length > 0 && getComputedStyle(panel).visibility !== 'hidden';
+      return !!panel && panel.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true, opacityProperty: true });
     };
     const faults = [];
 
@@ -96,6 +99,8 @@ export async function run_tests() {
     }
 
     // A phone: nothing hovers; a tap opens the list.
+    await browser.close();
+    browser = await openBrowser(use.driver, use.executable);
     const q = await browser.page(false, { phone: true });
     await q.goto(url);
     if (await q.eval(shown)) faults.push('on a phone, the list shows before a tap');

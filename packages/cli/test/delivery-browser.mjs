@@ -66,8 +66,12 @@ export async function browserToUse({ detect = detectDriver, find = findChromium 
 
 // A tiny uniform page adapter over the two driver families, so the checks below are written once.
 // `keepsPages`: as a reader's browser does, keep a page as it stood for the way back (both drivers turn that off).
-export async function openBrowser(driver, executablePath, { keepsPages = false } = {}) {
-  const args = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu'];
+// `mouse` (menu-hover): the browser says it has a mouse, as a laptop's does: `(hover: hover)` and `(pointer: fine)`
+// match. Headless Chrome otherwise says it has neither, and the page's media features cannot be emulated for these
+// two; Blink's own settings can (HoverType 2 = hover, PointerType 4 = fine).
+export async function openBrowser(driver, executablePath, { keepsPages = false, mouse = false } = {}) {
+  const args = ['--no-sandbox', '--disable-setuid-sandbox', '--disable-gpu',
+    ...(mouse ? ['--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'] : [])];
   const without = keepsPages ? { ignoreDefaultArgs: ['--disable-back-forward-cache'] } : {};
   if (/playwright/.test(driver.name)) {
     const chromium = driver.mod.chromium ?? driver.mod.default?.chromium;
