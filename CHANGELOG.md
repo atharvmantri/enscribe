@@ -177,6 +177,8 @@ and the date. The commit log is the record of every change.
 
 ### Changed
 
+- After a note in the margin (`<note position=margin | …>`, or every note with `note-position=margin`), the space
+  before the next word stays: "three seasons.¹ Each count". Before, the words ran into the note's number.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.

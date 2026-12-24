@@ -79,6 +79,23 @@ function phrasingSafe(content) {
 }
 
 /**
+ * A note's copied words without the way back to the text, which ends the note's last paragraph (#816), and without the
+ * space that stands before it: that space belongs to the way back, not to the note. The copy stands in the line of
+ * text, where the space after the marker follows it; ending in a space of its own, it would take that one, since one
+ * space is kept where two meet, and leave the words after the note glued to it (sidenotes.md, "Render"; #790).
+ */
+function withoutWayBack(content) {
+  const out = content.filter((c) => !(c.type === 'element' && c.tagName === 'a' && hasClass(c, 'note-backref')));
+  const last = out[out.length - 1];
+  if (out.length < content.length && last?.type === 'text') {
+    const value = last.value.replace(/\s+$/, '');
+    if (value) out[out.length - 1] = { ...last, value };
+    else out.pop();
+  }
+  return out;
+}
+
+/**
  * Collect id → { content, li } from the bottom <note-list>. Each note's content
  * is the <li>'s children minus the trailing back-reference link (which has no
  * place in the margin copy).
@@ -99,9 +116,7 @@ function collectNotes(node, entries, all, warn) {
         // after the unwrap (a list, a code block) cannot be
         // projected without a real parser destroying the paragraph — skip relocating it
         // (its content stays in the bottom note-list) and say so, never silently.
-        // The way back ends the note's last paragraph (#816), so it is left out once the paragraphs are unwrapped.
-        const content = phrasingSafe((li.children ?? []).map(clone))
-          .filter((c) => !(c.type === 'element' && c.tagName === 'a' && hasClass(c, 'note-backref')));
+        const content = withoutWayBack(phrasingSafe((li.children ?? []).map(clone)));
         if (containsPCloser(content)) {
           warn?.(
             `note "${li.properties.id}": its body carries block content that cannot be projected ` +
