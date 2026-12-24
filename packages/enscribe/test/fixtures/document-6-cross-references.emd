@@ -9,23 +9,23 @@
 
 A numbered labeled equation:
 
-<$$ #eqn:newton | F = ma $$>
+<display-math #eqn:newton>F = ma</display-math>
 
 A numbered unlabeled equation:
 
-<$$ | E = mc^2 $$>
+<$$ E = mc^2 $$>
 
 An unnumbered labeled equation (uses -numbered boolean kwarg):
 
-<$$ #eqn:energy -numbered | H = T + V $$>
+<display-math #eqn:energy -numbered>H = T + V</display-math>
 
 An unnumbered labeled equation (uses numbered=false kwarg form):
 
-<$$ #eqn:alt-form numbered=false | x + y = z $$>
+<display-math #eqn:alt-form numbered=false>x + y = z</display-math>
 
 An unnumbered unlabeled equation:
 
-<$$ -numbered | a = b $$>
+<display-math -numbered>a = b</display-math>
 
 
 <section | References to equations>
@@ -69,7 +69,7 @@ Reference to labeled note (renders "note 1"): see <xref @note:galton>.
 
 A numbered equation with an unregistered prefix (id prefix "custom" is not in the prefix dictionary):
 
-<$$ #custom:thing | x = y $$>
+<display-math #custom:thing>x = y</display-math>
 
 Reference to an id with a colon but an unregistered prefix (renders just the number, no word): <xref @custom:thing>.
 

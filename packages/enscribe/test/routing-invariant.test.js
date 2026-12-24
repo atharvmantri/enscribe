@@ -20,7 +20,7 @@ import { COVER_STEM } from '../src/master-document/live-book.js';
 const MASTER =
   '<meta type=book title="Front-Xref Book" />\n\n' +
   'Preamble loose content, before any chapter.\n\n' +
-  '<$$ #eqn:loose | E = mc^2 $$>\n\n' +
+  '<display-math #eqn:loose>E = mc^2</display-math>\n\n' +
   '<chapter src=ch1.emd />\n<chapter src=ch2.emd />\n';
 const CHILDREN = {
   'ch1.emd': '<meta type=book-part title="First Chapter" />\n\nSee <xref @eqn:loose> and <xref @fig:x>.\n',

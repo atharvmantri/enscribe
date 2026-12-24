@@ -328,18 +328,19 @@ console.log('\nAll Slice 3 integration tests passed.')
 }
 
 {
+  // A math sign takes no settings (#482, ruled 2026-12-24): what looks like an id is part of the formula.
   const node = parseTag('<$ #myeq | x^2 $>')
   assert.equal(node.tagname, '$')
-  assert.equal(node.id, 'myeq')
-  assert.equal(node.content, ' x^2 ')
-  console.log('PASS: <$ #id | content $> with attribute')
+  assert.equal(node.id, null)
+  assert.equal(node.content, ' #myeq | x^2 ')
+  console.log('PASS: <$ #id | content $> takes no id: the whole body is the formula')
 }
 
 {
   const node = parseTag('<$$ | \\sum_{i=0}^{n} x_i $$>')
   assert.equal(node.tagname, '$$')
-  assert.equal(node.content, ' \\sum_{i=0}^{n} x_i ')
-  console.log('PASS: <$$ | content $$> bare pipe form')
+  assert.equal(node.content, ' | \\sum_{i=0}^{n} x_i ')
+  console.log('PASS: <$$ | content $$> a leading bar is part of the formula')
 }
 
 {

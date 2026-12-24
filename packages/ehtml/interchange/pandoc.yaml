@@ -3000,7 +3000,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ +numbered | \sum_{i=1}^{n} x_i = X $$>
+      <display-math +numbered>\sum_{i=1}^{n} x_i = X</display-math>
 
       Bravo.
     disposition: degrades
@@ -3013,10 +3013,10 @@ export:
   - id: display-math-environment
     from: display-math[environment]
     example: |-
-      <$$ align |
+      <display-math align>
       x^2 + y^2 &= z^2 \\
       a + b &= c
-      $$>
+      </display-math>
     disposition: degrades
     to: Math[type=DisplayMath]
     message: "A display's environment is not written: Pandoc's display math has none, so the display holds the form that prints no number of its own (`align` as `aligned`)."

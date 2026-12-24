@@ -7,7 +7,7 @@
 
 An equation with an id is numbered.
 
-<$$ #eqn:energy | E = mc^2 $$>
+<display-math #eqn:energy>E = mc^2</display-math>
 
 An equation with no id is not numbered.
 
@@ -15,7 +15,7 @@ An equation with no id is not numbered.
 
 The flag on the tag wins over the document's setting. This equation has no id, and `+numbered` numbers it.
 
-<$$ +numbered | F = ma $$>
+<display-math +numbered>F = ma</display-math>
 
 <section | Figures>
 

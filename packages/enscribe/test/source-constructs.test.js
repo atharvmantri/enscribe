@@ -49,7 +49,7 @@ export async function run() {
     ['tags with no closer, whole', '<hr>\n\n<toc>', ['<hr>', '<toc>']],
     ['a section\'s sign and its closer; its words are not marks', '<# Data, as a table #>', ['<#', '#>']],
     ['a deeper section\'s', '<## Sub ##>', ['<##', '##>']],
-    ['the signs of math, with an id; its words are math', 'E <$ a < b $> and <$$ #eqn:e | x $$>', ['<$', '$>', '<$$ #eqn:e |', '$$>']],
+    ['the signs of math; their words are math, a bar included (#482)', 'E <$ a < b $> and <$$ #eqn:e | x $$>', ['<$', '$>', '<$$', '$$>']],
     ['math by its name, with a bar: a < in it is math', 'So <inline-math | a < b> it', ['<inline-math |', '>']],
     ['a footnote\'s sign, and a tag in its words', 'A note<^ Here, <b | bold>.> end', ['<^', '<b |', '>', '>']],
     ['the shortcuts\' signs and braces', 'x^{2} and H_{2}O', ['^{', '}', '_{', '}']],

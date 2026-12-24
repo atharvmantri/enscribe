@@ -599,7 +599,7 @@ table.table-parse-error {
  * the full width and the equation is centered by KaTeX's text-align: center.
  *
  * RQ-MATH-S3: no environment has a rule of its own. Every display renders as
- * display-math whatever its environment word (#543: `<$$ align | … $$>`, and the
+ * display-math whatever its environment word (#543: `<math align>`, and the
  * shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>`), as authored
  * `<math>` does (#466), so these rules cover them all. (Numbering the rows of an
  * aligned display is #541; a display has one number.)

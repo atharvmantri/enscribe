@@ -62,7 +62,7 @@ export function run_tests() {
     'inline formatting':
       'A paragraph with **bold**, *italic*, `code`, and a <b>canonical b</b>.',
     'inline + display math':
-      'Inline $E = mc^2$ here.\n\n<$$ #eqn:g | \\int e^{-x^2} dx $$>',
+      'Inline $E = mc^2$ here.\n\n<display-math #eqn:g>\\int e^{-x^2} dx</display-math>',
     'lists and rules':
       '- one\n- two\n- three\n\n1. first\n2. second\n\n---\n\nAfter.',
     'blockquote':

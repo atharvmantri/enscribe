@@ -446,7 +446,7 @@ export function run_tests() {
     assert.ok(emd.out.includes('@article{ref-doe2020,'), '--emd → BibTeX entry in library');
     assert.ok(emd.out.includes('<bibliography>'), '--emd → bibliography placement');
     assert.ok(emd.out.includes('<$E = mc^2$>'), '--emd → inline math sigil');
-    assert.ok(emd.out.includes('<$$ #eqn:result |') || emd.out.includes('\\sum_{i=1}^{n} x_i'), '--emd → display math with id');
+    assert.ok(emd.out.includes('<display-math #eqn:result>') || emd.out.includes('\\sum_{i=1}^{n} x_i'), '--emd → display math with id');
     assert.ok(emd.out.includes('<fig #fig:fig1 src=plot.png |'), '--emd → canonical figure');
     assert.ok(emd.out.includes('<table #tab:tab1 csv'), '--emd → canonical table');
     assert.ok(emd.out.includes('<xref @fig:fig1>') && emd.out.includes('<xref @tab:tab1>'), '--emd → cross-references');

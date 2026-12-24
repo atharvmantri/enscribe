@@ -926,26 +926,24 @@ function mathEnvironmentsPassage() {
   const words = [...MATH_ENVIRONMENTS.keys()].map(code).join(', ');
   const tags = MATH_ENVIRONMENT_TAGS.map((t) => code(`<${t}>`));
   const tagList = `${tags.slice(0, -1).join(', ')} and ${tags[tags.length - 1]}`;
-  const sample = '<$$ align |\nx &= a + b \\\\\n  &= c\n$$>';
+  const sample = '<math align>\nx &= a + b \\\\\n  &= c\n</math>';
   return `<section #ag-math-environments | Environments>
 
-A display names its LaTeX environment as its leading word, and its content is that
-environment's body: the rows of \`align\` below are aligned at their equals signs and
-broken at \`\\\\\`. The long form takes the word the same way: \`<math align>\` …
-\`</math>\`. The display still has one number.
+A display names its LaTeX environment as the first word of its tag: \`<math align>\` …
+\`</math>\`. Its content is that environment's body. The rows of \`align\` below line up
+at their equals signs, and each \`\\\\\` ends a row. The display still has one number.
 
 ${exampleBlock('ag-math-environments-1', sample, null)}The words are ${words}. With no word, the display is ${code(DEFAULT_MATH_ENVIRONMENT)}.
-A starred environment is the word with ${code('-numbered')}: ${code('<$$ align* | … $$>')} is
-${code('<$$ align -numbered | … $$>')}.
+A starred environment is the word with ${code('-numbered')}: ${code('<math align*>')} is
+${code('<math align -numbered>')}.
 
 These environments keep a tag of their own, as shorthands: ${tagList}.
 ${code('<align>')} … ${code('</align>')} is ${code('<math align>')} … ${code('</math>')}, and so on.
 Any other environment is named by its word.
 
-Write an environment's rows in the sigil or the long form, which keep ${code('\\\\')} as typed.
-In the sigil, what stands before the first ${code('|')} is the display's attributes, so
-mathematics that holds a ${code('|')} of its own begins with one,
-${code('<$$ | P(A | B) = 1 $$>')}, or takes the long form.
+The sign ${code('<$$ … $$>')} takes no word. Everything between its two signs is the formula,
+so a ${code('|')} in it is part of the formula: ${code('<$$ P(A | B) = 1 $$>')}.
+To name an environment, give a label or add a class, write the tag ${code('<math>')}.
 `;
 }
 

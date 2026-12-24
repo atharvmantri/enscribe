@@ -331,36 +331,37 @@ function p(src) {
 }
 
 {
+  // A math sign takes no settings (#482, ruled 2026-12-24): what looks like an id is part of the formula.
   const n = p('<$ #myeq | x^2 $>')
   assert.equal(n.tagname, '$')
-  assert.equal(n.id, 'myeq')
-  assert.equal(n.content, ' x^2 ')
-  console.log('PASS grammar: <$ #id | content $> with attribute')
+  assert.equal(n.id, null)
+  assert.equal(n.content, ' #myeq | x^2 ')
+  console.log('PASS grammar: <$ #id | content $> takes no id: the whole body is the formula')
 }
 
 {
   const n = p('<$ .highlighted | x^2 $>')
   assert.equal(n.tagname, '$')
-  assert.deepEqual(n.classes, ['highlighted'])
+  assert.deepEqual(n.classes, [])
   assert.equal(n.id, null)
-  assert.equal(n.content, ' x^2 ')
-  console.log('PASS grammar: <$ .class | content $> class-only attribute')
+  assert.equal(n.content, ' .highlighted | x^2 ')
+  console.log('PASS grammar: <$ .class | content $> takes no class: the whole body is the formula')
 }
 
 {
   const n = p('<$$ #eqn:newton .important | F = ma $$>')
   assert.equal(n.tagname, '$$')
-  assert.equal(n.id, 'eqn:newton')
-  assert.deepEqual(n.classes, ['important'])
-  assert.equal(n.content, ' F = ma ')
-  console.log('PASS grammar: <$$ #id .class | content $$> id and class together')
+  assert.equal(n.id, null)
+  assert.deepEqual(n.classes, [])
+  assert.equal(n.content, ' #eqn:newton .important | F = ma ')
+  console.log('PASS grammar: <$$ #id .class | content $$> takes no settings: the whole body is the formula')
 }
 
 {
   const n = p('<$$ | \\sum_{i=0}^{n} x_i $$>')
   assert.equal(n.tagname, '$$')
-  assert.equal(n.content, ' \\sum_{i=0}^{n} x_i ')
-  console.log('PASS grammar: <$$ | content $$> bare pipe form')
+  assert.equal(n.content, ' | \\sum_{i=0}^{n} x_i ')
+  console.log('PASS grammar: <$$ | content $$> a leading bar is part of the formula')
 }
 
 {

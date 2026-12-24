@@ -1478,17 +1478,17 @@ ${dateXml}
   const jatsOf = (body) => enscribeToJats(proc.runSync(proc.parse(
     `<meta type=article>\n<title | Environments>\n</meta>\n\n${body}\n`)));
   const texOf = (jats) => [...jats.matchAll(/<tex-math><!\[CDATA\[([^]*?)\]\]><\/tex-math>/g)].map((m) => m[1]);
-  const al = jatsOf('<$$ #eqn:a align | x &= a \\\\ &= c $$>');
+  const al = jatsOf('<display-math #eqn:a align>x &= a \\\\ &= c</display-math>');
   check('#543 JATS: align is a numbered <disp-formula> with its id',
     al.includes('<disp-formula id="eqn:a">') && al.includes('<label>(1)</label>'));
   check('#543 JATS: align writes \\begin{aligned}', texOf(al)[0] === '\\begin{aligned}\nx &= a \\\\ &= c\n\\end{aligned}');
-  const ga = jatsOf('<$$ gather* | a \\\\ b $$>');
+  const ga = jatsOf('<display-math gather*>a \\\\ b</display-math>');
   check('#543 JATS: gather* is gathered, with no <label>',
     texOf(ga)[0] === '\\begin{gathered}\na \\\\ b\n\\end{gathered}' && !ga.includes('<label>'));
   check('#543 JATS: pmatrix writes its own name',
-    texOf(jatsOf('<$$ pmatrix | 1 & 2 $$>'))[0] === '\\begin{pmatrix}\n1 & 2\n\\end{pmatrix}');
-  check('#543 JATS: equation writes the body alone', texOf(jatsOf('<$$ equation | E = mc^2 $$>'))[0] === 'E = mc^2');
-  check('#543 JATS: a word outside the set writes the body as written', texOf(jatsOf('<$$ bogus | x = y $$>'))[0] === 'x = y');
+    texOf(jatsOf('<display-math pmatrix>1 & 2</display-math>'))[0] === '\\begin{pmatrix}\n1 & 2\n\\end{pmatrix}');
+  check('#543 JATS: equation writes the body alone', texOf(jatsOf('<display-math equation>E = mc^2</display-math>'))[0] === 'E = mc^2');
+  check('#543 JATS: a word outside the set writes the body as written', texOf(jatsOf('<display-math bogus>x = y</display-math>'))[0] === 'x = y');
 }
 
 // ─── #483: a tag that sits in a line of text, alone on a line, exports inside a paragraph ─────

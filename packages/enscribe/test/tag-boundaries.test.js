@@ -112,11 +112,13 @@ const noErrors = (html, what) => {
   // Right before the fix, and still right.
   const withId = body('<# #s:a | A \\| B #>\n\nBody.');
   assert.ok(withId.includes('id="s:a"') && withId.includes('A | B'), `id, then an escaped pipe in the title — ${withId}`);
-  const attrs = parse('N <$ #eq:x | \\|x\\| $> end.').children[0].children.find((n) => n.type === 'enscribeTag');
-  assert.equal(attrs.id, 'eq:x', 'arguments before an unescaped pipe still read');
-  assert.equal(attrs.content, ' \\|x\\| ', '… and the content after it');
+  // A math sign takes no settings (#482, ruled 2026-12-24): every bar in it, escaped or not, is the formula's.
+  const whole = parse('N <$ #eq:x | \\|x\\| $> end.').children[0].children.find((n) => n.type === 'enscribeTag');
+  assert.ok(!whole.id, 'a math sign reads no id');
+  assert.equal(whole.content, ' #eq:x | \\|x\\| ', '… its whole body is the formula');
   const word = parse('<$$ align | a = b $$>').children[0];
-  assert.deepEqual(word.positional, ['align'], 'a leading word before the separator (#543) is unchanged');
+  assert.deepEqual(word.positional, [], 'a math sign reads no environment word; the word is written in the tag (#543)');
+  assert.equal(word.content, ' align | a = b ', '… its whole body is the formula');
   const pipeContent = body('Text <aside | x \\| y> end.');
   assert.ok(pipeContent.includes('x | y'), `an escaped pipe in pipe content — ${pipeContent}`);
   // In a named tag's arguments, the escaped pipe stays in its word; the next bare `|` separates.

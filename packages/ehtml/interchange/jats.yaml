@@ -1353,7 +1353,7 @@ export:
     from: display-math
     variant: with an id and a reference
     example: |-
-      <$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
+      <display-math #eqn:model>y = \beta_0 + \beta_1 x</display-math>
 
       As shown in <xref @eqn:model>.
     disposition: choice
@@ -1366,7 +1366,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ -numbered | a = b $$>
+      <display-math -numbered>a = b</display-math>
 
       <$$ c = d $$>
 
@@ -1395,10 +1395,10 @@ export:
   - id: display-math-align
     from: display-math[environment=align]
     example: |-
-      <$$ align |
+      <display-math align>
       x^2 + y^2 &= z^2 \\
       a + b &= c
-      $$>
+      </display-math>
     disposition: choice
     choice: math
     to: disp-formula
@@ -1422,10 +1422,10 @@ export:
   - id: display-math-cases
     from: display-math[environment=cases]
     example: |-
-      <$$ cases |
+      <display-math cases>
       x^2 & \text{if } x \ge 0 \\
       -x^2 & \text{if } x < 0
-      $$>
+      </display-math>
     disposition: choice
     choice: math
     to: disp-formula
@@ -1449,10 +1449,10 @@ export:
   - id: display-math-eqnarray
     from: display-math[environment=eqnarray]
     example: |-
-      <$$ eqnarray |
+      <display-math eqnarray>
       f(x) &=& x^2 \\
       g(x) &=& 2x
-      $$>
+      </display-math>
     disposition: choice
     choice: math
     to: disp-formula
@@ -1476,10 +1476,10 @@ export:
   - id: display-math-matrix
     from: display-math[environment=matrix]
     example: |-
-      <$$ matrix |
+      <display-math matrix>
       1 & 2 \\
       3 & 4
-      $$>
+      </display-math>
     disposition: choice
     choice: math
     to: disp-formula

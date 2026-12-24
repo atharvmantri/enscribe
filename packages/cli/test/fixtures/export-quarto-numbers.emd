@@ -10,7 +10,7 @@
 
 The model is
 
-<$$ #eqn:model | y = a + b x $$>
+<display-math #eqn:model>y = a + b x</display-math>
 
 and its error, which has no id,
 
@@ -18,11 +18,11 @@ and its error, which has no id,
 
 with the fit
 
-<$$ #eqn:fit | \hat{b} = \frac{\sum x y}{\sum x^2} $$>
+<display-math #eqn:fit>\hat{b} = \frac{\sum x y}{\sum x^2}</display-math>
 
 and a bound whose id is not of the display's own prefix
 
-<$$ #eq:bound | e \le 1 $$>
+<display-math #eq:bound>e \le 1</display-math>
 
 <fig #fig:data src="@dot" | The data.>
 
