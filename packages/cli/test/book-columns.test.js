@@ -4,10 +4,13 @@
 // chapter with sections and on one without, on the book's own pages, on one page, on a website and in the live folder:
 //
 // - in a window with room for the three columns (1600 px), the text is as wide as an article's, on every page;
-// - in a narrower window (1100 px), the text narrows alike on every page;
-// - at both widths the text stands in one place, and a book with margin notes in another one of its own (its notes
+// - in narrower windows (1100 px, and 950 px, where the arrows stand at the chapter's foot), the text narrows alike on
+//   every page;
+// - at each width the text stands in one place, and a book with margin notes in another one of its own (its notes
 //   widen the right margin);
-// - no chapter arrow stands on the text or on a list, and a chapter between two others shows both arrows.
+// - in a window below the breakpoint (800 px) the page is one column, and the text is as wide as an article's again;
+// - no list stands on the text, no chapter arrow stands on the text or on a list, and a chapter between two others
+//   shows both arrows beside its text where the window is wide enough for them (984 px), and none there below.
 //
 // Skipped, by the one rule for a test with no browser (#874; delivery-browser.mjs, browserToUse).
 
@@ -49,7 +52,8 @@ const ARTICLE = `<meta type=article>\n<title | An article>\n</meta>\n\n${'Words 
 
 // The pages to look at: the cover, the first chapter (sections) and the second (none, and an arrow each side).
 const PAGES = { 'cover': null, 'chapter with sections': 'the-first-chapter', 'chapter without sections': 'the-second-chapter' };
-const WIDTHS = [1600, 1100];
+const WIDTHS = [1600, 1100, 950, 800];
+const ARROWS_BESIDE = 984;   // CHAPTER_ARROWS_CSS: from this width the arrows stand beside the text
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.emd': 'text/plain', '.svg': 'image/svg+xml' };
 const serve = async (root) => {
@@ -156,20 +160,24 @@ export async function run_tests() {
             const where = `${name}, ${page}, ${surface}, ${width} px`;
             if (!seen.text) { faults.push(`${where}: no text`); continue; }
             rows.push({ where, width, notes: inMargin(config), left: seen.text.left, wide: seen.text.right - seen.text.left });
+            for (const l of seen.lists) {
+              if (overlaps(l, seen.text)) faults.push(`${where}: a list (${Math.round(l.left)}–${Math.round(l.right)}) stands on the text (${Math.round(seen.text.left)}–${Math.round(seen.text.right)})`);
+            }
             for (const a of seen.arrows) {
               if (overlaps(a, seen.text)) faults.push(`${where}: a chapter arrow (${Math.round(a.left)}–${Math.round(a.right)}) stands on the text (${Math.round(seen.text.left)}–${Math.round(seen.text.right)})`);
               for (const l of seen.lists) {
                 if (overlaps(a, l)) faults.push(`${where}: a chapter arrow (${Math.round(a.left)}–${Math.round(a.right)}) stands on a list (${Math.round(l.left)}–${Math.round(l.right)})`);
               }
             }
-            if (stem === 'the-second-chapter' && surface !== 'one page' && seen.arrows.length !== 2) {
-              faults.push(`${where}: ${seen.arrows.length} chapter arrows beside the text, not 2`);
+            const want = width >= ARROWS_BESIDE ? 2 : 0;
+            if (stem === 'the-second-chapter' && surface !== 'one page' && seen.arrows.length !== want) {
+              faults.push(`${where}: ${seen.arrows.length} chapter arrows beside the text, not ${want}`);
             }
           }
         }
       }
-      // In a window with room, the text is as wide as an article's.
-      if (width === 1600) {
+      // In a window with room, and in one column, the text is as wide as an article's.
+      if (width === 1600 || width === 800) {
         for (const r of rows.filter((x) => x.width === width && Math.abs(x.wide - (article.right - article.left)) > 1)) {
           faults.push(`${r.where}: the text is ${Math.round(r.wide)} px wide, not ${Math.round(article.right - article.left)} px as an article's`);
         }
@@ -188,8 +196,8 @@ export async function run_tests() {
     assert.deepEqual(faults, [], `a book's text and its arrows, in every combination of its lists:\n  ${faults.join('\n  ')}`);
     console.log(`PASS: book-columns — in ${Object.keys(CONFIGS).length} combinations of a book's lists and notes, on its `
       + `cover and two chapters, on its own pages, one page, a website and the live folder (${rows.length} pages looked at), `
-      + 'the text has one width and one place at 1600 and at 1100 px, as wide as an article\'s where the window has room, '
-      + 'and no chapter arrow stands on the text or a list (Tier 2)');
+      + `the text has one width and one place at each of ${WIDTHS.join(', ')} px, as wide as an article's at 1600 and 800 px, `
+      + 'no list stands on the text, and no chapter arrow on the text or a list (Tier 2)');
   } finally {
     if (browser) await browser.close();
     if (server) server.close();

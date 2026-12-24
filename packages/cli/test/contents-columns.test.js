@@ -124,6 +124,7 @@ export async function run_tests() {
     browser = await openBrowser(use.driver, use.executable);
     const p = await browser.page(false);
     const faults = [];
+    const bookMargins = [];
     const span = (c) => (c ? `${Math.round(c.left)}–${Math.round(c.right)}` : 'nowhere');
     for (const { page, what, order, empty = 0 } of PAGES) {
       for (const width of WIDTHS) {
@@ -144,10 +145,8 @@ export async function run_tests() {
         if (before.tracks !== order.length + empty) {
           faults.push(`${where}: the grid has ${before.tracks} columns, not ${order.length + empty}`);
         }
-        // A book's two margins are as wide as each other, a list's width, with a box in them or none (#952).
-        if (before.book && before.margins[0] !== before.margins[1]) {
-          faults.push(`${where}: the margins are ${before.margins.join(' and ')} wide, not one width`);
-        }
+        // A book's margin keeps its width with a box in it or none (#952): compared across the book pages below.
+        if (before.book) bookMargins.push({ where, width, margins: before.margins });
         // Side by side: in one row of the grid, each part starts where the text starts.
         for (const name of order) {
           const [top, textTop] = [Math.round(before[name].top), Math.round(before.text.top)];
@@ -173,6 +172,15 @@ export async function run_tests() {
             faults.push(`${where}: with the parts reversed, the ${name} moves from ${span(a)} to ${span(b)}`);
           }
         }
+      }
+    }
+    // None of these books puts its notes in the margin (which widen the right one; book-columns.test.js), so each
+    // margin has one width on every book page at a window width, whether a list stands in it or not.
+    for (const width of WIDTHS) {
+      const here = bookMargins.filter((m) => m.width === width);
+      for (const side of [0, 1]) {
+        const odd = here.filter((m) => m.margins[side] !== here[0].margins[side]);
+        for (const m of odd) faults.push(`${m.where}: the ${side ? 'right' : 'left'} margin is ${m.margins[side]}, on ${here[0].where} ${here[0].margins[side]}`);
       }
     }
     assert.deepEqual(faults, [], `the columns of each layout with a contents sidebar:\n  ${faults.join('\n  ')}`);

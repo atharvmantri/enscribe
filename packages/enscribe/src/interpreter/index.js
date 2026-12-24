@@ -247,8 +247,8 @@ import { ON_THIS_PAGE_JS } from './assets/on-this-page-asset.js';
 import { SCROLL_SPY_JS } from './assets/scroll-spy-asset.js';
 // #454: the conditional book-nav CSS the single-scroll interface needs when its config asks for a
 // non-default rail — the SAME shared assets the separate-pages pageShell injects (one source,
-// book-nav-asset.js): the no-left grid when chapter-nav is off, the sub-section styling at
-// chapter-nav-depth >= 2. default.css carries only the default (rail on, depth 1) layout.
+// book-nav-asset.js): the sub-section styling at chapter-nav-depth >= 2, and the combined nav's
+// expand/collapse layer. default.css carries the book's layout, the same for every combination (#952).
 import { BOOK_NAV_DEPTH_CSS, COMBINED_NAV_CSS, COMBINED_NAV_JS } from './assets/book-nav-asset.js';
 
 export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly

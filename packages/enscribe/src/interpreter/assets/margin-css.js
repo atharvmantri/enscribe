@@ -24,6 +24,10 @@ export const MARGIN_CSS = `/* Margin column (#33) — margin notes relocated bes
 /* The relocated margin copy hides here; the bottom note-list shows instead. */
 sidenote { display: none; }
 
+/* The notes' width, said once: every column, gutter and offset below is worked out from it, and a book's right
+   margin is as wide as it (book-navigation.md, "The columns"). */
+.enscribe-layout--margin { --enscribe-margin-notes-width: 18rem; }
+
 @media (min-width: 900px) {
   /* Relax the body cap so body + margin gutter can be wider (mirrors the ToC
      layout); only when a margin layout is present. */
@@ -33,13 +37,13 @@ sidenote { display: none; }
     margin: 0 auto;
     padding: 0 var(--enscribe-content-padding);
     /* the readable body column plus a margin gutter to its right */
-    max-width: calc(var(--enscribe-content-width) + var(--enscribe-space-12) + 18rem);
+    max-width: calc(var(--enscribe-content-width) + var(--enscribe-space-12) + var(--enscribe-margin-notes-width));
   }
 
   /* The body keeps the readable measure; the gutter to its right holds the notes. */
   .enscribe-layout--margin .enscribe-body {
     max-width: var(--enscribe-content-width);
-    margin-right: calc(var(--enscribe-space-12) + 18rem);
+    margin-right: calc(var(--enscribe-space-12) + var(--enscribe-margin-notes-width));
   }
 
   /* The margin copy floats into the right gutter, near its anchor. */
@@ -47,8 +51,8 @@ sidenote { display: none; }
     display: block;
     float: right;
     clear: right;
-    width: 18rem;
-    margin-right: -18rem;
+    width: var(--enscribe-margin-notes-width);
+    margin-right: calc(-1 * var(--enscribe-margin-notes-width));
     margin-bottom: var(--enscribe-space-3);
     font-size: var(--enscribe-text-sm);
     line-height: var(--enscribe-line-height-tight);
@@ -80,16 +84,16 @@ sidenote { display: none; }
      wrapper" collision). Books now route margin through their own section below. */
   .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) {
     display: grid;
-    grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 18rem;
+    grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) var(--enscribe-margin-notes-width);
     grid-template-areas: "contents text notes";
     column-gap: var(--enscribe-space-12);
-    max-width: calc(14rem + var(--enscribe-content-width) + 18rem + 2 * var(--enscribe-space-12));
+    max-width: calc(14rem + var(--enscribe-content-width) + var(--enscribe-margin-notes-width) + 2 * var(--enscribe-space-12));
   }
   /* Contents on the right (#705; sidenotes.md, "Beside a contents sidebar"): the notes keep their place next to the
      text, and the contents move to the right edge. default.css places each part by its column's name
      (toc-and-numbering.md, "The columns"); these rules add the notes' column and order the names. */
   .enscribe-layout--toc-right.enscribe-layout--margin:not(.enscribe-layout--book) {
-    grid-template-columns: minmax(0, var(--enscribe-content-width)) 18rem 14rem;
+    grid-template-columns: minmax(0, var(--enscribe-content-width)) var(--enscribe-margin-notes-width) 14rem;
     grid-template-areas: "text notes contents";
   }
   /* In a grid with a notes' column — an article's beside its contents, or a book's right margin (below) — the
@@ -97,7 +101,7 @@ sidenote { display: none; }
      of its own and the floats cross the column gap, not the single-layout negative margin against the body. */
   .enscribe-layout--toc.enscribe-layout--margin .enscribe-body { margin-right: 0; }
   .enscribe-layout--toc.enscribe-layout--margin sidenote {
-    margin-right: calc(-1 * (18rem + var(--enscribe-space-12)));
+    margin-right: calc(-1 * (var(--enscribe-margin-notes-width) + var(--enscribe-space-12)));
   }
 
   /* ── BOOK + margin notes (book-navigation.md, "The columns"; #952) ───────────
@@ -106,6 +110,6 @@ sidenote { display: none; }
      stand in the right margin, so here, and only here, that margin is as wide as
      the notes; the text keeps its width and its place. A list in the right margin
      stays in place above the notes, which pass behind it (the stacking rule). */
-  .enscribe-layout--book.enscribe-layout--margin { --enscribe-book-margin-right: 18rem; }
+  .enscribe-layout--book.enscribe-layout--margin { --enscribe-book-margin-right: var(--enscribe-margin-notes-width); }
 }
 `;

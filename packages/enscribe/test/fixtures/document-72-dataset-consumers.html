@@ -1211,14 +1211,14 @@ body:has(.enscribe-layout--toc) {
 }
 
 /* Each part takes its column by its name, never by its place in the page's HTML: one rule places every part, and
- * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"). Below the breakpoint the
- * layout is no grid, and the names do nothing. */
+ * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"; a book's boxes below). Below the
+ * breakpoint the layout is no grid, and the names do nothing. */
 .enscribe-layout--toc > .enscribe-toc { grid-area: contents; }
 .enscribe-layout--toc > .enscribe-body { grid-area: text; }
-.enscribe-layout--toc > .enscribe-onthispage { grid-area: this-page; }
 
 /* Desktop: a two-column grid with the ToC as a sticky left sidebar; the
- * disclosure is forced open (its <summary> toggle hidden). */
+ * disclosure is forced open (its <summary> toggle hidden). A sidebar is a part of the
+ * layout itself; a book's lists stand in a box that stays in place for them (below). */
 @media (min-width: 900px) {
   .enscribe-layout--toc {
     display: grid;
@@ -1228,7 +1228,7 @@ body:has(.enscribe-layout--toc) {
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width));
   }
 
-  .enscribe-toc {
+  .enscribe-layout--toc > .enscribe-toc {
     position: sticky;
     top: var(--enscribe-space-8);
     align-self: start;
@@ -1318,12 +1318,13 @@ chapter-arrow {
 
 /* ─── Book reading interface (Slice C) ──────────────────────────────────────────
  *
- * A book + ToC renders as ONE scrolling document with chapter-navigation chrome:
- * a left chapter rail (`nav.enscribe-toc.enscribe-chapter-rail`), the reading
- * column, and a right "on this page" rail (`nav.enscribe-onthispage`). Every rule
- * here is gated on `.enscribe-layout--book`, which lib/toc.js emits ONLY for a book
- * — so an ARTICLE ToC (`.enscribe-layout--toc` without `--book`) is visually
- * untouched. Highlight hooks (`.enscribe-toc-active`) are set at runtime by
+ * A book's page has chapter-navigation chrome: the chapter rail
+ * (`nav.enscribe-toc.enscribe-chapter-rail`) and the "on this page" rail
+ * (`nav.enscribe-onthispage`), each in the box of the side the author chose
+ * (`.enscribe-book-dock`), around the reading column (book-navigation.md, "The
+ * columns"). These elements and the `.enscribe-layout--book` wrapper appear ONLY in
+ * a book (lib/toc.js, book-nav-asset.js) — so an ARTICLE ToC (`.enscribe-layout--toc`
+ * without `--book`) is visually untouched. Highlight hooks (`.enscribe-toc-active`) are set at runtime by
  * scroll-spy (left) and the on-this-page script (right); JS off → no highlight.
  */
 
@@ -1448,13 +1449,6 @@ toc-num {
     overflow-y: auto;
     z-index: 30;
     background: var(--enscribe-bg);
-  }
-
-  .enscribe-book-dock > .enscribe-toc,
-  .enscribe-book-dock > .enscribe-onthispage {
-    position: static;
-    max-height: none;
-    overflow: visible;
   }
 
   .enscribe-book-dock > * + * {
