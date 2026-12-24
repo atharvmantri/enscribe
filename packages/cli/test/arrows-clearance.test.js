@@ -11,7 +11,7 @@
 // getBoundingClientRect. SKIP (loud, with a human-check note) when no driver is importable.
 
 import assert from 'node:assert';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -82,9 +82,26 @@ export async function run_tests() {
     // engine to measure — so the static surfaces are the meaningful geometry coverage.
     build(join(FIX, 'website-mini/index.emd'), join(dir, 'web'));
     build(join(ROOT, 'packages/enscribe/test/fixtures/master-book/master-book.emd'), join(dir, 'book'));
+    // #951: a book with its chapter list off keeps a gutter left of its text for the chevron
+    // (toc-and-numbering.md, "The columns"), on its own and as a website's page.
+    const noRail = join(dir, 'norail');
+    mkdirSync(noRail);
+    const chapter = (n) => `<chapter | The ${n} chapter>\n\n${`Words of the ${n} chapter. `.repeat(60)}`
+      + `\n\n<# A section #>\n\n${'Words of its section. '.repeat(60)}\n`;
+    const noRailBook = '<meta type=book>\n<title | A book>\n</meta>\n\n<config chapter-nav=false />\n\n'
+      + ['first', 'second', 'third'].map(chapter).join('\n');
+    writeFileSync(join(noRail, 'book.emd'), noRailBook);
+    writeFileSync(join(noRail, 'index.emd'), '<meta type=website>\n<title | No rail>\n</meta>\n\n'
+      + '<config repo="https://github.com/enscribejs/enscribe" />\n\n'
+      + '<nav>\n<item src="home" +homepage | Home>\n<item src="book" | The book>\n</nav>\n');
+    writeFileSync(join(noRail, 'home.emd'), '<meta title="home" />\n\nThe home page.\n');
+    build(join(noRail, 'book.emd'), join(dir, 'norail-book'));
+    build(join(noRail, 'index.emd'), join(dir, 'norail-site'));
     const PAGES = [
       ['static website book page', join(dir, 'web/guide/first-chapter.html')],
       ['standalone book page', join(dir, 'book/counting-elephants.html')],
+      ['standalone book page with chapter-nav=false', join(dir, 'norail-book/the-second-chapter.html')],
+      ['static website book page with chapter-nav=false', join(dir, 'norail-site/a-book/the-second-chapter.html')],
     ];
 
     browser = await openBrowser(driver, /-core$/.test(driver.name) ? chromium : undefined);
