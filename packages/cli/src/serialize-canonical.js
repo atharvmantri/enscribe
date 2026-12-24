@@ -387,12 +387,13 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
     if (sigilHolds(tag, raw)) {
       const sign = sigilForm(node, text, !signReadsWhole(tag, text));
-      // A sign holds a node's attributes only where the grammar reads them back from it: a math sign takes none
-      // (#482), so a display with a label or a word is written as its named tag, below.
-      if (!attrs(node) || signKeepsAttributes(node, sign)) return sign;
+      // A sign is written only where the grammar reads it back as the node: a math sign takes no settings (#482), so
+      // a display with a label or a word is written as its named tag, below.
+      if (signReadsAs(node, sign, text)) return sign;
     }
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
-      const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, text, true)] : [])];
+      const sign = CALL.readsSigils ? sigilForm(node, text, true) : undefined;
+      const forms = [rawLongForm(node, block), ...(sign !== undefined && signReadsAs(node, sign, text) ? [sign] : [])];
       return forms.find((form) => readsBack(form, block) && standsHere(form))
         ?? (node.contentHandler === 'code-block' ? fenceOf(node, block, where) : undefined) ?? noSourceForm(node);
     }
@@ -545,18 +546,19 @@ function signReadsWhole(tag, content) {
 }
 
 /**
- * Does the sign, written with the node's attributes, read back with them? Which signs take settings is the grammar's
- * (a code or heading sign does, a math sign does not: shorthand-syntax.md; #482), stated once there and asked here,
- * as signReadsWhole asks it.
+ * Does the sign, as written, read back as the node: its attributes, and the text it was given as its content? Which
+ * signs take settings, and where a `|` separates, is the grammar's (a code or heading sign takes settings, a math sign
+ * takes none, so a bar in it is the formula's: shorthand-syntax.md; #482), stated once there and asked here, as
+ * signReadsWhole asks it.
  */
-function signKeepsAttributes(node, written) {
+function signReadsAs(node, written, text) {
   let read;
   try {
     read = parseTag(written);
   } catch {
     return false;
   }
-  return attrs(read) === attrs(node);
+  return attrs(read) === attrs(node) && read.content === text;
 }
 
 /**
@@ -699,8 +701,8 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
  * The first `|` separates attributes from content. It is written when there are attributes,
  * and where the reader would read the content's words before a `|` as attributes
  * (signReadsWhole) — with no attributes that leaves an empty attribute region (`` <` | |S| `> ``),
- * which the sigil grammar reads as none. A math sign takes no attributes and no `|` (#482): its
- * content reads whole, so none is written for it, and one with attributes is written as its named tag.
+ * which the sigil grammar reads as none. In a math sign every `|` is the formula's (#482): the caller
+ * asks signReadsAs, which refuses a math sign written with attributes or a separator.
  */
 function sigilForm(node, content, needsSeparator = false) {
   const sigil = TAGNAME_TO_SIGIL[node.tagname];
