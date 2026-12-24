@@ -266,7 +266,9 @@ view. So pre-first-part loose content is instead routed as **lead content of the
 first body book-part), preserving projection equivalence rather than dropping it (#439). Consequently it
 **numbers in that chapter's scope** — a figure becomes `figure 1.1`, not `figure 1` — exactly as trailing
 interstitial content numbers within its preceding part (§"Numbering and float consequences"). With a
-cover (the default), the content stays in `book-front`, renders on the cover, and numbers flat.
+cover (the default), the content stays in `book-front`, renders on the cover, and numbers flat. A book with no
+chapters yet has no first chapter to redirect to or to take that content: its cover is shown all the same, on the
+static build and in the live shell, and the content stays in the front region and shows there (#931).
 
 ### Numbering and float consequences
 

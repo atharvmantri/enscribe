@@ -46,6 +46,7 @@ import {
   findBook,
   bookTitleOf,
   coverBodyHtml,
+  coverWhenNoChapters,
   resolveBookNavConfig,
   resolveBookContentsConfig,
 } from './book-scaffold.js';
@@ -130,7 +131,6 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
 
   const bookTitle = bookTitleOf(bookEl);
   const parts = collectBookParts(bookEl);
-  if (parts.length === 0) throw new Error('buildLiveBook: the book has no chapters');
 
   assignSlugStems(parts, addresses);
   const registry = harvestXrefRegistry(numbered, file);
@@ -174,6 +174,7 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
   // `numbered` rides the model so renderChapter can reach the notes the book lists outside the chapter,
   // and the note-position config for the margin layout (#467, #773).
   const bookNav = resolveBookNavConfig(file);
+  coverWhenNoChapters(parts, bookNav, file, bookEl);   // a book with no chapters yet is its cover alone (#931)
   tellListedAddresses(file, parts, bookNav);
   bookNav.margin = isMarginBook(numbered, file);   // #467 — composeBookBody stamps --margin + injectBookNavStyles ships MARGIN_CSS
   return { parts, bookTitle, registry, places, site: file?.data?.[ENSCRIBE_SITE_PLACES], numbered, stemToIndex, idToStem, pageSlug, bookNav, contents: resolveBookContentsConfig(file), frontLoose: withItsNotes(collectFrontLoose(bookEl), numbered) };
@@ -217,7 +218,7 @@ export function renderLiveChapterContent(part, model, ctx) {
  *  links are the `?[page&]chapter=<stem>` route; at navDepth≥2 a section link is the owning chapter's
  *  route + `#<id>` (a cross-chapter section route, not a bare hash). Returns '' when chapter-nav is off. */
 function liveRail(parts, activeId, home, bookNav, pageSlug) {
-  if (!bookNav.chapterNav) return '';
+  if (!bookNav.chapterNav || parts.length === 0) return '';   // a book with no chapters yet draws no empty list (#931)
   const sHref = (p, s) => sectionHref(p, s, pageSlug);
   // #459 part 2: combined mode returns the ONE expanding nav (absorbs on-this-page); the caller passes
   // no on-this-page rail. Section links are the owning chapter's route + `#<id>`, exactly as depth>=2.
@@ -316,7 +317,7 @@ export function renderLiveCoverView(model, ctx) {
   // differing only in href form: chapter → the `?chapter=<stem>` route, section → the owning
   // chapter's route + `#<id>` (chapter-as-page; the hash is purely the section). No `<config toc>`
   // → '' → byte-identical.
-  const contentsHtml = contents
+  const contentsHtml = contents && parts.length > 0
     ? toHtml(buildContentsListing(parts, {
         chapterHref: (p) => chapterHref(p, pageSlug),
         sectionHref: (p, s) => sectionHref(p, s, pageSlug),
@@ -326,7 +327,7 @@ export function renderLiveCoverView(model, ctx) {
     : '';
   const front = renderLiveFrontLoose(model, ctx);
   return composeBookBody({
-    rail, content: coverBodyHtml(bookTitle, contentsHtml, front),
+    rail, content: coverBodyHtml(bookTitle, contentsHtml, front, { chapters: parts.length > 0 }),
     backToTop: bookNav.backToTop ? BACK_TO_TOP_HTML : '',
     bookNav,   // #459 — placement floats the cover's chapter rail too (static≡live)
   }) + liveRailScripts(bookNav) + diagramScripts(front);
