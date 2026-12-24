@@ -20467,7 +20467,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -32804,7 +32804,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -44364,7 +44364,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -49601,7 +49601,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -55386,7 +55386,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "$$a = b$$",
           "disposition": "maps",
           "to": "display-math",
-          "note": "It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.",
+          "note": "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`).",
           "frame": "body",
           "selectors": {
             "from": {

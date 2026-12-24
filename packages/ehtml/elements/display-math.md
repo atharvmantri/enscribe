@@ -3,6 +3,8 @@ semantic_role: display-math
 html_name: emd-display-math
 html_words: source
 category: math
+source_position: inline
+shows_as: block
 id_prefix: eqn
 semantic_family: notation
 html_output:

@@ -4,8 +4,9 @@
 // Each Enscribe tag's compartment links Enscribe's stylesheet, so its host's rules live there: in a compartment,
 // `:host` is the tag that holds it, and outside one it matches nothing. Two lists of tags in those rules come from
 // the vocabulary, and are written into default.css between marker lines:
-//   - the tags that stand in a line of text, which keep no block box when a link points to them (content-model.js
-//     INLINE_TAGNAMES, by each tag's HTML name);
+//   - the tags that stand in a line of text and show in it, which keep no block box when a link points to them
+//     (content-model.js INLINE_TAGNAMES less BLOCK_SHOWING_TAGNAMES, by each tag's HTML name: a tag that shows as a
+//     block keeps its box wherever it stands, shape-tokens.md, "How an element shows");
 //   - the tags whose words a reader never sees as written (each entry that declares `html_words`), hidden in a file
 //     written by hand until the library has defined them, so their words do not flash before it runs.
 // The declarations stay written in the stylesheet, after each END line, where a theme author reads them:
@@ -17,7 +18,7 @@ import { writeMarkedLists } from './lib/marked-lists.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { INLINE_TAGNAMES } from '../packages/enscribe/src/interpreter/lib/content-model.js';
+import { INLINE_TAGNAMES, BLOCK_SHOWING_TAGNAMES } from '../packages/enscribe/src/interpreter/lib/content-model.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_CSS = join(ROOT, 'packages/enscribe/src/interpreter/assets/default.css');
@@ -30,8 +31,8 @@ const htmlNames = (keep) => [...new Set(entries.filter(keep).map(([, entry]) => 
 const RULES = [
   {
     what: 'tags in a line of text',
-    names: htmlNames(([key]) => INLINE_TAGNAMES.has(key)),
-    source: 'content-model.js INLINE_TAGNAMES',
+    names: htmlNames(([key]) => INLINE_TAGNAMES.has(key) && !BLOCK_SHOWING_TAGNAMES.has(key)),
+    source: 'content-model.js INLINE_TAGNAMES, less BLOCK_SHOWING_TAGNAMES',
     begin: '/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES). ── */',
     end: '/* ── END generated: tags in a line of text ── */',
   },

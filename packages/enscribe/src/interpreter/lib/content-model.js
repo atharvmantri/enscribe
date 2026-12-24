@@ -68,6 +68,35 @@ export const INLINE_TAGNAMES = new Set(
 );
 
 /**
+ * Tagnames that show as a block wherever they stand — every entry that declares `shows_as: block`
+ * (notes/specs/shape-tokens.md, "How an element shows"): a display sits in a line of text and shows as a
+ * block. Derived, never listed: a tag joins it by declaring the field. Two readers ask it, and neither names a
+ * tag: paragraphShowsBare (the page) and the stylesheet's rule for a document written in HTML
+ * (scripts/gen-compartment-rules.mjs).
+ *
+ * @type {ReadonlySet<string>}
+ */
+export const BLOCK_SHOWING_TAGNAMES = new Set(
+  Object.entries(VOCABULARY)
+    .filter(([, spec]) => spec?.shows_as === 'block')
+    .map(([tagname]) => tagname),
+);
+
+/**
+ * Whether a paragraph is shown without its `<p>`: it holds nothing but one tag that shows as a block, and spaces
+ * (shape-tokens.md, "How an element shows"). So a display between two blank lines shows as a display, as the
+ * paragraph's own words would not let it. The one statement of that rule; the page's paragraph writer asks it.
+ *
+ * @param {object} node - an mdast node
+ * @returns {boolean}
+ */
+export function paragraphShowsBare(node) {
+  if (node?.type !== 'paragraph') return false;
+  const held = (node.children ?? []).filter((child) => !(child?.type === 'text' && child.value.trim() === ''));
+  return held.length === 1 && held[0]?.type === 'enscribeTag' && BLOCK_SHOWING_TAGNAMES.has(held[0].tagname);
+}
+
+/**
  * The attributes that are content, by tagname: `[attribute, child]` pairs, each an attribute whose entry declares
  * `role: content` and the child it is (`lifts_to_child`): a caption, a title, a name (notes/specs/recursive-content-spec.md,
  * "Attributes that are content"; #515, #850). Derived, never listed: an element joins by declaring it. Shorthand aliases

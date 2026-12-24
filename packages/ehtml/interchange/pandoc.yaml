@@ -985,7 +985,7 @@ import:
     example: $$a = b$$
     disposition: maps
     to: display-math
-    note: It takes in the paragraph it is alone in, as Enscribe reads an equation on its own line as a block.
+    note: "It takes in the paragraph it is alone in, as Enscribe shows a paragraph that holds nothing but a display (`shows_as: block`)."
   - id: math-display-wrapped
     from: Math[type=DisplayMath]
     variant: inside emphasis, a link or another element that wraps it in the line (a span, which is not kept, wraps nothing)

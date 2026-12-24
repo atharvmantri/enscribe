@@ -20,6 +20,7 @@ import { toHast } from 'mdast-util-to-hast';
 
 import { buildEnscribePipeline, createEnscribeTagHandler, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../src/interpreter/index.js';
 import { parseErrorHandler, tagErrorHandler } from '../src/interpreter/handlers/parser-errors.js';
+import { paragraphHandler } from '../src/interpreter/handlers/paragraph.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(__dirname, 'fixtures');
@@ -82,6 +83,7 @@ function runPipeline(source, opts = {}) {
       enscribeTag: createEnscribeTagHandler(opts),
       enscribeParseError: parseErrorHandler,
       enscribeTagError: tagErrorHandler,
+      paragraph: paragraphHandler,   // the page's paragraph (#482): a display alone is shown as the display
     },
     allowDangerousHtml: true,
   });
