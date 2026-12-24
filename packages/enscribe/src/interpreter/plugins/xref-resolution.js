@@ -162,13 +162,16 @@ function ownWords(node) {
 }
 
 function makeXrefMarker(targetId, entry, config, srcNode, format) {
+  const text = computeXrefText(targetId, entry, config, format);
   return makeInternalMarker('__xref-marker', {
-    // The words the author gave the reference, kept as they were read (their markup included), for each reader of
-    // the marker's text: the page's handler (handlers/xref.js) and the plain words (lib/plain-words.js).
-    content: ownWords(srcNode),
+    // The words the reference prints, decided here and nowhere else: the words the author gave it, kept as they were
+    // read (their markup included), else the text made above. The page's handler (handlers/xref.js) and the plain
+    // words (lib/plain-words.js) read them as any content is read.
+    content: ownWords(srcNode) ?? [{ type: 'text', value: text }],
     kwargs: {
       targetId,
-      text: computeXrefText(targetId, entry, config, format),
+      // The made text, for the readers that do not read the words yet (the JATS and Pandoc exports, #961).
+      text,
       // Author kwargs flow through to data-attributes on the rendered anchor
       // (handled by handlers/xref.js's xrefMarkerHandler), for styling and
       // scripting. `type` never changes the text. `format` is the CHECKED

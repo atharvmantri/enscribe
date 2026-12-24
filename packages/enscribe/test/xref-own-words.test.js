@@ -7,15 +7,14 @@
 //   2. `-link` with words;
 //   3. `format` with words: no text of its own; its value is still checked; no `xref:no-number`;
 //   4. an empty pipe gives no words; a target that is not found shows the error, not the words;
-//   5. the plain words of a reference with words are those words.
+//   5. the plain words of a reference, where a page asks for them (a figure's description): its own words, or the
+//      words it prints without them.
 //
 // Every document below was written for this test.
 
 import assert from 'node:assert/strict';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
-import { plainWords } from '../src/interpreter/lib/plain-words.js';
-import { makeInternalMarker } from '../src/core/tag.js';
 
 const XREF_ELEMENT = VOCABULARY.xref.html_output.element;
 const render = (src) => {
@@ -50,8 +49,9 @@ export async function run() {
 
   // ── 2. -link: the reference that links nothing shows the words too ────────────────────────────────────────
   {
-    const { html } = render(DOC('See <xref @sec:soil -link | the soil chapter>.'));
-    assert.ok(html.includes(`<${XREF_ELEMENT}>the soil chapter</${XREF_ELEMENT}>`), `-link shows the words\n${html}`);
+    const { html, messages } = render(DOC('See <xref @sec:soil -link | the *soil* chapter>.'));
+    assert.ok(html.includes(`<${XREF_ELEMENT}>the <i>soil</i> chapter</${XREF_ELEMENT}>`), `-link shows the words, their markup kept\n${html}`);
+    assert.deepEqual(messages.map((m) => m.ruleId), [], 'nothing is said');
   }
   console.log('PASS: xref own words — -link shows the words');
 
@@ -76,18 +76,19 @@ export async function run() {
 
   // ── 4. an empty pipe gives no words; a target that is not found shows the error ──────────────────────────
   {
-    const { html } = render(DOC('See <xref @sec:soil | > and <xref @sec:none | a missing part>.'));
+    const { html, messages } = render(DOC('See <xref @sec:soil | > and <xref @sec:none | a missing part>.'));
     assert.ok(html.includes('<a href="#sec:soil" class="xref">section 1</a>'), `an empty pipe: the usual text\n${html}`);
     assert.ok(html.includes('<a href="#sec:none" class="xref-error">??xref: sec:none??</a>'), `a missing target: the error\n${html}`);
     assert.ok(!html.includes('a missing part'), 'a missing target: the words are not shown');
+    assert.deepEqual(messages.map((m) => `${m.source}:${m.ruleId}`), ['xref:target-not-found'], 'the missing target is said once, and nothing else');
   }
   console.log('PASS: xref own words — an empty pipe gives no words; a missing target shows the error, not the words');
 
-  // ── 5. the plain words of a reference with words are those words ──────────────────────────────────────────
+  // ── 5. the plain words of a reference, where a page asks for them: a figure's description, from its caption ─
   {
-    const marker = (content) => makeInternalMarker('__xref-marker', { kwargs: { targetId: 'sec:soil', text: 'section 1' }, content });
-    assert.equal(plainWords([marker([{ type: 'text', value: 'the soil chapter' }])]), 'the soil chapter', 'a marker with words: its words');
-    assert.equal(plainWords([marker(null)]), 'section 1', 'a marker with none: its text, as before');
+    const { html } = render(DOC('<fig src=map.png | A map of <xref @sec:soil | the *soil* sites>.>\n\n<fig src=plot.png | A plot from <xref @sec:soil>.>'));
+    assert.ok(html.includes('alt="A map of the soil sites."'), `a reference with words gives its words to the figure's description\n${html}`);
+    assert.ok(html.includes('alt="A plot from section 1."'), `a reference with none gives the words it prints, as before\n${html}`);
   }
-  console.log('PASS: xref own words — the plain words of a reference with words are those words');
+  console.log('PASS: xref own words — a figure\'s description holds the words each reference prints, its own or the made ones');
 }

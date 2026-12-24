@@ -12,8 +12,8 @@
 //   linkFlag    — true (default) emits <a>; false (-link) emits the entry's element, XREF_ELEMENT
 //   previewFlag — true (default) allows hover-preview; false (-preview) adds
 //                 data-no-preview="true" so hover-preview.js skips attachment
-// Its content is the reference's own words, when the author gave it any (#502): they are its text in place of
-// `text`, their markup converted as any inline content is.
+// Its content is the words it prints, as the resolver decided them (#502): the reference's own words when the author
+// gave it any, their markup converted as any inline content is, else one text node holding `text`.
 //
 //   Renders: <a href="#targetId" class="xref" [data-*]>TEXT</a>
 //        or  <span class="xref" [data-*]>TEXT</span>      (when -link)
@@ -36,11 +36,10 @@ export const XREF_ELEMENT = VOCABULARY.xref.html_output.element;
  * @returns {import('hast').Element}
  */
 export function xrefMarkerHandler(state, node) {
-  const { targetId, text, xrefType, xrefFormat, linkFlag, previewFlag } = node.kwargs;
-  // The reference's own words, else the text the resolver made (xref.md, "Pipe content").
-  const children = Array.isArray(node.content) && node.content.length > 0
-    ? convertChildren(state, node, node.content)
-    : [{ type: 'text', value: text }];
+  const { targetId, xrefType, xrefFormat, linkFlag, previewFlag } = node.kwargs;
+  // The words the reference prints, as the resolver decided them: its own, else the text it made (xref.md, "Pipe
+  // content").
+  const children = convertChildren(state, node, node.content);
 
   // -link (non-navigable): emit a hrefless <xref> element — the reference is
   // semantic, just not wrapped in an <a>. (The linked case below stays
