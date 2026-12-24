@@ -82,7 +82,7 @@ being a custom element name.
 
 Two of Enscribe's constructs hold HTML's own structures, and these are written as HTML writes them:
 
-- **A list** is `<ul>` or `<ol>` with `<li>` (`lists.md`). The shorthand's `<list ordered>` is `<ol>`;
+- **A list** is `<ul>` or `<ol>` with `<li>` (`lists.md`; the vocabulary's `list.md` names them). The shorthand's `<list ordered>` is `<ol>`;
   `start=` and `reversed` are HTML's own attributes. A `marker=` that HTML's `type` can say (`1`, `a`,
   `A`, `i`, `I`) is written `type`; any other is written `style="list-style-type: …"`.
 - **A table's rows** are HTML's `<table>` with `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>` and `<td>`,

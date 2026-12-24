@@ -122,7 +122,10 @@ one although they are `authoring: generated`. A shorthand alias (`figure`, `quot
 its own: it is written with the name of the element it stands for. A kind of book part has one: each entry
 under `book-part`'s `shorthand_expansions` declares `html_name`, `emd-` and the kind (`emd-chapter`), except
 `glossary`, which is another element's name (ehtml-spelling.md, "A book's parts"). The gate reads the
-shorthand names of a book part's kinds from the same entries. `test/data.test.js` holds every element an
+shorthand names of a book part's kinds from the same entries. A bare word may name the element too, where HTML
+spells the word as the element's name and not as an attribute: `list` is written `<ul>`, and its bare word
+`ordered` declares `html_name: ol`, the name it is written with when the word is given. A bare word with no
+`html_name` is written as an attribute (see `html_key`, below). `test/data.test.js` holds every element an
 author writes to declaring a name of the rule's form, every kind of book part but `other` to having a
 shorthand name, every kind but `glossary` and `other` to having its HTML name, and no two to sharing one;
 the engine's `test/html-names.test.js` holds a name with no hyphen to being HTML's own element, which a
@@ -143,7 +146,8 @@ html_counterparts:
 `what` is the plain name of what the tag is for, and `write` is the form to write, in which `{src}` stands for the
 HTML tag's `src` and `{words}` for its words. The run reads the field when a tag is unknown, and its message ends
 with the tip: "unknown tag `<img>`. Enscribe's tag for a picture is `<fig>`: `<fig src=x.png | …>`." No code names
-an HTML tag. `<ul>` and `<ol>` get their tip when `<list>` has an entry of its own (#873): today it has none.
+an HTML tag. `list` declares `ul` and `ol`, so the run's message for a `<ul>` or an `<ol>` written in the shorthand
+ends with the tip toward `<list>` (#873).
 
 ### What an attribute or a tag's words hold in HTML (`html_key`, `html_words`)
 
@@ -303,7 +307,7 @@ Almost all standard HTML.
 | `<aside>` | `<boxed-text>` | Sidebar / pull-out box. |
 | `<hr>` | `<hr>` | Horizontal rule. |
 
-**Lists (#137).** `<list>` / `<list ordered>` is the canonical authoring container (explicit `</list>` close); `<ul>` / `<ol>` / `<li>` are its HTML **render output, not authoring vocabulary**. The `ordered` positional selects an ordered list (`<ol>`); the default is unordered (`<ul>`). Items are written with **bare markers** — `<li>` (canonical), the `<->` / `<*>` sigils, or the `-` / `*` markdown idiom — each item's content being the flow that follows its marker, peer-closed by the next marker, a nested `<list>`, or `</list>` (no pipe, no per-item wrapper). Markers are recognized only at flow position, never inline, so prose `<-` / `->` is safe. Multi-paragraph items and nested `<list>`s are supported; `marker=` (CSS `list-style-type`), `start=N`, and `reversed` are honored on ordered lists. A `<list>` lowers to a markdown list node and reuses the existing list render; on export it becomes JATS `<list list-type="bullet|order">` with `<list-item>`. See `notes/specs/lists.md`.
+**Lists (#137).** `<list>` / `<list ordered>` is the canonical authoring container (explicit `</list>` close). Its entry, `list.md` (#873), names its HTML: `<ul>`, or `<ol>` when it is ordered, with `<li>` for each item (`notes/specs/ehtml-spelling.md`, "HTML's structures inside Enscribe's tags"). A document written in HTML keeps a list as HTML until the reader reads it as the shorthand's list, a later branch of the lists design (`design-html-lists-1.md`, accepted in reply 15). The `ordered` positional selects an ordered list (`<ol>`); the default is unordered (`<ul>`). Items are written with **bare markers** — `<li>` (canonical), the `<->` / `<*>` sigils, or the `-` / `*` markdown idiom — each item's content being the flow that follows its marker, peer-closed by the next marker, a nested `<list>`, or `</list>` (no pipe, no per-item wrapper). Markers are recognized only at flow position, never inline, so prose `<-` / `->` is safe. Multi-paragraph items and nested `<list>`s are supported; `marker=` (CSS `list-style-type`), `start=N`, and `reversed` are honored on ordered lists. A `<list>` lowers to a markdown list node and reuses the existing list render; on export it becomes JATS `<list list-type="bullet|order">` with `<list-item>`. See `notes/specs/lists.md`.
 
 ### Inline content
 
