@@ -12,6 +12,10 @@ and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- The registry's `assign()` (`@enscribejs/enscribe/core/registry.js`) takes the tree node an entry is about,
+  `{ node }`, in place of `{ position }`, and the entry keeps that node's position; `onCollision` is given `node` in
+  place of `position`. A call that still gives `{ position }` gets no error, but its entry has no position, and the
+  message about a duplicate id no longer says where the first one stood.
 - On a website, a link or a cross-reference to an id that its own page's author wrote stays on that page, also when
   the author of a later page wrote the same id (the build warns of that id as a duplicate anchor). Before, it went to
   the later page. A link from a third page still goes to the later page.
@@ -118,6 +122,9 @@ and the date. The commit log is the record of every change.
 - `enscribe build paper.html` writes the built file of an article written in HTML: the file as written, with
   Enscribe's parts written into its tags, and `default.css` beside it. A browser shows it whole with no JavaScript.
   `--fragment` gives the page the same document written in `.emd` gives.
+- In a document written in HTML, a note's arrow back in the list of notes leads to the note's number in the text, in a
+  browser and in a built file with JavaScript off. Before, it led nowhere. A theme styles that number with an ordinary
+  rule, `sup[data-note-id]`, as on a page made from the shorthand.
 - A document written in HTML loads Enscribe's library with two lines: `dist/default.css` in its head and
   `dist/enscribe-elements.js`, which loads the library and calls `enscribe.defineElements()`. Before, an author copied
   the library and the stylesheet from two folders of the package and wrote the call. The package's `dist/` now holds
@@ -262,6 +269,13 @@ and the date. The commit log is the record of every change.
   numbers and in the list; before, the box's works came first in the list. In an author-date style such as `apa`,
   two works of one author and one year read 2020a and 2020b in the citations, as the list already shows them;
   before, both citations read 2020.
+- Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of each folder's
+  `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
+  them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
+  and every citation showed the missing-work mark. The import names the project's files it does not read, such as a
+  profile's `_quarto-<name>.yml`.
+- A note, an id or a link in a table's cell inside a minipage leads where it should: the box renames it with its
+  other ids. Before, a note's mark in such a cell led nowhere, and a link to a row's anchor there found nothing.
 
 ## 0.5.1 — 2026-12-15
 

@@ -17,14 +17,12 @@ client-side rail fix 4ece570.
 <section #sec:demo-frame | Frame demo heading>
 This section is shown as demo content; it stays out of the contents.
 >
->
 
 An aside demo box:
 
 <aside | An aside demo box:
 <section #sec:demo-aside | Aside demo heading>
 Likewise box content, never a contents entry.
->
 >
 
 <sub-section #sub:real | A real subsection>

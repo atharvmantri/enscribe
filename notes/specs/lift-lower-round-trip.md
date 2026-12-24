@@ -172,7 +172,7 @@ The import's loss mark, `??import:` (`import-error`, `<lost>`), is not one, beca
 
 - every marker stands on the page, or a line of the run says what took it.
 
-A paper's markers are read from its file and from each file it pastes in: an included file, a child document, an `\input` file. A marker stands on the page when the page's text holds it as a whole word, or a link's title does. A picture's alt text does not count, because the import fills it from the caption, and would hide a caption that was lost. A marker in a cell's code is on the page as the code's words: until code runs, a caption or an output that code would make is seen only that way.
+A paper's markers are read from its file and from each file it pastes in: an included file, a child document, an `\input` file; and from each file of a Quarto project merged into its metadata (`_quarto.yml`, a folder's `_metadata.yml`). A marker stands on the page when the page's text holds it as a whole word, or a link's title does. A picture's alt text does not count, because the import fills it from the caption, and would hide a caption that was lost. A marker in a cell's code is on the page as the code's words: until code runs, a caption or an output that code would make is seen only that way.
 
 A line says it when it quotes the marker as a whole word, as a line about a skipped LaTeX command quotes the command. A line also says it when it is the line of the row that the acceptance registry names for that marker. The guard reads each line back to its row's message (`sayingOf`) to know which row said it. A line belongs to a row, not to one form, so one line can stand for every marker that row's forms lost.
 

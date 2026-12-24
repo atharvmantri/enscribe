@@ -130,8 +130,9 @@ Spaces, line breaks and indentation are kept exactly.
 ```
 
 Inline code is HTML's own `<code>`. The shorthand's `$a<b$` is written `<emd-inline-math>a&lt;b</emd-inline-math>`.
-`<pre>` is not used for code: it drops a first line break, and reads its text as HTML. The vocabulary does
-not yet name a code block's language word; `language` is the name this spec uses.
+`<pre>` is not used for code: it drops a first line break, and reads its text as HTML. A code block's
+language is a bare word, which HTML writes as the attribute its entry names for it (`code-block.md`,
+`language`): the shorthand's `<code-block js>…</code-block>` is `<emd-code-block language="js">…</emd-code-block>`.
 
 ## A paragraph that holds a block
 
@@ -251,8 +252,7 @@ inside it. The author's tags, attributes and words are never changed.
 
 **In each tag's compartment.** A tag's own added parts go in its **shadow root**, a private compartment
 inside the tag: the label "Figure 1.", the picture of a figure, the words "figure 1" of a reference,
-the typeset formula, the marker of a note. A `<slot>` in the compartment shows the author's own words
-where they belong. Words with no slot, such as a formula's TeX, a note's body and a citation's keys,
+the typeset formula. A `<slot>` in the compartment shows the author's own words where they belong. Words with no slot, such as a formula's TeX, a note's body and a citation's keys,
 stay in the tag and are not shown in that place.
 
 ```html
@@ -263,11 +263,21 @@ A theme reaches the compartments through its colour and size tokens (`--enscribe
 them, and through the parts they name: `emd-caption::part(label)`. A rule that names a tag inside a
 compartment does not reach it.
 
-**In two list tags.** The list of notes and the list of references are ordinary children of
-`<emd-endnotes>` and `<emd-bibliography>`, because a link cannot reach an element inside a compartment.
-The author may place either tag; where the author places neither, Enscribe adds it, near the end of the
-root (see "The two lists", below). Each entry Enscribe adds there is marked as Enscribe's
-(`data-emd-added`), so reading the document again skips it.
+**In the page, what a link leads to.** A link cannot reach an element inside a compartment. So the parts
+Enscribe adds that a link leads to stand in the page, as ordinary children of a tag, marked as Enscribe's
+(`data-emd-added`) so that reading the document again skips them:
+
+- the list of notes and the list of references, in `<emd-endnotes>` and `<emd-bibliography>`. The author may
+  place either tag; where the author places neither, Enscribe adds it, near the end of the root (see "The two
+  lists", below);
+- a note's marker, the "1" that the note's "↩" in the list of notes leads back to. It is a child of the note's
+  tag, and a named slot in the note's compartment shows it in its place (see "What a link leads to", below):
+
+```html
+<emd-note><template shadowrootmode="open"><slot name="slot-1"></slot></template>Measured with a probe thermometer.<sup id="noteref-1" data-note-id="note-1" data-emd-added="" slot="slot-1"><a href="#note-1">1</a></sup></emd-note>
+```
+
+A theme styles these parts with ordinary rules, as on any page: `sup[data-note-id]` reaches a note's marker.
 
 **Loading the library.** A file written by hand loads Enscribe's library with two lines: Enscribe's
 stylesheet in its head, and one script at the end of its body. The script goes last because the library
@@ -303,7 +313,8 @@ its other words, and not these; its built file shows everything.
 author's file, every tag, attribute and word as written, with each compartment written into its tag as
 `<template shadowrootmode="open">`, the tag's first child. A child that a named slot shows carries
 `slot="slot-1"`, and so on (see "A built file names the same slots", below). The two lists are written as
-children marked `data-emd-added`, inside the list tags Enscribe adds, which are marked too. Each written
+children marked `data-emd-added`, inside the list tags Enscribe adds, which are marked too, and a note's marker
+as a marked child of the note's tag. Each written
 compartment is marked too. The head links the stylesheets the library links there, Enscribe's, KaTeX's and
 the document fonts', each marked `data-emd-added`, even when the author's head links them as well: the mark
 tells Enscribe's stylesheet that the file is built. The build adds no script. A browser builds the
@@ -320,9 +331,9 @@ browser does not show either. A `slot` attribute on a child of an Enscribe tag i
 setting: the reader drops it.
 
 **When the library runs on a built file,** it takes over the written compartments. It works out each
-compartment and each list as it would write them, and keeps one that the page already holds as it is, with
-its slots: nothing is written again, and nothing on the page moves. A compartment or a list that differs,
-because the author's tags changed since the build, is written again.
+compartment and each marked child (a list, a note's marker) as it would write them, and keeps one that the page
+already holds as it is, with its slots: nothing is written again, and nothing on the page moves. A compartment or a
+marked child that differs, because the author's tags changed since the build, is written again.
 
 **One stylesheet for every compartment.** Each compartment links Enscribe's stylesheet, and KaTeX's when it
 holds mathematics; a browser fetches each once. The rules for a compartment's host are in Enscribe's
@@ -365,6 +376,16 @@ page; a built file writes the same result into the file.
   HTML that carries the link of something inside a child, away from that child's own HTML. A note's words
   in the list of notes are such a copy.
 - **What Enscribe adds alone.** HTML with no link stays: a label, a number, a picture.
+- **What a link leads to.** HTML in that copy that a link on the page leads to, by an id the author's tag
+  does not carry, and that holds only what Enscribe made (nothing of the author's, and no list), goes into the
+  page instead: Enscribe adds it as the tag's last child, marked `data-emd-added`, and a slot shows it where it
+  stood. A link's address is read as a browser reads it, as written and with its `%` escapes read. A note's
+  marker is such HTML: the note's "↩" in the list of notes leads to it. A figure's `<figure id="fig:cup">` is
+  not, because the author's `<emd-fig id="fig:cup">` carries the id, so a link to `#fig:cup` reaches the tag.
+  HTML that a link leads to and that holds the author's words stays in the compartment, because a slot works
+  only there, and a link to it reaches nothing. A section the author gave no id is such HTML: the address
+  Enscribe makes from its title stands on the `<section>` in its compartment, so the section's "#" link
+  reaches nothing yet ([#926](https://github.com/enscribejs/enscribe/issues/926)).
 - **A child no slot shows is not shown** in that place: a formula's TeX, a note's words where the note
   stands, a citation's keys.
 - **A tag with no HTML of its own** gets one slot, which shows each of its children that has HTML on the
@@ -393,7 +414,7 @@ the function takes the first place in the page as the tag's own; every other pla
 made it. The function names each such tag, and the tests of the tea document fail on any tag they do not
 list with the reason. Today the contents copies a title's words as plain text, which carries no link. The
 list of notes copies a note's words, and the margin notes copy them again: a tag written inside a note
-stands only in those copies, and is shown there, because a note shows no slot where it stands.
+stands only in those copies, and is shown there, because a note's compartment shows none of its words.
 
 **The two lists.** `endnotes.md` and `bibliography.md` each name, in `list_element`, the element of today's
 page that holds the list Enscribe makes for the tag. When the author placed the tag, that list carries the

@@ -2,7 +2,7 @@
 <caption | A cup of tea.>
 </fig>
 
-<code-block>
+<code-block js>
 if (a < b) {
   run("tea");
 }

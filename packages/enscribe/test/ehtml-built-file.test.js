@@ -6,6 +6,7 @@
 //     with ENSCRIBE_UPDATE_SNAPSHOTS=1);
 //   - every compartment the function works out is written into its tag, first, as <template shadowrootmode>, with
 //     Enscribe's stylesheet linked inside it; the file holds no script, and no compartment holds a <style>;
+//   - each link to a place in the page leads to an element outside every compartment, where a browser finds it;
 //   - the built file reads back to the tree the author's file reads to;
 //   - built again, it gives the same bytes;
 //   - a slot attribute the author wrote outside an Enscribe tag stays, in the built file and when it is read back;
@@ -22,6 +23,7 @@ import { fromHtml } from 'hast-util-from-html';
 import { readHtmlDocument, buildRenderingPipeline, canonicalizeTree, ENSCRIBE_PAGE_TREE } from '../src/interpreter/index.js';
 import { compartmentsOf } from '../src/elements/compartments.js';
 import { writeBuiltFile } from '../src/elements/built-file.js';
+import { placeOfHref, spellingsOf } from '../src/interpreter/lib/places.js';
 import { EHTML, readFixture, withoutSpellingAndPlaces } from './ehtml-helpers.js';
 
 const STYLESHEET = 'default.css';
@@ -68,13 +70,25 @@ export function run() {
     }
     assert.equal(all(read, (n) => n.type === 'element' && n.tagName === 'script').length, 0, `${name}: a built file holds no script`);
 
+    // Each link to a place in the page, in a compartment or not, leads to an element outside every compartment, where
+    // a browser finds it (ehtml-spelling.md, "In the page, what a link leads to"): a note's link back to its marker too.
+    const outside = (node, out = new Set()) => {
+      if (node.type === 'element' && node.properties?.id) out.add(String(node.properties.id));
+      for (const c of node.children ?? []) outside(c, out);
+      return out;
+    };
+    const ids = outside(read);
+    const hrefs = all(read, (n) => n.type === 'element' && n.tagName === 'a' && String(n.properties?.href ?? '').startsWith('#')).map((a) => a.properties.href);
+    const missed = hrefs.filter((href) => !spellingsOf(placeOfHref(href)).some((place) => ids.has(place)));
+    assert.deepEqual(missed, [], `${name}: links that lead to no element outside the compartments`);
+
     // Read back: the author's file's tree.
     assert.deepEqual(treeOf(built), treeOf(text), `${name}: the built file reads back to the tree the author's file reads to`);
 
     // Built again: the same bytes.
     assert.equal(build(built, stored).built, built, `${name}: a built file built again gives the same bytes`);
 
-    console.log(`PASS: the built file of ${name} — ${templates.length} compartments written, no script; it reads back to the author's tree, and built again gives the same bytes`);
+    console.log(`PASS: the built file of ${name} — ${templates.length} compartments written, no script; each of its ${hrefs.length} links leads to an element outside the compartments; it reads back to the author's tree, and built again gives the same bytes`);
   }
 
   // An author's own slot attribute, outside Enscribe's tags (a web component of the author's), stays.

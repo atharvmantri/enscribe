@@ -103,7 +103,7 @@
 //   mermaidMode / abcMode: same value space (mermaidMode excludes 'static'),
 //     overriding dslMode for that one DSL; resolved as ‹dsl›Mode ?? dslMode ??
 //     'skip'. Assets are only emitted when the document contains that DSL's
-//     elements. See src/dsl/registry.js and notes/specs/render-quality.md §9.
+//     elements. See src/interpreter/dsl/registry.js and notes/specs/render-quality.md §9.
 
 import { plainWords } from './lib/plain-words.js';
 import { readFileSync } from 'fs';
@@ -196,7 +196,7 @@ import { resolvePageSlugLinksInTree } from '../master-document/cross-page-links.
 // @enscribejs/cli can replicate the HTML pipeline's
 // thead/tbody/tr/th/td emission inside <table-wrap>. Same re-export
 // pattern as fillNumbering (slice 5b).
-import { parseCsv, parseTsv, isMarkdownTableFormat } from './handlers/table.js';
+import { parseCsv, csvField, parseTsv, isMarkdownTableFormat } from './handlers/table.js';
 // Render-quality bug-fix arc, JATS analog of slice B (2026-05-29):
 // re-export the scoped-number formatter so @enscribejs/cli derives
 // its <label> display numbers through the same helper the HTML render
@@ -260,7 +260,7 @@ export { readLinkTarget, contentAttributesOf, languageOf } from './plugins/norma
 export { leadingChildOf } from './plugins/normalize-to-canonical.js';   // the child a body may open with (an exhibit's <caption>); the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
-export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, parseTsv, isMarkdownTableFormat, formatScopedNumber };
+export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, csvField, parseTsv, isMarkdownTableFormat, formatScopedNumber };
 
 // ─── KaTeX CSS ────────────────────────────────────────────────────────────────
 
@@ -474,7 +474,7 @@ function buildHoverPreviewAssets(mode) {
  * the bundled library source followed by its init (the bundle is read lazily,
  * only here, via the registration's bundleLoader).
  *
- * @param {object} dsl  a DSL registration record (src/dsl/registry.js)
+ * @param {object} dsl  a DSL registration record (src/core/dsl-registrations.js)
  * @param {'live-inline'|'live-link'} mode
  * @returns {import('hast').Element[]}
  */

@@ -15,7 +15,8 @@
 //                                                 each address, so it needs the network). It never fails a test.
 //
 // The page is written in signs, as every docs page is (documentation.md, "Every page in signs", #772): the part is built
-// as Markdown, then written through `enscribe lower`'s own step (rewriteSource), as gen-theme-tokens.mjs does.
+// as source, its tables in CSV, then written through `enscribe lower`'s own step (rewriteSource), as
+// gen-theme-tokens.mjs does.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
@@ -25,7 +26,7 @@ import { VFile } from 'vfile';
 import { fromHtml } from 'hast-util-from-html';
 import { visit } from 'unist-util-visit';
 import { rewriteSource } from '../packages/cli/src/cli.js';
-import { buildEnscribePipeline } from '../packages/enscribe/src/interpreter/index.js';
+import { buildEnscribePipeline, csvField } from '../packages/enscribe/src/interpreter/index.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'docs-gen/comparison.yaml');
@@ -36,7 +37,14 @@ export const BEGIN = '<!-- BEGIN generated: comparison (scripts/gen-comparison.m
 export const END = '<!-- END generated: comparison -->';
 
 const ENSCRIBE = 'Enscribe';
-const GRADES = { yes: { mark: '✓', word: 'Yes' }, partly: { mark: '◐', word: 'Partly' }, no: { mark: '✗', word: 'No' } };
+// Each grade's word. Its mark stands in the data file (`marks:`), so another sign is a change of data (reply 17).
+const GRADES = { yes: { word: 'Yes' }, partly: { word: 'Partly' }, no: { word: 'No' } };
+// A character that would end or change the tag a mark stands in: its bar, an angle bracket, a backslash (`\>` is no
+// tag's edge) or a backtick (shorthand-syntax.md). A comma or a quote is quoted as CSV quotes it (csvField).
+const ENDS_A_TAG_IN_A_MARK = /[|<>\\`]/;
+const ISSUES = 'https://github.com/enscribejs/enscribe/issues/';
+// An Enscribe cell's words for what is not planned (documentation.md, "Enscribe's cells"; reply 19 to session 41).
+const NOT_PLANNED = 'not-planned';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const IS_ID = /^[a-z0-9-]+$/;
 const IS_WEB_ADDRESS = /^https?:\/\/[^\s|<>]+$/;
@@ -58,6 +66,7 @@ const isDate = (d) => {
 export function readComparison(text) {
   const data = yaml.load(text, { schema: yaml.CORE_SCHEMA }) ?? {};
   return {
+    marks: data.marks && typeof data.marks === 'object' ? data.marks : null,
     needs: Array.isArray(data.needs) ? data.needs : [],
     tools: (Array.isArray(data.tools) ? data.tools : []).map((t) => ({ ...t, cells: t.cells ?? {} })),
   };
@@ -72,6 +81,21 @@ export function readComparison(text) {
  * @returns {[string, string][]} address and the row's words, in the page's order (an address held twice is twice)
  */
 export function whatWorksRows(source) {
+  return readWhatWorks(source).map(({ id, words }) => [id, words]);
+}
+
+/**
+ * The issues each row of "What Works Today" links, by the row's address (documentation.md, "What is planned, and
+ * 'What Works Today'"): the check holds a cell's planned issues to them.
+ * @param {string} source - the page's source
+ * @returns {Map<string, Set<number>>}
+ */
+export function whatWorksIssues(source) {
+  return new Map(readWhatWorks(source).map(({ id, issues }) => [id, issues]));
+}
+
+/** The rows of "What Works Today" as the engine renders the page: each row's address, words, and the issues it links. */
+function readWhatWorks(source) {
   const html = String(buildEnscribePipeline({ embedResources: false }).processSync(new VFile({ path: WHAT_WORKS, value: source })));
   const words = (node) => (node.type === 'text' ? node.value : (node.children ?? []).map(words).join(''));
   const rows = [];
@@ -80,7 +104,14 @@ export function whatWorksRows(source) {
     const first = row.children.find((c) => c.type === 'element' && c.tagName === 'td');
     const anchor = first?.children.find((c) => c.type === 'element');
     const id = anchor?.tagName === 'a' && anchor.properties?.href == null ? anchor.properties?.id : null;
-    if (typeof id === 'string' && id.startsWith('ww-')) rows.push([id, words(first).replace(/\s+/g, ' ').trim()]);
+    if (typeof id !== 'string' || !id.startsWith('ww-')) return;
+    const issues = new Set();
+    visit(row, 'element', (a) => {
+      const href = String(a.properties?.href ?? '');
+      const n = a.tagName === 'a' && href.startsWith(ISSUES) ? Number(href.slice(ISSUES.length)) : NaN;
+      if (Number.isInteger(n)) issues.add(n);
+    });
+    rows.push({ id, words: words(first).replace(/\s+/g, ' ').trim(), issues });
   });
   return rows;
 }
@@ -98,8 +129,24 @@ const inOrder = (tools) => [...tools.filter((t) => t.name === ENSCRIBE), ...tool
  * @param {Map<string, string>|Set<string>} addresses - the rows of "What Works Today"
  * @returns {string[]}
  */
-export function problemsOf(data, addresses) {
+export function problemsOf(data, addresses, { issues = null, legend = null } = {}) {
   const problems = [];
+  const grades = Object.keys(GRADES);
+  if (!grades.every((g) => typeof data.marks?.[g] === 'string' && data.marks[g] !== '')) {
+    problems.push('the file gives no mark for yes, partly or no (`marks:`)');
+  } else {
+    grades.forEach((g, i) => {
+      const mark = data.marks[g];
+      if (mark.trim() === '') problems.push(`the mark for ${g} is blank`);
+      else if ([...mark].length > 3) problems.push(`the mark for ${g} is more than three characters: ${mark}`);
+      if (ENDS_A_TAG_IN_A_MARK.test(mark)) problems.push(`the mark for ${g} holds a character that would end or change its tag: ${mark}`);
+      if (mark === '?') problems.push(`the mark for ${g} is ?, the sign for a grade the table does not know`);
+      for (const other of grades.slice(i + 1)) if (data.marks[other] === mark) problems.push(`the marks for ${g} and ${other} are alike: ${mark}`);
+      // The legend above the table, written by hand, names each grade by its sign: held to the file's (review 1).
+      const line = legend == null ? null : new RegExp(`^<li>\\s*(\\S+)\\s+${g}:`, 'm').exec(legend);
+      if (legend != null && line?.[1] !== mark) problems.push(`the legend's line for ${g} does not begin with its mark ${mark}`);
+    });
+  }
   if (!data.needs.length) problems.push('the file lists no needs');
   const ids = new Set();
   for (const need of data.needs) {
@@ -132,8 +179,34 @@ export function problemsOf(data, addresses) {
       if (tool.name === ENSCRIBE) {
         if (!cell.works) problems.push(`${at}: the cell names no row of "What Works Today"`);
         else if (!addresses.has(cell.works)) problems.push(`${at}: "What Works Today" has no row with the address ${cell.works}`);
+        const graded = cell.grade === 'partly' || cell.grade === 'no';
+        const notPlanned = cell[NOT_PLANNED];
+        const saysPlans = cell.planned !== undefined || notPlanned !== undefined;
+        if (graded && !saysPlans) {
+          problems.push(`${at}: a cell graded ${cell.grade} says what is planned (\`planned:\`, the issues by number), what is not (\`not-planned:\`, in words), or both`);
+        }
+        if (graded && cell.planned !== undefined) {
+          if (!(Array.isArray(cell.planned) && cell.planned.length && cell.planned.every((n) => Number.isInteger(n) && n > 0))) {
+            problems.push(`${at}: \`planned\` is one or more issue numbers: ${[].concat(cell.planned).join(', ')}`);
+          } else {
+            // Each planned issue is one "What Works Today" links in the row the cell names, so the pages agree (review 2).
+            const seen = new Set();
+            for (const n of cell.planned) {
+              if (seen.has(n)) problems.push(`${at}: the issue #${n} is named twice`);
+              seen.add(n);
+              if (issues && cell.works && !issues.get(cell.works)?.has(n)) problems.push(`${at}: "What Works Today", row ${cell.works}, links no issue #${n}`);
+            }
+          }
+        }
+        // What is not planned, in words: the note writes them after "Not planned:" and ends them (reply 19).
+        if (graded && notPlanned !== undefined) {
+          if (typeof notPlanned !== 'string' || notPlanned.trim() === '') problems.push(`${at}: \`not-planned\` says in words what is not planned`);
+          else if (/\.\s*$/.test(notPlanned)) problems.push(`${at}: \`not-planned\` ends with a full stop, which the note writes: ${notPlanned}`);
+        }
+        if (cell.grade === 'yes' && saysPlans) problems.push(`${at}: a cell graded yes says nothing of what is planned`);
         continue;
       }
+      if (cell.planned !== undefined || cell[NOT_PLANNED] !== undefined) problems.push(`${at}: only an Enscribe cell says what is planned`);
       if (!cell.source) problems.push(`${at}: the cell has no source`);
       else if (!IS_WEB_ADDRESS.test(cell.source)) problems.push(`${at}: the source "${cell.source}" is not a web address`);
       if (!cell.read) problems.push(`${at}: the cell has no date it was read`);
@@ -166,11 +239,25 @@ function datesSentence({ earliest, latest }) {
   return `We read each tool's own documentation between ${sameYear ? dayMonth(earliest) : inWords(earliest)} and ${inWords(latest)}.`;
 }
 
-// A bar in a cell's words would end the cell: it is written `\|`, as in every Markdown table.
-const inCell = (words) => String(words).replace(/\|/g, '\\|');
+/**
+ * What is planned for an Enscribe cell graded partly or no, and what is not, in words (documentation.md, "The
+ * comparison page"): the one source of the cell's note and of its reason's words, so the two cannot disagree. null
+ * for any other cell.
+ * @param {object} cell
+ */
+function plannedWords(cell) {
+  if (cell?.grade !== 'partly' && cell?.grade !== 'no') return null;
+  const words = [];
+  if (Array.isArray(cell.planned) && cell.planned.length) words.push(`Planned: ${cell.planned.map((n) => `<a ${ISSUES}${n} | #${n}>`).join(', ')}.`);
+  if (typeof cell[NOT_PLANNED] === 'string') words.push(`Not planned: ${cell[NOT_PLANNED]}.`);
+  return words.join(' ') || null;
+}
+
+/** A table in CSV, each field written by the engine's one CSV writer: the one form of every table of the part (reply 19). */
+const csvTable = (rows) => ['<table csv +parse-text>', ...rows.map((r) => r.map(csvField).join(',')), '</table>'].join('\n');
 
 /**
- * The generated part, as Markdown, before `enscribe lower` writes it in signs.
+ * The generated part, before `enscribe lower` writes it in signs.
  *
  * @param {ReturnType<typeof readComparison>} data
  * @param {Map<string, string>} [rows] - the rows of "What Works Today", whose words an Enscribe reason names
@@ -182,31 +269,34 @@ export function regionOf(data, rows = new Map()) {
   const versions = tools.filter((t) => t.version).map((t) => t.version);
   if (versions.length) out.push(`The versions we read: ${versions.join('; ')}.`);
 
-  const link = (need, words, title) => `<a href=#cmp-${need.id}${title ? ` title="${title}"` : ''} \\| ${words}>`;
-  const table = [
-    `| What you need | ${tools.map((t) => t.name).join(' | ')} |`,
-    `|---|${tools.map(() => '---').join('|')}|`,
-    ...data.needs.map((need) => `| ${link(need, need.row)} | ${tools.map((t) => {
+  // The main table, in CSV, in a minipage, which collects the notes of Enscribe's cells at its own foot (reply 17).
+  const mark = (grade) => (grade ? data.marks?.[grade] ?? '?' : '?');
+  const link = (need, words, title) => `<a href=#cmp-${need.id}${title ? ` title="${title}"` : ''} | ${words}>`;
+  const tableRows = [
+    ['What you need', ...tools.map((t) => t.name)],
+    ...data.needs.map((need) => [link(need, need.row), ...tools.map((t) => {
       // The mark is a sign; its title says, to a reader who hears the page, whose mark it is and what it means.
-      const grade = Object.hasOwn(GRADES, t.cells[need.id]?.grade) ? t.cells[need.id].grade : null;
-      return link(need, grade ? GRADES[grade].mark : '?', grade ? `${t.name}: ${grade}` : null);
-    }).join(' | ')} |`),
-    `| Number of ✓ | ${tools.map((t) => data.needs.filter((n) => t.cells[n.id]?.grade === 'yes').length).join(' | ')} |`,
+      const cell = t.cells[need.id];
+      const grade = Object.hasOwn(GRADES, cell?.grade) ? cell.grade : null;
+      const planned = t.name === ENSCRIBE ? plannedWords(cell) : null;
+      return link(need, mark(grade), grade ? `${t.name}: ${grade}` : null) + (planned ? `<note | ${planned}>` : '');
+    })]),
+    [`Number of ${mark('yes')}`, ...tools.map((t) => String(data.needs.filter((n) => t.cells[n.id]?.grade === 'yes').length))],
   ];
-  out.push(table.join('\n'));
+  out.push(['<minipage #mp:comparison -numbered -border>', csvTable(tableRows), '</minipage>'].join('\n'));
 
   out.push('<# Why each tool has its mark #>');
   for (const need of data.needs) {
     out.push(`<## #cmp-${need.id} | ${need.heading} ##>`);
-    const lines = ['| Tool | Grade | Why, and where we read it |', '|---|---|---|'];
-    for (const tool of tools) {
+    out.push(csvTable([['Tool', 'Grade', 'Why, and where we read it'], ...tools.map((tool) => {
       const cell = tool.cells[need.id] ?? {};
       const where = tool.name === ENSCRIBE
-        ? `See <a what-works#${cell.works} \\| What Works Today>, row “${inCell(rows.get(cell.works) ?? cell.works)}”.`
-        : `<a ${cell.source} \\| Its documentation>, read ${inWords(cell.read)}.`;
-      lines.push(`| ${tool.name} | ${GRADES[cell.grade]?.word ?? '?'} | ${inCell(cell.reason)} ${where} |`);
-    }
-    out.push(lines.join('\n'));
+        ? `See <a what-works#${cell.works} | What Works Today>, row “${rows.get(cell.works) ?? cell.works}”.`
+        : `<a ${cell.source} | Its documentation>, read ${inWords(cell.read)}.`;
+      // An Enscribe cell graded partly or no: the words of its note, from the same fields (plannedWords).
+      const planned = tool.name === ENSCRIBE ? plannedWords(cell) : null;
+      return [tool.name, GRADES[cell.grade]?.word ?? '?', [cell.reason, planned, where].filter(Boolean).join(' ')];
+    })]));
   }
   return out.join('\n\n') + '\n';
 }
@@ -294,7 +384,10 @@ async function main(argv) {
     return 0;
   }
 
-  const problems = [...problemsOf(data, rows), ...whatWorksProblems(rowList)];
+  const whatWorks = readFileSync(WHAT_WORKS, 'utf8');
+  const page = readFileSync(PAGE, 'utf8');
+  const legend = page.slice(0, page.indexOf(BEGIN));   // the page's words above the marked lines
+  const problems = [...problemsOf(data, rows, { issues: whatWorksIssues(whatWorks), legend }), ...whatWorksProblems(rowList)];
   if (problems.length) {
     console.error(`[comparison] ${rel(DATA)} has ${problems.length} problem(s):\n${problems.map((p) => `  ${p}`).join('\n')}`);
     return 1;

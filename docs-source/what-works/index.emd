@@ -10,7 +10,7 @@ What the home page names, what <a compare | the comparison with other tools> ask
 | What | Today |
 |---|---|
 | <a #ww-basics />Headings, text formatting, lists, footnotes, numbering, cross-references, captions, tables and equations | Work. The <a authoring-guide \| Authoring Guide> shows each. |
-| <a #ww-citations />Citations | Work from a BibTeX, CSL-JSON or RIS file, in the three citation styles citation-js has: `apa`, the default, `vancouver` and `harvard1`. Any other name gets a warning that names these three, and the page shows APA. In `vancouver`, each citation shows the number of its work in the list. |
+| <a #ww-citations />Citations | Work from a BibTeX, CSL-JSON or RIS file, in the three citation styles citation-js has: `apa`, the default, `vancouver` and `harvard1`. Any other name gets a warning that names these three, and the page shows APA. In `vancouver`, each citation shows the number of its work in the list. A style of your own, given as a file, is planned (<a https://github.com/enscribejs/enscribe/issues/923 \| #923>). |
 | <a #ww-theorems />Theorems, definitions and proofs | Work: Enscribe numbers them, and a reference to one shows its name and number. Planned: choosing which kinds share a number (<a https://github.com/enscribejs/enscribe/issues/528 \| #528>). |
 | <a #ww-drawings />Drawings | Diagrams in Mermaid and music in ABC notation are drawn. Other drawing languages are planned (<a https://github.com/enscribejs/enscribe/issues/191 \| #191>). |
 | <a #ww-files />Pictures and data kept in files | Work: a picture from its file, a table from a CSV file. |

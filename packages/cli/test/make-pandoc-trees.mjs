@@ -56,10 +56,10 @@ import { wordFile } from './word-file.js';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
-import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces } from '../src/pandoc-import.js';
+import { runPandoc, detectFormat, tableFor, macroFileText, pandocVersion, shippedReader, writePandoc, pandocSaid, PANDOC_WRITERS, HOLDS_PICTURES_INSIDE, readerName, readsWord, readsQuarto, quartoProject, MEDIA_FILTER, LEFT_OUT_FILTER, PIECES_FILTER, MARKDOWN_FILTER, MARKDOWN_TEXTS, holdsLatexPieces, readLatexPieces } from '../src/pandoc-import.js';
 import { exportPandocTree, writerOptions } from '../src/pandoc-export.js';
 import { restatedFiles, restateLatex } from '../src/latex-source.js';
 
@@ -177,6 +177,9 @@ export function staleBecause(source, stored) {
   if (sourceSha256(source) !== stored['source-sha256']) return 'the source changed after its tree was made';
   const changed = changedIncludes(source, stored);
   if (changed.length > 0) return `a file it includes changed after its tree was made (${changed.join(', ')})`;
+  // A file of its Quarto project that its record does not name: one added since, merged into its metadata now (#906).
+  const added = projectFilesOf(source, stored.from).filter((p) => !Object.hasOwn(stored['included-sha256'] ?? {}, p));
+  if (added.length > 0) return `a file of its Quarto project was added after its tree was made (${added.join(', ')})`;
   if (isPandocSource(source) && detectFormat(source) !== stored.from) return `its tree was read with -f ${stored.from}, and import reads it with -f ${detectFormat(source)}`;
   if ((stored['reader-sha256'] ?? null) !== readerSha256(stored.from)) return `its tree was made by another version of the reader ${stored.from}`;
   // The pictures a file holds inside are named in its record by the filter that wrote them out (#677).
@@ -222,7 +225,7 @@ export function makeTree(source, from) {
     ...macrosField(table),
     ...restatedField(restatedSha256(from, source)),
     'source-sha256': sourceSha256(source),
-    ...includedField(source, pasted),
+    ...includedField(source, [...pasted, ...projectFilesOf(source, from).filter((p) => !pasted.includes(p))]),
     ...filterFields(from),
     ...piecesField(from, tree),
     ...(media.length ? { 'media': heldPictureNames(media) } : {}),
@@ -230,7 +233,16 @@ export function makeTree(source, from) {
   };
 }
 
-/** The record's field for the hashes of the files pasted into `source`, where there are any. */
+/**
+ * The files of a Quarto document's project merged into its metadata (#906; interchange.md, "A project's metadata"), each
+ * by its path from the document's folder, as a pasted file is named; none for a document read otherwise.
+ */
+function projectFilesOf(source, from) {
+  if (!readsQuarto(from)) return [];
+  return (quartoProject(source)?.files ?? []).map((f) => relative(dirname(resolve(source)), f).split('\\').join('/'));
+}
+
+/** The record's field for the hashes of the files pasted into `source`, and of its project's files merged into it, where there are any. */
 function includedField(source, pasted) {
   // A path from the source's folder; a child's that starts with `/` as it stands ("Child documents").
   return pasted.length === 0 ? {} : { 'included-sha256': Object.fromEntries(pasted.map((p) => [p, sourceSha256(resolve(dirname(resolve(source)), p))])) };
