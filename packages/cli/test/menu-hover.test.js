@@ -68,7 +68,7 @@ export async function run_tests() {
     await p.setViewport({ width: 1200, height: 800 });
     await p.goto(url);
     const at = await p.eval(() => {
-      const box = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, right: b.right }; };
+      const box = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, right: b.right, bottom: b.bottom }; };
       const [guides, more] = document.querySelectorAll('details.enscribe-site-dropdown');
       guides.setAttribute('open', '');
       const item = box(guides.querySelector('.enscribe-site-dropdown-item'));
@@ -89,10 +89,15 @@ export async function run_tests() {
       if ((await p.eval(drawn))[0] !== 'Guides') lost.push(Math.round(y));
     }
     if (lost.length) faults.push(`moving down from the name into the list, the list was gone at y = ${lost.join(', ')}`);
-    // Out of the name sideways, at the name's height, then down into the list's far side, without a pause.
+    // A pause in the gap between the name and the list, longer than the wait: the list is still there.
+    await p.mouseMove(at.guides.x, at.guides.bottom + 3, 2);
+    await wait(PAST_THE_WAIT);
+    await expect(p, ['Guides'], 'after a pause in the gap below the name');
+    // Out of the name sideways, just past its edge into the bar's gap before the next item (as a diagonal from a
+    // short name to a wide list goes), then down into the list, without a pause.
     await p.mouseMove(at.guides.x, at.guides.y, 2);
-    await p.mouseMove(at.panel.right - 8, at.guides.y, 3);
-    await p.mouseMove(at.panel.right - 8, at.item.y, 3);
+    await p.mouseMove(at.guides.right + 6, at.guides.y, 2);
+    await p.mouseMove(at.guides.right + 6, at.item.y, 3);
     await expect(p, ['Guides'], 'after leaving the name sideways and coming down into the list');
     // Away from the menu: closed once the wait is over.
     await p.mouseMove(at.guides.x, 700, 4);
@@ -153,7 +158,7 @@ export async function run_tests() {
     await expect(q, [], 'on a phone, after a second tap on the name');
 
     assert.deepEqual(faults, [], `a group's menu in the top bar:\n  ${faults.join('\n  ')}`);
-    console.log(`PASS: menu-hover — a mouse opens a group's list on its name; it stays while the pointer moves down into it (${STEPS} steps) or leaves the name sideways, closes after the pointer leaves, closes on Escape under the pointer, stays after a click on the name, and one list is open at a time; Tab does not open it, Enter does, Escape closes it; a tap opens and closes it on a phone; a page alone stays a link (Tier 2)`);
+    console.log(`PASS: menu-hover — a mouse opens a group's list on its name; it stays while the pointer moves down into it (${STEPS} steps), pauses in the gap or leaves the name sideways, closes after the pointer leaves, closes on Escape under the pointer, stays after a click on the name, and one list is open at a time; Tab does not open it, Enter does, Escape closes it; a tap opens and closes it on a phone; a page alone stays a link (Tier 2)`);
   } finally {
     if (browser) await browser.close();
     rmSync(dir, { recursive: true, force: true });

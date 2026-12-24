@@ -2035,7 +2035,8 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // resets the dropdown.) Single dismissal action, shared by every query-nav click via bindRouteNav.
   const closeOpenDropdowns = () => {
     if (typeof document === 'undefined') return;
-    document.querySelectorAll('details.enscribe-site-dropdown[open]').forEach((d) => d.removeAttribute('open'));
+    // A list the hover opened carries data-hover-open (bindWebsiteDropdowns): it goes with the open state.
+    document.querySelectorAll('details.enscribe-site-dropdown[open]').forEach((d) => { d.removeAttribute('open'); d.removeAttribute('data-hover-open'); });
   };
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
