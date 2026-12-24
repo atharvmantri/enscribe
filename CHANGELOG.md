@@ -270,6 +270,12 @@ and the date. The commit log is the record of every change.
   included. The headings after `# (APPENDIX) …` are appendices. Before, each came in as typed, and a reference to it
   showed as missing. A statement written in Quarto's form in an R Markdown file (`::: {#thm-x name="…"}`) now keeps its
   name; before, the name was lost.
+- In a numbered citation style, such as `vancouver`, each citation shows the number of its work in the list of
+  references. The works are numbered in the order the document first cites them. Before, every citation read (1). A
+  citation in a note counts where the note is marked, and a citation in a box counts where the box stands, in the
+  numbers and in the list; before, the box's works came first in the list. In an author-date style such as `apa`,
+  two works of one author and one year read 2020a and 2020b in the citations, as the list already shows them;
+  before, both citations read 2020.
 - Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of each folder's
   `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,

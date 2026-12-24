@@ -1,8 +1,10 @@
 // Shared replacement-walk helper — the mutating counterpart to discover().
 //
 // walkReplace(nodes, tagname, process) walks `nodes` in pre-order DFS, and for
-// each enscribeTag whose tagname matches, calls process(node) and splices the
-// returned replacement array in place of the original node. Handles 1-to-N
+// each enscribeTag whose tagname matches (a name, or one of a list of names, as
+// isEnscribeTag reads it), calls process(node) and splices the
+// returned replacement array in place of the original node. A matching node is
+// not descended into: process returns [node] to keep it. Handles 1-to-N
 // replacement (process may return 1, 2, or more nodes — as cite-resolution
 // does for a <cite> with mixed found/missing keys).
 //
@@ -30,7 +32,7 @@ import { markMadeFrom } from '../emd-from.js';
  * Walk a node array in-place, replacing enscribeTag nodes of a given tagname.
  *
  * @param {Array}    nodes    - node array to walk and mutate
- * @param {string}   tagname  - the enscribeTag tagname to match
+ * @param {string|string[]} tagname - the enscribeTag tagname to match, or a list of them
  * @param {Function} process  - (node: object) => Array<object>
  *                              Called for each matching node. Must return an
  *                              array of replacement nodes (may be empty, 1, or

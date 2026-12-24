@@ -14,10 +14,15 @@
 //     ??cite: …?? marker a missing key gets.
 //   - For each key: check file.data.enscribeCitations.cite.data.find(e => e.id === key).
 //     Missing-key format() would throw — pre-check is required.
-//   - Found keys → cite.format('citation', ...) → __cite-marker with the HTML.
+//   - Found keys → __cite-marker, its citation recorded in citing order (file.data.enscribeCiting). The
+//     bibliography step words every recorded citation, after the notes move, from the group of the list that holds
+//     it (#763; interpreter.md, "The citations are recorded in citing order").
 //   - Missing keys → __cite-error node (visible error in output).
 //   - Mixed (some found, some missing) → __cite-marker for found + __cite-error for missing.
-//   - Track citation order: first-cited order is recorded in citations.order.
+//   - A box (<minipage>) met in the walk: its own run recorded its citations, which the walk takes where the box
+//     stands (node.minipageCitations).
+//   - Track citation order: first-cited order is written to citations.order from the record, once the walk is done
+//     (the document's run; a box's run writes none).
 //
 // __cite-marker kwargs: { keys: 'all,original,keys', html: '<formatted citation>' }
 // __cite-error kwargs:  { keys: 'missing,keys' }
@@ -26,9 +31,9 @@
 // __cite-marker.keys = all keys (found+missing when mixed; found-only when all found).
 // __cite-error.keys  = only the missing keys (or all if all missing).
 
-import { makeInternalMarker } from '../../core/tag.js';
+import { makeInternalMarker, isEnscribeTag } from '../../core/tag.js';
 import { walkReplace } from '../../core/walkers/walk-replace.js';
-import { ENSCRIBE_CITATIONS } from '../../core/file-data-keys.js';
+import { ENSCRIBE_CITATIONS, ENSCRIBE_CITING, ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
 import { parseCiteInterior, mergeKwargLocators } from '../lib/cite-items.js';
 import { extractPlainText } from '../lib/ast-helpers.js';
 
@@ -131,7 +136,11 @@ export function citationForm(styleRaw, count) {
 export function enscribeCiteResolution() {
   return (tree, file) => {
     const citations = file?.data?.[ENSCRIBE_CITATIONS] ?? null;
-    const { cite, order, style } = citations ?? {};
+    const { cite, order } = citations ?? {};
+    // The run's citations, in citing order: each one's marker, its citeproc citations and the keys the library holds.
+    // A note's counts where the note is marked, since the notes move later (step 11); a box's, where the box stands.
+    const record = [];
+    const cluster = (citationItems) => ({ citationItems, properties: { noteIndex: 0 } });
 
     function processCite(node) {
       // #409: the retired custom-text form — pipe/long content on <cite> was silently
@@ -223,19 +232,13 @@ export function enscribeCiteResolution() {
         file?.message?.(`cite-resolution: key not found in library: "${key}"${lossNote}`, node);
       }
 
-      // Track first-cited order for bibliography assembly.
-      for (const key of foundKeys) {
-        if (!order.includes(key)) order.push(key);
-      }
-
       // Build replacement nodes.
       const replacements = [];
 
       if (foundKeys.length > 0) {
         // #409: an item with locator/prefix/suffix flows through citation-js as a full
         // citeproc citation item — the CSL style renders labels, punctuation, and order
-        // (Phase 0: 0.7.22 supports this natively). Bare-key parenthetical cites keep the
-        // plain key-array call, byte-identical to the pre-#409/#418 render. The suffix is passed
+        // (Phase 0: 0.7.22 supports this natively); a bare key is an item with its id alone. The suffix is passed
         // as the reader returned it: it carries its own comma or leading space (#492).
         const itemProps = (it, extra = {}) => ({
           id: it.key,
@@ -244,32 +247,21 @@ export function enscribeCiteResolution() {
           ...(it.suffix ? { suffix: it.suffix } : {}),
           ...extra,
         });
-        const fmt = (entry) => cite.format('citation', { entry, style, format: 'html', lang: 'en-US' });
-        let html;
-        try {
-          if (form === 'narrative') {
-            // #418: the author-in-text composite ("Doe (1999, p. 42)"). citeproc's cluster
-            // machinery isn't reachable through citation-js's format('citation'), so the
-            // composite is COMPOSED from its two native per-item parts — author-only
-            // (carrying the prefix: "see Doe") + suppress-author (carrying the locator and
-            // suffix: "(1999, p. 42)") — joined with one space. The CSL style still owns
-            // each part's punctuation and localization (the #418 Phase-0 spike).
-            const it = foundItems[0];
-            const authorPart = fmt([{ id: it.key, 'author-only': true, ...(it.prefix ? { prefix: it.prefix.endsWith(' ') ? it.prefix : it.prefix + ' ' } : {}) }]);
-            const parenPart = fmt([itemProps({ ...it, prefix: '' }, { 'suppress-author': true })]);
-            html = `${authorPart} ${parenPart}`;
-          } else {
-            const suppress = form === 'suppress-author';
-            const bare = !suppress && foundItems.every((it) => !it.locator && !it.prefix && !it.suffix);
-            const entry = bare ? foundKeys : foundItems.map((it) => itemProps(it, suppress ? { 'suppress-author': true } : {}));
-            html = fmt(entry);
-          }
-        } catch (err) {
-          // Shouldn't happen (we pre-checked), but defend against it.
-          file?.message?.(`cite-resolution: format error: ${err.message}`, node);
-          html = `??cite-error: ${foundKeys.join(', ')}??`;
-        }
-        replacements.push(makeCiteMarker(foundKeys, html, formAuthored ? form : null));
+        // The citation's citeproc citations. The narrative form is two (#418), joined with one space once formatted:
+        // its author part (author-only, carrying the prefix: "see Doe") and its year part (suppress-author, carrying
+        // the locator and suffix: "(1999, p. 42)"); the CSL style owns each part's punctuation. Any other form is one.
+        // The bibliography step formats them, with the others of the list that holds them (#763).
+        const suppress = form === 'suppress-author';
+        const first = foundItems[0];
+        const clusters = form === 'narrative'
+          ? [
+            cluster([{ id: first.key, 'author-only': true, ...(first.prefix ? { prefix: first.prefix.endsWith(' ') ? first.prefix : first.prefix + ' ' } : {}) }]),
+            cluster([itemProps({ ...first, prefix: '' }, { 'suppress-author': true })]),
+          ]
+          : [cluster(foundItems.map((it) => itemProps(it, suppress ? { 'suppress-author': true } : {})))];
+        const marker = makeCiteMarker(foundKeys, '', formAuthored ? form : null);
+        record.push({ marker, clusters, keys: foundKeys });
+        replacements.push(marker);
       }
 
       if (missingKeys.length > 0) {
@@ -284,6 +276,15 @@ export function enscribeCiteResolution() {
       return replacements;
     }
 
-    walkReplace(tree.children, 'cite', processCite);
+    // A box met in the walk: its own run recorded its citations before its notes moved, and the walk takes that
+    // record where the box stands; it does not descend the box, whose citations are markers already (#763).
+    const takeBox = (box) => { record.push(...(box.minipageCitations ?? [])); return [box]; };
+    walkReplace(tree.children, ['cite', 'minipage'], (node) => (isEnscribeTag(node, 'minipage') ? takeBox(node) : processCite(node)));
+    if (file?.data) file.data[ENSCRIBE_CITING] = record;
+    // The document's first-cited order, from the record. A box's run writes none: its citations join the order where
+    // the box stands, when the document takes its record.
+    if (order && !file?.data?.[ENSCRIBE_MINIPAGE_SUBRUN]) {
+      for (const { keys } of record) for (const key of keys) if (!order.includes(key)) order.push(key);
+    }
   };
 }
