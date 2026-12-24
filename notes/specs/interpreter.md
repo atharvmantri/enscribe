@@ -1414,9 +1414,9 @@ element's label decides, as the warning says.
 A `<minipage>`'s contents are numbered by the box's own numbering settings, not
 the document's (`minipage.md`, "The seal policy").
 
-**One limit**, open work that the setting does not change: in a scoped book
-(chapter-prefixed numbers), an element inside a table cell is not registered at
-all (#475), so no setting reaches it.
+An element inside a table cell is registered under every scope, a scoped book's
+chapter-prefixed numbers included: both of numbering's walks reach a table's cells
+(`pipeline.md`, numbering; #475).
 
 **Side effects per numbered element node:**
 

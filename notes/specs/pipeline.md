@@ -688,8 +688,8 @@ pipeline: the note visitors (built by `buildNoteRegistration`, notes.js) ride
 `enscribeNumbering`'s ONE discover walk — disjoint visitor keys, both
 register-only, per-type registry sequences. DISCOVER-BRANCH ONLY: a scoped
 document (`counter-reset-scope` chapter/section) keeps notes' own discover walk
-beside `walkWithScope`, which stamps `_scope` on visited nodes, which note
-registration must not acquire. Both of numbering's walks reach a table's cells by
+beside `walkWithScope`, which stamps `_scope` on the nodes it visits, and note
+registration must not acquire that stamp. Both of numbering's walks reach a table's cells by
 the shared descent (`descendCarried`, `core/walkers/cell-descent.js`): a float in a
 cell is numbered under a scoped counter as under none (#475). `enscribeNotes`
 remains a standalone public plugin composing the same visitor builder.

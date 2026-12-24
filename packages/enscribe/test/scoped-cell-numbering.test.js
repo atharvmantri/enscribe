@@ -42,6 +42,24 @@ export async function run() {
   }
   console.log('PASS: scoped cell numbering — a figure in a cell is numbered as outside a table, under no scope, chapter and section, in both kinds of table');
 
+  // A book that numbers its sections: the chapter's index reaches a figure in a cell (review). In chapter 2, a figure in a
+  // paragraph, then one in a pipe table's cell, then one in a cell of a table written in HTML, then one after: 2.1 to 2.4;
+  // a reference from chapter 1 reads the cell's figure's number.
+  {
+    const book = '<meta type=book>\n<book-title | Ponds>\n</meta>\n\n<config number-sections />\n\n'
+      + '<chapter | Ponds>\n\nSee <xref @fig:cell> and <xref @fig:html>.\n\n'
+      + '<chapter | Lakes>\n\n<fig #fig:b src="pond.svg" />\n\n'
+      + `| Picture | Words |\n|---|---|\n| <fig #fig:cell src="pond.svg" /> | A pond. |\n\n`
+      + '<table>\n<tr><td><fig #fig:html src="pond.svg" /></td><td>A lake.</td></tr>\n</table>\n\n'
+      + '<fig #fig:after src="pond.svg" />\n';
+    const { html, messages } = render(book);
+    assert.deepEqual(labels(html), ['Figure 2.1.', 'Figure 2.2.', 'Figure 2.3.', 'Figure 2.4.'], 'chapter 2\'s figures, the two in cells among them');
+    assert.match(html, /<a href="#fig:cell" class="xref">figure 2\.2<\/a>/, 'the reference from chapter 1 reads 2.2');
+    assert.match(html, /<a href="#fig:html" class="xref">figure 2\.3<\/a>/, 'and 2.3');
+    assert.deepEqual(messages.map((m) => m.ruleId), [], 'nothing is said');
+  }
+  console.log('PASS: scoped cell numbering — in a book that numbers its sections, a figure in a cell takes its chapter\'s number');
+
   // A note in a cell is numbered under a scoped counter too (it rides notes' own walk on the scoped branch).
   {
     const { html } = render(`${HEAD('section')}# Ponds\n\n| Pond | Words |\n|---|---|\n| Mere<note \\| In a cell.> | A pond. |\n`);

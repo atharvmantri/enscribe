@@ -394,13 +394,13 @@ function walkWithScope(nodes, visitors, scope) {
       if (Array.isArray(node.content) && !node.isOpaqueContent) {
         for (const child of node.content) visit(child);
       }
-      // A table's cells, and what a tag carries beside its content (`parts`), by the shared descent, as discover()
-      // reaches them (#475): a float in a cell is numbered under a scoped counter as under none.
-      descendCarried(node, (nodes) => { for (const child of nodes) visit(child); });
     }
     if (Array.isArray(node.children)) {
       for (const child of node.children) visit(child);
     }
+    // A table's cells, and what a tag carries beside its content (`parts`), by the shared descent, in discover()'s
+    // order (#475): a float in a cell is numbered under a scoped counter as under none.
+    descendCarried(node, (nodes) => { for (const child of nodes) visit(child); });
 
     if (enteredBookPart) insideBookPart = false;
     if (enteredSection) insideSection = false;
