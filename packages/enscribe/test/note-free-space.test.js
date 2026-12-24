@@ -74,9 +74,10 @@ export function run() {
 
   // ── A citation and a cross-reference keep the space before them: each is a word of the sentence ──
   {
-    const h = html('<# One #>\n\nThe proof is in\n<ref @sec:one />.\n\nAs in <ref @sec:one />.');
-    assert.ok(/The proof is in\s+<a [^>]*class="ref"/.test(h), '#613: a cross-reference on the next line keeps its space');
-    assert.ok(/As in <a [^>]*class="ref"/.test(h), '#613: a cross-reference after a space keeps it');
+    const h = html('<# #sec:one | One #>\n\nThe proof is in\n<xref @sec:one>.\n\nAs in <xref @sec:one>.');
+    assert.ok(/The proof is in\s+<a href="#sec:one"/.test(h), '#613: a cross-reference on the next line keeps its space');
+    assert.ok(/As in <a href="#sec:one"/.test(h), '#613: a cross-reference after a space keeps it');
+    assert.ok(!/xref-error/.test(h), '#613: the cross-references find their section');
     console.log('PASS: #613 — a cross-reference keeps the space before it');
   }
 }
