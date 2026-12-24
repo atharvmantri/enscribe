@@ -31,6 +31,7 @@ import { cellLineOptions, optionName } from './cell-options.js';
 import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows, labelRules } from '@enscribejs/ehtml/interchange';
 import { NAV_ITEM_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
+import { INLINE_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/content-model';
 import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
 import { STATEMENTS } from '@enscribejs/enscribe/interpreter/handlers/theorem';
 import { getStructuredSpec } from '@enscribejs/enscribe/core/structured-elements';
@@ -38,7 +39,7 @@ import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
 import { escapeHtml } from '@enscribejs/enscribe/core/escape-html'; // #263: shared 3-entity element-text escaper
 import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '@enscribejs/enscribe/core/math-environments';
-import { definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, theoremLines, writeCopies } from './latex-source.js';
+import { definesBold, definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, theoremLines, usesOf, usesOfFile, writeCopies } from './latex-source.js';
 
 // ─── pandoc invocation ──────────────────────────────────────────────────────
 
@@ -444,13 +445,43 @@ function takeReaderOptions(tree) {
 }
 
 /**
- * The macro file of a table ("The macro file", notes/specs/interchange.md): its rows' `macro` lines, in
- * the order of its rows, one to a line; '' for a table with none. The compiler holds each line to its
- * row (check 14).
+ * The macro file of a table for a document ("The macro file", notes/specs/interchange.md): its rows' `macro` lines, in
+ * the order of its rows, one to a line; '' for a table with none. A line whose row has `macro-for` is given only where
+ * the document uses that package or class (`uses`, the files LaTeX loads: `RJournal.sty`; condition 3, #908). The
+ * compiler holds each line to its row (check 14).
  */
-export function macroFileText(table) {
-  const lines = (INTERCHANGE[table]?.import ?? []).filter((r) => r.macro !== undefined).map((r) => r.macro);
+export function macroFileText(table, uses = NOTHING_USED) {
+  const lines = (INTERCHANGE[table]?.import ?? []).filter((r) => r.macro !== undefined && (r['macro-for'] === undefined || uses.has(r['macro-for']))).map((r) => r.macro);
   return lines.length ? `${lines.join('\n')}\n` : '';
+}
+const NOTHING_USED = new Set();
+/** Whether a table has a macro file at all: a span of the reserved prefix in a file it reads is then a mark (isMark). */
+const hasMarks = (table) => (INTERCHANGE[table]?.import ?? []).some((r) => r.macro !== undefined);
+/**
+ * The packages and classes a source uses, whose lines of the macro file it is read with (#908; condition 3): a LaTeX
+ * file's, what it and the files it reads in load (latex-source.js, `usesOf`); a file of another format, none here (its
+ * LaTeX pieces take its output formats', `outputUses`).
+ */
+export function sourceUses(inputPath, fromFormat) {
+  return readerName(fromFormat) === 'latex' ? usesOfFile(inputPath) : NOTHING_USED;
+}
+/**
+ * The packages and classes a file of another format uses by its output formats (#908; "The R Markdown table",
+ * `output-packages`): every format its `output` entry names (the keys of a map, or one name), by the table's map.
+ */
+function outputUses(meta, table) {
+  const of = INTERCHANGE[table]?.['output-packages'] ?? {};
+  return new Set(outputFormats(meta?.output).flatMap((f) => of[f] ?? []));
+}
+/** The TeX of a document's header (`header-includes`), each piece as written. */
+const headerTex = (meta) => [...pandocNodes({ meta: { 'header-includes': meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
+  .filter(({ node }) => isTeX(node)).map(({ node }) => node.c[1]);
+/**
+ * The packages and classes the LaTeX written in a file of another format is read with (#908; "The macro file", condition
+ * 3): those its output formats use (outputUses), and those its header loads (`header-includes: \usepackage{RJournal}`).
+ */
+export function piecesUses(meta, table) {
+  return new Set([...outputUses(meta, table), ...usesOf(headerTex(meta).join('\n'))]);
 }
 
 /** The kinds of node a table has rows for: an entry of Pandoc's log of one of these types is read by its row. */
@@ -494,11 +525,14 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
   try {
     const logFile = join(own, 'log.json');
     const restated = restate && readerName(fromFormat) === 'latex' ? restatedFiles(inputPath) : null;
-    const copies = restated ? writeCopies(restated, own, folder) : { main: null, env: {} };
+    // The packages and classes whose lines of the macro file the document is given, each met first as an empty file.
+    const uses = sourceUses(inputPath, fromFormat);
+    const bindings = (INTERCHANGE[table]?.import ?? []).map((r) => r['macro-for']).filter((f, i, all) => f !== undefined && uses.has(f) && all.indexOf(f) === i);
+    const copies = restated || bindings.length ? writeCopies(restated ?? { main: null, readIn: [] }, own, folder, bindings) : { main: null, env: {} };
     // Pandoc names the main file's copy by its path: the author's file, in its folder, is named as it would be.
     const asTheirs = (text) => (copies.main ? text.replaceAll(join(dirname(copies.main), sep), '') : text);
     const files = [copies.main ?? basename(inputPath)];
-    const macros = macroFileText(table);
+    const macros = macroFileText(table, uses);
     if (macros) {
       const macroFile = join(own, 'enscribe-macros.tex');
       writeFileGuarded(macroFile, macros);
@@ -692,21 +726,21 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
     // The files the pieces read in, given as from a `.tex`: each restated, in a folder of the call's met first.
     const text = found.map(({ node }) => node.c[1]).join('\n');
     const files = readInFiles(inputPath, text);
-    copies = restatedFiles(inputPath, text);
+    copies = restatedFiles(inputPath, text, headerTex(tree.meta));
+    const ownBold = definesBold([text, ...files.map((f) => f.text), ...headerTex(tree.meta)]);
     Object.assign(env, writeCopies(copies, own, folder).env);
     // Each piece, restated, in the root of a tree of its own, which carries its number.
     pieces = found.map(({ list, i, node }, n) => {
       const written = table === 'rmarkdown' ? asBookdownWritesIt(node.c[1]) : node.c[1];
-      const restated = restateLatex(written, files);
+      const restated = restateLatex(written, files, 'body', ownBold);
       list[i] = { t: node.t === 'RawBlock' ? 'Div' : 'Span', c: [['', [PIECE], [['n', String(n)]]], [{ t: node.t, c: [node.c[0], restated.text] }]] };
       return { list, i, node, written, restated: restated.entries, ...placeOf(node.c[1]) };
     });
   }
   // The preamble: the LaTeX table's macro file, and what the document's header defines, as LaTeX reads the body after it;
   // for the pieces of the body, and for those a Markdown text's reading holds, which the LaTeX filter reads in this call.
-  const header = [...pandocNodes({ meta: { 'header-includes': tree.meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
-    .filter(({ node }) => isTeX(node)).map(({ node }) => definitionsOf(node.c[1])).join('');
-  const preamble = `${macroFileText('latex')}${header}`;
+  const header = headerTex(tree.meta).map(definitionsOf).join('');
+  const preamble = `${macroFileText('latex', piecesUses(tree.meta, table))}${header}`;
   lines = preamble.split('\n').length - 1;
   writeFileGuarded(join(own, 'preamble.tex'), preamble);
   Object.assign(env, { ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader });
@@ -1553,6 +1587,7 @@ export function rString(code) {
 }
 let _ast = null; // per run: the tree read
 let _source = null; // per run: the source the tree was read from (`{ name, text, files }`), where it is given
+let _uses = new Set(); // per run: the packages and classes whose lines of the LaTeX macro file the tree was read with (#908)
 let _declared; // per run: the environments the source declares with a statement's word (declaredStatements), read once
 /**
  * Per run: the rows each node said its lines for; and a cell's listing made inside the figure the cell's options frame
@@ -1672,11 +1707,12 @@ function rYamlFlag(word) {
   if (/^(?:no|false|off)$/i.test(word ?? '')) return false;
   return null;
 }
-/** The output format an `output` entry names, its first (in Pandoc's order), and that format's options. */
+/** The output formats an `output` entry names, in Pandoc's order: a map's keys, or the one name it is; none where it is absent. */
+const outputFormats = (value) => (value?.t === 'MetaMap' ? Object.keys(value.c) : [metaScalar(value)].filter(Boolean));
+/** The output format an `output` entry names, its first (outputFormats), and that format's options. */
 function outputFormat(value) {
-  if (value?.t !== 'MetaMap') return { format: metaScalar(value), options: {} };
-  const [first] = Object.keys(value.c);
-  return { format: first ?? null, options: value.c[first]?.t === 'MetaMap' ? value.c[first].c : {} };
+  const [first = null] = outputFormats(value);
+  return { format: first, options: value?.t === 'MetaMap' && value.c[first]?.t === 'MetaMap' ? value.c[first].c : {} };
 }
 /**
  * Whether R Markdown's output format numbers the sections: the first format `output` names (Pandoc's tree keeps a
@@ -1836,7 +1872,7 @@ const CASES = {
   // holds its `\end{…}` too).
   'latex-skipped-environment': (n) => n.stands === 'body' && /^\\begin\{[^{}]*\}/.test(n.entry?.contents ?? '') && !n.entry.contents.includes('\\end{'),
   'latex-package': (n) => /\.(?:sty|cls)$/i.test(n.entry?.path ?? ''),
-  'latex-macro-ours': (n) => macroCommandsOf(_table).has(n.entry?.name),
+  'latex-macro-ours': (n) => macroCommandsOf(_table, _uses).has(n.entry?.name),
   'link-attributes': (n) => classesOf(n).some((c) => !AUTOLINK_CLASSES.includes(c)) || kvs(n).some(([k]) => !CROSS_REFERENCE_KVS.includes(k)),
   'link-image': (n) => holdsImage(n.c[1]),
   'raw-inline-comment': (n) => onlyComment(n.c[0], n.c[1]),
@@ -1989,7 +2025,7 @@ const READ_BY = Symbol('the table that read it');
 /** What `map` maps, read by the table `name` while it runs: the rows, cases and macro marks of that table. */
 function withTable(name, map) {
   const was = [_rows, _table, _marks];
-  [_rows, _table, _marks] = [_tables[name], name, macroFileText(name) !== ''];
+  [_rows, _table, _marks] = [_tables[name], name, hasMarks(name)];
   try { return map(); } finally { [_rows, _table, _marks] = was; }
 }
 // ─── A Quarto project's metadata (#906; "The Quarto table", "A project's metadata") ─────────────────
@@ -2423,8 +2459,8 @@ function attributesFor(n, taken, element) {
     }
   }
   // A node's id is the id of the element it becomes, whatever row decides; the table's labels rename it once the
-  // tree is mapped (renameLabels).
-  const id = VALUE_OF.id(n);
+  // tree is mapped (renameLabels). A mark's id is the macro file's, reserved: no element takes it.
+  const id = isMark(n) ? null : VALUE_OF.id(n);
   if (id) out.id = id;
   return out;
 }
@@ -2704,9 +2740,7 @@ const BUILDERS = {
     if (isMark(n)) {
       const block = markBlock(n, at);
       if (!block) return null;
-      // The mark's id is reserved, the macro file's: the marker takes none of it.
-      const { id: _reserved, ...own } = attrs;
-      const atMark = { ...makeTag('bibliography', [], placed('bibliography', own)), selfClosing: true, content: null };
+      const atMark = { ...makeTag('bibliography', [], placed('bibliography', attrs)), selfClosing: true, content: null };
       const place = listPlace(block.node, block.at);
       if (place.heading) atMark[TAKES_LIST_HEADING] = listHeadingOf(place.heading);
       return Object.assign(atMark, { [STANDS_ALONE]: true });
@@ -2777,7 +2811,12 @@ const BUILDERS = {
     const kept = [...new Set([...classesOf(n).slice(1), ...classes])];
     return { ...makeOpaqueTag('code-block', textOfLines(n.c[1]), { contentHandler: 'code-block', id, classes: kept, kwargs, positional: lang ? [lang] : [] }), form: 'long' };
   },
-  'inline-code': (n) => ({ type: 'inlineCode', value: n.c[1] }),
+  // Code's text; or a mark's words, as typed, where a package's command sets its words as code (`\code`, #908).
+  'inline-code': (n) => ({ type: 'inlineCode', value: n.t === 'Code' ? n.c[1] : wordsOf(inlinesOf(n)) }),
+  // A key and a sample a package's command holds as typed (`\kbd`, `\samp`; its line reads them in `\texttt`, #908): its
+  // words as typed. Any other is built as any element is.
+  kbd: (n, at, taken, attrs) => (isMark(n) ? makeTag('kbd', [text(wordsOf(inlinesOf(n)))], placed('kbd', attrs)) : buildTag('kbd', n, at, attrs)),
+  samp: (n, at, taken, attrs) => (isMark(n) ? makeTag('samp', [text(wordsOf(inlinesOf(n)))], placed('samp', attrs)) : buildTag('samp', n, at, attrs)),
   code: (n, at, taken, attrs) => ({ ...makeOpaqueTag('code', n.c[1], { contentHandler: 'code', ...placed('code', attrs) }), form: 'long' }),
   'inline-math': (n) => makeOpaqueTag('inline-math', n.c[1], { contentHandler: 'math' }),
   // Display mathematics: built from its TeX.
@@ -3426,6 +3465,9 @@ function mapInlines(inlines, at = FLOW) {
   return merged(out);
 }
 
+/** A mark that stands for a place among the blocks: one whose deciding row makes neither words nor an element of a line of text. */
+const isBlockMark = (x) => isMark(x) && !decidingRows(_rows.take(x, FLOW) ?? { deciding: null, also: [], adding: [] })
+  .some((r) => r.to === 'text' || INLINE_TAGNAMES.has(r.selectors.to?.name));
 /**
  * Pandoc blocks to Enscribe blocks: the one walk of the document's blocks, in its order. Where a node
  * stands is its `at`; the walk adds `afterAppendix` to it once a block it walked took a row of
@@ -3433,13 +3475,15 @@ function mapInlines(inlines, at = FLOW) {
  * a fenced block counts for every block after it), and the cases read it there.
  */
 /**
- * The blocks as the walk reads them: a mark ends its paragraph ("The LaTeX table"). Every mark of the macro file
+ * The blocks as the walk reads them: a mark ends its paragraph ("The LaTeX table"). A mark whose row makes a block
  * stands for a place among the blocks, as LaTeX starts what the command begins as a block wherever it stands:
  * the words before it are a paragraph, the mark a paragraph of its own, the words after it another paragraph;
- * the space round a mark goes with it. One rule for every mark (`\appendix`'s, the list's).
+ * the space round a mark goes with it. One rule for every such mark (`\appendix`'s, the list's). A mark whose row
+ * makes words, or an element that sits in a line of text (`INLINE_TAGNAMES`, `source_position: inline`), stays in its
+ * sentence (a package's command that prints words, #908).
  */
 function marksEndParagraphs(blocks) {
-  const ends = (b) => (b.t === 'Para' || b.t === 'Plain') && b.c.some(isMark) && !(b.c.length === 1 && isMark(b.c[0]));
+  const ends = (b) => (b.t === 'Para' || b.t === 'Plain') && b.c.some(isBlockMark) && !(b.c.length === 1 && isBlockMark(b.c[0]));
   if (!(blocks ?? []).some(ends)) return blocks;
   // What stands between words goes with the mark: a space, a line's end, and a line break (`\\`), which ends no
   // line where the paragraph ends.
@@ -3455,7 +3499,7 @@ function marksEndParagraphs(blocks) {
       words = [];
     };
     for (const x of b.c) {
-      if (isMark(x)) { flush(); out.push({ t: b.t, c: [x] }); } else words.push(x);
+      if (isBlockMark(x)) { flush(); out.push({ t: b.t, c: [x] }); } else words.push(x);
     }
     flush();
     return out;
@@ -3696,11 +3740,14 @@ export function renameLabels(root, labels, report = () => {}, cells = []) {
 
 // ─── What a reader leaves out: Pandoc's log, and the source's comments ("The LaTeX table") ──────────────
 
-/** The commands a table's macro file defines ("The macro file"): check 14 holds each line to this form. */
-function macroCommandsOf(table) {
+/**
+ * The commands the macro file given to a document defines ("The macro file"), for one that uses `uses` (condition 3):
+ * check 14 holds each line to this form.
+ */
+function macroCommandsOf(table, uses) {
   // A line that marks a construct (its row keyed by the mark's span); a command of Pandoc's template, read
   // as its argument, has its row keyed by its own entry, which says nothing ("The macro file").
-  return new Set((INTERCHANGE[table]?.import ?? []).filter((r) => r.selectors.from.name === 'Span')
+  return new Set((INTERCHANGE[table]?.import ?? []).filter((r) => r.selectors.from.name === 'Span' && (r['macro-for'] === undefined || uses.has(r['macro-for'])))
     .map((r) => /^\\(?:re)?newcommand\{(\\[A-Za-z@]+)\}/.exec(r.macro ?? '')?.[1]).filter(Boolean));
 }
 
@@ -3920,7 +3967,7 @@ export function convertPandoc(ast, opts = {}) {
   _tables = opts.tables ?? PANDOC_TABLES;
   _rows = _tables[opts.table ?? 'pandoc'];
   _table = opts.table ?? 'pandoc';
-  _marks = macroFileText(_table) !== '';
+  _marks = hasMarks(_table);
   if (!_rows) throw new Error(`pandoc-import: no table named ${opts.table} reads Pandoc's tree`);
   // The table's labels rename once the tree is mapped, by one step for a map of prefixes and for `target` (renameLabels).
   _labels = labelRules(INTERCHANGE[opts.table ?? 'pandoc'].labels).map;
@@ -3937,6 +3984,9 @@ export function convertPandoc(ast, opts = {}) {
   _writtenTables = [];
   _ast = openGroups(ast);
   _source = opts.source ?? null;
+  // A LaTeX file's are what it loads; a file of another format's, what its LaTeX pieces were read with (piecesUses).
+  _uses = readerName(INTERCHANGE[opts.table ?? 'pandoc']?.reader ?? '') === 'latex'
+    ? (_source?.text != null ? usesOf(_source.text, _source.files ?? []) : new Set()) : piecesUses(ast.meta, opts.table ?? 'pandoc');
   _declared = undefined;
   _rowsSaid = new WeakMap();
   _listingOfCell = new WeakMap();

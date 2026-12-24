@@ -86,6 +86,18 @@ frames:
 
       Charlie delta.
       \end{document}
+    # A document that uses the R Journal's style, for its group of rows (#908): their lines are given only to a
+    # document that uses it ("The macro file", condition 3).
+    rjournal: |
+      \documentclass{article}
+      \usepackage{RJournal}
+      \begin{document}
+      Alpha bravo.
+
+      {example}
+
+      Charlie delta.
+      \end{document}
     # A preamble that first turns section numbering off, as Pandoc's template writes it: a numbering line
     # after it is seen to turn it on.
     unnumbered: |
@@ -1539,4 +1551,178 @@ import:
     to: book-part[type=appendix]
     macro: \renewcommand{\appendix}{{}\label{enscribe:appendix}}
     note: The mark `\appendix` leaves, by the macro file's line beside this row. It stands nowhere; each first-level heading after it is an appendix (`header-appendix`). The line's body begins with an empty group, so that a heading written just before `\appendix` does not take the mark as its id (Pandoc's reader looks ahead after a heading for a `\label`).
+
+  # ── The R Journal's style (#908; "A package's commands that print words"), by the macro file's lines given to a
+  # document that uses it (`macro-for`): `RJournal.sty` v0.17, 2025/10/05, as rjtools ships it.
+  - id: rjournal-code
+    from: Span[id=enscribe:rjournal-code]
+    frame: rjournal
+    example: The \code{lmfit()} function.
+    disposition: maps
+    to: inline-code
+    macro: \newcommand{\code}[1]{{}\hypertarget{enscribe:rjournal-code}{\texttt{#1}}}
+    macro-for: RJournal.sty
+    note: "The style sets the words in typewriter; the page keeps them as code, as Pandoc read them."
+  - id: rjournal-env
+    from: Span[id=enscribe:rjournal-env]
+    frame: rjournal
+    example: Set \env{R_HOME} first.
+    disposition: maps
+    to: inline-code
+    macro: \newcommand{\env}[1]{{}\hypertarget{enscribe:rjournal-env}{\texttt{#1}}}
+    macro-for: RJournal.sty
+    note: "The style's `\\env` is its `\\code`."
+  - id: rjournal-command
+    from: Span[id=enscribe:rjournal-command]
+    frame: rjournal
+    example: Run \command{Rscript} there.
+    disposition: maps
+    to: inline-code
+    macro: \newcommand{\command}[1]{{}\hypertarget{enscribe:rjournal-command}{\texttt{#1}}}
+    macro-for: RJournal.sty
+    note: "The style's `\\command` is its `\\code`."
+  - id: rjournal-kbd
+    from: Span[id=enscribe:rjournal-kbd]
+    frame: rjournal
+    example: Press \kbd{Ctrl} now.
+    disposition: maps
+    to: kbd
+    macro: \newcommand{\kbd}[1]{{}\hypertarget{enscribe:rjournal-kbd}{\texttt{#1}}}
+    macro-for: RJournal.sty
+    note: "The style sets the keys in typewriter."
+  - id: rjournal-key
+    from: Span[id=enscribe:rjournal-key]
+    frame: rjournal
+    example: Press \key{tab} now.
+    disposition: maps
+    to: kbd
+    macro: \newcommand{\key}[1]{{}\hypertarget{enscribe:rjournal-key}{\texttt{#1}}}
+    macro-for: RJournal.sty
+    note: "The style sets the key in typewriter capitals; the capitals are typesetting, and the page keeps the words as written."
+  - id: rjournal-samp
+    from: Span[id=enscribe:rjournal-samp]
+    frame: rjournal
+    example: It prints \samp{done} here.
+    disposition: maps
+    to: samp
+    macro: \newcommand{\samp}[1]{{}\hypertarget{enscribe:rjournal-samp}{\texttt{#1}}}
+    macro-for: RJournal.sty
+    note: "The style sets the words in typewriter, in quotation marks; the marks are typesetting."
+  - id: rjournal-option
+    from: Span[id=enscribe:rjournal-option]
+    frame: rjournal
+    example: Give \option{verbose} here.
+    disposition: maps
+    to: kbd
+    macro: \newcommand{\option}[1]{{}\hypertarget{enscribe:rjournal-option}{\texttt{#1}}}
+    macro-for: RJournal.sty
+    note: "The style's `\\option` is its `\\samp`, which it prints as a sample; an option is what a user types, which is `<kbd>`."
+  - id: rjournal-var
+    from: Span[id=enscribe:rjournal-var]
+    frame: rjournal
+    example: Count \var{nobs} rows.
+    disposition: maps
+    to: var
+    macro: \newcommand{\var}[1]{{}\hypertarget{enscribe:rjournal-var}{#1}}
+    macro-for: RJournal.sty
+    note: "The style slants the name of a variable."
+  - id: rjournal-dfn
+    from: Span[id=enscribe:rjournal-dfn]
+    frame: rjournal
+    example: A \dfn{hazard} is a rate.
+    disposition: maps
+    to: term
+    macro: \newcommand{\dfn}[1]{{}\hypertarget{enscribe:rjournal-dfn}{#1}}
+    macro-for: RJournal.sty
+    note: "The style slants a term where it is defined: the page has the vocabulary's element for a term being introduced or defined, `<term>`."
+  - id: rjournal-strong
+    from: Span[id=enscribe:rjournal-strong]
+    frame: rjournal
+    example: Do \strong{never} stop.
+    disposition: maps
+    to: strong
+    macro: \newcommand{\strong}[1]{{}\hypertarget{enscribe:rjournal-strong}{#1}}
+    macro-for: RJournal.sty
+    note: "The style sets the words in bold; the command itself says importance."
+  - id: rjournal-pkg
+    from: Span[id=enscribe:rjournal-pkg]
+    frame: rjournal
+    example: The \pkg{survival} package.
+    disposition: maps
+    to: b
+    macro: \newcommand{\pkg}[1]{{}\hypertarget{enscribe:rjournal-pkg}{#1}}
+    macro-for: RJournal.sty
+    note: "The style sets a package's name in bold to set it apart, which is `<b>`, not importance."
+  - id: rjournal-CRANpkg
+    from: Span[id=enscribe:rjournal-CRANpkg]
+    frame: rjournal
+    example: The \CRANpkg{longevity} package.
+    disposition: maps
+    to: b
+    macro: \newcommand{\CRANpkg}[1]{{}\href{https://CRAN.R-project.org/package=#1}{\hypertarget{enscribe:rjournal-CRANpkg}{#1}}}
+    macro-for: RJournal.sty
+    note: "The style links the name to its page on CRAN, in bold: the page has the same link, holding the name in `<b>`."
+  - id: rjournal-cpkg
+    from: Span[id=enscribe:rjournal-cpkg]
+    frame: rjournal
+    example: The \cpkg{longevity} package.
+    disposition: maps
+    to: b
+    macro: \newcommand{\cpkg}[1]{{}\href{https://CRAN.R-project.org/package=#1}{\hypertarget{enscribe:rjournal-cpkg}{#1}}}
+    macro-for: RJournal.sty
+    note: "The style's `\\cpkg` is its `\\CRANpkg`."
+  - id: rjournal-BIOpkg
+    from: Span[id=enscribe:rjournal-BIOpkg]
+    frame: rjournal
+    example: The \BIOpkg{Icens} package.
+    disposition: maps
+    to: b
+    macro: \newcommand{\BIOpkg}[1]{{}\href{https://www.bioconductor.org/packages/release/bioc/html/#1.html}{\hypertarget{enscribe:rjournal-BIOpkg}{#1}}}
+    macro-for: RJournal.sty
+    note: "The style links the name to its page on Bioconductor, in bold: the page has the same link, holding the name in `<b>`."
+  - id: rjournal-ctv
+    from: Span[id=enscribe:rjournal-ctv]
+    frame: rjournal
+    example: The \ctv{Survival} view.
+    disposition: maps
+    to: i
+    macro: \newcommand{\ctv}[1]{{}\href{https://CRAN.R-project.org/view=#1}{\hypertarget{enscribe:rjournal-ctv}{#1}}}
+    macro-for: RJournal.sty
+    note: "The style links the name of a task view to its page on CRAN, in italic: the page has the same link, holding the name in `<i>`."
+  - id: rjournal-email
+    from: Span[id=enscribe:rjournal-email]
+    frame: rjournal
+    example: Write to \email{ada@example.org} today.
+    disposition: maps
+    to: text
+    macro: \newcommand{\email}[1]{{}\href{mailto:#1}{\hypertarget{enscribe:rjournal-email}{#1}}}
+    macro-for: RJournal.sty
+    note: "The style links the address, in typewriter: the page has the same link, holding the words."
+  - id: rjournal-file
+    from: Span[id=enscribe:rjournal-file]
+    frame: rjournal
+    example: Read \file{data.csv} first.
+    disposition: maps
+    to: inline-code
+    macro: \newcommand{\file}[1]{{}\hypertarget{enscribe:rjournal-file}{\texttt{#1}}}
+    macro-for: RJournal.sty
+    note: "The style sets a file's name in sans-serif, in quotation marks; the page keeps it as code, as a file's name is."
+  - id: rjournal-acronym
+    from: Span[id=enscribe:rjournal-acronym]
+    frame: rjournal
+    example: A \acronym{GLM} fits.
+    disposition: maps
+    to: text
+    macro: \newcommand{\acronym}[1]{{}\hypertarget{enscribe:rjournal-acronym}{#1}}
+    macro-for: RJournal.sty
+    note: "The style prints the words as they are."
+  - id: rjournal-R
+    from: Span[id=enscribe:rjournal-R]
+    frame: rjournal
+    example: Use \R{} here.
+    disposition: maps
+    to: text
+    macro: \newcommand{\R}{{}\hypertarget{enscribe:rjournal-R}{R}}
+    macro-for: RJournal.sty
+    note: "The style prints \"R\"."
 

@@ -332,6 +332,12 @@ and the date. The commit log is the record of every change.
   profile's `_quarto-<name>.yml`. A passage shown or hidden for a value of the metadata (`when-meta="draft"`) follows
   the project's value too, unless the document gives its own.
   profile's `_quarto-<name>.yml`.
+- Importing a LaTeX file that uses the R Journal's style (`\usepackage{RJournal}`), or an R Markdown file whose output
+  is one of rjtools' article formats, keeps the words of the style's commands: `\CRANpkg{longevity}` comes in as a link
+  to the package's page on CRAN holding its name in bold, `\code{lm()}` as code, `\kbd`, `\samp` and `\var` as keys,
+  output and a variable, and `\R` as "R". Before, each was left out with its words, and the run named it. A file that
+  does not use the style is read as before. `\dfn{hazard}` comes in as a defined term. `\bm{…}` in a sentence, in a
+  LaTeX file or in LaTeX written in a Markdown file, comes in bold; before, it was left out with what it held.
 - A note, an id or a link in a table's cell inside a minipage leads where it should: the box renames it with its
   other ids. Before, a note's mark in such a cell led nowhere, and a link to a row's anchor there found nothing.
 - An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
