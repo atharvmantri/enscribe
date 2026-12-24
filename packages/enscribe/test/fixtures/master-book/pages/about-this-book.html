@@ -736,6 +736,15 @@ figure {
   margin: var(--enscribe-space-8) 0;
 }
 
+/* A picture in PDF whose SVG no build has made (#907): its words and what makes it shown, in a box. */
+.picture-not-shown {
+  display: block;
+  padding: var(--enscribe-space-3) var(--enscribe-space-4);
+  border: 1px dashed var(--enscribe-border);
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
 /* #274: a figure's text content (prose, lists, code, tables — common in a <frame> /
  * <minipage>, which also lower to <figure>) flows LEFT-aligned like ordinary HTML.
  * Per the lean-on-conventions principle, none of HTML / markdown / Quarto / LaTeX /
