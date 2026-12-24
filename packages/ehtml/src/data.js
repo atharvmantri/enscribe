@@ -4437,7 +4437,7 @@ const _list = Object.freeze({
     "category": "block-prose",
     "semantic_family": "primary-prose",
     "html_output": {
-      "element": "ul or ol",
+      "element": "ul",
       "is_html_native": true,
       "default_attributes": {},
     },
@@ -4452,17 +4452,17 @@ const _list = Object.freeze({
           "html": "class",
         },
       },
-      "positional": [
-        {
-          "name": "ordered",
+      "booleans": {
+        "ordered": {
+          "default": false,
           "html_name": "ol",
-          "notes": "An ordered list. In HTML the word is the element's name: an ordered list is <ol>, any other\n<ul> (packages/ehtml/SPEC.md, the html_name field).\n",
+          "notes": "An ordered list: `<list ordered>`, or `+ordered`. In HTML the flag is the element's name: an\nordered list is <ol>, any other <ul> (packages/ehtml/SPEC.md, the html_name field).\n",
         },
-        {
-          "name": "reversed",
+        "reversed": {
+          "default": false,
           "notes": "An ordered list numbered downward. HTML's own boolean attribute on <ol>.\n",
         },
-      ],
+      },
       "kwargs": {
         "start": {
           "maps_to": {
@@ -4474,7 +4474,7 @@ const _list = Object.freeze({
           "maps_to": {
             "html": "style",
           },
-          "notes": "The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …),\nwritten as the list's style. A marker HTML's type can say (1, a, A, i, I) is written type\nin a document written in HTML (notes/specs/ehtml-spelling.md).\n",
+          "notes": "The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on\nany list, written as the list's style=\"list-style-type: …\". A marker HTML's type can say (1, a, A, i, I) is written type\nin a document written in HTML (notes/specs/ehtml-spelling.md).\n",
         },
       },
     },
@@ -4490,11 +4490,11 @@ const _list = Object.freeze({
     "html_counterparts": {
       "ul": {
         "what": "a list",
-        "write": "<list>…</list>",
+        "write": "<list><li> …</list>",
       },
       "ol": {
         "what": "a numbered list",
-        "write": "<list ordered>…</list>",
+        "write": "<list ordered><li> …</list>",
       },
     },
     "jats_counterpart": {

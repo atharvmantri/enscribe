@@ -67,7 +67,7 @@ This chapter shows what Enscribe does with each Markdown form an author is likel
 | `<https://example.com>` in a sentence | the address with a space after `https` (<a href="https://github.com/enscribejs/enscribe/issues/485" \| #485>), and a warning that `https` is no tag |
 | `<https://example.com>` alone on a line | an error on the page: the tag has no closing tag |
 | `<me@example.com>` | `<me>`: the rest of the address is lost (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>) |
-| `<ul>` and `<li>` | the tags as text, with `<li>` shown under another name (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>) |
+| `<ul>` and `<li>` | the tags as text, with `<li>` shown under another name (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>); the message for `<ul>` ends with the tip toward `<list>`. The run says: unknown tag `<ul>`. Enscribe's tag for a list is `<list>`: `<list><li> …</list>`. |
 | `<img src="cup.png" alt="A cup">` alone on a line | an error on the page: the tag has no closing tag, and the error ends with the tip for `<img>` |
 </table>
 

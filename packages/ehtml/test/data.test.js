@@ -183,13 +183,13 @@ const SEMANTIC_FAMILIES = new Set([
   check(`every html_name is emd- and the entry's own name, or a name with no hyphen (bad: ${badForm.join(', ') || 'none'})`, badForm.length === 0);
   check(`no entry an author never writes has an html_name (named: ${outputOnlyNamed.join(', ') || 'none'})`, outputOnlyNamed.length === 0);
   check(`no two entries share an html_name (shared: ${shared.join('; ') || 'none'})`, shared.length === 0);
-  // A bare word may name the element (SPEC.md, the html_name field): `list` is <ul>, and <ol> when it is ordered.
+  // A flag may name the element (SPEC.md, the html_name field): `list` is <ul>, and <ol> when it is ordered.
   // Such a name is HTML's own, and no other entry's.
-  const wordNamed = primaries.flatMap(([key, e]) => (e.enscribe_attributes?.positional ?? []).filter((p) => p.html_name !== undefined).map((p) => [key, p]));
-  const wordBad = wordNamed.filter(([, p]) => !/^[a-z][a-z0-9]*$/.test(p.html_name) || byName.has(p.html_name)).map(([key, p]) => `${key} ${p.name}=${p.html_name}`);
-  check(`every bare word's html_name is HTML's own name and no entry's (bad: ${wordBad.join(', ') || 'none'})`, wordBad.length === 0);
+  const flagNamed = primaries.flatMap(([key, e]) => Object.entries(e.enscribe_attributes?.booleans ?? {}).filter(([, f]) => f?.html_name !== undefined).map(([name, f]) => [key, name, f.html_name]));
+  const flagBad = flagNamed.filter(([, , n]) => !/^[a-z][a-z0-9]*$/.test(n) || byName.has(n)).map(([key, name, n]) => `${key} ${name}=${n}`);
+  check(`every flag's html_name is HTML's own name and no entry's (bad: ${flagBad.join(', ') || 'none'})`, flagBad.length === 0);
   check('the list is written <ul>, and <ol> when it is ordered', VOCABULARY.list?.html_name === 'ul'
-    && (VOCABULARY.list?.enscribe_attributes?.positional ?? []).some((p) => p.name === 'ordered' && p.html_name === 'ol'));
+    && VOCABULARY.list?.enscribe_attributes?.booleans?.ordered?.html_name === 'ol');
   check('the two list tags an author may place have an html_name',
     VOCABULARY.endnotes?.html_name === 'emd-endnotes' && VOCABULARY.bibliography?.html_name === 'emd-bibliography');
 

@@ -317,6 +317,7 @@ const ATTRIBUTES_WITHOUT_ROW = {
   'bib-entry.type': 'A5', 'note-list.type': 'A5',
   'book.numbering-style': 'A6', 'book.note-position': 'A6', 'meta.book-part-type': 'A6', 'minipage.numbered': 'A6', 'minipage.border': 'A6', 
   'xref.preview': 'A7', 'xref.title': 'A7', 'table.type': 'A7', 'bibliography.style': 'A7', 'bibliography.sort': 'A7',
+  'list.reversed': 'A7',
   'display-math.numbered': 'A8', 'fig.numbered': 'A8', 'svg.numbered': 'A8', 'table.numbered': 'A8',
 };
 

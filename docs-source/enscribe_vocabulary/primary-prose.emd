@@ -1,10 +1,10 @@
-The running-text unit — the paragraph.
+The running text: the paragraph and the list.
 
 <# #sec:sh-list | <`<list>`> #>
 
 <## General Usage ##>
 
-Semantic role: <i | list>. Compiles to eHTML <`<ul or ol>`>.
+Semantic role: <i | list>. Compiles to eHTML <`<ul>`>.
 
 Registers:
 
@@ -49,10 +49,10 @@ Registers:
 <table md>
 | attribute | kind | values / default | notes |
 |---|---|---|---|
-| `ordered` | format-word |  | An ordered list. |
-| `reversed` | format-word |  | An ordered list numbered downward. |
 | `start` | kwarg |  | The number of an ordered list's first item. |
-| `marker` | kwarg |  | The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), written as the list's style. |
+| `marker` | kwarg |  | The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on any list, written as the list's style="list-style-type: |
+| `+ordered` / `-ordered` | flag | default off | An ordered list: |
+| `+reversed` / `-reversed` | flag | default off | An ordered list numbered downward. |
 </table>
 
 <# #sec:sh-p | <`<p>`> #>

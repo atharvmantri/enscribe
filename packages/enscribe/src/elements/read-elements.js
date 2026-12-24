@@ -53,9 +53,9 @@ const NAMES = (() => {
   const names = new Map();
   for (const [key, entry] of Object.entries(VOCABULARY)) {
     if (entry._sourceFile !== `${key}.md`) continue;   // a shorthand alias has no name of its own
-    // LIFESPAN: until the lists design's third branch (design-html-lists-1.md, accepted in reply 15), a list written
-    // in HTML stays HTML's own <ul> or <ol>, as before `list.md` was written. That branch reads it into the shorthand's
-    // list, once the shorthand's lists have one shape (#484), and this line goes.
+    // LIFESPAN: until a list written in HTML is read as the shorthand's list (#886, item 2), it stays HTML's own <ul>
+    // or <ol>, as before `list.md` was written. That change reads it into the shorthand's list, once the shorthand's
+    // lists have one shape (#484), and this line goes.
     if (key === LIST_TAGNAME) continue;
     if (entry.html_name) names.set(entry.html_name, { key, kwargs: {} });
     for (const e of entry.shorthand_expansions ?? []) {

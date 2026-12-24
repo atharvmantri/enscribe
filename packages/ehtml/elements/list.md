@@ -4,7 +4,7 @@ html_name: ul
 category: block-prose
 semantic_family: primary-prose
 html_output:
-  element: 'ul or ol'
+  element: ul
   is_html_native: true
   default_attributes: {}
 enscribe_attributes:
@@ -12,13 +12,15 @@ enscribe_attributes:
     maps_to: id
   classes:
     maps_to: class
-  positional:
-    - name: ordered
+  booleans:
+    ordered:
+      default: false
       html_name: ol
       notes: |
-        An ordered list. In HTML the word is the element's name: an ordered list is <ol>, any other
-        <ul> (packages/ehtml/SPEC.md, the html_name field).
-    - name: reversed
+        An ordered list: `<list ordered>`, or `+ordered`. In HTML the flag is the element's name: an
+        ordered list is <ol>, any other <ul> (packages/ehtml/SPEC.md, the html_name field).
+    reversed:
+      default: false
       notes: |
         An ordered list numbered downward. HTML's own boolean attribute on <ol>.
   kwargs:
@@ -29,8 +31,8 @@ enscribe_attributes:
     marker:
       maps_to: style
       notes: |
-        The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …),
-        written as the list's style. A marker HTML's type can say (1, a, A, i, I) is written type
+        The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on
+        any list, written as the list's style="list-style-type: …". A marker HTML's type can say (1, a, A, i, I) is written type
         in a document written in HTML (notes/specs/ehtml-spelling.md).
 content:
   shape:
@@ -41,8 +43,8 @@ content:
     `-` and `*`. An item holds what follows its marker, up to the next marker, a nested <list>,
     or </list> (notes/specs/lists.md). The marker is a sign the parser reads, not a tag.
 html_counterparts:
-  ul: { what: a list, write: "<list>…</list>" }
-  ol: { what: a numbered list, write: "<list ordered>…</list>" }
+  ul: { what: a list, write: "<list><li> …</list>" }
+  ol: { what: a numbered list, write: "<list ordered><li> …</list>" }
 jats_counterpart:
   element: list
   notes: |

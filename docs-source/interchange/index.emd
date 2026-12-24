@@ -844,7 +844,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
 |---|---|---|---|---|
 | `p[type]` |  | `Para` | A paragraph's type is not written. (a limit of Pandoc's tree) | `p` (degrades) |
-| `list` | a bullet list with a `marker=` | `BulletList` | A bullet list's marker is not written: Pandoc's tree has one bullet. (a limit of Pandoc's tree) | `list` (degrades) |
+| `list[marker]` | a bullet list with a `marker=` | `BulletList` | A bullet list's marker is not written: Pandoc's tree has one bullet. (a limit of Pandoc's tree) | `list` (degrades) |
 </table>
 
 <### Emphasis & marking ###>

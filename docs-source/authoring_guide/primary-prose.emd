@@ -1,8 +1,8 @@
-The running-text unit — the paragraph.
+The running text: the paragraph and the list.
 
 <# #ag-list | <`<list>`> #>
 
-Compiles to eHTML <`<ul or ol>`>.
+Compiles to eHTML <`<ul>`>.
 
 <``` #code:ag-list-1 enscribe |
 <list>

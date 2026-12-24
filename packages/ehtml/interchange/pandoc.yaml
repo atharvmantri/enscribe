@@ -2517,7 +2517,7 @@ export:
     round-trip: degrades
     note: "Each item's box is written as ☐ or ☒ at its head, as Pandoc's readers give a task list; it comes back as those characters."
   - id: list-marker
-    from: list
+    from: list[marker]
     variant: "a bullet list with a `marker=`"
     example: |-
       <list marker=square>

@@ -90,7 +90,7 @@ const MARKDOWN_FORM_OF = markdownFormOf(liftToCanonicalMdast);
 
 // A one-line family intro for each surface's chapter opener.
 const FAMILY_INTRO = {
-  'primary-prose':            'The running-text unit — the paragraph.',
+  'primary-prose':            'The running text: the paragraph and the list.',
   'emphasis-and-marking':     'Marks the author places on their own words — emphasis and the small typographic and semantic marks.',
   'aside':                    'The author steps aside in their own secondary voice — notes, boxed asides, and disclosure.',
   'quotation-and-sourcing':   'Others’ words, and pointers at sources — quotation, citation, cross-reference, and links.',

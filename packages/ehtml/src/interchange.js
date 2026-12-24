@@ -13743,7 +13743,7 @@ export const INTERCHANGE = deepFreeze({
         },
         {
           "id": "list-marker",
-          "from": "list",
+          "from": "list[marker]",
           "variant": "a bullet list with a `marker=`",
           "example": "<list marker=square>\n<li> alpha\n<li> bravo\n</list>",
           "disposition": "degrades",
@@ -13757,7 +13757,12 @@ export const INTERCHANGE = deepFreeze({
             "from": {
               "name": "list",
               "classes": [],
-              "attrs": [],
+              "attrs": [
+                {
+                  "name": "marker",
+                  "op": "present",
+                },
+              ],
             },
             "to": {
               "name": "BulletList",
@@ -26222,7 +26227,7 @@ export const INTERCHANGE = deepFreeze({
         },
         {
           "id": "list-marker",
-          "from": "list",
+          "from": "list[marker]",
           "variant": "a bullet list with a `marker=`",
           "example": "<list marker=square>\n<li> alpha\n<li> bravo\n</list>",
           "disposition": "degrades",
@@ -26236,7 +26241,12 @@ export const INTERCHANGE = deepFreeze({
             "from": {
               "name": "list",
               "classes": [],
-              "attrs": [],
+              "attrs": [
+                {
+                  "name": "marker",
+                  "op": "present",
+                },
+              ],
             },
             "to": {
               "name": "BulletList",
@@ -36661,7 +36671,7 @@ export const INTERCHANGE = deepFreeze({
         },
         {
           "id": "list-marker",
-          "from": "list",
+          "from": "list[marker]",
           "variant": "a bullet list with a `marker=`",
           "example": "<list marker=square>\n<li> alpha\n<li> bravo\n</list>",
           "disposition": "degrades",
@@ -36675,7 +36685,12 @@ export const INTERCHANGE = deepFreeze({
             "from": {
               "name": "list",
               "classes": [],
-              "attrs": [],
+              "attrs": [
+                {
+                  "name": "marker",
+                  "op": "present",
+                },
+              ],
             },
             "to": {
               "name": "BulletList",
