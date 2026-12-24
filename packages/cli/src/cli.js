@@ -27,7 +27,7 @@ import { renderArticleFile, runArticleFile, assembleAndNumber, readAndNumberHtml
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
 import { Refusal } from '@enscribejs/enscribe/core/refusal';
-import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
+import { readFailureReason, FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
 import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
@@ -615,7 +615,8 @@ function librarySources(tree) {
 /** Fetch a library source URL's text; throws (→ a visible error) on a non-OK response. */
 async function fetchSourceText(url) {
   const res = await fetch(url);
-  if (!res.ok) throw Object.assign(new CliError(`could not fetch ${url}: HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`), { status: res.status });
+  // The answer alone: each message names the address itself (#919), and a 404 is `file not found` (core/read-failure.js).
+  if (!res.ok) throw Object.assign(new CliError(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`), { status: res.status });
   return res.text();
 }
 
@@ -1299,7 +1300,7 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
       if (!saysMissing && !existsOn(resolve(sourceDir, name))) continue;
       say(existsOn(resolve(sourceDir, name))
         ? `the page links to ${name}, which is not beside it: the link works where that file sits beside the page`
-        : `the page links to ${name}, which is not there`);
+        : `the page links to ${name}: ${FILE_NOT_FOUND}`);
     }
   }
   if (copied.length && !opts.quiet) {

@@ -264,7 +264,8 @@ through `enscribe lower`'s own step. No count and no date on the page is typed b
   names a row, a "no" too: that page says what is planned, and names the issue. A cell graded `partly` or `no`
   also says what is planned, what is not, or both (Ariel, reply 17 to session 41: "Anything marked as partial or no
   (x) for Enscribe should indicate whether or not it is planned"):
-  - `planned:` names the issues that plan the rest, by number;
+  - `planned:` names, by number, the issues that plan more of the need: the rest of what the cell lacks, or more of
+    what it does, as #640 plans more formats to import (reply 21 to session 41);
   - `not-planned:` says in a few words what is not planned, such as `importing without Pandoc` (reply 19 to session
     41: "'Not planned.' must say what is not planned"). A note that said only "Not planned." beside the mark for
     import would read as "import is not planned". The note writes the words after "Not planned:", and ends them with a
@@ -272,10 +273,13 @@ through `enscribe lower`'s own step. No count and no date on the page is typed b
 
   A cell holds both fields when part of what it lacks is planned and part is not. There is no `planned: none`: the
   words of `not-planned:` say it.
-- **The marks.** The sign for each grade (`marks:`) stands in the data file, so another sign is a change of data. The
-  page's legend, written by hand above the table, names each grade by its sign, and the check holds those signs to
-  the file's. Ariel chooses the sign for partly among the proposals of `slice-report-comparison-planned-1.md` (he read
-  the half-filled circle as the switch between light and dark).
+- **The marks are words:** "Yes", "Partly" and "No" (`marks:`, in the data file). Ariel, reply 20 to session 41: "The
+  partly should be half of whatever mark is used for full. So either {Yes, No, Partly} or a check box that has an X or
+  a slash." The project manager chose the words: a box with an X in it reads as "no" to many readers, the box with a
+  slash is missing from some fonts, and words need no key, and a screen reader says them as they stand. The table's
+  cells, its last row and the tables of reasons under it all take their word from `marks:`, so each grade has one
+  word, with one capital, everywhere on the page. The page's legend, written by hand above the table, begins each
+  grade's line with that grade's word, and the check holds those words to the file's.
 - **What is planned, and "What Works Today".** That page says what is planned and names the issue; a cell's
   `planned:` field names the issues the comparison's note gives, and the check holds each of them to be linked from
   the row the cell names, so the two pages cannot disagree.
@@ -296,19 +300,21 @@ and `<!-- END generated: comparison -->`:
   the cells;
 - the main table, written as CSV (Ariel, reply 17: "Don't use markdown for the table. Use CSV."), in a minipage with
   no outline (`-border`), so that the table keeps the reading column's width. Each
-  need is a row, and each tool a column, Enscribe first. Each cell holds its grade's mark, and the mark links to its
-  need's reasons under the table. Each Enscribe cell graded `partly` or `no` carries a note. The note says "Planned:"
+  need is a row, and each tool a column, Enscribe first. Each cell holds its grade's word, and the word links to its
+  need's reasons under the table. The word's title names its tool, for a reader who hears the page; the word itself
+  says the grade, so the title does not say it again. Each Enscribe cell graded `partly` or `no` carries a note. The note says "Planned:"
   with a link to each issue of `planned:`, then "Not planned:" with the words of `not-planned:`, each when the cell has
   it: "Planned: #496." or "Not planned: importing without Pandoc.". The minipage collects the notes at its own foot, directly under the table
-  (`minipage.md`). The last row counts each tool's ✓ marks. The marks keep the table inside the reading column on a
-  laptop, Stencila included; on a phone's width the table slides sideways, and the words above it say so. Each field
+  (`minipage.md`). The last row counts each tool's cells graded yes ("Number of Yes"). On a laptop the table stays
+  inside the reading column, Stencila included; on a phone's width it slides sideways, and the words above it say
+  so. Each field
   is written by the engine's one CSV writer, `csvField`, beside the reader that reads it back (`handlers/table.js`). The CSV
   stands in the page, as `<table csv +parse-text>` with its rows, not in a file the table reads: its cells hold
   Enscribe's markup (links and notes), which is not data, and the page between the marked lines is the one thing the
   check compares, the register guards read and the exports take; a file would be a second written file, beside the
   page, to ship and to check;
 - under it, for each need, a heading with an address (`cmp-` and the need's id), and a table of three
-  columns: the tool, its grade in words, and its reason with its source and the date. Each of these tables is CSV
+  columns: the tool, its grade's word (from `marks:`), and its reason with its source and the date. Each of these tables is CSV
   too, `<table csv +parse-text>`, written by the same `csvField` (reply 19 to session 41: "One generator writes one
   form"). Enscribe's
   reason names its row of "What Works Today" in words, and links the row itself,
@@ -329,10 +335,11 @@ commit, with no network, it holds that:
   more issue numbers, none named twice, each linked from the row of "What Works Today" that the cell names. Its
   `not-planned:` is words that are not all spaces and do not end with a full stop, since the note writes one. A cell
   graded `yes`, and every cell of another tool, has neither field;
-- the marks are three, one for each grade and no two alike, each one to three characters that are not all spaces,
-  with none of `|`, `<`, `>`, a backslash or a backtick (each would end or change the tag the mark stands in), and none
-  is `?`, the table's sign for a grade it does not know;
-- the page's legend, above the marked lines, begins each grade's line with that grade's mark;
+- the marks are three, one for each grade and no two alike, each not all spaces, with none of `|`, `<`, `>`, a
+  backslash or a backtick (each would end or change the tag the mark stands in), and none is `?`, the table's sign
+  for a grade it does not know;
+- the page's legend, above the marked lines, holds a line for each grade that begins with that grade's mark and a
+  colon ("Yes:");
 - every Enscribe cell has a reason and names a row of "What Works Today" that exists: an address the check
   finds on that page (`docs-source/what-works/index.emd`), at the start of a row the page shows, as the engine
   renders it (a row inside a comment is no row); no two rows hold one address;
@@ -346,6 +353,10 @@ days ago, and each source address that no longer loads (it fetches each one, so 
 `--links` it lists the old cells alone). A
 cell's age never fails a test (reply 14 to session 41): a branch that changes nothing never turns red
 because time passed. The release audit's documentation step runs it (`notes/audits/release-audits.md`).
+
+Nor does a check hold that each column stays narrow, so that the table keeps the reading column's width on a laptop:
+no count of a mark's letters can tell that. A branch that changes a mark shows the table in pictures at a laptop's
+width and a phone's, in light and dark, and those pictures hold it (reply 21 to session 41).
 
 **Where the page sits.** It is the first item of the "About" menu, before "What Works Today". The home
 page links it in one sentence, at the end of "What Enscribe does differently"; the README's marked part

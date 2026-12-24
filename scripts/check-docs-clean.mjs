@@ -65,7 +65,7 @@ export const ANONYMOUS_PAGE = '(input)';
 // master vfile path); a mark by its built page's path (`….html`).
 // { page → { kind → { count, why } } }. Ideal: empty. Each present entry is a documented choice.
 const ALLOWLIST = {
-  'authoring-guide/tags-across-lines.html': {
+  'usage/authoring-guide/tags-across-lines.html': {
     '<tag-error> mark': {
       // The count is the number of <tag-error> elements on the built "Tags across lines" page:
       // one for each example there that is flagged on purpose. Today two: "Some text <b | that

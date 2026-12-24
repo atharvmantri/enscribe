@@ -1316,7 +1316,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 |---|---|---|---|
 | `Meta` | — | A metadata field with no row of its own is not imported. (a limit of Enscribe) | once per run, in one line that names the fields |
 | `Meta[key=references]` | — | `references` that are not records of works, each with its fields, are not imported. (a limit of Enscribe) | once per run, in one line |
-| `Meta[key=csl]` | — | A citation style given as a CSL file is not imported; Enscribe's `citation-style` takes a style's name. (a limit of Enscribe) | once per run, in one line |
+| `Meta[key=csl]` | — | A citation style given as a CSL file is not imported; to keep it, write the file's path in Enscribe's `<config citation-style>`. (a limit of Enscribe) | once per run, in one line |
 | `Meta[key=nocite]` | — | `nocite` is not imported where it names works: Enscribe has no way to list one work that is not cited, only every work (`type=full`). (a limit of Enscribe) | once per run, in one line |
 </table>
 

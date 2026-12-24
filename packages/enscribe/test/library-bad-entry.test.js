@@ -327,7 +327,7 @@ export async function run() {
   // ── 11. A source that yields nothing is named on both channels (L6) ──
   withDir({ 'empty.bib': '', 'blank.bib': '  \n\n', 'prose.bib': 'This is not BibTeX.\nJust prose.\n' }, (dir) => {
     const cases = [
-      ['<library src=nope.bib />', /^could not load library source "nope\.bib": no such file or directory$/],   // #713: no code, no path
+      ['<library src=nope.bib />', /^could not load library source "nope\.bib": file not found$/],   // #713: no code, no path
       ['<library src=empty.bib />', /^could not load library source "empty\.bib": loaded source was empty$/],
       ['<library src=blank.bib />', /^could not load library source "blank\.bib": loaded source was empty$/],
       ['<library src=prose.bib />', /^could not load library source "prose\.bib": parse failed: This format is not supported or recognized$/],
@@ -343,7 +343,7 @@ export async function run() {
       assert.ok(stream.some((m) => re.test(m.replace(/^library-load: /, ''))), `${tag}: the stream names it too — got ${JSON.stringify(stream)}`);
     }
     // the pre-loaded path's empty and failed fetches
-    for (const [entry, re] of [[{ content: '   ' }, /loaded source was empty$/], [{ error: 'HTTP 404 Not Found' }, /: HTTP 404 Not Found$/]]) {
+    for (const [entry, re] of [[{ content: '   ' }, /loaded source was empty$/], [{ error: 'HTTP 500 Internal Server Error' }, /: HTTP 500 Internal Server Error$/], [{ error: 'file not found' }, /: file not found$/]]) {
       const { html, stream } = render(docWith('<library src="https://example.com/x.bib" />'), { loaded: { 'https://example.com/x.bib': entry } });
       assert.match(blocks(html)[0], re);
       assert.ok(stream.some((m) => re.test(m)), 'pre-loaded failure on the stream');

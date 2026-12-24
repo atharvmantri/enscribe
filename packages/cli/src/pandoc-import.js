@@ -24,6 +24,7 @@ import yaml from 'js-yaml';
 import { dirname, join, extname, basename, resolve, isAbsolute, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
+import { FILE_NOT_FOUND, FOLDER_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { Refusal } from '@enscribejs/enscribe/core/refusal';
 import { textOfLines } from '@enscribejs/enscribe/core/code-block-text';
 import { cellLineOptions, optionName } from './cell-options.js';
@@ -794,6 +795,9 @@ export function readLatexPieces(tree, { table = 'pandoc', limits = PANDOC_LIMITS
  */
 export function writePandoc(tree, writer, { options = [], cwd = process.cwd(), label = 'the export', limits = PANDOC_LIMITS, onMessage = messagesToConsole } = {}) {
   requirePandocMinimum(limits, 'export');
+  // Pandoc runs in the folder the output goes to. When that folder is not there, Node cannot start Pandoc in it, and
+  // says so as it says a program that is not there: the run says the folder, in the guarded writer's words (#930).
+  if (!isFolder(cwd)) throw new Refusal(`cannot write ${label}: ${FOLDER_NOT_FOUND}`);
   const run = startPandoc(['-f', 'json', '-t', writer, ...options], { cwd, limits, input: JSON.stringify(tree) });
   if (run.error?.code === 'ENOENT') throw new PandocMissingError('export');
   const end = endingOf(run);
@@ -1980,6 +1984,7 @@ const LEFT_OUT_ENTRIES = ['project', 'website', 'about', 'metadata-files', 'meta
 /** YAML as Quarto reads it: JSON's schema, so a date stays the text it is, with Quarto's tag `!expr`, whose value is kept as typed. */
 const QUARTO_YAML_SCHEMA = yaml.JSON_SCHEMA.extend([new yaml.Type('!expr', { kind: 'scalar', construct: (code) => `!expr ${code}` })]);
 const isPlainFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
+const isFolder = (path) => { try { return statSync(path).isDirectory(); } catch { return false; } };
 const isMapValue = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** A list joined with another, the first of two equal items kept. */
@@ -2183,7 +2188,7 @@ function lookForPicture(src) {
   _lookedFor.add(file);
   const ways = [...new Set([src, read].flatMap((p) => [p, p.replace(/[?#].*$/, '')]))].filter((p) => p !== '');
   if (ways.some((p) => { try { return statSync(resolve(_paths.source, p)).isFile(); } catch { return false; } })) return;
-  say(`picture ${file}`, `The picture \`${src}\` is not there.`);
+  say(`picture ${file}`, `The picture \`${src}\`: ${FILE_NOT_FOUND}.`);
 }
 
 /**

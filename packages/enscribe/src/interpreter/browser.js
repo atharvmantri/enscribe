@@ -51,6 +51,7 @@ import {
   detectStrictMode,
 } from './index.js';
 import { preloadSources } from './lib/preload-library-sources.js';
+import { readFailureReason } from '../core/read-failure.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
 import { serializeSavedFile, writeSavedFile, suggestedFileName } from '../master-document/save-single-file.js';
 import { COVER_STEM, diagramScripts } from '../master-document/live-book.js';
@@ -1282,7 +1283,9 @@ export async function mountLiveBookFromUrl(target, url, options = {}) {
 async function fetchMasterSource(url, who) {
   const res = await fetch(url, { cache: 'no-cache' });   // every read asks the server (fetchSourceText)
   if (!res.ok) {
-    throw new Error(`${who}: could not fetch master "${url}": HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
+    // The reason in plain words: a main file the server answers "not found" is `file not found` (#919).
+    const answer = Object.assign(new Error(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`), { status: res.status });
+    throw new Error(`${who}: could not fetch master "${url}": ${readFailureReason(answer)}`);
   }
   return res.text();
 }
@@ -1768,8 +1771,8 @@ export async function mountLiveWebsite(target, source, options = {}) {
     return { p, src, isBook, loaded, assembled };
   })().catch((err) => {
     // #405: a page that cannot be loaded is said; the rest of the site mounts.
-    console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${err.message} — the rest of the site mounts; this page shows the failed-page view`);
-    return { p, error: err.message };
+    console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${readFailureReason(err)} — the rest of the site mounts; this page shows the failed-page view`);
+    return { p, error: `could not load "${p.src}": ${readFailureReason(err)}` };   // the built site's words (static-website.js)
   })));
   // Assemble a book master to a FRESH pre-runSync tree from its cached (pre-fetched) children — re-parse
   // only, no re-fetch. resolve is identity (the loaded map is keyed by the raw child src).
@@ -1873,7 +1876,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     } catch (err) {
       // #405: a failed footer degrades VISIBLY in its slot, with a console account — never a
       // silent absence.
-      console.warn(`enscribe website: <footer src> failed to load: ${err.message}`);
+      console.warn(`enscribe website: <footer src> failed to load: ${readFailureReason(err)}`);
       footerHtml = `<div class="enscribe-footer-error" role="alert">⚠ footer failed to load</div>`;
     }
   }
