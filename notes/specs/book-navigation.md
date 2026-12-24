@@ -72,7 +72,8 @@ identically across all three shapes — no silently-dead keys. Per key on this s
 
 A book has two navigation elements: the **whole-book chapter rail** (the ToC) and the **in-page
 section nav** (the "on this page" rail). By default the chapter rail sits on the left and the
-on-this-page rail on the right, as a sticky three-column grid — the layout the book has always had.
+on-this-page rail on the right, as a sticky three-column grid — the layout the book has always had. Its
+columns are named, as every contents sidebar's are (`toc-and-numbering.md`, "Placement").
 
 `chapter-nav-side` and `on-this-page-side` let an author place **each nav on the left or the right,
 independently**. Setting either to a non-default side (or turning on margin notes — see below)

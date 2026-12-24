@@ -1207,12 +1207,20 @@ body:has(.enscribe-layout--toc) {
   color: var(--enscribe-text-primary);
 }
 
+/* Each part takes its column by its name, never by its place in the page's HTML: one rule places every part, and
+ * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"). Below the breakpoint the
+ * layout is no grid, and the names do nothing. */
+.enscribe-layout--toc > .enscribe-toc { grid-area: contents; }
+.enscribe-layout--toc > .enscribe-body { grid-area: text; }
+.enscribe-layout--toc > .enscribe-onthispage { grid-area: this-page; }
+
 /* Desktop: a two-column grid with the ToC as a sticky left sidebar; the
  * disclosure is forced open (its <summary> toggle hidden). */
 @media (min-width: 900px) {
   .enscribe-layout--toc {
     display: grid;
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width));
+    grid-template-areas: "contents text";
     column-gap: var(--enscribe-space-12);
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width));
   }
@@ -1408,6 +1416,7 @@ toc-num {
 @media (min-width: 900px) {
   .enscribe-layout--book.enscribe-layout--book-3col {
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 13rem;
+    grid-template-areas: "contents text this-page";
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 
@@ -2158,14 +2167,12 @@ sidenote { display: none; }
     max-width: calc(14rem + var(--enscribe-content-width) + 18rem + 2 * var(--enscribe-space-12));
   }
   /* Contents on the right (#705; sidenotes.md, "Beside a contents sidebar"): the notes keep their place next to the
-     text, and the contents move to the right edge. Each part takes its column by what it is, because the layout
-     writes a right-hand listing after the text and a left-hand one before it. */
+     text, and the contents move to the right edge. default.css places each part by its column's name
+     (toc-and-numbering.md, "The columns"); these rules add the notes' column and order the names. */
   .enscribe-layout--toc-right.enscribe-layout--margin:not(.enscribe-layout--book) {
     grid-template-columns: minmax(0, var(--enscribe-content-width)) 18rem 14rem;
     grid-template-areas: "text notes contents";
   }
-  .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) > .enscribe-toc { grid-area: contents; }
-  .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) > .enscribe-body { grid-area: text; }
   /* In the combined grid the gutter is the track right of the body, on either side
      the contents stand, so the floats use the column-gap offset, not the
      single-layout negative margin against the body. */

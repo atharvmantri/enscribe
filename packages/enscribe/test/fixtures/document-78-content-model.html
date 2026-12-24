@@ -1207,12 +1207,20 @@ body:has(.enscribe-layout--toc) {
   color: var(--enscribe-text-primary);
 }
 
+/* Each part takes its column by its name, never by its place in the page's HTML: one rule places every part, and
+ * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"). Below the breakpoint the
+ * layout is no grid, and the names do nothing. */
+.enscribe-layout--toc > .enscribe-toc { grid-area: contents; }
+.enscribe-layout--toc > .enscribe-body { grid-area: text; }
+.enscribe-layout--toc > .enscribe-onthispage { grid-area: this-page; }
+
 /* Desktop: a two-column grid with the ToC as a sticky left sidebar; the
  * disclosure is forced open (its <summary> toggle hidden). */
 @media (min-width: 900px) {
   .enscribe-layout--toc {
     display: grid;
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width));
+    grid-template-areas: "contents text";
     column-gap: var(--enscribe-space-12);
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width));
   }
@@ -1408,6 +1416,7 @@ toc-num {
 @media (min-width: 900px) {
   .enscribe-layout--book.enscribe-layout--book-3col {
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 13rem;
+    grid-template-areas: "contents text this-page";
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 
@@ -1946,12 +1955,13 @@ note-list > ol > li {
 }
 .enscribe-contents a:hover { color: var(--enscribe-link); }
 
-/* Right-sidebar variant: flip the two-column grid so the sticky listing sits on the right
- * (the layout emits children [main, nav] in this order). Same total width as the left
- * variant; only the column order differs. */
+/* Right-sidebar variant: the text's column first, then the contents'. Each part takes its
+ * column by its name (default.css; toc-and-numbering.md, "The columns"), so only the order of
+ * the names changes. Same total width as the left variant. */
 @media (min-width: 900px) {
   .enscribe-layout--toc-right {
     grid-template-columns: minmax(0, var(--enscribe-content-width)) 14rem;
+    grid-template-areas: "text contents";
   }
 }
 

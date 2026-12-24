@@ -163,15 +163,17 @@ and the date. The commit log is the record of every change.
   book built as one page. A link to a place that no page holds gets a warning, `link:place-missing`, in a lone document
   too. Before, `<a install#sec:windows>` was written out as the address `install#sec:windows`, which a built site does
   not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
-- A figure whose picture is a PDF (`<fig src=contour.pdf>`) shows that picture on the page: a build makes an SVG of the
-  PDF's first page beside the page, `contour.pdf.svg`, with Poppler's `pdftocairo`, and a one-file page carries it.
-  Before, the page named the PDF, which a browser does not show as a picture, and nothing said why. The document and its
-  exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 - A citation style can be any CSL style, given as its file: `<config citation-style=styles/nature.csl />`. The path
   starts from the `.emd`'s folder, and a one-file page carries the file; with `enscribe render`, the file can be a
   web address. Every style is written in English. The LaTeX export writes a numbered style file as biblatex's
   `vancouver` style, which numbers the works as the page does, and any other style file as `authoryear`, with a
   warning. Before, the setting took only the three styles citation-js has, `apa`, `vancouver` and `harvard1`.
+  web address. Every style is written in English. Before, the setting took only the three styles citation-js has,
+  `apa`, `vancouver` and `harvard1`.
+- A figure whose picture is a PDF (`<fig src=contour.pdf>`) shows that picture on the page: a build makes an SVG of the
+  PDF's first page beside the page, `contour.pdf.svg`, with Poppler's `pdftocairo`, and a one-file page carries it.
+  Before, the page named the PDF, which a browser does not show as a picture, and nothing said why. The document and its
+  exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
 
@@ -334,6 +336,9 @@ and the date. The commit log is the record of every change.
 - A link to a page by its name, such as `<a install | the install page>`, in a document that is not a website is
   said once in the run: it goes nowhere, since a page has a name only on a website. Its words stay, and a link with
   no words shows its address, `install`. Before, nothing was said, and a link with no words showed nothing.
+- On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
+  wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
+  sections took the wide column.
 
 ## 0.5.1 — 2026-12-15
 
