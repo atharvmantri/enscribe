@@ -92,9 +92,8 @@ To change the word for the whole document, add a setting such as
 <`<config xref-prefix-fig="Fig." />`>. Enscribe then writes "Fig. 1" in every reference to a figure.
 The name of the setting ends with the kind: for tables, it is <`xref-prefix-tab`>.
 
-Enscribe does not yet use words that you write inside a reference, as in
-<`<xref @fig:cost | this plot>`>. It writes "figure 1" instead
-(<a https://github.com/enscribejs/enscribe/issues/502 | #502>).
+You can write words of your own in place of these. Put them after a <` | |`>, as in
+<`<xref @fig:cost | this plot>`>. Enscribe then writes "this plot", linked to the figure.
 
 <# Referring to a heading #>
 

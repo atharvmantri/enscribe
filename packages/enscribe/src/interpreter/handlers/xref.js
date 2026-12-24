@@ -12,6 +12,8 @@
 //   linkFlag    — true (default) emits <a>; false (-link) emits the entry's element, XREF_ELEMENT
 //   previewFlag — true (default) allows hover-preview; false (-preview) adds
 //                 data-no-preview="true" so hover-preview.js skips attachment
+// Its content is the reference's own words, when the author gave it any (#502): they are its text in place of
+// `text`, their markup converted as any inline content is.
 //
 //   Renders: <a href="#targetId" class="xref" [data-*]>TEXT</a>
 //        or  <span class="xref" [data-*]>TEXT</span>      (when -link)
@@ -21,6 +23,7 @@
 //   Visible in the output so authors see unresolved cross-references immediately.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
+import { convertChildren } from '../lib/ast-helpers.js';
 
 /** The page's element for a cross-reference written with -link: the vocabulary entry's own (reply 31, condition 5). */
 export const XREF_ELEMENT = VOCABULARY.xref.html_output.element;
@@ -28,12 +31,16 @@ export const XREF_ELEMENT = VOCABULARY.xref.html_output.element;
 /**
  * Handler for __xref-marker nodes (successfully resolved cross-references).
  *
- * @param {object} _state - mdast-util-to-hast state (unused)
+ * @param {object} state  - mdast-util-to-hast state (it converts the reference's own words)
  * @param {object} node   - enscribeTag with tagname '__xref-marker'
  * @returns {import('hast').Element}
  */
-export function xrefMarkerHandler(_state, node) {
+export function xrefMarkerHandler(state, node) {
   const { targetId, text, xrefType, xrefFormat, linkFlag, previewFlag } = node.kwargs;
+  // The reference's own words, else the text the resolver made (xref.md, "Pipe content").
+  const children = Array.isArray(node.content) && node.content.length > 0
+    ? convertChildren(state, node, node.content)
+    : [{ type: 'text', value: text }];
 
   // -link (non-navigable): emit a hrefless <xref> element — the reference is
   // semantic, just not wrapped in an <a>. (The linked case below stays
@@ -49,7 +56,7 @@ export function xrefMarkerHandler(_state, node) {
       type: 'element',
       tagName: XREF_ELEMENT,
       properties,
-      children: [{ type: 'text', value: text }],
+      children,
     };
   }
 
@@ -67,7 +74,7 @@ export function xrefMarkerHandler(_state, node) {
     type: 'element',
     tagName: 'a',
     properties,
-    children: [{ type: 'text', value: text }],
+    children,
   };
 }
 

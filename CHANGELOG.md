@@ -365,6 +365,9 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- A cross-reference with words of its own, such as `<xref @sec:soil | the soil chapter>`, shows those words as its
+  link on the page. Before, the page showed the words Enscribe makes, such as "section 1", and dropped the author's
+  without a warning. `enscribe export` and `enscribe export-jats` still write the words Enscribe makes.
 
 ## 0.5.1 — 2026-12-15
 

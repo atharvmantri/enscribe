@@ -25,7 +25,8 @@ function wordsOf(node) {
   if (node.type === 'break') return ' ';
   if (node.type === 'enscribeTag') {
     if (LEFT_OUT.has(node.tagname)) return '';
-    if (node.tagname === '__xref-marker') return String(node.kwargs?.text ?? '');
+    // A reference's own words, as the page shows them (#502), else the text the resolver made.
+    if (node.tagname === '__xref-marker') return Array.isArray(node.content) && node.content.length > 0 ? node.content.map(wordsOf).join('') : String(node.kwargs?.text ?? '');
     if (node.tagname === '__cite-marker') return htmlText(node.kwargs?.html ?? '');
     // As typed, without the spaces a sign's delimiters hold (`<$ y $>` is `y`): they are no part of its TeX.
     if (typeof node.content === 'string') return node.content.trim();

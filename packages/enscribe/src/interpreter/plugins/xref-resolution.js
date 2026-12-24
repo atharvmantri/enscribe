@@ -153,8 +153,19 @@ export function referenceAroundNumber(node, registry, config) {
   return { before, after };
 }
 
+/**
+ * A reference's own words (`<xref @id | the first part>`): its content, when that holds a node. They are its link's
+ * text in place of `text` (xref.md, "Pipe content"; #502). An empty pipe gives none.
+ */
+function ownWords(node) {
+  return Array.isArray(node?.content) && node.content.length > 0 ? node.content : null;
+}
+
 function makeXrefMarker(targetId, entry, config, srcNode, format) {
   return makeInternalMarker('__xref-marker', {
+    // The words the author gave the reference, kept as they were read (their markup included), for each reader of
+    // the marker's text: the page's handler (handlers/xref.js) and the plain words (lib/plain-words.js).
+    content: ownWords(srcNode),
     kwargs: {
       targetId,
       text: computeXrefText(targetId, entry, config, format),
@@ -228,9 +239,10 @@ export function enscribeXrefResolution() {
       }
 
       const marker = makeXrefMarker(targetId, entry, config, node, format);
-      if (format === 'number' && entry.number === null) {
+      if (format === 'number' && entry.number === null && !ownWords(node)) {
         // The author asked for a number and the target has none: it prints what <xref> prints
         // without a format (its title or label tail). A working link, so no flag in the page.
+        // A reference with words of its own prints them, and no number, so there is nothing to say.
         file?.message?.(
           `xref-resolution: <xref @${targetId} format=number> — ${targetId} has no number, so the reference prints "${marker.kwargs.text}"`,
           node, 'xref:no-number');
