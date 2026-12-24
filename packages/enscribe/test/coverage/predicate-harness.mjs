@@ -75,21 +75,21 @@ function cssRuleHas(selRe, propRe) {
 const cssHasSelector = (selRe) => (selRe instanceof RegExp ? selRe : new RegExp(selRe)).test(CSS);
 // The declarations of the first rule whose whole selector is `sel` (comments removed), or ''.
 function cssRuleBody(sel) {
-  const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
-  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
-  let m;
-  while ((m = ruleRe.exec(css))) if (m[1].trim() === sel) return m[2];
-  return '';
+  return cssRule((selectors) => selectors.trim() === sel);
 }
-// The body of the rule whose selector list holds every one of `selectors` (comments left out), or ''.
+// The body of the rule whose selector list holds every one of `selectors`, or ''.
 function cssRuleOf(selectors) {
+  return cssRule((list) => {
+    const names = list.split(',').map((one) => one.trim());
+    return selectors.every((one) => names.includes(one));
+  });
+}
+// The body of the first rule (comments left out) whose selector text `matches`, or ''.
+function cssRule(matches) {
   const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
   const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
   let m;
-  while ((m = ruleRe.exec(css))) {
-    const list = m[1].split(',').map((sel) => sel.trim());
-    if (selectors.every((sel) => list.includes(sel))) return m[2];
-  }
+  while ((m = ruleRe.exec(css))) if (matches(m[1])) return m[2];
   return '';
 }
 // A box that scrolls sideways and never grows a vertical scrollbar (#217).
@@ -128,7 +128,8 @@ const S_CHECKS = {
   // #916: every frameable's box, a figure's and an aside's, is a block with one vertical margin, in one rule.
   'RQ-FRM-S2': () => {
     const box = cssRuleOf(['figure', 'aside']);
-    return /display\s*:\s*block/.test(box) && /margin\s*:/.test(box) && cssHasSelector(/figcaption|caption/);
+    return /display\s*:\s*block/.test(box) && /margin\s*:\s*var\(--enscribe-space-\d+\)\s+0\s*;/.test(box)
+      && cssHasSelector(/figcaption|caption/);
   },
   // #703: a table is its own box that scrolls sideways; its captions are blocks; one step smaller on a narrow screen.
   'RQ-FRM-S3': () => {
