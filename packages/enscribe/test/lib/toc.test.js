@@ -239,7 +239,7 @@ a
 Intro two.`;
     const html = render(BOOK_NOTE, { toc: true });
     const rail = (html.match(/<nav class="enscribe-toc enscribe-chapter-rail"[\s\S]*?<\/nav>/) || [''])[0];
-    assert.ok(/<toc-title>One<\/toc-title>/.test(rail), `#791: the chapter rail names the chapter by its title alone: ${rail.match(/<toc-title>[^<]*/)?.[0]}`);
+    assert.ok(/<a href="#sec:one">One<\/a>/.test(rail) && !/One1|WORDSINNOTE/.test(rail), `#791: the chapter rail names the chapter by its title alone: ${rail.match(/#sec:one">[^<]*/)?.[0]}`);
     const right = (html.match(/<nav class="enscribe-onthispage"[\s\S]*?<\/nav>/) || [''])[0];
     assert.ok(/>Alpha</.test(right) && !/Alpha\d|MOREWORDS/.test(right), `#791: the "on this page" rail names the section by its title alone: ${right.match(/Alpha[^<]*/)?.[0]}`);
     console.log('PASS: #791 — a note in a heading is no word of its title: the contents listing (foot and margin), the chapter rail, the "on this page" rail');
