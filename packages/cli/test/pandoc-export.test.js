@@ -995,7 +995,7 @@ function stepTwoB() {
 
   check('an id is spelled in LaTeX as Pandoc\'s LaTeX writer spells the ids it writes itself', () => {
     const ids = ['eq:one', 'a_b', 'a/b', 'a%b', 'a#b', 'é', 'a{b}', 'a~b', 'a&b', 'a^b', 'a?b=c', 'a-b.c+d;e=f', 'Ω1', 'a`b', 'a@b', 'a(b)'];
-    const body = ids.map((id) => `<$$ #${id} | x $$>`).join('\n\n');
+    const body = ids.map((id) => `<display-math #${id}>x</display-math>`).join('\n\n');
     const written = latexIn(exportOf(ARTICLE(body), 'probe.emd', 'latex').tree).map((t) => /\\label\{([^}]*)\}/.exec(t)?.[1]);
     const expected = ['eq:one', 'a_b', 'aux2fb', 'aux5cux25b', 'aux5cux23b', 'uxe9', 'aux5cux257Bbux5cux257D', 'aux7eb', 'aux26b', 'aux5cux255Eb', 'aux3fb=c', 'a-b.c+d;e=f', 'ux3a91', 'aux5cux2560b', 'aux40b', 'aux28bux29'];
     assert.deepEqual(written, expected, 'as Pandoc 3.10 spelled them, measured');

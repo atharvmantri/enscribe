@@ -49,9 +49,9 @@ export function run_tests() {
       '$$', 'c = d \\label{eq-other}', '$$') }, 'm.md');
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), `the \\label leaves the TeX:\n${emd}`);
-    assert.match(emd, /<\$\$ #eqn:line \|/, `\\label{eq:line} is eqn:line:\n${emd}`);
-    assert.match(emd, /<\$\$ #eqn:eq-other \|/, `a label with no colon keeps it whole after the prefix:\n${emd}`);
-    assert.match(emd, /\na = b\n\$\$>/, `a \\label that ends a line takes the spaces before it:\n${JSON.stringify(emd)}`);
+    assert.match(emd, /<display-math #eqn:line>/, `\\label{eq:line} is eqn:line:\n${emd}`);
+    assert.match(emd, /<display-math #eqn:eq-other>/, `a label with no colon keeps it whole after the prefix:\n${emd}`);
+    assert.match(emd, /\na = b\n<\/display-math>/, `a \\label that ends a line takes the spaces before it:\n${JSON.stringify(emd)}`);
     assert.match(emd, /<xref @eqn:line format=number>/, `\\ref reaches the display:\n${emd}`);
     assert.deepEqual(numbers(html), ['(1)', '(2)'], 'each display is numbered by its label');
     assert.ok(!/label/i.test(said), `nothing is lost, and nothing is said: ${said}`);
@@ -64,8 +64,8 @@ export function run_tests() {
       'See \\ref{eq:line}, @eq-quarto and \\ref{eq-quarto}.') }, 'q.qmd');
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), `the \\label leaves the TeX:\n${emd}`);
-    assert.match(emd, /<\$\$ #eqn:line \|/, emd);
-    assert.match(emd, /<\$\$ #eqn:quarto \|/, emd);
+    assert.match(emd, /<display-math #eqn:line>/, emd);
+    assert.match(emd, /<display-math #eqn:quarto>/, emd);
     assert.match(emd, /<xref @eqn:line format=number>, <xref @eqn:quarto> and <xref @eqn:quarto format=number>/, emd);
     assert.deepEqual(numbers(html), ['(1)', '(2)']);
     assert.ok(!/label/i.test(said), said);
@@ -76,7 +76,7 @@ export function run_tests() {
       '$$', 'e = f \\label{eq:both}', '$$ {#eq-own}', '', 'See \\ref{eq:both} and @eq-own.') }, 'b.qmd');
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), emd);
-    assert.match(emd, /<\$\$ #eqn:own \|/, emd);
+    assert.match(emd, /<display-math #eqn:own>/, emd);
     assert.match(emd, /See <xref @eqn:own format=number> and <xref @eqn:own>\./, `both references reach the one display:\n${emd}`);
     assert.deepEqual(numbers(html), ['(1)']);
     assert.ok(!/label/i.test(said), `nothing is lost, and nothing is said: ${said}`);
@@ -86,7 +86,7 @@ export function run_tests() {
     const { code, emd, said } = imported({ 'r.Rmd': doc('$$', 'a = b \\label{eq:line}', '$$', '', 'See \\@ref(eq:line).') }, 'r.Rmd');
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), emd);
-    assert.match(emd, /<\$\$ #eqn:line \|/, emd);
+    assert.match(emd, /<display-math #eqn:line>/, emd);
     assert.match(emd, /See \(<xref @eqn:line format=number>\)\./, emd);
   });
 
@@ -94,7 +94,7 @@ export function run_tests() {
     const { code, emd, said } = imported({ 's.md': doc('$$', '\\alpha \\label{eq:s}b', '$$', '', '$$', 'c = d', '  \\label{eq:alone}', '$$') }, 's.md');
     assert.equal(code, 0, said);
     assert.match(emd, /\\alpha b\n/, JSON.stringify(emd));
-    assert.match(emd, /#eqn:alone \|\nc = d\n\$\$>/, JSON.stringify(emd));
+    assert.match(emd, /#eqn:alone>\nc = d\n<\/display-math>/, JSON.stringify(emd));
   });
 
   check('several labels in one display: one id, its first; a reference to another reaches the display, and that is said', () => {
@@ -102,7 +102,7 @@ export function run_tests() {
       '$$\\begin{gather}', 'a = b \\label{eq:a}\\\\', 'c = d \\label{eq:c}', '\\end{gather}$$', '', 'See \\ref{eq:c}.') }, 'g.md');
     assert.equal(code, 0, said);
     assert.ok(!emd.includes('\\label'), emd);
-    assert.match(emd, /<\$\$ #eqn:a /, emd);
+    assert.match(emd, /<display-math #eqn:a[ >]/, emd);
     assert.match(emd, /See <xref @eqn:a format=number>\./, emd);
     assert.deepEqual(numbers(html), ['(1)']);
     const loss = message('pandoc', 'math-display-tex-labels');
@@ -159,7 +159,7 @@ export function run_tests() {
       '$$', 'c = 50\\% \\label{eq:c}', '$$', '', 'See \\ref{eq:c}.') }, 'c.md');
     assert.equal(md.code, 0, md.said);
     assert.match(md.emd, /<\$\$\na = b % \\label\{eq:old\}\n\$\$>/, `the commented label stays, and gives no id:\n${md.emd}`);
-    assert.match(md.emd, /<\$\$ #eqn:c \|\nc = 50\\%\n\$\$>/, `an escaped % is no comment:\n${md.emd}`);
+    assert.match(md.emd, /<display-math #eqn:c>\nc = 50\\%\n<\/display-math>/, `an escaped % is no comment:\n${md.emd}`);
     assert.match(md.emd, /See <xref @eqn:c format=number>\./, md.emd);
     assert.deepEqual(numbers(md.html), ['(1)'], 'one number, the labelled display\'s');
     const tex = imported({ 'c.tex': ['\\documentclass{article}', '\\begin{document}', '\\begin{equation}', 'a = b % \\label{eq:old}',
@@ -179,14 +179,14 @@ export function run_tests() {
     const heading = imported({ 'h.qmd': doc('# Results {#results}', '',
       '$$\\begin{gather}', 'a \\label{results}\\\\', 'b \\label{eq:b}', '\\end{gather}$$', '', 'See \\ref{eq:b}.') }, 'h.qmd');
     assert.equal(heading.code, 0, heading.said);
-    assert.match(heading.emd, /<\$\$ #eqn:results /, heading.emd);
+    assert.match(heading.emd, /<display-math #eqn:results[ >]/, heading.emd);
     assert.match(heading.emd, /See <xref @eqn:results format=number>\./, heading.emd);
     const twice = imported({ 'd.md': doc(
       '$$\\begin{gather}', 'a \\label{eq:a}\\\\', 'b \\label{eq:b}', '\\end{gather}$$', '',
       '$$\\begin{gather}', 'c \\label{eq:a}\\\\', 'd \\label{eq:c}', '\\end{gather}$$', '', 'See \\ref{eq:b} and \\ref{eq:c}.') }, 'd.md');
     assert.equal(twice.code, 0, twice.said);
-    assert.match(twice.emd, /<\$\$ #eqn:a /, twice.emd);
-    assert.match(twice.emd, /<\$\$ #eqn:eq:a /, twice.emd);
+    assert.match(twice.emd, /<display-math #eqn:a[ >]/, twice.emd);
+    assert.match(twice.emd, /<display-math #eqn:eq:a[ >]/, twice.emd);
     assert.match(twice.emd, /See <xref @eqn:a format=number> and <xref @eqn:eq:a format=number>\./, twice.emd);
   });
 
