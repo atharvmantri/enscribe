@@ -2317,10 +2317,15 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   **What it does not do yet.** A notebook of a project (`.ipynb`, read by Pandoc's own
   reader) takes no project metadata.
 
-  A stored tree (the read-back guard's) of such a document holds the hash of each file
-  merged into it, as of an included file, so an edit to the project's file makes it stale,
-  and so does a file of the project added since; the acceptance set reads the markers of
-  each such file.
+  A stored tree (the read-back guard's) of such a document holds the hash of the text the
+  import gives the reader for the project (`project-sha256`), as a LaTeX file's holds the
+  hash of what Pandoc was given in place of the author's files (`restated-sha256`). So the
+  tree is stale whenever the import would give the reader other metadata: when a file of the
+  project gives other metadata, when a file is added or taken away, and when a file that a
+  path names is put there or taken away, which changes the path the import writes (#943).
+  An edit that changes nothing the reader is given, such as a comment or the `project:`
+  entry, leaves the tree as it is. The acceptance set reads the markers of each of the
+  project's files it merges (`files`), as of an included file.
 - **A passage written for one output** (#825). Quarto shows a block, a span or a code
   block with the class `.content-visible` where its conditions hold, and one with
   `.content-hidden` where they do not; it drops a passage it does not show in its first
@@ -3498,7 +3503,10 @@ as the command and writes none, with the hash of the filter that wrote them out
 (`media-filter-sha256`), and, for a Word file, the hash of the filter that says what is left
 out (`left-out-filter-sha256`); one made by another version of either is stale. For a LaTeX file
 that holds a restated form ("Restated forms"), it holds the hash of what Pandoc was given for it
-(`restated-sha256`), and is stale when the importer would now give Pandoc something else. A stored
+(`restated-sha256`), and is stale when the importer would now give Pandoc something else. For a
+document of a Quarto project whose files give it metadata ("A project's metadata"), it holds the
+hash of the text the import gives the reader for the project (`project-sha256`), and is stale when
+the import would now give the reader other metadata (#943). A stored
 tree with no log, or one made with other lines, is stale.
 
 **What Pandoc says.** Pandoc's warnings are read from its stderr and go through the
