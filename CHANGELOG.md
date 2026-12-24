@@ -388,6 +388,10 @@ and the date. The commit log is the record of every change.
   as in a paragraph: an italic, a bold or a link around it keeps its formatting, and `<note | see <i>H_{2}O</i>>`
   shows H₂O in italics. Before, the formatting was lost and a closing tag such as `</i>` showed as text. A shortcut
   there now closes on its line, as in a paragraph: one whose `}` is on a later line shows an error.
+- A citation's prefix and suffix get the typography of the rest of the text: `--` shows as an en dash, `---` as an
+  em dash, `...` as an ellipsis, and a straight quote curls as it does in the text. `<cite @smith2023, p. 4, and
+  7--9 there>` shows "and 7–9 there", and `suffix=", and 'passim'"` shows ‘passim’. Before, the dashes and dots
+  showed as typed, and 'passim' showed “passim”.
 
 ## 0.5.1 — 2026-12-15
 

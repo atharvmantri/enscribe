@@ -1919,7 +1919,7 @@ const _cite = Object.freeze({
       {
         "source": "The point recurs <cite @goodall2024, pp. 85, 110, 120--125>.",
         "ehtml": "<p>The point recurs <cite class=\"cite\" data-keys=\"goodall2024\">(Goodall, 2024, pp. 85, 110, 120–125)</cite>.</p>",
-        "notes": "A locator value may be a list, and may hold ranges (#492 — Pandoc's\nreading): every number after the term belongs to the locator, and\n`--` is read as an en dash. Text after the value is the suffix,\nprinted as typed.\n",
+        "notes": "A locator value may be a list, and may hold ranges (#492 — Pandoc's\nreading): every number after the term belongs to the locator, and\n`--` is read as an en dash. Text after the value is the suffix: it\nkeeps its own comma or space, and gets the page's typography.\n",
       },
     ],
     "interpreter_strategy": "schema",
