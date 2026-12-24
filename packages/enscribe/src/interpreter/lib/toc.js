@@ -764,11 +764,12 @@ export function applyConfigToc(hast, cfg) {
 export function dropUnlistedAddresses(hast, listed, byChapter = false) {
   const linked = new Set(listed);
   const computed = [];
-  (function walk(node, inList) {
+  // Every link on the page that names a place keeps it: a list's, and one the author wrote (#915). With the signs off
+  // there is no heading sign, whose link would name every heading.
+  (function walk(node) {
     if (node.data?.computedAddress && !(byChapter && node.tagName === 'book-part')) computed.push(node);
-    const list = inList || node.tagName === 'nav';
-    if (list && node.tagName === 'a' && String(node.properties?.href ?? '').startsWith('#')) linked.add(node.properties.href.slice(1));
-    for (const c of node.children ?? []) walk(c, list);
-  })(hast, false);
+    if (node.tagName === 'a' && String(node.properties?.href ?? '').startsWith('#')) linked.add(node.properties.href.slice(1));
+    for (const c of node.children ?? []) walk(c);
+  })(hast);
   for (const heading of computed) if (!linked.has(heading.properties.id)) delete heading.properties.id;
 }

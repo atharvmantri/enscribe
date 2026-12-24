@@ -175,7 +175,7 @@ export function buildLiveBook({ numbered, file, pageSlug = null, addresses }) {
   // and the note-position config for the margin layout (#467, #773).
   const bookNav = resolveBookNavConfig(file);
   coverWhenNoChapters(parts, bookNav, file, bookEl);   // a book with no part yet is its cover alone (#931)
-  tellListedAddresses(file, parts, bookNav);
+  tellListedAddresses(file, parts, bookNav, bookEl);
   bookNav.margin = isMarginBook(numbered, file);   // #467 — composeBookBody stamps --margin + injectBookNavStyles ships MARGIN_CSS
   return { parts, bookTitle, registry, places, site: file?.data?.[ENSCRIBE_SITE_PLACES], numbered, stemToIndex, idToStem, pageSlug, bookNav, contents: resolveBookContentsConfig(file), frontLoose: withItsNotes(collectFrontLoose(bookEl), numbered) };
 }
