@@ -1244,7 +1244,9 @@ tree, where a row reads it. Ruled on #188 (Q2, 2026-12-11), on five conditions:
    name (`RJournal.sty`) first, in a folder of its own on `TEXINPUTS`, as for the files
    restated ("Restated forms"): Pandoc reads that in place of the author's copy beside
    the paper, as the R Journal's template keeps it, and the macro file's lines are the
-   package. Measured with Pandoc 3.10: reading the style's own file after the lines, its
+   package. Beside the macro file, it is the second thing the import gives Pandoc, and
+   only where the document uses a package or a class whose lines the table has
+   (reply 77). Measured with Pandoc 3.10: reading the style's own file after the lines, its
    `\let\pkg=\strong` made `\pkg` the bold of importance, and the run said each of its
    definitions as the author's, not used. Each line
    still only sets a mark (condition 2), so nothing repairs an author's macro
@@ -2803,7 +2805,8 @@ entry of Pandoc's log (below).
   |---|---|---|
   | `\code`, `\env`, `\command` | the words in typewriter, ligatures off | `<inline-code>` (HTML's `<code>`), the words as typed |
   | `\kbd`, `\key` | typewriter (`\key` in capitals) | `<kbd>`, the words as typed |
-  | `\samp`, `\option` | typewriter, in quotation marks, ligatures off | `<samp>`, the words as typed |
+  | `\samp` | typewriter, in quotation marks, ligatures off | `<samp>`, the words as typed |
+  | `\option` | as `\samp` | `<kbd>`, the words as typed: an option is what a user types (reply 77) |
   | `\var` | slanted | `<var>` |
   | `\dfn` | slanted | `<term>`, the vocabulary's element for a term being introduced or defined |
   | `\strong` | bold | `<strong>`: the command itself says importance |

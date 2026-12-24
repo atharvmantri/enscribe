@@ -1782,7 +1782,7 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Span[id=enscribe:rjournal-kbd]` |  | `kbd` |
 | `Span[id=enscribe:rjournal-key]` |  | `kbd` |
 | `Span[id=enscribe:rjournal-samp]` |  | `samp` |
-| `Span[id=enscribe:rjournal-option]` |  | `samp` |
+| `Span[id=enscribe:rjournal-option]` |  | `kbd` |
 | `Span[id=enscribe:rjournal-var]` |  | `var` |
 | `Span[id=enscribe:rjournal-dfn]` |  | `term` |
 | `Span[id=enscribe:rjournal-strong]` |  | `strong` |

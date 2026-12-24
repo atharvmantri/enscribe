@@ -22852,10 +22852,10 @@ export const INTERCHANGE = deepFreeze({
           "frame": "rjournal",
           "example": "Give \\option{verbose} here.",
           "disposition": "maps",
-          "to": "samp",
+          "to": "kbd",
           "macro": "\\newcommand{\\option}[1]{{}\\hypertarget{enscribe:rjournal-option}{\\texttt{#1}}}",
           "macro-for": "RJournal.sty",
-          "note": "The style's `\\option` is its `\\samp`.",
+          "note": "The style's `\\option` is its `\\samp`, which it prints as a sample; an option is what a user types, which is `<kbd>`.",
           "selectors": {
             "from": {
               "name": "Span",
@@ -22869,7 +22869,7 @@ export const INTERCHANGE = deepFreeze({
               ],
             },
             "to": {
-              "name": "samp",
+              "name": "kbd",
               "classes": [],
               "attrs": [],
             },

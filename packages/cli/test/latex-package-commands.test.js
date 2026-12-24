@@ -96,7 +96,7 @@ export function run_tests() {
       Ctrl: /^paragraph > kbd$/,
       tab: /^paragraph > kbd$/,
       sampled: /^paragraph > samp$/,
-      verbose: /^paragraph > samp$/,
+      verbose: /^paragraph > kbd$/,
       nobs: /^paragraph > var$/,
       never: /^paragraph > (strong)$/,
       'data.csv': new RegExp(`^paragraph > ${CODE}$`),
@@ -118,7 +118,7 @@ export function run_tests() {
     const { tree } = imported('paper.tex', RJ('Run \\code{R CMD check --as-cran} with \\code{type = "response"}, \\option{--vanilla} and \\kbd{C-x --}.'));
     assert.match(trail(tree, '--as-cran') ?? '', new RegExp(`^paragraph > ${CODE}$`), '\\code keeps --');
     assert.match(trail(tree, 'type = "response"') ?? '', new RegExp(`^paragraph > ${CODE}$`), '\\code keeps its quotation marks');
-    assert.match(trail(tree, '--vanilla') ?? '', /^paragraph > samp$/, '\\option keeps --');
+    assert.match(trail(tree, '--vanilla') ?? '', /^paragraph > kbd$/, '\\option keeps --, and is what a user types');
     assert.match(trail(tree, 'C-x --') ?? '', /^paragraph > kbd$/, '\\kbd keeps --');
   });
 

@@ -1608,10 +1608,10 @@ import:
     frame: rjournal
     example: Give \option{verbose} here.
     disposition: maps
-    to: samp
+    to: kbd
     macro: \newcommand{\option}[1]{{}\hypertarget{enscribe:rjournal-option}{\texttt{#1}}}
     macro-for: RJournal.sty
-    note: "The style's `\\option` is its `\\samp`."
+    note: "The style's `\\option` is its `\\samp`, which it prints as a sample; an option is what a user types, which is `<kbd>`."
   - id: rjournal-var
     from: Span[id=enscribe:rjournal-var]
     frame: rjournal
