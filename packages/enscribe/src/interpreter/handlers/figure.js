@@ -24,6 +24,9 @@ import { convertChildren } from '../lib/ast-helpers.js';
 import { plainWords } from '../lib/plain-words.js';
 import { extractFrameableChildren, renderFrameable, frameableBorderLook, readFrameableBorder } from '../lib/frameable.js';
 
+/** A picture's file in PDF (#907): a name ending `.pdf`, in any case, that is no URL, no `data:` address and no `@id`. */
+export const isPdfFile = (src) => typeof src === 'string' && /\.pdf$/i.test(src) && !/^(?:[a-z][a-z0-9+.-]*:|@)/i.test(src);
+
 /**
  * Figure handler. Called by the interpret-plugin dispatcher when the
  * vocabulary's `interpreter_strategy === 'handler'` +
@@ -73,10 +76,14 @@ export function figureHandler(state, node, vocab) {
     // #832: the picture's width, as one custom property the stylesheet applies (RQ-FRM-M11, RQ-FRM-S9); a `width`
     // that says no width writes none, and the step that reads the tag has said so.
     const width = pictureWidth(node.kwargs?.width);
+    // #907 (delivery-modes.md, "A picture in PDF"; ruled 2026-12-23): no browser shows a picture in PDF, so one is shown from
+    // the SVG a build makes of it, named for it, and the PDF's name stands beside it. The one exception to the verbatim
+    // `src` above: every surface then finds that file on the list of the files the page shows, and none rewrites the page.
+    const pdf = isPdfFile(src);
     bodyHast.push({
       type: 'element',
       tagName: 'img',
-      properties: { src, alt: altText, ...(width && { style: `--enscribe-picture-width: ${width}` }) },
+      properties: { src: pdf ? `${src}.svg` : src, alt: altText, ...(pdf && { dataEnscribePdf: src }), ...(width && { style: `--enscribe-picture-width: ${width}` }) },
       children: [],
     });
   }

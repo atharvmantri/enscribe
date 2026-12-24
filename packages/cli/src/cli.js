@@ -31,6 +31,7 @@ import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
 import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
 import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
+import { pdfOfShown, pdfSayings, makePdfPicture, pdfLines } from './pdf-pictures.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical, nameOfNode } from './serialize-canonical.js';
@@ -1280,9 +1281,20 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
     for (const name of names.linked) if (!linked.includes(name)) linked.push(name);
   }
   const copied = [];
+  const made = [];
+  const said = pdfSayings();
   const say = (m) => { if (!opts.quiet) console.warn(m); };
   for (const written of shown) {
     const name = fileOf(written);
+    // A picture in PDF (#907, "A picture in PDF"): its SVG is made beside the page, in another folder or the document's
+    // own, which is this build's output; the PDF is not copied.
+    const pdf = pdfOfShown(name);
+    if (pdf !== null) {
+      if (!isFileOn(resolve(sourceDir, pdf))) { if (saysMissing) say(notThere(master, pdf)); continue; }
+      if (leavesFolder(pdf)) { say(`${master} names ${pdf}, which is outside its folder: its picture is not made beside the page`); continue; }
+      if (makePdfPicture(resolve(sourceDir, pdf), join(outDir, name), pdf, said)) made.push(name);
+      continue;
+    }
     const from = resolve(sourceDir, name);
     if (!isFileOn(from)) { if (saysMissing) say(notThere(master, name)); continue; }
     if (!elsewhere) continue;
@@ -1304,6 +1316,8 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
   if (copied.length && !opts.quiet) {
     out.write(`Copied ${copied.length === 1 ? 'the file the page shows' : `the ${copied.length} files the page shows`} beside it: ${copied.join(', ')}.\n`);
   }
+  if (made.length && !opts.quiet) out.write(`Made beside it the SVG the page shows of each picture in PDF: ${made.join(', ')}.\n`);
+  for (const line of pdfLines(said)) say(line);
 }
 
 /** Whether a single page went to a plain file with `-o` (not stdout; not `-o /dev/stdout`, which is a
@@ -1476,11 +1490,15 @@ export function run(argv, io = {}) {
           // A page carries its stylesheet inside it and runs no engine: only a site whose pages can be edited holds
           // the engine and the editor (#719, #726).
           if (result.editable) copyShellAssets(opts.output, Object.values(EDITOR_FILES));
+          const said = pdfSayings();
           for (const a of result.assets) {
             const dest = join(opts.output, a.to);
             mkdirGuarded(dirname(dest));
-            copyFileGuarded(a.from, dest);
+            // A picture in PDF: its SVG is made, in place of a copy (#907).
+            if (a.pdf) makePdfPicture(a.from, dest, a.pdf, said);
+            else copyFileGuarded(a.from, dest);
           }
+          if (!opts.quiet) for (const line of pdfLines(said)) console.warn(`enscribe build (website): ${line}`);
           // The site's own assets folder, as the build read it (#727): a link is copied as the file it points to, so the
           // icons and the picture a page names are files the built site holds.
           if (result.siteAssets) {

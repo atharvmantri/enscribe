@@ -140,7 +140,7 @@ export function run_tests() {
       const svgs = listing(join(root, 'out')).filter((f) => f.endsWith('contour.pdf.svg'));
       assert.equal(svgs.length, 1, `one SVG: ${listing(join(root, 'out')).join(', ')}`);
       assert.ok(isSvgOfTheBox(readFileSync(join(root, 'out', svgs[0]), 'utf8')), 'an SVG of the PDF\'s page');
-      assert.ok(!listing(join(root, 'out')).some((f) => f.endsWith('contour.pdf')), 'no PDF');
+      // A website's page takes its own folder whole (pageDirAssets), so the PDF beside it travels as any of its files does.
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 
@@ -149,8 +149,11 @@ export function run_tests() {
     try {
       const r = invoke(['build', join(root, 'in/paper.emd'), '--single-file', '-o', join(root, 'one.html')]);
       assert.equal(r.code, 0, r.err);
-      const page = readFileSync(join(root, 'one.html'), 'utf8');
-      assert.ok(page.includes('contour.pdf.svg') && /M 10 40 L 90 40/.test(page), 'the SVG\'s drawing is carried in the page');
+      // The page carries its files in one script of JSON, each its bytes in base64 (`enscribe-files`).
+      const carried = JSON.parse(/<script type="application\/json" id="enscribe-files">([^<]*)<\/script>/.exec(readFileSync(join(root, 'one.html'), 'utf8'))?.[1] ?? '{}');
+      assert.deepEqual(Object.keys(carried), ['contour.pdf.svg'], 'the SVG, and no PDF');
+      assert.equal(carried['contour.pdf.svg'].mime, 'image/svg+xml');
+      assert.ok(isSvgOfTheBox(Buffer.from(carried['contour.pdf.svg'].b64, 'base64').toString('utf8')), 'an SVG of the PDF\'s page');
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 

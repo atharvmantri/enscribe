@@ -68,6 +68,7 @@ import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-d
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
 import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber } from './render-document.js';
 import { diagnosticsScript } from './diagnostics.js';
+import { pdfOfShown } from './pdf-pictures.js';
 
 /**
  * Walk the nav tree and map each page slug → its OUTPUT nav-path: the slugified titles of the groups
@@ -288,7 +289,9 @@ function markOf(html, baseDir) {
   const seen = createHash('sha256').update(html);
   const { shown, linked } = pageFileNames(html);
   for (const name of [...shown, ...linked.filter((n) => PICTURE.test(n))]) {   // a drawing in the page shows a picture by `href`
-    const file = [name, name.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('%', ''), 'hex').toString())].map((n) => join(baseDir, n)).find((f) => existsSync(f));
+    // A picture in PDF is shown from the SVG made of it: the PDF's bytes are its picture's (#907).
+    const named = pdfOfShown(name) ?? name;
+    const file = [named, named.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('%', ''), 'hex').toString())].map((n) => join(baseDir, n)).find((f) => existsSync(f));
     if (file) seen.update(name).update(readFileSync(file));
   }
   return seen.digest('base64url').slice(0, 16);
@@ -300,6 +303,15 @@ function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, lab
     const to = `${destPrefix}${src}`;
     if (shipped.has(to)) continue;
     shipped.add(to);
+    // A picture in PDF (#907, "A picture in PDF"): its SVG is made where the page is placed, of the PDF.
+    const pdf = pdfOfShown(src);
+    if (pdf !== null) {
+      let there = false;
+      try { there = statSync(join(baseDir, pdf)).isFile(); } catch { /* missing */ }
+      if (there) out.push({ from: join(baseDir, pdf), to, pdf });
+      else warnings.push(`page "${label}": referenced asset "${pdf}" not found under ${baseDir} — the emitted page will 404 its picture`);
+      continue;
+    }
     const from = join(baseDir, src);
     let ok = false;
     try { ok = statSync(from).isFile(); } catch { /* missing */ }
