@@ -177,6 +177,9 @@ and the date. The commit log is the record of every change.
 
 ### Changed
 
+- In a book with its notes in the margin, the arrows to the next and the previous chapter are not drawn beside the
+  text on a wide screen, as in a book whose lists float; the links at the chapter's foot lead on. Before, the arrow
+  to the previous chapter covered the text.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.

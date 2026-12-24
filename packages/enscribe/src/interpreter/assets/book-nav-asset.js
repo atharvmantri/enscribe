@@ -209,6 +209,12 @@ export const CHAPTER_ARROWS_CSS = `.enscribe-chapter-arrows {
   .enscribe-chapter-arrow--next {
     right: calc(max(0px, (100vw - var(--enscribe-book-gridw, 0px)) / 2) + var(--enscribe-content-padding) + var(--enscribe-book-rrail, 0px) + (var(--enscribe-space-12) - var(--enscribe-book-arrow-size)) / 2);
   }
+  /* The chevrons anchor to the grid's columns. A book whose navs float has none: a nav on another side
+     (--book-float), or margin notes (a margin book, --margin), which switch to the same floating regime
+     (book-navigation.md, "Floating placement"). There no chevron is drawn, and the foot prev/next links
+     (shown at this width) carry the way between chapters (#957). */
+  .enscribe-layout--book-float .enscribe-chapter-arrows,
+  .enscribe-layout--book.enscribe-layout--margin .enscribe-chapter-arrows { display: none; }
 }`;
 
 // #459 part 1 — the FLOATING book-nav regime. Engaged when the author moves a nav to a
@@ -220,8 +226,9 @@ export const CHAPTER_ARROWS_CSS = `.enscribe-chapter-arrows {
 // page the bar's height, stated once, #782), so the same rule tucks the docks under the website top bar automatically — no
 // per-surface override. Injected only when floating (default books stay the sticky-grid, byte-stable),
 // so it lives OUTSIDE default.css like BOOK_NAV_NOLEFT_CSS; it must be injected AFTER the base sheet
-// (all four channels do) and AFTER CHAPTER_ARROWS_CSS (so the float override of the gutter chevrons
-// wins). Below the desktop breakpoint the docks fall back into normal flow (stacked with the content).
+// (all four channels do). The gutter chevrons are dropped by CHAPTER_ARROWS_CSS itself, for this regime and
+// for a margin book alike (#957). Below the desktop breakpoint the docks fall back into normal flow (stacked
+// with the content).
 // Authority: notes/specs/book-navigation.md ("Floating placement" + "The stacking rule").
 export const BOOK_FLOAT_CSS = `.enscribe-layout--book-float {
   display: block;
@@ -259,11 +266,6 @@ export const BOOK_FLOAT_CSS = `.enscribe-layout--book-float {
   .enscribe-layout--book-float .enscribe-book-dock > * + * { margin-top: var(--enscribe-space-8); }
   /* A docked on-this-page rail is always shown (it is no longer a sticky grid column). */
   .enscribe-layout--book-float .enscribe-onthispage { position: static; max-height: none; overflow: visible; }
-}
-@media (min-width: 984px) {
-  /* The #293 gutter chevrons anchor to the grid columns, which the float regime removes; drop them
-     here and let the foot prev/next text links (visible at this width) carry chapter navigation. */
-  .enscribe-layout--book-float .enscribe-chapter-arrows { display: none; }
 }`;
 
 // #459 part 2 — the scrollable expanding COMBINED nav. Engaged by `<config combined-nav>`: the chapter
@@ -398,7 +400,7 @@ export function injectBookNavStyles(bookNav, doc) {
   if (bookNav.chapterNavDepth >= 2 || (bookNav.combined && bookNav.onThisPage)) css.push(BOOK_NAV_DEPTH_CSS);
   if (bookNav.backToTop) css.push(BACK_TO_TOP_CSS);
   if (bookNav.pageNavigation) css.push(CHAPTER_ARROWS_CSS);   // #293 — same gate as the bottom prev/next bar
-  if (resolveBookPlacement(bookNav).floating) css.push(BOOK_FLOAT_CSS);   // #459 — AFTER arrows so the float override wins
+  if (resolveBookPlacement(bookNav).floating) css.push(BOOK_FLOAT_CSS);   // #459 — the floating regime's docks
   if (bookNav.combined) css.push(COMBINED_NAV_CSS);   // #459 part 2 — the expand/collapse layer, AFTER float
   if (bookNav.margin) css.push(MARGIN_CSS);   // #467 — the book+margin layering (extractBookPart stripped the compiler's copy)
   const text = css.join('\n');

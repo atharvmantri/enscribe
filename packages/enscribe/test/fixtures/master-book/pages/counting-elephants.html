@@ -1684,6 +1684,12 @@ pre:has(> code.language-enscribe), code.language-enscribe { background: var(--en
   .enscribe-chapter-arrow--next {
     right: calc(max(0px, (100vw - var(--enscribe-book-gridw, 0px)) / 2) + var(--enscribe-content-padding) + var(--enscribe-book-rrail, 0px) + (var(--enscribe-space-12) - var(--enscribe-book-arrow-size)) / 2);
   }
+  /* The chevrons anchor to the grid's columns. A book whose navs float has none: a nav on another side
+     (--book-float), or margin notes (a margin book, --margin), which switch to the same floating regime
+     (book-navigation.md, "Floating placement"). There no chevron is drawn, and the foot prev/next links
+     (shown at this width) carry the way between chapters (#957). */
+  .enscribe-layout--book-float .enscribe-chapter-arrows,
+  .enscribe-layout--book.enscribe-layout--margin .enscribe-chapter-arrows { display: none; }
 }
 </style>
 </head>
