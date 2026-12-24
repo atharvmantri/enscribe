@@ -9,7 +9,7 @@ import { buildEnscribePipeline } from '../src/interpreter/index.js';
 
 const page = (src) => {
   const html = String(buildEnscribePipeline({ embedResources: false, dslMode: 'skip' }).processSync(src));
-  const body = html.match(/<article-body>([\s\S]*?)<\/article-body>/)?.[1] ?? html;
+  const body = html.match(/<article>([\s\S]*?)<\/article>/)?.[1] ?? html;   // the notes stand in <article-back>
   // KaTeX's own markup is the same for every spelling; what is compared is where the display stands.
   return body.replace(/<display-math([^>]*)>[\s\S]*?<\/display-math>/g, '<display-math$1>K</display-math>').replace(/\s+/g, ' ').trim();
 };

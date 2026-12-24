@@ -225,6 +225,8 @@ export function run_tests() {
     const cases = [
       ...places.flatMap((place) => spellings.map((dm) => place.replace('DM', () => dm))),
       ...spellings.slice(0, 2).map((dm) => '| A | B |\n|---|---|\n| DM | b |\n'.replace('DM', () => dm)),   // a row is one line
+      // A display alone whose row begins as a Markdown list would: written where a block stands, as it was read.
+      'Alpha.\n\n<display-math #eqn:x gather>\na = b \\\\\n+ c\n</display-math>\n\nBravo.\n',
     ];
     const path = join(__dirname, 'display-in-a-line.emd');
     for (const src of cases) {
