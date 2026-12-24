@@ -31,6 +31,7 @@ import { cellLineOptions, optionName } from './cell-options.js';
 import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, ENSCRIBE_SIDE, isMainRow, meetsSelector, namedRows, labelRules } from '@enscribejs/ehtml/interchange';
 import { NAV_ITEM_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
+import { INLINE_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/content-model';
 import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
 import { STATEMENTS } from '@enscribejs/enscribe/interpreter/handlers/theorem';
 import { getStructuredSpec } from '@enscribejs/enscribe/core/structured-elements';
@@ -38,7 +39,7 @@ import { LOCATOR_TERMS } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { inlineToCanonicalSource, kwargValue } from './serialize-canonical.js';
 import { escapeHtml } from '@enscribejs/enscribe/core/escape-html'; // #263: shared 3-entity element-text escaper
 import { starredMathEnvironment, MATH_ENVIRONMENTS as ENVIRONMENT_TABLE } from '@enscribejs/enscribe/core/math-environments';
-import { definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, theoremLines, writeCopies } from './latex-source.js';
+import { definesBold, definitionsOf, latexSourceFacts, readInFiles, restateLatex, restatedFiles, theoremLines, usesOf, usesOfFile, writeCopies } from './latex-source.js';
 
 // ─── pandoc invocation ──────────────────────────────────────────────────────
 
@@ -79,12 +80,29 @@ export const PANDOC_LIMITS = Object.freeze({ seconds: 120, memory: '2g' });
  */
 export const UNFINISHED_MESSAGES_LISTED = 20;
 
+/** The written form of each limit: whole seconds above zero, and a size as Pandoc's runtime reads it. */
+const LIMIT_FORMS = Object.freeze({ seconds: /^[1-9]\d*$/, memory: /^[1-9]\d*[kKmMgG]$/ });
+
 /**
- * What each limit may be: a whole number of seconds above zero, and a size as Pandoc's runtime reads
- * it (a whole number and k, m or g). The one place below refuses anything else, and the CLI reads its
- * flags with the same forms.
+ * The longest time limit, in seconds: one day (#932). Node holds a whole number exactly only up to
+ * 2**53 - 1 (16 digits), and writes one from 1e21 on as `1e+21`; with no longest value, a flag could
+ * be read as another limit than the author wrote, and from 1e21 on the call refused what the flag took.
+ * A day is far more than any document needs.
  */
-export const LIMIT_FORMS = Object.freeze({ seconds: /^[1-9]\d*$/, memory: /^[1-9]\d*[kKmMgG]$/ });
+export const LONGEST_TIME_LIMIT = 86400;
+
+/**
+ * Whether `v`, a flag's text or a number, is a time limit the call takes: whole seconds from 1 to
+ * LONGEST_TIME_LIMIT. The one check of it: the call below and the CLI's flag both use it (#932).
+ */
+export function isTimeLimit(v) {
+  return LIMIT_FORMS.seconds.test(String(v)) && Number(v) <= LONGEST_TIME_LIMIT;
+}
+
+/** Whether `v` is a memory limit the call takes: a size as Pandoc's runtime reads it (`512m`, `4g`). */
+export function isMemoryLimit(v) {
+  return LIMIT_FORMS.memory.test(String(v));
+}
 
 /** Pandoc's tree of a long document is large; Node's own default for captured output is 1 MB. */
 const MAX_OUTPUT = 256 * 1024 * 1024;
@@ -104,9 +122,9 @@ const EXIT_HEAP_EXHAUSTED = 251;
  */
 function startPandoc(args, { cwd, limits, input, env }) {
   // A limit that is not one of its forms could leave Pandoc unbounded (Node reads a timeout of 0 as
-  // none), so it is refused here, before Pandoc starts.
-  if (!LIMIT_FORMS.seconds.test(String(limits?.seconds)) || !LIMIT_FORMS.memory.test(String(limits?.memory))) {
-    throw new TypeError(`Pandoc's limits must be whole seconds above zero and a size such as 2g (got ${JSON.stringify(limits)})`);
+  // none), so it is refused here, before Pandoc starts. The CLI reads its flags with the same checks.
+  if (!isTimeLimit(limits?.seconds) || !isMemoryLimit(limits?.memory)) {
+    throw new TypeError(`Pandoc's limits must be whole seconds from 1 to ${LONGEST_TIME_LIMIT} and a size such as 2g (got ${JSON.stringify(limits)})`);
   }
   return spawnSync('pandoc', ['+RTS', `-M${limits.memory}`, '-RTS', ...args], {
     cwd,
@@ -427,13 +445,43 @@ function takeReaderOptions(tree) {
 }
 
 /**
- * The macro file of a table ("The macro file", notes/specs/interchange.md): its rows' `macro` lines, in
- * the order of its rows, one to a line; '' for a table with none. The compiler holds each line to its
- * row (check 14).
+ * The macro file of a table for a document ("The macro file", notes/specs/interchange.md): its rows' `macro` lines, in
+ * the order of its rows, one to a line; '' for a table with none. A line whose row has `macro-for` is given only where
+ * the document uses that package or class (`uses`, the files LaTeX loads: `RJournal.sty`; condition 3, #908). The
+ * compiler holds each line to its row (check 14).
  */
-export function macroFileText(table) {
-  const lines = (INTERCHANGE[table]?.import ?? []).filter((r) => r.macro !== undefined).map((r) => r.macro);
+export function macroFileText(table, uses = NOTHING_USED) {
+  const lines = (INTERCHANGE[table]?.import ?? []).filter((r) => r.macro !== undefined && (r['macro-for'] === undefined || uses.has(r['macro-for']))).map((r) => r.macro);
   return lines.length ? `${lines.join('\n')}\n` : '';
+}
+const NOTHING_USED = new Set();
+/** Whether a table has a macro file at all: a span of the reserved prefix in a file it reads is then a mark (isMark). */
+const hasMarks = (table) => (INTERCHANGE[table]?.import ?? []).some((r) => r.macro !== undefined);
+/**
+ * The packages and classes a source uses, whose lines of the macro file it is read with (#908; condition 3): a LaTeX
+ * file's, what it and the files it reads in load (latex-source.js, `usesOf`); a file of another format, none here (its
+ * LaTeX pieces take its output formats', `outputUses`).
+ */
+export function sourceUses(inputPath, fromFormat) {
+  return readerName(fromFormat) === 'latex' ? usesOfFile(inputPath) : NOTHING_USED;
+}
+/**
+ * The packages and classes a file of another format uses by its output formats (#908; "The R Markdown table",
+ * `output-packages`): every format its `output` entry names (the keys of a map, or one name), by the table's map.
+ */
+function outputUses(meta, table) {
+  const of = INTERCHANGE[table]?.['output-packages'] ?? {};
+  return new Set(outputFormats(meta?.output).flatMap((f) => of[f] ?? []));
+}
+/** The TeX of a document's header (`header-includes`), each piece as written. */
+const headerTex = (meta) => [...pandocNodes({ meta: { 'header-includes': meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
+  .filter(({ node }) => isTeX(node)).map(({ node }) => node.c[1]);
+/**
+ * The packages and classes the LaTeX written in a file of another format is read with (#908; "The macro file", condition
+ * 3): those its output formats use (outputUses), and those its header loads (`header-includes: \usepackage{RJournal}`).
+ */
+export function piecesUses(meta, table) {
+  return new Set([...outputUses(meta, table), ...usesOf(headerTex(meta).join('\n'))]);
 }
 
 /** The kinds of node a table has rows for: an entry of Pandoc's log of one of these types is read by its row. */
@@ -477,11 +525,14 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
   try {
     const logFile = join(own, 'log.json');
     const restated = restate && readerName(fromFormat) === 'latex' ? restatedFiles(inputPath) : null;
-    const copies = restated ? writeCopies(restated, own, folder) : { main: null, env: {} };
+    // The packages and classes whose lines of the macro file the document is given, each met first as an empty file.
+    const uses = sourceUses(inputPath, fromFormat);
+    const bindings = (INTERCHANGE[table]?.import ?? []).map((r) => r['macro-for']).filter((f, i, all) => f !== undefined && uses.has(f) && all.indexOf(f) === i);
+    const copies = restated || bindings.length ? writeCopies(restated ?? { main: null, readIn: [] }, own, folder, bindings) : { main: null, env: {} };
     // Pandoc names the main file's copy by its path: the author's file, in its folder, is named as it would be.
     const asTheirs = (text) => (copies.main ? text.replaceAll(join(dirname(copies.main), sep), '') : text);
     const files = [copies.main ?? basename(inputPath)];
-    const macros = macroFileText(table);
+    const macros = macroFileText(table, uses);
     if (macros) {
       const macroFile = join(own, 'enscribe-macros.tex');
       writeFileGuarded(macroFile, macros);
@@ -494,8 +545,14 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     // The Quarto reader writes there the passages for another output it leaves out ("What the Quarto reader leaves out").
     const leftOut = readsWord(fromFormat) || readsQuarto(fromFormat) ? join(own, 'left-out.json') : null;
     const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(readsWord(fromFormat) ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
+    // A document of a Quarto project: what the project's files give it, which the reader merges with the document's own
+    // metadata as soon as it has read it ("A project's metadata"; #906). Named for every Quarto read, empty for none.
+    const project = projectOfRead(inputPath, fromFormat);
+    const projectText = projectMetadataText(project);
+    const projectFile = projectText === null ? '' : projectMetadataFile(projectText, own);
     const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filters, '--', ...files],
-      { cwd: folder, limits, env: { ...copies.env, ...(media ? { ENSCRIBE_MEDIA: media } : {}), ...(leftOut ? { ENSCRIBE_LEFT_OUT: leftOut } : {}) } });
+      { cwd: folder, limits, env: { ...copies.env, ...(media ? { ENSCRIBE_MEDIA: media } : {}), ...(leftOut ? { ENSCRIBE_LEFT_OUT: leftOut } : {}),
+        ...(readsQuarto(fromFormat) ? { ENSCRIBE_QUARTO_PROJECT: projectFile } : {}) } });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
     const end = endingOf(run);
     // A run that did not finish imported nothing: no log is read, and every message is handed out.
@@ -507,8 +564,7 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     if (end) throw new PandocError(readFailure(inputPath, end, reasonOf(run, error), limits) + (restated ? alsoReadIn(inputPath, error) : ''), end);
     let tree = JSON.parse(run.stdout);
     tree.log = log;
-    // A document of a Quarto project takes the project's metadata, as Quarto merges it ("A project's metadata"; #906).
-    if (readsQuarto(fromFormat)) withProjectMetadata(tree, inputPath, { fromFormat, folder, own, limits, onMessage });
+    if (project?.unread.length) onMessage(projectUnread(project));
     // The options the Quarto reader was given for the file, which it hands on ("Markdown written in an attribute").
     const readerOptions = takeReaderOptions(tree);
     // The LaTeX written in a file of another format, read as LaTeX, and the Markdown written in an attribute, read as
@@ -671,21 +727,21 @@ function withPiecesRead(tree, { inputPath, folder, own, limits, onMessage, table
     // The files the pieces read in, given as from a `.tex`: each restated, in a folder of the call's met first.
     const text = found.map(({ node }) => node.c[1]).join('\n');
     const files = readInFiles(inputPath, text);
-    copies = restatedFiles(inputPath, text);
+    copies = restatedFiles(inputPath, text, headerTex(tree.meta));
+    const ownBold = definesBold([text, ...files.map((f) => f.text), ...headerTex(tree.meta)]);
     Object.assign(env, writeCopies(copies, own, folder).env);
     // Each piece, restated, in the root of a tree of its own, which carries its number.
     pieces = found.map(({ list, i, node }, n) => {
       const written = table === 'rmarkdown' ? asBookdownWritesIt(node.c[1]) : node.c[1];
-      const restated = restateLatex(written, files);
+      const restated = restateLatex(written, files, 'body', ownBold);
       list[i] = { t: node.t === 'RawBlock' ? 'Div' : 'Span', c: [['', [PIECE], [['n', String(n)]]], [{ t: node.t, c: [node.c[0], restated.text] }]] };
       return { list, i, node, written, restated: restated.entries, ...placeOf(node.c[1]) };
     });
   }
   // The preamble: the LaTeX table's macro file, and what the document's header defines, as LaTeX reads the body after it;
   // for the pieces of the body, and for those a Markdown text's reading holds, which the LaTeX filter reads in this call.
-  const header = [...pandocNodes({ meta: { 'header-includes': tree.meta?.['header-includes'] ?? { t: 'MetaList', c: [] } } })]
-    .filter(({ node }) => isTeX(node)).map(({ node }) => definitionsOf(node.c[1])).join('');
-  const preamble = `${macroFileText('latex')}${header}`;
+  const header = headerTex(tree.meta).map(definitionsOf).join('');
+  const preamble = `${macroFileText('latex', piecesUses(tree.meta, table))}${header}`;
   lines = preamble.split('\n').length - 1;
   writeFileGuarded(join(own, 'preamble.tex'), preamble);
   Object.assign(env, { ENSCRIBE_LATEX_PREAMBLE: join(own, 'preamble.tex'), ENSCRIBE_LATEX_READER: INTERCHANGE.latex.reader });
@@ -897,16 +953,19 @@ const STATEMENT_KINDS = new Set(STATEMENTS.map((s) => s.kind));
 /** A `\newtheorem` line's kind: its environment's name, where that is a statement's, else its word's, else null. */
 const kindOfLine = (d) => (STATEMENT_KINDS.has(d.env) && d.env !== 'proof' ? d.env : STATEMENT_WORDS.get(d.word) ?? null);
 /**
- * The environments the run's source declares with a statement's word under another name ("Selectors", `statement-words`;
- * #905): each name, as Pandoc names the block, to `{ kind, starred }`. Read once in a run, the first time a block asks.
+ * The environments the run's source declares as statements ("Selectors", `statement-words`): each name, as Pandoc names
+ * the block, to `{ kind, starred }`. A statement's own name, but the proof's, keeps its kind, whatever word its line gives
+ * it, and its line says whether it is starred (`\newtheorem*{remark}{Remark}`, reply 29-70); another name is the kind of
+ * its line's word (#905). A name declared twice keeps its first line, as LaTeX refuses the second (amsthm's "already
+ * defined"): the main file's lines first, then those of each file it reads in. Read once in a run, the first time a block asks.
  */
 function declaredStatements() {
   if (_declared === undefined) {
     _declared = new Map();
     const { lines } = _source?.text != null ? theoremLines(_source.text, _source.files ?? []) : { lines: [] };
     for (const d of lines) {
-      const kind = STATEMENT_KINDS.has(d.env) ? null : STATEMENT_WORDS.get(d.word) ?? null;
-      if (kind) _declared.set(d.env, { kind, starred: d.starred });
+      const kind = kindOfLine(d);
+      if (kind && !_declared.has(d.env)) _declared.set(d.env, { kind, starred: d.starred });
     }
   }
   return _declared;
@@ -946,11 +1005,12 @@ export function pandocView(node, table = _table) {
       attr(c[0]);
       // A block of a name that is no statement's, which the source declares with a statement's word, is seen as that
       // statement, starred where its line is ("Selectors", `statement-words`; #905): `\newtheorem{thm}[prop]{Theorem}` gives
-      // a block of class `thm`, seen as `Div.theorem`. A block of a statement's own name keeps it, whatever it prints.
-      if (INTERCHANGE[table]?.['statement-words'] === true && classes.length === 1 && !STATEMENT_KINDS.has(classes[0])) {
+      // a block of class `thm`, seen as `Div.theorem`. A block of a statement's own name keeps it, whatever it prints, and is
+      // starred where its line is (`\newtheorem*{remark}{Remark}`, which Pandoc gives the tree of `remark`; reply 29-70).
+      if (INTERCHANGE[table]?.['statement-words'] === true && classes.length === 1) {
         const declared = declaredStatements().get(c[0][1][0]) ?? declaredStatements().get(classes[0]);
         if (declared) {
-          classes = [declared.kind];
+          if (!STATEMENT_KINDS.has(classes[0])) classes = [declared.kind];
           if (declared.starred) attrs.set('starred', 'true');
         }
       }
@@ -1532,7 +1592,8 @@ export function rString(code) {
 }
 let _ast = null; // per run: the tree read
 let _source = null; // per run: the source the tree was read from (`{ name, text, files }`), where it is given
-let _declared; // per run: the environments the source declares with a statement's word (declaredStatements), read once
+let _uses = new Set(); // per run: the packages and classes whose lines of the LaTeX macro file the tree was read with (#908)
+let _declared; // per run: the environments the source declares as statements, each with its kind and star (declaredStatements), read once
 /**
  * Per run: the rows each node said its lines for; and a cell's listing made inside the figure the cell's options frame
  * (`quarto-cell-fig`) → the rows the cell said. A cell's options are read once: its listing is not read as a labelled cell
@@ -1651,11 +1712,12 @@ function rYamlFlag(word) {
   if (/^(?:no|false|off)$/i.test(word ?? '')) return false;
   return null;
 }
-/** The output format an `output` entry names, its first (in Pandoc's order), and that format's options. */
+/** The output formats an `output` entry names, in Pandoc's order: a map's keys, or the one name it is; none where it is absent. */
+const outputFormats = (value) => (value?.t === 'MetaMap' ? Object.keys(value.c) : [metaScalar(value)].filter(Boolean));
+/** The output format an `output` entry names, its first (outputFormats), and that format's options. */
 function outputFormat(value) {
-  if (value?.t !== 'MetaMap') return { format: metaScalar(value), options: {} };
-  const [first] = Object.keys(value.c);
-  return { format: first ?? null, options: value.c[first]?.t === 'MetaMap' ? value.c[first].c : {} };
+  const [first = null] = outputFormats(value);
+  return { format: first, options: value?.t === 'MetaMap' && value.c[first]?.t === 'MetaMap' ? value.c[first].c : {} };
 }
 /**
  * Whether R Markdown's output format numbers the sections: the first format `output` names (Pandoc's tree keeps a
@@ -1815,7 +1877,7 @@ const CASES = {
   // holds its `\end{…}` too).
   'latex-skipped-environment': (n) => n.stands === 'body' && /^\\begin\{[^{}]*\}/.test(n.entry?.contents ?? '') && !n.entry.contents.includes('\\end{'),
   'latex-package': (n) => /\.(?:sty|cls)$/i.test(n.entry?.path ?? ''),
-  'latex-macro-ours': (n) => macroCommandsOf(_table).has(n.entry?.name),
+  'latex-macro-ours': (n) => macroCommandsOf(_table, _uses).has(n.entry?.name),
   'link-attributes': (n) => classesOf(n).some((c) => !AUTOLINK_CLASSES.includes(c)) || kvs(n).some(([k]) => !CROSS_REFERENCE_KVS.includes(k)),
   'link-image': (n) => holdsImage(n.c[1]),
   'raw-inline-comment': (n) => onlyComment(n.c[0], n.c[1]),
@@ -1968,7 +2030,7 @@ const READ_BY = Symbol('the table that read it');
 /** What `map` maps, read by the table `name` while it runs: the rows, cases and macro marks of that table. */
 function withTable(name, map) {
   const was = [_rows, _table, _marks];
-  [_rows, _table, _marks] = [_tables[name], name, macroFileText(name) !== ''];
+  [_rows, _table, _marks] = [_tables[name], name, hasMarks(name)];
   try { return map(); } finally { [_rows, _table, _marks] = was; }
 }
 // ─── A Quarto project's metadata (#906; "The Quarto table", "A project's metadata") ─────────────────
@@ -1986,28 +2048,17 @@ const QUARTO_YAML_SCHEMA = yaml.JSON_SCHEMA.extend([new yaml.Type('!expr', { kin
 const isPlainFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
 const isFolder = (path) => { try { return statSync(path).isDirectory(); } catch { return false; } };
 const isMapValue = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-/** A list joined with another, the first of two equal items kept. */
-const joined = (a, b) => [...a, ...b].filter((x, i, all) => all.findIndex((y) => sameValue(x, y)) === i);
-/**
- * Two values merged as Quarto merges its files' metadata: a map key by key; a list joined with a list, or with a single
- * value, which joins as a list of one; else the later.
- */
-function quartoMerge(a, b) {
-  if (isMapValue(a) && isMapValue(b)) return Object.fromEntries([...Object.keys(a), ...Object.keys(b).filter((k) => !Object.hasOwn(a, k))]
-    .map((k) => [k, Object.hasOwn(a, k) && Object.hasOwn(b, k) ? quartoMerge(a[k], b[k]) : Object.hasOwn(b, k) ? b[k] : a[k]]));
-  if (Array.isArray(a) || Array.isArray(b)) return joined(Array.isArray(a) ? a : [a], Array.isArray(b) ? b : [b]);
-  return b;
-}
 
 /**
  * The Quarto project a document belongs to: the nearest folder, from the document's own up, that holds the project's
- * file (PROJECT_FILES); null where none does. `metadata`: that file without `project:`, then each folder's
- * `_metadata.yml` from the project's down to the document's own, merged as Quarto merges them (quartoMerge), a path
- * (PATH_ENTRIES) read from the folder of the file that names it and written from the document's; `files`, the files
- * merged, in that order; `unread`, the project's files the import does not read, from the document's folder: a
- * `_quarto.yml.local`, a profile's `_quarto-<name>.yml`, a `_variables.yml`, the files a `metadata-files:` entry names,
- * and a file that is no YAML map.
+ * file (PROJECT_FILES); null where none does. `files`: that file, then each folder's `_metadata.yml` from the project's
+ * down to the document's own, in the order Quarto merges them; `layers`: what each of them gives the document, its file
+ * named from the document's folder (`file`) and its metadata (`metadata`): without the entries Quarto keeps from Pandoc
+ * (LEFT_OUT_ENTRIES), a path (PATH_ENTRIES) read from the folder of the file that names it and written from the
+ * document's. The reader merges the layers and then the document's own front matter, as Quarto merges them
+ * (quarto.lua, `with_project`): the rule has that one place. `unread`: the project's files the import does not read,
+ * from the document's folder: a `_quarto.yml.local`, a profile's `_quarto-<name>.yml`, a `_variables.yml`, the files a
+ * `metadata-files:` entry names, and a file that is no YAML map.
  */
 export function quartoProject(inputPath) {
   const docFolder = dirname(resolve(inputPath));
@@ -2024,7 +2075,7 @@ export function quartoProject(inputPath) {
   const unread = new Set(readdirSync(root).filter((name) => /^_quarto(-[^.]+)?\.ya?ml(\.local)?$/.test(name) && !PROJECT_FILES.includes(name)
     || name === '_variables.yml' || name === '_variables.yaml').map((name) => fromDocument(join(root, name))));
   const files = [projectFile, ...folders.map((f) => FOLDER_FILES.map((name) => join(f, name)).find(isPlainFile)).filter(Boolean)];
-  let metadata = {};
+  const layers = [];
   for (const file of files) {
     let data;
     try { data = yaml.load(readFileSync(file, 'utf8'), { schema: QUARTO_YAML_SCHEMA }); } catch { data = undefined; }
@@ -2040,51 +2091,47 @@ export function quartoProject(inputPath) {
     for (const key of PATH_ENTRIES) {
       if (Object.hasOwn(own, key)) own[key] = Array.isArray(own[key]) ? own[key].map(toDocument) : toDocument(own[key]);
     }
-    metadata = quartoMerge(metadata, own);
+    if (Object.keys(own).length) layers.push({ file: fromDocument(file), metadata: own });
   }
-  return { files, metadata, unread: [...unread].sort() };
+  return { files, layers, unread: [...unread].sort() };
 }
 
-/** Pandoc's metadata of a project merged with a document's, as Quarto merges them (quartoMerge): a map key by key, a list joined with a list or a single value, else the document's. */
-export function mergeQuartoMeta(project, doc) {
-  const items = (v) => (v?.t === 'MetaList' ? v.c : [v]);
-  const merge = (a, b) => {
-    if (a?.t === 'MetaMap' && b?.t === 'MetaMap') return { t: 'MetaMap', c: maps(a.c, b.c) };
-    if (a?.t === 'MetaList' || b?.t === 'MetaList') return { t: 'MetaList', c: joined(items(a), items(b)) };
-    return b;
-  };
-  const maps = (a, b) => Object.fromEntries([...Object.keys(a), ...Object.keys(b).filter((k) => !Object.hasOwn(a, k))]
-    .map((k) => [k, Object.hasOwn(a, k) && Object.hasOwn(b, k) ? merge(a[k], b[k]) : Object.hasOwn(b, k) ? b[k] : a[k]]));
-  return maps(project ?? {}, doc ?? {});
+/** What the run says once of the project's files the import does not read ("A project's metadata"). */
+function projectUnread(project) {
+  const profile = project.unread.some((f) => /(^|\/)_quarto-[^/]+\.ya?ml$/.test(f)) ? '; Quarto reads a profile\'s file only while that profile is active' : '';
+  return { level: 'WARNING', text: `A file of the Quarto project is not read: ${project.unread.map((f) => `\`${f}\``).join(', ')}. The document takes the metadata of the project's \`_quarto.yml\` and of each folder's \`_metadata.yml\` only${profile}.`, count: 1 };
 }
 
 /**
- * A Quarto document's tree with its project's metadata merged in (quartoProject, mergeQuartoMeta). Pandoc reads the
- * merged files, written as a document of front matter alone into the call's own folder (`own`; never the author's),
- * with the same reader, so each value is read as a value of the document's own front matter is. Its `--metadata-file`
- * is not used: it lets a document's list replace the file's, where Quarto joins the two (measured, Pandoc 3.10). The run
- * says once which of the project's files it does not read; a reading that fails is said, and the document stands as read.
+ * The Quarto project whose metadata a read of `inputPath` with `fromFormat` takes (quartoProject): the Quarto reader's
+ * reads only; null for any other read, or for a document of no project. runPandoc, the stored trees' hash and the
+ * real papers' check ask it, so the rule has one place.
  */
-function withProjectMetadata(tree, inputPath, { fromFormat, folder, own, limits, onMessage }) {
-  const project = quartoProject(inputPath);
-  if (!project) return;
-  if (project.unread.length) {
-    const profile = project.unread.some((f) => /(^|\/)_quarto-[^/]+\.ya?ml$/.test(f)) ? '; Quarto reads a profile\'s file only while that profile is active' : '';
-    onMessage({ level: 'WARNING', text: `A file of the Quarto project is not read: ${project.unread.map((f) => `\`${f}\``).join(', ')}. The document takes the metadata of the project's \`_quarto.yml\` and of each folder's \`_metadata.yml\` only${profile}.`, count: 1 });
-  }
-  if (Object.keys(project.metadata).length === 0) return;
-  const file = join(own, 'project-metadata.qmd');
-  writeFileGuarded(file, `---\n${yaml.dump(project.metadata)}---\n`);   // a temporary file of the call's: through the guarded writer (#918)
-  const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', '--', file], { cwd: folder, limits });
-  if (run.error?.code === 'ENOENT') throw new PandocMissingError();
-  const end = endingOf(run);
-  const { messages, error } = readStderr(run.stderr, end);
-  for (const message of messages) onMessage(message);
-  if (end) {
-    onMessage({ level: 'WARNING', text: `The Quarto project's metadata was not read: ${reasonOf(run, error)}; the document is imported with its own alone`, count: 1 });
-    return;
-  }
-  tree.meta = mergeQuartoMeta(JSON.parse(run.stdout).meta, tree.meta);
+export function projectOfRead(inputPath, fromFormat) {
+  return readsQuarto(fromFormat) ? quartoProject(inputPath) : null;
+}
+
+/**
+ * What the project's files give the document (quartoProject, `layers`), as the reader is given it: a JSON list of each
+ * layer's file and its metadata as front matter alone, which the reader reads as it reads the document's own front
+ * matter, then merges (quarto.lua, `with_project`); null where the project gives the document nothing, or there is no
+ * project, and the reader is given no file. A stored tree holds its hash (`project-sha256`; #943), as one of a LaTeX
+ * file holds the hash of what Pandoc was given (`restated-sha256`).
+ */
+export function projectMetadataText(project) {
+  if (!project?.layers.length) return null;
+  return JSON.stringify(project.layers.map(({ file: name, metadata }) => ({ file: name, text: `---\n${yaml.dump(metadata)}---\n` })));
+}
+
+/**
+ * That text, written into the call's own folder (`own`; never the author's), for the reader. Pandoc's `--metadata-file`
+ * is not used: it lets a document's list replace the file's, where Quarto joins the two (measured, Pandoc 3.10).
+ */
+function projectMetadataFile(text, own) {
+  const file = join(own, 'project-metadata.json');
+  // A temporary file of the call's: through the guarded writer (#918).
+  writeFileGuarded(file, text);
+  return file;
 }
 
 /**
@@ -2435,8 +2482,8 @@ function attributesFor(n, taken, element) {
     }
   }
   // A node's id is the id of the element it becomes, whatever row decides; the table's labels rename it once the
-  // tree is mapped (renameLabels).
-  const id = VALUE_OF.id(n);
+  // tree is mapped (renameLabels). A mark's id is the macro file's, reserved: no element takes it.
+  const id = isMark(n) ? null : VALUE_OF.id(n);
   if (id) out.id = id;
   return out;
 }
@@ -2716,9 +2763,7 @@ const BUILDERS = {
     if (isMark(n)) {
       const block = markBlock(n, at);
       if (!block) return null;
-      // The mark's id is reserved, the macro file's: the marker takes none of it.
-      const { id: _reserved, ...own } = attrs;
-      const atMark = { ...makeTag('bibliography', [], placed('bibliography', own)), selfClosing: true, content: null };
+      const atMark = { ...makeTag('bibliography', [], placed('bibliography', attrs)), selfClosing: true, content: null };
       const place = listPlace(block.node, block.at);
       if (place.heading) atMark[TAKES_LIST_HEADING] = listHeadingOf(place.heading);
       return Object.assign(atMark, { [STANDS_ALONE]: true });
@@ -2782,7 +2827,12 @@ const BUILDERS = {
     const kept = [...new Set([...classesOf(n).slice(1), ...classes])];
     return { ...makeOpaqueTag('code-block', textOfLines(n.c[1]), { contentHandler: 'code-block', id, classes: kept, kwargs, positional: lang ? [lang] : [] }), form: 'long' };
   },
-  'inline-code': (n) => ({ type: 'inlineCode', value: n.c[1] }),
+  // Code's text; or a mark's words, as typed, where a package's command sets its words as code (`\code`, #908).
+  'inline-code': (n) => ({ type: 'inlineCode', value: n.t === 'Code' ? n.c[1] : wordsOf(inlinesOf(n)) }),
+  // A key and a sample a package's command holds as typed (`\kbd`, `\samp`; its line reads them in `\texttt`, #908): its
+  // words as typed. Any other is built as any element is.
+  kbd: (n, at, taken, attrs) => (isMark(n) ? makeTag('kbd', [text(wordsOf(inlinesOf(n)))], placed('kbd', attrs)) : buildTag('kbd', n, at, attrs)),
+  samp: (n, at, taken, attrs) => (isMark(n) ? makeTag('samp', [text(wordsOf(inlinesOf(n)))], placed('samp', attrs)) : buildTag('samp', n, at, attrs)),
   code: (n, at, taken, attrs) => ({ ...makeOpaqueTag('code', n.c[1], { contentHandler: 'code', ...placed('code', attrs) }), form: 'long' }),
   'inline-math': (n) => makeOpaqueTag('inline-math', n.c[1], { contentHandler: 'math' }),
   // Display mathematics: built from its TeX.
@@ -3431,6 +3481,9 @@ function mapInlines(inlines, at = FLOW) {
   return merged(out);
 }
 
+/** A mark that stands for a place among the blocks: one whose deciding row makes neither words nor an element of a line of text. */
+const isBlockMark = (x) => isMark(x) && !decidingRows(_rows.take(x, FLOW) ?? { deciding: null, also: [], adding: [] })
+  .some((r) => r.to === 'text' || INLINE_TAGNAMES.has(r.selectors.to?.name));
 /**
  * Pandoc blocks to Enscribe blocks: the one walk of the document's blocks, in its order. Where a node
  * stands is its `at`; the walk adds `afterAppendix` to it once a block it walked took a row of
@@ -3438,13 +3491,15 @@ function mapInlines(inlines, at = FLOW) {
  * a fenced block counts for every block after it), and the cases read it there.
  */
 /**
- * The blocks as the walk reads them: a mark ends its paragraph ("The LaTeX table"). Every mark of the macro file
+ * The blocks as the walk reads them: a mark ends its paragraph ("The LaTeX table"). A mark whose row makes a block
  * stands for a place among the blocks, as LaTeX starts what the command begins as a block wherever it stands:
  * the words before it are a paragraph, the mark a paragraph of its own, the words after it another paragraph;
- * the space round a mark goes with it. One rule for every mark (`\appendix`'s, the list's).
+ * the space round a mark goes with it. One rule for every such mark (`\appendix`'s, the list's). A mark whose row
+ * makes words, or an element that sits in a line of text (`INLINE_TAGNAMES`, `source_position: inline`), stays in its
+ * sentence (a package's command that prints words, #908).
  */
 function marksEndParagraphs(blocks) {
-  const ends = (b) => (b.t === 'Para' || b.t === 'Plain') && b.c.some(isMark) && !(b.c.length === 1 && isMark(b.c[0]));
+  const ends = (b) => (b.t === 'Para' || b.t === 'Plain') && b.c.some(isBlockMark) && !(b.c.length === 1 && isBlockMark(b.c[0]));
   if (!(blocks ?? []).some(ends)) return blocks;
   // What stands between words goes with the mark: a space, a line's end, and a line break (`\\`), which ends no
   // line where the paragraph ends.
@@ -3460,7 +3515,7 @@ function marksEndParagraphs(blocks) {
       words = [];
     };
     for (const x of b.c) {
-      if (isMark(x)) { flush(); out.push({ t: b.t, c: [x] }); } else words.push(x);
+      if (isBlockMark(x)) { flush(); out.push({ t: b.t, c: [x] }); } else words.push(x);
     }
     flush();
     return out;
@@ -3701,11 +3756,14 @@ export function renameLabels(root, labels, report = () => {}, cells = []) {
 
 // ─── What a reader leaves out: Pandoc's log, and the source's comments ("The LaTeX table") ──────────────
 
-/** The commands a table's macro file defines ("The macro file"): check 14 holds each line to this form. */
-function macroCommandsOf(table) {
+/**
+ * The commands the macro file given to a document defines ("The macro file"), for one that uses `uses` (condition 3):
+ * check 14 holds each line to this form.
+ */
+function macroCommandsOf(table, uses) {
   // A line that marks a construct (its row keyed by the mark's span); a command of Pandoc's template, read
   // as its argument, has its row keyed by its own entry, which says nothing ("The macro file").
-  return new Set((INTERCHANGE[table]?.import ?? []).filter((r) => r.selectors.from.name === 'Span')
+  return new Set((INTERCHANGE[table]?.import ?? []).filter((r) => r.selectors.from.name === 'Span' && (r['macro-for'] === undefined || uses.has(r['macro-for'])))
     .map((r) => /^\\(?:re)?newcommand\{(\\[A-Za-z@]+)\}/.exec(r.macro ?? '')?.[1]).filter(Boolean));
 }
 
@@ -3925,7 +3983,7 @@ export function convertPandoc(ast, opts = {}) {
   _tables = opts.tables ?? PANDOC_TABLES;
   _rows = _tables[opts.table ?? 'pandoc'];
   _table = opts.table ?? 'pandoc';
-  _marks = macroFileText(_table) !== '';
+  _marks = hasMarks(_table);
   if (!_rows) throw new Error(`pandoc-import: no table named ${opts.table} reads Pandoc's tree`);
   // The table's labels rename once the tree is mapped, by one step for a map of prefixes and for `target` (renameLabels).
   _labels = labelRules(INTERCHANGE[opts.table ?? 'pandoc'].labels).map;
@@ -3942,6 +4000,9 @@ export function convertPandoc(ast, opts = {}) {
   _writtenTables = [];
   _ast = openGroups(ast);
   _source = opts.source ?? null;
+  // A LaTeX file's are what it loads; a file of another format's, what its LaTeX pieces were read with (piecesUses).
+  _uses = readerName(INTERCHANGE[opts.table ?? 'pandoc']?.reader ?? '') === 'latex'
+    ? (_source?.text != null ? usesOf(_source.text, _source.files ?? []) : new Set()) : piecesUses(ast.meta, opts.table ?? 'pandoc');
   _declared = undefined;
   _rowsSaid = new WeakMap();
   _listingOfCell = new WeakMap();
@@ -4020,5 +4081,8 @@ export function convertPandoc(ast, opts = {}) {
     _givenLabels = null;
     _displayLabels = null;
     _unnamedChunks = null;
+    // The run's source and its declarations go with it: a view after the run (an export's tree) reads none of them.
+    _source = null;
+    _declared = undefined;
   }
 }

@@ -170,7 +170,8 @@ export function run_tests() {
   check('the one place refuses a limit that would leave Pandoc unbounded', false, () => {
     const input = join(INPUTS, 'unreadable.tex');
     for (const limits of [{ seconds: 0, memory: '2g' }, { seconds: null, memory: '2g' }, { seconds: '', memory: '2g' }, { memory: '2g' },
-      { seconds: 1.5, memory: '2g' }, { seconds: 120, memory: '' }, { seconds: 120, memory: 'undefined' }, { seconds: 120 }]) {
+      { seconds: 1.5, memory: '2g' }, { seconds: 120, memory: '' }, { seconds: 120, memory: 'undefined' }, { seconds: 120 },
+      { seconds: 86401, memory: '2g' }, { seconds: 2 ** 53, memory: '2g' }]) {   // #932: longer than a day (main's call took both)
       // A TypeError, before any start: not a tree, not PandocMissingError, not PandocError.
       assert.throws(() => pandocImport.runPandoc(input, 'latex', { limits }), TypeError, `runPandoc refuses ${JSON.stringify(limits)}`);
       assert.throws(() => pandocImport.pandocVersion(limits), TypeError, `pandocVersion refuses ${JSON.stringify(limits)}`);
@@ -221,7 +222,26 @@ export function run_tests() {
   check('a bad limit is refused with one line', false, () => {
     const time = invoke(['import', join(INPUTS, 'unreadable.tex'), '--pandoc-time', '2x']);
     assert.equal(time.code, 1);
-    assert.deepEqual(time.lines, ['enscribe: --pandoc-time takes a whole number of seconds (got 2x)']);
+    assert.deepEqual(time.lines, ['enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got 2x)']);
+    // #932: the flag is read with the call's own check, so a value it takes is one the call takes. A day
+    // and one second is too long; 9007199254740993 (16 digits, above 2**53) Node would hold as another
+    // number; these 21 and 22 digits it writes as 1e+21, which the call refused as a fault inside Enscribe.
+    for (const v of ['86401', '9007199254740993', '999999999999999999999', '1000000000000000000000']) {
+      const big = invoke(['import', join(INPUTS, 'unreadable.tex'), '--pandoc-time', v]);
+      assert.equal(big.code, 1, `--pandoc-time ${v}: the command stops`);
+      assert.deepEqual(big.lines, [`enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got ${v})`],
+        `--pandoc-time ${v}: one line, and no fault`);
+    }
+    const joined = invoke(['import', join(INPUTS, 'unreadable.tex'), '--pandoc-time=86401']);
+    assert.deepEqual(joined.lines, ['enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got 86401)'],
+      '--pandoc-time=86401: the same line');
+    // The top of the range is taken: by the one check, and by the flag. With Pandoc, the run goes on to
+    // Pandoc's own complaint about the file; without it, to the line that Pandoc is missing. Neither is
+    // the flag's line or a fault.
+    for (const v of [1, 86400, '1', '86400']) assert.ok(pandocImport.isTimeLimit(v), `isTimeLimit takes ${JSON.stringify(v)}`);
+    for (const v of [0, 86401, 2 ** 53, 1e21, '0', '86401', '0120', '1.5']) assert.ok(!pandocImport.isTimeLimit(v), `isTimeLimit refuses ${JSON.stringify(v)}`);
+    const day = invoke(['import', join(INPUTS, 'unreadable.tex'), '--pandoc-time', '86400']);
+    assert.ok(!day.lines.some((l) => /--pandoc-time takes|fault inside Enscribe/.test(l)), `--pandoc-time 86400 is taken: ${JSON.stringify(day.lines)}`);
     const memory = invoke(['import', join(INPUTS, 'unreadable.tex'), '--pandoc-memory', '4GB']);
     assert.equal(memory.code, 1);
     assert.deepEqual(memory.lines, ['enscribe: --pandoc-memory takes a size such as 512m or 4g (got 4GB)']);
@@ -1158,8 +1178,9 @@ export function run_tests() {
       assert.equal(latex.files.length, 2, `two files after --, the macro file then the input: ${latex.args.join(' ')}`);
       assert.equal(latex.files[1], 'doc.tex', 'the input, by its name, in its folder');
       assert.ok(isAbsolute(latex.files[0]) && dirname(latex.files[0]) !== dirname(input), `the macro file, outside the input's folder: ${latex.files[0]}`);
-      const lines = INTERCHANGE.latex.import.filter((x) => x.macro).map((x) => x.macro);
-      assert.ok(lines.length > 0 && latex.first === lines.join('\n'), `the macro file is the table's lines, in the order of its rows:\n${latex.first}`);
+      // The lines given to every document: those of no package or class, since this one uses none (#908; condition 3).
+      const lines = INTERCHANGE.latex.import.filter((x) => x.macro && x['macro-for'] === undefined).map((x) => x.macro);
+      assert.ok(lines.length > 0 && latex.first === lines.join('\n'), `the macro file is the table's lines for a document that uses no package of its, in the order of its rows:\n${latex.first}`);
       assert.ok(!existsSync(latex.files[0]) && !existsSync(logArg.slice('--log='.length)), 'the macro file and the log are removed when Pandoc ends');
       assert.deepEqual(readdirSync(dirname(input)).sort(), before, 'and nothing is written in the input\'s folder');
       assert.deepEqual(latex.said, ['Could not fetch resource elephant.png'], `a warning a row of the table takes is not handed out; the other is: ${JSON.stringify(latex.said)}`);

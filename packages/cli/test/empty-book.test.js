@@ -1,6 +1,6 @@
-// #931 — a book with no chapters yet is built too (principles.md, "Structure never fails the build"). As separate
+// #931 — a book with no part yet is built too (principles.md, "Structure never fails the build"). As separate
 // pages it is its cover alone, index.html, and the build warns once, at the book's line, that it has no chapters. The
-// cover is made even when the book's cover setting is off: there is no first chapter to open on. A website's page
+// cover is made even when the book's cover setting is off: there is no page to open on. A website's page
 // that is such a book is built the same way, not shipped as a failed page.
 
 import assert from 'node:assert/strict';
@@ -64,6 +64,26 @@ export function run_tests() {
         assert.ok(!html.includes('enscribe-website-pageerror'), `${title}: not the page that says it failed`);
       }
       console.log('PASS: #931 — a website\'s page that is a book with no chapters is built, not shipped as a failed page');
+    }
+
+    // ── #946: a cover-off book with a preface but no chapter. The words before the preface lead it, as separate
+    // pages, and show once on one page ──
+    {
+      const src = join(dir, 'notes.emd');
+      writeFileSync(src, '<meta type=book title="Tea Notes" />\n\n<config cover=false />\n\nThese notes come before any part.\n\n'
+        + '<preface | Preface>\n\nWhy tea.\n');
+      const pages = join(dir, 'notes-pages');
+      const r = enscribe(['build', src, '--separate-pages', '-o', pages]);
+      assert.equal(r.code, 0, `the book builds (got ${r.code}: ${r.said})`);
+      assert.ok(readFileSync(join(pages, 'index.html'), 'utf8').includes('url=preface.html'), 'index.html opens the preface');
+      assert.ok(readFileSync(join(pages, 'preface.html'), 'utf8').includes('These notes come before any part.'),
+        'the words before the preface show on the preface\'s page');
+      assert.equal(count(r.said, NO_CHAPTERS), 0, `no warning that the book has no chapters (got: ${r.said})`);
+      const one = join(dir, 'notes.html');
+      const s = enscribe(['build', src, '--single-page', '-o', one]);
+      assert.equal(s.code, 0, `the book builds as one page (got ${s.code}: ${s.said})`);
+      assert.equal(count(readFileSync(one, 'utf8'), 'These notes come before any part.'), 1, 'on one page, the words show once');
+      console.log('PASS: #946 — a cover-off book with a preface but no chapter: the words before it show on the preface, as separate pages and on one page');
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

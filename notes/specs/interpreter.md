@@ -928,9 +928,9 @@ shows, from `<config citation-style>`, when the document declares a library.
   a name or a path, as Typst has it; a web address too, since the one reader takes one). Quarto's `csl:` and Pandoc's
   take a CSL file the same way.
   - The file is read by the one reader of named files (`lib/named-files.js`), as a library's `src` is. A path starts
-    from the folder of the `.emd`. A web address is fetched where a library's is: by `enscribe render` and by a run
-    that fetches (`renderAsync`), before the run whose page they keep. `enscribe build` and `enscribe export` fetch
-    none yet, for a library or a style (#944). The run's record holds the file, so a one-file page carries it and a
+    from the folder of the `.emd`. A web address is fetched where a library's is: by every command that reads a
+    document (`delivery-modes.md`, "Every command reads a file named by a web address"; a website's build fetches
+    none yet, #761) and by a run that fetches (`renderAsync`), before the run whose page they keep. The run's record holds the file, so a one-file page carries it and a
     moved document takes it (`delivery-modes.md`, "What travels with a document").
   - Its words are added to citation-js's register (`addStyleFile`, in `lib/citation-styles.js`), under a name made from
     its words: `csl-file-` and a hash of them. citation-js builds a style's engine once for each name and keeps it.

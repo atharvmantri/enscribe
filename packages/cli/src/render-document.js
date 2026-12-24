@@ -203,9 +203,9 @@ export function assembleAndNumber({ source, sourcePath, masterDir, warn, pipeOpt
  *   hast: import('hast').Root, nodes: object[] }} also the file as HTML and its numbered nodes, which its built file is
  *   written from (writeBuiltFile)
  */
-export function readAndNumberHtml({ source, sourcePath, pipeOpts = {} }) {
+export function readAndNumberHtml({ source, sourcePath, pipeOpts = {}, fileData }) {
   const proc = buildRenderingPipeline(pipeOpts);
-  const file = new VFile({ path: sourcePath, value: source });
+  const file = new VFile({ path: sourcePath, value: source, ...(fileData ? { data: fileData } : {}) });
   const { tree, hast, nodes } = readHtmlDocument(source, { file });
   const title = extractTitleFromTree(tree);
   return { numbered: proc.runSync(tree, file), file, proc, title, hast, nodes };

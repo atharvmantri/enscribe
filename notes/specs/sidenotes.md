@@ -61,7 +61,7 @@ The margin column (`.enscribe-layout--margin`) is shared by the document-level `
 - `toc-location=left`: contents, text, notes;
 - `toc-location=right`: text, notes, contents.
 
-A note belongs beside the line that marks it, and a reader does not read the contents alongside the text, so the notes keep their place and the contents move. Each part takes its column by what it is (the contents, the text), not by where it stands in the page's HTML: the layout writes a right-hand listing after the text and a left-hand one before it. A book has no contents sidebar (its chapter rail takes that role), and lays out its margin notes on its own (`book-navigation.md`).
+A note belongs beside the line that marks it, and a reader does not read the contents alongside the text, so the notes keep their place and the contents move. Each part takes its column by what it is (the contents, the text), not by where it stands in the page's HTML: the layout writes a right-hand listing after the text and a left-hand one before it. It is the rule of every contents sidebar (`toc-and-numbering.md`, "Placement"), with one more column, `notes`. A book has no contents sidebar (its chapter rail takes that role), and lays out its margin notes on its own (`book-navigation.md`).
 
 ## Deferred
 
