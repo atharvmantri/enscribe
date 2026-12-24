@@ -42,7 +42,19 @@ const PLACES = [
     holds: (p) => /<p>Box words <display-math>K<\/display-math> after\. ?<\/p>/.test(p) },
 ];
 
+// The environment tags are spellings of a display (`<align>` is `<math align>`), and sit where it sits; a heading of
+// depth 4 to 6 that holds a display is still a heading (it is a paragraph shown as a heading, not shown bare).
+const MORE = [
+  { what: 'an environment tag in a paragraph', src: 'Words before\n<align>\na &= b\n</align>\nand after.\n',
+    holds: (p) => /<p>Words before <display-math>K<\/display-math> ?and after\. ?<\/p>/.test(p) },
+  { what: 'a cases tag in the middle of a paragraph', src: 'Words <cases>x & y</cases> more.\n',
+    holds: (p) => /<p>Words <display-math>K<\/display-math> more\. ?<\/p>/.test(p) },
+  { what: 'a heading of depth 4 that holds a display', src: '#### <$$ a = b $$>\n',
+    holds: (p) => /<h4[^>]*> ?<display-math>K<\/display-math> ?<\/h4>/.test(p) },
+];
+
 export function run() {
+  for (const { what, src, holds } of MORE) assert.ok(holds(page(src)), `${what}: ${page(src)}`);
   for (const { place, src, spellings, holds } of PLACES) {
     const pages = spellings.map((dm) => page(src.replace('DM', () => dm)));   // a function: in a string, `$$` means one `$`
     for (const [i, p] of pages.entries()) {

@@ -49,7 +49,7 @@ Mixing categories within one content model is normal: section bodies mix `block`
 
 `contains` records what an element holds, never where the element itself sits. `<note>` shows the difference: its marker sits in a line of prose, and it holds block content (a note may have paragraphs), so it declares `contains: [block]` and `source_position: inline`.
 
-Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `display-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Three things read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`):
+Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `display-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. An element's shorthands (`shorthand_expansions`) are spellings of it, and sit where it sits: `<align>` … `</align>` sits in a line of text as `<math align>` does (#482). Three things read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`):
 
 - the parser's rule that a tag which sits in a line of text never changes whether a line is a paragraph (`shorthand-syntax.md`, §"A tag that sits in a line of text");
 - the serializer, which writes content holding such a tag as pipe content (`lift-lower-round-trip.md`, §"Pipe content or the long form");
@@ -61,7 +61,7 @@ A test in `packages/ehtml` holds that every element of the `inline-formatting` c
 
 Where an element sits in the source and how it shows on the page are two facts. A display equation sits in a line of text, as in LaTeX, and shows as a block: the words after it go on with its paragraph, below it.
 
-How an element shows is the frontmatter field `shows_as`. It has one value, `block`: the element shows as a block wherever it stands. It is declared on `display-math` and on no other element; an element without it shows as where it sits says. Two things read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`), and neither names an element:
+How an element shows is the frontmatter field `shows_as`. It has one value, `block`: the element shows as a block wherever it stands. It is declared on `display-math` and on no other element; an element without it shows as where it sits says. An element's shorthands show as it does. Two things read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`), and neither names an element:
 
 - the page, which shows a paragraph that holds nothing but such an element as the element alone (`paragraphShowsBare`), so a display between two blank lines shows as a display, not inside a paragraph;
 - the stylesheet's rule for a document written in HTML, which gives such an element a block box wherever it stands, so a link to it scrolls to it (`ehtml-spelling.md`, "One stylesheet for every compartment").
