@@ -42,7 +42,7 @@ import { displayMathTex } from '@enscribejs/enscribe/core/math-environments';
 // carry the same chapter prefix as the `<xref>` cross-references that
 // resolve to them (RQ-BOOK-M4). It is the SAME helper computeXrefText uses
 // for the xref text, so the two agree by construction.
-import { formatScopedNumber } from '@enscribejs/enscribe';
+import { formatScopedNumber, paragraphShowsBare, BLOCK_SHOWING_TAGNAMES } from '@enscribejs/enscribe';
 // #224: the front-matter book-part types derive from the interpreter's single source
 // (book-regions.js), the same set book-structuring.js routes by — so the JATS exporter
 // can't disagree with the renderer on which parts are front matter.
@@ -959,6 +959,9 @@ function emitBlock(node, indent) {
   if (!isEnscribeTagNode(node)) {
     // mdast paragraph etc. — handle paragraph; skip unknown.
     if (node.type === 'paragraph') {
+      // A paragraph that holds nothing but a tag that shows as a block is that tag alone, as the page shows it
+      // (paragraphShowsBare; shape-tokens.md, "How an element shows"): a display alone is a <disp-formula>.
+      if (paragraphShowsBare(node)) return emitBlock(node.children.find(isEnscribeTagNode), indent);
       return `${pad}<p>${emitInlines(node.children)}</p>\n`;
     }
     // #137: a markdown list node — the shape `<list>` lowers to (and the shape a
@@ -1860,6 +1863,12 @@ function emitInlines(children) {
       // Phase 5 slice 5b: inline-math gets its own JATS shape.
       if (child.tagname === 'inline-math') {
         out += emitInlineFormulaJats(child);
+        continue;
+      }
+      // A tag that shows as a block, standing in a line (a display inside its paragraph, as in LaTeX; #482): its own
+      // block shape, inside the <p>, which JATS lets hold a <disp-formula>. Before, its words were written as text.
+      if (BLOCK_SHOWING_TAGNAMES.has(child.tagname)) {
+        out += emitBlock(child, 0).trim();
         continue;
       }
       // Phase 5 slice 5c: cross-references and citations.
