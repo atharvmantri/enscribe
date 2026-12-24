@@ -7372,7 +7372,7 @@ const _xref = Object.freeze({
             "default",
           ],
           "default": "default",
-          "notes": "`number` prints the target's number alone (`1`, `2.3`, `A`) for a\nsentence where the author writes the word, and `default` prints the\nword and the number (`equation 1`). \"Equation <xref @eqn:x\nformat=number>\" reads \"Equation 1\". A target with no number prints\nits title or its label's tail under either value, and with `number`\nraises one `xref:no-number` warning. Any other value gets one\n`xref:invalid-format` warning, prints the default text and writes no\n`data-xref-format`, as if no `format` were written; `name`, `full`\nand `label-only` are reserved (see \"Reserved values\" below).\n",
+          "notes": "`number` prints the target's number alone (`1`, `2.3`, `A`) for a\nsentence where the author writes the word, and `default` prints the\nword and the number (`equation 1`). \"Equation <xref @eqn:x\nformat=number>\" reads \"Equation 1\". A target with no number prints\nits title or its label's tail under either value, and with `number`\nraises one `xref:no-number` warning, unless the reference has words\nof its own, which it prints instead. Any other value gets one\n`xref:invalid-format` warning, prints the default text and writes no\n`data-xref-format`, as if no `format` were written; `name`, `full`\nand `label-only` are reserved (see \"Reserved values\" below).\n",
         },
       },
       "booleans": {

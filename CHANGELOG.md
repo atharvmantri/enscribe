@@ -435,6 +435,14 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- A cross-reference with words of its own, such as `<xref @sec:soil | the soil chapter>`, shows those words as its
+  link on the page. Before, the page showed the words Enscribe makes, such as "section 1", and dropped the author's
+  without a warning. `enscribe export` and `enscribe export-jats` still write the words Enscribe makes.
+- A link whose words hold a note, a cross-reference or another link is written in pieces around it:
+  `<a https://example.com | the <note | a note> site>` shows "the" and "site" both leading to the address, with the
+  note's mark between them. Before, a browser ended the link at the note's mark, and the words after it led nowhere.
+  An email address whose words hold a note is a link to its mailbox; before, it was no link. A cross-reference in a
+  cross-reference's own words is resolved too; before, it was lost.
 - A `^{…}` or `_{…}` in a tag written with a bar, or in a heading sign's title, is read with the words around it,
   as in a paragraph: an italic, a bold or a link around it keeps its formatting, and `<note | see <i>H_{2}O</i>>`
   shows H₂O in italics. Before, the formatting was lost and a closing tag such as `</i>` showed as text. A shortcut

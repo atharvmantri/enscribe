@@ -12,6 +12,8 @@
 //   linkFlag    — true (default) emits <a>; false (-link) emits the entry's element, XREF_ELEMENT
 //   previewFlag — true (default) allows hover-preview; false (-preview) adds
 //                 data-no-preview="true" so hover-preview.js skips attachment
+// Its content is the words it prints, as the resolver decided them (#502): the reference's own words when the author
+// gave it any, their markup converted as any inline content is, else one text node holding `text`.
 //
 //   Renders: <a href="#targetId" class="xref" [data-*]>TEXT</a>
 //        or  <span class="xref" [data-*]>TEXT</span>      (when -link)
@@ -21,6 +23,7 @@
 //   Visible in the output so authors see unresolved cross-references immediately.
 
 import { VOCABULARY } from '@enscribejs/ehtml';
+import { convertChildren } from '../lib/ast-helpers.js';
 
 /** The page's element for a cross-reference written with -link: the vocabulary entry's own (reply 31, condition 5). */
 export const XREF_ELEMENT = VOCABULARY.xref.html_output.element;
@@ -28,12 +31,15 @@ export const XREF_ELEMENT = VOCABULARY.xref.html_output.element;
 /**
  * Handler for __xref-marker nodes (successfully resolved cross-references).
  *
- * @param {object} _state - mdast-util-to-hast state (unused)
+ * @param {object} state  - mdast-util-to-hast state (it converts the reference's own words)
  * @param {object} node   - enscribeTag with tagname '__xref-marker'
  * @returns {import('hast').Element}
  */
-export function xrefMarkerHandler(_state, node) {
-  const { targetId, text, xrefType, xrefFormat, linkFlag, previewFlag } = node.kwargs;
+export function xrefMarkerHandler(state, node) {
+  const { targetId, xrefType, xrefFormat, linkFlag, previewFlag } = node.kwargs;
+  // The words the reference prints, as the resolver decided them: its own, else the text it made (xref.md, "Pipe
+  // content").
+  const children = convertChildren(state, node, node.content);
 
   // -link (non-navigable): emit a hrefless <xref> element — the reference is
   // semantic, just not wrapped in an <a>. (The linked case below stays
@@ -49,7 +55,7 @@ export function xrefMarkerHandler(_state, node) {
       type: 'element',
       tagName: XREF_ELEMENT,
       properties,
-      children: [{ type: 'text', value: text }],
+      children,
     };
   }
 
@@ -67,7 +73,7 @@ export function xrefMarkerHandler(_state, node) {
     type: 'element',
     tagName: 'a',
     properties,
-    children: [{ type: 'text', value: text }],
+    children,
   };
 }
 
