@@ -1654,6 +1654,33 @@ falls back to `notes` (neutral).
 **Tree walk:** Uses `walkReplace()` from `core/walkers/walk-replace.js` to splice
 `__note-marker` nodes in place of the found `<note>` nodes.
 
+**One free space before the marker (#613).** Ruled by Ariel, 2026-12-12: "You get one
+free space." One space in front of a note is not shown: the note's number sits against the
+word before it. A line break in front of a note reads as one space, as it does everywhere
+in a paragraph, so it is the free one.
+
+| The author writes | The page shows |
+|---|---|
+| `rivers<^ Mostly at night.>` | rivers¹ |
+| `rivers <^ Mostly at night.>` | rivers¹ |
+| `rivers.` and the note on the next line | rivers.¹ |
+| `rivers  <^ Mostly at night.>` (two spaces) | rivers ¹ |
+
+- The rule is built in one place: the splice above. Where the node before a `<note>` is text
+  that ends in a space, a tab or one line break, that one character is left out as the
+  marker takes the note's place. Nothing else changes.
+- It holds for every spelling of a note (`<^ …>`, `<note | …>`, `<note>…</note>`) and every
+  position (foot, end, margin), since each is a `<note>` here. It holds wherever a note
+  stands: after a bracket or a quotation mark, after another note, in a table's cell, in a
+  heading. A note at the start of its paragraph has no space before it, and nothing changes.
+- It is about notes only. A citation or a cross-reference keeps the space before it: each
+  is a word of the sentence.
+- The source is not changed: `lift` and `lower` write back the spaces the author typed. The
+  space is left out of what is rendered and of every export made from this tree (JATS).
+- A browser shows a run of spaces as one (CSS `white-space: normal`; measured in Chrome).
+  So two or more spaces before a note show as one space: the author who wants a space
+  writes two.
+
 ---
 
 ### 3.12 enscribeBibliography
