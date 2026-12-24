@@ -264,9 +264,12 @@ export function enscribeNumbering() {
     });
 
     // A glossary entry with an id (#794; interpreter.md, "Glossary entry registration"): findable by its label, as a
-    // code block is, so <xref @term:otter> resolves into it (glossary-entry.md, "Cross-referencing"). Not numbered.
+    // code block is, so <xref @term:otter> resolves into it (glossary-entry.md, "Cross-referencing"). Not numbered. Its
+    // term is its name, as a section's title is (reply 29-91), so a reference to it prints the term, by the rule for a
+    // target with a title; an empty term leaves the label's tail.
     visitors.set('glossary-entry', (node) => {
-      if (node.id) registry.assign('glossary-entry', node.id, { numbered: false, data: {}, node });
+      const term = (Array.isArray(node.content) ? node.content : []).find((n) => isEnscribeTag(n, 'dt'));
+      if (node.id) registry.assign('glossary-entry', node.id, { numbered: false, data: { title: plainWords(term?.content ?? []) }, node });
     });
 
     // Phase 4 slice 4a (2026-05-29): for books / scoped documents, use a

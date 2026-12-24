@@ -151,7 +151,7 @@ export function run_tests() {
     // glossary's page (`terms-used.html#term:alpha`), where the entry is, as it lands on the book's one page; that one
     // link was stored again in each.
     // And every case: since `glossary-xref` (#794) a reference to a glossary entry resolves, so `<xref @term:alpha>` is a
-    // link printing "alpha" (its JATS an <xref>), the page that holds it takes the hover preview's style and script, and
+    // link printing the entry's term, "Alpha" (reply 29-91; its JATS an <xref>), the page that holds it takes the hover preview's style and script, and
     // a separate page carries no messages script, since nothing is reported; those surfaces were stored again.
     block('A glossary holds its entries: unchanged from main', () => {
       const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @term:alpha> and <xref @gl:terms>.\n\n";
