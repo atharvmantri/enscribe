@@ -237,8 +237,8 @@ export async function run() {
     // the book+margin section (its selector proves the phantom combined grid is scoped away from books)
     assert.ok(html.includes('.enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book)'),
       'book margin: the article combined grid is scoped :not(--book) — the two-grid conflict is gone');
-    assert.ok(html.includes('.enscribe-layout--book.enscribe-layout--margin { --enscribe-book-margin-right: 18rem; }'),
-      'book margin: the notes widen the right margin, in one place');
+    assert.ok(html.includes('.enscribe-layout--book.enscribe-layout--margin { --enscribe-book-margin-right: var(--enscribe-margin-notes-width); }'),
+      'book margin: the notes widen the right margin to their own width, in one place');
     console.log('PASS: #459 book + note-position=margin — projected notes + layering CSS, conflict resolved (single-scroll)');
   }
 
