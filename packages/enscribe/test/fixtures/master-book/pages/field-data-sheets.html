@@ -748,6 +748,15 @@ figure {
  *     nested KaTeX glyph <svg> inside math, which must keep its own layout;
  *   - display equations — centred by KaTeX's own `.katex-display { text-align: center }`
  *     and the math-environment rules above, independent of this rule. */
+/* A picture in PDF whose SVG no build has made (#907): its words and what to do, in a box the size of a line. */
+.picture-not-shown {
+  display: block;
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--enscribe-border);
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+
 figure img {
   max-width: 100%;
   height: auto;
