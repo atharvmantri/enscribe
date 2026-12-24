@@ -29,6 +29,7 @@
 
 import { isColonId } from './colon-id.js';
 import { ENSCRIBE_REGISTRY } from './file-data-keys.js';
+import { placeFile } from './message-file.js';
 
 /**
  * Create a new registry instance.
@@ -221,8 +222,12 @@ export function ensureRegistry(file) {
     // last-wins stays (the reference text and href stay deterministic; the build says so).
     file.data[ENSCRIBE_REGISTRY] = createRegistry({
       onCollision: ({ id, type, prior, node }) => {
-        const priorAt = prior?.position?.start
-          ? `first declared at ${prior.position.start.line}:${prior.position.start.column}${prior.type !== type ? ` (a ${prior.type})` : ''}`
+        // #619: the first declaration's file is named when it is another file than this one's (a chapter's, an
+        // included file's, or the master's), by the one reader of a place's file, in the console's form.
+        const start = prior?.position?.start;
+        const priorFile = start && start.file !== node?.position?.start?.file ? placeFile(prior.position, file.path) : null;
+        const priorAt = start
+          ? `first declared at ${priorFile ? `${priorFile}:` : ''}${start.line}:${start.column}${prior.type !== type ? ` (a ${prior.type})` : ''}`
           : (prior?.type !== type ? `first declared as a ${prior.type}` : 'declared earlier in the document');
         // The message is about the second declaration's node (ehtml-spelling.md, "Messages"): VFile gives the
         // message that node's place, so the command line names its line, and keeps the node, so the library in a
