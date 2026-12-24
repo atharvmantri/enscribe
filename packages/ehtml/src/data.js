@@ -5244,6 +5244,7 @@ const _output = Object.freeze({
 const _p = Object.freeze({
     "semantic_role": "p",
     "html_name": "p",
+    "html_name_whole": "emd-p",
     "category": "block-prose",
     "semantic_family": "primary-prose",
     "html_output": {
