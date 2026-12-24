@@ -25,6 +25,17 @@ import { plainWords } from '../lib/plain-words.js';
 import { extractFrameableChildren, renderFrameable, frameableBorderLook, readFrameableBorder } from '../lib/frameable.js';
 
 /**
+ * A picture's file in PDF (#907): its name, a `#…` or `?…` tail left out, ends `.pdf`, in any case; null for any other
+ * `src`. A name that names no file is none: a URL (any scheme, `//host/…` included), a path from the root, an `@id`, an
+ * `#anchor` or a `?query`, as the list of the files a page shows reads them (`pageFileNames`' NOT_A_FILE, in the CLI).
+ */
+export const pdfFileOf = (src) => {
+  if (typeof src !== 'string' || /^(?:[a-z][a-z0-9+.-]*:|\/|@|#|\?)/i.test(src)) return null;
+  const name = src.replace(/[?#].*$/, '');
+  return /\.pdf$/i.test(name) ? name : null;
+};
+
+/**
  * Figure handler. Called by the interpret-plugin dispatcher when the
  * vocabulary's `interpreter_strategy === 'handler'` +
  * `handler_module === './handlers/figure.js'`.
@@ -73,10 +84,15 @@ export function figureHandler(state, node, vocab) {
     // #832: the picture's width, as one custom property the stylesheet applies (RQ-FRM-M11, RQ-FRM-S9); a `width`
     // that says no width writes none, and the step that reads the tag has said so.
     const width = pictureWidth(node.kwargs?.width);
+    // #907 (delivery-modes.md, "A picture in PDF"; ruled 2026-12-23): no browser shows a picture in PDF, so one is shown from
+    // the SVG a build makes of it, named for it, and the PDF's name stands beside it. The one exception to the verbatim
+    // `src` above: every surface then finds that file on the list of the files the page shows, and none rewrites the page.
+    // A tail (`#page=2`) is not kept: the SVG is of the first page.
+    const pdf = pdfFileOf(src);
     bodyHast.push({
       type: 'element',
       tagName: 'img',
-      properties: { src, alt: altText, ...(width && { style: `--enscribe-picture-width: ${width}` }) },
+      properties: { src: pdf ? `${pdf}.svg` : src, alt: altText, ...(pdf && { dataEnscribePdf: pdf }), ...(width && { style: `--enscribe-picture-width: ${width}` }) },
       children: [],
     });
   }

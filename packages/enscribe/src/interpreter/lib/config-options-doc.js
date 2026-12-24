@@ -100,7 +100,7 @@ export const CONFIG_OPTIONS_DOC = [
   // ── Citations & bibliography ─────────────────────────────────────────────────
   // The styles are read when asked, as the render asks (#492): a style citation-js gains is offered, with no list here to update.
   { key: 'citation-style', family: 'Citations & bibliography', type: 'valued',
-    get values() { return `a CSL style that citation-js has: ${citationStyles().join(', ')}`; }, default: DEFAULT_CITATION_STYLE, scope: 'all',
+    get values() { return `a CSL style that citation-js has (${citationStyles().join(', ')}), or the path or web address of a CSL file`; }, default: DEFAULT_CITATION_STYLE, scope: 'all',
     gear: { label: 'Citation style', get options() { return citationStyles(); } },
     description: 'The bibliography and in-text citation style.',
     verifiedNote: 'The config key is read in library-load.js (which builds the styled citation index); cite-resolution.js — the Map comment’s named consumer — formats with the already-resolved style.' },

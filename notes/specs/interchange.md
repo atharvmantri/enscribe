@@ -419,11 +419,11 @@ paper.emd
     digits and `_-+=:;.`, and each other character as `ux` and its code, so that a
     `\label` and a `\ref` the export writes meet those Pandoc writes.
   - **The citation style** is a choice of LaTeX's table, `citation-style`, which
-    follows the style the page shows (`<config citation-style>`, a style citation-js has;
-    Enscribe's default `apa`, #492): biblatex's style where TeX Live has one Pandoc's LaTeX
+    follows the style the page shows (`<config citation-style>`, a style citation-js has or a
+    CSL file; Enscribe's default `apa`, #492, #923), as the render chose it (`citations.style`): biblatex's style where TeX Live has one Pandoc's LaTeX
     can load (`apa` and `vancouver`), written in the metadata (`biblio-style`), which
     Pandoc's template hands biblatex, where the document cites. A style with none
-    (`harvard1`) is said, and biblatex's own `authoryear` is written, the closest form of an
+    (`harvard1`, and a style given as a CSL file, which biblatex cannot read) is said, and biblatex's own `authoryear` is written, the closest form of an
     author-date style. A name citation-js does not have is no style: the page shows the
     default, and so does the export.
   - **An SVG picture** is LaTeX's `\includesvg`, which needs Inkscape where the file is

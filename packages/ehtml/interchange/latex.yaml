@@ -119,7 +119,8 @@ frames:
 choices:
   # The document's citation style (`<config citation-style>`), as biblatex's style where TeX Live has one
   # (reply 28-7): Pandoc's template hands biblatex the metadata's `biblio-style`. A style is one citation-js has (#492):
-  # apa, the default, vancouver and harvard1; the export follows the style the page shows.
+  # apa, the default, vancouver and harvard1; or a style given as a CSL file (#923), which biblatex cannot read, so it is
+  # said and written as `authoryear`. The export follows the style the page shows, as the render chose it.
   citation-style:
     follows: citation-style
     default: apa

@@ -15,6 +15,10 @@
 # those checks fail loudly rather than skip-and-stay-green — so the binary is
 # installed explicitly here.
 #
+# poppler-utils provides `pdftocairo` and `pdfinfo`, which a build uses to show a
+# picture in PDF as the SVG of its first page (#907); the CLI package's tests of it
+# fail loudly without them, for the same reason, so they are installed here too.
+#
 # Pandoc is what `enscribe import` and `enscribe export` start. With none on the path the
 # cases that need it are skipped, each named, so a green run without it would say nothing
 # about import and export (#729). The version installed here is the one that made the
@@ -34,8 +38,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install xmllint (CLI JATS DTD validation)
-        run: sudo apt-get update && sudo apt-get install -y libxml2-utils
+      - name: Install xmllint (CLI JATS DTD validation) and Poppler (pictures in PDF)
+        run: sudo apt-get update && sudo apt-get install -y libxml2-utils poppler-utils
 
       # Pandoc's own package, from its release, checked against the checksum the release states. To
       # move to another version: both lines here, and the stored trees (CLAUDE.md, the table).

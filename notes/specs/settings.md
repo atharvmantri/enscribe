@@ -47,7 +47,8 @@ There are exactly two places a person changes display settings, and they are dif
   registers-off effect cannot show in the live edit preview (the #451 guard skips the reparse on a
   valueless VFile) — a control there would be the #443 write-without-read shape. `citation-style`
   is offered as a picker over the styles citation-js has (`lib/citation-styles.js`, which reads
-  citation-js's register: the same styles the pipeline's warned-default guard asks about; #492).
+  citation-js's register: the same styles the pipeline's warned-default guard asks about; #492). A style a page gives
+  as a CSL file is not among them (`citationStyles()` lists citation-js's own; #923).
 - **Where it is available:** **only once the editor is open** on an article, standalone or on a website, live or built
   (`delivery-modes.md` §"One control: View, Edit, Side by side"); it then stays in the gear in every state. The
   document tier is an authoring affordance. A page whose editor was never opened shows the reader tier alone. The gear
