@@ -75,7 +75,7 @@ export async function run() {
     for (const cell of [
       '<th align="left">Item</th>', '<th align="center">Origin</th>', '<th align="right">Price</th>', '<th>Note</th>',
       '<td align="left">pear</td>', '<td align="center">Oregon</td>', '<td align="right">2.50</td>', '<td>ripe</td>',
-      '<td align="left"><em>fig</em></td>', '<td align="right">11.00</td>', '<td>dried</td>',
+      '<td align="left"><i>fig</i></td>', '<td align="right">11.00</td>', '<td>dried</td>',
     ]) {
       assert.ok(html.includes(cell), `${spelling}: the page holds ${cell}\n${html}`);
     }
