@@ -14,6 +14,8 @@ The running-text unit — the paragraph.
 
 Produced by: canonical <`<p>`>.
 
+In HTML: <`<p>`>. Where HTML would end it before its closing tag, it is written <`<emd-p>`>. Its settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-p-1 language=enscribe>

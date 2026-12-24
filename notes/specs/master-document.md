@@ -386,6 +386,28 @@ Site chrome is minimal and mostly metadata:
   bar does not stay in place: it scrolls away with the page (ruled 2026-12-18, #782), so nothing covers a heading
   opened by its address, which stands at the top of the window, and the page has the whole screen; a reader
   scrolls to the top for the menu. Nothing reads the height there.
+- **A group's menu.** A group (`<nav-group>`) stands in the top bar as its name, and its pages are a list
+  below it: a native disclosure (`<details>`, its name the `<summary>`). The list opens by a click or a tap on
+  the name, and by Enter or Space while the name has the keyboard's focus. A click elsewhere closes it, and so does
+  Escape, which gives the focus back to the name. One list is open at a time.
+  - **On hover.** When a mouse pointer comes onto a group, its list opens, as a click would open it: the
+    `<details>` is open, so the page's own state says so and everything above holds for it. When the pointer leaves
+    the menu, the list closes after a short wait (300 ms), so that a pointer that leaves for a moment, moving down
+    or across to the list, finds it still there. The W3C's tutorial on fly-out menus asks for such a wait (its
+    example waits a second); a short one keeps the list from lingering over the page. The list
+    stands a little below the name, and a strip fills the gap, so the pointer can move down without leaving.
+  - A click on the name of a list the hover opened keeps it open, and the pointer leaving no longer closes it.
+    Escape closes it while the pointer is still on it, and the pointer opens it again only after leaving and
+    coming back. Escape gives the focus back to the name only if the focus was in the list, so a reader typing
+    elsewhere, with the pointer resting on a name, keeps their place. Enter or Space on the name toggles the list
+    as before.
+  - Only a mouse opens a list on hover: a finger or a pen does not (the pointer events' `pointerType`). A tap opens
+    a list as a click does, also on a laptop with a touch screen. Tab does not open a list, so a keyboard reader
+    moves past a closed group to the next item.
+  - A page that stands in the bar by itself, not in a group, is a link, as before.
+  - The rules are the dropdown's one script, `bindWebsiteDropdowns` (`website-nav-asset.js`), which a static
+    page runs as an inline script and the live website calls, and the website's stylesheet (`WEBSITE_NAV_CSS`).
+    Where scripts do not run, the list opens on a click only, as the native disclosure does.
 
 A page's content — inline body or referenced `.emd` — is an ordinary document body, the same vocabulary an
 article uses, and it **numbers as one**: each page numbers as a standalone article — top-level sections

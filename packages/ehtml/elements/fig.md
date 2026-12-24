@@ -40,7 +40,10 @@ enscribe_attributes:
       notes: |
         URL of an image to embed. The handler generates an <img> child
         element from this kwarg. When src is present, the figure renders
-        as an image with a caption.
+        as an image with a caption. A picture in PDF, which no browser shows,
+        is shown from the SVG a build makes of it, named for it
+        (`contour.pdf` is shown as `contour.pdf.svg`; delivery-modes.md,
+        "A picture in PDF").
 
         Asset reference (#190): when src is `@id` it pulls in an asset
         declared inside `<data>`, either embedded —
@@ -184,6 +187,10 @@ shorthand_examples:
       element is HTML-native <figure> (not the custom-element <fig>)
       because the HTML rendering surface is the HTML5 native element
       while the enscribe canonical name follows JATS's shorter <fig>.
+      A picture in PDF, such as src=contour.pdf, is shown from the SVG
+      a build makes of its first page, contour.pdf.svg, since a browser
+      does not show a PDF as a picture; the build needs Poppler's
+      pdftocairo for it.
   - source: '<figure #fig:elephant src=elephant.jpg | An adult African elephant.>'
     ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>'
     notes: |

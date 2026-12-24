@@ -68,7 +68,7 @@ import { classifyDocType } from './lib/classify-doc-type.js';
 import { injectBookNavStyles, bindBackToTop } from './assets/book-nav-asset.js';
 import {
   injectWebsiteNavStyles, buildWebsiteTopBar, buildWebsiteSidebar, composeWebsiteShell,
-  setActivePage, bindWebsiteNavDismiss, bindBarHeight, buildShellActions, SHELL_ACTIONS_CSS,
+  setActivePage, bindWebsiteDropdowns, bindBarHeight, buildShellActions, SHELL_ACTIONS_CSS,
 } from './assets/website-nav-asset.js';
 import { bindSettingsPanel, buildDocumentTier, gearControlSpecs, readerVariant } from './assets/settings-panel.js';
 import { readersState, readersChange, sayStatus } from './assets/page-editor-asset.js';
@@ -1549,6 +1549,29 @@ function showFiles(region, { pageSrcDir = null, files = null, site = null } = {}
   if (pageSrcDir != null) resolveWebsitePageAssets(region, pageSrcDir);
   if (files) showCarriedFiles(region, files);
   if (site) resolveWebsitePageAssets(region, publishedAt(site, site.slug));
+  markUnbuiltPdfPictures(region);
+}
+
+/**
+ * A picture in PDF whose SVG no build has made (#907; delivery-modes.md, "A picture in PDF"): the engine in a browser
+ * cannot make one, so where the page cannot load it, the mark of a picture that is not shown takes its place: the
+ * picture's words, then what makes it shown, in a box the stylesheet draws. A one-file page carries the SVGs its build
+ * made, and a live folder holds them: there each loads. The same words serve where a build ran without pdftocairo.
+ */
+function markUnbuiltPdfPictures(region) {
+  for (const img of region.querySelectorAll('img[data-enscribe-pdf]')) {
+    const mark = () => {
+      const box = document.createElement('span');
+      box.className = 'picture-not-shown';
+      box.setAttribute('role', 'img');
+      const words = img.getAttribute('alt') || img.getAttribute('data-enscribe-pdf');
+      box.setAttribute('aria-label', words);
+      box.textContent = `${words} — A picture in PDF: the page shows it once a build has made its SVG, with Poppler's pdftocairo.`;
+      img.replaceWith(box);
+    };
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) mark();
+    else img.addEventListener('error', mark, { once: true });
+  }
 }
 
 /** Where a page of a site is published, for a one-file copy of one of its pages (#824): its folder, or a book's chapter. */
@@ -1908,10 +1931,10 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const corner = root.querySelector('.enscribe-shell-actions');
   const control = editable ? createModeControl({ corner, editorFactory, mode: readersState().atLoad(edit), editor }) : null;
   if (root.classList && typeof root.classList.add === 'function') root.classList.add('enscribe-site');
-  // The top-bar dropdown opens natively (<details>/<summary>); wire the missing dismissal — close on
+  // The top-bar dropdown opens natively (<details>/<summary>); wire its script — the hover, and the closing on
   // outside-click + Escape — once for the persistent chrome. Document-level + idempotent, so it stays live
   // across every content swap and never double-binds (the static shell gets the same via WEBSITE_DROPDOWN_JS).
-  bindWebsiteNavDismiss();
+  bindWebsiteDropdowns();
   bindSettingsPanel();   // #430: the reader-tier gear (settings live on documentElement → survive page swaps)
   bindBarHeight();   // #782: the persistent bar's height, measured, for the scroll padding and the rails (the static shell runs BAR_HEIGHT_JS)
   const contentRegion = root.querySelector('[data-enscribe-content]');
@@ -2033,12 +2056,13 @@ export async function mountLiveWebsite(target, source, options = {}) {
   };
 
   // The rider: a dropdown item is a `?page=` link INSIDE the open `<details>` panel, so the outside-click /
-  // Escape dismissal (bindWebsiteNavDismiss) correctly does NOT fire on it — close any open nav dropdown
+  // Escape dismissal (bindWebsiteDropdowns) correctly does NOT fire on it — close any open nav dropdown
   // after a route nav so picking an item navigates AND closes the panel. (Static is moot: a full reload
   // resets the dropdown.) Single dismissal action, shared by every query-nav click via bindRouteNav.
   const closeOpenDropdowns = () => {
     if (typeof document === 'undefined') return;
-    document.querySelectorAll('details.enscribe-site-dropdown[open]').forEach((d) => d.removeAttribute('open'));
+    // A list the hover opened carries data-hover-open (bindWebsiteDropdowns): it goes with the open state.
+    document.querySelectorAll('details.enscribe-site-dropdown[open]').forEach((d) => { d.removeAttribute('open'); d.removeAttribute('data-hover-open'); });
   };
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
