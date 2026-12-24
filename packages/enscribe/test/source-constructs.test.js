@@ -301,13 +301,13 @@ export async function run() {
     console.log('PASS: source-constructs — an example is read as the page reads it, as a document of its own, in a strict document too');
   }
 
-  // ── Tags a step reads before the vocabulary is asked are known (#873): no warning under include or list ──
+  // ── A tag a step reads before the vocabulary is asked is known, and so is list, by its entry (#873) ──
   {
     const kinds = new Set(['warning']);
     assert.deepEqual(parts('Before.\n\n<include src=methods.emd />\n\nAfter.\n', kinds), [], 'include is known');
-    assert.deepEqual(parts('<list>\n<li> one\n</list>\n', kinds), [], 'list is known');
+    assert.deepEqual(parts('<list>\n<li> one\n</list>\n', kinds), [], 'list is known, by its entry in the vocabulary');
     assert.deepEqual(parts('A <bogus | x>.\n', kinds), ['warning:bogus'], 'a tag nothing knows still is not');
-    console.log('PASS: source-constructs — include and list are known, by the steps that read them');
+    console.log('PASS: source-constructs — include is known by the step that reads it, and list by its entry in the vocabulary');
   }
 
   // ── A tag's words as the gate reads the tag as written (the second review, hand-over 4) ──
