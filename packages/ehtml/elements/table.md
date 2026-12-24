@@ -247,6 +247,15 @@ The element is HTML-native and matches HTML5's semantic intent. Most authors wil
 
 Simple, readable in source, handles most tables in academic writing. The pipe-and-dash syntax produces a complete table including header row.
 
+**Aligning a column.** A colon in the line under the header row aligns that column's cells, its header cell too. `:---` aligns them to the left, `:---:` centers them, and `---:` aligns them to the right. A column with no colon is aligned as every other table cell is.
+
+```
+| Item  | Origin | Price |
+|:------|:------:|------:|
+| pear  | Oregon |  2.50 |
+| fig   | Smyrna | 11.00 |
+```
+
 **A Markdown table with an id or a caption.** A bare table cannot carry attributes. Put the same rows inside `<table md>…</table>`:
 
 ```
@@ -554,6 +563,7 @@ JATS uses `<table-wrap>` as the container with `<table>` nested inside, plus opt
 | `<table>` | `<table-wrap><table>...</table></table-wrap>` |
 | `<caption>` | `<caption>` (inside `<table-wrap>`, not inside `<table>`) |
 | `<tr>`, `<th>`, `<td>` | `<tr>`, `<th>`, `<td>` (preserved exactly) |
+| a cell's alignment (a column's colon in a Markdown table; `align` on a cell written in HTML) | the cell's `align` attribute |
 | `type` kwarg | `<table-wrap>` content-type attribute |
 
 The exporter handles the wrapping mechanically.

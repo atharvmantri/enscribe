@@ -19674,7 +19674,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table as a table of data (CSV), which has no form for a column's alignment. A Markdown table and a table written in HTML have one (#514).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -32044,7 +32044,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table as a table of data (CSV), which has no form for a column's alignment. A Markdown table and a table written in HTML have one (#514).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -43571,7 +43571,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table as a table of data (CSV), which has no form for a column's alignment. A Markdown table and a table written in HTML have one (#514).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -48808,7 +48808,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table as a table of data (CSV), which has no form for a column's alignment. A Markdown table and a table written in HTML have one (#514).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -54593,7 +54593,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table as a table of data (CSV), which has no form for a column's alignment. A Markdown table and a table written in HTML have one (#514).",
           "frame": "body",
           "selectors": {
             "from": {

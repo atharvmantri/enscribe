@@ -386,8 +386,17 @@ can (emphasis, code, math, a tag, a link, a cross-reference, a footnote) and is
 carried on the same test: `{ text }` when it holds only text, `{ inline }` when
 it holds markup. Nothing is flattened and there is no warning. A footnote in a
 header cell is numbered before one in the body, the order of the document.
-Column alignment is not carried
-([#514](https://github.com/enscribejs/enscribe/issues/514)).
+
+**A column's alignment is each of its cells' (#514).** The alignment row gives
+each column an alignment: `:---` left, `:---:` center, `---:` right, and
+`---` none. The Markdown library reads it (`align` on the table node), and the
+gate gives each cell of an aligned column, the header cell too, the field
+`align` (`left`, `center` or `right`). That is the field a cell of a table
+written in HTML carries (§3.5.6, `align`). A column with no colon gives its
+cells none. A cell beyond the header row's columns has no column, so it has no
+alignment. Every writer of a table writes a cell's `align`: the page and the
+JATS export as the cell's `align` attribute, the Pandoc export as Pandoc's
+alignment (`interchange.md`, "A table").
 
 **Fenced code: one node in three spellings (#480).** A code block is written
 as a Markdown fence (```` ```python ```` … ```` ``` ````, or the same with
