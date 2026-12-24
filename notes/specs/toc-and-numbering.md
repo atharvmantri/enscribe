@@ -104,7 +104,9 @@ meaningful authored form is the opt-out — `<section -listed | …>`,
 `<book-part type="appendix" -numbered | …>`. The `+flag` / bare forms set the default (on) explicitly
 and are therefore redundant: a bare *known* boolean parses as `true`
 ([#219](https://github.com/enscribejs/enscribe/issues/219)), and a bare unknown name stays
-unrecognized, so a typo never becomes a phantom boolean.
+unrecognized, so a typo never becomes a phantom boolean. A heading's sign is a spelling of its
+element, so it reads a bare known boolean as the named tag does: `<## listed | … ##>` is
+`<sub-section +listed | …>` ([#554](https://github.com/enscribejs/enscribe/issues/554)).
 
 ## eHTML form
 
