@@ -278,7 +278,7 @@ export function renderLiveChapterView(model, idx, ctx) {
   return composeBookBody({
     rail, content, prevNext, onThisPage, arrows,
     backToTop: bookNav.backToTop ? BACK_TO_TOP_HTML : '',
-    bookNav,   // #459 — the nav-placement sides drive the floating dock layout (static≡live)
+    bookNav,   // #459 — the nav-placement sides: which side's box holds each nav (static≡live, #952)
   }) + liveRailScripts(bookNav) + diagramScripts(content);
 }
 
@@ -329,7 +329,7 @@ export function renderLiveCoverView(model, ctx) {
   return composeBookBody({
     rail, content: coverBodyHtml(bookTitle, contentsHtml, front, { chapters: parts.length > 0 }),
     backToTop: bookNav.backToTop ? BACK_TO_TOP_HTML : '',
-    bookNav,   // #459 — placement floats the cover's chapter rail too (static≡live)
+    bookNav,   // #459 — the cover's chapter rail stands in its side's box too (static≡live, #952)
   }) + liveRailScripts(bookNav) + diagramScripts(front);
 }
 

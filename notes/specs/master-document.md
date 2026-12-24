@@ -383,7 +383,7 @@ Site chrome is minimal and mostly metadata:
   once: `--enscribe-site-nav-height` on the page's root (`:root:has(.enscribe-site)`). The bar is measured,
   whatever its name, its menu and its corner make of it, and its height is written there; before that, and where
   scripts do not run, the website's stylesheet (`WEBSITE_NAV_CSS`) gives the height of a bar of one row, the one
-  place a value is written. The rails and the floating docks stick below it, and a heading opened by its address
+  place a value is written. An article's contents sidebar and the boxes of a book's lists stick below it, and a heading opened by its address
   (from a contents list, a `#` link or another page) stands below it with a little room, because the page, the
   element that scrolls, keeps that much clear at its top (`scroll-padding-top`). The bar can grow after the page
   went to a heading's address: its corner's controls appear once the page's editor is ready, a font arrives. Then

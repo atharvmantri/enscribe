@@ -5,8 +5,9 @@
 // that the chevron's fixed-position calc omitted the grid's own horizontal padding — so the right
 // chevron sat ON the on-this-page rail at every desktop width. This guard closes the gap for good:
 // across a viewport sweep, BOTH chevrons must rect-intersect NONE of {reading column, left chapter
-// rail, right on-this-page rail, back-to-top} — on a 3-col (both-rails) book page, and on a page of a
-// book with its chapter list off, which keeps a gutter left of its text for the chevron (#951).
+// rail, right on-this-page rail, back-to-top} — on a book page with both rails, and on a page of a
+// book with its chapter list off, whose left margin stays empty (#951, #952); and, below, in a book
+// with margin notes or a moved list, clear of those too (#957).
 //
 // Tier 2 (opportunistic, the delivery-browser.mjs pattern): a real headless browser measures
 // getBoundingClientRect. SKIP (loud, with a human-check note) when no driver is importable.
@@ -76,7 +77,7 @@ export async function run_tests() {
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-arrows-'));
   let browser = null;
   try {
-    // The two rendered surfaces that carry CHAPTER_ARROWS_CSS on a 3-col (both-rails) book page, each
+    // The two rendered surfaces that carry CHAPTER_ARROWS_CSS on a book page with both rails, each
     // also with a book whose chapter list is off (#951, below):
     //  - a static WEBSITE book page (website-mini's `guide` book — the reported defect surface), and
     //  - a STANDALONE separate-pages book (master-book — the prompt's "confirm standalone unaffected").
@@ -85,8 +86,8 @@ export async function run_tests() {
     // engine to measure — so the static surfaces are the meaningful geometry coverage.
     build(join(FIX, 'website-mini/index.emd'), join(dir, 'web'));
     build(join(ROOT, 'packages/enscribe/test/fixtures/master-book/master-book.emd'), join(dir, 'book'));
-    // #951: a book with its chapter list off keeps a gutter left of its text for the chevron
-    // (toc-and-numbering.md, "The columns"), on its own and as a website's page.
+    // #951: a book with its chapter list off leaves its left margin empty, and the chevron stands in the gap
+    // left of the text (book-navigation.md, "The columns"; #952), on its own and as a website's page.
     const noRail = join(dir, 'norail');
     mkdirSync(noRail);
     const chapter = (n) => `<chapter | The ${n} chapter>\n\n${`Words of the ${n} chapter. `.repeat(60)}`
@@ -117,16 +118,17 @@ export async function run_tests() {
         const present = await page.eval(() => !!document.querySelector('.enscribe-shell-actions'));
         assert.ok(present, `${label}: the chrome corner (.enscribe-shell-actions) must render — the fixture carries <config repo>`);
       }
-      // #951 non-vacuity: a chapter-nav=false page must be the no-rail grid and carry both chevrons, else the
-      // intersect checks below find nothing to check.
+      // #951 non-vacuity: a chapter-nav=false page must be the book's one layout with no box in its left margin
+      // (#952), and carry both chevrons, else the intersect checks below find nothing to check.
       if (label.includes('chapter-nav=false')) {
         const shape = await page.eval(() => ({
-          noleft: !!document.querySelector('.enscribe-layout--book-noleft'),
+          layout: !!document.querySelector('.enscribe-layout--book'),
+          leftBox: !!document.querySelector('.enscribe-book-dock--left'),
           prev: !!document.querySelector('.enscribe-chapter-arrow--prev'),
           next: !!document.querySelector('.enscribe-chapter-arrow--next'),
         }));
-        assert.deepEqual(shape, { noleft: true, prev: true, next: true },
-          `${label}: the no-rail grid with both chevrons`);
+        assert.deepEqual(shape, { layout: true, leftBox: false, prev: true, next: true },
+          `${label}: the book's layout, its left margin empty, with both chevrons`);
       }
       const failures = [];
       let minClearance = Infinity;
@@ -158,7 +160,7 @@ export async function run_tests() {
         if (rects.prev && rects.leftRail && rects.column) {
           minClearance = Math.min(minClearance, rects.prev.left - rects.leftRail.right, rects.column.left - rects.prev.right);
         } else if (rects.prev && rects.column) {
-          // No rail on the left: the chevron stands in the text's gutter (#951).
+          // No rail on the left: the chevron stands in the gap left of the text, its margin empty (#951, #952).
           minClearance = Math.min(minClearance, rects.column.left - rects.prev.right);
         }
       }
@@ -209,43 +211,58 @@ export async function run_tests() {
       }
     }
 
-    // #957: a book whose navs float — margin notes, or a nav on another side (book-navigation.md, "Floating
-    // placement") — has no grid and so no gutter for a chevron: from 984 px up no chevron is drawn, and the foot
-    // links carry the way between chapters.
-    const floating = join(dir, 'floating');
-    mkdirSync(floating);
-    const floatBook = (config) => '<meta type=book>\n<title | A book>\n</meta>\n\n' + `<config ${config} />\n\n`
+    // #957, #952: a book with margin notes, or with a list on another side, is laid out in the same columns as any
+    // book (book-navigation.md, "The columns"): from 984 px up both chevrons stand in the gaps beside the text, clear
+    // of the text, of the lists and of the margin notes, and the foot links stay. Checked side to side, so it holds
+    // wherever the page is scrolled.
+    const moved = join(dir, 'moved');
+    mkdirSync(moved);
+    const movedBook = (config) => '<meta type=book>\n<title | A book>\n</meta>\n\n' + `<config ${config} />\n\n`
       + ['first', 'second', 'third'].map((n) => `<chapter | The ${n} chapter>\n\n`
         + `${`Words of the ${n} chapter. `.repeat(40)}A note.<note | A note of the ${n} chapter.>\n\n`
         + `<# A section #>\n\n${'Words of its section. '.repeat(60)}\n`).join('\n');
-    const FLOATING = {
+    const MOVED = {
       'margin notes': 'note-position=margin',
       'margin notes, chapter-nav=false': 'chapter-nav=false note-position=margin',
       'the chapter list on the right': 'chapter-nav-side=right',
     };
-    const floatFaults = [];
-    for (const [what, config] of Object.entries(FLOATING)) {
+    const movedFaults = [];
+    for (const [what, config] of Object.entries(MOVED)) {
       const name = what.replace(/[^a-z]+/g, '-');
-      writeFileSync(join(floating, `${name}.emd`), floatBook(config));
-      build(join(floating, `${name}.emd`), join(dir, `floating-${name}`));
-      await page.goto(pathToFileURL(join(dir, `floating-${name}`, 'the-second-chapter.html')).href);
+      writeFileSync(join(moved, `${name}.emd`), movedBook(config));
+      build(join(moved, `${name}.emd`), join(dir, `moved-${name}`));
+      await page.goto(pathToFileURL(join(dir, `moved-${name}`, 'the-second-chapter.html')).href);
       for (const w of [1000, 1300, 1600]) {
         await page.setViewport({ width: w, height: 900 });
-        const seen = await page.eval(() => ({
-          made: document.querySelectorAll('.enscribe-chapter-arrow').length,
-          floats: !!document.querySelector('.enscribe-layout--margin, .enscribe-layout--book-float'),
-          chevrons: [...document.querySelectorAll('.enscribe-chapter-arrow')].filter((a) => a.getClientRects().length).length,
-          foot: [...document.querySelectorAll('.enscribe-chapter-nav a')].filter((a) => a.getClientRects().length).length,
-        }));
-        // Not vacuous: the page is a floating book and carries both chevrons, which it does not draw.
-        if (seen.made !== 2 || !seen.floats) floatFaults.push(`${what}, ${w}px: ${seen.made} chevrons made, floating ${seen.floats}`);
-        if (seen.chevrons) floatFaults.push(`${what}, ${w}px: ${seen.chevrons} chevron(s) drawn`);
-        if (!seen.foot) floatFaults.push(`${what}, ${w}px: no foot link to another chapter`);
+        const seen = await page.eval(() => {
+          const span = (el) => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.right }; };
+          const shown = (el) => el.getClientRects().length > 0;
+          return {
+            chevrons: [...document.querySelectorAll('.enscribe-chapter-arrow')].filter(shown).map(span),
+            text: span(document.querySelector('.enscribe-body')),
+            others: [...document.querySelectorAll('.enscribe-chapter-rail, .enscribe-onthispage, sidenote')].filter(shown)
+              .map((el) => ({ what: el.localName === 'sidenote' ? 'a margin note' : 'a list', ...span(el) })),
+            notes: [...document.querySelectorAll('sidenote')].filter(shown).length,
+            foot: [...document.querySelectorAll('.enscribe-chapter-nav a')].filter(shown).length,
+          };
+        });
+        const where = `${what}, ${w}px`;
+        const across = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5;
+        // Not vacuous: both chevrons are drawn, and a book with margin notes shows them in the margin.
+        if (seen.chevrons.length !== 2) movedFaults.push(`${where}: ${seen.chevrons.length} chevron(s) drawn, not 2`);
+        if (config.includes('note-position=margin') && !seen.notes) movedFaults.push(`${where}: no margin note shown`);
+        for (const c of seen.chevrons) {
+          if (across(c, seen.text)) movedFaults.push(`${where}: a chevron (${Math.round(c.left)}–${Math.round(c.right)}) stands across the text`);
+          for (const o of seen.others) {
+            if (across(c, o)) movedFaults.push(`${where}: a chevron (${Math.round(c.left)}–${Math.round(c.right)}) stands across ${o.what} (${Math.round(o.left)}–${Math.round(o.right)})`);
+          }
+        }
+        if (!seen.foot) movedFaults.push(`${where}: no foot link to another chapter`);
       }
     }
-    assert.deepEqual(floatFaults, [], `a book whose navs float:\n  ${floatFaults.join('\n  ')}`);
-    console.log(`PASS: chapter-arrow clearance — a book whose navs float (${Object.keys(FLOATING).join('; ')}) draws no `
-      + 'chevron from 984 px up, and keeps its foot links (Tier 2)');
+    assert.deepEqual(movedFaults, [], `a book with margin notes or a moved list:\n  ${movedFaults.join('\n  ')}`);
+    console.log(`PASS: chapter-arrow clearance — a book with ${Object.keys(MOVED).join('; ')} draws both chevrons from `
+      + '984 px up, beside the text and clear of its lists and margin notes, and keeps its foot links (Tier 2)');
 
     // ── #718: the one control on a REAL one-file page, opened from disk, across phone to desktop ─────────
     //   (1) the row never covers the page's title, in any state (Ariel, 2026-12-15); it stays on-screen;
