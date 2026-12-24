@@ -227,6 +227,15 @@ export function run_tests() {
       ...spellings.slice(0, 2).map((dm) => '| A | B |\n|---|---|\n| DM | b |\n'.replace('DM', () => dm)),   // a row is one line
       // A display alone whose row begins as a Markdown list would: written where a block stands, as it was read.
       'Alpha.\n\n<display-math #eqn:x gather>\na = b \\\\\n+ c\n</display-math>\n\nBravo.\n',
+      // The same display, standing where a line begins: in a paragraph after its words, and alone in a container (the
+      // review's inputs), written where it stands, at the start of its line (#596).
+      ...[
+        'Words\nDM\nafter.\n', 'Text<note>\nDM\n</note> end.\n', '<list>\n<li>\nDM\n<li> Two\n</list>\n', '<theorem>\nDM\n</theorem>\n',
+        '<blockquote>\nDM\n</blockquote>\n', '<dl>\n<dt | Term>\n<dd>\nDM\n</dd>\n</dl>\n', '<aside>\nDM\n</aside>\n',
+      ].map((place) => place.replace('DM', () => '<display-math #eqn:y gather>\na = b \\\\\n+ c\n</display-math>')),
+      // Two displays, one under the other, are one paragraph shown as the two displays.
+      'A.\n\n<$$ a $$>\n<$$ b $$>\n\nB.\n',
+      'A.\n\n<display-math #eqn:a>\na\n</display-math>\n<display-math #eqn:b>\nb\n</display-math>\n\nB.\n',
     ];
     const path = join(__dirname, 'display-in-a-line.emd');
     for (const src of cases) {

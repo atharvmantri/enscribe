@@ -1498,6 +1498,17 @@ ${dateXml}
     check(`#482 JATS: a display in a paragraph is a <disp-formula> in the <p> (${dm})`,
       /<p>Words before <disp-formula> TEX <\/disp-formula> and after\.<\/p>/.test(bodyOf(jatsOf(`Words before ${dm} and after.`))));
   }
+  const two = jatsOf('A.\n\n<$$ a $$>\n<$$ b $$>\n\nB.');
+  check('#482 JATS: two displays one under the other are two <disp-formula>, as the page shows them',
+    / <p>A\.<\/p> <disp-formula> TEX <\/disp-formula> <disp-formula> TEX <\/disp-formula> <p>B\.<\/p> /.test(bodyOf(two)));
+  // JATS takes no <disp-formula> in a <title> or a <bold>: there the display's words are written, as before.
+  const elsewhere = jatsOf('# Head <$$ a $$> tail\n\nWords <b | bold <$$ a $$> more> end.');
+  check('#482 JATS: a display in a heading or a bold is written as its words', !/<disp-formula>/.test(elsewhere)
+    && /<title>Head a tail<\/title>/.test(bodyOf(elsewhere)) && /<bold>bold a more<\/bold>/.test(bodyOf(elsewhere)));
+  for (const [name, jats] of [['482-display-in-a-paragraph', jatsOf('Words before <display-math #eqn:p>\na = b\n</display-math> and after.')],
+    ['482-two-displays', two], ['482-display-in-a-heading', elsewhere]]) {
+    validateWithXmllint(name, jats);
+  }
 }
 
 // ─── #483: a tag that sits in a line of text, alone on a line, exports inside a paragraph ─────
