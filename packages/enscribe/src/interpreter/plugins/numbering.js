@@ -136,11 +136,12 @@ export const CONFIG_KEY = Object.freeze({
 // lookup — AUD-09) is the single source of truth in lib/section-kinds.js.
 
 // Phase 4 slice 4a (2026-05-29): tagnames whose registry-type counters
-// reset at <book-part> boundaries when counter-reset-scope is 'chapter'
-// (book default). Section-level reset adds outermost <section> boundaries
-// when scope is 'section'. The set defines WHICH counter types respect
-// the scope; types not in this set always count globally (today: all
-// numbered types respect scope when the document is a book).
+// start again at each numbered top-level part (bookPartNumbers, #560) when
+// counter-reset-scope is 'chapter' (book default). Section-level reset adds
+// outermost <section> boundaries when scope is 'section'. The set defines
+// WHICH counter types respect the scope; types not in this set count through
+// the whole document (today: box, minipage, remark, proof — how they should
+// count in a book is open in #560).
 export const SCOPED_COUNTER_TYPES = new Set([
   'equation', 'figure', 'table',
   'theorem', 'definition', 'example',
@@ -159,8 +160,10 @@ export const SCOPED_COUNTER_TYPES = new Set([
 // uniformly, so a preface pushed the first chapter to chapter 2 and a
 // chapter-prefixed cross-reference to fig:intro rendered as "figure 2.1"
 // instead of "figure 1.1" (visible in doc-38's pre-fix HTML snapshot).
-// #560: the gate now lives in bookPartNumbers (below), the one rule for a part's
-// number, which the headings and the walker both read.
+// #560: the gate lives in bookPartNumbers (below), the one rule for a part's
+// number, which the headings and the walker both read. An appendix gets its
+// letter there, and its elements carry it; a part that gets no number leaves
+// the walker's number as it was.
 
 /**
  * Resolve the effective counter-reset-scope for a document, per Phase 4
@@ -266,8 +269,8 @@ export function enscribeNumbering() {
     });
 
     // Phase 4 slice 4a (2026-05-29): for books / scoped documents, use a
-    // custom walker that tracks the current chapter index and section
-    // index, stamping each registered entry's `data.scope` with that
+    // custom walker that tracks the current part's number (bookPartNumbers) and
+    // section index, stamping each registered entry's `data.scope` with that
     // context. For articles (scope === 'none'), use the existing
     // discover() walk — no scope tracking, no behavior change.
     //
@@ -306,10 +309,10 @@ export function enscribeNumbering() {
  * Phase 4 slice 4a (2026-05-29): scope-aware tree walker. Like discover(),
  * but tracks two contextual counters during the walk:
  *
- *   - chapter:      the number of the top-level <book-part> being walked
- *                   into, as bookPartNumbers gives it ("2", "A"; #560), or 0
- *                   before the first numbered part (nested
- *                   parts-containing-chapters use the outermost's number).
+ *   - chapter:      the number bookPartNumbers gives the last numbered
+ *                   top-level <book-part> walked into ("2", "A"; #560), or 0
+ *                   before the first: a part that gets no number keeps it
+ *                   (nested parts-containing-chapters use the outermost's).
  *   - sectionIndex: incremented on entering each outermost <section>
  *                   within the current chapter (book-part), reset to 0
  *                   on each chapter change. Only consulted when
@@ -376,11 +379,10 @@ function walkWithScope(nodes, visitors, scope, partNumbers) {
         chapter = number;
         sectionIndex = 0;
       }
-      // insideBookPart guards against nested book-parts double-
-      // incrementing — flip it regardless of part-type so a body
-      // chapter inside a front-matter region still doesn't increment
-      // a second time on entry (edge case; not authored today, but
-      // the guard is the right shape).
+      // insideBookPart marks the top-level part: a book-part nested in it
+      // (a chapter inside a part) takes no number of its own here and does
+      // not start the section count again. bookPartNumbers numbers only
+      // top-level parts, so the guard holds the section count, not the number.
       insideBookPart = true;
       enteredBookPart = true;
     } else if (

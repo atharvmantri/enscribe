@@ -79,7 +79,7 @@ export const CONFIG_OPTIONS_DOC = [
     description: 'Deepest heading level that receives a number. Independent of toc-depth — a heading can be numbered but not listed, or vice versa.' },
   { key: 'counter-reset-scope', family: 'Numbering', type: 'valued', values: 'none | chapter | section', default: 'chapter in a book whose chapters are numbered; none otherwise', scope: 'all',
     gear: { label: 'Counters reset', options: ['none', 'chapter', 'section'] },
-    description: 'Where float / equation / theorem counters reset. none = global; chapter = at each <book-part>; section = also at each outermost <section>.' },
+    description: 'Where float / equation / theorem counters reset. none = global; chapter = at each numbered <book-part>, whose number they carry ("Figure 2.1", "Figure A.1"); section = also at each outermost <section>.' },
 
   // ── Table of contents ────────────────────────────────────────────────────────
   { key: 'toc', family: 'Table of contents', type: 'boolean', values: null, default: 'off', scope: 'all',

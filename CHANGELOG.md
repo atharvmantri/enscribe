@@ -93,6 +93,13 @@ and the date. The commit log is the record of every change.
 - `--pandoc-time`, on `enscribe import` and `enscribe export`, takes a whole number of seconds from 1 to 86400, one
   day, and its message says so. Before, it took any whole number above zero: one of 16 digits or more could be read as
   another number, and one of 21 digits or more could stop the run with the line for a fault inside Enscribe.
+- In a book whose figures are numbered by chapter, a figure, a table, an equation, a theorem, a definition or an
+  example in an appendix carries the appendix's letter: "Figure A.1". One in a chapter left out of the numbering
+  (`-numbered`) counts on with the chapter before it, and the chapters after it keep their own numbers. Before, an
+  appendix's elements counted on with the last chapter's number ("Figure 2.3"), and every chapter after a `-numbered`
+  one carried the next chapter's number ("Figure 3.1" in the chapter headed 2). Cross-references and the JATS export
+  print the new numbers. A box, a remark, a proof and a minipage now carry the right chapter's number too, and still
+  count through the whole book.
 
 ### New
 
@@ -365,11 +372,6 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
-- In a book with numbered sections, a figure, a table, an equation or a theorem in an appendix carries the appendix's
-  letter, as in "Figure A.1", and one after a chapter left out of the numbering (`-numbered`) carries the number of
-  the chapter before it. Before, an appendix's elements went on counting with the last chapter's number ("Figure
-  2.3"), and a chapter left out of the numbering pushed every later chapter's elements one number on ("Figure 3.1" in
-  the chapter headed 2).
 
 ## 0.5.1 — 2026-12-15
 

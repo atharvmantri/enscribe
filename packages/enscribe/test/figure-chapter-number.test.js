@@ -129,4 +129,40 @@ export async function run() {
   console.log('PASS: figure-chapter-number — in a book, each figure, table, equation and theorem carries the number its '
     + "part's heading shows, an appendix's letter included, and counts within it; a part with no number leaves it as it "
     + 'was; a cross-reference prints the same number (#560)');
+
+  // With no numbers on the headings (`counter-reset-scope=chapter` alone), the elements still carry the number each
+  // heading would show; a back part that is not an appendix (a glossary) leaves it as it was. Written out, since the
+  // page shows no heading number to read.
+  const unnumbered = String(buildEnscribePipeline(OPTIONS).processSync(`<meta type=book>
+<title | No heading numbers>
+</meta>
+
+<config counter-reset-scope=chapter />
+
+<chapter | First>
+
+<fig #fig:u1 src=x.png | One.>
+
+<chapter -numbered | Interlude>
+
+<fig #fig:u2 src=x.png | In the interlude.>
+
+<chapter | Second>
+
+<fig #fig:u3 src=x.png | Two.>
+
+<appendix | Notation>
+
+<fig #fig:u4 src=x.png | In appendix A.>
+
+<glossary | Terms>
+
+<fig #fig:u5 src=x.png | In the glossary.>
+`));
+  assert.ok(!unnumbered.includes('<section-number>'), 'the headings show no number');
+  assert.deepEqual([...unnumbered.matchAll(/<figure-label>([^<]*)</g)].map((m) => m[1].trim()),
+    ['Figure 1.1.', 'Figure 1.2.', 'Figure 2.1.', 'Figure A.1.', 'Figure A.2.'],
+    'with no heading numbers, each figure carries the number its heading would show; a glossary counts on');
+  console.log('PASS: figure-chapter-number — with counter-reset-scope=chapter and no heading numbers, the figures carry '
+    + 'the number each heading would show, a glossary counting on with the appendix before it (#560)');
 }

@@ -741,16 +741,20 @@ preserved.
 
 **The chapter's number is the one its heading shows (#560).** A scope's
 `chapter` is the number section numbering gives the book part the element
-stands in: a chapter's arabic number, an appendix's letter. So a figure in
-appendix A is "Figure A.1", and a figure in the chapter headed "2" is
-"Figure 2.1", whatever unnumbered parts stand before it. A part that gets
+stands in: a chapter's arabic number, an appendix's letter. So in a book a
+figure in appendix A is "Figure A.1", and a figure in the chapter headed
+"2" is "Figure 2.1", whatever unnumbered parts stand before it. A part that gets
 no number (front matter, a `-numbered` chapter, back matter other than an
 appendix) leaves the scope as it was: before the first chapter there is no
 number, and after a chapter it is that chapter's, as LaTeX's book class
 counts. One rule (`bookPartNumbers`) numbers the part's heading and its
 elements' scope, so the two cannot disagree. It numbers the parts whether
-or not the book shows its headings' numbers, for a book that asks for
-chapter-prefixed elements without them (`counter-reset-scope=chapter`).
+or not the book shows its headings' numbers (`number-sections` off with
+`counter-reset-scope=chapter`, or `number-depth=0`): the elements carry the
+number the heading would show. A document with no `<book>` around its parts
+(an article, a chapter's file alone) gives its elements no chapter number.
+The kinds that count through the book (`SCOPED_COUNTER_TYPES` leaves out the
+box, the minipage, the remark and the proof) carry the chapter's number too.
 
 **Section numbering (`numberSections`, #57).** Optional, gated by
 `<config number-sections>` (its default: `toc-and-numbering.md`, "Defaults"). It
