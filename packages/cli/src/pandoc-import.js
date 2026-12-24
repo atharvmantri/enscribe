@@ -2085,16 +2085,23 @@ function projectUnread(project) {
 }
 
 /**
- * What the project's files give the document (quartoProject, `layers`), for the reader, written into the call's own
- * folder (`own`; never the author's): a JSON list of each layer's file and its metadata as front matter alone, which the
- * reader reads as it reads the document's own front matter, then merges (quarto.lua, `with_project`). Pandoc's
- * `--metadata-file` is not used: it lets a document's list replace the file's, where Quarto joins the two (measured,
- * Pandoc 3.10).
+ * What the project's files give the document (quartoProject, `layers`), as the reader is given it: a JSON list of each
+ * layer's file and its metadata as front matter alone, which the reader reads as it reads the document's own front
+ * matter, then merges (quarto.lua, `with_project`). A stored tree holds its hash (`project-sha256`; #943), as one of a
+ * LaTeX file holds the hash of what Pandoc was given (`restated-sha256`).
+ */
+export function projectMetadataText(project) {
+  return JSON.stringify(project.layers.map(({ file: name, metadata }) => ({ file: name, text: `---\n${yaml.dump(metadata)}---\n` })));
+}
+
+/**
+ * That text, written into the call's own folder (`own`; never the author's), for the reader. Pandoc's `--metadata-file`
+ * is not used: it lets a document's list replace the file's, where Quarto joins the two (measured, Pandoc 3.10).
  */
 function projectMetadataFile(project, own) {
   const file = join(own, 'project-metadata.json');
   // A temporary file of the call's: through the guarded writer (#918).
-  writeFileGuarded(file, JSON.stringify(project.layers.map(({ file: name, metadata }) => ({ file: name, text: `---\n${yaml.dump(metadata)}---\n` }))));
+  writeFileGuarded(file, projectMetadataText(project));
   return file;
 }
 
