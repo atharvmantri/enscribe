@@ -303,9 +303,9 @@ and the date. The commit log is the record of every change.
 - An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
   notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
   contents, and the notes were drawn over the contents.
-- Importing a LaTeX file whose `\newtheorem*` line declares an environment of one of Enscribe's names
-  (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as LaTeX prints it.
-  Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
+  of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
+  LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
 
 ## 0.5.1 — 2026-12-15
 

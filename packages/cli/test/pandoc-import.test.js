@@ -1232,15 +1232,28 @@ export function run_tests() {
     assert.deepEqual(declared.stmts, [['theorem', 'thm:main', 'as its element is'], ['theorem', null, 'unnumbered']],
       `a declared environment is its word's statement, a starred one unnumbered: ${JSON.stringify(declared.stmts)}`);
     // An environment of a statement's own name whose \newtheorem* line is starred is unnumbered, as LaTeX prints it
-    // (reply 29-70): Pandoc gives it the tree of one with no star, so only its line says it. Its line with no star numbers it.
-    const own = read([
-      div('rem:a', ['remark'], [strong('Remark.'), sp, ...words('A', 'remark.')]),
-      div('lem:a', ['lemma'], [strong('Lemma.'), sp, ...words('A', 'lemma.')]),
-    ], '\\theoremstyle{remark}\n\\newtheorem*{remark}{Remark}\n\\newtheorem*{lemma}{Lemma}');
-    assert.deepEqual(own.stmts, [['remark', 'rem:a', 'unnumbered'], ['lemma', 'lem:a', 'unnumbered']],
-      `a statement of Enscribe's own name declared starred is unnumbered: ${JSON.stringify(own.stmts)}`);
-    const plain = read([div('rem:b', ['remark'], [strong('Remark', '1'), str('.'), sp, ...words('A', 'remark.')])], '\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}');
-    assert.deepEqual(plain.stmts, [['remark', 'rem:b', 'as its element is']], `and with no star it is numbered: ${JSON.stringify(plain.stmts)}`);
+    // (reply 29-70): Pandoc gives it the tree of one with no star, its number printed at its head (in italics under
+    // \theoremstyle{remark}: the stored tree of latex-remark-starred), so only its line says it. Each block's numbering as
+    // its element says it: true, false, or none said; and its words, from which the printed head is taken.
+    const emph = (...ws) => ({ t: 'Emph', c: words(...ws) });
+    const numbering = (blocks, preamble, files = []) => {
+      const tree = convertPandoc({ meta: {}, blocks, log: [] }, { table: 'latex', source: { name: 'doc.tex', text: doc(preamble), files }, onDropped: () => {} });
+      return tree.children.filter((c) => c.type === 'enscribeTag' && !['config', 'meta'].includes(c.tagname))
+        .map((n) => [n.tagname, n.id ?? null, n.booleans?.numbered ?? 'none said', plainWords(n.content)]);
+    };
+    const remarkBlock = (id, cls = 'remark') => div(id, [cls], [emph('Remark', '1'), str('.'), sp, ...words('A', 'remark.')]);
+    assert.deepEqual(numbering([remarkBlock('rem:a'), div('lem:a', ['lemma'], [strong('Lemma', '1'), str('.'), sp, ...words('A', 'lemma.')])],
+      '\\theoremstyle{remark}\n\\newtheorem*{remark}{Remark}\n\\theoremstyle{plain}\n\\newtheorem*{lemma}{Lemma}'),
+    [['remark', 'rem:a', false, 'A remark.'], ['lemma', 'lem:a', false, 'A lemma.']], 'a statement of Enscribe\'s own name declared starred: unnumbered, its printed head taken in');
+    assert.deepEqual(numbering([remarkBlock('rem:b')], '\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}').map((x) => x[2]), [true], 'with no star it is numbered');
+    assert.deepEqual(numbering([remarkBlock('rem:c')], '\\input{defs}', [{ name: 'defs.tex', text: '\\theoremstyle{remark}\n\\newtheorem*{remark}{Remark}\n' }]).map((x) => x[2]), [false], 'a line in a file the source reads in');
+    assert.deepEqual(numbering([remarkBlock('rem:d')], '\\newtheorem*{remark}{Observation}').map((x) => [x[0], x[2]]), [['remark', false]], 'another word: still a remark, by its own name');
+    assert.deepEqual(numbering([remarkBlock('rem:e'), div('', ['remark*'], [emph('Remark', '2'), str('.'), sp, ...words('Another.')])],
+      '\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}\n\\newtheorem*{remark*}{Remark}').map((x) => x[2]), [true, false], 'the export\'s own pair: remark numbered, remark* not');
+    assert.deepEqual(numbering([div('', ['remark*'], [emph('Lemma'), str('.'), sp, ...words('A', 'word.')])], '\\newtheorem*{remark*}{Lemma}').map((x) => [x[0], x[2]]),
+      [['remark', false]], 'a starred block of a statement\'s own name stays that statement, whatever word its line gives it');
+    assert.deepEqual(numbering([remarkBlock('rem:f')], '\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}\n\\newtheorem*{remark}{Remark}').map((x) => x[2]), [true],
+      'a name declared twice keeps its first line, as LaTeX refuses the second');
     // A block that only looks like one, a box the author opens in bold, stays what it is.
     const box = read([div('', ['center'], [strong('Example.'), sp, ...words('Two', 'and', 'two.')])], '\\newtheorem{thm}{Theorem}');
     assert.deepEqual(box.stmts, [], `a box opened in bold with a statement's word is no statement: ${JSON.stringify(box.stmts)}`);

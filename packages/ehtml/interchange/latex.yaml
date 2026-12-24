@@ -41,7 +41,8 @@ starred: true
 # Pandoc's LaTeX reader gives a theorem-like block its environment's name and prints at its head the word the
 # author's `\newtheorem` gives it ("Theorem 2."): a block of another name that the source declares with one of
 # Enscribe's statement words is seen as that statement, starred where its line is
-# (`\newtheorem{thm}[prop]{Theorem}` as `Div.theorem`; "Selectors", #905).
+# (`\newtheorem{thm}[prop]{Theorem}` as `Div.theorem`; "Selectors", #905); a block of a statement's own name is
+# starred where its `\newtheorem*` line is (`\newtheorem*{remark}{Remark}`, reply 29-70).
 statement-words: true
 
 frames:

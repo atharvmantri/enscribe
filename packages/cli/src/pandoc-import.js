@@ -928,9 +928,10 @@ const STATEMENT_KINDS = new Set(STATEMENTS.map((s) => s.kind));
 const kindOfLine = (d) => (STATEMENT_KINDS.has(d.env) && d.env !== 'proof' ? d.env : STATEMENT_WORDS.get(d.word) ?? null);
 /**
  * The environments the run's source declares as statements ("Selectors", `statement-words`): each name, as Pandoc names
- * the block, to `{ kind, starred }`. A statement's own name keeps its kind, whatever word its line gives it, and its line
- * says whether it is starred (`\newtheorem*{remark}{Remark}`, reply 70); another name is the kind of its line's word
- * (#905). Read once in a run, the first time a block asks.
+ * the block, to `{ kind, starred }`. A statement's own name, but the proof's, keeps its kind, whatever word its line gives
+ * it, and its line says whether it is starred (`\newtheorem*{remark}{Remark}`, reply 29-70); another name is the kind of
+ * its line's word (#905). A name declared twice keeps its first line, as LaTeX refuses the second (amsthm's "already
+ * defined"): the main file's lines first, then those of each file it reads in. Read once in a run, the first time a block asks.
  */
 function declaredStatements() {
   if (_declared === undefined) {
@@ -938,7 +939,7 @@ function declaredStatements() {
     const { lines } = _source?.text != null ? theoremLines(_source.text, _source.files ?? []) : { lines: [] };
     for (const d of lines) {
       const kind = kindOfLine(d);
-      if (kind) _declared.set(d.env, { kind, starred: d.starred });
+      if (kind && !_declared.has(d.env)) _declared.set(d.env, { kind, starred: d.starred });
     }
   }
   return _declared;
@@ -979,7 +980,7 @@ export function pandocView(node, table = _table) {
       // A block of a name that is no statement's, which the source declares with a statement's word, is seen as that
       // statement, starred where its line is ("Selectors", `statement-words`; #905): `\newtheorem{thm}[prop]{Theorem}` gives
       // a block of class `thm`, seen as `Div.theorem`. A block of a statement's own name keeps it, whatever it prints, and is
-      // starred where its line is (`\newtheorem*{remark}{Remark}`, which Pandoc gives the tree of `remark`; reply 70).
+      // starred where its line is (`\newtheorem*{remark}{Remark}`, which Pandoc gives the tree of `remark`; reply 29-70).
       if (INTERCHANGE[table]?.['statement-words'] === true && classes.length === 1) {
         const declared = declaredStatements().get(c[0][1][0]) ?? declaredStatements().get(classes[0]);
         if (declared) {
@@ -1566,7 +1567,7 @@ export function rString(code) {
 let _ast = null; // per run: the tree read
 let _source = null; // per run: the source the tree was read from (`{ name, text, files }`), where it is given
 let _uses = new Set(); // per run: the packages and classes whose lines of the LaTeX macro file the tree was read with (#908)
-let _declared; // per run: the environments the source declares with a statement's word (declaredStatements), read once
+let _declared; // per run: the environments the source declares as statements, each with its kind and star (declaredStatements), read once
 /**
  * Per run: the rows each node said its lines for; and a cell's listing made inside the figure the cell's options frame
  * (`quarto-cell-fig`) → the rows the cell said. A cell's options are read once: its listing is not read as a labelled cell
@@ -4075,5 +4076,8 @@ export function convertPandoc(ast, opts = {}) {
     _givenLabels = null;
     _displayLabels = null;
     _unnamedChunks = null;
+    // The run's source and its declarations go with it: a view after the run (an export's tree) reads none of them.
+    _source = null;
+    _declared = undefined;
   }
 }

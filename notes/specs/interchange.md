@@ -882,11 +882,15 @@ table"); an environment declared in a package of the author's own (`\usepackage{
 which the importer does not read, is not seen so (#922). A block of a statement's own name is seen
 by its name, whatever it prints: a proof's title takes the place of its word (amsthm prints
 "*Of the claim.*"), and an author may print a word of another language under Enscribe's
-names. It is seen with `starred` where the source's `\newtheorem*` line declares that name
-(`\newtheorem*{remark}{Remark}`), as LaTeX numbers no such statement: Pandoc gives it the tree of
-an environment with no star (measured, Pandoc 3.10), so only its line says it, and the
-statement's rows read it as they read `\begin{remark*}` (reply 70; before, such a remark or a
-lemma came in numbered). Only Enscribe's English words are read (reply 29-67). So the rows that know a kind by
+names. Only Enscribe's English words are read (reply 29-67). Such a block is seen with
+`starred` where the source's `\newtheorem*` line declares its name (`\newtheorem*{remark}{Remark}`),
+as LaTeX numbers no such statement: Pandoc gives it the tree of an environment with no star
+(measured, Pandoc 3.10), so only its line says it, and the statement's rows read it as they
+read `\begin{remark*}` (reply 29-70). A name declared twice keeps its first line, as LaTeX
+refuses the second: the main file's lines first, then those of each file it reads in. A
+statement declared otherwise than by `\newtheorem` (Springer's `\spnewtheorem*`, thmtools'
+`\declaretheorem[numbered=no]`, ntheorem's `nonumberplain` style) is not read so, and keeps
+the number Pandoc prints. So the rows that know a kind by
 its environment's name stay, and the word is a second way to see a kind, not the only one.
 An entry of the document's metadata is a node named `Meta` whose attribute `key` is
 the entry's key (`Meta[key=title]`), and whose value, where it is one word or one
@@ -2611,7 +2615,8 @@ entry of Pandoc's log (below).
   LaTeX never numbers, and Pandoc gives it no label of its own (a `\label` inside it is a
   point in its text), so the rule leaves it unnumbered. Pandoc prints
   a number for an author's `\newtheorem*{remark}` too, and gives the same tree as for
-  `\newtheorem{remark}` (measured), so such a remark comes back numbered.
+  `\newtheorem{remark}` (measured), so its line says which: the view sees such a block
+  starred ("Selectors"), and it comes in unnumbered.
   Enscribe counts theorems, lemmas, corollaries and propositions in one series, and
   definitions, examples and remarks each in a series of its own, through the whole document
   (the engine's counters). An author's `\newtheorem` lines say how LaTeX counts them:
@@ -2631,7 +2636,8 @@ entry of Pandoc's log (below).
   the counters is #528.
   A starred environment (`theorem*`) is one LaTeX does not number; the export writes one
   for a statement the page does not number (a `remark`, by default). Its block is seen as
-  its element's class with `starred` ("Selectors"), and its row, a case of its element's
+  its element's class with `starred` ("Selectors"), as is the block of an environment of
+  a statement's own name that a `\newtheorem*` line declares; and its row, a case of its element's
   own (`Div.remark`, starred), adds `numbered=false` to the element that row makes. The
   starred rows and `latex-remark-numbered` are decided together ("Cases decided
   together"), by the block's class and its star: at most one holds for a block, and rows
