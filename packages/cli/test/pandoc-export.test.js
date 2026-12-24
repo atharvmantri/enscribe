@@ -422,7 +422,7 @@ function stepTwoA() {
     assert.deepEqual(nodesNamed(tree, 'Table'), []);
     assert.ok(textOf(tree.blocks).includes('Lost rows'), 'the caption');
     // The render's one read says it once, at the table's line; the export says nothing beside it (#862).
-    assert.deepEqual(said, ['7: Table: Enscribe cannot find the file gone.csv.'], JSON.stringify(said));
+    assert.deepEqual(said, ['7: Table: could not load gone.csv: file not found.'], JSON.stringify(said));
   });
   check('a table the render does not number, with a caption, is said; a table in HTML is HTML\'s, and LaTeX\'s table leaves it out and says so', () => {
     const { reports } = inFolder(ARTICLE('<table csv caption="Prices">\na,b\n</table>'));

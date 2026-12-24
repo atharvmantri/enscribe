@@ -35,6 +35,7 @@ import { run as runNoteHomelessHome } from './note-homeless-home.test.js';
 import { run as runLibraryLoad } from './plugins/library-load.test.js';
 import { run as runCitationJsInPart } from './citation-js-in-part.test.js';
 import { run as runReadFailure } from './read-failure.test.js';
+import { run as runFileNotFound } from './file-not-found.test.js';
 import { run as runAssetLoad } from './plugins/asset-load.test.js';
 import { run as runAssetWarnings } from './plugins/asset-warnings.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
@@ -211,6 +212,7 @@ const suites = [
   ['plugins/library-load',         runLibraryLoad],
   ['citation-js-in-part',          runCitationJsInPart],
   ['read-failure',                 runReadFailure],
+  ['file-not-found',               runFileNotFound],     // #919: a file that is not there, from the disk as from the web
   ['plugins/asset-load',           runAssetLoad],
   ['plugins/asset-warnings',       runAssetWarnings],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517

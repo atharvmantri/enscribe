@@ -254,7 +254,7 @@ export function run_tests() {
   check('included files: a file that is not there leaves its line, said in <include>\'s words, and the rest imports', true, () => {
     const { tree, out } = said('missing.qmd');
     assert.ok(words(tree).includes('Before.') && words(tree).includes('After.'), 'the rest imports');
-    assert.ok(out.some((m) => /^include: could not load `_gone\.qmd`: no such file/.test(m)), `the missing file is said: ${out.join(' | ')}`);
+    assert.ok(out.some((m) => /^include: could not load `_gone\.qmd`: file not found/.test(m)), `the missing file is said: ${out.join(' | ')}`);
     assert.ok(out.some((m) => /^include: could not load `sub`: it is a folder/.test(m)), `a folder is said as one: ${out.join(' | ')}`);
   });
   check('included files: a picture keeps its path as written', true, () => {
@@ -326,7 +326,7 @@ export function run_tests() {
       'child: the lines that open `other.Rmd`, from its first `---` line to the next, are not pasted, as knitr leaves them out.',
       'child: the chunk that reads `one.Rmd` holds code, which knitr does not run; it is not kept.',
       'child: the chunk names its child document by R code, `parts`, which is not run; the chunk is kept as typed.',
-      'child: could not load `gone.Rmd`: no such file; the chunk is kept as typed.',
+      'child: could not load `gone.Rmd`: file not found; the chunk is kept as typed.',
       'This document is pasted together from several files, as knitr pastes them (`main.Rmd`, `sub/part.Rmd`, `sub/grand.Rmd`, `other.Rmd`, `sub/last.Rmd`, `one.Rmd`, `two.Rmd`); the split into files is not kept.',
     ], `a line for each chunk not read, but those whose eval is false, and one for the files: ${JSON.stringify(out)}`);
   });

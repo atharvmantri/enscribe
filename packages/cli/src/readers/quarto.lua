@@ -20,8 +20,11 @@
 -- table", "bookdown's own forms"; #700): a theorem chunk is written as its block before the pre-pass, and on
 -- Pandoc's tree a theorem block takes the label bookdown names it by, a table its caption's label, a text
 -- reference its text, and an `(APPENDIX)` heading is read as LaTeX's `\appendix`.
+-- A document of a Quarto project takes the project's metadata: as soon as the document is read, what the project's files
+-- give it and its own metadata are merged, as Quarto merges them (interchange.md, "A project's metadata"; #906).
 -- It runs inside the one call to Pandoc (packages/cli/src/pandoc-import.js), in the source's folder and
--- under its limits; it reads the files it pastes, and writes only the entries, into the file the call names.
+-- under its limits; it reads the files it pastes and the project's metadata the call names, and writes only the
+-- entries, into the file the call names.
 
 -- The extensions of Pandoc's Markdown, so the reader is named with them (`quarto.lua-smart`).
 Extensions = pandoc.format.extensions 'markdown'
@@ -93,7 +96,8 @@ end
 -- A file's text as Pandoc reads its own input (a byte-order mark dropped, a Windows line ending read as a
 -- line ending), or nil and why it cannot be.
 local function read_file(path)
-  local function why(err) return tostring(err):find('No such file', 1, true) and 'no such file'
+  -- A file that is not there is said in Enscribe's one wording, `file not found` (principles.md; #919).
+  local function why(err) return tostring(err):find('No such file', 1, true) and 'file not found'
     or tostring(err):find('Is a directory', 1, true) and 'it is a folder' or 'it cannot be read' end
   local f, err = io.open(path, 'rb')
   if not f then return nil, why(err) end
@@ -1001,6 +1005,55 @@ local function bookdown_tree(doc)
   return doc
 end
 
+-- A Quarto project's metadata (interchange.md, "A project's metadata"; #906). The call names a file
+-- (`ENSCRIBE_QUARTO_PROJECT`; empty for a document of no project), which the importer wrote: a JSON list of what each of
+-- the project's files gives the document, in Quarto's order, each its file and its metadata as front matter alone. Each
+-- is read as the document's own front matter is, and they are merged, then the document's own metadata into them, as
+-- Quarto merges them (`mergeConfigs`, `mergeArrayCustomizer`, Quarto 1.11.9): a map key by key; a list with none beside
+-- it (false, or an empty text: YAML's null is the text "") stays the list; a list with any other value is the two joined,
+-- a single value as a list of one, without repeats, the first of two equal items kept; any other value the later one.
+-- This is the one place of that rule. Two items are equal where Pandoc writes them the same (`pandoc.json.encode`, which
+-- writes a map's keys in order): so, unlike Quarto, which compares the YAML, two maps whose keys differ only in order
+-- are one item, as are `*a*` and `_a_`, and a 0 is a text, not none. Pandoc gives a list as a `List` and a map as a
+-- table (measured, Pandoc 3.10).
+local function same(a, b) return pandoc.json.encode(a) == pandoc.json.encode(b) end
+local function is_none(v) return v == false or v == '' or (pandoc.utils.type(v) == 'Inlines' and #v == 0) end
+local merged
+local function merged_map(a, b)
+  local out = {}
+  for k, v in pairs(a) do out[k] = v end
+  for k, v in pairs(b) do
+    if a[k] ~= nil then out[k] = merged(a[k], v) else out[k] = v end
+  end
+  return out
+end
+merged = function(a, b)
+  if pandoc.utils.type(a) == 'table' and pandoc.utils.type(b) == 'table' then return merged_map(a, b) end
+  local la, lb = pandoc.utils.type(a) == 'List', pandoc.utils.type(b) == 'List'
+  if not (la or lb) then return b end
+  if is_none(a) then return b end
+  if is_none(b) then return a end
+  local out = pandoc.List{}
+  for _, x in ipairs(pandoc.List{}:extend(la and a or { a }):extend(lb and b or { b })) do
+    if not out:find_if(function(y) return same(x, y) end) then out:insert(x) end
+  end
+  return out
+end
+
+local function with_project(doc, opts)
+  local file = os.getenv('ENSCRIBE_QUARTO_PROJECT') or ''
+  if file == '' then return doc end
+  local f = assert(io.open(file, 'r'))
+  local layers = pandoc.json.decode(f:read('a'), false)
+  f:close()
+  local meta = {}
+  for _, layer in ipairs(layers) do
+    meta = merged_map(meta, read_sources({ { name = layer.file, text = layer.text } }, opts).meta)
+  end
+  doc.meta = merged_map(meta, doc.meta)
+  return doc
+end
+
 function Reader(inputs, opts)
   local pasted = paste_includes(inputs)
   -- What bookdown does before Pandoc, in an .Rmd ("The R Markdown table"; #700); a .qmd keeps its forms as typed.
@@ -1008,7 +1061,7 @@ function Reader(inputs, opts)
   if knitr then for _, source in ipairs(pasted) do source.text = bookdown_text(source.text) end end
   local written = {} -- the passages written in the text, by their condition: where each stands, in order
   for _, source in ipairs(pasted) do passages_written(source.text, source.origins, written) end
-  local doc = read_sources(pasted, opts)
+  local doc = with_project(read_sources(pasted, opts), opts)
   if knitr then doc = bookdown_tree(doc) end
   -- The options Pandoc gave this reader for the file, handed on in the tree's metadata: the import takes them out at
   -- once, and its second call reads the Markdown written in an attribute with them, so a caption is read as the body was
