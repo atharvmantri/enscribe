@@ -753,8 +753,14 @@ or not the book shows its headings' numbers (`number-sections` off with
 `counter-reset-scope=chapter`, or `number-depth=0`): the elements carry the
 number the heading would show. A document with no `<book>` around its parts
 (an article, a chapter's file alone) gives its elements no chapter number.
-The kinds that count through the book (`SCOPED_COUNTER_TYPES` leaves out the
-box, the minipage, the remark and the proof) carry the chapter's number too.
+Every counted kind counts this way: a figure, a table, an equation, every
+statement (a theorem and the kinds that share its count, a definition, an
+example, a remark, a proof), a box and a minipage. Where a count starts again
+is one setting, `counter-reset-scope` (`none`, `chapter`, `section`), the
+same for every kind; an author who wants one count through the whole book
+writes `counter-reset-scope=none` (#560; Ariel, 2026-12-24: "Everything the
+same. For the default numbering scheme. If an author wants a global
+numbering scheme, that should be a thing they can request.").
 
 **Section numbering (`numberSections`, #57).** Optional, gated by
 `<config number-sections>` (its default: `toc-and-numbering.md`, "Defaults"). It
