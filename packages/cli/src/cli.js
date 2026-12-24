@@ -16,7 +16,7 @@
 // filesystem-bound CLI surface.
 
 import { readFileSync, writeFileSync, existsSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
-import { dirname, resolve, join, basename, extname, isAbsolute, relative } from 'node:path';
+import { dirname, resolve, join, basename, extname, isAbsolute, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, readNamedFile, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
@@ -31,7 +31,7 @@ import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
 import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
 import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
-import { pdfOfShown, pdfSayings, makePdfPicture, pdfLines } from './pdf-pictures.js';
+import { pdfSayings, makePdfPicture, pdfLines } from './pdf-pictures.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical, nameOfNode } from './serialize-canonical.js';
@@ -995,6 +995,8 @@ export function siteAddress(given) {
  */
 function oneFileCopies(opts, { references, sourceOf, look }, pages) {
   const copies = new Map();
+  // What the copies say of their pictures in PDF is said once, with the site's own (#907): the build reads it from here.
+  copies.pdfSaid = pdfSayings();
   if (!opts.oneFile?.length) return copies;
   if (!opts.siteUrl) throw new CliError('--one-file needs --site-url: the copy leads to the published site, so the build must know where it is');
   for (const slug of opts.oneFile) {
@@ -1006,7 +1008,7 @@ function oneFileCopies(opts, { references, sourceOf, look }, pages) {
     if (pages.has(path)) throw new CliError(`--one-file ${slug}: the site has a page at ${path} already`);
     const res = buildSingleFile({
       master: source, delivery: 'inlined', site: { slug, base: opts.siteUrl, references, ...look },
-      warn: (m) => console.warn(`enscribe build (website): ${m}`),
+      warn: (m) => console.warn(`enscribe build (website): ${m}`), pdfSaid: copies.pdfSaid,
     });
     copies.set(path, res);
   }
@@ -1275,10 +1277,12 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
   const leavesFolder = (name) => { const to = relative(sourceDir, resolve(sourceDir, name)); return isAbsolute(to) || to === '..' || to.startsWith('../'); };
   const shown = [];
   const linked = [];
+  const pdfs = new Map();
   for (const html of pages) {
     const names = pageFileNames(html);
     for (const name of names.shown) if (!shown.includes(name)) shown.push(name);
     for (const name of names.linked) if (!linked.includes(name)) linked.push(name);
+    for (const [name, pdf] of names.pdfs) pdfs.set(name, pdf);
   }
   const copied = [];
   const made = [];
@@ -1286,19 +1290,14 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
   const say = (m) => { if (!opts.quiet) console.warn(m); };
   for (const written of shown) {
     const name = fileOf(written);
-    // A picture in PDF (#907, "A picture in PDF"): its SVG is made beside the page, in another folder or the document's
-    // own, which is this build's output; the PDF is not copied.
-    const pdf = pdfOfShown(name);
-    if (pdf !== null) {
-      if (!isFileOn(resolve(sourceDir, pdf))) { if (saysMissing) say(notThere(master, pdf)); continue; }
-      if (leavesFolder(pdf)) { say(`${master} names ${pdf}, which is outside its folder: its picture is not made beside the page`); continue; }
-      if (makePdfPicture(resolve(sourceDir, pdf), join(outDir, name), pdf, said)) made.push(name);
-      continue;
-    }
-    const from = resolve(sourceDir, name);
-    if (!isFileOn(from)) { if (saysMissing) say(notThere(master, name)); continue; }
-    if (!elsewhere) continue;
-    if (leavesFolder(name)) { say(`${master} names ${name}, which is outside its folder: it is not copied beside the page`); continue; }
+    // A picture in PDF (#907, "A picture in PDF"): the page shows the SVG of the PDF, made beside the page, in another
+    // folder or the document's own, which is this build's output. The PDF is the file the checks read.
+    const pdf = pdfs.has(written) ? fileOf(pdfs.get(written)) : null;
+    const from = resolve(sourceDir, pdf ?? name);
+    if (!isFileOn(from)) { if (saysMissing) say(notThere(master, pdf ?? name)); continue; }
+    if (!elsewhere && pdf === null) continue;
+    if (leavesFolder(pdf ?? name)) { say(`${master} names ${pdf ?? name}, which is outside its folder: ${pdf ? 'its picture is not made' : 'it is not copied'} beside the page`); continue; }
+    if (pdf !== null) { if (makePdfPicture(from, join(outDir, name), pdf, said)) made.push(name); continue; }
     mkdirGuarded(dirname(join(outDir, name)));
     copyFileGuarded(from, join(outDir, name));
     copied.push(name);
@@ -1318,6 +1317,17 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
   }
   if (made.length && !opts.quiet) out.write(`Made beside it the SVG the page shows of each picture in PDF: ${made.join(', ')}.\n`);
   for (const line of pdfLines(said)) say(line);
+}
+
+/**
+ * A page written to standard output, or as a fragment, takes no files with it, so the SVG it shows of each picture in PDF
+ * is made nowhere (#907, "A picture in PDF"): said once, naming each PDF.
+ */
+function sayPdfNotMade(pages, opts) {
+  const pdfs = [...new Set(pages.flatMap((html) => [...pageFileNames(html).pdfs.values()]))];
+  if (!pdfs.length || opts.quiet) return;
+  console.warn(`the page shows ${pdfs.length === 1 ? 'a picture' : 'pictures'} in PDF by the SVG a build makes beside a page written to a file, `
+    + `and ${opts.fragment ? 'a fragment' : 'a page written to standard output'} has none: ${pdfs.join(', ')}. Write the page to a file with -o to show ${pdfs.length === 1 ? 'it' : 'them'}`);
 }
 
 /** Whether a single page went to a plain file with `-o` (not stdout; not `-o /dev/stdout`, which is a
@@ -1400,6 +1410,7 @@ export function run(argv, io = {}) {
         const written = (html) => {
           emit(html, opts, out);
           if (writtenToFile(opts)) placeShownFiles([html], opts, dirname(resolve(opts.output)), out);
+          else sayPdfNotMade([html], opts);
           diag.summary();
           return 0;
         };
@@ -1471,6 +1482,7 @@ export function run(argv, io = {}) {
             writeFileGuarded(at, text);
           }
           if (writtenToFile(opts)) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
+          else sayPdfNotMade([result.html], opts);
           diag.summary();
           return 0;
         }
@@ -1490,12 +1502,13 @@ export function run(argv, io = {}) {
           // A page carries its stylesheet inside it and runs no engine: only a site whose pages can be edited holds
           // the engine and the editor (#719, #726).
           if (result.editable) copyShellAssets(opts.output, Object.values(EDITOR_FILES));
-          const said = pdfSayings();
+          const said = result.copies?.pdfSaid ?? pdfSayings();
           for (const a of result.assets) {
             const dest = join(opts.output, a.to);
             mkdirGuarded(dirname(dest));
             // A picture in PDF: its SVG is made, in place of a copy (#907).
-            if (a.pdf) makePdfPicture(a.from, dest, a.pdf, said);
+            // Said by its path in the site's folder, so that two pages' files of one name stay two.
+            if (a.pdf) makePdfPicture(a.from, dest, relative(dirname(resolve(opts.input)), a.from).split(sep).join('/'), said);
             else copyFileGuarded(a.from, dest);
           }
           if (!opts.quiet) for (const line of pdfLines(said)) console.warn(`enscribe build (website): ${line}`);
@@ -1572,6 +1585,7 @@ export function run(argv, io = {}) {
         const page = doImportJats(opts, diag);
         emit(page, opts, out);
         if (!opts.emd && writtenToFile(opts)) placeShownFiles([page], opts, dirname(resolve(opts.output)), out);   // #756
+        else if (!opts.emd) sayPdfNotMade([page], opts);
         diag.summary();
         return 0;
       }
@@ -1597,6 +1611,7 @@ export function run(argv, io = {}) {
         // output itself is on standard output.
         sayPictures(made.pictures, opts, made.toFile ? out : err);
         if (!opts.emd && writtenToFile(opts)) placeShownFiles([made.text], opts, dirname(resolve(opts.output)), out, { saysMissing: false });   // #756
+        else if (!opts.emd) sayPdfNotMade([made.text], opts);
         diag.summary();
         return 0;
       }

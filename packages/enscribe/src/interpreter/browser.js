@@ -1552,8 +1552,8 @@ function showFiles(region, { pageSrcDir = null, files = null, site = null } = {}
 /**
  * A picture in PDF whose SVG no build has made (#907; delivery-modes.md, "A picture in PDF"): the engine in a browser
  * cannot make one, so where the page cannot load it, the mark of a picture that is not shown takes its place: the
- * picture's words, then what to do, in a box the stylesheet draws. A one-file page carries its SVGs, and a live folder
- * holds them: there every one loads.
+ * picture's words, then what makes it shown, in a box the stylesheet draws. A one-file page carries the SVGs its build
+ * made, and a live folder holds them: there each loads. The same words serve where a build ran without pdftocairo.
  */
 function markUnbuiltPdfPictures(region) {
   for (const img of region.querySelectorAll('img[data-enscribe-pdf]')) {
@@ -1563,7 +1563,7 @@ function markUnbuiltPdfPictures(region) {
       box.setAttribute('role', 'img');
       const words = img.getAttribute('alt') || img.getAttribute('data-enscribe-pdf');
       box.setAttribute('aria-label', words);
-      box.textContent = `${words} — A picture in PDF: build the page to show it.`;
+      box.textContent = `${words} — A picture in PDF: the page shows it once a build has made its SVG, with Poppler's pdftocairo.`;
       img.replaceWith(box);
     };
     if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) mark();

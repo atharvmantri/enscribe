@@ -24,8 +24,16 @@ import { convertChildren } from '../lib/ast-helpers.js';
 import { plainWords } from '../lib/plain-words.js';
 import { extractFrameableChildren, renderFrameable, frameableBorderLook, readFrameableBorder } from '../lib/frameable.js';
 
-/** A picture's file in PDF (#907): a name ending `.pdf`, in any case, that is no URL, no `data:` address and no `@id`. */
-export const isPdfFile = (src) => typeof src === 'string' && /\.pdf$/i.test(src) && !/^(?:[a-z][a-z0-9+.-]*:|@)/i.test(src);
+/**
+ * A picture's file in PDF (#907): its name, a `#…` or `?…` tail left out, ends `.pdf`, in any case; null for any other
+ * `src`. A name that names no file is none: a URL (any scheme, `//host/…` included), a path from the root, an `@id`, an
+ * `#anchor` or a `?query`, as the list of the files a page shows reads them (`pageFileNames`' NOT_A_FILE, in the CLI).
+ */
+export const pdfFileOf = (src) => {
+  if (typeof src !== 'string' || /^(?:[a-z][a-z0-9+.-]*:|\/|@|#|\?)/i.test(src)) return null;
+  const name = src.replace(/[?#].*$/, '');
+  return /\.pdf$/i.test(name) ? name : null;
+};
 
 /**
  * Figure handler. Called by the interpret-plugin dispatcher when the
@@ -79,11 +87,12 @@ export function figureHandler(state, node, vocab) {
     // #907 (delivery-modes.md, "A picture in PDF"; ruled 2026-12-23): no browser shows a picture in PDF, so one is shown from
     // the SVG a build makes of it, named for it, and the PDF's name stands beside it. The one exception to the verbatim
     // `src` above: every surface then finds that file on the list of the files the page shows, and none rewrites the page.
-    const pdf = isPdfFile(src);
+    // A tail (`#page=2`) is not kept: the SVG is of the first page.
+    const pdf = pdfFileOf(src);
     bodyHast.push({
       type: 'element',
       tagName: 'img',
-      properties: { src: pdf ? `${src}.svg` : src, alt: altText, ...(pdf && { dataEnscribePdf: src }), ...(width && { style: `--enscribe-picture-width: ${width}` }) },
+      properties: { src: pdf ? `${pdf}.svg` : src, alt: altText, ...(pdf && { dataEnscribePdf: pdf }), ...(width && { style: `--enscribe-picture-width: ${width}` }) },
       children: [],
     });
   }

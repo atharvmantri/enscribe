@@ -16,10 +16,11 @@ import { run } from '../src/cli.js';
 import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
 
 const failures = [];
-const skipped = [];
 const hasPdftocairo = spawnSync('pdftocairo', ['-v'], { encoding: 'utf8' }).error === undefined;
+// A case that needs Poppler fails where there is none, as the JATS checks fail with no xmllint: a check that cannot run is
+// no pass (CI installs poppler-utils).
 const check = (name, fn, needsPoppler = true) => {
-  if (needsPoppler && !hasPdftocairo) { skipped.push(name); return; }
+  if (needsPoppler && !hasPdftocairo) { failures.push(name); console.log(`  FAILED: ${name}\n    pdftocairo is not found: install Poppler (poppler-utils)`); return; }
   try { fn(); console.log(`  ${name}`); } catch (err) { failures.push(name); console.log(`  FAILED: ${name}\n    ${String(err.message).split('\n').join('\n    ')}`); }
 };
 
@@ -159,12 +160,99 @@ export async function run_tests() {
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
 
+  // The review of pdf-pictures: what names a file in PDF, as the list reads it; an author's own `*.pdf.svg`; an unreadable
+  // and a missing PDF; a page to standard output; a website's old SVG, a linked PDF, two files of one name, a PDF outside it.
+  check('what names a picture in PDF is what the list reads as a file; a tail is left out, the case does not count', () => {
+    const root = folderOf({ 'paper.emd': ['//cdn.example.org/x.pdf', '/abs/x.pdf', 'figs/A.PDF', 'contour.pdf#page=2'].map((src, i) => `<fig src="${src}" alt="p${i}" />`).join('\n\n') });
+    try {
+      const r = invoke(['render', join(root, 'paper.emd'), '--fragment']);
+      assert.equal(r.code, 0, r.err);
+      const srcs = [...r.out.matchAll(/<img src="([^"]+)"[^>]*>/g)].map((m) => [m[1], /data-enscribe-pdf="([^"]+)"/.exec(m[0])?.[1] ?? null]);
+      assert.deepEqual(srcs, [['//cdn.example.org/x.pdf', null], ['/abs/x.pdf', null], ['figs/A.PDF.svg', 'figs/A.PDF'], ['contour.pdf.svg', 'contour.pdf']]);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  }, false);
+
+  check('an author\'s own SVG named like a made one, with no PDF beside it, is the author\'s file', () => {
+    const root = folderOf({ 'in/paper.emd': '<fig src=plot.pdf.svg | Mine.>\n', 'in/plot.pdf.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>' });
+    try {
+      mkdirSync(join(root, 'out'));
+      const r = invoke(['render', join(root, 'in/paper.emd'), '-o', join(root, 'out/paper.html')]);
+      assert.equal(r.code, 0, r.err);
+      assert.equal(readFileSync(join(root, 'out/plot.pdf.svg'), 'utf8'), '<svg xmlns="http://www.w3.org/2000/svg"/>', 'copied as it is');
+      assert.deepEqual(r.warned, [], 'nothing said');
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
+  check('a PDF that cannot be read is said with Poppler\'s last line, and the build goes on; a missing PDF is said by its name', () => {
+    const root = folderOf({ 'in/paper.emd': `${PAPER}\n<fig src=gone.pdf | Gone.>\n`, 'in/contour.pdf': 'not a PDF at all' });
+    try {
+      mkdirSync(join(root, 'out'));
+      const r = invoke(['render', join(root, 'in/paper.emd'), '-o', join(root, 'out/paper.html')]);
+      assert.equal(r.code, 0, r.err);
+      const unread = r.warned.filter((m) => /contour\.pdf could not be read as a PDF/.test(m));
+      assert.equal(unread.length, 1, `said once: ${JSON.stringify(r.warned)}`);
+      assert.ok(!/May not be a PDF/.test(unread[0]), `the reason is Poppler's last line, not its warning: ${unread[0]}`);
+      assert.ok(r.warned.some((m) => /names gone\.pdf, which is not there/.test(m)), `the missing PDF, by its name: ${JSON.stringify(r.warned)}`);
+      assert.deepEqual(listing(join(root, 'out')), ['paper.html'], 'no SVG of either');
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
+  check('a page written to standard output says once that it has no SVG of its pictures in PDF', () => {
+    const root = folderOf({ 'paper.emd': `${PAPER}\n<fig src=other.pdf | Other.>\n`, 'contour.pdf': pdfOf(), 'other.pdf': pdfOf() });
+    try {
+      const r = invoke(['render', join(root, 'paper.emd')]);
+      assert.equal(r.code, 0, r.err);
+      const said = r.warned.filter((m) => /in PDF/.test(m));
+      assert.equal(said.length, 1, `said once: ${JSON.stringify(r.warned)}`);
+      assert.ok(/contour\.pdf, other\.pdf/.test(said[0]) && /-o/.test(said[0]), said[0]);
+      assert.deepEqual(listing(root), ['contour.pdf', 'other.pdf', 'paper.emd'], 'nothing made');
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  }, false);
+
+  check('a website: an old SVG in a page\'s folder is made again; two pages\' files of one name are said apart; a PDF outside the site is not made', () => {
+    const page = (pdfs) => `<section | A page>\n\n${pdfs.map((p) => `<fig src=${p} | A picture.>`).join('\n\n')}\n`;
+    const root = folderOf({
+      'site/site.emd': '<meta type=website>\n<title | Tiny Site>\n</meta>\n\n<nav>\n<item src="a/a.emd" | A>\n<item src="b/b.emd" | B>\n</nav>\n',
+      'site/a/a.emd': page(['contour.pdf', '../../shared/far.pdf']), 'site/a/contour.pdf': pdfOf(3), 'site/a/contour.pdf.svg': 'an old SVG',
+      'site/b/b.emd': page(['contour.pdf']), 'site/b/contour.pdf': pdfOf(2), 'shared/far.pdf': pdfOf(),
+    });
+    try {
+      const before = listing(join(root, 'shared'));
+      const r = invoke(['build', join(root, 'site/site.emd'), '-o', join(root, 'out')]);
+      assert.equal(r.code, 0, r.err);
+      const svgs = listing(join(root, 'out')).filter((f) => f.endsWith('contour.pdf.svg'));
+      assert.equal(svgs.length, 2, `one for each page: ${listing(join(root, 'out')).join(', ')}`);
+      for (const f of svgs) assert.ok(isSvgOfTheBox(readFileSync(join(root, 'out', f), 'utf8')), `made again, not the old one: ${f}`);
+      const pages = r.warned.filter((m) => /pages: the page shows its first/.test(m));
+      assert.equal(pages.length, 2, `each page's file, by its path: ${JSON.stringify(pages)}`);
+      assert.ok(pages.some((m) => /a\/contour\.pdf has 3 pages/.test(m)) && pages.some((m) => /b\/contour\.pdf has 2 pages/.test(m)), JSON.stringify(pages));
+      assert.deepEqual(listing(join(root, 'shared')), before, 'nothing written outside the site\'s output');
+      assert.ok(r.warned.some((m) => /far\.pdf/.test(m) && /outside/.test(m)), `the PDF outside the site is said: ${JSON.stringify(r.warned)}`);
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
+  check('a live website makes the SVG of the pictures a page shows, not of a PDF it links to', () => {
+    const root = folderOf({
+      'site/site.emd': '<meta type=website>\n<title | Tiny Site>\n</meta>\n\n<nav>\n<item src="a/a.emd" | A>\n</nav>\n',
+      'site/a/a.emd': `<section | A page>\n\n${PAPER}\n<a href=slides.pdf | the slides>\n`, 'site/a/contour.pdf': pdfOf(), 'site/a/slides.pdf': pdfOf(20),
+    });
+    try {
+      const r = invoke(['build', join(root, 'site/site.emd'), '--live', '-o', join(root, 'live')]);
+      assert.equal(r.code, 0, r.err);
+      const made = listing(join(root, 'live')).filter((f) => f.endsWith('.pdf.svg'));
+      assert.deepEqual(made.map((f) => f.split('/').pop()), ['contour.pdf.svg'], `the picture's SVG only: ${made.join(', ')}`);
+      assert.ok(isSvgOfTheBox(readFileSync(join(root, 'live', made[0]), 'utf8')));
+      assert.deepEqual(r.warned.filter((m) => /slides/.test(m)), [], 'nothing said of the linked PDF');
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  });
+
   // Tier 2, in a real browser: a live page whose SVG no build has made (an author added the picture in the editor since)
   // shows the mark of a picture that is not shown; a live folder's own SVG loads.
   const driver = await detectDriver();
   const chromium = findChromium();
-  if (!hasPdftocairo || !driver || (/-core$/.test(driver.name) && !chromium)) {
-    console.log('  SKIPPED (no pdftocairo, or no headless browser): a live page shows the SVG a build made, and the mark where none did');
+  if (!hasPdftocairo) { failures.push('Tier 2: the live page'); console.log('  FAILED: Tier 2: the live page\n    pdftocairo is not found: install Poppler (poppler-utils)'); }
+  else if (!driver || (/-core$/.test(driver.name) && !chromium)) {
+    console.log('  SKIP: a live page shows the SVG a build made, and the mark where none did (Tier 2: no headless browser)');
   } else {
     const root = folderOf({ 'in/paper.emd': `${PAPER}\n<fig src=added.pdf alt="Added since" | Added since the build.>\n`, 'in/contour.pdf': pdfOf(), 'in/added.pdf': pdfOf() });
     const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.emd': 'text/plain' };
@@ -195,7 +283,7 @@ export async function run_tests() {
         }
         assert.ok(seen?.done, `the page was drawn, with its two pictures: ${JSON.stringify(seen)}`);
         assert.equal(seen.loaded, true, 'the SVG the build made is shown');
-        assert.equal(seen.mark, 'Added since — A picture in PDF: build the page to show it.', 'the mark: the picture\'s words, and what to do');
+        assert.equal(seen.mark, 'Added since — A picture in PDF: the page shows it once a build has made its SVG, with Poppler\'s pdftocairo.', 'the mark: the picture\'s words, and what makes it shown');
         assert.equal(seen.label, 'Added since', 'and its words for a screen reader');
         console.log('  a live page shows the SVG a build made, and the mark where none did (Tier 2)');
       } finally { await browser.close(); }
@@ -203,7 +291,6 @@ export async function run_tests() {
     finally { server.close(); rmSync(root, { recursive: true, force: true }); }
   }
 
-  for (const name of skipped) console.log(`  SKIPPED (no pdftocairo): ${name}`);
   if (failures.length) throw new assert.AssertionError({ message: `pdf-pictures: ${failures.length} case(s) failed` });
   console.log('PASS: pdf-pictures — a picture in PDF is shown from the SVG a build makes of it, on every surface that builds a page');
 }

@@ -188,8 +188,9 @@ shorthand_examples:
       because the HTML rendering surface is the HTML5 native element
       while the enscribe canonical name follows JATS's shorter <fig>.
       A picture in PDF, such as src=contour.pdf, is shown from the SVG
-      a build makes of its first page, contour.pdf.svg, since no browser
-      shows a PDF; the build needs Poppler's pdftocairo for it.
+      a build makes of its first page, contour.pdf.svg, since a browser
+      does not show a PDF as a picture; the build needs Poppler's
+      pdftocairo for it.
   - source: '<figure #fig:elephant src=elephant.jpg | An adult African elephant.>'
     ehtml: '<figure id="fig:elephant"><img alt="An adult African elephant." src="elephant.jpg"><figcaption><figure-label>Figure 1.</figure-label> An adult African elephant.</figcaption></figure>'
     notes: |

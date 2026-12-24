@@ -162,8 +162,8 @@ and the date. The commit log is the record of every change.
   not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
 - A figure whose picture is a PDF (`<fig src=contour.pdf>`) shows that picture on the page: a build makes an SVG of the
   PDF's first page beside the page, `contour.pdf.svg`, with Poppler's `pdftocairo`, and a one-file page carries it.
-  Before, the page named the PDF, which no browser shows, and nothing said why. The document and its exports keep the
-  PDF. A live page whose SVG no build has made shows the picture's words and says to build the page.
+  Before, the page named the PDF, which a browser does not show as a picture, and nothing said why. The document and its
+  exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
 
