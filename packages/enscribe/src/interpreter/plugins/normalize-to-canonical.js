@@ -1328,14 +1328,15 @@ const NORMALIZATIONS = [
 
   // ─── Group A1.8: display math's environment word in canonical form (#543) ───
   //
-  // A display names its LaTeX environment as its leading word (`<$$ align | … $$>`). What
+  // A display names its LaTeX environment as its leading word, on the named tag (`<math align>`; a math sign takes no
+  // word, #482). What
   // each word means is stated once, in core/math-environments.js; here the word is put in
   // the one form every reader then sees (format-words.md, "The math environments"):
   //   - a starred word whose LaTeX form numbers is the word with -numbered (`align*` →
   //     `align -numbered`). With +numbered (or numbered=true) also written, a warning, and
   //     the flag decides. A mathtools star (`matrix*`) is not read: it stays a word, and the
   //     validation below warns about it;
-  //   - the default, `equation`, written out, is dropped, so `<$$ equation | … $$>` and
+  //   - the default, `equation`, written out, is dropped, so `<math equation>` … `</math>` and
   //     `<$$ … $$>` are one node — only when it is the one positional, so that no other
   //     word moves into its place.
   // Reached after the sigil/alias rules re-dispatch (`$$` and `math` → `display-math`).

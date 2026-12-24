@@ -312,29 +312,15 @@ HashSigilBodyItem3
 // ─── Dollar sigil tags ─────────────────────────────────────────────────────
 // Opaque content — no escape processing.
 
+// A math sign takes no settings (#482, ruled 2026-12-24): its whole body is the formula, a bar included. A label, a
+// class, a flag or an environment word is written on the named tag (<display-math #eq:x>, <math align>).
 SigilTagDollar2
-  = "<" "$$" attrs:Attributes "|" at:Here content:$SigilBodyDollar2 "$$>" {
-      const node = makeNode("$$", { isOpaqueContent: true })
-      Object.assign(node, attrs)
-      node.content = content
-      node.contentAt = at
-      node.constructs = tagConstructs(location(), { sign: "<$$", attrs, at, close: "$$>" })
-      return node
-    }
-  / "<" "$$" at:Here content:$SigilBodyDollar2 "$$>" {
+  = "<" "$$" at:Here content:$SigilBodyDollar2 "$$>" {
       return makeNode("$$", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<$$", close: "$$>" }) })
     }
 
 SigilTagDollar1
-  = "<" "$" attrs:Attributes "|" at:Here content:$SigilBodyDollar1 "$>" {
-      const node = makeNode("$", { isOpaqueContent: true })
-      Object.assign(node, attrs)
-      node.content = content
-      node.contentAt = at
-      node.constructs = tagConstructs(location(), { sign: "<$", attrs, at, close: "$>" })
-      return node
-    }
-  / "<" "$" at:Here content:$SigilBodyDollar1 "$>" {
+  = "<" "$" at:Here content:$SigilBodyDollar1 "$>" {
       return makeNode("$", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<$", close: "$>" }) })
     }
 

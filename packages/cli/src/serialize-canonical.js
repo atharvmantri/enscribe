@@ -385,7 +385,12 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
       if (idiom !== undefined) return idiom;
     }
     const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
-    if (sigilHolds(tag, raw)) return sigilForm(node, text, !signReadsWhole(tag, text));
+    if (sigilHolds(tag, raw)) {
+      const sign = sigilForm(node, text, !signReadsWhole(tag, text));
+      // A sign holds a node's attributes only where the grammar reads them back from it: a math sign takes none
+      // (#482), so a display with a label or a word is written as its named tag, below.
+      if (!attrs(node) || signKeepsAttributes(node, sign)) return sign;
+    }
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
       const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, text, true)] : [])];
       return forms.find((form) => readsBack(form, block) && standsHere(form))
@@ -540,6 +545,21 @@ function signReadsWhole(tag, content) {
 }
 
 /**
+ * Does the sign, written with the node's attributes, read back with them? Which signs take settings is the grammar's
+ * (a code or heading sign does, a math sign does not: shorthand-syntax.md; #482), stated once there and asked here,
+ * as signReadsWhole asks it.
+ */
+function signKeepsAttributes(node, written) {
+  let read;
+  try {
+    read = parseTag(written);
+  } catch {
+    return false;
+  }
+  return attrs(read) === attrs(node);
+}
+
+/**
  * Does this code block's text stand on lines of its own, after its opener's line? The reader drops the line
  * break after a code block's opener wherever the opener stands, in the sign as in the long form
  * (shorthand-syntax.md, "Sigil-tag and DSL-tag verbatim content"; #480), so where the text has lines, one is
@@ -678,8 +698,9 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
  * The sigil spelling of a tag the cipher map has a sigil for: `<SIGIL attrs | content SIGIL>`.
  * The first `|` separates attributes from content. It is written when there are attributes,
  * and where the reader would read the content's words before a `|` as attributes
- * (signReadsWhole) — with no attributes that leaves an empty attribute region (`<$ | |S| $>`),
- * which the sigil grammar reads as none.
+ * (signReadsWhole) — with no attributes that leaves an empty attribute region (`` <` | |S| `> ``),
+ * which the sigil grammar reads as none. A math sign takes no attributes and no `|` (#482): its
+ * content reads whole, so none is written for it, and one with attributes is written as its named tag.
  */
 function sigilForm(node, content, needsSeparator = false) {
   const sigil = TAGNAME_TO_SIGIL[node.tagname];
