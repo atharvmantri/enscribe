@@ -332,7 +332,7 @@ export async function run() {
       ['<library src=blank.bib />', /^could not load library source "blank\.bib": loaded source was empty$/],
       ['<library src=prose.bib />', /^could not load library source "prose\.bib": parse failed: This format is not supported or recognized$/],
       ['<library bibtex src=prose.bib />', /^could not load library source "prose\.bib": no entries could be read from it$/],
-      ['<library src="https://example.com/x.bib" />', /^could not load library source "https:\/\/example\.com\/x\.bib": remote source needs an async render/],
+      ['<library src="https://example.com/x.bib" />', /^could not load library source "https:\/\/example\.com\/x\.bib": a web address, which this run does not fetch \(every enscribe command but import and import-jats fetches it, and so does a live page\)$/],
       ['<library bibtex |\n>', /^the inline <library> has no src= and no content: nothing was loaded$/],
     ];
     for (const [tag, re] of cases) {
