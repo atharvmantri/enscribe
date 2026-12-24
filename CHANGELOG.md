@@ -343,6 +343,8 @@ and the date. The commit log is the record of every change.
 - On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
   wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
   sections took the wide column.
+- A tag closed with spaces or a tab between its `/` and its `>`, such as `<code / >`, is closed at once, as `<code />`
+  is. Before, it showed a tag error, and with a tab a tag on a line of its own took in the rest of the document.
 
 ## 0.5.1 — 2026-12-15
 

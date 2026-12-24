@@ -254,7 +254,7 @@ const suites = [
   ['bundle-load',                  runBundleLoad],
   ['raw-html-comments',            runRawHtmlComments],
   ['same-line-long-form',          runSameLineLongForm],
-  ['tag-ends',                     runTagEnds],              // #482: where a tag ends, the cases still wrong on 23 December
+  ['tag-ends',                     runTagEnds],              // #482: where a tag ends (a slash form with a space or a tab)
   ['nested-nav-group',             runNestedNavGroup],
   ['svg-content',                  runSvgContent],
   ['links-images',                 runLinksImages],
