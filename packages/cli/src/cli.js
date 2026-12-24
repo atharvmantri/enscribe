@@ -36,7 +36,7 @@ import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical, nameOfNode } from './serialize-canonical.js';
 import { picturesFolder, heldPictureNames } from './picture-files.js';
-import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
+import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LONGEST_TIME_LIMIT, isTimeLimit, isMemoryLimit } from './pandoc-import.js';
 import { readInFiles } from './latex-source.js';
 import { exportPandocTree, exportTableFor, writerOptions, LIBRARY_MARK } from './pandoc-export.js';
 
@@ -164,7 +164,7 @@ Options:
   --embed              Self-contained HTML (default; ignored with --emd)
   --no-embed           Link assets externally
   --pandoc-time <seconds>
-                       Stop Pandoc after this many seconds (default ${PANDOC_LIMITS.seconds})
+                       Stop Pandoc after this many seconds (default ${PANDOC_LIMITS.seconds}, at most ${LONGEST_TIME_LIMIT})
   --pandoc-memory <size>
                        Pandoc's memory limit, e.g. 512m or 4g (default ${PANDOC_LIMITS.memory})
   --quiet              Suppress warnings (Pandoc's own, and what the import loses)
@@ -331,7 +331,7 @@ Options:
   --to <format>        quarto or latex
   -o, --output <file>  Write to <file> (default: stdout)
   --pandoc-time <seconds>
-                       Stop Pandoc after this many seconds (default ${PANDOC_LIMITS.seconds})
+                       Stop Pandoc after this many seconds (default ${PANDOC_LIMITS.seconds}, at most ${LONGEST_TIME_LIMIT})
   --pandoc-memory <size>
                        Pandoc's memory limit, e.g. 512m or 4g (default ${PANDOC_LIMITS.memory})
   --quiet              Suppress warnings (Pandoc's own, and what the export loses)
@@ -444,13 +444,13 @@ function parseCommandArgs(args) {
       // #538: the limits of the call to Pandoc (interchange.md, "The call to Pandoc"), for one run.
       const v = a.startsWith('--pandoc-time=') ? a.slice('--pandoc-time='.length) : args[++i];
       if (v == null) throw new CliError('--pandoc-time needs a number of seconds');
-      if (!LIMIT_FORMS.seconds.test(v)) throw new CliError(`--pandoc-time takes a whole number of seconds (got ${v})`);
+      if (!isTimeLimit(v)) throw new CliError(`--pandoc-time takes a whole number of seconds from 1 to ${LONGEST_TIME_LIMIT} (got ${v})`);
       opts.pandocTime = Number(v);
     } else if (a === '--pandoc-memory' || a.startsWith('--pandoc-memory=')) {
       // A size as Pandoc's runtime reads it (+RTS -M<size>): the form the one call accepts.
       const v = a.startsWith('--pandoc-memory=') ? a.slice('--pandoc-memory='.length) : args[++i];
       if (v == null) throw new CliError('--pandoc-memory needs a size (e.g. 512m, 4g)');
-      if (!LIMIT_FORMS.memory.test(v)) throw new CliError(`--pandoc-memory takes a size such as 512m or 4g (got ${v})`);
+      if (!isMemoryLimit(v)) throw new CliError(`--pandoc-memory takes a size such as 512m or 4g (got ${v})`);
       opts.pandocMemory = v;
     } else if (a.startsWith('-')) throw new CliError(`unknown option: ${a}`);
     else if (opts.input == null) opts.input = a;

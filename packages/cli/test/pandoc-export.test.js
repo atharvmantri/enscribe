@@ -220,7 +220,11 @@ function refusals() {
     const other = invoke(['export', plain, '--to', 'docx']);
     assert.deepEqual(other.lines, ['enscribe: export cannot write docx yet: --to takes quarto or latex'], 'a format the export does not offer: one line');
     const limit = invoke(['export', plain, '--to', 'latex', '--pandoc-time', '2x']);
-    assert.deepEqual(limit.lines, ['enscribe: --pandoc-time takes a whole number of seconds (got 2x)'], 'a bad limit: one line, as for import');
+    assert.deepEqual(limit.lines, ['enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got 2x)'], 'a bad limit: one line, as for import');
+    // #932: 22 digits, which the call refused as a fault inside Enscribe.
+    const long = invoke(['export', plain, '--to', 'latex', '--pandoc-time', '1000000000000000000000']);
+    assert.deepEqual(long.lines, ['enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got 1000000000000000000000)'],
+      'a limit of 22 digits: one line, and no fault');
     if (read) console.log('PASS: pandoc-export — a minipage, a website and a master document are refused in one line with nothing written');
     console.log('PASS: pandoc-export — --to that names no format, and a bad limit, are one line');
   } finally {

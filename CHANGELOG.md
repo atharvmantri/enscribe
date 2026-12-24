@@ -90,6 +90,9 @@ and the date. The commit log is the record of every change.
   the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
 - A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
   read. Before, the entry was fetched while the page was made.
+- `--pandoc-time`, on `enscribe import` and `enscribe export`, takes a whole number of seconds from 1 to 86400, one
+  day, and its message says so. Before, it took any whole number above zero: one of 16 digits or more could be read as
+  another number, and one of 21 digits or more could stop the run with the line for a fault inside Enscribe.
 
 ### New
 
