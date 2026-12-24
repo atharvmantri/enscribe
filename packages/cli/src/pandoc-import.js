@@ -491,13 +491,13 @@ export function runPandoc(inputPath, fromFormat, { table = null, limits = PANDOC
     // The Quarto reader writes there the passages for another output it leaves out ("What the Quarto reader leaves out").
     const leftOut = readsWord(fromFormat) || readsQuarto(fromFormat) ? join(own, 'left-out.json') : null;
     const filters = [...(media ? [`--lua-filter=${MEDIA_FILTER}`] : []), ...(readsWord(fromFormat) ? [`--lua-filter=${LEFT_OUT_FILTER}`] : [])];
-    // A document of a Quarto project: the project's files merged, which the reader merges the document's metadata into
-    // as soon as it has read it ("A project's metadata"; #906).
+    // A document of a Quarto project: what the project's files give it, which the reader merges with the document's own
+    // metadata as soon as it has read it ("A project's metadata"; #906). Named for every Quarto read, empty for none.
     const project = readsQuarto(fromFormat) ? quartoProject(inputPath) : null;
-    const projectFile = project && Object.keys(project.metadata).length ? projectMetadataFile(project, own) : null;
+    const projectFile = project?.layers.length ? projectMetadataFile(project, own) : '';
     const run = startPandoc(['-f', readerFromCaller(fromFormat, folder), '-t', 'json', `--log=${logFile}`, ...filters, '--', ...files],
       { cwd: folder, limits, env: { ...copies.env, ...(media ? { ENSCRIBE_MEDIA: media } : {}), ...(leftOut ? { ENSCRIBE_LEFT_OUT: leftOut } : {}),
-        ...(projectFile ? { ENSCRIBE_QUARTO_PROJECT: projectFile } : {}) } });
+        ...(readsQuarto(fromFormat) ? { ENSCRIBE_QUARTO_PROJECT: projectFile } : {}) } });
     if (run.error?.code === 'ENOENT') throw new PandocMissingError();
     const end = endingOf(run);
     // A run that did not finish imported nothing: no log is read, and every message is handed out.
@@ -1983,28 +1983,17 @@ const LEFT_OUT_ENTRIES = ['project', 'website', 'about', 'metadata-files', 'meta
 const QUARTO_YAML_SCHEMA = yaml.JSON_SCHEMA.extend([new yaml.Type('!expr', { kind: 'scalar', construct: (code) => `!expr ${code}` })]);
 const isPlainFile = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
 const isMapValue = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-/** A list joined with another, the first of two equal items kept. */
-const joined = (a, b) => [...a, ...b].filter((x, i, all) => all.findIndex((y) => sameValue(x, y)) === i);
-/**
- * Two values merged as Quarto merges its files' metadata: a map key by key; a list joined with a list, or with a single
- * value, which joins as a list of one; else the later.
- */
-function quartoMerge(a, b) {
-  if (isMapValue(a) && isMapValue(b)) return Object.fromEntries([...Object.keys(a), ...Object.keys(b).filter((k) => !Object.hasOwn(a, k))]
-    .map((k) => [k, Object.hasOwn(a, k) && Object.hasOwn(b, k) ? quartoMerge(a[k], b[k]) : Object.hasOwn(b, k) ? b[k] : a[k]]));
-  if (Array.isArray(a) || Array.isArray(b)) return joined(Array.isArray(a) ? a : [a], Array.isArray(b) ? b : [b]);
-  return b;
-}
 
 /**
  * The Quarto project a document belongs to: the nearest folder, from the document's own up, that holds the project's
- * file (PROJECT_FILES); null where none does. `metadata`: that file without `project:`, then each folder's
- * `_metadata.yml` from the project's down to the document's own, merged as Quarto merges them (quartoMerge), a path
- * (PATH_ENTRIES) read from the folder of the file that names it and written from the document's; `files`, the files
- * merged, in that order; `unread`, the project's files the import does not read, from the document's folder: a
- * `_quarto.yml.local`, a profile's `_quarto-<name>.yml`, a `_variables.yml`, the files a `metadata-files:` entry names,
- * and a file that is no YAML map.
+ * file (PROJECT_FILES); null where none does. `files`: that file, then each folder's `_metadata.yml` from the project's
+ * down to the document's own, in the order Quarto merges them; `layers`: what each of them gives the document, its file
+ * named from the document's folder (`file`) and its metadata (`metadata`): without the entries Quarto keeps from Pandoc
+ * (LEFT_OUT_ENTRIES), a path (PATH_ENTRIES) read from the folder of the file that names it and written from the
+ * document's. The reader merges the layers and then the document's own front matter, as Quarto merges them
+ * (quarto.lua, `with_project`): the rule has that one place. `unread`: the project's files the import does not read,
+ * from the document's folder: a `_quarto.yml.local`, a profile's `_quarto-<name>.yml`, a `_variables.yml`, the files a
+ * `metadata-files:` entry names, and a file that is no YAML map.
  */
 export function quartoProject(inputPath) {
   const docFolder = dirname(resolve(inputPath));
@@ -2021,7 +2010,7 @@ export function quartoProject(inputPath) {
   const unread = new Set(readdirSync(root).filter((name) => /^_quarto(-[^.]+)?\.ya?ml(\.local)?$/.test(name) && !PROJECT_FILES.includes(name)
     || name === '_variables.yml' || name === '_variables.yaml').map((name) => fromDocument(join(root, name))));
   const files = [projectFile, ...folders.map((f) => FOLDER_FILES.map((name) => join(f, name)).find(isPlainFile)).filter(Boolean)];
-  let metadata = {};
+  const layers = [];
   for (const file of files) {
     let data;
     try { data = yaml.load(readFileSync(file, 'utf8'), { schema: QUARTO_YAML_SCHEMA }); } catch { data = undefined; }
@@ -2037,9 +2026,9 @@ export function quartoProject(inputPath) {
     for (const key of PATH_ENTRIES) {
       if (Object.hasOwn(own, key)) own[key] = Array.isArray(own[key]) ? own[key].map(toDocument) : toDocument(own[key]);
     }
-    metadata = quartoMerge(metadata, own);
+    if (Object.keys(own).length) layers.push({ file: fromDocument(file), metadata: own });
   }
-  return { files, metadata, unread: [...unread].sort() };
+  return { files, layers, unread: [...unread].sort() };
 }
 
 /** What the run says once of the project's files the import does not read ("A project's metadata"). */
@@ -2049,14 +2038,15 @@ function projectUnread(project) {
 }
 
 /**
- * The project's files merged (quartoProject), written as a document of front matter alone into the call's own folder
- * (`own`; never the author's), for the reader, which reads it as it reads the document's own front matter and merges the
- * document's metadata into it, by the same rule (quarto.lua, `with_project`). Pandoc's `--metadata-file` is not used:
- * it lets a document's list replace the file's, where Quarto joins the two (measured, Pandoc 3.10).
+ * What the project's files give the document (quartoProject, `layers`), for the reader, written into the call's own
+ * folder (`own`; never the author's): a JSON list of each layer's file and its metadata as front matter alone, which the
+ * reader reads as it reads the document's own front matter, then merges (quarto.lua, `with_project`). Pandoc's
+ * `--metadata-file` is not used: it lets a document's list replace the file's, where Quarto joins the two (measured,
+ * Pandoc 3.10).
  */
 function projectMetadataFile(project, own) {
-  const file = join(own, 'project-metadata.md');
-  writeFileSync(file, `---\n${yaml.dump(project.metadata)}---\n`);
+  const file = join(own, 'project-metadata.json');
+  writeFileSync(file, JSON.stringify(project.layers.map(({ file: name, metadata }) => ({ file: name, text: `---\n${yaml.dump(metadata)}---\n` }))));
   return file;
 }
 

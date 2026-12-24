@@ -2223,23 +2223,30 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      the import reads as of the document's own (Quarto removes it too, and applies its
      options itself), and `book:`.
   3. **Merges them as Quarto does,** in that order, and then the document's own front
-     matter: a map key by key; a list joined with a list, or with a single value, which
-     joins as a list of one, without repeats, the first of two equal items kept; and any
-     other value the later one. Pandoc's `--metadata-file` would let a document's list
+     matter (`mergeConfigs` and `mergeArrayCustomizer` in Quarto's `config.ts`, Quarto
+     1.11.9): a map key by key; a list with none beside it (`false`, or an empty text,
+     which YAML's null is) stays the list; a list with any other value is the two joined,
+     a single value as a list of one, without repeats, the first of two equal items kept;
+     any other value the later one. Pandoc's `--metadata-file` would let a document's list
      replace the file's (measured, Pandoc 3.10: a document's `keywords` replaced the
-     file's), where Quarto joins the two. So the importer merges the project's files, and
-     writes what they give, as a document of front matter alone, into the call's own
-     folder, never into the author's; it names that file to the reader
-     (`ENSCRIBE_QUARTO_PROJECT`), in the one call that reads the document. The reader reads
-     it as it reads the document's own front matter, with the same options, and merges the
-     document's metadata into it, by the same rule, as soon as it has read the document:
-     before anything reads the metadata. So the passages shown for a value of it
-     (`when-meta`; "A passage written for one output"), bookdown's text references in it
-     ("bookdown's own forms") and the second call's texts ("Markdown written in an
-     attribute") all read the merged metadata, as Quarto's filters read it. The file is
-     YAML the importer wrote from YAML it had read, so Pandoc reads it as it reads any
-     front matter; there is no second call whose failure could leave the document with
-     its own metadata alone.
+     file's), where Quarto joins the two. So the importer writes what each of the
+     project's files gives the document (steps 2 and 4), unmerged, into a file in the
+     call's own folder, never in the author's, and names it to the reader
+     (`ENSCRIBE_QUARTO_PROJECT`, empty for a document of no project), in the one call that
+     reads the document. The reader reads each as it reads the document's own front
+     matter, with the same options, and merges them and then the document's metadata, as
+     soon as it has read the document: before anything reads the metadata. The rule has
+     that one place, in the reader. So a passage shown for a value of the metadata
+     (`when-meta`; "A passage written for one output") and the second call's texts
+     ("Markdown written in an attribute") read the merged metadata, as Quarto's filters
+     read it. The file is YAML the importer wrote from YAML it had read, so Pandoc reads
+     it as it reads any front matter.
+
+     Two items are equal where Pandoc writes them the same, since the reader has Pandoc's
+     reading of each and Quarto compares the YAML. So, where Quarto keeps both, the
+     import keeps one of two author maps whose keys differ only in their order, and one
+     of `*a*` and `_a_`; and a `0` beside a list is joined to it, where Quarto, for which
+     0 is none, keeps the list.
   4. **Reads a path** (`bibliography`, `csl`) from the folder of the file that names it,
      where such a file is there, as Quarto does; any other stays as written.
 

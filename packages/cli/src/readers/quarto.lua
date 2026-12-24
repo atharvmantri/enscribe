@@ -20,8 +20,8 @@
 -- table", "bookdown's own forms"; #700): a theorem chunk is written as its block before the pre-pass, and on
 -- Pandoc's tree a theorem block takes the label bookdown names it by, a table its caption's label, a text
 -- reference its text, and an `(APPENDIX)` heading is read as LaTeX's `\appendix`.
--- A document of a Quarto project takes the project's metadata: as soon as the document is read, its metadata is merged
--- into what the project's files give, as Quarto merges them (interchange.md, "A project's metadata"; #906).
+-- A document of a Quarto project takes the project's metadata: as soon as the document is read, what the project's files
+-- give it and its own metadata are merged, as Quarto merges them (interchange.md, "A project's metadata"; #906).
 -- It runs inside the one call to Pandoc (packages/cli/src/pandoc-import.js), in the source's folder and
 -- under its limits; it reads the files it pastes and the project's metadata the call names, and writes only the
 -- entries, into the file the call names.
@@ -1004,14 +1004,19 @@ local function bookdown_tree(doc)
   return doc
 end
 
--- A Quarto project's metadata (interchange.md, "A project's metadata"; #906): the file the call names
--- (`ENSCRIBE_QUARTO_PROJECT`), front matter alone, which the importer wrote of the project's files merged. It is read as
--- the document's own front matter is, and the document's metadata is merged into it as Quarto merges (the importer's
--- `quartoMerge` merges the project's files by the same rule): a map key by key; a list joined with a list, or with a
--- single value, which joins as a list of one, without repeats, the first of two equal items kept; else the document's.
--- Pandoc gives a list as a `List` and a map as a table (measured, Pandoc 3.10).
+-- A Quarto project's metadata (interchange.md, "A project's metadata"; #906). The call names a file
+-- (`ENSCRIBE_QUARTO_PROJECT`; empty for a document of no project), which the importer wrote: a JSON list of what each of
+-- the project's files gives the document, in Quarto's order, each its file and its metadata as front matter alone. Each
+-- is read as the document's own front matter is, and they are merged, then the document's own metadata into them, as
+-- Quarto merges them (`mergeConfigs`, `mergeArrayCustomizer`, Quarto 1.11.9): a map key by key; a list with none beside
+-- it (false, or an empty text: YAML's null is the text "") stays the list; a list with any other value is the two joined,
+-- a single value as a list of one, without repeats, the first of two equal items kept; any other value the later one.
+-- This is the one place of that rule. Two items are equal where Pandoc writes them the same (`pandoc.json.encode`, which
+-- writes a map's keys in order): so, unlike Quarto, which compares the YAML, two maps whose keys differ only in order
+-- are one item, as are `*a*` and `_a_`, and a 0 is a text, not none. Pandoc gives a list as a `List` and a map as a
+-- table (measured, Pandoc 3.10).
 local function same(a, b) return pandoc.json.encode(a) == pandoc.json.encode(b) end
-local function is_map(v) local t = pandoc.utils.type(v); return t == 'table' or t == 'Meta' end
+local function is_none(v) return v == false or v == '' or (pandoc.utils.type(v) == 'Inlines' and #v == 0) end
 local merged
 local function merged_map(a, b)
   local out = {}
@@ -1022,9 +1027,11 @@ local function merged_map(a, b)
   return out
 end
 merged = function(a, b)
-  if is_map(a) and is_map(b) then return merged_map(a, b) end
+  if pandoc.utils.type(a) == 'table' and pandoc.utils.type(b) == 'table' then return merged_map(a, b) end
   local la, lb = pandoc.utils.type(a) == 'List', pandoc.utils.type(b) == 'List'
   if not (la or lb) then return b end
+  if is_none(a) then return b end
+  if is_none(b) then return a end
   local out = pandoc.List{}
   for _, x in ipairs(pandoc.List{}:extend(la and a or { a }):extend(lb and b or { b })) do
     if not out:find_if(function(y) return same(x, y) end) then out:insert(x) end
@@ -1033,13 +1040,16 @@ merged = function(a, b)
 end
 
 local function with_project(doc, opts)
-  local file = os.getenv('ENSCRIBE_QUARTO_PROJECT')
-  if not file then return doc end
+  local file = os.getenv('ENSCRIBE_QUARTO_PROJECT') or ''
+  if file == '' then return doc end
   local f = assert(io.open(file, 'r'))
-  local text = f:read('a')
+  local layers = pandoc.json.decode(f:read('a'), false)
   f:close()
-  local project = read_sources({ { name = 'project', text = text } }, opts)
-  doc.meta = merged_map(project.meta, doc.meta)
+  local meta = {}
+  for _, layer in ipairs(layers) do
+    meta = merged_map(meta, read_sources({ { name = layer.file, text = layer.text } }, opts).meta)
+  end
+  doc.meta = merged_map(meta, doc.meta)
   return doc
 end
 
