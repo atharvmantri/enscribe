@@ -46,4 +46,13 @@ export function run() {
     assert.ok(inBack(h) && /<article-back>[\s\S]*<h2>References<\/h2>/.test(h), '#521: the page adds the list at the end');
     console.log('PASS: #521 — a marker in a box is an example: not filled, and the list stands at the end');
   }
+  {
+    // What the body never shows does not count as something after the list: a comment after the final list.
+    const comment = html('<# Alpha #>\n\nOtters fish <cite @otter2020>.\n\n<bibliography />\n\n<!-- the end -->');
+    assert.ok(inBack(comment), '#521: a comment after the final list leaves it in the back matter');
+    // The back matter begins at an appendix: a list after one stays in the back matter, after it.
+    const appendix = html('<# Alpha #>\n\nOtters fish <cite @otter2020>.\n\n<appendix | Data>\n\nTables.\n\n<bibliography />\n\n<# After #>\n\nMore.');
+    assert.ok(/<article-back>[\s\S]*Data[\s\S]*<bibliography/.test(appendix), '#521: a list after an appendix stays in the back matter, after the appendix');
+    console.log('PASS: #521 — a comment after the final list, and a list after an appendix, leave it in the back matter');
+  }
 }

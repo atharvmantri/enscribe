@@ -137,14 +137,14 @@ function formatBibliography(cite, style, entry) {
  * back-matter region (<article-back> for an article, <book-back> for a
  * book). Returns { backNode, index } or null.
  */
-// A `<bibliography>` in a node's content, not inside a box (a figure, an aside, a minipage): what stands in a box is an
-// example, as its headings are (heading-addresses.js), and a marker there is not filled (#521).
+// The first `<bibliography>` in a node's content, in document order, not inside a box (a figure, an aside, a
+// minipage): what stands in a box is an example, as its headings are (heading-addresses.js), and a marker there is not
+// filled (#521).
 function findOutsideBoxes(node) {
   for (const arr of [node.content, node.children]) {
     if (!Array.isArray(arr)) continue;
-    const index = arr.findIndex((n) => isEnscribeTag(n, 'bibliography'));
-    if (index !== -1) return { parent: arr, index };
-    for (const child of arr) {
+    for (const [index, child] of arr.entries()) {
+      if (isEnscribeTag(child, 'bibliography')) return { parent: arr, index };
       if (!child || typeof child !== 'object' || isFrameable(child.tagname)) continue;
       const found = findOutsideBoxes(child);
       if (found) return found;
@@ -346,7 +346,7 @@ export function enscribeBibliography() {
 
     // The works a list holds (#155): those cited where it stands; where its author asks for every work
     // (`type=full`), the rest of the registry after them.
-    const listFor = (marker, citedHere, { chapterScoped = false, authored = true } = {}) => {
+    const listFor = (marker, citedHere, { chapterScoped = false, authored = true, level } = {}) => {
       const type = marker?.kwargs?.type ?? 'cited-only';
       const full = type === 'full';
       if (!full && type !== 'cited-only') {
@@ -358,7 +358,7 @@ export function enscribeBibliography() {
       if (authored && works.length === 0) {
         file?.message?.(`bibliography: ${chapterScoped ? 'a chapter' : 'an authored'} <bibliography> resolved no citations — rendering an empty-References placeholder`);
       }
-      return makeBibliographyNode(headingAt(marker?.listLevel), registry, works, { chapterScoped, full });
+      return makeBibliographyNode(headingAt(level), registry, works, { chapterScoped, full });
     };
 
     // #190 split_bib: a <bibliography> authored inside a chapter holds that chapter's works (drawn from the one
@@ -371,8 +371,9 @@ export function enscribeBibliography() {
     if (authorPlaced) {
       // An explicit back-matter <bibliography> → the document's list, in place. It coexists with any
       // per-chapter lists.
+      // The article's list where its author wrote it, headed at the level it stands at (heading-levels.js, #521).
       const { parent, index } = authorPlaced;
-      replaceMarker(parent, index, listFor(parent[index], cited));
+      replaceMarker(parent, index, listFor(parent[index], cited, { level: parent[index].listHeadingLevel }));
     } else if (chapterPlaced.length === 0 && cited.length > 0) {
       // Default (no list placed, and a work cited): auto-place the document's list at
       // back-matter (after notes, which used unshift). It holds what a marker the page does not fill (one

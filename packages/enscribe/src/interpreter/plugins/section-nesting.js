@@ -31,9 +31,10 @@ import { titleFromOwnContent } from '../lib/section-kinds.js';
  * Restructure a flat array of siblings into a nested section tree.
  *
  * @param {Array} siblings - flat array of mdast / enscribeTag nodes
+ * @param {boolean} [listsStand] - the array is an article's body, where a list of references stands where written (#521)
  * @returns {Array} nested array
  */
-function nestSectionArray(siblings) {
+function nestSectionArray(siblings, listsStand = false) {
   const result = [];
   // stack entries: { depth: number, node: enscribeTag }
   const stack = [];
@@ -63,12 +64,12 @@ function nestSectionArray(siblings) {
       }
 
       stack.push({ depth, node: child });
-    } else if (isEnscribeTag(child, 'bibliography')) {
-      // A list of references (#521): a section of its own where it is written, at the level of the section it is
-      // written in. That section ends; the list stands in its parent, and its heading is of that level.
+    } else if (listsStand && isEnscribeTag(child, 'bibliography')) {
+      // A list of references in an article's body (#521): a section of its own where it is written, at the level of
+      // the section it is written in. That section ends, and the list stands in its parent. Its heading's level is the
+      // heading-level step's (heading-levels.js). A chapter's list is not here: only an article's body asks this.
       const level = stack.length > 0 ? stack[stack.length - 1].depth : 1;
       while (stack.length > 0 && stack[stack.length - 1].depth >= level) stack.pop();
-      child.listLevel = level;
       if (stack.length > 0) stack[stack.length - 1].node.content.push(child); else result.push(child);
     } else {
       // Non-section content: goes into the innermost open section's body.
@@ -111,7 +112,7 @@ function walkAndNest(nodes) {
     // depths of the flat run in one pass; the members it absorbs into section
     // bodies keep the inner nesting the recursion above just applied.
     if (content.some(n => sectionDepth(n) > 0)) {
-      node.content = nestSectionArray(content);
+      node.content = nestSectionArray(content, isEnscribeTag(node, 'article-body'));
     }
   }
 }
