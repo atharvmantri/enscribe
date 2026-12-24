@@ -1,7 +1,7 @@
 {
  "pandoc": "3.10",
  "from": "quarto.lua-smart",
- "reader-sha256": "f62645aa1bf3f785832473a07c183f5816e7597cac6e95efa984f7e1fa087d91",
+ "reader-sha256": "9c0ee69d5de728bd3c4889cda39754efade73128cdf9ea91d94bc10f6fcb8b1b",
  "source-sha256": "e16b3ac23315485ac3745f99b5dfccf3d1475b1dcbba4a291001ff39a35f46bb",
  "pieces-sha256": "9d75683e8b7acf4aaef89a5b17869d42a655bc5e94d2d16c89cfe71cb17dc001",
  "tree": {
@@ -345,7 +345,7 @@
     "t": "Div",
     "c": [
      [
-      "pyth",
+      "thm:pyth",
       [
        "theorem"
       ],
@@ -407,59 +407,6 @@
     ]
    },
    {
-    "t": "Para",
-    "c": [
-     {
-      "t": "Str",
-      "c": "(ref:foo)"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "A"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "text"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "reference"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Str",
-      "c": "with"
-     },
-     {
-      "t": "Space"
-     },
-     {
-      "t": "Strong",
-      "c": [
-       {
-        "t": "Str",
-        "c": "bold"
-       }
-      ]
-     },
-     {
-      "t": "Str",
-      "c": "."
-     }
-    ]
-   },
-   {
     "t": "CodeBlock",
     "c": [
      [
@@ -471,7 +418,7 @@
       [
        [
         "options",
-        "foo, fig.cap='(ref:foo)'"
+        "foo, fig.cap='A text reference with **bold**.'"
        ]
       ]
      ],
@@ -479,27 +426,36 @@
     ]
    },
    {
-    "t": "Header",
+    "t": "Div",
     "c": [
-     1,
      [
-      "appendix-appendix",
+      "",
       [
-       "unnumbered"
+       "enscribe-latex"
       ],
       []
      ],
      [
       {
-       "t": "Str",
-       "c": "(APPENDIX)"
-      },
-      {
-       "t": "Space"
-      },
-      {
-       "t": "Str",
-       "c": "Appendix"
+       "t": "Para",
+       "c": [
+        {
+         "t": "Span",
+         "c": [
+          [
+           "enscribe:appendix",
+           [],
+           [
+            [
+             "label",
+             "enscribe:appendix"
+            ]
+           ]
+          ],
+          []
+         ]
+        }
+       ]
       }
      ]
     ]
@@ -580,10 +536,47 @@
      "c": "theorem"
     }
    ],
-   "(ref:foo)": [
+   "A text reference with **bold**.": [
     {
      "t": "Str",
-     "c": "(ref:foo)"
+     "c": "A"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "text"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "reference"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Str",
+     "c": "with"
+    },
+    {
+     "t": "Space"
+    },
+    {
+     "t": "Strong",
+     "c": [
+      {
+       "t": "Str",
+       "c": "bold"
+      }
+     ]
+    },
+    {
+     "t": "Str",
+     "c": "."
     }
    ]
   }

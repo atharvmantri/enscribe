@@ -1,0 +1,52 @@
+---
+title: "Bookdown's forms"
+output: bookdown::html_document2
+---
+
+# Results
+
+(ref:cupcap) A cup that holds *hot* coffee.
+
+```{r cupfig, fig.cap="(ref:cupcap)"}
+plot(1)
+```
+
+As the figure shows, (ref:cupcap)
+
+Table: (\#tab:rates) Rates of cooling.
+
+| Cup | Rate |
+|-----|------|
+| Mug | 1.2  |
+
+::: {.theorem #pyth name="Pythagoras"}
+For a right triangle, $a^2 + b^2 = c^2$.
+:::
+
+::: {.proposition #half}
+Half of two is one.
+:::
+
+::: {.proof}
+By counting.
+:::
+
+```{theorem, cool, name="Decay"}
+A cup cools.
+```
+
+```{r echo-me}
+x <- "(ref:cupcap)"
+```
+
+See Theorem \@ref(thm:pyth), Theorem \@ref(thm:cool) and Proposition \@ref(prp:half).
+
+# (APPENDIX) Appendix {-}
+
+# Notation
+
+Words of the appendix.
+
+# More
+
+Words of the second appendix.
