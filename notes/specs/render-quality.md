@@ -117,6 +117,20 @@ parser knows which it repairs, and the pages show what Enscribe writes (#909).
 The pages the command line builds around a document (a website's, a book's
 chapters) are not read by it.
 
+**A link inside a link (#502; Ariel, 2026-12-24: "Try to follow the author's
+instructions").** HTML's parser also ends a link where another link starts, so a
+link's words that hold a link (a plain link, a cross-reference, a note's mark, a
+citation that links) would come apart in a browser. Enscribe writes what the author
+asked for instead: the outer link is written in pieces around each link inside it.
+Each piece is a link to the outer address with the same attributes (an `id` only on
+the first piece), the words before and after an inner link both lead there, and an
+element that holds an inner link (emphasis across the whole) holds a piece on each
+side of it. The inner link is kept as it is. A run of only white space between two
+links is written without a link. One rule, for every kind of link, where the page's
+tree is made (`lib/split-nested-links.js`, run beside the paragraph split): no tag's
+own code splits a link. Each piece is a link of its own to a screen reader, named by
+its own words.
+
 ---
 
 ## 1. The predicate model
