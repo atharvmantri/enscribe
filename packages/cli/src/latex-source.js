@@ -5,7 +5,8 @@
 // own, but for the two kinds of literal text that parser does not know (asKnown).
 
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import { mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { writeFileGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { LatexPegParser } from '@unified-latex/unified-latex-util-pegjs';
 import { isMathEnvironment, starredMathEnvironment } from '@enscribejs/enscribe/core/math-environments';
 
@@ -706,7 +707,7 @@ export function definitionsOf(text) {
  * (a path with a colon in it would be two folders), and stands as deep as a name climbs (`../x.tex` stays in `own`).
  */
 export function writeCopies({ main, readIn }, own, folder) {
-  const write = (path, file) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, file.text, file.encoding); return path; };
+  const write = (path, file) => { mkdirGuarded(dirname(path)); writeFileGuarded(path, file.text, file.encoding); return path; };
   const climbs = Math.max(0, ...readIn.map((file) => file.name.split(/[\\/]/).filter((part) => part === '..').length));
   const copies = join(own, ...Array(climbs + 1).fill('read-in'));
   for (const file of readIn) write(join(copies, file.name), file);

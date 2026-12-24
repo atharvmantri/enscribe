@@ -62,6 +62,7 @@ import { run_tests as runSignsCheckTests } from './signs-check.test.js';
 import { run_tests as runCodeLanguagesCheckTests } from './code-languages-check.test.js';
 import { run_tests as runRegistersMarkdownTests } from './registers-markdown.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
+import { run_tests as runFaultLineTests } from './fault-line.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runContentsBesideNotesTests } from './contents-beside-notes.test.js';
@@ -78,6 +79,10 @@ import { run_tests as runEditorColoursTests } from './editor-colours.test.js';
 import { run_tests as runCodeBoxColoursTests } from './code-box-colours.test.js';
 import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
 import { run_tests as runXrefNameTests } from './xref-name.test.js';
+
+// ENSCRIBE_STACK=1 makes every failure print its stack (#918): a developer's own setting would change what the
+// tests read on standard error, here and in every command they start, so the suite runs without it.
+delete process.env.ENSCRIBE_STACK;
 
 try {
   runCliTests();
@@ -114,6 +119,7 @@ try {
   runFreshEngineTests(); // the browser tests run the engine built from the tree they sit in
   runBuildLiveTests(); // #215: enscribe build --live (the live-folder build helper)
   runNoStackTests(); // #413: no CLI path leaks a stack (source-grep + behavioral)
+  await runFaultLineTests(); // #918: a refusal is one line, and a fault says it is one (ENSCRIBE_STACK=1 shows the stack)
   runQuietTests(); // #738: no package Enscribe loads asks for Node's own punycode; a quiet render prints nothing
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
