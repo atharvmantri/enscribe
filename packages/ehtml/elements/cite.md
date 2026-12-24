@@ -258,15 +258,16 @@ Worked forms (with the document's citation style rendering the result):
 Each item's `{prefix, key, locator, label, suffix}` flows through the CSL renderer
 (citation-js) as a citeproc citation item, so the style — not enscribe — renders locator
 labels, punctuation, and ordering. The suffix is handed over as it was read, with its own
-leading comma or space. The label's number (`p.` or `pp.`) is the style engine's choice,
+leading comma or space, and with the page's typography (below). The label's number (`p.` or `pp.`) is the style engine's choice,
 made from the value it is handed.
 
 **A prefix and a suffix are words of the sentence.** On the page they get the typography
-the rest of the text gets for its dashes and dots: `--` is an en dash, `---` an em dash and
-`...` an ellipsis (`<cite compare @smith2023, and 7--9 there>` shows "and 7–9 there"), as
-Pandoc's reading of them does (#492). Their quotes and apostrophes are the style's: it curls
-them, in the form the document's language uses, as it always has. This holds for `prefix=`
-and `suffix=` too. The source keeps what the author typed.
+the rest of the text gets: `--` is an en dash, `---` an em dash, `...` an ellipsis, `-->` an
+arrow, and a straight quote curls as it does in the text (`<cite compare @smith2023, and
+7--9 there>` shows "and 7–9 there"; `suffix=", and 'passim'"` shows ‘passim’), as Pandoc's
+reading of them does (#492). This holds for `prefix=` and `suffix=` too, and not for
+`smartTypography: false`, which turns the typography off for the whole page. The source keeps
+what the author typed.
 
 **Locator vocabulary (v1)** — the recognized locator terms and the CSL label each maps to:
 
