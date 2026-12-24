@@ -10,6 +10,8 @@ Supporting material showcased in isolation — figures, tables, diagrams, and fr
 
 Produced by: canonical <`<caption>`>.
 
+In HTML: <`<emd-caption>`>.
+
 <## Examples ##>
 
 <code #code:eh-caption-1 language=enscribe>
@@ -40,6 +42,8 @@ minipage take their caption the same way (ruled 2026-12-22, #676).>
 </table>
 
 Produced by: canonical <`<diagram>`>.
+
+In HTML: <`<emd-diagram>`>. Its settings are attributes of the same names. Its caption and title are child tags, <`<emd-caption>`> and <`<emd-title>`>. The shorthand's bare word is the attribute <`engine`>.
 
 <## Examples ##>
 
@@ -128,6 +132,8 @@ source.>
 </table>
 
 Produced by: canonical <`<fig>`>.
+
+In HTML: <`<emd-fig>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its caption and title are child tags, <`<emd-caption>`> and <`<emd-title>`>.
 
 <## Examples ##>
 
@@ -244,6 +250,8 @@ be the caption.>
 
 Produced by: canonical <`<frame>`>.
 
+In HTML: <`<emd-frame>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its title and caption are child tags, <`<emd-title>`> and <`<emd-caption>`>.
+
 <## Examples ##>
 
 <code #code:eh-frame-1 language=enscribe>
@@ -308,6 +316,8 @@ Make sure to read this carefully.
 </table>
 
 Produced by: canonical <`<minipage>`>.
+
+In HTML: <`<emd-minipage>`>. Its flags are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its title and caption are child tags, <`<emd-title>`> and <`<emd-caption>`>.
 
 <## Examples ##>
 
@@ -412,6 +422,8 @@ down is a tag of the box's document.>
 
 Produced by: canonical <`<svg>`>.
 
+In HTML: <`<emd-svg>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`numbered="false"`>. Its caption and title are child tags, <`<emd-caption>`> and <`<emd-title>`>.
+
 <## Examples ##>
 
 <``` #code:eh-svg-1 enscribe |
@@ -488,6 +500,8 @@ further down is a part of the SVG, kept as written.>
 </table>
 
 Produced by: canonical <`<table>`>; markdown rows between bars, with a line of dashes under the first.
+
+In HTML: <`<emd-table>`>. Its flags and settings are attributes of the same names. A flag that is off has the value false: <`headers="false"`>. Its caption and title are child tags, <`<emd-caption>`> and <`<emd-title>`>. The shorthand's bare word is the attribute <`format`>.
 
 <## Examples ##>
 

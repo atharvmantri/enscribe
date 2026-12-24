@@ -202,7 +202,7 @@ test('#860 — formatOfFile reads an ending from the format map, and only from i
 });
 test('#862 — a file that cannot be found is said twice', () => {
   const r = render('<table src=nothere.csv />\n', { assetsDir: EMPTY });
-  saidTwice(r, 'Table: Enscribe cannot find the file nothere.csv.');
+  saidTwice(r, 'Table: could not load nothere.csv: file not found.');
 });
 test('a table that cannot be read keeps its caption, its number and its references', () => {
   const r = render('<table #tab:g src=gone.csv caption="Gone" />\n\nSee <xref @tab:g>.\n');
@@ -228,7 +228,7 @@ test('#860 — a dataset kept in a file is read by the table that uses it', () =
 });
 test("#860 — a dataset's missing file, its missing format and its empty data are said twice", () => {
   const r = render('<table src="@h" />\n\n<data>\n<dataset #h src=gone.csv />\n</data>\n', { assetsDir: EMPTY });
-  saidTwice(r, 'Table: Enscribe cannot find the file gone.csv.');
+  saidTwice(r, 'Table: could not load gone.csv: file not found.');
   const n = render('<table src="@h" />\n\n<data>\n<dataset #h>\na,b\n</dataset>\n</data>\n');
   saidTwice(n, 'Table: Enscribe cannot tell the format of the dataset h. Write it on the table: `<table csv src="@h" />`.');
   const d = render('<table src="@h" />\n\n<data>\n<dataset #h src=h.dat />\n</data>\n', { files: { 'h.dat': 'a\n' } });

@@ -200,7 +200,7 @@ export async function run() {
       console.log('PASS: chrome — the top-bar dropdown OPENS via the native <details> (CSS-revealed panel, no aria-expanded)');
 
       // ── dismissal (the fix): an OPEN dropdown closes on an outside-click and on Escape (was broken: a
-      //    native <details> stays open until the summary is re-clicked). bindWebsiteNavDismiss() wired the
+      //    native <details> stays open until the summary is re-clicked). bindWebsiteDropdowns() wired the
       //    document-level handlers in mountLiveWebsite for the persistent chrome. ──
       toggle.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
       assert.strictEqual(details.open, true, 're-opened for the outside-click check');
@@ -208,6 +208,10 @@ export async function run() {
       assert.strictEqual(details.open, false, 'a click OUTSIDE the open dropdown dismisses it');
       toggle.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
       assert.strictEqual(details.open, true, 're-opened for the Escape check');
+      // The focus in the list, on one of its items, as a reader who tabbed into it has it: Escape must not strand
+      // it in a list that just closed (master-document.md, "A group's menu": the focus goes back to the name only
+      // from inside the list, so a reader typing elsewhere keeps their place).
+      details.querySelector('.enscribe-site-dropdown-item').focus();
       dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       assert.strictEqual(details.open, false, 'Escape dismisses the open dropdown');
       assert.strictEqual(dom.window.document.activeElement, toggle, 'Escape returns focus to the summary (a11y)');
@@ -285,12 +289,16 @@ export async function run() {
     try {
       const goneMaster = [
         '<meta type=website>', '<title | Gone Site>', '</meta>', '',
-        '<nav>', '<item src="home.emd" | Home>', '<item src="absent.emd" | Absent>', '</nav>',
+        '<nav>', '<item src="home.emd" | Home>', '<item src="absent.emd" | Absent>', '</nav>', '',
+        '<footer src="gone-footer.emd" />',
       ].join('\n');
       const root = await mountLiveWebsite('#root', goneMaster);
       assert.ok(root.querySelector('[data-enscribe-content]').innerHTML.includes('Welcome to the site'), 'the rest of the site mounts');
       const failed = warned.filter((w) => /absent/.test(w) && /failed to load/.test(w));
       assert.equal(failed.length, 1, `the console says the page failed to load: ${JSON.stringify(warned)}`);
+      // #919: the reason is the one wording for a file that is not there, for the page and for the footer.
+      assert.ok(/failed to load: file not found/.test(failed[0]), `the page's reason: ${failed[0]}`);
+      assert.ok(warned.some((w) => /<footer src> failed to load: file not found/.test(w)), `the footer's reason: ${JSON.stringify(warned)}`);
       const ISSUE = /(?:^|[\s(\[])#\d+/;
       assert.deepEqual(warned.filter((w) => ISSUE.test(w)), [], 'no console warning names an issue');
       console.log('PASS: a website page that cannot be fetched warns once, naming the page and no issue; the rest mounts');

@@ -1026,7 +1026,7 @@ These are processed by `enscribeConfigDiscovery` and stored in
 
 | key | type | consumed by | effect |
 |-----|------|-------------|--------|
-| `citation-style` | CSL style name, a style citation-js has | `buildCitationIndex` | Citation format (default: `apa`) |
+| `citation-style` | CSL style name, a style citation-js has, or a CSL file's path or web address | `buildCitationIndex` | Citation format (default: `apa`) |
 | `number-equations`, `number-figures`, … (one per numbered kind) | `'true'` \| `'false'` | `enscribeNumbering` | Which elements of that kind are numbered: every one, or none; with no setting, those with a label (`interpreter.md` §3.7, the one rule) |
 | `bibliography-heading` | string | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
 | `xref-prefix-eqn` | string | `enscribeXrefResolution` | Override "equation" word in cross-reference labels |

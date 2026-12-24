@@ -51,6 +51,7 @@ import {
   detectStrictMode,
 } from './index.js';
 import { preloadSources } from './lib/preload-library-sources.js';
+import { readFailureReason } from '../core/read-failure.js';
 import { routeMessagesToConsole } from './lib/diagnostics-format.js';
 import { serializeSavedFile, writeSavedFile, suggestedFileName } from '../master-document/save-single-file.js';
 import { COVER_STEM, diagramScripts } from '../master-document/live-book.js';
@@ -67,7 +68,7 @@ import { classifyDocType } from './lib/classify-doc-type.js';
 import { injectBookNavStyles, bindBackToTop } from './assets/book-nav-asset.js';
 import {
   injectWebsiteNavStyles, buildWebsiteTopBar, buildWebsiteSidebar, composeWebsiteShell,
-  setActivePage, bindWebsiteNavDismiss, bindBarHeight, buildShellActions, SHELL_ACTIONS_CSS,
+  setActivePage, bindWebsiteDropdowns, bindBarHeight, buildShellActions, SHELL_ACTIONS_CSS,
 } from './assets/website-nav-asset.js';
 import { bindSettingsPanel, buildDocumentTier, gearControlSpecs, readerVariant } from './assets/settings-panel.js';
 import { readersState, readersChange, sayStatus } from './assets/page-editor-asset.js';
@@ -1282,7 +1283,9 @@ export async function mountLiveBookFromUrl(target, url, options = {}) {
 async function fetchMasterSource(url, who) {
   const res = await fetch(url, { cache: 'no-cache' });   // every read asks the server (fetchSourceText)
   if (!res.ok) {
-    throw new Error(`${who}: could not fetch master "${url}": HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`);
+    // The reason in plain words: a main file the server answers "not found" is `file not found` (#919).
+    const answer = Object.assign(new Error(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`), { status: res.status });
+    throw new Error(`${who}: could not fetch master "${url}": ${readFailureReason(answer)}`);
   }
   return res.text();
 }
@@ -1791,8 +1794,8 @@ export async function mountLiveWebsite(target, source, options = {}) {
     return { p, src, isBook, loaded, assembled };
   })().catch((err) => {
     // #405: a page that cannot be loaded is said; the rest of the site mounts.
-    console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${err.message} — the rest of the site mounts; this page shows the failed-page view`);
-    return { p, error: err.message };
+    console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${readFailureReason(err)} — the rest of the site mounts; this page shows the failed-page view`);
+    return { p, error: `could not load "${p.src}": ${readFailureReason(err)}` };   // the built site's words (static-website.js)
   })));
   // Assemble a book master to a FRESH pre-runSync tree from its cached (pre-fetched) children — re-parse
   // only, no re-fetch. resolve is identity (the loaded map is keyed by the raw child src).
@@ -1896,7 +1899,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     } catch (err) {
       // #405: a failed footer degrades VISIBLY in its slot, with a console account — never a
       // silent absence.
-      console.warn(`enscribe website: <footer src> failed to load: ${err.message}`);
+      console.warn(`enscribe website: <footer src> failed to load: ${readFailureReason(err)}`);
       footerHtml = `<div class="enscribe-footer-error" role="alert">⚠ footer failed to load</div>`;
     }
   }
@@ -1928,10 +1931,10 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const corner = root.querySelector('.enscribe-shell-actions');
   const control = editable ? createModeControl({ corner, editorFactory, mode: readersState().atLoad(edit), editor }) : null;
   if (root.classList && typeof root.classList.add === 'function') root.classList.add('enscribe-site');
-  // The top-bar dropdown opens natively (<details>/<summary>); wire the missing dismissal — close on
+  // The top-bar dropdown opens natively (<details>/<summary>); wire its script — the hover, and the closing on
   // outside-click + Escape — once for the persistent chrome. Document-level + idempotent, so it stays live
   // across every content swap and never double-binds (the static shell gets the same via WEBSITE_DROPDOWN_JS).
-  bindWebsiteNavDismiss();
+  bindWebsiteDropdowns();
   bindSettingsPanel();   // #430: the reader-tier gear (settings live on documentElement → survive page swaps)
   bindBarHeight();   // #782: the persistent bar's height, measured, for the scroll padding and the rails (the static shell runs BAR_HEIGHT_JS)
   const contentRegion = root.querySelector('[data-enscribe-content]');
@@ -2053,12 +2056,13 @@ export async function mountLiveWebsite(target, source, options = {}) {
   };
 
   // The rider: a dropdown item is a `?page=` link INSIDE the open `<details>` panel, so the outside-click /
-  // Escape dismissal (bindWebsiteNavDismiss) correctly does NOT fire on it — close any open nav dropdown
+  // Escape dismissal (bindWebsiteDropdowns) correctly does NOT fire on it — close any open nav dropdown
   // after a route nav so picking an item navigates AND closes the panel. (Static is moot: a full reload
   // resets the dropdown.) Single dismissal action, shared by every query-nav click via bindRouteNav.
   const closeOpenDropdowns = () => {
     if (typeof document === 'undefined') return;
-    document.querySelectorAll('details.enscribe-site-dropdown[open]').forEach((d) => d.removeAttribute('open'));
+    // A list the hover opened carries data-hover-open (bindWebsiteDropdowns): it goes with the open state.
+    document.querySelectorAll('details.enscribe-site-dropdown[open]').forEach((d) => { d.removeAttribute('open'); d.removeAttribute('data-hover-open'); });
   };
 
   if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {

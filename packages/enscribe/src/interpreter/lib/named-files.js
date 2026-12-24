@@ -19,7 +19,17 @@ import { resolve } from 'node:path';
 import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_FILES_READ } from '../../core/file-data-keys.js';
 import { readFailureReason } from '../../core/read-failure.js';
 
-const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+/** A name that is a web address: it carries a scheme (`https://`). */
+export const URL_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
+
+/**
+ * Why a file nobody could read in this run was not read (readNamedFile's `missing`), in the words every reader of a
+ * named file says it with: a library's `src` and a citation style's file (#923).
+ * @param {{ url: boolean }} got
+ */
+export const unreachedReason = (got) => (got.url
+  ? 'remote source needs an async render (renderAsync, or the CLI render command); not loaded in a synchronous render'
+  : 'not loaded: this render was given no copy of the file, and has no folder to read it from');
 
 /** The run's record of the files it read (created on first use); null when there is no run file. */
 export function filesReadRecord(file) {
@@ -36,9 +46,9 @@ export function filesReadRecord(file) {
  * @param {object} [opts.file] - the run's file: its given files and its record.
  * @param {object} [opts.loaded] - the given files, when no run file carries them.
  * @param {string|null} [opts.assetsDir] - the folder the names resolve in (Node only).
- * @returns {{ content: string } | { error: string, from: 'given'|'disk', notFound?: true } | { missing: true, url: boolean }}
- *   `error`: why it could not be read, in plain words, with no error code and no path (core/read-failure.js).
- *   `notFound`: the file is not there (the disk's ENOENT; a fetch's HTTP 404), so a message can say so.
+ * @returns {{ content: string } | { error: string, from: 'given'|'disk' } | { missing: true, url: boolean }}
+ *   `error`: why it could not be read, in plain words, with no error code and no path (core/read-failure.js):
+ *   `file not found` for a file that is not there, on the disk or on the web (#919).
  *   `missing`: nobody could read it here — not given, and no disk to read it from (a browser, before
  *   its fetch; a URL, before the command line fetches it).
  */
@@ -49,11 +59,11 @@ export function readNamedFile(src, { file = null, loaded = file?.data?.[ENSCRIBE
   if (loaded && Object.prototype.hasOwnProperty.call(loaded, src)) {
     const entry = loaded[src];
     result = entry?.error != null
-      ? { error: String(entry.error), from: 'given', ...(entry.status === 404 ? { notFound: true } : {}) }
+      ? { error: String(entry.error), from: 'given' }   // already plain: lib/preload-library-sources.js
       : { content: typeof entry?.content === 'string' ? entry.content : '' };
   } else if (assetsDir && !URL_SCHEME.test(src)) {
     try { result = { content: readFileSync(resolve(assetsDir, src), 'utf8') }; }
-    catch (err) { result = { error: readFailureReason(err), from: 'disk', ...(err.code === 'ENOENT' ? { notFound: true } : {}) }; }
+    catch (err) { result = { error: readFailureReason(err), from: 'disk' }; }
   } else {
     result = { missing: true, url: URL_SCHEME.test(src) };
   }

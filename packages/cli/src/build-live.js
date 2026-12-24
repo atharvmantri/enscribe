@@ -24,6 +24,7 @@ import { createRequire } from 'node:module';
 import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, collectDslNames, SINGLE_FILE_ASSETS } from '@enscribejs/enscribe';
 import { ENSCRIBE_NAV_MODEL, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
+import { FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { CliError } from './lib/cli-error.js';
 import { writeFileGuarded, copyFileGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { pdfSayings, pdfSvg, makePdfPicture, pdfLines } from './pdf-pictures.js';
@@ -192,8 +193,9 @@ const leavesFolder = (name) => name.startsWith('/') || name === '..' || name.sta
 
 // The words a build says of a document's files, in one place (plain words; no issue numbers).
 const listFiles = (names) => (names.length === 1 ? `the file it names: ${names[0]}` : `the ${names.length} files it names: ${names.join(', ')}`);
-export const notThere = (master, name) => `${master} names ${name}, which is not there: the page shows it missing`;
-const linkNotThere = (master, name) => `${master} links to ${name}, which is not there`;
+// A file that is not there is said in the one wording, `file not found` (principles.md; #919).
+export const notThere = (master, name) => `${master} names ${name}: ${FILE_NOT_FOUND}; the page shows it missing`;
+const linkNotThere = (master, name) => `${master} links to ${name}: ${FILE_NOT_FOUND}`;
 
 /**
  * Build a self-standing live folder for a master document — book OR article (#216): copy the master
@@ -295,7 +297,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     // and copy as before (byte-identical). An unresolvable website page is skipped (warn), not a crash.
     const resolved = isWebsite ? resolvePageSource(masterDir, src) : null;
     if (isWebsite && !resolved) {
-      console.warn(`enscribe build (--live): nav item src "${src}" did not resolve to a .emd or page-directory — skipped`);
+      console.warn(`enscribe build (--live): could not load "${src}": ${FILE_NOT_FOUND} — skipped`);
       continue;
     }
     const pageSourcePath = resolved ? resolved.sourcePath : join(masterDir, src);

@@ -197,7 +197,7 @@ You can leave out the format: <`<table src=yields.csv />`>. Enscribe then takes 
 the end of the file's name: <`.csv`>, <`.tsv`>, <`.json`>, <`.yaml`> or <`.yml`>. If the name ends
 any other way, write the format on the table.
 
-If Enscribe cannot find the file, it keeps the table's caption and shows a warning in the table. It
+If the file is not found, Enscribe keeps the table's caption and shows a warning in the table. It
 shows the same warning in the terminal where you run Enscribe.
 
 <# Writing data once for several tables #>

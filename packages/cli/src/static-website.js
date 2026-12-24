@@ -63,7 +63,7 @@ import {
 } from '@enscribejs/enscribe';
 import { TAGS } from '@enscribejs/enscribe/core/html-tag';
 import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES, ENSCRIBE_PLACES, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
-import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
+import { readFailureReason, FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
 import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber } from './render-document.js';
@@ -410,7 +410,7 @@ function readSiteAssets(masterDir) {
   }
   if (!kind.isDirectory()) return { dir: null, files: new Set(), said: 'assets is not a folder, so it was not copied' };
   let names;
-  try { names = readdirSync(dir); } catch (e) { throw new CliError(`cannot read ${dir}: ${e.code === 'EACCES' ? 'permission denied' : e.message}`); }
+  try { names = readdirSync(dir); } catch (e) { throw new CliError(`cannot read ${dir}: ${readFailureReason(e)}`); }
   const isFile = (name) => { try { return statSync(join(dir, name)).isFile(); } catch { return false; } };
   return { dir, files: new Set(names.filter(isFile)), said: null };
 }
@@ -527,8 +527,9 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         // #405: the page cannot be read — it degrades to an ERROR PAGE AT ITS OWN ADDRESS
         // (the decision: never a silent skip, never a chrome link into a 404). The nav
         // entry keeps its structurer slug; the stub emits after the render loop.
-        warnings.push(`nav item src "${page.src}" did not resolve to a .emd or page-directory — its address ships the failed-page view`);
-        failedPages.push({ slug: page.slug, title: page.title || page.slug, reason: `source "${page.src}" could not be read` });
+        // The page's file is not there: the one wording, as the live site says it (principles.md; #919).
+        warnings.push(`could not load "${page.src}": ${FILE_NOT_FOUND} — its address ships the failed-page view`);
+        failedPages.push({ slug: page.slug, title: page.title || page.slug, reason: `could not load "${page.src}": ${FILE_NOT_FOUND}` });
         continue;
       }
       // ONE parse serves classification, the structural assembly gate (#426), and the marker-7
