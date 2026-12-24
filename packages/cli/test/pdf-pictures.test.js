@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
 import { run } from '../src/cli.js';
+import { notThere } from '../src/build-live.js';
 import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
 
 const failures = [];
@@ -192,7 +193,8 @@ export async function run_tests() {
       const unread = r.warned.filter((m) => /contour\.pdf could not be read as a PDF/.test(m));
       assert.equal(unread.length, 1, `said once: ${JSON.stringify(r.warned)}`);
       assert.ok(!/May not be a PDF/.test(unread[0]), `the reason is Poppler's last line, not its warning: ${unread[0]}`);
-      assert.ok(r.warned.some((m) => /names gone\.pdf, which is not there/.test(m)), `the missing PDF, by its name: ${JSON.stringify(r.warned)}`);
+      // The words are the build's one line for a file that is not there (notThere), as every build says it.
+      assert.ok(r.warned.includes(notThere('paper.emd', 'gone.pdf')), `the missing PDF, by its name: ${JSON.stringify(r.warned)}`);
       assert.deepEqual(listing(join(root, 'out')), ['paper.html'], 'no SVG of either');
     } finally { rmSync(root, { recursive: true, force: true }); }
   });
