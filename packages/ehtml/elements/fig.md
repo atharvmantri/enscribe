@@ -40,7 +40,10 @@ enscribe_attributes:
       notes: |
         URL of an image to embed. The handler generates an <img> child
         element from this kwarg. When src is present, the figure renders
-        as an image with a caption.
+        as an image with a caption. A picture in PDF, which no browser shows,
+        is shown from the SVG a build makes of it, named for it
+        (`contour.pdf` is shown as `contour.pdf.svg`; delivery-modes.md,
+        "A picture in PDF").
 
         Asset reference (#190): when src is `@id` it pulls in an asset
         declared inside `<data>`, either embedded —

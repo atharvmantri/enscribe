@@ -549,6 +549,29 @@ the run says so (whether a live page can reach such a file is #625's question).
 | A page built into another folder (`render -o`, `build -o`) | baked into the page | copied beside it | not copied; the run names each |
 | A website | each page's own folder, as `website.md` and §Mode: Live state | | |
 
+**A picture in PDF** (#907; ruled 2026-12-23, replies 69 and 70). No browser shows a picture in PDF. So a
+picture whose file is a PDF (`<fig src=contour.pdf>`, a relative name ending `.pdf`, in any case) is shown from an SVG
+made of the PDF, named for it: `contour.pdf.svg`. It cannot clash with an author's own `contour.svg`, and its name says
+which file it was made from. The rule has one place: the figure's handler names that file in the page
+(`<img src="contour.pdf.svg">`), so every surface finds it on the list of the files the page shows, and none rewrites
+the page. The document keeps naming the PDF, and so does every export: LaTeX's `\includegraphics{contour.pdf}` is the
+author's own picture, which LaTeX reads.
+- **Where a page is built**, the build makes the SVG where it places the files the page shows, each row of the table
+  above, in place of copying the PDF: beside a page built into another folder, in a live folder, in each website page's
+  folder; a one-file page carries it. A build writes only into its own output (condition 1 of reply 70): a page built in
+  the document's own folder has its SVG made beside it, which is that build's output. It is made by Poppler's
+  `pdftocairo` (`-svg`), of the PDF's first page, again at each build, so a PDF changed since is shown as it is now.
+- **A PDF of several pages** shows its first page, and the run says so once, naming the file (condition 2).
+- **No `pdftocairo`.** The build makes no SVG, and the run says so once, each picture named, in the words of a tool that
+  is not found (condition 3; "The run says what happened"). The page shows the picture's words in its place, as a
+  browser shows a picture it cannot load.
+- **A live page no build has made**, a document opened from its own folder, has no SVG: the engine in the browser cannot
+  make one, and a build writes into its own output only. The handler writes the PDF's name beside the SVG's
+  (`data-enscribe-pdf="contour.pdf"`). Where the live page cannot load the SVG, it puts the mark of a picture that is not
+  shown in its place: the picture's words, in a box the stylesheet draws (`<span class="picture-not-shown">`), and the
+  page's status says `Build the page to show its pictures in PDF`. A live folder (`build --live`) is a build's output,
+  and has the SVGs, so its page shows them.
+
 **The run says what happened**, in plain words: the files it copied or carried, by name, and once each,
 every file the document names that is not there (the page shows it missing: a flagged box for a file
 read, an empty picture for a file shown), every file it links to that is not there, and every file it
