@@ -62,7 +62,7 @@ import {
   hasMasterSrcEntries,
 } from '@enscribejs/enscribe';
 import { TAGS } from '@enscribejs/enscribe/core/html-tag';
-import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES, ENSCRIBE_PLACES, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES, ENSCRIBE_PLACES, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ, ENSCRIBE_LOADED_SOURCES } from '@enscribejs/enscribe/core/file-data-keys';
 import { readFailureReason, FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
@@ -462,7 +462,9 @@ function buildHeadMeta({ up, description, ogTitle, siteName, icons, picture }) {
   return lines.join('\n');
 }
 
-export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBaseUrl = null, diagnostics = null }) {
+export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBaseUrl = null, diagnostics = null, given = null }) {
+  // The files the command fetched for the site, by address (#944, #761): every page's run reads with them.
+  const givenFiles = given ? { [ENSCRIBE_LOADED_SOURCES]: given } : {};
   const warnings = [];
   // #727: the icons the site has, and its shared picture only at the address the build was told.
   const siteAssets = readSiteAssets(masterDir);
@@ -779,7 +781,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           // like every other producer (#402). Phase 1 collected the site-scoped copies; these
           // carry the per-book provenance the seam's summary and recap group by.
           pipeOpts: { assetsDir: resolved.pageDir },
-          fileData: { ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(`${destPrefix}index.html`, slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug) },
+          fileData: { ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(`${destPrefix}index.html`, slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug), ...givenFiles },
           trailingBody: bookTrailing,   // #433: splice the trailing interstitial into the last chapter (same as Phase 1)
         });
         // #405 (#403's unowned-anchor row for website books): routing diagnostics reach the stream.
@@ -835,6 +837,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         // exactly like an external page; an external page renders its source.
         const pageData2 = {
           ...seedRegistry(),
+          ...givenFiles,
           [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(outPath, slug),
           [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug),   // every page's places: a link to a place is checked against them (a.js)
           // #626: the run's record of what it read begins with what its assembly read.

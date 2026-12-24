@@ -14,6 +14,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { run } from '../src/cli.js';
 import { hasPandoc } from '../src/pandoc-import.js';
+import { pathToFileURL } from 'node:url';
+import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
 
 const BIB = '@article{ash2001, author={Ash, Ann}, title={Leaves of the Ash}, journal={Journal of Trees}, year={2001}}\n' +
   '@article{birch2002, author={Birch, Bo}, title={Bark of the Birch}, journal={Journal of Trees}, year={2002}}\n';
@@ -227,6 +229,29 @@ test('a one-file page carries the fetched text under its address, and the build 
   assert.equal(carried[`${server.base}/square.csl`], CSL, 'the style file, carried by its address');
   assert.deepEqual([server.hits.get('/refs.bib'), server.hits.get('/square.csl')], [1, 1], 'each fetched once');
   assert.equal(fetchedNotes(r.err).length, 2, `one note for each address:\n${r.err}`);
+});
+
+test('a one-file page that carries a fetched library shows its citations with the network blocked (Tier 2)', async () => {
+  const driver = await detectDriver();
+  const chromium = driver && /-core$/.test(driver.name) ? findChromium() : undefined;
+  if (!driver || (/-core$/.test(driver.name) && !chromium)) {
+    console.log('  SKIP (no browser): left for a human: open a one-file page built from a document whose library is on the web, with the network off, and check that its citations show');
+    return;
+  }
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  writeFileSync(join(dir, 'doc.emd'), ARTICLE(server.base));
+  const r = await cli(['build', join(dir, 'doc.emd'), '--single-file', '--assets', 'inlined', '-o', join(dir, 'one.html')]);
+  assert.equal(r.code, 0, r.err);
+  const browser = await openBrowser(driver, chromium);
+  try {
+    const page = await browser.page(/* offline */ true);
+    await page.goto(pathToFileURL(join(dir, 'one.html')).href);
+    await page.waitFor('cite.cite, cite.cite-error', 10000);
+    const shown = await page.eval(() => [...document.querySelectorAll('article-body cite')].map((c) => `${c.className}: ${c.textContent.trim()}`));
+    assert.deepEqual(shown, ['cite: [1]', 'cite: [2]'], 'offline, the citations come from the carried style and library');
+  } finally {
+    await browser.close();
+  }
 });
 
 test('a website\'s one-file copy carries the fetched text too, fetched once for the site and the copy', async () => {

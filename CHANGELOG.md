@@ -365,6 +365,11 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- `enscribe build` of a website fetches a library or a citation style that a page names by a web address, once for
+  all the pages that name it, and says once that it fetched it. Before, each such page showed its citations as
+  missing and said the library "needs an async render". A page built as one file (`--single-file`, or a website's
+  `--one-file` copy) holds what was fetched, so it shows its citations with no network; before, it fetched the
+  address again when it was opened. An editable website publishes the fetched file with each page's other files.
 
 ## 0.5.1 — 2026-12-15
 
