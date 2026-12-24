@@ -274,6 +274,8 @@ and the date. The commit log is the record of every change.
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
   and every citation showed the missing-work mark. The import names the project's files it does not read, such as a
   profile's `_quarto-<name>.yml`.
+- A note, an id or a link in a table's cell inside a minipage leads where it should: the box renames it with its
+  other ids. Before, a note's mark in such a cell led nowhere, and a link to a row's anchor there found nothing.
 
 ## 0.5.1 — 2026-12-15
 
