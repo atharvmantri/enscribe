@@ -349,7 +349,7 @@ number-equations, show-source, parse-data-tables, xref-prefix->).\*
 </minipage>
 
 <i | With no setting, an element is numbered when it carries a label
-(<`<$$ #eqn:x | … $$>`>), and one with no label is not. <`true`> numbers every
+(<`<display-math #eqn:x>`> … <`</display-math>`>), and one with no label is not. <`true`> numbers every
 element of the kind, labelled or not: here every theorem, lemma, corollary
 and proposition. <`false`> numbers none, even one with a label, which a
 reference still reaches. A flag on the element (<`+numbered`>, <`-numbered`>)

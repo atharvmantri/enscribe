@@ -308,8 +308,8 @@ function theReviewsCases() {
     assert.ok(reports.includes(message('diagram')) && /caption/.test(message('diagram')), JSON.stringify(reports));
   });
   check('an equation the render does not number is not reported as losing a number', () => {
-    const plain = exportOf(ARTICLE('<$$ -numbered | a = b $$>'), 'probe.emd').reports;
-    const byLabel = exportOf(ARTICLE('<$$ a = b $$>\n\n<$$ #eqn:x | c = d $$>'), 'probe.emd').reports;
+    const plain = exportOf(ARTICLE('<display-math -numbered>a = b</display-math>'), 'probe.emd').reports;
+    const byLabel = exportOf(ARTICLE('<$$ a = b $$>\n\n<display-math #eqn:x>c = d</display-math>'), 'probe.emd').reports;
     assert.deepEqual(plain, [], `-numbered: ${JSON.stringify(plain)}`);
     assert.deepEqual(byLabel.filter((r) => /equation's number/.test(r)).length, 1, `only the labelled equation is numbered: ${JSON.stringify(byLabel)}`);
   });
@@ -824,16 +824,16 @@ function stepTwoB() {
   check('a display the render numbers is LaTeX\'s equation or its environment, its \\label at the end of its last row; one it does not number is \\[ \\] or the environment starred', () => {
     const body = [
       'Alpha.',
-      '<$$ #eq:one | a = b $$>',
-      'Bravo <$$ +numbered | c = d $$> charlie.',
+      '<display-math #eq:one>a = b</display-math>',
+      'Bravo <display-math +numbered>c = d</display-math> charlie.',
       '<math align #eq:two>\nx &= y \\\\\nz &= w\n</math>',
       '<math align -numbered>\np &= q \\\\\nr &= s\n</math>',
-      '<$$ gather* | g = h $$>',
+      '<display-math gather*>g = h</display-math>',
       '<math alignat #eq:three>\n{2} a &= b & c &= d\n</math>',
       '<math cases #eq:four>\n1 & x > 0 \\\\\n0 & x \\le 0\n</math>',
       '<math cases -numbered>\n1 & x > 0\n</math>',
-      '<$$ -numbered | u = v $$>',
-      '<$$ -numbered #eq:five | e = f $$>',
+      '<display-math -numbered>u = v</display-math>',
+      '<display-math -numbered #eq:five>e = f</display-math>',
     ].join('\n\n');
     const { tree, reports } = exportOf(ARTICLE(body), 'probe.emd', 'latex');
     assert.deepEqual(latexIn(tree), [
@@ -871,7 +871,7 @@ function stepTwoB() {
   });
 
   check('displays that stand side by side as blocks are a paragraph each, in both tables; words loose in a box stay one paragraph', () => {
-    const body = '<$$ #eq:a | a = b $$>\n\n<$$ -numbered | c = d $$>\n\n<math align -numbered>\np &= q\n</math>\n\n<aside | Echo <em | foxtrot> golf.>';
+    const body = '<display-math #eq:a>a = b</display-math>\n\n<display-math -numbered>c = d</display-math>\n\n<math align -numbered>\np &= q\n</math>\n\n<aside | Echo <em | foxtrot> golf.>';
     for (const table of ['pandoc', 'latex']) {
       const { tree } = exportOf(ARTICLE(body), 'probe.emd', table);
       const paras = [...nodesOf(tree.blocks)].filter((b) => b.t === 'Para');
@@ -934,10 +934,10 @@ function stepTwoB() {
   check('a reference in LaTeX is the render\'s words round \\ref where LaTeX numbers the target; else its words, linked', () => {
     const body = [
       '<section #sec:intro | Introduction>',
-      '<$$ #eqn:one | a = b $$>',
+      '<display-math #eqn:one>a = b</display-math>',
       '<theorem #thm:one | A statement.>',
       '<svg #fig:two viewBox="0 0 9 9" caption="Two" |\n  <rect width="5" height="5" />\n>',
-      '<$$ -numbered #eqn:free | c = d $$>',
+      '<display-math -numbered #eqn:free>c = d</display-math>',
       'See <xref @eqn:one>, <xref @thm:one>, <xref @fig:two>, <xref @sec:intro>, <xref @eqn:free>, <xref @eqn:one -link>, <xref @sec:intro -link> and <xref format=number @eqn:one>.',
     ].join('\n\n');
     const { tree, reports } = exportOf(ARTICLE(body), 'probe.emd', 'latex');
@@ -1010,7 +1010,7 @@ function stepTwoB() {
 
   check('an id is spelled in LaTeX as Pandoc\'s LaTeX writer spells the ids it writes itself', () => {
     const ids = ['eq:one', 'a_b', 'a/b', 'a%b', 'a#b', 'é', 'a{b}', 'a~b', 'a&b', 'a^b', 'a?b=c', 'a-b.c+d;e=f', 'Ω1', 'a`b', 'a@b', 'a(b)'];
-    const body = ids.map((id) => `<$$ #${id} | x $$>`).join('\n\n');
+    const body = ids.map((id) => `<display-math #${id}>x</display-math>`).join('\n\n');
     const written = latexIn(exportOf(ARTICLE(body), 'probe.emd', 'latex').tree).map((t) => /\\label\{([^}]*)\}/.exec(t)?.[1]);
     const expected = ['eq:one', 'a_b', 'aux2fb', 'aux5cux25b', 'aux5cux23b', 'uxe9', 'aux5cux257Bbux5cux257D', 'aux7eb', 'aux26b', 'aux5cux255Eb', 'aux3fb=c', 'a-b.c+d;e=f', 'ux3a91', 'aux5cux2560b', 'aux40b', 'aux28bux29'];
     assert.deepEqual(written, expected, 'as Pandoc 3.10 spelled them, measured');
@@ -1037,14 +1037,14 @@ function theReviewOfStepTwoB() {
     assert.equal(preamble(tree), '\\usepackage{amsthm}');
   });
   check('2. a display whose environment is mathtools\' (dcases, rcases) loads mathtools', () => {
-    assert.equal(preamble(latex('<$$ dcases #eq:abs |\nx & x \\ge 0 \\\\\n-x & x < 0\n$$>').tree), '\\usepackage{mathtools}');
-    assert.equal(preamble(latex('<$$ rcases -numbered |\nx & y\n$$>\n\n<proof>\nP.\n</proof>').tree), '\\usepackage{mathtools}\n\\usepackage{amsthm}');
-    assert.equal(preamble(latex('<$$ cases | x & y $$>').tree), '', 'cases is amsmath\'s, which the template loads');
+    assert.equal(preamble(latex('<display-math dcases #eq:abs>\nx & x \\ge 0 \\\\\n-x & x < 0\n</display-math>').tree), '\\usepackage{mathtools}');
+    assert.equal(preamble(latex('<display-math rcases -numbered>\nx & y\n</display-math>\n\n<proof>\nP.\n</proof>').tree), '\\usepackage{mathtools}\n\\usepackage{amsthm}');
+    assert.equal(preamble(latex('<display-math cases>x & y</display-math>').tree), '', 'cases is amsmath\'s, which the template loads');
   });
   check('3. the label goes on the last row an author left numbered; where none is, the mark on the last row goes', () => {
     assert.deepEqual(latexIn(latex('<math align #eq:chain>\na &= b \\notag \\\\\n  &= c \\\\\n  &= d \\notag\n</math>').tree),
       ['\\begin{align}\na &= b \\notag \\\\\n  &= c \\label{eq:chain} \\\\\n  &= d \\notag\n\\end{align}']);
-    assert.deepEqual(latexIn(latex('<$$ #eq:x | a = b \\nonumber $$>').tree), ['\\begin{equation}\na = b \\label{eq:x}\n\\end{equation}'],
+    assert.deepEqual(latexIn(latex('<display-math #eq:x>a = b \\nonumber</display-math>').tree), ['\\begin{equation}\na = b \\label{eq:x}\n\\end{equation}'],
       'the page numbers the display once, so LaTeX prints its number');
   });
   check('6. a last row that holds only a comment is no row for the label', () => {
@@ -1052,7 +1052,7 @@ function theReviewOfStepTwoB() {
       ['\\begin{align}\nx &= 1 \\nonumber \\\\\ny &= 2 \\label{eq:s} \\\\\n% z &= 3\n\\nonumber\n\\end{align}']);
   });
   check('4. a target in a table\'s cell is found; a target that is not is its words, said', () => {
-    const { tree, reports } = latex('| A | B |\n|---|---|\n| <$$ #eqn:cell \\| x = 1 $$> | b |\n\nSee <xref @eqn:cell>.');
+    const { tree, reports } = latex('| A | B |\n|---|---|\n| <display-math #eqn:cell>x = 1</display-math> | b |\n\nSee <xref @eqn:cell>.');
     assert.ok(latexIn(tree).includes('\\ref{eqn:cell}'), JSON.stringify(latexIn(tree)));
     void reports;
   });
@@ -1068,7 +1068,7 @@ function theReviewOfStepTwoB() {
     if (!pandocFor('7 (reply 28-9). a display whose environment Enscribe does not hold is said in one line of the export\'s run')) return;
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-export-word-'));
     try {
-      writeFileSync(join(dir, 'paper.emd'), ARTICLE('<$$ matrix* #eq:m | a & b $$>'));
+      writeFileSync(join(dir, 'paper.emd'), ARTICLE('<display-math matrix* #eq:m>a & b</display-math>'));
       const r = invoke(['export', join(dir, 'paper.emd'), '--to', 'latex', '-o', join(dir, 'paper.tex')]);
       assert.equal(r.code, 0, r.err);
       assert.equal(r.lines.filter((l) => /matrix\*/.test(l)).length, 1, r.err);
@@ -1265,13 +1265,13 @@ function quartoNumbering() {
   const links = (tree) => nodesNamed(tree, 'Link').map((l) => `${l.c[2][0]}|${textOf(l.c[1]).trim()}`);
 
   check('an equation the page numbers is Quarto\'s, `$$ … $$ {#eq-x}`; one with no id is given a label, said; one with an id the page does not number keeps it on a span, said', () => {
-    const { tree, reports } = quarto('<$$ #eqn:one | a = b $$>\n\n<$$ +numbered | c = d $$>\n\n<$$ -numbered #eqn:plain | e = f $$>');
+    const { tree, reports } = quarto('<display-math #eqn:one>a = b</display-math>\n\n<display-math +numbered>c = d</display-math>\n\n<display-math -numbered #eqn:plain>e = f</display-math>');
     assert.deepEqual(raws(tree), ['$$a = b$$ {#eq-one}', '$$c = d$$ {#eq-1}']);
     assert.deepEqual(nodesNamed(tree, 'Span').map((x) => x.c[0][0]), ['eqn:plain']);
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-unlabelled')).length, 1, JSON.stringify(reports));
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-id')).length, 1, JSON.stringify(reports));
     // A fresh label is free in both spellings: an author's `eq-1` is not given again.
-    const taken = quarto('<$$ +numbered | a = b $$>\n\nSee <span #eq-1 | this>.').tree;
+    const taken = quarto('<display-math +numbered>a = b</display-math>\n\nSee <span #eq-1 | this>.').tree;
     assert.deepEqual(raws(taken), ['$$a = b$$ {#eq-2}']);
   });
   check('a figure the page numbers carries Quarto\'s label, with a caption or without; one with no id is given one, said; one the page does not number keeps its id as typed', () => {
@@ -1288,7 +1288,7 @@ function quartoNumbering() {
     assert.deepEqual(links(tree), ['#tbl-three|table 3']);
   });
   check('a reference to an equation, a figure or a table Quarto numbers as the page does is Quarto\'s citation with the page\'s word; the number alone, the label alone', () => {
-    const { tree, reports } = quarto('<$$ #eqn:one | a = b $$>\n\n<fig #fig:a src=elephant.png | One.>\n\n<table #tab:a csv caption="One">\nx\n1\n</table>\n\nSee <xref @eqn:one>, <xref @fig:a>, <xref @tab:a> and <xref format=number @eqn:one>.');
+    const { tree, reports } = quarto('<display-math #eqn:one>a = b</display-math>\n\n<fig #fig:a src=elephant.png | One.>\n\n<table #tab:a csv caption="One">\nx\n1\n</table>\n\nSee <xref @eqn:one>, <xref @fig:a>, <xref @tab:a> and <xref format=number @eqn:one>.');
     assert.deepEqual(cites(tree), ['NormalCitation:equation:eq-one', 'NormalCitation:figure:fig-a', 'NormalCitation:table:tbl-a', 'SuppressAuthor::eq-one']);
     assert.ok(!reports.includes(message('xref')), JSON.stringify(reports));
   });
@@ -1302,7 +1302,7 @@ function quartoNumbering() {
     assert.deepEqual(cites(unnumbered), []);
   });
   check('a reference the page shows with no link to an equation Quarto numbers: its words, no citation, no link', () => {
-    const { tree } = quarto('<$$ #eqn:one | a = b $$>\n\nSee <xref @eqn:one -link>.');
+    const { tree } = quarto('<display-math #eqn:one>a = b</display-math>\n\nSee <xref @eqn:one -link>.');
     assert.deepEqual(cites(tree), []);
     assert.deepEqual(links(tree), []);
     assert.match(textOf(tree.blocks[tree.blocks.length - 1].c), /See equation 1/);
@@ -1348,7 +1348,7 @@ function theReviewOfQuartoNumbers() {
     assert.deepEqual(headers(deep), ['Alpha|', 'Beta|unnumbered']);
   });
   check('4. a numbered equation\'s classes are said, its label written alone; with no id too', () => {
-    const { tree, reports } = quarto('<$$ #eqn:one .boxed | a = b $$>\n\n<$$ +numbered .boxed | c = d $$>');
+    const { tree, reports } = quarto('<display-math #eqn:one .boxed>a = b</display-math>\n\n<display-math +numbered .boxed>c = d</display-math>');
     assert.deepEqual(nodesNamed(tree, 'RawInline').map((r) => r.c[1]), ['$$a = b$$ {#eq-one}', '$$c = d$$ {#eq-1}']);
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-classes')).length, 1, JSON.stringify(reports));
     assert.equal(reports.filter((r) => r === quartoMessage('display-math-unlabelled-classes')).length, 1, JSON.stringify(reports));

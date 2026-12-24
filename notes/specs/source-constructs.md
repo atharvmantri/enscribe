@@ -18,7 +18,7 @@ A construct is a kind of part of the source. Each has one name, used as the key 
 | `setting-name` | `width` in `width=50%` | the grammar | `entity.other.attribute-name` | `@property` | `attributeName` |
 | `setting-value` | `=50%`, `="A cup \| of tea"`: a setting's `=` and value; for a setting that is content, its `=` and its quotes | the grammar | `string` | `@string` | `attributeValue` |
 | `reference-key` | `@fig:cup` | the grammar | `constant.other.reference` | `@label` | `labelName` |
-| `format-word` | `csv` in `<table csv>`, `align` in `<$$ align \| …` | the grammar, the vocabulary deciding | `support.constant` | `@keyword` | `keyword` |
+| `format-word` | `csv` in `<table csv>`, `align` in `<math align>` | the grammar, the vocabulary deciding | `support.constant` | `@keyword` | `keyword` |
 | `address` | `https://x.org` in `<a https://x.org \| …>` | the grammar, the vocabulary deciding | `markup.underline.link` | `@string.special.url` | `url` |
 | `bar` | `\|`, and `\\|` in a table's cell | the grammar | `punctuation.separator` | `@punctuation.delimiter` | `separator` |
 | `tag-words` | the words of `<aside \| …>` | the parse (the tag's record) | `meta.embedded` | (none) | `content` |

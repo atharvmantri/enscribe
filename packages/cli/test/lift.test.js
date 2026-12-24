@@ -14,6 +14,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { liftToCanonicalMdast } from '@enscribejs/enscribe';
 import { serializeCanonical } from '../src/serialize-canonical.js';
 import { COMMAND_TARGETS } from '../src/cli.js';
+import { brokenLaws, render } from './round-trip-law.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // The interpreter fixture corpus now lives in the consolidated `enscribe`
@@ -62,7 +63,7 @@ export function run_tests() {
     'inline formatting':
       'A paragraph with **bold**, *italic*, `code`, and a <b>canonical b</b>.',
     'inline + display math':
-      'Inline $E = mc^2$ here.\n\n<$$ #eqn:g | \\int e^{-x^2} dx $$>',
+      'Inline $E = mc^2$ here.\n\n<display-math #eqn:g>\\int e^{-x^2} dx</display-math>',
     'lists and rules':
       '- one\n- two\n- three\n\n1. first\n2. second\n\n---\n\nAfter.',
     'blockquote':
@@ -178,35 +179,6 @@ export function run_tests() {
     console.log('PASS: lift / lower / lower --markdown keep the author\'s retired word labelled (#499, #836)');
   }
 
-  // #543: a display's environment word. The gate puts it in canonical form, so every
-  // writer writes the one form: the default `equation` is not written, a starred word is
-  // written as the word with -numbered, the word survives the long form, and a display
-  // whose own bar stands before the separator is written as it was read.
-  {
-    const cases = [
-      ['<$$ equation | E = mc^2 $$>\n', '<$$ E = mc^2 $$>\n'],
-      ['<$$ align* | x &= a \\\\ &= c $$>\n', '<$$ align -numbered | x &= a \\\\ &= c $$>\n'],
-      ['<$$ #eqn:s align* +numbered | x &= a $$>\n', '<$$ #eqn:s align +numbered | x &= a $$>\n'],
-      ['<math gather>\na \\\\\nb\n</math>\n', '<$$ gather |\na \\\\\nb\n$$>\n'],
-      ['<$$ pmatrix | 1 & 2 $$>\n', '<$$ pmatrix | 1 & 2 $$>\n'],
-      ['<$$ bogus | x $$>\n', '<$$ bogus | x $$>\n'],
-      ['<$$ P(A | B) = 1 $$>\n', '<$$ P(A | B) = 1 $$>\n'],
-      ['<$$ |x| + 1 $$>\n', '<$$ |x| + 1 $$>\n'],
-      // The reader reads it whole, so the writer, asking it, writes no separator (escape-rules-spec.md, "Writing text back").
-      ['<$$ x = |y| $$>\n', '<$$ x = |y| $$>\n'],
-      ['<align #eqn:al>\nx &= a \\\\\n  &= c\n</align>\n', '<$$ #eqn:al align |\nx &= a \\\\\n  &= c\n$$>\n'],
-      ['<matrix>\n1 & 2\n</matrix>\n', '<$$ matrix |\n1 & 2\n$$>\n'],
-    ];
-    for (const [src, want] of cases) {
-      for (const [command, target] of Object.entries(COMMAND_TARGETS)) {
-        const out = serializeCanonical(liftToCanonicalMdast(src), { target });
-        assert.equal(out, want, `${command} ${JSON.stringify(src)}`);
-      }
-      checkRoundTrip(`#543 ${JSON.stringify(src)}`, src);
-    }
-    console.log('PASS: lift / lower / lower --markdown write a display\'s environment word in its one form (#543)');
-  }
-
   // #554: a bare known boolean in a heading's sign is the flag, as in the named tag: every writer writes the sign as
   // it writes the named tag (lift `<sub-section +listed | U>`, lower `<## +listed | U ##>`), and once.
   {
@@ -221,6 +193,74 @@ export function run_tests() {
       }
     }
     console.log('PASS: lift / lower / lower --markdown write a heading sign\'s bare flag as the flag, once (#554)');
+  }
+
+  // #543: a display's environment word, which the gate puts in canonical form: the default `equation` is not written,
+  // a starred word is the word with -numbered. A math sign takes no settings (#482, ruled 2026-12-24), so a display
+  // with a word, a label or a flag is written as the named tag, and one with none as the sign; a bar in a sign is the
+  // formula's, and what was a label before a bar is now the formula's words, written back as they were typed.
+  {
+    const cases = [
+      ['<math equation>\nE = mc^2\n</math>\n', '<$$\nE = mc^2\n$$>\n'],
+      ['<math align*>\nx &= a \\\\ &= c\n</math>\n', '<display-math align -numbered>\nx &= a \\\\ &= c\n</display-math>\n'],
+      ['<math #eqn:s align* +numbered>\nx &= a\n</math>\n', '<display-math #eqn:s align +numbered>\nx &= a\n</display-math>\n'],
+      ['<math gather>\na \\\\\nb\n</math>\n', '<display-math gather>\na \\\\\nb\n</display-math>\n'],
+      ['<math pmatrix>\n1 & 2\n</math>\n', '<display-math pmatrix>\n1 & 2\n</display-math>\n'],
+      ['<math bogus>\nx\n</math>\n', '<display-math bogus>\nx\n</display-math>\n'],
+      ['<align #eqn:al>\nx &= a \\\\\n  &= c\n</align>\n', '<display-math #eqn:al align>\nx &= a \\\\\n  &= c\n</display-math>\n'],
+      ['<matrix>\n1 & 2\n</matrix>\n', '<display-math matrix>\n1 & 2\n</display-math>\n'],
+      ['<$$ P(A | B) = 1 $$>\n', '<$$ P(A | B) = 1 $$>\n'],
+      ['<$$ |x| + 1 $$>\n', '<$$ |x| + 1 $$>\n'],
+      ['<$$ x = |y| $$>\n', '<$$ x = |y| $$>\n'],
+      ['<$$ #eq:x | E $$>\n', '<$$ #eq:x | E $$>\n'],
+    ];
+    for (const [src, want] of cases) {
+      for (const [command, target] of Object.entries(COMMAND_TARGETS)) {
+        const out = serializeCanonical(liftToCanonicalMdast(src), { target });
+        assert.equal(out, want, `${command} ${JSON.stringify(src)}`);
+      }
+      checkRoundTrip(`#543 ${JSON.stringify(src)}`, src);
+    }
+    console.log('PASS: lift / lower / lower --markdown write a display\'s environment word in its one form (#543)');
+  }
+
+  // #482 (reply 32): a display sits in a line of text and shows as a block. Wherever it stands, in its sign or its named
+  // tag, lift, lower and lower --markdown write it so that it reads the same: the same page, written once, no error.
+  {
+    const spellings = ['<$$ a = b $$>', '<display-math #eqn:x>a = b</display-math>', '<display-math #eqn:x>\na = b\n</display-math>'];
+    const places = [
+      'Alpha.\n\nDM\n\nBravo.\n',
+      'Alpha.\n\nDM and words.\n',
+      'Words DM more words.\n',
+      'Words before DM\n\nNext.\n',
+      '<list>\n<li> Item DM after.\n<li> Two\n</list>\n',
+      'Text<note>A note DM done.</note> end.\n',
+      '<fig src=a.png>\n<caption | A cup DM here.>\n</fig>\n',
+      '<minipage>\nBox words DM after.\n</minipage>\n',
+    ];
+    const cases = [
+      ...places.flatMap((place) => spellings.map((dm) => place.replace('DM', () => dm))),
+      ...spellings.slice(0, 2).map((dm) => '| A | B |\n|---|---|\n| DM | b |\n'.replace('DM', () => dm)),   // a row is one line
+      // A display alone whose row begins as a Markdown list would: written where a block stands, as it was read.
+      'Alpha.\n\n<display-math #eqn:x gather>\na = b \\\\\n+ c\n</display-math>\n\nBravo.\n',
+      // The same display, standing where a line begins: in a paragraph after its words, and alone in a container (the
+      // review's inputs), written where it stands, at the start of its line (#596).
+      ...[
+        'Words\nDM\nafter.\n', 'Text<note>\nDM\n</note> end.\n', '<list>\n<li>\nDM\n<li> Two\n</list>\n', '<theorem>\nDM\n</theorem>\n',
+        '<blockquote>\nDM\n</blockquote>\n', '<dl>\n<dt | Term>\n<dd>\nDM\n</dd>\n</dl>\n', '<aside>\nDM\n</aside>\n',
+      ].map((place) => place.replace('DM', () => '<display-math #eqn:y gather>\na = b \\\\\n+ c\n</display-math>')),
+      // Two displays, one under the other, are one paragraph shown as the two displays.
+      'A.\n\n<$$ a $$>\n<$$ b $$>\n\nB.\n',
+      'A.\n\n<display-math #eqn:a>\na\n</display-math>\n<display-math #eqn:b>\nb\n</display-math>\n\nB.\n',
+    ];
+    const path = join(__dirname, 'display-in-a-line.emd');
+    for (const src of cases) {
+      const rendered = render(src, path);
+      for (const [command, target] of Object.entries(COMMAND_TARGETS)) {
+        assert.deepEqual(brokenLaws(liftToCanonicalMdast(src), path, target, rendered), [], `${command} ${JSON.stringify(src)}`);
+      }
+    }
+    console.log(`PASS: lift / lower / lower --markdown write a display so that it reads the same, wherever it stands (${cases.length} sources × 3)`);
   }
 
   console.log('All lift round-trip tests passed.');

@@ -606,7 +606,7 @@ table.table-parse-error {
  * the full width and the equation is centered by KaTeX's text-align: center.
  *
  * RQ-MATH-S3: no environment has a rule of its own. Every display renders as
- * display-math whatever its environment word (#543: `<$$ align | … $$>`, and the
+ * display-math whatever its environment word (#543: `<math align>`, and the
  * shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>`), as authored
  * `<math>` does (#466), so these rules cover them all. (Numbering the rows of an
  * aligned display is #541; a display has one number.)
@@ -1440,10 +1440,10 @@ toc-num {
  * Each Enscribe tag's compartment links this stylesheet. In a compartment, :host is the tag that holds it; outside a
  * compartment, :host matches nothing. The tag's own box steps aside, so what its compartment holds stands in the
  * page's flow. A tag a link can point to (one with an id) keeps a block box, because a browser scrolls to no element
- * without one; a tag that stands in a line of text needs none. */
+ * without one; a tag that stands in a line of text needs none, unless it shows as a block (shows_as: block). */
 :host { display: contents; }
 :host([id]:not(
-/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES). ── */
+/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES, less BLOCK_SHOWING_TAGNAMES). ── */
 emd-cite,
 emd-inline-math,
 emd-lost,
@@ -2050,6 +2050,12 @@ sidenote { display: none; }
   .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-chapter-rail { left: var(--enscribe-space-6); }
   .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-onthispage { right: var(--enscribe-space-6); }
 }
+@media (min-width: 984px) {
+  /* The chapter chevrons are placed from the book's grid columns (CHAPTER_ARROWS_CSS), which a margin book drops
+     above: like the floating regime it switches to (book-navigation.md, "Floating placement"; BOOK_FLOAT_CSS), it
+     draws none, and the foot prev/next links, shown at this width, lead between chapters (#957). */
+  .enscribe-layout--book.enscribe-layout--margin .enscribe-chapter-arrows { display: none; }
+}
 </style>
 <div class="enscribe-layout enscribe-layout--margin">
   <main class="enscribe-body">
@@ -2067,14 +2073,14 @@ sidenote { display: none; }
           <section-title>
             <h2>Numbered notes rendered as side notes</h2><a class="enscribe-heading-link" href="#sec:numbered-notes-rendered-as-side-notes" aria-label="Link to this heading: Numbered notes rendered as side notes"></a>
           </section-title>
-          <p>With <code>note-position=margin</code>, a numbered note renders as a <i>side note</i>: its body appears in the margin beside the marker.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> This numbered note renders in the margin as a side note. The note in the tree, its marker, its number, and its JATS are all unchanged — only the HTML projection moves to the margin. </sidenote>The numbering and back-reference machinery is untouched; only the HTML projection changes.</p>
-          <p>A second numbered note shows side notes stacking down the margin column.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup><sidenote><sup>2</sup> A second side note. Below the margin breakpoint, side notes hide and the ordinary footnote list at the foot of the document shows instead — the mobile fallback. </sidenote>Each keeps its number.</p>
+          <p>With <code>note-position=margin</code>, a numbered note renders as a <i>side note</i>: its body appears in the margin beside the marker.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> This numbered note renders in the margin as a side note. The note in the tree, its marker, its number, and its JATS are all unchanged — only the HTML projection moves to the margin.</sidenote> The numbering and back-reference machinery is untouched; only the HTML projection changes.</p>
+          <p>A second numbered note shows side notes stacking down the margin column.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup><sidenote><sup>2</sup> A second side note. Below the margin breakpoint, side notes hide and the ordinary footnote list at the foot of the document shows instead — the mobile fallback.</sidenote> Each keeps its number.</p>
         </section>
         <section id="sec:one-note-type-positioned-in-the-margin">
           <section-title>
             <h2>One note type, positioned in the margin</h2><a class="enscribe-heading-link" href="#sec:one-note-type-positioned-in-the-margin" aria-label="Link to this heading: One note type, positioned in the margin"></a>
           </section-title>
-          <p>Every note here is a margin note because the document sets <code>note-position=margin</code>. A single note can also opt in on its own with <code>position=margin</code>, independent of the document default.<sup id="noteref-3" data-note-id="note-3"><a href="#note-3">3</a></sup><sidenote><sup>3</sup> Whether the whole document sets note-position=margin or a single note sets position=margin, a margin note is the same numbered note, projected into the one margin column. </sidenote>There is one note type with three positions: foot, end, margin.</p>
+          <p>Every note here is a margin note because the document sets <code>note-position=margin</code>. A single note can also opt in on its own with <code>position=margin</code>, independent of the document default.<sup id="noteref-3" data-note-id="note-3"><a href="#note-3">3</a></sup><sidenote><sup>3</sup> Whether the whole document sets note-position=margin or a single note sets position=margin, a margin note is the same numbered note, projected into the one margin column.</sidenote> There is one note type with three positions: foot, end, margin.</p>
         </section>
       </article-body>
       <article-back>

@@ -133,7 +133,7 @@ export function run() {
 
   // --- a word outside the table: the error block, in place of KaTeX's output ---
   {
-    const node = makeNode('display-math', ' B) = 1 ', { id: 'eqn:p', positional: ['P(A'], computedNumber: 3 });
+    const node = makeNode('display-math', 'x = y', { id: 'eqn:p', positional: ['bogus'], computedNumber: 3 });
     const hast = mathHandler(stubState, node);
     assert.equal(hast.tagName, 'display-math', 'still a display');
     assert.equal(hast.properties.id, 'eqn:p', 'keeps its id');
@@ -142,12 +142,13 @@ export function run() {
     assert.deepEqual(block.properties.className, ['enscribe-math-error']);
     assert.equal(block.properties.role, 'alert');
     const text = block.children[0].value;
-    assert.ok(text.startsWith('⚠ "P(A" was read as this display\'s environment, and it is not one'), text);
+    assert.ok(text.startsWith('⚠ "bogus" was read as this display\'s environment, and it is not one'), text);
     assert.ok(text.includes('expected one of: equation, align, gather,'), 'names the accepted words');
-    assert.ok(text.includes('In <$$ … $$>, what stands before the first | is the display\'s attributes'), 'says what the bar does');
-    assert.ok(text.includes('begin with one, <$$ | … $$>, or use the long form, <math> … </math>'), 'says how to write a bar');
+    // A math sign takes no settings (#482, ruled 2026-12-24), so a word comes only from the tag: the block
+    // says nothing of a bar.
+    assert.ok(!text.includes('|'), `says nothing of a bar — ${text}`);
     assert.equal(block.children[1].tagName, 'pre');
-    assert.equal(block.children[1].children[0].value, 'B) = 1', 'shows the display\'s content');
+    assert.equal(block.children[1].children[0].value, 'x = y', 'shows the display\'s content');
     assert.ok(!JSON.stringify(block).includes('katex'), 'nothing is handed to KaTeX');
     assert.equal(number.tagName, 'equation-number', 'keeps its number');
     assert.equal(number.children[0].value, '(3)');

@@ -153,6 +153,21 @@ const SEMANTIC_FAMILIES = new Set([
   check(`every inline-formatting element declares source_position: inline (missing: ${formattingWithout.join(', ') || 'none'})`, formattingWithout.length === 0);
 }
 
+// shows_as (#482): how an element shows, beside where it sits. One value, `block`: the element shows as a block
+// wherever it stands (notes/specs/shape-tokens.md, "How an element shows"). A display equation sits in a line of text
+// and shows as a block, so the entry that declares the field is display-math's.
+{
+  const badValue = [];
+  const declaring = [];
+  for (const [name, entry] of Object.entries(VOCABULARY)) {
+    if (!('shows_as' in entry)) continue;
+    declaring.push(name);
+    if (entry.shows_as !== 'block') badValue.push(`${name}=${entry.shows_as}`);
+  }
+  check(`shows_as is declared by display-math (declaring: ${declaring.join(', ') || 'none'})`, declaring.includes('display-math'));
+  check(`shows_as has the one value "block" (bad: ${badValue.join(', ') || 'none'})`, badValue.length === 0);
+}
+
 // html_name: the name an author writes the tag with in HTML (notes/specs/ehtml-spelling.md, "Names").
 // Rule 3: a tag Enscribe acts on is written `emd-` followed by its own name in the vocabulary; a tag
 // that is plain HTML is written with HTML's own name, which has no hyphen. Every entry an author writes

@@ -81,9 +81,10 @@ export function run() {
     const same = [
       ['A <$a^2$> b.', 'A <inline-math>a^2</inline-math> b.'],
       ['A <$a^2$> b.', 'A <inline-math | a^2> b.'],
-      ['<$$ #eqn:e | a = b $$>', '<display-math #eqn:e>\na = b\n</display-math>'],
-      ['<$$ align | a &= b \\\\ &= c $$>', '<display-math align>\na &= b \\\\ &= c\n</display-math>'],
-      ['<$$ #eqn:e | a = b $$>', '<display-math #eqn:e | a = b>'],
+      ['<$$ a = b $$>', '<display-math>\na = b\n</display-math>'],
+      // A math sign takes no settings (#482): a bar in it is the formula's, as it is in the named tag.
+      ['<$$ |x| = 1 $$>', '<display-math>\n|x| = 1\n</display-math>'],
+      ['<$$ a = b $$>', '<display-math | a = b>'],
     ];
     for (const [sigil, name] of same) {
       const [a, b] = [sigil, name].map((s) => page(`${s}\n`).querySelector('inline-math, display-math'));

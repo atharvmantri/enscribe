@@ -12,6 +12,13 @@ and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- `<$ … $>` and `<$$ … $$>` take no settings: everything between the two signs is the formula, a `|` included, so
+  `<$ |x| $>` shows |x|. A label, a class, a flag or an environment word is written in the tag:
+  `<display-math #eq:mass>` … `</display-math>`, `<math align>` … `</math>`, `<inline-math .key>` … `</inline-math>`.
+  A sign written with settings now reads them as part of its formula, and nothing warns of it:
+  `<$$ #eq:mass | E = mc^2 $$>` shows KaTeX's red error in its place, and a reference to its label is reported as not
+  found; `<$$ -numbered | a = b $$>` and `<$ .key | x $>` show the words as part of the formula. `lift`, `lower` and
+  `enscribe import` write a math tag that has settings as the named tag.
 - The registry's `assign()` (`@enscribejs/enscribe/core/registry.js`) takes the tree node an entry is about,
   `{ node }`, in place of `{ position }`, and the entry keeps that node's position; `onCollision` is given `node` in
   place of `position`. A call that still gives `{ position }` gets no error, but its entry has no position, and the
@@ -192,14 +199,27 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
+- A reference to a glossary entry with an id (`<xref @term:otter>`) is a link into the entry, showing its term ("Otter"). Before,
+  the page showed an error mark and the run said the target was not found.
+- A display equation stays in its paragraph, as in LaTeX, in every spelling (`<$$ … $$>`, `<display-math>`, `<math>`,
+  `<align>` and the other environment tags): the words after it go on with the paragraph, and a display on the line
+  under a list item's or a quotation's words goes on with that item or quotation. A display alone between blank lines
+  shows as before. Before, a display that stood on lines of its own ended its paragraph, and the words after it began
+  a new one. The JATS export writes a display inside a paragraph as a `<disp-formula>` in the `<p>`; before, it wrote
+  the formula's TeX as words.
+- An inline formula opened alone on its line with a setting and never closed, `<inline-math .k>`, is flagged where it
+  opens. Before, it showed an empty formula, with no message.
 - A note's number sits against the word before it when one space or a line break stands between them: "every
   prime.¹". Before, the page showed a space before the number ("every prime. ¹"), as did the JATS export. Two spaces
   still show one. Citations and cross-references keep their space.
 - A heading that holds a note is listed by its title alone: in the contents, the book's chapter rail and "on this
   page" rail, and a separate chapter page's title. Before, the note's number was glued to the title ("A heading1").
 
-- A bare on/off word in a sign is the flag, as in the named tag: `<## listed | Title ##>` is
-  `<sub-section +listed | Title>`. Before, the word was kept as a stray word, and `lift` wrote `<sub-section listed | Title>`.
+- In a book with its notes in the margin, the arrows to the next and the previous chapter are not drawn beside the
+  text on a wide screen, as in a book whose lists float; the links at the chapter's foot lead on. Before, the arrows
+  covered the text and its notes.
+- After a note in the margin (`<note position=margin | …>`, or every note with `note-position=margin`), the space
+  before the next word stays: "three seasons.¹ Each count". Before, the words ran into the note's number.
 - A box (`<aside>`, of any type, with or without its border) has space above and below it, as a figure has. Before,
   the text after it touched the box.
 - A `<ul>` or an `<ol>` written in a `.emd` file gets the tip toward `<list>` in its message, as `<img>` and `<h1>`
@@ -207,6 +227,8 @@ and the date. The commit log is the record of every change.
   has a page for `<list>`.
 - `<list +ordered>` is an ordered list, as `<list ordered>` is: `ordered` and `reversed` are flags. Before,
   `<list +ordered>` gave a bulleted list.
+- A bare on/off word in a sign is the flag, as in the named tag: `<## listed | Title ##>` is
+  `<sub-section +listed | Title>`. Before, the word was kept as a stray word, and `lift` wrote `<sub-section listed | Title>`.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.
@@ -415,6 +437,14 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- A cross-reference with words of its own, such as `<xref @sec:soil | the soil chapter>`, shows those words as its
+  link on the page. Before, the page showed the words Enscribe makes, such as "section 1", and dropped the author's
+  without a warning. `enscribe export` and `enscribe export-jats` still write the words Enscribe makes.
+- A link whose words hold a note, a cross-reference or another link is written in pieces around it:
+  `<a https://example.com | the <note | a note> site>` shows "the" and "site" both leading to the address, with the
+  note's mark between them. Before, a browser ended the link at the note's mark, and the words after it led nowhere.
+  An email address whose words hold a note is a link to its mailbox; before, it was no link. A cross-reference in a
+  cross-reference's own words is resolved too; before, it was lost.
 - A `^{…}` or `_{…}` in a tag written with a bar, or in a heading sign's title, is read with the words around it,
   as in a paragraph: an italic, a bold or a link around it keeps its formatting, and `<note | see <i>H_{2}O</i>>`
   shows H₂O in italics. Before, the formatting was lost and a closing tag such as `</i>` showed as text. A shortcut

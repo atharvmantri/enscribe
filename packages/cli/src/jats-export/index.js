@@ -42,7 +42,7 @@ import { displayMathTex } from '@enscribejs/enscribe/core/math-environments';
 // carry the same chapter prefix as the `<xref>` cross-references that
 // resolve to them (RQ-BOOK-M4). It is the SAME helper computeXrefText uses
 // for the xref text, so the two agree by construction.
-import { formatScopedNumber } from '@enscribejs/enscribe';
+import { formatScopedNumber, tagsShownBare, BLOCK_SHOWING_TAGNAMES } from '@enscribejs/enscribe';
 // #224: the front-matter book-part types derive from the interpreter's single source
 // (book-regions.js), the same set book-structuring.js routes by — so the JATS exporter
 // can't disagree with the renderer on which parts are front matter.
@@ -959,7 +959,11 @@ function emitBlock(node, indent) {
   if (!isEnscribeTagNode(node)) {
     // mdast paragraph etc. — handle paragraph; skip unknown.
     if (node.type === 'paragraph') {
-      return `${pad}<p>${emitInlines(node.children)}</p>\n`;
+      // A paragraph shown as its tags alone is those tags, as the page shows it (tagsShownBare; shape-tokens.md, "How
+      // an element shows"): a display alone is a <disp-formula>, and two displays two.
+      const bare = tagsShownBare(node);
+      if (bare) return bare.map((tag) => emitBlock(tag, indent)).join('');
+      return `${pad}<p>${emitInlines(node.children, { inParagraph: true })}</p>\n`;
     }
     return '';
   }
@@ -970,7 +974,7 @@ function emitBlock(node, indent) {
     case 'sub-sub-section':
       return emitSection(node, indent);
     case 'p':
-      return `${pad}<p>${emitInlines(node.content)}</p>\n`;
+      return `${pad}<p>${emitInlines(node.content, { inParagraph: true })}</p>\n`;
     // Phase 5 slice 5b — frameables: <fig> / <svg> / <frame> → <fig>
     // (figure-family); <table> / <csv> / <tsv> → <table-wrap>.
     case 'fig':
@@ -1813,7 +1817,11 @@ const INLINE_MAP = {
   'code': 'monospace',
 };
 
-function emitInlines(children) {
+/**
+ * A run of inline content. `inParagraph`: the run is a <p>'s own, which JATS lets hold a block such as <disp-formula>;
+ * in any other run (a title, a <bold>, a link) a tag that shows as a block is written as its words.
+ */
+function emitInlines(children, { inParagraph = false } = {}) {
   if (!children) return '';
   if (typeof children === 'string') return escapeXmlText(children);
   let out = '';
@@ -1825,6 +1833,13 @@ function emitInlines(children) {
       // Phase 5 slice 5b: inline-math gets its own JATS shape.
       if (child.tagname === 'inline-math') {
         out += emitInlineFormulaJats(child);
+        continue;
+      }
+      // A tag that shows as a block, standing in a line (a display inside its paragraph, as in LaTeX; #482): its own
+      // block shape, inside the <p>, which JATS lets hold a <disp-formula>. Elsewhere (a title, a <bold>, a link), JATS
+      // takes no <disp-formula>, and its words are written, as before.
+      if (inParagraph && BLOCK_SHOWING_TAGNAMES.has(child.tagname)) {
+        out += emitBlock(child, 0).trim();
         continue;
       }
       // Phase 5 slice 5c: cross-references and citations.

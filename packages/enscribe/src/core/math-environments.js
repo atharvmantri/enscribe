@@ -1,8 +1,8 @@
 /**
  * The environment words of display math (#543): the one statement of what each word means.
  *
- * A display names its LaTeX environment as its leading word — `<$$ align | … $$>`,
- * `<math gather>` … `</math>` — and its content is the body of that environment. The word is a
+ * A display names its LaTeX environment as its leading word, on the named tag — `<math align>`,
+ * `<math gather>` … `</math>` (a math sign takes no word, #482) — and its content is the body of that environment. The word is a
  * member of the format-word convention (notes/specs/format-words.md, "The math environments"):
  * display math is the host, and this table is its accept-set. Every reader derives from it:
  *   - the gate puts the word in canonical form (the default dropped, a starred word read as the

@@ -1514,17 +1514,37 @@ ${dateXml}
   const jatsOf = (body) => enscribeToJats(proc.runSync(proc.parse(
     `<meta type=article>\n<title | Environments>\n</meta>\n\n${body}\n`)));
   const texOf = (jats) => [...jats.matchAll(/<tex-math><!\[CDATA\[([^]*?)\]\]><\/tex-math>/g)].map((m) => m[1]);
-  const al = jatsOf('<$$ #eqn:a align | x &= a \\\\ &= c $$>');
+  const al = jatsOf('<display-math #eqn:a align>x &= a \\\\ &= c</display-math>');
   check('#543 JATS: align is a numbered <disp-formula> with its id',
     al.includes('<disp-formula id="eqn:a">') && al.includes('<label>(1)</label>'));
   check('#543 JATS: align writes \\begin{aligned}', texOf(al)[0] === '\\begin{aligned}\nx &= a \\\\ &= c\n\\end{aligned}');
-  const ga = jatsOf('<$$ gather* | a \\\\ b $$>');
+  const ga = jatsOf('<display-math gather*>a \\\\ b</display-math>');
   check('#543 JATS: gather* is gathered, with no <label>',
     texOf(ga)[0] === '\\begin{gathered}\na \\\\ b\n\\end{gathered}' && !ga.includes('<label>'));
   check('#543 JATS: pmatrix writes its own name',
-    texOf(jatsOf('<$$ pmatrix | 1 & 2 $$>'))[0] === '\\begin{pmatrix}\n1 & 2\n\\end{pmatrix}');
-  check('#543 JATS: equation writes the body alone', texOf(jatsOf('<$$ equation | E = mc^2 $$>'))[0] === 'E = mc^2');
-  check('#543 JATS: a word outside the set writes the body as written', texOf(jatsOf('<$$ bogus | x = y $$>'))[0] === 'x = y');
+    texOf(jatsOf('<display-math pmatrix>1 & 2</display-math>'))[0] === '\\begin{pmatrix}\n1 & 2\n\\end{pmatrix}');
+  check('#543 JATS: equation writes the body alone', texOf(jatsOf('<display-math equation>E = mc^2</display-math>'))[0] === 'E = mc^2');
+  check('#543 JATS: a word outside the set writes the body as written', texOf(jatsOf('<display-math bogus>x = y</display-math>'))[0] === 'x = y');
+  // #482 (reply 32): a display sits in a line of text and shows as a block. Alone between blank lines it is a
+  // <disp-formula> of its own, in the sign and in the named tag; inside a paragraph it is a <disp-formula> in the <p>.
+  const bodyOf = (jats) => jats.replace(/\s+/g, ' ').match(/<body>(.*)<\/body>/)?.[1].replace(/<tex-math>.*?<\/tex-math>/g, 'TEX') ?? '';
+  for (const dm of ['<$$ a = b $$>', '<display-math>\na = b\n</display-math>']) {
+    check(`#482 JATS: a display alone is a <disp-formula> of its own (${dm})`,
+      / <p>Alpha\.<\/p> <disp-formula> TEX <\/disp-formula> <p>Bravo\.<\/p> /.test(bodyOf(jatsOf(`Alpha.\n\n${dm}\n\nBravo.`))));
+    check(`#482 JATS: a display in a paragraph is a <disp-formula> in the <p> (${dm})`,
+      /<p>Words before <disp-formula> TEX <\/disp-formula> and after\.<\/p>/.test(bodyOf(jatsOf(`Words before ${dm} and after.`))));
+  }
+  const two = jatsOf('A.\n\n<$$ a $$>\n<$$ b $$>\n\nB.');
+  check('#482 JATS: two displays one under the other are two <disp-formula>, as the page shows them',
+    / <p>A\.<\/p> <disp-formula> TEX <\/disp-formula> <disp-formula> TEX <\/disp-formula> <p>B\.<\/p> /.test(bodyOf(two)));
+  // JATS takes no <disp-formula> in a <title> or a <bold>: there the display's words are written, as before.
+  const elsewhere = jatsOf('# Head <$$ a $$> tail\n\nWords <b | bold <$$ a $$> more> end.');
+  check('#482 JATS: a display in a heading or a bold is written as its words', !/<disp-formula>/.test(elsewhere)
+    && /<title>Head a tail<\/title>/.test(bodyOf(elsewhere)) && /<bold>bold a more<\/bold>/.test(bodyOf(elsewhere)));
+  for (const [name, jats] of [['482-display-in-a-paragraph', jatsOf('Words before <display-math #eqn:p>\na = b\n</display-math> and after.')],
+    ['482-two-displays', two], ['482-display-in-a-heading', elsewhere]]) {
+    validateWithXmllint(name, jats);
+  }
 }
 
 // ─── #483: a tag that sits in a line of text, alone on a line, exports inside a paragraph ─────
