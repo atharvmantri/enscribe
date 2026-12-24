@@ -91,6 +91,9 @@ export async function openBrowser(driver, executablePath, { keepsPages = false }
           focus: (sel) => p.evaluate((s) => document.querySelector(s)?.focus(), sel),
           press: (key) => p.keyboard.press(key),
           hover: (sel) => p.hover(sel),   // #643: the pointer really goes there, so :hover holds
+          // The pointer moves to (x, y) in that many steps, each one an event, as a hand moves a mouse (menu-hover).
+          mouseMove: (x, y, steps = 1) => p.mouse.move(x, y, { steps }),
+          tap: (sel) => p.tap(sel),   // a finger's tap, on a page opened with `phone` (menu-hover)
           // #430: emulate the visitor's OS light/dark preference so the auto-variant path is testable
           // (prefers-color-scheme). Playwright: emulateMedia({colorScheme}).
           emulateColorScheme: (scheme) => p.emulateMedia({ colorScheme: scheme }),
@@ -125,6 +128,9 @@ export async function openBrowser(driver, executablePath, { keepsPages = false }
         focus: (sel) => p.evaluate((s) => document.querySelector(s)?.focus(), sel),
         press: (key) => p.keyboard.press(key),
         hover: (sel) => p.hover(sel),   // #643: the pointer really goes there, so :hover holds
+        // The pointer moves to (x, y) in that many steps, each one an event, as a hand moves a mouse (menu-hover).
+        mouseMove: (x, y, steps = 1) => p.mouse.move(x, y, { steps }),
+        tap: (sel) => p.tap(sel),   // a finger's tap, on a page opened with `phone` (menu-hover)
         // #430: emulate the visitor's OS light/dark preference (prefers-color-scheme). Puppeteer:
         // emulateMediaFeatures. Makes the auto-variant acceptance path testable rather than a no-op.
         emulateColorScheme: (scheme) => p.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: scheme }]),
