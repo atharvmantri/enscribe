@@ -110,7 +110,8 @@ export function readHtmlDocument(text, options = {}) {
  * @returns {{ tree: import('mdast').Root, nodes: object[] }} the tree, and the numbered elements and texts
  */
 export function readElements(hast, { file } = {}) {
-  const root = findRoot(hast);
+  // A page with no root tag is one loose article, whose root is its <body> (ehtml-spelling.md, "A document").
+  const root = findRoot(hast) ?? findBody(hast);
   const nodes = [];
   if (!root) {
     say({ file }, `This page holds no document: Enscribe reads what stands inside ${ROOT_NAMES}.`, null, hast, 'no-root');
@@ -127,13 +128,15 @@ export function readElements(hast, { file } = {}) {
     for (const child of node.children ?? []) count(child, node);
   };
   count(root, null);
-  // The strict flag is a flag like any other: present is on, `="false"` is off.
-  const strict = Object.hasOwn(root.properties ?? {}, 'strict') && String(root.properties.strict) !== 'false';
-  const reader = { file, nodes, number, placed, strict, forbidden: 0, keepSpaces: 0 };
+  // The strict flag is a flag like any other: present is on, `="false"` is off. A page whose root is its <body> has no
+  // root tag to carry it, so it is loose.
+  const ownRoot = NAMES.has(root.tagName);
+  const strict = ownRoot && Object.hasOwn(root.properties ?? {}, 'strict') && String(root.properties.strict) !== 'false';
+  // The root's name gives the document's class, which the shorthand writes on its <meta>; a <body> is an article's.
+  const docClass = ownRoot ? NAMES.get(root.tagName).key : META_TYPE.default;
+  const reader = { file, nodes, number, placed, strict, docClass, forbidden: 0, keepSpaces: 0 };
 
   const children = readBlocks(root.children, reader);
-  // The root's name gives the document's class, which the shorthand writes on its <meta>.
-  const docClass = NAMES.get(root.tagName).key;
   const meta = children.find((n) => n.type === 'enscribeTag' && n.tagname === 'meta');
   if (meta) meta.kwargs = { type: docClass, ...omit(meta.kwargs, 'type') };
   else if (docClass !== META_TYPE.default) children.unshift(makeTag('meta', null, { kwargs: { type: docClass } }));
@@ -144,6 +147,16 @@ export function readElements(hast, { file } = {}) {
 }
 
 // ─── What is read ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+/** A page's <body>, which is the root of a page that holds no root tag. */
+function findBody(node) {
+  if (node.type === 'element' && node.tagName === 'body') return node;
+  for (const child of node.children ?? []) {
+    const found = findBody(child);
+    if (found) return found;
+  }
+  return null;
+}
 
 /** The document's root: the outermost element whose name is the vocabulary's name for a class of document. */
 function findRoot(node) {
@@ -296,6 +309,10 @@ function readContent(el, key, reader) {
 
 /** A section or a book part: its title as its content, and its body after it, at its parent's level. */
 function readOutline(el, named, reader) {
+  // A book part stands only in a book (ehtml-spelling.md, "A document"): elsewhere it is said, and read all the same.
+  if (named.key === 'book-part' && reader.docClass !== 'book') {
+    say(reader, `<${el.tagName}> stands only in a book.`, null, el, 'book-part-outside-book');
+  }
   const kids = (el.children ?? []).filter((kid) => !isLeftOut(kid));
   const title = kids.find((kid) => kid.type === 'element' && NAMES.get(kid.tagName)?.key === 'title');
   const tag = made(makeTag(named.key, title ? trimEdges(readWords(title.children, reader)) : [], settingsOf(el, named, reader)), el, reader);

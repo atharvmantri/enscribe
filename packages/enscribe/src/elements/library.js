@@ -110,7 +110,9 @@ class Library {
   /** The page's documents: each outermost element whose name is the vocabulary's name for a class of document. */
   roots() {
     const names = rootNames().join(',');
-    return [...this.doc.querySelectorAll(names)].filter((el) => !el.parentElement?.closest(names));
+    const found = [...this.doc.querySelectorAll(names)].filter((el) => !el.parentElement?.closest(names));
+    // A page with no root tag is one loose article, whose root is its <body> (ehtml-spelling.md, "A document").
+    return found.length || !this.doc.body ? found : [this.doc.body];
   }
 
   /** Enscribe's stylesheet, KaTeX's (its fonts are the document's) and the fonts', in the page's head, once each. */

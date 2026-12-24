@@ -134,7 +134,7 @@ A section is <`<emd-section>`>, with its title first. A part of a section is <`<
 
 <# Plain HTML, loose and strict #>
 
-A document is loose unless its root says otherwise. In a loose document, HTML's own tags stand anywhere, and Enscribe keeps them as written. A <`<div>`> with its own class, holding a reference, stays a <`<div>`>, and the reference still reads "figure 1".
+A document is loose unless its root says otherwise. In a loose document, HTML's own tags stand anywhere, and Enscribe keeps them as written. A page of ordinary HTML with no <`<emd-article>`> is a loose article too: Enscribe reads each of its Enscribe tags, such as a code block or a formula, and keeps the rest of the page as written. A <`<div>`> with its own class, holding a reference, stays a <`<div>`>, and the reference still reads "figure 1".
 
 A strict document is written <`<emd-article strict>`>. It holds only the tags of Enscribe's vocabulary: its <`emd-`> tags, and the HTML tags the vocabulary holds, such as <`<p>`> and <`<i>`>. Enscribe names each other tag where it stands.
 
