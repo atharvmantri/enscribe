@@ -564,10 +564,9 @@ function stampSection(node, num, registry) {
   const title = findTitleNode(node);
   if (title) title.computedSectionNumber = num;
   if (node.id) {
-    // The entry is the one the numbering visitor made: every section and book-part has one (#246).
-    // Found by its colon id, the cross-reference namespace; a plain id's entry needs no number,
-    // since no cross-reference can name it. Nothing is registered here (#505).
-    const entry = registry.findByLabel(node.id);
+    // The element's own entry, the one the numbering visitor made: every section and book-part has
+    // one (#246), whatever the form of its id. Nothing is registered here (#505).
+    const entry = registry.lookup(node.tagname === 'book-part' ? 'book-part' : 'section', node.id);
     if (entry) entry.number = num; // a string ("1" / "A" / "3.1.2"); computeXrefText renders it
   }
 }
