@@ -60,8 +60,11 @@ enscribe_attributes:
         the CLI/build; in the browser a relative path resolves against the
         document base URL and is fetched (cross-origin URLs are CORS-limited). A
         URL source is fetched by a render that fetches: the command line's
-        commands that read a document (a website's build not yet) and the
-        browser's renderAsync; a synchronous render flags it.
+        commands that read a document, a website's build too, and the
+        browser's renderAsync. A render that fetches nothing (`enscribe
+        import` and `import-jats`, and the engine's own `render()`) flags it:
+        "a web address, which this run does not fetch (every enscribe command
+        but import and import-jats fetches it, and so does a live page)".
 content:
   becomes: 'parsed entries (registered in citation system)'
   notes: |
