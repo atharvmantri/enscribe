@@ -928,23 +928,34 @@ shows, from `<config citation-style>`, when the document declares a library.
   a name or a path, as Typst has it; a web address too, since the one reader takes one). Quarto's `csl:` and Pandoc's
   take a CSL file the same way.
   - The file is read by the one reader of named files (`lib/named-files.js`), as a library's `src` is. A path starts
-    from the folder of the `.emd`. A web address is fetched by the command line and by a live page before the run
-    whose page they keep, as a library's is. The run's record holds the file, so a one-file page carries it and a
+    from the folder of the `.emd`. A web address is fetched where a library's is: by `enscribe render` and by a run
+    that fetches (`renderAsync`), before the run whose page they keep. `enscribe build` and `enscribe export` fetch
+    none yet, for a library or a style (#944). The run's record holds the file, so a one-file page carries it and a
     moved document takes it (`delivery-modes.md`, "What travels with a document").
   - Its words are added to citation-js's register (`addStyleFile`, in `lib/citation-styles.js`), under a name made from
     its words: `csl-file-` and a hash of them. citation-js builds a style's engine once for each name and keeps it.
     A name made from the path would keep an edited file's first engine, and would give one page of a website another
-    page's file at the same path.
+    page's file at the same path. If the name already stands for other words (two files whose hashes meet), it is
+    made longer, so two files never share one.
+  - **citeproc is asked, once.** The words are not read a second time by Enscribe: citeproc, the one reader of CSL,
+    formats one made-up work with them, a citation and a list, when the file is added. A style it cannot build, one
+    that makes no list of references (no `<bibliography>`: a note style may lack one, and Enscribe always shows a
+    list), and one whose citation prints nothing (citeproc writes `[NO_PRINTED_FORM]` or `[CSL STYLE ERROR …]` in its
+    place) is refused, and taken out of the register again.
   - From then on the style is one citation-js has: the citations and the lists are formatted with it as with any
     other, and `citations.style` holds that name.
 - **What is said.** Each of these gets one warning that names the path (`cite:style-file`), and the default applies,
   as for a name citation-js does not have:
   - a file that cannot be read (the one reader's words say why), or one a run cannot reach (a web address in a
     render that fetches nothing; a file a page was not given);
-  - a file that is not a CSL style: its words hold no `<style>` of CSL's namespace
-    (`http://purl.org/net/xbiblio/csl`), or no `<citation>`;
+  - a file citeproc refuses, as above, with citeproc's own words where it gives any;
   - a dependent style, which only names its parent (`independent-parent`) and holds no `<citation>`: its warning asks
     for the parent's file.
+
+  The words for a file a run cannot reach are the library's, from one home beside the one reader
+  (`unreachedReason`, `lib/named-files.js`).
+- **Its language.** Every style is written in English (`en-US`), as the three citation-js has are: citation-js builds
+  its engine with that language forced, so a style's own `default-locale` is not read (#945).
 - **citationStyles()** lists citation-js's own styles, not the names a file's style was added under: the settings
   gear's picker and the warning for an unknown name list those.
 
