@@ -10,7 +10,9 @@
 
 import assert from 'node:assert/strict';
 import { fromHtml } from 'hast-util-from-html';
-import { buildEnscribePipeline } from '../src/interpreter/index.js';
+import { VFile } from 'vfile';
+import { buildEnscribePipeline, readHtmlDocument, buildRenderingPipeline, ENSCRIBE_PAGE_TREE } from '../src/interpreter/index.js';
+import { compartmentsOf } from '../src/elements/compartments.js';
 
 const render = (src) => {
   const file = buildEnscribePipeline({ embedResources: false }).processSync(src);
@@ -73,6 +75,50 @@ export async function run() {
     assert.deepEqual(messages.map((m) => m.ruleId), [], 'nothing is said');
   }
   console.log('PASS: nested links — a reference\'s own words that hold a note or another reference');
+
+  // ── a link whose words are only a link: the outer link stays, empty, where it began, with its id (the limit) ─
+  {
+    const { html } = render('A <a #out https://a.example | <a https://b.example | y>> here.\n');
+    const { links, nested, paragraph } = linksAsRead(html);
+    assert.equal(nested, 0, paragraph);
+    assert.deepEqual(links, [['https://a.example', ''], ['https://b.example', 'y']], `the outer link stays, empty, before the inner one\n${paragraph}`);
+    assert.match(paragraph, /<a id="out" href="https:\/\/a\.example"><\/a>/, 'it keeps its id, so a link to it still leads there');
+  }
+  console.log('PASS: nested links — a link whose words are only a link stays, empty, with its id');
+
+  // ── an email address whose words hold a note: its address is the words outside the link, then the note ──────
+  {
+    const { html } = render('Write to <email | me@example.org<note | a note>>.\n');
+    const { links, nested, paragraph } = linksAsRead(html);
+    assert.equal(nested, 0, paragraph);
+    assert.deepEqual(links, [['mailto:me@example.org', 'me@example.org'], ['#note-1', '1']], `the address leads to its mailbox, and the note's mark to the note\n${paragraph}`);
+  }
+  console.log('PASS: nested links — an email address whose words hold a note is a link, with the note beside it');
+
+  // ── a reference in the words of a reference whose target is not found is still said ────────────────────────
+  {
+    const { messages } = render('See <xref @sec:gone | x <xref @sec:alsogone> y>.\n');
+    assert.deepEqual(messages.map((m) => m.reason).sort(), ['Reference target not found: sec:alsogone', 'Reference target not found: sec:gone'],
+      'both missing targets are said');
+  }
+  console.log('PASS: nested links — a reference in an unresolved reference\'s words is still said');
+
+  // ── a document written in HTML: the library's tree keeps the tag whole (its shadow root keeps links apart) ──
+  {
+    const text = '<!DOCTYPE html>\n<html lang="en">\n<head><title>Ponds</title></head>\n<body>\n<emd-article>\n'
+      + '<emd-section id="sec:a"><emd-section-title>Soil</emd-section-title>\n'
+      + '<p>See <emd-xref target="sec:a">the <emd-note>a note</emd-note> chapter</emd-xref> now.</p>\n</emd-section>\n</emd-article>\n</body>\n</html>\n';
+    const file = new VFile({ path: 'ponds.html', value: text });
+    const { tree, nodes } = readHtmlDocument(text, { file });
+    const proc = buildRenderingPipeline({});
+    const page = String(proc.stringify(proc.runSync(tree, file), file));
+    const result = compartmentsOf(nodes, file.data[ENSCRIBE_PAGE_TREE]);
+    assert.deepEqual(result.unwritable, [], 'every compartment can be written: the reference\'s words go to one slot');
+    assert.deepEqual(result.twoPlaces, [], 'no tag stands in two places');
+    const { nested } = linksAsRead(`<article-body>${/<p>See[\s\S]*?<\/p>/.exec(page)[0]}`);
+    assert.equal(nested, 0, 'the page\'s own HTML holds no link inside a link');
+  }
+  console.log('PASS: nested links — a document written in HTML keeps each tag whole in the library\'s tree, and its page is split');
 
   // ── a link with nothing inside it is as it was ────────────────────────────────────────────────────────────
   {
