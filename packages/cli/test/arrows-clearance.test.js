@@ -209,6 +209,40 @@ export async function run_tests() {
       }
     }
 
+    // #957: a book whose navs float — margin notes, or a nav on another side (book-navigation.md, "Floating
+    // placement") — has no grid and so no gutter for a chevron: from 984 px up no chevron is drawn, and the foot
+    // links carry the way between chapters.
+    const floating = join(dir, 'floating');
+    mkdirSync(floating);
+    const floatBook = (config) => '<meta type=book>\n<title | A book>\n</meta>\n\n' + `<config ${config} />\n\n`
+      + ['first', 'second', 'third'].map((n) => `<chapter | The ${n} chapter>\n\n`
+        + `${`Words of the ${n} chapter. `.repeat(40)}A note.<note | A note of the ${n} chapter.>\n\n`
+        + `<# A section #>\n\n${'Words of its section. '.repeat(60)}\n`).join('\n');
+    const FLOATING = {
+      'margin notes': 'note-position=margin',
+      'margin notes, chapter-nav=false': 'chapter-nav=false note-position=margin',
+      'the chapter list on the right': 'chapter-nav-side=right',
+    };
+    const floatFaults = [];
+    for (const [what, config] of Object.entries(FLOATING)) {
+      const name = what.replace(/[^a-z]+/g, '-');
+      writeFileSync(join(floating, `${name}.emd`), floatBook(config));
+      build(join(floating, `${name}.emd`), join(dir, `floating-${name}`));
+      await page.goto(pathToFileURL(join(dir, `floating-${name}`, 'the-second-chapter.html')).href);
+      for (const w of [1000, 1300, 1600]) {
+        await page.setViewport({ width: w, height: 900 });
+        const seen = await page.eval(() => ({
+          chevrons: [...document.querySelectorAll('.enscribe-chapter-arrow')].filter((a) => a.getClientRects().length).length,
+          foot: [...document.querySelectorAll('.enscribe-chapter-nav a')].filter((a) => a.getClientRects().length).length,
+        }));
+        if (seen.chevrons) floatFaults.push(`${what}, ${w}px: ${seen.chevrons} chevron(s) drawn`);
+        if (!seen.foot) floatFaults.push(`${what}, ${w}px: no foot link to another chapter`);
+      }
+    }
+    assert.deepEqual(floatFaults, [], `a book whose navs float:\n  ${floatFaults.join('\n  ')}`);
+    console.log(`PASS: chapter-arrow clearance — a book whose navs float (${Object.keys(FLOATING).join('; ')}) draws no `
+      + 'chevron from 984 px up, and keeps its foot links (Tier 2)');
+
     // ── #718: the one control on a REAL one-file page, opened from disk, across phone to desktop ─────────
     //   (1) the row never covers the page's title, in any state (Ariel, 2026-12-15); it stays on-screen;
     //   (2) Side by side is offered from 60rem up, and shows the source entirely left of the page; below it there
