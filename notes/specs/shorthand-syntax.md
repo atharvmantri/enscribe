@@ -326,7 +326,7 @@ The opening tag follows the same attribute syntax as short-form named tags (posi
 | Form        | Shape                              | Disambiguator                                |
 |-------------|------------------------------------|----------------------------------------------|
 | Pipe form   | `<tag attrs | content>`            | The `|` rejects long-form at `scanOpenAttrs` |
-| Slash form  | `<tag attrs />`                    | The `/` before `>` (via `prevWasSlash`) rejects long-form |
+| Slash form  | `<tag attrs />`, and `<tag attrs / >` with spaces or tabs between the `/` and the `>` (#482) | The `/` before `>` (via `prevWasSlash`, which spaces and tabs keep) rejects long-form; the grammar reads the same |
 | Long form (multi-line) | `<tag attrs>`⏎`content`⏎`</tag>` | Opener `>` followed by a line ending; at block position, or followed by content with no `</tag>` on the line (the closer at the start of a later line) |
 | Long form (same-line)  | `<tag attrs>content</tag>`        | Opener `>` followed by same-line content, with a matching `</tag>` later on the line (in a line: later in its paragraph) |
 
