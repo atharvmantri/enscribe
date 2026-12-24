@@ -345,12 +345,25 @@ and the date. The commit log is the record of every change.
 - An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
   notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
   contents, and the notes were drawn over the contents.
-- A link to a page by its name, such as `<a install | the install page>`, in a document that is not a website is
-  said once in the run: it goes nowhere, since a page has a name only on a website. Its words stay, and a link with
-  no words shows its address, `install`. Before, nothing was said, and a link with no words showed nothing.
 - On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
   wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
   sections took the wide column.
+- In a book with its list of chapters turned off (`chapter-nav=false`), a chapter that lists its sections keeps a
+  margin left of its text, and the arrow to the previous chapter stands in it, as the arrow to the next chapter
+  stands right of the text. In a window the page fills, the text is 48 pixels narrower for it. Before, the arrow
+  covered the first words of every line.
+- A link to a page by its name, such as `<a install | the install page>`, in a document that is not a website is
+  said once in the run: it goes nowhere, since a page has a name only on a website. Its words stay, and a link with
+  no words shows its address, `install`. Before, nothing was said, and a link with no words showed nothing.
+- `enscribe build`, `enscribe export` and `enscribe export-jats` fetch a library or a citation style named by a web
+  address, as `enscribe render` does, and each command now says once for each address that it fetched it. With no
+  network, the file is said as one that could not be read, and the page is still written. Before, those three wrote
+  the page without the file, and said it "needs an async render".
+- On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
+  wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
+  sections took the wide column.
+- A tag closed with spaces or a tab between its `/` and its `>`, such as `<code / >`, is closed at once, as `<code />`
+  is. Before, it showed a tag error, and with a tab a tag on a line of its own took in the rest of the document.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
