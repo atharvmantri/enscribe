@@ -756,8 +756,14 @@ stamp on the section / book-part node itself would print a second copy
 outside the title. Every reader of the number takes it from the title
 node: the HTML emission, the JATS `<label>`, and the book scaffold's rail
 and contents entries. The number is also written onto the element's
-registry `entry.number` — book-parts are **registered here** (they have
-no numbering-visitor entry) so cross-references resolve. Emission is one
+registry entry (`entry.number`), so that a cross-reference shows it. That
+entry is the one the numbering visitor made: every section and every
+book-part has one (#246). `numberSections` finds it by the element's colon
+id, the namespace of cross-references, and **registers nothing itself**,
+so an element's id is declared once, whatever its form: a chapter with a
+plain id such as `#intro` raises no `registry:duplicate-id` warning
+(#505). The entry of a plain id gets no number, because no cross-reference
+can name it. Emission is one
 mechanism: the number is real DOM content, a
 `<section-number>` prepended in `schemaDispatch` (HTML), and
 a `<label>` before `<title>` in JATS — `<sec><label>` for sections and
