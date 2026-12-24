@@ -15,7 +15,7 @@
 //   - body (default): `.enscribe-contents` — an in-flow block at the top of the body,
 //     shown in full. NOT a `.enscribe-toc`, so the sidebar rules never touch it.
 //   - left:  the base `.enscribe-layout--toc` grid (sticky left sidebar) is reused as-is.
-//   - right: `--toc-right` flips the grid column so the sticky listing sits on the right.
+//   - right: `--toc-right` orders the grid's named columns so the sticky listing sits on the right.
 // A left/right listing is `.enscribe-toc--collapsible`: its per-parent nested <details>
 // give toc-expand its initial collapse (baked at build time), interactive on desktop.
 
@@ -50,12 +50,13 @@ export const TOC_CONFIG_CSS = `
 }
 .enscribe-contents a:hover { color: var(--enscribe-link); }
 
-/* Right-sidebar variant: flip the two-column grid so the sticky listing sits on the right
- * (the layout emits children [main, nav] in this order). Same total width as the left
- * variant; only the column order differs. */
+/* Right-sidebar variant: the text's column first, then the contents'. Each part takes its
+ * column by its name (default.css; toc-and-numbering.md, "The columns"), so only the order of
+ * the names changes. Same total width as the left variant. */
 @media (min-width: 900px) {
   .enscribe-layout--toc-right {
     grid-template-columns: minmax(0, var(--enscribe-content-width)) 14rem;
+    grid-template-areas: "text contents";
   }
 }
 

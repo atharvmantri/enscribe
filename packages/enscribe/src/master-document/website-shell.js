@@ -71,6 +71,7 @@ export const WEBSITE_SHELL_CSS = `
      .enscribe-site .content) — the standalone separate-pages book's own pageShell is untouched. */
   .enscribe-site .content .enscribe-layout--book:not(.enscribe-layout--book-3col) {
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 13rem;
+    grid-template-areas: "contents text this-page";
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 }`;
