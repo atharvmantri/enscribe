@@ -15,8 +15,12 @@ const render = (src) => {
   return { html: String(file).replace(/>\s+</g, '><'), messages: file.messages };
 };
 const STORE = '\n<data>\n<dataset #snip csv>\nyear,tonnes\n</dataset>\n</data>\n';
-// The rendered reference: what stands between the marks `[[` and `]]` written around it.
-const between = (html) => (/\[\[([\s\S]*?)\]\]/.exec(html) ?? [])[1];
+// The rendered reference: what stands between the marks `[[` and `]]` written around it. The error box is a block. A
+// paragraph cannot hold a block, so the page closes the paragraph before the box and opens one after it; a cell can hold
+// it, and the page's formatter writes a line break before it there. So the paragraph's own tags, and the whitespace next
+// to the box, are not part of what the reference renders.
+const between = (html) => ((/\[\[([\s\S]*?)\]\]/.exec(html) ?? [])[1] ?? '')
+  .replace(/<\/?p>/g, '').replace(/\s*(<\/?div\b[^>]*>)\s*/g, '$1');
 
 const PLACES = {
   'a paragraph': (ref) => `In a paragraph: [[${ref}]].\n`,
