@@ -20,14 +20,14 @@ by default, and it preserves the existing book view, which already renders this 
 
 | kwarg | type | default | meaning | lineage |
 |---|---|---|---|---|
-| `chapter-nav` | boolean | on | The persistent chapter rail (the list of chapters, always visible). Its header is the return-to-cover / book-home link. | Quarto book `sidebar`, bookdown gitbook sidebar |
+| `chapter-nav` | boolean | on | The persistent chapter rail (the list of chapters, always visible). Its header is the return-to-cover / book-home link. Off leaves its margin empty: the text keeps its width and its place ("The columns" below). | Quarto book `sidebar`, bookdown gitbook sidebar |
 | `chapter-nav-depth` | integer | `1` | Rail depth: `1` = chapters only; `2` = chapters plus their sections. | Quarto sidebar `collapse-level` |
-| `chapter-nav-side` | `left` \| `right` | `left` | Which side the chapter rail floats on. A non-default side (or margin notes) switches the book to the floating-nav layout (see "Floating placement" below). Inert when `chapter-nav` is off. | gitbook / Quarto sidebar side |
-| `page-navigation` | boolean | on | Prev/next chapter navigation: the labelled links at the foot of each chapter **and** persistent `‹` / `›` chapter arrows (#293) — the Bookdown-style always-reachable affordance so a reader moves between chapters without scrolling. Both read one prev/next source (`prevNextParts`) so they cannot disagree. The arrows are ONE control with two responsive renderings: on the **desktop** reading layout, fixed chevrons tucked into the grid's side gutters (clear of the rail and content; a chapter with its chapter list off keeps a gutter on its left for the chevron, `toc-and-numbering.md`, "The columns", #951; a book whose navs float — a nav on another side, the combined nav, or margin notes, "Floating placement" — is not laid out in the grid the chevrons are placed from, and shows none there, #957), alongside the foot links; on the **narrow / mobile** layout (no gutter), in-flow at the **foot** of the chapter as tappable buttons showing the chevron + destination chapter title (the FPP3 pattern), with the redundant text foot links hidden there — one coherent foot affordance, no overlap. | Quarto `page-navigation`, bookdown page arrows |
+| `chapter-nav-side` | `left` \| `right` | `left` | Which margin the chapter rail stands in ("The columns" below). Moving it moves the rail and nothing else. Inert when `chapter-nav` is off. | gitbook / Quarto sidebar side |
+| `page-navigation` | boolean | on | Prev/next chapter navigation: the labelled links at the foot of each chapter **and** persistent `‹` / `›` chapter arrows (#293) — the Bookdown-style always-reachable affordance so a reader moves between chapters without scrolling. Both read one prev/next source (`prevNextParts`) so they cannot disagree. The arrows are ONE control with two responsive renderings: on the **desktop** reading layout, fixed chevrons in the gaps between the text and its two margins ("The columns" below), placed from the text's place, which no list changes: so in every book they stand clear of the text and of whatever stands in a margin, a list or margin notes (#951, #957, #952), alongside the foot links; on the **narrow / mobile** layout (no gutter), in-flow at the **foot** of the chapter as tappable buttons showing the chevron + destination chapter title (the FPP3 pattern), with the redundant text foot links hidden there — one coherent foot affordance, no overlap. | Quarto `page-navigation`, bookdown page arrows |
 | `cover` | boolean | on | Show the cover / title page as the book's landing view. Off = land on the book's first part: its front matter (a preface) if it has any, else its first chapter, else its back matter (an appendix); a book with no part of any kind yet lands on its cover all the same (#931). | Enscribe cover route |
 | `back-to-top` | boolean | off | An optional scroll-to-top control within a chapter (distinct from the rail's return-to-cover link). | Quarto `back-to-top-navigation` |
-| `on-this-page` | boolean | on | The per-chapter "on this page" rail — the current chapter's section list, shown as the right column of the reading interface. Off drops the interface to two columns (chapter rail + body). Gated identically in all three shapes (single-scroll, separate-pages, live). | Quarto right-margin TOC |
-| `on-this-page-side` | `left` \| `right` | `right` | Which side the on-this-page rail floats on. A non-default side (or margin notes) switches the book to the floating-nav layout (see "Floating placement" below). Inert when `on-this-page` is off. | Quarto right-margin TOC side |
+| `on-this-page` | boolean | on | The per-chapter "on this page" rail — the current chapter's section list, in the right margin of the reading interface unless `on-this-page-side` moves it. Off leaves its margin empty: the text keeps its width and its place ("The columns" below). Gated identically in all three shapes (single-scroll, separate-pages, live). | Quarto right-margin TOC |
+| `on-this-page-side` | `left` \| `right` | `right` | Which margin the on-this-page rail stands in ("The columns" below). Moving it moves the rail and nothing else. Inert when `on-this-page` is off. | Quarto right-margin TOC side |
 | `combined-nav` | boolean | off | The **scrollable expanding combined nav** — ONE panel that absorbs the chapter rail *and* the on-this-page rail, the current chapter expanded to its sections (see "The combined expanding nav" below). Off = the two separate navs. | bookdown / Quarto gitbook sidebar |
 | `split-by` | `chapter` \| `section` \| `none` | `chapter` | The pagination unit — how the book breaks into navigable pages/routes (see below). | bookdown `split_by` |
 
@@ -68,52 +68,65 @@ identically across all three shapes — no silently-dead keys. Per key on this s
 - `split-by` — the surface **is** `split-by=none`, so a `split-by` value is moot here and fires no
   "not built" warning (the pagination-deferred warning applies only where the book actually paginates).
 
-## Floating placement (#459 part 1)
+## The columns (#952)
 
 A book has two navigation elements: the **whole-book chapter rail** (the ToC) and the **in-page
-section nav** (the "on this page" rail). By default the chapter rail sits on the left and the
-on-this-page rail on the right, as a sticky three-column grid — the layout the book has always had. Its
-columns are named, as every contents sidebar's are (`toc-and-numbering.md`, "Placement").
+section nav** (the "on this page" rail). How many of them a book shows, where they stand, and how wide
+its text is are **separate settings, and none of them changes another** (Ariel, #952: "How many lists,
+where they are, and main text width should all be individual settings. No assumptions").
 
-`chapter-nav-side` and `on-this-page-side` let an author place **each nav on the left or the right,
-independently**. Setting either to a non-default side (or turning on margin notes — see below)
-switches the book from the sticky-grid to the **floating regime**: the reading column centers as a
-single column, and each nav becomes a **fixed overlay** ("floats") anchored to its chosen side,
-above the scrolling content. Two navs placed on the **same** side stack in one dock (the chapter rail
-above the in-page rail). This holds on **every** book surface — single-scroll (`--single-page`),
-separate-pages, live, and website book pages — because all four share one placement reader
-(`resolveBookNavConfig`), one layout composer, and one stylesheet (`BOOK_FLOAT_CSS`).
+**One rule lays out every page of a book, on every surface.** Above the breakpoint (900 pixels), a
+book's page is a grid of three columns, named for their place: `left-margin`, `text`, `right-margin`
+(`toc-and-numbering.md`, "The columns").
 
-**Default placement (rail left, on-this-page right) is byte-identical to before #459** — the floating
-rules are class-scoped and only ship when a book opts in, so an unconfigured book renders the exact
-sticky-grid it always did. A side value is **inert when its nav is off** (`chapter-nav=false` +
-`chapter-nav-side=right` shows no rail at all — there is nothing to place).
+- **The text column has one width and one place.** It is as wide as the text width the theme or the
+  reader's settings give (`--enscribe-content-width`), and it stands in the same place on the cover,
+  on a chapter with sections and on one without. No list changes its width or its place.
+- **Each margin is as wide as what stands in it:** a list's width (`14rem`), or the margin notes'
+  width (`18rem`) in the right margin of a book that sets its notes in the margin (`sidenotes.md`). The
+  notes are a setting of their own, and they widen the margin they use; they do not change the text's
+  width where the window has room. The stylesheet works each margin's width out from what the page
+  holds, in one place (`--enscribe-book-margin-left`, `--enscribe-book-margin-right`).
+- **A list stands in the margin of the side the author chose** (`chapter-nav-side`,
+  `on-this-page-side`). Each side's lists stand in one box (`enscribe-book-dock`), which takes its side's
+  column by its name. Two lists on one side stand one above the other, the chapter rail first. The box
+  stays in place while the text scrolls, and on a website it stays below the top bar, as an article's
+  contents sidebar does.
+- **A list that is off, or that a page has nothing for, leaves its margin empty, at its width.** The
+  on-this-page rail on the cover, or on a chapter with no sections, is such a list. So turning a list off
+  or moving it changes that list and nothing else.
+- **The chapter arrows stand in the gaps between the text and the margins** (`page-navigation`). They
+  are placed from the text's place, never from a list.
+
+**When the window is narrower than the three columns**, the space outside them goes first; then the
+text narrows, and the margins keep their width. Below the breakpoint there are no margins: the left
+side's lists stand above the text and the right side's below it, the margin notes go back to the
+chapter's list of notes (`sidenotes.md`), and below 984 pixels the chapter arrows stand at the
+chapter's foot.
+
+This holds on **every** book surface — single-scroll (`--single-page`), separate-pages, live, and
+website book pages: all four read the sides from one placement reader (`resolveBookPlacement`), build
+the same three-part layout (`composeBookBody` for the page surfaces, `applyBookToc` for the single
+scroll), and share one stylesheet (`default.css`). A book that shows no list at all is laid out in the
+same grid, with both margins empty.
 
 The **scrollable expanding combined nav** (bookdown/Quarto style, where the current chapter's rail
 entry expands to its sections) is #459 **part 2** — see "The combined expanding nav" below.
 
-*(Website tuck — #459.)* On a website book page the floating docks anchor `top:` to
-`--enscribe-site-nav-height`, the height of the website's top bar, which the website **declares** once in a
-wide window, where the docks float (`master-document.md`, the site chrome; #782), so the docks tuck **under**
-the sticky top bar. A standalone book has no `.enscribe-site`, so the
-value stays `0` and the docks anchor to the viewport top. (Part 1 referenced the variable but never
-declared it, so the docks fell back to `0` and rendered *behind* the website bar; part 2 declares it.)
-
-## The stacking rule (margin notes + floating navs) — required behavior, NOT a bug
+## The stacking rule (margin notes + a list in the same margin) — required behavior, NOT a bug
 
 When a book uses margin notes (`note-position=margin`, see `notes/specs/settings.md` and the notes
-family) **and** a floating nav, the two compose by an explicit layering model that a future session
-**must not mistake for a defect**:
+family) **and** a list in the right margin (the on-this-page rail by default), the two share that margin
+by an explicit layering model that a future session **must not mistake for a defect**:
 
-- **Notes are tied to the page text and scroll with it.** A margin note floats into the reading
-  column's margin gutter beside its marker; as the reader scrolls, the note moves with its paragraph.
-- **Floating navs are fixed and stack _above_ the notes.** A floating nav is a fixed overlay with a
-  higher stacking order (an opaque, page-coloured panel), so it does not scroll.
-- **Therefore a right-side floating nav over right-margin notes makes the notes pass _behind_ the nav
-  while scrolling.** This is the author's chosen composition — Enscribe does **not** block or "fix"
+- **Notes are tied to the page text and scroll with it.** A margin note floats into the right margin
+  beside its marker; as the reader scrolls, the note moves with its paragraph.
+- **A margin's lists stay in place and stand _above_ the notes.** The box that holds a side's lists
+  stays in place while the text scrolls, with a higher stacking order (an opaque, page-coloured panel).
+- **Therefore a list in the right margin makes the notes pass _behind_ it while scrolling.** This is the author's chosen composition — Enscribe does **not** block or "fix"
   it. The nav's opaque panel cleanly occludes the notes as they pass under it; nothing is lost (the
-  note is still in the gutter, just momentarily behind the nav). Placing the navs and the notes on
-  **opposite** sides (e.g. both navs left, notes right) leaves the notes fully unobstructed.
+  note is still in the gutter, just momentarily behind the nav). Placing the lists and the notes on
+  **opposite** sides (e.g. both lists left, notes right) leaves the notes fully unobstructed.
 - **Recommended pairing for margin-note authors:** the expanding combined nav (`combined-nav`, below),
   which puts a single nav on one side (the left by default) and leaves the other margin free for notes.
 
@@ -153,10 +166,10 @@ caret on each chapter (hidden until then, so a no-JS reader sees no dead control
 sections open/closed. The enhancement script is idempotent and re-runs after every live content swap
 (`executeAssets`), so the expansion survives live chapter navigation.
 
-**It rides the floating regime.** A combined book is always in the floating layout (above): the single
-panel is a fixed, scrollable dock on its side, and the reading column centers. So it works identically on
-all four surfaces — single-scroll (`--single-page`), separate-pages, live, and website book pages — from
-the one placement reader, one layout composer, and one stylesheet, exactly like part 1.
+**It stands in its side's margin, like any list** ("The columns" above): the single panel is a
+scrollable box in the margin of `chapter-nav-side`, and the other margin stays empty, at its width. So it
+works identically on all four surfaces — single-scroll (`--single-page`), separate-pages, live, and
+website book pages — from the one placement reader, the same layout, and one stylesheet.
 
 **What the other keys mean while combined** (they keep their names; the combined mode reinterprets a
 few, stated here so nothing is silently dead):
