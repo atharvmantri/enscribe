@@ -668,6 +668,11 @@ is given to no heading) and `enscribeContentModel`. Render pipeline only.
 (external) — inheriting the figure's caption, numbering, and cross-reference
 behavior (#190).
 
+It walks the tree with the shared walker (`discover`, `core/walkers/discover.js`), so a
+reference written in a table's cell (a `<code src="@id">` in a pipe table's cell, say)
+is resolved, or shown as an error, as one in a paragraph is (#476). It writes no
+descent of its own.
+
 **Dependencies:** runs after the asset index (in `enscribeDataIndexes`, 4.4) and
 the table-cell walk; must precede numbering, so a resolved asset numbers as a
 figure.
