@@ -35,8 +35,7 @@ import { readConfigBool } from '../interpreter/lib/config-helpers.js';
 import { bookPartType } from '../interpreter/plugins/book-structuring.js';
 import { BOOK_REGIONS } from '../interpreter/lib/book-regions.js';
 import { escapeHtml } from '../core/escape-html.js';
-import { placeOfHref } from '../interpreter/lib/places.js';
-import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES } from '../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_LINKED_PLACES, ENSCRIBE_LISTED_ADDRESSES } from '../core/file-data-keys.js';
 import { KNOWN_THEMES } from '../interpreter/assets/theme-css.js';
 
 /** A section's / book-part's number, or '' when it has none. The numbering pass stamps the
@@ -151,22 +150,13 @@ export function fileOfChapter(kept, stem) {
 }
 
 /**
- * With `<config heading-links=false />`, a heading has an id only where a list links to it (toc-and-numbering.md, "The
- * sign that shows it"). The lists of a book cut into pages stand outside the chapter that is rendered, so the render is
+ * With `<config heading-links=false />`, a heading has an id only where a list or a link the author wrote names it
+ * (toc-and-numbering.md, "The sign that shows it"). The lists of a book cut into pages stand outside the chapter that is rendered, so the render is
  * told which headings they name: every chapter (the chapter list, and the page's own script, know it by its id), and
  * each section that "On this page", a deeper chapter list or the contents on the cover shows, and each place a link the
  * author wrote names, in any chapter (#915).
  */
-/** The places that the links an author wrote anywhere in the book name (`<a href=#place>`, a Markdown link; #915). */
-function linkedPlaces(node, out = new Set()) {
-  if (!node || typeof node !== 'object') return out;
-  const place = placeOfHref(isEnscribeTag(node, 'a') ? node.kwargs?.href : node.type === 'link' ? node.url : null);
-  if (place) out.add(place);
-  for (const key of ['children', 'content']) if (Array.isArray(node[key])) for (const c of node[key]) linkedPlaces(c, out);
-  return out;
-}
-
-export function tellListedAddresses(file, parts, bookNav, bookEl) {
+export function tellListedAddresses(file, parts, bookNav) {
   const config = file?.data?.[ENSCRIBE_CONFIG];
   if (readConfigBool(config, 'heading-links', true)) return;
   const contents = readTocConfig(config ?? null);
@@ -178,8 +168,8 @@ export function tellListedAddresses(file, parts, bookNav, bookEl) {
   const listed = new Set();
   const add = (sections, level) => { for (const s of level <= depth ? sections : []) { listed.add(s.id); add(s.children, level + 1); } };
   for (const p of parts) { listed.add(p.id); add(p.sections, 1); }
-  // A link the author wrote in any chapter names its place too (#915): the chapter that holds the place is told.
-  for (const place of linkedPlaces(bookEl)) listed.add(place);
+  // A link the author wrote in any part of the book names its place too (#915), as the address pass found it.
+  for (const place of file.data[ENSCRIBE_LINKED_PLACES] ?? []) listed.add(place);
   file.data[ENSCRIBE_LISTED_ADDRESSES] = listed;
 }
 

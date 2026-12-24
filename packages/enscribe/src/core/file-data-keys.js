@@ -102,6 +102,10 @@ export const ENSCRIBE_PAGE_LINK_RESOLVER = 'enscribePageLinkResolver';
 // a website's Phase 1 read it (lib/places.js). ENSCRIBE_SITE_PLACES: the other pages' places, which a website's builder
 // (static or live) gives each page it renders (cross-page-links.js sitePlacesOf).
 export const ENSCRIBE_PLACES             = 'enscribePlaces';
+// ENSCRIBE_LINKED_PLACES: the places that the links the author wrote (`<a href=#place>`) name anywhere in the run, each
+// in every spelling a browser tries (lib/places.js spellingsOf), as a Set. The same walk writes it (heading-addresses.js);
+// a book's pages read it, so that with the heading signs off a heading another chapter links to keeps its address (#915).
+export const ENSCRIBE_LINKED_PLACES      = 'enscribeLinkedPlaces';
 export const ENSCRIBE_SITE_PLACES        = 'enscribeSitePlaces';
 
 // #817: the tips the run has said in this file (core/markdown-forms.js, sayTipOnce): each kind's first message and

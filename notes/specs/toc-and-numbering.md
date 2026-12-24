@@ -183,7 +183,9 @@ title, an export. A preview of a section leaves it out.
 
 With `<config heading-links=false />` there is no sign, and a heading has an `id` on the page only where the author
 wrote one, a list on the page links to it, or a link the author wrote names it (#915): on the same page
-(`<a href=#sec:methods | …>`), or, in a book cut into pages, in any chapter of the book. A chapter of a book that is read
+(`<a href=#sec:methods | …>`, in any spelling a browser tries, `%` escapes read), or, in a book read chapter by chapter
+(cut into pages or live), in any part of the book, a table's cell included. The address pass, which walks the whole
+document for its ids, records the places these links name (except in a minipage, whose body it does not read). A chapter of a book that is read
 chapter by chapter (cut into pages, live, or one page with the reading interface) counts as listed: its page knows it by
 its address. The id is the one the heading has with the switch on.
 
