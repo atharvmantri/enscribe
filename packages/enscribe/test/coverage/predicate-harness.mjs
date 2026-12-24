@@ -81,6 +81,17 @@ function cssRuleBody(sel) {
   while ((m = ruleRe.exec(css))) if (m[1].trim() === sel) return m[2];
   return '';
 }
+// The body of the rule whose selector list holds every one of `selectors` (comments left out), or ''.
+function cssRuleOf(selectors) {
+  const css = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
+  const ruleRe = /([^{}]+)\{([^{}]*)\}/g;
+  let m;
+  while ((m = ruleRe.exec(css))) {
+    const list = m[1].split(',').map((sel) => sel.trim());
+    if (selectors.every((sel) => list.includes(sel))) return m[2];
+  }
+  return '';
+}
 // A box that scrolls sideways and never grows a vertical scrollbar (#217).
 const scrollsSideways = (body) => /overflow-x\s*:\s*auto/.test(body) && /overflow-y\s*:\s*hidden/.test(body);
 
@@ -114,7 +125,11 @@ const S_CHECKS = {
   'RQ-INL-S3': () => /overflow-wrap\s*:\s*break-word/.test(cssRuleBody('code')),
   // Every exhibit's label, as the code names them, is in a rule that renders it bold.
   'RQ-FRM-S1': () => EXHIBIT_LABELS.every((name) => cssRuleHas(new RegExp(`(^|[\\s,])${name}(?=[\\s,]|$)`), /font-weight\s*:\s*700/)),
-  'RQ-FRM-S2': () => cssRuleHas(/figure/, /display\s*:\s*block|margin/) && cssHasSelector(/figcaption|caption/),
+  // #916: every frameable's box, a figure's and an aside's, is a block with one vertical margin, in one rule.
+  'RQ-FRM-S2': () => {
+    const box = cssRuleOf(['figure', 'aside']);
+    return /display\s*:\s*block/.test(box) && /margin\s*:/.test(box) && cssHasSelector(/figcaption|caption/);
+  },
   // #703: a table is its own box that scrolls sideways; its captions are blocks; one step smaller on a narrow screen.
   'RQ-FRM-S3': () => {
     const t = cssRuleBody('table');
