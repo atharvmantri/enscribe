@@ -1667,8 +1667,11 @@ in a paragraph, so it is the free one.
 | `rivers  <^ Mostly at night.>` (two spaces) | rivers ¹ |
 
 - The rule is built in one place: the splice above. Where the node before a `<note>` is text
-  that ends in a space, a tab or one line break, that one character is left out as the
-  marker takes the note's place. Nothing else changes.
+  that ends in one space, one tab or one line break (CR LF counts as one), that one space or
+  line break is left out as the marker takes the note's place. Only the node directly before
+  the note is read: a space outside a tag the note opens (`rivers <b | <^ n> fast>`) stays.
+- A no-break space (U+00A0, `&nbsp;`) is a character, as the HTML reader reads it, not a
+  space: it stays, and the number shows after it on the same line.
 - It holds for every spelling of a note (`<^ …>`, `<note | …>`, `<note>…</note>`) and every
   position (foot, end, margin), since each is a `<note>` here. It holds wherever a note
   stands: after a bracket or a quotation mark, after another note, in a table's cell, in a
@@ -1676,7 +1679,11 @@ in a paragraph, so it is the free one.
 - It is about notes only. A citation or a cross-reference keeps the space before it: each
   is a word of the sentence.
 - The source is not changed: `lift` and `lower` write back the spaces the author typed. The
-  space is left out of what is rendered and of every export made from this tree (JATS).
+  space is left out of what is rendered and of the JATS export, which is made from this tree.
+
+  **What it does not do yet.** The export through Pandoc (LaTeX, Quarto, Word) is made from
+  the source before this step, and still writes the space (`rivers \footnote{…}`). Whether
+  this fix reaches it waits for Ariel (#613).
 - A browser shows a run of spaces as one (CSS `white-space: normal`; measured in Chrome).
   So two or more spaces before a note show as one space: the author who wants a space
   writes two.

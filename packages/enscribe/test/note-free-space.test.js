@@ -3,7 +3,7 @@
 //
 // One space, a tab or one line break in front of a note is not shown: the number sits against the
 // word before it. A second space shows, as one (a browser shows a run of spaces as one). The rule is
-// the same for every spelling and position of a note and wherever it stands; a citation or a
+// the same for every spelling and position of a note and wherever it stands, a box included; a
 // cross-reference keeps the space before it. Every input here was written for this test.
 
 import assert from 'node:assert/strict';
@@ -72,7 +72,19 @@ export function run() {
     console.log('PASS: #613 — at the start of a paragraph, after a bracket, a quotation mark or another note, in a cell, in a heading');
   }
 
-  // ── A citation and a cross-reference keep the space before them: each is a word of the sentence ──
+  // ── The other spaces and line breaks; a no-break space; a box; a space outside a tag ──
+  {
+    assert.equal(before(html('Its source rivers\t<^ Mostly at night.> end.'), 'rivers', 1), '', '#613: one tab is the free space');
+    assert.equal(before(html('Its source rivers.\r\n<^ Mostly at night.>\r\n'), 'rivers', 1), '.', '#613: a CR LF line break is the free space');
+    assert.equal(before(html('Its source rivers.\r<^ Mostly at night.>\r'), 'rivers', 1), '.', '#613: a lone CR line break is the free space');
+    assert.equal(before(html('Its source rivers\u00a0<^ Mostly at night.> end.'), 'rivers', 1), '\u00a0', '#613: a no-break space is a character, and stays');
+    const box = html('<minipage #mp:a -numbered>\nIts source rivers <^ In a box.> end.\n</minipage>');
+    assert.ok(/rivers<sup id="[^"]*noteref-1"/.test(box), `#613: a note in a box, whose body is a run of its own: ${box.match(/rivers.{0,40}/)?.[0]}`);
+    assert.ok(/rivers <b><sup id="noteref-1"/.test(html('Its source rivers <b | <^ Mostly at night.> fast> end.')), '#613: only the node directly before the note is read: a space outside a tag it opens stays');
+    console.log('PASS: #613 — a tab, CR LF and a lone CR are the free space; a no-break space stays; a box; a space outside a tag stays');
+  }
+
+  // ── A cross-reference keeps the space before it: it is a word of the sentence ──
   {
     const h = html('<# #sec:one | One #>\n\nThe proof is in\n<xref @sec:one>.\n\nAs in <xref @sec:one>.');
     assert.ok(/The proof is in\s+<a href="#sec:one"/.test(h), '#613: a cross-reference on the next line keeps its space');

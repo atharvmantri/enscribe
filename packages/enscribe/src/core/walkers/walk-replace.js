@@ -5,7 +5,9 @@
 // isEnscribeTag reads it), calls process(node, siblings, index) and splices the
 // returned replacement array in place of the original node. `siblings` is the
 // array the node stands in and `index` its place there, for a process that reads
-// the node before it (note placement's one free space, #613). A matching node is
+// or changes the node before it (note placement's one free space, #613). A process
+// may change a sibling's fields; it must not add or remove siblings, since the walk
+// counts its place in that array. A matching node is
 // not descended into: process returns [node] to keep it. Handles 1-to-N
 // replacement (process may return 1, 2, or more nodes — as cite-resolution
 // does for a <cite> with mixed found/missing keys).
