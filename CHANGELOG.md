@@ -179,6 +179,8 @@ and the date. The commit log is the record of every change.
 - A note's number sits against the word before it when one space or a line break stands between them: "every
   prime.¹". Before, the page showed a space before the number ("every prime. ¹"), as did the JATS export. Two spaces
   still show one. Citations and cross-references keep their space.
+- A heading that holds a note is listed by its title alone: in the contents, the book's chapter rail and "on this
+  page" rail, and a separate chapter page's title. Before, the note's number was glued to the title ("A heading1").
 
 - A box (`<aside>`, of any type, with or without its border) has space above and below it, as a figure has. Before,
   the text after it touched the box.
