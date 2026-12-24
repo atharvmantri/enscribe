@@ -957,8 +957,8 @@ shows, from `<config citation-style>`, when the document declares a library.
   take a CSL file the same way.
   - The file is read by the one reader of named files (`lib/named-files.js`), as a library's `src` is. A path starts
     from the folder of the `.emd`. A web address is fetched where a library's is: by every command that reads a
-    document (`delivery-modes.md`, "Every command reads a file named by a web address"; a website's build fetches
-    none yet, #761) and by a run that fetches (`renderAsync`), before the run whose page they keep. The run's record holds the file, so a one-file page carries it and a
+    document (`delivery-modes.md`, "Every command reads a file named by a web address"; a website's build too, #761)
+    and by a run that fetches (`renderAsync`), before the run whose page they keep. The run's record holds the file, so a one-file page carries it and a
     moved document takes it (`delivery-modes.md`, "What travels with a document").
   - Its words are added to citation-js's register (`addStyleFile`, in `lib/citation-styles.js`), under a name made from
     its words: `csl-file-` and a hash of them. citation-js builds a style's engine once for each name and keeps it.
@@ -996,9 +996,12 @@ shows, from `<config citation-style>`, when the document declares a library.
 
 1. `kwargs.src` is set → the node's own body is ignored, and:
    - if the async pre-load pass supplied this `src` on
-     `file.data.enscribeLoadedSources` (the browser's `renderAsync`, the CLI render
-     command), its `{ content }` is used, and its `{ error }` is flagged;
-   - otherwise a URL (`scheme://…`) is flagged as needing an async render;
+     `file.data.enscribeLoadedSources` (the browser's `renderAsync`, and the command
+     line's commands that read a document), its `{ content }` is used, and its
+     `{ error }` is flagged;
+   - otherwise a URL (`scheme://…`) is flagged: the run does not fetch it, and every
+     command but `import` and `import-jats` does, as a live page does
+     (`unreachedReason`, `lib/named-files.js`; #761);
    - otherwise the path is read synchronously at `resolve(assetsDir ?? '.', src)`,
      and a read error is flagged.
 2. `node.content` is a string → use it as the inline payload.

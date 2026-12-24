@@ -392,6 +392,16 @@ and the date. The commit log is the record of every change.
   em dash, `...` as an ellipsis, and a straight quote curls as it does in the text. `<cite @smith2023, p. 4, and
   7--9 there>` shows "and 7–9 there", and `suffix=", and 'passim'"` shows ‘passim’. Before, the dashes and dots
   showed as typed, and 'passim' showed “passim”.
+- `enscribe build` of a website fetches a library or a citation style that a page names by a web address, once for
+  all the pages that name it, and says once that it fetched it. Before, each such page showed its citations as
+  missing and said the library "needs an async render". A page built as one file (`--single-file`, or a website's
+  `--one-file` copy) holds what was fetched, so it shows its citations with no network; before, it fetched the
+  address again when it was opened. Such a build says each address it could not fetch. An editable website
+  publishes the fetched file with each page's other files.
+- A library, a citation style or a table's data named by a web address, in a run that fetches nothing (`enscribe
+  import`, `enscribe import-jats`), now says that the run does not fetch a web address, and what does: every enscribe
+  command but import and import-jats, a live page and the engine's renderAsync. Before, the run said that the source
+  "needs an async render", or, for a table, that only `enscribe render` and a live page read a web address.
 
 ## 0.5.1 — 2026-12-15
 
