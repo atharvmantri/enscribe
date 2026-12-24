@@ -85,6 +85,13 @@ three content-model states:
 | **flow** | includes `block`, not `inline` (e.g. `[block]`, `[block, section]`) | yes | **wrap** in `<p>` | consistency (single ≡ multi), uniform CSS targeting (`abstract p {…}`), structural uniformity for consumers (JATS and TEI model this as `<p>`), least-surprise; matches Pandoc / CommonMark / HTML / JATS |
 | **tight/loose** | `[inline, block]` (both) | yes | **stay bare (tight)**; multiple paragraphs **wrap (loose)** | the Markdown/Pandoc list-item (tight-vs-loose) convention — the one case where a single-paragraph stays bare for a non-phrasing element |
 
+**The tight/loose state, for a list's item** (`li`; `lists.md`, "An item's paragraphs"; #484). It counts the
+item's paragraphs, not its blocks: an item that holds exactly one paragraph shows it bare, beside any other block it
+holds (a nested list, a code block); an item that holds more than one shows every paragraph in `<p>`. One function
+decides it (`recursive-content.js`, `applyContentModel`): at parse time for a pipe body (`<li | x>`, and the
+website's `<item | …>`), and at the gate for an item the gate assembles from a marker and the blocks after it.
+Nothing reads blank lines or Markdown's `spread`.
+
 The rule is therefore **derivable, not arbitrary**: classify any element by whether a `<p>` is valid in
 it (does `contains` include `block`?) and, when it is, whether a bare inline phrase is *also* valid
 (does `contains` *also* include `inline`?) — and its wrapping behavior follows. `inline` only →
@@ -114,8 +121,8 @@ the flow goldens were re-baselined to the wrapped render.)*
 ### Finalized classification (maintainer-ratified, implemented in #326)
 
 Every prose-bearing element, classified by `<p>`-validity and encoded as
-`content.shape.contains`. **The prose content model is a binary: flow or phrasing — there are NO prose
-tight/loose members** (the only tight/loose element is the structural `<item>`). The interpreter gate
+`content.shape.contains`. **The prose content model is a binary: flow or phrasing — the one prose
+tight/loose member is a list's item, `li`** (the website's structural `<item>` is the other). The interpreter gate
 consumes this directly; the goldens are re-baselined to match.
 
 **phrasing → unwrap** (`content.shape.contains: [inline]`):
@@ -135,9 +142,9 @@ consumes this directly; the goldens are re-baselined to match.
 - **`dd`** — a `<p>` is valid in `<dd>`; **maintainer chose flow** (wrap for consistency), not the list-item tight/loose convention.
 - *(`aside`/`blockquote`/etc. unwrapped a single paragraph before #326; under this model they wrap — that behavior change is what #326 landed.)*
 
-**No prose tight/loose.** `<item>` keeps `content.shape.contains: [inline, block]` (the encoded
-exemplar of tight/loose) but it is structural navigation (`category: navigation`), not a
-prose-bearing element.
+**One prose tight/loose element: `li`**, a list's item (`contains: [inline, block]`; §"The tight/loose state,
+for a list's item" above). `<item>` keeps `content.shape.contains: [inline, block]` too, but it is a website's
+navigation entry (`category: navigation`), not a list's item and not a prose-bearing element.
 
 **Out of scope of this prose table (not prose-bearing elements):**
 - `dl`, `glossary`, `glossary-entry` — containers whose `content.shape` is a nested sub-element list (no top-level `contains`); their single-paragraph `<dd>` children wrap because `dd` is flow, but the containers themselves carry no prose content model.
@@ -205,5 +212,5 @@ The stream adds the likely cause when there is one: a tag written in its pipe fo
 - `DESIGN.md` — the layer model and the vocabulary's place in it.
 - `notes/specs/interpreter.md` §6.2 — `convertContent`, the interpreter consumer of this content-model
   (the single-paragraph wrapping decision).
-- `notes/specs/lists.md` — list `<item>` content (the tight/loose list-item convention this model names).
+- `notes/specs/lists.md` — a list's item, `li` (the tight/loose list-item convention this model names).
 - `notes/specs/frameable.md` — frameable `title` (phrasing) vs `caption` and the frameable body (both flow).

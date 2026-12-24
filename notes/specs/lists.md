@@ -8,11 +8,18 @@ nesting clean.
 
 Authoring: `<list>` / `<li>`. eHTML: HTML (`ul` / `ol` / `li`). Render: identity.
 
+**One shape** (#484, ruled 2026-12-12). After the gate (`normalize-to-canonical.js`) every list is a `<list>` tag
+that holds only `<li>` tags, whichever way it was written: Markdown's `-`, `*`, `+` and `1.`; the markers `<li>`,
+`<->` and `<*>`; the pipe form `<li | …>`; a `-` item inside a `<list>`; an importer's tree. An item runs from its
+start to the next item's start, whatever starts it. The gate groups the items, so every step after it — section
+nesting, the content check, the page, the exports, the writer of the source — meets one shape. The list entry
+(`list.md`) and the item entry (`li.md`) in the vocabulary say what each holds.
+
 ## Item markers — three registers, one eHTML
-- Canonical: `<li>`
+- Canonical: `<li>`, or `<li | …>` for an item whose words stand after a bar
 - Sigil: `<->` or `<*>`  (interchangeable, like markdown's two bullet chars)
-- Markdown: `-` or `*`
-All mark an item the same way.
+- Markdown: `-`, `*` or `+`, and `1.` for an ordered list
+All mark an item the same way: the gate makes each an `<li>`.
 
 ## Item content
 Runs after the marker until the next marker / nested `<list>` / `</list>`. It can be
@@ -32,31 +39,44 @@ list item — unless a block begun in the item still owns its lines (a code fenc
 a nested `<list>`, a tag that begins its own line), whose line it then is.
 (Ruled 2026-12-12, #484: a forgotten `>` costs one item, not the rest of the list, and the two
 spellings of one list give one page.)
-A single-paragraph item stays bare while a multi-paragraph item wraps: this is the
-**tight/loose** content-model state (`<item>` carries `contains: [inline, block]`),
-defined in `notes/specs/shape-tokens.md` §"Content model and single-paragraph wrapping".
+**An item's paragraphs** (RUL-3). An item's run of words is a paragraph. An item that holds exactly one paragraph
+shows it bare, beside any other block it holds (a nested list, a code block); an item that holds more than one
+shows every paragraph in `<p>`. This is the **tight/loose** content-model state (`li` carries
+`contains: [inline, block]`), defined in `notes/specs/shape-tokens.md` §"Content model and single-paragraph
+wrapping", and decided by one function for every item. Nothing reads blank lines between items, or Markdown's
+`spread`: the same list written with and without blank lines gives one page. The space between items is the
+stylesheet's business (#631): a class on the list, not a flag or a setting.
+
+**What an author wrote is never dropped without a word.** Words before a list's first item are said, and kept
+as written before the list. An item written with a bar, `<li | x>`, is an item like any other. A heading in an
+item is shown as an ordinary line with its mark, as in a footnote, and is not a section (#616). A task list's box,
+`[ ]` or `[x]`, is the item's own words, printed as typed (#481).
 
 ## Recognition
 Markers are recognized only at flow position — a marker begins a line. An inline
 `<-` / `->` in prose (R's `x <- y`, an arrow) is never claimed. A marker is read as
 Markdown's `-` is: as a container that opens at the start of a line (after at most three
 spaces) and holds the item's lines, so it is claimed ahead of every block construct and
-the HTML tag name `li` is no collision here. A marker outside a `<list>` has no item to attach to and renders
-literally (an unknown tag).
+the HTML tag name `li` is no collision here. An item outside a `<list>` has no list to stand in: it is said, and its words are
+shown as they stand.
 
 ## `<list {args}>` container
 - Explicit `</list>` close.
-- Ordered vs unordered is the element: `<list>` → `ul`; `<list ordered>` → `ol`.
+- Ordered vs unordered is the element: `<list>` → `ul`; `<list ordered>` (the flag, also `+ordered`) → `ol`.
 - `marker=` sets CSS `list-style-type`, passed straight through (decimal, lower-roman,
-  upper-alpha, disc, …). `start=N`, `reversed` on ordered lists. Unknown → default + flag.
+  upper-alpha, disc, …); its values are on the list's page in the vocabulary (`list.md`). `start=N` and the flag
+  `reversed` on ordered lists. Unknown marker → default + flag.
+- The writer of the source writes the list back from the tag: its flags `+ordered` and `+reversed` (#230), its
+  settings, and each item after its marker.
 
 ## Nesting
 A `<list>…</list>` inside an item. The nested list belongs to that item; the next outer
 `<li>` resumes the outer list.
 
 ## eHTML / export
-Lowers to `ul`/`ol` + `li` (render is identity). JATS export translates to
-`<list list-type>` / `<list-item>`.
+Renders as `ul`/`ol` + `li` (render is identity). JATS export translates the tag to
+`<list list-type>` / `<list-item>`. The Pandoc export reads the item's paragraphs by the same rule as the page:
+an item of one paragraph is `Plain`, any other paragraph `Para`.
 
 ## Round-trip
 `<list>`/`<li>` ↔ eHTML ↔ sigil markers, lossless. Markdown `-`/`*` is the lossy register.
