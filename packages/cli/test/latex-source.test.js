@@ -29,7 +29,7 @@ import { RESTATED, restateLatex, latexSourceFacts, readInFiles, droppedNoteWords
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..', '..', '..');
-const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...RESTATED.rows.map((name) => `${name} among rows`), ...RESTATED.addresses, ...RESTATED.signs.map((name) => `${name} between two signs`)];
+const FORMS = [...Object.keys(RESTATED.boxes), ...Object.keys(RESTATED.rules), ...Object.keys(RESTATED.floats), ...RESTATED.long, ...RESTATED.names, ...RESTATED.rows.map((name) => `${name} among rows`), ...RESTATED.addresses, ...RESTATED.signs.map((name) => `${name} between two signs`), ...Object.keys(RESTATED.bold)];
 
 const lines = (text) => text.split('\n').length;
 const texFiles = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -99,6 +99,8 @@ const PROBES = {
       [[...OTTERS.slice(0, 4), 'http://a.b/c | 9 | 4', '1 | 12 | http://a.b/%20d']]],
   ]])),
   cline: [[ruled('\\cline{2-3}'), [OTTERS]], [ruled('\\cline{1-1} \\cline{3-3}'), [OTTERS]]],
+  // bm's bold in the text, outside mathematics: Pandoc leaves it out with all it holds (#908).
+  bm: [['A \\bm{cup} here.\n', [['words', 'A cup here.']]], ['A \\bm{bold cup} and \\bm{tea}.\n', [['words', 'A bold cup and tea.']]]],
   // A heading across the columns, and a number a row begins with, after the space or the dashed rule.
   addlinespace: ['\\addlinespace', '\\addlinespace[4pt]'].map(panel),
   hdashline: ['\\hdashline', '\\hdashline[1pt/2pt]'].map(panel),
@@ -161,6 +163,10 @@ export function run_tests() {
       // A web address between two signs: in braces, in the text and in a table; in a table its `%` and `&` escaped too.
       ['see \\url|http://a.b/c| and \\nolinkurl +a b+, \\url\n!a%20b!', 'see \\url{http://a.b/c} and \\nolinkurl {a b}, \\url\n{a%20b}'],
       ['\\begin{tabular}{l}\n\\url|a%b&c| & \\nolinkurl!x%y! \\\\\n\\end{tabular}', '\\begin{tabular}{l}\n\\url{a\\%b\\&c} & \\nolinkurl{x\\%y} \\\\\n\\end{tabular}'],
+      // bm's bold in the text: what it holds in bold, each piece of mathematics in it bold as mathematics (#908).
+      ['\\bm{$r\\in\\{25,26\\}$}', '\\textbf{$\\bm{r\\in\\{25,26\\}}$}'],
+      ['a \\bm{cup $x$ and \\(y\\)} b', 'a \\textbf{cup $\\bm{x}$ and \\(\\bm{y}\\)} b'],
+      ['a \\bm {two\nlines} b', 'a \\textbf {two\nlines} b'],
       // A short rule: a rule.
       ['\\begin{tabular}{l}a \\\\ \\cline{1-2} \\cmidrule[1pt](l{2pt}r){3-4}\nb\\end{tabular}', '\\begin{tabular}{l}a \\\\ \\hline  \\hline \nb\\end{tabular}'],
       ['\\begin{tabular}{l}a \\\\ \\cmidrule %\n (lr) {1-2} b\\end{tabular}', '\\begin{tabular}{l}a \\\\ %\n\\hline  b\\end{tabular}'],
@@ -214,6 +220,8 @@ export function run_tests() {
       '\\begin{table}x\\end{table}', '\\begin{figure*}x\\end{figure*}',
       // A rule outside a table, where LaTeX itself stops.
       'a \\addlinespace b', 'a \\hdashline[1pt/1pt] b', 'a \\cline{1-2} b',
+      // bm's bold inside mathematics, which Pandoc keeps and the page's mathematics reads; and one not all there.
+      '$\\bm{\\beta} = 1$', '\\[ \\bm{x} \\]', '\\begin{equation}\\bm{x}\\end{equation}', '\\(\\bm{x}\\)', 'a \\bm b', 'a \\bm',
     ];
     for (const text of alone) assert.deepEqual(restateLatex(`${text}\n`), { text: `${text}\n`, entries: [] }, text);
     // A wide table whose file holds no table Pandoc reads: its caption would go without a word.
@@ -223,6 +231,11 @@ export function run_tests() {
     // The preamble holds settings and the author's own commands.
     const own = '\\documentclass{article}\n\\newcommand{\\wide}[1]{\\resizebox{\\textwidth}{!}{#1}}\n\\begin{document}\n\\wide{x}\n\\end{document}\n';
     assert.equal(restateLatex(own).text, own, 'a command of the author\'s own, in the preamble');
+    // A document that defines \bm itself: Pandoc reads the author's definition, so it is left as it stands.
+    for (const def of ['\\newcommand{\\bm}[1]{\\mathbf{#1}}', '\\renewcommand\\bm[1]{\\textbf{#1}}', '\\def\\bm#1{\\textbf{#1}}', '\\let\\bm\\boldsymbol', '\\DeclareRobustCommand{\\bm}[1]{#1}']) {
+      const doc = `\\documentclass{article}\n${def}\n\\begin{document}\nA \\bm{cup} here.\n\\end{document}\n`;
+      assert.equal(restateLatex(doc).text, doc, `\\bm the document defines itself: ${def}`);
+    }
     // But for an \input with no braces, which Pandoc does not read there; and in a file that the preamble reads in.
     assert.equal(restateLatex(`\\input defs\n${own}`).text, `\\input{defs}\n${own}`, 'an \\input in the preamble');
     assert.equal(restateLatex('\\input more\n\\newcommand{\\x}{\\cline{1-2}}\n', [], 'preamble').text, '\\input{more}\n\\newcommand{\\x}{\\cline{1-2}}\n', 'a file of the preamble');

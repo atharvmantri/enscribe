@@ -354,6 +354,18 @@ provoke('`text` that is not a list of words', 6, (f) => { f.base.text = 'Str'; }
 provoke('`numbered-outputs` in a file that extends no other', 13, (f) => { f.base['numbered-outputs'] = ['tool::numbered']; }, { file: 'base' });
 provoke('`numbered-outputs` that is not a list', 13, (f) => { f.ext['numbered-outputs'] = 'tool::numbered'; }, { file: 'ext' });
 provoke('`numbered-outputs` holding something other than a word', 13, (f) => { f.ext['numbered-outputs'] = ['tool::numbered', 'two words']; }, { file: 'ext' });
+// #908: the packages an output format uses ("The R Markdown table", `output-packages`): a map from a word to a list of words.
+{
+  const files = valid();
+  files.ext['output-packages'] = { 'tool::journal': ['Journal.sty'], 'tool::journal_pdf': ['Journal.sty', 'url.sty'] };
+  const { tables, errors } = compile(files);
+  check('`output-packages` in a file that extends another compiles, and is the table\'s own', errors.length === 0
+    && JSON.stringify(tables.ext?.['output-packages']) === JSON.stringify(files.ext['output-packages']), errors.map((e) => e.message).join(' | ') || JSON.stringify(tables.ext?.['output-packages']));
+}
+provoke('`output-packages` in a file that extends no other', 13, (f) => { f.base['output-packages'] = { 'tool::journal': ['Journal.sty'] }; }, { file: 'base' });
+provoke('`output-packages` that is not a map', 13, (f) => { f.ext['output-packages'] = ['Journal.sty']; }, { file: 'ext' });
+provoke('`output-packages` whose value is not a list', 13, (f) => { f.ext['output-packages'] = { 'tool::journal': 'Journal.sty' }; }, { file: 'ext' });
+provoke('`output-packages` naming a package by no file of its own', 13, (f) => { f.ext['output-packages'] = { 'tool::journal': ['Journal'] }; }, { file: 'ext' });
 
 // 8 — a message names no issue (reply 32-13): an author reading the run does not know one.
 provoke('a message that names an issue', 8, (f) => { row(f, 'import', 'xref').message = 'The link is lost (#521).'; }, { row: 'xref' });
@@ -408,6 +420,25 @@ provoke('a line that reads a command as its argument, its row keyed by another c
 provoke('a line that reads a command as its argument, its row naming no Pandoc version', 14, (f) => withBounded(f, { note: 'The upstream report is on the list of #654.' }), { file: 'ext', row: 'bounded' });
 provoke('a line that reads a command as its argument, its row naming no upstream report', 14, (f) => withBounded(f, { note: 'Measured with Pandoc 3.10.' }), { file: 'ext', row: 'bounded' });
 provoke('a line that reads a command as its argument, with a default for it', 14, (f) => withBounded(f, { macro: '\\newcommand{\\pandocbounded}[1][junk]{#1}' }), { file: 'ext', row: 'bounded' });
+// #908: a package's line, given only to a document that uses the package (`macro-for`); a command that links its words
+// holds its mark inside the package's own link.
+const withPackage = (f, row) => f.ext.import.push({ id: 'pkg', from: 'Span[id=enscribe:pkg]', example: 'x', disposition: 'maps', to: 'b',
+  macro: '\\newcommand{\\CRANpkg}[1]{{}\\href{https://CRAN.R-project.org/package=#1}{\\hypertarget{enscribe:pkg}{#1}}}', 'macro-for': 'RJournal.sty', ...row });
+{
+  const files = valid();
+  withPackage(files, {});
+  files.ext.import.push({ id: 'code', from: 'Span[id=enscribe:code]', example: 'x', disposition: 'maps', to: 'code',
+    macro: '\\newcommand{\\code}[1]{{}\\hypertarget{enscribe:code}{#1}}', 'macro-for': 'rjournal.cls' });
+  const { tables, errors } = compile(files);
+  check('check 14 accepts a package\'s line, a class\'s line, and a package\'s mark inside its own link', errors.length === 0, errors.map((e) => e.message).join(' | '));
+  check('a row keeps its `macro-for`', tables.ext?.import.find((r) => r.id === 'pkg')?.['macro-for'] === 'RJournal.sty',
+    JSON.stringify(tables.ext?.import.find((r) => r.id === 'pkg')));
+}
+provoke('a mark inside a link, on a row with no `macro-for`', 14, (f) => withPackage(f, { 'macro-for': undefined }), { file: 'ext', row: 'pkg' });
+provoke('a link that holds more than the mark', 14, (f) => withPackage(f, { macro: '\\newcommand{\\CRANpkg}[1]{{}\\href{https://x/#1}{\\hypertarget{enscribe:pkg}{#1} more}}' }), { file: 'ext', row: 'pkg' });
+provoke('a `macro-for` on a row with no `macro`', 14, (f) => withPackage(f, { macro: undefined }), { file: 'ext', row: 'pkg' });
+provoke('a `macro-for` that names neither a package\'s file nor a class\'s', 14, (f) => withPackage(f, { 'macro-for': 'RJournal' }), { file: 'ext', row: 'pkg' });
+provoke('a `macro-for` that names two', 14, (f) => withPackage(f, { 'macro-for': 'RJournal.sty article.cls' }), { file: 'ext', row: 'pkg' });
 provoke('a line whose body is more than its argument and sets no mark', 14, (f) => withBounded(f, { macro: '\\newcommand{\\pandocbounded}[1]{\\fbox{#1}}' }), { file: 'ext', row: 'bounded' });
 
 // `starred` (reply 32-12): a file's own, only in a file that extends another, and only `true`.
