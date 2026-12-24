@@ -1,5 +1,5 @@
 <meta type=article slug=try-it>
-<title | Getting Started with Enscribe>
+<title | Try It!>
 
 <author | The Enscribe Project>
 </meta>
@@ -30,7 +30,7 @@ this page:
 
 <``` enscribe |
 <meta type=article>
-  <title | Getting Started with Enscribe>
+  <title | Try It!>
   <author | The Enscribe Project>
 </meta>
 ```>

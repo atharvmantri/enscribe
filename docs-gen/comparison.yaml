@@ -1,13 +1,13 @@
 # Every cell of the comparison page, "Why not just use X?" (docs-source/compare/index.emd).
-# notes/specs/documentation.md, "The comparison page": the page's table, its count of ✓ marks, its dates and the
+# notes/specs/documentation.md, "The comparison page": the page's table, its count of cells graded yes, its dates and the
 # reasons for each mark are made from this file by scripts/gen-comparison.mjs; nothing on the page is typed by hand.
 #
 # What a cell holds, the grades and their rules: notes/specs/documentation.md, "The comparison page". The page states
 # the rules for its readers (docs-source/compare/index.emd); this file holds only the cells.
 
-# The sign for each grade. Ariel chooses the sign for partly among the proposals of slice-report-comparison-planned-1.md
-# (reply 17 to session 41: he read ◐ as the switch between light and dark).
-marks: { yes: "✓", partly: "◐", no: "✗" }
+# The word for each grade, the one the page shows for it everywhere. Ariel, reply 20 to session 41: "The partly should be
+# half of whatever mark is used for full. So either {Yes, No, Partly} or a check box that has an X or a slash."
+marks: { yes: "Yes", partly: "Partly", no: "No" }
 
 needs:
   - id: plain-text
@@ -67,7 +67,7 @@ tools:
       edit-in-browser: { grade: yes, reason: "The page opens in a browser, and you edit it there, with nothing installed and no account. In Firefox and Safari, Save downloads a copy.", works: ww-one-file }
       one-file: { grade: yes, reason: "One HTML file that you open in a browser, read, edit and save. Built with `--assets inlined`, it needs no network.", works: ww-one-file }
       jats-export: { grade: partly, reason: "`enscribe export-jats` writes JATS, and its tests check it against the JATS DTD. A citation's text is its raw key.", works: ww-export, planned: [496] }
-      import: { grade: partly, reason: "From Word, LaTeX, Quarto, R Markdown and JATS. All but JATS go through Pandoc 3.10, which you install.", works: ww-import, not-planned: "importing without Pandoc" }
+      import: { grade: partly, reason: "From Word, LaTeX, Quarto, R Markdown and JATS. All but JATS go through Pandoc 3.10, which you install.", works: ww-import, planned: [640], not-planned: "importing without Pandoc" }
       run-code: { grade: no, reason: "Not built yet.", works: ww-running-code, planned: [39, 353] }
       open-source: { grade: yes, reason: "Free and open source, under the MIT licence.", works: ww-licence }
 
