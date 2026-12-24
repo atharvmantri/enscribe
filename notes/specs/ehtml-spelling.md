@@ -37,6 +37,12 @@ The document sits inside one root tag. `<emd-article>` holds an article and `<em
 root's name says what `type=` on `<meta>` says in the shorthand. HTML outside the root is the page's
 own, and Enscribe does not read it.
 
+**A page with no root tag** is one loose article, whose root is the page's `<body>`. Ariel ruled on 22 December
+that a page of ordinary HTML with some Enscribe tags in it is a document Enscribe reads: Enscribe reads each of its
+Enscribe tags, and keeps the rest of the page as written, as in any loose document (see "Strict and loose"). Such a
+page has no root to carry the strict flag, so it is always loose. A book part on it is said, since a book part
+stands only in a book.
+
 ## Names
 
 **Rule 3.** A tag Enscribe acts on is written `emd-` followed by its name in the vocabulary. A tag that is
@@ -487,8 +493,9 @@ document, and every step after the reading is the same for both forms.
   `xref.md`). A citation's words are its items, read by the citation item grammar, as the shorthand reads
   them after the tag's name.
 - **The root** gives the document's class: `<emd-article>` becomes `type=article` on the document's
-  `<meta>`, and `<emd-book>` becomes `type=book`. Only these two are roots: a book part or a chapter on its
-  own is not a document, and a page holding no root is said.
+  `<meta>`, and `<emd-book>` becomes `type=book`. Only these two are roots. A page holding neither is read as an
+  article whose root is its `<body>` (see "A document"); a book part or a chapter on such a page is said, since it
+  stands only in a book.
 - **A section or a book part** becomes its title, from its `<emd-title>`, with its body after it, as the
   shorthand writes `<section #sec:method | Method>` before the section's paragraphs. Enscribe's tree ends a
   section only where the next one starts, so two things an author can write in HTML have no place there, and
