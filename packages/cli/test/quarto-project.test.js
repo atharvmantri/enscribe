@@ -5,6 +5,8 @@
 //   - what Pandoc gives of the merged files is merged into the document's metadata as Quarto merges: maps by key,
 //     lists joined without repeats, any other value the later one;
 //   - an import writes nothing into the author's folders.
+// And for the slice quarto-project-passages (reply 29-73 §2): the reader merges the project's metadata into the
+// document's in the one call that reads it, before it decides the passages shown for a value of the metadata.
 import assert from 'node:assert';
 import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -42,9 +44,9 @@ const list = (...xs) => ({ t: 'MetaList', c: xs });
 const map = (o) => ({ t: 'MetaMap', c: o });
 
 export function run_tests() {
-  check('the importer gives the finder and the merge', () => {
+  check('the importer gives the finder; the merge into the document is the reader\'s', () => {
     assert.equal(typeof importer.quartoProject, 'function', 'quartoProject');
-    assert.equal(typeof importer.mergeQuartoMeta, 'function', 'mergeQuartoMeta');
+    assert.equal(importer.mergeQuartoMeta, undefined, 'no merge of Pandoc\'s metadata in the importer: the reader merges it');
   });
 
   check('the project is found, its files read in Quarto\'s order, without `project:`, a path from its own file', () => {
@@ -86,17 +88,36 @@ export function run_tests() {
   });
 
   check('Pandoc\'s metadata merged as Quarto merges: maps by key, lists joined without repeats, the document winning otherwise', () => {
-    const merged = importer.mergeQuartoMeta(
-      { title: inl('Project'), keywords: list(inl('a'), inl('b')), format: map({ html: map({ toc: { t: 'MetaBool', c: true } }) }), subtitle: inl('Kept') },
-      { title: inl('Document'), keywords: list(inl('b'), inl('c')), format: map({ html: map({ 'number-sections': { t: 'MetaBool', c: true } }) }) },
-    );
-    assert.deepEqual(merged, {
+    const root = folderOf({
+      '_quarto.yml': 'title: Project\nkeywords: [a, b]\nformat:\n  html:\n    toc: true\nsubtitle: Kept\n',
+      'paper.qmd': '---\ntitle: Document\nkeywords: [b, c]\nformat:\n  html:\n    number-sections: true\n---\n\nWords.\n',
+    });
+    const tree = importer.runPandoc(join(root, 'paper.qmd'), importer.detectFormat(join(root, 'paper.qmd')), { table: 'quarto', onMessage: () => {} });
+    const { title, keywords, format, subtitle } = tree.meta;
+    const yes = { t: 'MetaBool', c: true };
+    assert.deepEqual({ title, keywords, format, subtitle }, {
       title: inl('Document'),
       keywords: list(inl('a'), inl('b'), inl('c')),
-      format: map({ html: map({ toc: { t: 'MetaBool', c: true }, 'number-sections': { t: 'MetaBool', c: true } }) }),
+      format: map({ html: map({ toc: yes, 'number-sections': yes }) }),
       subtitle: inl('Kept'),
     });
-  });
+  }, true);
+
+  check('a project\'s value decides a passage shown or hidden for it; the document\'s own value wins', () => {
+    const passages = '::: {.content-visible when-meta="draft"}\nSHOWN-IF-DRAFT\n:::\n\n::: {.content-hidden when-meta="draft"}\nHIDDEN-IF-DRAFT\n:::\n';
+    const words = (tree) => JSON.stringify(tree.blocks);
+    for (const [doc, shown, hidden, why] of [
+      ['', 'SHOWN-IF-DRAFT', 'HIDDEN-IF-DRAFT', 'the project\'s `draft: true`'],
+      ['---\ndraft: false\n---\n\n', 'HIDDEN-IF-DRAFT', 'SHOWN-IF-DRAFT', 'the document\'s `draft: false` over the project\'s'],
+    ]) {
+      const root = folderOf({ '_quarto.yml': 'draft: true\n', 'paper.qmd': doc + passages });
+      const said = [];
+      const tree = importer.runPandoc(join(root, 'paper.qmd'), importer.detectFormat(join(root, 'paper.qmd')), { table: 'quarto', onMessage: (m) => said.push(m.text) });
+      assert.ok(words(tree).includes(shown), `${why}: ${shown} is kept`);
+      assert.ok(!words(tree).includes(hidden), `${why}: ${hidden} is left out`);
+      assert.deepEqual(tree.log.filter((e) => e.type === 'QuartoPassageLeftOut').length, 1, `${why}: one passage left out, and written as an entry`);
+    }
+  }, true);
 
   check('an import of a project\'s document takes its metadata, says what it does not read, and writes nothing into the author\'s folders', () => {
     const root = folderOf({
@@ -120,9 +141,13 @@ export function run_tests() {
   check('a single value joins a list as a list of one, in the files and in Pandoc\'s metadata', () => {
     const root = folderOf({ '_quarto.yml': 'keywords: alpha\nauthor: Jane\n', '_metadata.yml': 'keywords: [beta]\nauthor: [Kim]\n', 'paper.qmd': '# One\n' });
     assert.deepEqual(importer.quartoProject(join(root, 'paper.qmd')).metadata, { keywords: ['alpha', 'beta'], author: ['Jane', 'Kim'] });
-    assert.deepEqual(importer.mergeQuartoMeta({ bibliography: inl('refs.bib') }, { bibliography: list(inl('chapter.bib')) }),
-      { bibliography: list(inl('refs.bib'), inl('chapter.bib')) }, 'the project\'s bibliography and the document\'s list');
   });
+
+  check('a single value joins a list as a list of one in Pandoc\'s metadata, as the reader merges it', () => {
+    const root = folderOf({ '_quarto.yml': 'bibliography: refs.bib\n', 'refs.bib': '', 'chapter.bib': '', 'paper.qmd': '---\nbibliography: [chapter.bib]\n---\n\nWords.\n' });
+    const tree = importer.runPandoc(join(root, 'paper.qmd'), importer.detectFormat(join(root, 'paper.qmd')), { table: 'quarto', onMessage: () => {} });
+    assert.deepEqual(tree.meta.bibliography, list(inl('refs.bib'), inl('chapter.bib')), 'the project\'s bibliography and the document\'s list');
+  }, true);
 
   check('YAML read as Quarto reads it: a date stays text, `!expr` is kept as typed; a file that is no YAML map is named', () => {
     const root = folderOf({ '_quarto.yml': 'date: 2026-03-14\nsubtitle: !expr Sys.Date()\nflag: yes\n', 'sub/_metadata.yml': 'title: [unclosed\n', 'sub/paper.qmd': '# One\n' });
