@@ -553,9 +553,10 @@ export function run() {
     ]) {
       assert.ok(html.includes(`<a href="#${id}" class="xref">${text}</a>`), `doc76: <xref @${id}> reads "${text}"`);
     }
-    assert.equal(all(/class="enscribe-math-error"/g).length, 2, 'doc76: two words outside the set, two blocks');
+    assert.equal(all(/class="enscribe-math-error"/g).length, 1, 'doc76: one word outside the set, one block');
     assert.ok(html.includes('⚠ "bogus" was read as this display\'s environment, and it is not one'), 'doc76: the bogus block');
-    assert.ok(html.includes('⚠ "P(A" was read as this display\'s environment, and it is not one'), 'doc76: the P(A block');
+    // A math sign takes no settings (#482, ruled 2026-12-24): `<$$ P(A | B) = 1 $$>` is a formula, not a word and a body.
+    assert.ok(!html.includes('"P(A" was read'), 'doc76: a bar in a math sign is the formula\'s');
     assert.ok(/id="eqn:bogus"[^]*?enscribe-math-error[^]*?<equation-number>\(17\)/.test(html),
       'doc76: the block sits inside its display, which keeps its id and number');
 
