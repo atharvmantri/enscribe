@@ -121,7 +121,7 @@ Maps to HTML's standard open attribute.>
 
 Produced by: canonical <`<endnotes>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: <`<emd-endnotes>`>. Enscribe makes what it holds.
 
 <# #eh-note | <`<note>`> #>
 

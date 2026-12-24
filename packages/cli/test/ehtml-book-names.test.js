@@ -1,10 +1,11 @@
 // Each element's section in the eHTML Vocabulary says how the element is written in HTML (notes/specs/
-// documentation.md, rule 10; #933): one paragraph "In HTML", which names the element's HTML tag (`html_name`); says,
-// when it has flags or settings, that they are attributes of the same names; names the attribute a bare word is (the
-// `name` in `positional`) and the attribute a reference's key is (`html_key`); and, for `html_words: arguments`, says
-// that the words after the tag's name are the tag's words. An element the page makes (`authoring: generated` or
-// `output-only`) says it is not written. The facts are read from the vocabulary here too, and each is looked for in
-// the paragraph the page shows.
+// documentation.md, rule 10; #933): one paragraph "In HTML". An element with an HTML name (`html_name`) names it;
+// says, when it has flags or settings, that they are attributes of the same names; names the attribute a bare word
+// is (the `name` in `positional`) and the attribute a reference's key is (`html_key`); says, for
+// `html_words: arguments`, that the words after the tag's name are the tag's words, and, for a list an author places
+// (`authoring: generated`), that Enscribe makes what it holds; and names the tags of its kinds
+// (`shorthand_expansions`). An element with none says it is not written. The facts are read from the vocabulary here
+// too, and each is looked for in the paragraph the page shows.
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -55,11 +56,17 @@ export function run_tests() {
     if (!lines) { faults.push(`<${name}> has no section in the eHTML Vocabulary`); continue; }
     if (lines.length !== 1) { faults.push(`<${name}>: ${lines.length} "In HTML" lines`); continue; }
     const [line] = lines;
-    if (entry.authoring === 'generated' || entry.authoring === 'output-only') {
-      if (!/not written/.test(line)) faults.push(`<${name}> (the page makes it) does not say it is not written: ${JSON.stringify(line)}`);
+    // An element with no HTML name is one Enscribe makes and no author writes (packages/ehtml/SPEC.md, "The name an
+    // author writes in HTML"; its own test holds each element an author writes to having one).
+    if (!entry.html_name) {
+      if (!/not written/.test(line)) {
+        faults.push(`<${name}> (no HTML name) does not say it is not written: ${JSON.stringify(line)}`);
+      }
       continue;
     }
-    if (!entry.html_name) { faults.push(`<${name}> is authored and has no html_name in the vocabulary`); continue; }
+    if (/not written/.test(line)) {
+      faults.push(`<${name}> has the HTML name ${entry.html_name} and says it is not written`);
+    }
     const want = [`<${entry.html_name}>`];
     const attrs = entry.enscribe_attributes ?? {};
     const hasSettings = Object.keys(attrs.booleans ?? {}).length + Object.keys(attrs.kwargs ?? {}).length > 0;
@@ -70,11 +77,19 @@ export function run_tests() {
     for (const p of attrs.positional ?? []) if (p?.name) want.push(`attribute ${p.name}`);
     if (entry.html_key) want.push(`attribute ${entry.html_key}`);
     if (entry.html_words === 'arguments') want.push("the tag's words");
+    if (entry.authoring === 'generated') want.push('Enscribe makes what it holds');
+    const kinds = (entry.shorthand_expansions ?? []).filter((k) => k?.html_name);
+    if (kinds.length) want.push(`own: ${kinds.map((k) => `<${k.html_name}>`).join(', ')}.`);
+    if (kinds.length) want.push(`<${entry.html_name} ${kinds[0].expands_to.split(' ').slice(1).join(' ')}>`);
     const missing = want.filter((w) => !line.includes(w));
-    if (missing.length) faults.push(`<${name}>: the line ${JSON.stringify(line)} does not say ${missing.map((m) => JSON.stringify(m)).join(', ')}`);
-    else named++;
+    if (missing.length) {
+      const said = missing.map((m) => JSON.stringify(m)).join(', ');
+      faults.push(`<${name}>: the line ${JSON.stringify(line)} does not say ${said}`);
+    } else named++;
   }
   assert.ok(sections.size > 50, `the eHTML pages' element sections are found: ${sections.size}`);
   assert.deepEqual(faults, []);
-  console.log(`PASS: ehtml-book-names — each of the ${named} elements an author writes says, in the eHTML Vocabulary, its HTML tag and the attributes its bare word and its reference's key are, from its vocabulary entry; each element the page makes says it is not written`);
+  console.log(`PASS: ehtml-book-names — each of the ${named} elements with an HTML name says it in the eHTML `
+    + "Vocabulary, with the attributes its bare word and its reference's key are and the tags of its kinds, from its "
+    + 'vocabulary entry; each element with none says it is not written');
 }

@@ -747,8 +747,7 @@ function ehtmlSection(name) {
   const produced = ['canonical ' + code('<' + name + '>')];
   if (MARKDOWN_FORM_OF.has(name)) produced.push('markdown ' + esc(MARKDOWN_FORM_OF.get(name).shown));
   out += `Produced by: ${produced.join('; ')}.\n\n`;
-  const inHtml = inHtmlLine(el);
-  if (inHtml) out += `${inHtml}\n\n`;
+  out += `${inHtmlLine(el)}\n\n`;
   const ex = elementExamples(name, 'eh');
   if (ex) out += `<sub-section | Examples>\n\n` + ex;
   if (name === PREFIX_WORDS_ENTRY) out += xrefWordsSection();
@@ -757,20 +756,30 @@ function ehtmlSection(name) {
 
 // How an element is written in HTML, read from its vocabulary entry (documentation.md, rule 10; packages/ehtml/SPEC.md,
 // "The name an author writes in HTML" and "What an attribute or a tag's words hold in HTML"; #933), one fact a
-// sentence: its tag; when it has flags or settings, that they are attributes of the same names; the attribute a bare
-// word is; the attribute the id a reference points to is; and that a citation's items are the tag's words. An element
-// the page makes says it is not written. null: nothing to say.
+// sentence. An element with no HTML name (`html_name`) is one Enscribe makes and no author writes, and says so. Any
+// other says its tag; that Enscribe makes what it holds, for a list an author places (`authoring: generated`); when it
+// has flags or settings, that they are attributes of the same names; the attribute a bare word is; the attribute the
+// id a reference points to is; that a citation's items are the tag's words; and the tags of its kinds
+// (`shorthand_expansions`, a book part's), with what the first means.
 function inHtmlLine(el) {
-  const made = el.authoring === 'generated' || el.authoring === 'output-only';
-  if (made) return 'In HTML: not written. Enscribe makes it on the page.';
-  if (!el.html_name) return null;
+  if (!el.html_name) return 'In HTML: not written. Enscribe makes it on the page.';
   const attrs = el.enscribe_attributes ?? {};
   const said = [`In HTML: ${code('<' + el.html_name + '>')}.`];
+  if (el.authoring === 'generated') said.push('Enscribe makes what it holds.');
   const hasSettings = Object.keys(attrs.booleans ?? {}).length + Object.keys(attrs.kwargs ?? {}).length > 0;
   if (hasSettings) said.push('Its flags and settings are attributes of the same names.');
   for (const p of attrs.positional ?? []) if (p?.name) said.push(`A bare word is the attribute ${code(p.name)}.`);
   if (el.html_key) said.push(`The id the reference points to is the attribute ${code(el.html_key)}.`);
   if (el.html_words === 'arguments') said.push("What the shorthand writes after the tag's name is the tag's words.");
+  const kinds = (el.shorthand_expansions ?? []).filter((k) => k?.html_name);
+  if (kinds.length) {
+    said.push(`A kind has a tag of its own: ${kinds.map((k) => code('<' + k.html_name + '>')).join(', ')}.`);
+    // `expands_to` is the element's shorthand name and its settings (`book-part type="chapter"`): in HTML the name is
+    // the element's own, and the settings keep theirs.
+    const [first] = kinds;
+    const written = first.expands_to.replace(/^\S+/, el.html_name);
+    said.push(`${code('<' + first.html_name + '>')} means the same as ${code('<' + written + '>')}.`);
+  }
   return said.join(' ');
 }
 

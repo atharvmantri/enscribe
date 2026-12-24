@@ -153,7 +153,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<bibliography>`>.
 
-In HTML: not written. Enscribe makes it on the page.
+In HTML: <`<emd-bibliography>`>. Enscribe makes what it holds. Its flags and settings are attributes of the same names.
 
 <# #eh-blockquote | <`<blockquote>`> #>
 

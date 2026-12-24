@@ -249,7 +249,7 @@ In HTML: not written. Enscribe makes it on the page.
 
 Produced by: canonical <`<book-part>`>.
 
-In HTML: <`<emd-book-part>`>. Its flags and settings are attributes of the same names.
+In HTML: <`<emd-book-part>`>. Its flags and settings are attributes of the same names. A kind has a tag of its own: <`<emd-chapter>`>, <`<emd-part>`>, <`<emd-appendix>`>, <`<emd-preface>`>, <`<emd-foreword>`>, <`<emd-introduction>`>, <`<emd-conclusion>`>, <`<emd-dedication>`>, <`<emd-afterword>`>, <`<emd-colophon>`>. <`<emd-chapter>`> means the same as <`<emd-book-part type="chapter">`>.
 
 <## Examples ##>
 
