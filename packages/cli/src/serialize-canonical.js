@@ -379,18 +379,15 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     if (opening) node = { ...node, content: opening + node.content, partsInBody: new Set(inside) };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
-    // content as attributes (signReadsWhole asks it).
+    // content as attributes (signOf asks it).
     if (CALL.target === 'markdown' && node.contentHandler === 'code-block') {
       const idiom = fenceOf(node, block, where, { languageOnly: true });
       if (idiom !== undefined) return idiom;
     }
     const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
-    if (sigilHolds(tag, raw)) {
-      const sign = sigilForm(node, text, !signReadsWhole(tag, text));
-      // A sign is written only where the grammar reads it back as the node: a math sign takes no settings (#482), so
-      // a display with a label or a word is written as its named tag, below.
-      if (signReadsAs(node, sign, text)) return sign;
-    }
+    // A math sign takes no settings (#482), so a display with a label or a word is written as its named tag, below.
+    const sign = signOf(node);
+    if (sign !== undefined) return sign;
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
       const sign = CALL.readsSigils ? sigilForm(node, text, true) : undefined;
       const forms = [rawLongForm(node, block), ...(sign !== undefined && signReadsAs(node, sign, text) ? [sign] : [])];
@@ -530,26 +527,24 @@ function sigilHolds(tag, raw) {
 }
 
 /**
- * Does the reader read the sign written with no separator, `<SIGIL content SIGIL>`, as `content` and no attributes? Its
- * rule for a sign's opener (attributes, then `|`; else everything is content) is the grammar's, stated once there and
- * asked here (escape-rules-spec.md, "Writing text back").
+ * The raw-text tag written in its sign, or undefined where no sign holds it. The one statement of when a raw node is
+ * written in its sign: serializeTag writes the sign it gives, and holdsVerbatim counts every other raw node as text
+ * written as it stands, so the two cannot disagree. A sign holds the node where it holds the content (sigilHolds) and
+ * reads back as the node, its settings and its content (signReadsAs): with no separator where the reader reads the
+ * content whole, else with one (escape-rules-spec.md, "Writing text back"). A math sign takes no settings and reads
+ * every `|` as the formula's (#482), so a math tag with settings has no sign.
  */
-function signReadsWhole(tag, content) {
-  const sigil = TAGNAME_TO_SIGIL[tag];
-  let read;
-  try {
-    read = parseTag(`<${sigil}${content}${sigil}>`);
-  } catch {
-    return false;
-  }
-  return read.content === content && genericAttrs(read) === '';
+function signOf(node) {
+  const raw = node.content;
+  if (typeof raw !== 'string' || !sigilHolds(node.tagname, raw)) return undefined;
+  const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
+  return [false, true].map((separator) => sigilForm(node, text, separator)).find((sign) => signReadsAs(node, sign, text));
 }
 
 /**
  * Does the sign, as written, read back as the node: its attributes, and the text it was given as its content? Which
  * signs take settings, and where a `|` separates, is the grammar's (a code or heading sign takes settings, a math sign
- * takes none, so a bar in it is the formula's: shorthand-syntax.md; #482), stated once there and asked here, as
- * signReadsWhole asks it.
+ * takes none, so a bar in it is the formula's: shorthand-syntax.md; #482), stated once there and asked here.
  */
 function signReadsAs(node, written, text) {
   let read;
@@ -699,10 +694,10 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
 /**
  * The sigil spelling of a tag the cipher map has a sigil for: `<SIGIL attrs | content SIGIL>`.
  * The first `|` separates attributes from content. It is written when there are attributes,
- * and where the reader would read the content's words before a `|` as attributes
- * (signReadsWhole) — with no attributes that leaves an empty attribute region (`` <` | |S| `> ``),
- * which the sigil grammar reads as none. In a math sign every `|` is the formula's (#482): the caller
- * asks signReadsAs, which refuses a math sign written with attributes or a separator.
+ * and where it is asked for (needsSeparator: signOf asks for it where the reader would read the content's
+ * words before a `|` as attributes) — with no attributes that leaves an empty attribute region
+ * (`` <` | |S| `> ``), which the sigil grammar reads as none. In a math sign every `|` is the formula's
+ * (#482): signOf asks signReadsAs, which refuses a math sign written with attributes or a separator.
  */
 function sigilForm(node, content, needsSeparator = false) {
   const sigil = TAGNAME_TO_SIGIL[node.tagname];
@@ -953,7 +948,7 @@ function holdsVerbatim(nodes) {
   return (nodes ?? []).some((n) => n?.type === 'html'
     || (n?.type === 'inlineCode' && (n.value ?? '').includes('`'))
     || (Array.isArray(n?.children) && holdsVerbatim(n.children))
-    || (n?.type === 'enscribeTag' && (typeof n.content === 'string' ? n.content !== '' && !sigilHolds(n.tagname, n.content) : holdsVerbatim(n.content))));
+    || (n?.type === 'enscribeTag' && (typeof n.content === 'string' ? n.content !== '' && signOf(n) === undefined : holdsVerbatim(n.content))));
 }
 
 /** A tag that sits in a line of text (`source_position: inline`): phrasing wherever it stands. */
