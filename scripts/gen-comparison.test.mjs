@@ -23,7 +23,7 @@ const WHAT_WORKS = `<meta type=article slug=what-works>
 </table>
 `;
 
-const GOOD = `marks: { yes: "✓", partly: "◐", no: "✗" }
+const GOOD = `marks: { yes: "Yes", partly: "Partly", no: "No" }
 needs:
   - id: plain-text
     row: Plain text
@@ -89,35 +89,43 @@ test('a need with no row words or no heading is named', () => {
   assert.ok(problems.includes('the need "plain-text" has no heading'), JSON.stringify(problems));
 });
 
-test('the main table is CSV in a minipage: a mark in each cell, linked to its need\'s reasons, Enscribe first, the ✓ marks counted', () => {
+test('the main table is CSV in a minipage: a mark in each cell, linked to its need\'s reasons, Enscribe first, the cells graded yes counted', () => {
   const region = regionOf(readComparison(GOOD));
   const box = region.slice(region.indexOf('<minipage'), region.indexOf('</minipage>') + '</minipage>'.length);
   assert.match(box, /^<minipage #mp:comparison -numbered -border>\n<table csv \+parse-text>\nWhat you need,Enscribe,Alpha,Beta\n/, box);
   // Each mark carries its title (review E5): whose mark it is, and what it means. A cell that holds a quote or a comma is
   // quoted, its quotes doubled, as in any CSV file.
-  assert.match(box, /\n<a href=#cmp-plain-text \| Plain text>,"<a href=#cmp-plain-text title=""Enscribe: yes"" \| ✓>","<a href=#cmp-plain-text title=""Alpha: yes"" \| ✓>","<a href=#cmp-plain-text title=""Beta: partly"" \| ◐>"\n/, box);
-  assert.match(box, /\nNumber of ✓,1,1,1\n<\/table>\n<\/minipage>$/, 'counted, not typed');
+  assert.match(box, /\n<a href=#cmp-plain-text \| Plain text>,"<a href=#cmp-plain-text title=""Enscribe: yes"" \| Yes>","<a href=#cmp-plain-text title=""Alpha: yes"" \| Yes>","<a href=#cmp-plain-text title=""Beta: partly"" \| Partly>"\n/, box);
+  assert.match(box, /\nNumber of Yes,1,1,1\n<\/table>\n<\/minipage>$/, 'counted, not typed');
   assert.doesNotMatch(region, /^\| What you need/m, 'no Markdown table');
 });
 
 test('each Enscribe cell graded partly or no carries a note, Planned with its issues and Not planned with its words, and its reason says the same', () => {
   // Reply 19: "Not planned." alone, beside the mark for import, read as "import is not planned"; the note says what.
   const none = regionOf(readComparison(GOOD), ADDRESSES);
-  assert.match(none, /title=""Enscribe: partly"" \| ◐><note \| Not planned: making a PDF without LaTeX\.>"/, 'what is not planned');
+  assert.match(none, /title=""Enscribe: partly"" \| Partly><note \| Not planned: making a PDF without LaTeX\.>"/, 'what is not planned');
   assert.match(none, /\nEnscribe,Partly,"You export to LaTeX, and LaTeX makes the PDF\. Not planned: making a PDF without LaTeX\. See <a what-works#ww-pdf /);
   assert.equal((none.match(/<note\b/g) ?? []).length, 1, 'no other cell carries a note: a yes cell, or another tool\'s');
   const ISSUE = (n) => `<a https:\\/\\/github\\.com\\/enscribejs\\/enscribe\\/issues\\/${n} \\| #${n}>`;
   const planned = regionOf(readComparison(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'planned: [764, 39]')), ADDRESSES);
-  assert.match(planned, new RegExp(`◐><note \\| Planned: ${ISSUE(764)}, ${ISSUE(39)}\\.>"`), 'planned, with each issue');
+  assert.match(planned, new RegExp(`Partly><note \\| Planned: ${ISSUE(764)}, ${ISSUE(39)}\\.>"`), 'planned, with each issue');
   assert.match(planned, new RegExp(`makes the PDF\\. Planned: ${ISSUE(764)}, ${ISSUE(39)}\\. See <a what-works#ww-pdf `), 'the reason, from the same field');
   // Part planned, part not: the note says both, the issues first.
   const both = regionOf(readComparison(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'planned: [764], not-planned: "making a PDF without LaTeX"')), ADDRESSES);
-  assert.match(both, new RegExp(`◐><note \\| Planned: ${ISSUE(764)}\\. Not planned: making a PDF without LaTeX\\.>"`), 'both, in the note');
+  assert.match(both, new RegExp(`Partly><note \\| Planned: ${ISSUE(764)}\\. Not planned: making a PDF without LaTeX\\.>"`), 'both, in the note');
   assert.match(both, new RegExp(`makes the PDF\\. Planned: ${ISSUE(764)}\\. Not planned: making a PDF without LaTeX\\. See <a what-works`), 'both, in the reason');
 });
 
+test('the tables of reasons take each grade\'s word from the marks, so each grade has one word on the page (reply 20)', () => {
+  const region = regionOf(readComparison(GOOD.replace('marks: { yes: "Yes", partly: "Partly", no: "No" }', 'marks: { yes: "Ja", partly: "Teils", no: "Nein" }')), ADDRESSES);
+  assert.match(region, /\nAlpha,Ja,/, 'a grade yes, in the table of reasons');
+  assert.match(region, /\nBeta,Teils,/, 'a grade partly');
+  assert.match(region, /\nAlpha,Nein,/, 'a grade no');
+  assert.match(region, /\nNumber of Ja,/, 'the last row of the main table');
+});
+
 test('the marks come from the data file', () => {
-  const region = regionOf(readComparison(GOOD.replace('partly: "◐"', 'partly: "~"')));
+  const region = regionOf(readComparison(GOOD.replace('partly: "Partly"', 'partly: "~"')));
   assert.match(region, /title=""Beta: partly"" \| ~>/);
 });
 
@@ -171,14 +179,14 @@ test('an Enscribe cell graded partly or no must say what is planned, what is not
   named(GOOD.replace('not-planned: "making a PDF without LaTeX"', 'not-planned: "making a PDF."'), 'Enscribe, "pdf": `not-planned` ends with a full stop, which the note writes: making a PDF.');
   named(GOOD.replace('works: ww-source-file }', 'works: ww-source-file, planned: [39] }'), 'Enscribe, "plain-text": a cell graded yes says nothing of what is planned');
   named(GOOD.replace('works: ww-source-file }', 'works: ww-source-file, not-planned: "a PDF" }'), 'Enscribe, "plain-text": a cell graded yes says nothing of what is planned');
-  named(GOOD.replace('marks: { yes: "✓", partly: "◐", no: "✗" }\n', ''), 'the file gives no mark for yes, partly or no (`marks:`)');
-  named(GOOD.replace('no: "✗"', 'no: "x>y"'), 'the mark for no holds a character that would end or change its tag: x>y');
+  named(GOOD.replace('marks: { yes: "Yes", partly: "Partly", no: "No" }\n', ''), 'the file gives no mark for yes, partly or no (`marks:`)');
+  named(GOOD.replace('no: "No"', 'no: "x>y"'), 'the mark for no holds a character that would end or change its tag: x>y');
 });
 
 // The review of comparison-planned: what is planned is held to "What Works Today"; the marks and the legend are held.
 const issuesOf = (source) => (typeof generator.whatWorksIssues === 'function' ? generator.whatWorksIssues(source) : new Map());
 const checked = (text, page = LEGEND) => problemsOf(readComparison(text), ADDRESSES, { issues: issuesOf(WHAT_WORKS), legend: page });
-const LEGEND = '<list>\n<li> ✓ yes: the tool does it.\n<li> ◐ partly: it needs more.\n<li> ✗ no: no way.\n</list>\n';
+const LEGEND = '<list>\n<li> Yes: the tool does it.\n<li> Partly: it needs more.\n<li> No: no way.\n</list>\n';
 const withCode = GOOD.replace('pdf: { grade: partly, reason: "You export to LaTeX, and LaTeX makes the PDF.", works: ww-pdf, not-planned: "making a PDF without LaTeX" }',
   'pdf: { grade: no, reason: "Not built yet.", works: ww-code, planned: [39] }');
 
@@ -197,20 +205,22 @@ test('planned on another tool\'s cell is named (review 6)', () => {
   assert.ok(q.includes('Alpha, "pdf": only an Enscribe cell says what is planned'), JSON.stringify(q));
 });
 
-test('the marks: three, no two alike, one to three characters, none that ends or changes a tag, none ? (review 4)', () => {
-  const marks = (m) => checked(GOOD.replace('marks: { yes: "✓", partly: "◐", no: "✗" }', `marks: ${m}`));
-  assert.ok(marks('{ yes: "✓", partly: "✓", no: "✗" }').includes('the marks for yes and partly are alike: ✓'));
-  assert.ok(marks('{ yes: "✓", partly: "  ", no: "✗" }').includes('the mark for partly is blank'));
-  assert.ok(marks('{ yes: "✓", partly: "half", no: "✗" }').includes('the mark for partly is more than three characters: half'));
-  assert.ok(marks('{ yes: "✓", partly: "◐\\\\", no: "✗" }').some((w) => w.startsWith('the mark for partly holds a character that would end or change its tag')));
-  assert.ok(marks('{ yes: "✓", partly: "`", no: "✗" }').some((w) => w.startsWith('the mark for partly holds a character that would end or change its tag')));
-  assert.ok(marks('{ yes: "✓", partly: "?", no: "✗" }').includes('the mark for partly is ?, the sign for a grade the table does not know'));
-  assert.ok(marks('{ yes: "✓", partly: "a,b", no: "✗" }').every((w) => !w.startsWith('the mark for partly')), 'a comma is quoted as CSV quotes it: no problem');
+test('the marks: three, no two alike, none that ends or changes a tag, none ? (review 4); a long word is no problem (reply 21)', () => {
+  const marks = (m) => checked(GOOD.replace('marks: { yes: "Yes", partly: "Partly", no: "No" }', `marks: ${m}`), m.includes('Teilweise') ? LEGEND.replace('Partly:', 'Teilweise:') : LEGEND);
+  assert.ok(marks('{ yes: "Yes", partly: "Yes", no: "No" }').includes('the marks for yes and partly are alike: Yes'));
+  assert.ok(marks('{ yes: "Yes", partly: "  ", no: "No" }').includes('the mark for partly is blank'));
+  // The limit of three characters protected a column that stays narrow; the pictures hold that now, not a count.
+  assert.deepEqual(marks('{ yes: "Yes", partly: "Teilweise", no: "No" }'), [], 'a word of any length is no problem');
+  assert.ok(marks('{ yes: "Yes", partly: "Partly\\\\", no: "No" }').some((w) => w.startsWith('the mark for partly holds a character that would end or change its tag')));
+  assert.ok(marks('{ yes: "Yes", partly: "`", no: "No" }').some((w) => w.startsWith('the mark for partly holds a character that would end or change its tag')));
+  assert.ok(marks('{ yes: "Yes", partly: "?", no: "No" }').includes('the mark for partly is ?, the sign for a grade the table does not know'));
+  assert.ok(marks('{ yes: "Yes", partly: "a,b", no: "No" }').every((w) => !w.startsWith('the mark for partly')), 'a comma is quoted as CSV quotes it: no problem');
 });
 
 test('the page\'s legend begins each grade\'s line with that grade\'s mark (review 1)', () => {
   assert.deepEqual(checked(GOOD), []);
-  assert.ok(checked(GOOD, LEGEND.replace('◐ partly', '◑ partly')).includes('the legend\'s line for partly does not begin with its mark ◐'));
+  assert.ok(checked(GOOD, LEGEND.replace('<li> Partly:', '<li> Half:')).includes('the legend has no line that begins with the mark for partly and a colon: Partly:'));
+  assert.ok(checked(GOOD, LEGEND.replace('<li> Partly:', '<li> partly:')).includes('the legend has no line that begins with the mark for partly and a colon: Partly:'), 'one capital');
 });
 
 test('the region, rendered by the engine: its CSV reads back row by row, its notes stand in the box, and each link lands (review 5)', () => {
@@ -275,7 +285,7 @@ test('the addresses are those of the rows the page shows: none from a row in a c
 });
 
 test('each mark says whose mark it is, for a reader who hears the page (review E5)', () => {
-  assert.match(regionOf(readComparison(GOOD)), /"<a href=#cmp-pdf title=""Beta: yes"" \| ✓>"/);
+  assert.match(regionOf(readComparison(GOOD)), /"<a href=#cmp-pdf title=""Beta: yes"" \| Yes>"/);
 });
 
 test('a stale page is told with its first difference (review A11)', () => {
