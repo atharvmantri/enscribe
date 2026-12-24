@@ -15,7 +15,7 @@ import { keepAddressAsTyped } from '@enscribejs/enscribe/interpreter/handlers/a'
 import { pictureWidth } from '@enscribejs/enscribe/interpreter/lib/picture-width';
 import { MATH_ENVIRONMENTS, DEFAULT_MATH_ENVIRONMENT, displayMathTex } from '@enscribejs/enscribe/core/math-environments';
 import { THEOREM_PREFIXES } from '@enscribejs/enscribe/interpreter/handlers/theorem';
-import { NUMBERED_TAGNAMES, SCOPED_COUNTER_TYPES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
+import { NUMBERED_TAGNAMES } from '@enscribejs/enscribe/interpreter/plugins/numbering';
 import { isMetaBearing } from '@enscribejs/enscribe/interpreter/plugins/book-structuring';
 import { SECTION_TAGNAMES, findTitleNode } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { BACK_MATTER_TAGS } from '@enscribejs/enscribe/interpreter/lib/back-matter';
@@ -1156,11 +1156,10 @@ function latexPreamble(environments) {
   for (const need of environments) if (need.startsWith('package:') && !PACKAGE_ORDER.includes(need.slice(8))) throw new Error(`pandoc-export: the package ${need.slice(8)} has no place in PACKAGE_ORDER`);
   const lines = packages.map((p) => `\\usepackage{${p}}`);
   // In a book whose chapters are numbered, a counter shows its chapter's number before its own, where
-  // the chapter has one (none before the first: Theorem 1), and a counter the render counts within each
-  // chapter (SCOPED_COUNTER_TYPES) starts again in each (Theorem 2.1); the others count on (Remark 2.3),
-  // as the page numbers them.
+  // the chapter has one (none before the first: Theorem 1), and starts again in each chapter (Theorem 2.1,
+  // Remark 2.1), as the page counts every kind (#560).
   const chapters = environments.has('within:chapter');
-  const within = (kind) => (chapters && SCOPED_COUNTER_TYPES.has(kind) ? '[chapter]' : '');
+  const within = chapters ? '[chapter]' : '';
   const shown = [];
   for (const style of AMSTHM_STYLES) {
     const declared = [];
@@ -1169,7 +1168,7 @@ function latexPreamble(environments) {
       const counter = NUMBERED_TAGNAMES.get(kind);
       const shared = KINDS_OF_STYLE[style].some((k) => k !== kind && NUMBERED_TAGNAMES.get(k) === kind && environments.has(k));
       if (environments.has(kind) || shared) {
-        declared.push(counter === kind ? `\\newtheorem{${kind}}{${word}}${within(kind)}` : `\\newtheorem{${kind}}[${counter}]{${word}}`);
+        declared.push(counter === kind ? `\\newtheorem{${kind}}{${word}}${within}` : `\\newtheorem{${kind}}[${counter}]{${word}}`);
         if (chapters && counter === kind) shown.push(`\\renewcommand{\\the${kind}}{\\ifnum\\value{chapter}>0 \\thechapter.\\fi\\arabic{${kind}}}`);
       }
       if (environments.has(`${kind}*`)) declared.push(`\\newtheorem*{${kind}*}{${word}}`);

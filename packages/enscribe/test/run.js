@@ -29,6 +29,7 @@ import { run as runWalkNormalize } from './lib/walk-normalize.test.js';
 import { run as runAstHelpers } from './lib/ast-helpers.test.js';
 import { run as runConfigSourceEdit } from './lib/config-source-edit.test.js';
 import { run as runCiteItems } from './lib/cite-items.test.js';
+import { run as runCiteProseTypography } from './cite-prose-typography.test.js';
 import { run as runNotes } from './plugins/notes.test.js';
 import { run as runNotePlacement } from './plugins/note-placement.test.js';
 import { run as runNoteHomelessHome } from './note-homeless-home.test.js';
@@ -73,6 +74,7 @@ import { run as runCdnVersions } from './cdn-versions.test.js';
 import { run as runBundleLoad } from './bundle-load.test.js';
 import { run as runRawHtmlComments } from './raw-html-comments.test.js';
 import { run as runSameLineLongForm } from './same-line-long-form.test.js';
+import { run as runPipeShortcut } from './pipe-shortcut.test.js';
 import { run as runTagEnds } from './tag-ends.test.js';
 import { run as runNestedNavGroup } from './nested-nav-group.test.js';
 import { run as runSvgContent } from './svg-content.test.js';
@@ -140,6 +142,7 @@ import { run as runHeadingAddresses } from './heading-addresses.test.js';
 import { run as runRawTextNames } from './raw-text-names.test.js';
 import { run as runConfigNumbering } from './config-numbering.test.js';
 import { run as runNumberingRule } from './numbering-rule.test.js';
+import { run as runFigureChapterNumber } from './figure-chapter-number.test.js';
 import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
 import { run as runTableCellPipe } from './table-cell-pipe.test.js';
@@ -161,6 +164,7 @@ import { run as runRegistriesGuard } from './registries-guard.test.js';
 import { run as runWalkBudget } from './walk-budget.test.js';
 import { run as runStrictMode } from './strict-mode.test.js';
 import { run as runCaretFootnoteSigil } from './caret-footnote-sigil.test.js';
+import { run as runNoteFreeSpace } from './note-free-space.test.js';
 import { run as runRoutingInvariant } from './routing-invariant.test.js';
 import { run as runBrowserLiveSwap } from './browser-live-swap.test.js';
 import { run as runHoverPreview } from './hover-preview.test.js';
@@ -210,6 +214,7 @@ const suites = [
   ['lib/ast-helpers',              runAstHelpers],
   ['lib/config-source-edit',       runConfigSourceEdit],
   ['lib/cite-items',               runCiteItems],
+  ['cite-prose-typography',        runCiteProseTypography],
   ['plugins/notes',                runNotes],
   ['plugins/note-placement',        runNotePlacement],
   ['note-homeless-home',           runNoteHomelessHome],
@@ -255,6 +260,7 @@ const suites = [
   ['bundle-load',                  runBundleLoad],
   ['raw-html-comments',            runRawHtmlComments],
   ['same-line-long-form',          runSameLineLongForm],
+  ['pipe-shortcut',                runPipeShortcut],         // #799: a ^{…} / _{…} in pipe content is read with the words around it
   ['tag-ends',                     runTagEnds],              // #482: where a tag ends (a slash form with a space or a tab)
   ['nested-nav-group',             runNestedNavGroup],
   ['svg-content',                  runSvgContent],
@@ -279,6 +285,7 @@ const suites = [
   ['bibliography-cited-works',     runBibliographyCitedWorks],
   ['strict-mode',                  runStrictMode],
   ['caret-footnote-sigil',         runCaretFootnoteSigil],
+  ['note-free-space',              runNoteFreeSpace],
   ['lib/chapter-nav',              runChapterNav],
   ['config-options',               runConfigOptions],
   ['plugins/html-table-cells',     runHtmlTableCells],
@@ -314,6 +321,7 @@ const suites = [
   ['raw-text-names',               runRawTextNames],
   ['config-numbering',             runConfigNumbering],
   ['numbering-rule',               runNumberingRule],
+  ['figure-chapter-number',        runFigureChapterNumber],
   ['bare-booleans',                runBareBooleans],
   ['void-elements',                runVoidElements],
   ['table-cell-pipe',              runTableCellPipe],

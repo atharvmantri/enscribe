@@ -16,8 +16,10 @@ note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
-/* Figure tooltips: constrain image and caption within the tooltip box. */
-.tippy-box figure {
+/* Figure tooltips: constrain image and caption within the tooltip box. A box (an aside) shown whole in a tooltip
+ * drops the page's space around it too (default.css gives both one margin; #916). */
+.tippy-box figure,
+.tippy-box aside {
   margin: 0;
 }
 

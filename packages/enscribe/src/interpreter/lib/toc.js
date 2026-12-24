@@ -56,9 +56,15 @@ const el = (tagName, properties, children) => ({ type: 'element', tagName, prope
 const text = (value) => ({ type: 'text', value });
 const clean = (s) => s.replace(/\s+/g, ' ').trim();
 
-/** Concatenated text of a hast node's descendants. */
+/** A note's marker (`<sup data-note-id>`, whatever the note's position): no word of a title (#791; toc-and-numbering.md,
+ *  "Scope and links"), as a note is no word of a caption's plain words (plain-words.js). A margin note's words are
+ *  placed beside its marker only after the lists are built, so they are not in the title here. */
+const isNote = (node) => node.type === 'element' && node.tagName === 'sup' && node.properties?.dataNoteId != null;
+
+/** Concatenated text of a hast node's descendants, a note left out. */
 function textContent(node) {
   if (node.type === 'text') return node.value ?? '';
+  if (isNote(node)) return '';
   return (node.children ?? []).map(textContent).join('');
 }
 
