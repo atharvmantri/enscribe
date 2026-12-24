@@ -24,7 +24,7 @@ const check = (name, fn) => {
 /** The file at `path`, imported as `enscribe import` imports it: Pandoc's tree, mapped; what the run said. */
 function importedFile(path) {
   const from = detectFormat(path);
-  const table = tableFor(path, from);
+  const table = tableFor(path);
   const text = readFileSync(path, 'utf8');
   const said = [];
   const tree = convertPandoc(runPandoc(path, from, { table, onMessage: (m) => said.push(m.text) }), { table, source: { name: path.split('/').pop(), text }, onDropped: (m) => said.push(m) });
@@ -127,7 +127,7 @@ export function run_tests() {
 
   check('bm\'s bold in the text keeps what it holds, in bold', () => {
     const { tree } = imported('paper.tex', '\\documentclass{article}\n\\usepackage{bm}\n\\begin{document}\nA \\bm{bold cup} and $\\bm{\\beta}$.\n\\end{document}\n');
-    assert.match(trail(tree, 'bold cup') ?? '', /^paragraph > strong$/, 'the words in bold');
+    assert.match(trail(tree, 'bold cup') ?? '', /^paragraph > b$/, 'the words in bold, as the LaTeX table reads \\textbf');
   });
 
   for (const name of skipped) console.log(`  SKIPPED (no Pandoc): ${name}`);

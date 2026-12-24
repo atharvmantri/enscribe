@@ -10063,6 +10063,7 @@ export const INTERCHANGE = deepFreeze({
         "import": {
           "body": "\\documentclass{article}\n\\usepackage{amsmath,amsthm,hyperref,cleveref}\n\\newtheorem{theorem}{Theorem}\n\\newtheorem{lemma}[theorem]{Lemma}\n\\theoremstyle{definition}\n\\newtheorem{definition}{Definition}\n\\begin{document}\nAlpha bravo.\n\n{example}\n\nCharlie delta.\n\\end{document}\n",
           "plain": "\\documentclass{article}\n\\begin{document}\nAlpha bravo.\n\n{example}\n\nCharlie delta.\n\\end{document}\n",
+          "rjournal": "\\documentclass{article}\n\\usepackage{RJournal}\n\\begin{document}\nAlpha bravo.\n\n{example}\n\nCharlie delta.\n\\end{document}\n",
           "unnumbered": "\\documentclass{article}\n\\setcounter{secnumdepth}{-\\maxdimen}\n{example}\n\\begin{document}\nAlpha bravo.\n\\end{document}\n",
           "preamble": "\\documentclass{article}\n{example}\n\\begin{document}\nAlpha bravo.\n\\end{document}\n",
         },
@@ -22666,6 +22667,542 @@ export const INTERCHANGE = deepFreeze({
                   "name": "type",
                   "op": "=",
                   "value": "appendix",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "rjournal-code",
+          "from": "Span[id=enscribe:rjournal-code]",
+          "frame": "rjournal",
+          "example": "The \\code{lmfit()} function.",
+          "disposition": "maps",
+          "to": "inline-code",
+          "macro": "\\newcommand{\\code}[1]{{}\\hypertarget{enscribe:rjournal-code}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style sets the words in typewriter; the page keeps them as code, as Pandoc read them.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-code",
+                },
+              ],
+            },
+            "to": {
+              "name": "inline-code",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-env",
+          "from": "Span[id=enscribe:rjournal-env]",
+          "frame": "rjournal",
+          "example": "Set \\env{R_HOME} first.",
+          "disposition": "maps",
+          "to": "inline-code",
+          "macro": "\\newcommand{\\env}[1]{{}\\hypertarget{enscribe:rjournal-env}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style's `\\env` is its `\\code`.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-env",
+                },
+              ],
+            },
+            "to": {
+              "name": "inline-code",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-command",
+          "from": "Span[id=enscribe:rjournal-command]",
+          "frame": "rjournal",
+          "example": "Run \\command{Rscript} there.",
+          "disposition": "maps",
+          "to": "inline-code",
+          "macro": "\\newcommand{\\command}[1]{{}\\hypertarget{enscribe:rjournal-command}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style's `\\command` is its `\\code`.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-command",
+                },
+              ],
+            },
+            "to": {
+              "name": "inline-code",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-kbd",
+          "from": "Span[id=enscribe:rjournal-kbd]",
+          "frame": "rjournal",
+          "example": "Press \\kbd{Ctrl} now.",
+          "disposition": "maps",
+          "to": "kbd",
+          "macro": "\\newcommand{\\kbd}[1]{{}\\hypertarget{enscribe:rjournal-kbd}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style sets the keys in typewriter.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-kbd",
+                },
+              ],
+            },
+            "to": {
+              "name": "kbd",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-key",
+          "from": "Span[id=enscribe:rjournal-key]",
+          "frame": "rjournal",
+          "example": "Press \\key{tab} now.",
+          "disposition": "maps",
+          "to": "kbd",
+          "macro": "\\newcommand{\\key}[1]{{}\\hypertarget{enscribe:rjournal-key}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style sets the key in typewriter capitals; the capitals are typesetting, and the page keeps the words as written.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-key",
+                },
+              ],
+            },
+            "to": {
+              "name": "kbd",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-samp",
+          "from": "Span[id=enscribe:rjournal-samp]",
+          "frame": "rjournal",
+          "example": "It prints \\samp{done} here.",
+          "disposition": "maps",
+          "to": "samp",
+          "macro": "\\newcommand{\\samp}[1]{{}\\hypertarget{enscribe:rjournal-samp}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style sets the words in typewriter, in quotation marks; the marks are typesetting.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-samp",
+                },
+              ],
+            },
+            "to": {
+              "name": "samp",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-option",
+          "from": "Span[id=enscribe:rjournal-option]",
+          "frame": "rjournal",
+          "example": "Give \\option{verbose} here.",
+          "disposition": "maps",
+          "to": "samp",
+          "macro": "\\newcommand{\\option}[1]{{}\\hypertarget{enscribe:rjournal-option}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style's `\\option` is its `\\samp`.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-option",
+                },
+              ],
+            },
+            "to": {
+              "name": "samp",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-var",
+          "from": "Span[id=enscribe:rjournal-var]",
+          "frame": "rjournal",
+          "example": "Count \\var{nobs} rows.",
+          "disposition": "maps",
+          "to": "var",
+          "macro": "\\newcommand{\\var}[1]{{}\\hypertarget{enscribe:rjournal-var}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style slants the name of a variable.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-var",
+                },
+              ],
+            },
+            "to": {
+              "name": "var",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-dfn",
+          "from": "Span[id=enscribe:rjournal-dfn]",
+          "frame": "rjournal",
+          "example": "A \\dfn{hazard} is a rate.",
+          "disposition": "maps",
+          "to": "i",
+          "macro": "\\newcommand{\\dfn}[1]{{}\\hypertarget{enscribe:rjournal-dfn}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style slants a term where it is defined. The vocabulary has no element for a defined term, so the page sets it apart in `<i>`.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-dfn",
+                },
+              ],
+            },
+            "to": {
+              "name": "i",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-strong",
+          "from": "Span[id=enscribe:rjournal-strong]",
+          "frame": "rjournal",
+          "example": "Do \\strong{never} stop.",
+          "disposition": "maps",
+          "to": "strong",
+          "macro": "\\newcommand{\\strong}[1]{{}\\hypertarget{enscribe:rjournal-strong}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style sets the words in bold; the command itself says importance.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-strong",
+                },
+              ],
+            },
+            "to": {
+              "name": "strong",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-pkg",
+          "from": "Span[id=enscribe:rjournal-pkg]",
+          "frame": "rjournal",
+          "example": "The \\pkg{survival} package.",
+          "disposition": "maps",
+          "to": "b",
+          "macro": "\\newcommand{\\pkg}[1]{{}\\hypertarget{enscribe:rjournal-pkg}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style sets a package's name in bold to set it apart, which is `<b>`, not importance.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-pkg",
+                },
+              ],
+            },
+            "to": {
+              "name": "b",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-CRANpkg",
+          "from": "Span[id=enscribe:rjournal-CRANpkg]",
+          "frame": "rjournal",
+          "example": "The \\CRANpkg{longevity} package.",
+          "disposition": "maps",
+          "to": "b",
+          "macro": "\\newcommand{\\CRANpkg}[1]{{}\\href{https://CRAN.R-project.org/package=#1}{\\hypertarget{enscribe:rjournal-CRANpkg}{#1}}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style links the name to its page on CRAN, in bold: the page has the same link, holding the name in `<b>`.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-CRANpkg",
+                },
+              ],
+            },
+            "to": {
+              "name": "b",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-cpkg",
+          "from": "Span[id=enscribe:rjournal-cpkg]",
+          "frame": "rjournal",
+          "example": "The \\cpkg{longevity} package.",
+          "disposition": "maps",
+          "to": "b",
+          "macro": "\\newcommand{\\cpkg}[1]{{}\\href{https://CRAN.R-project.org/package=#1}{\\hypertarget{enscribe:rjournal-cpkg}{#1}}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style's `\\cpkg` is its `\\CRANpkg`.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-cpkg",
+                },
+              ],
+            },
+            "to": {
+              "name": "b",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-BIOpkg",
+          "from": "Span[id=enscribe:rjournal-BIOpkg]",
+          "frame": "rjournal",
+          "example": "The \\BIOpkg{Icens} package.",
+          "disposition": "maps",
+          "to": "b",
+          "macro": "\\newcommand{\\BIOpkg}[1]{{}\\href{https://www.bioconductor.org/packages/release/bioc/html/#1.html}{\\hypertarget{enscribe:rjournal-BIOpkg}{#1}}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style links the name to its page on Bioconductor, in bold: the page has the same link, holding the name in `<b>`.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-BIOpkg",
+                },
+              ],
+            },
+            "to": {
+              "name": "b",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-ctv",
+          "from": "Span[id=enscribe:rjournal-ctv]",
+          "frame": "rjournal",
+          "example": "The \\ctv{Survival} view.",
+          "disposition": "maps",
+          "to": "i",
+          "macro": "\\newcommand{\\ctv}[1]{{}\\href{https://CRAN.R-project.org/view=#1}{\\hypertarget{enscribe:rjournal-ctv}{#1}}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style links the name of a task view to its page on CRAN, in italic: the page has the same link, holding the name in `<i>`.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-ctv",
+                },
+              ],
+            },
+            "to": {
+              "name": "i",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-email",
+          "from": "Span[id=enscribe:rjournal-email]",
+          "frame": "rjournal",
+          "example": "Write to \\email{ada@example.org} today.",
+          "disposition": "maps",
+          "to": "text",
+          "macro": "\\newcommand{\\email}[1]{{}\\href{mailto:#1}{\\hypertarget{enscribe:rjournal-email}{#1}}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style links the address, in typewriter: the page has the same link, holding the words.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-email",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "rjournal-file",
+          "from": "Span[id=enscribe:rjournal-file]",
+          "frame": "rjournal",
+          "example": "Read \\file{data.csv} first.",
+          "disposition": "maps",
+          "to": "inline-code",
+          "macro": "\\newcommand{\\file}[1]{{}\\hypertarget{enscribe:rjournal-file}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style sets a file's name in sans-serif, in quotation marks; the page keeps it as code, as a file's name is.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-file",
+                },
+              ],
+            },
+            "to": {
+              "name": "inline-code",
+              "classes": [],
+              "attrs": [],
+            },
+          },
+        },
+        {
+          "id": "rjournal-acronym",
+          "from": "Span[id=enscribe:rjournal-acronym]",
+          "frame": "rjournal",
+          "example": "A \\acronym{GLM} fits.",
+          "disposition": "maps",
+          "to": "text",
+          "macro": "\\newcommand{\\acronym}[1]{{}\\hypertarget{enscribe:rjournal-acronym}{#1}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style prints the words as they are.",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-acronym",
+                },
+              ],
+            },
+          },
+        },
+        {
+          "id": "rjournal-R",
+          "from": "Span[id=enscribe:rjournal-R]",
+          "frame": "rjournal",
+          "example": "Use \\R{} here.",
+          "disposition": "maps",
+          "to": "text",
+          "macro": "\\newcommand{\\R}{{}\\hypertarget{enscribe:rjournal-R}{R}}",
+          "macro-for": "RJournal.sty",
+          "note": "The style prints \"R\".",
+          "selectors": {
+            "from": {
+              "name": "Span",
+              "classes": [],
+              "attrs": [
+                {
+                  "name": "id",
+                  "op": "=",
+                  "value": "enscribe:rjournal-R",
                 },
               ],
             },
@@ -46508,6 +47045,17 @@ export const INTERCHANGE = deepFreeze({
         "bookdown::epub_book",
         "bookdown::bs4_book",
       ],
+      "output-packages": {
+        "rjtools::rjournal_article": [
+          "RJournal.sty",
+        ],
+        "rjtools::rjournal_pdf_article": [
+          "RJournal.sty",
+        ],
+        "rjtools::rjournal_web_article": [
+          "RJournal.sty",
+        ],
+      },
       "text": [
         "Str",
         "Space",

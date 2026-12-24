@@ -40,6 +40,9 @@ export const RESTATED = Object.freeze({
   // A web address between two signs, `\url|…|`, which Pandoc does not read: in the text it stops, in a table it loses
   // the address. The address in braces (#814). `\path` is not on the list: Pandoc reads it in neither spelling.
   signs: ['url', 'nolinkurl'],
+  // bm's bold in the text, outside mathematics, which Pandoc leaves out with all it holds: what it holds in `\textbf`, each
+  // piece of mathematics in it `$\bm{…}$` (#908). A source that defines `\bm` itself is left alone: Pandoc reads its definition.
+  bold: { bm: '{' },
 });
 /** The marks that end a long table's parts, each part before its mark. */
 const PART_MARKS = ['endfirsthead', 'endhead', 'endfoot', 'endlastfoot'];
@@ -164,6 +167,8 @@ export function restateLatex(source, files = [], stands = 'body') {
   const entries = [];
   const long = [];
   const say = (name, node) => entries.push({ type: 'Restated', name, line: node.position.start.line });
+  // A source that defines `\bm` itself, in this file or one it reads in: Pandoc reads the author's definition.
+  const ownBold = [text, ...files.map((f) => f.text)].some((t) => defines(nodesOf(t), 'bm'));
   for (const { node, list, i, math } of walk(nodes)) {
     const name = math ? null : fileNameAfter(text, list, i);
     if (name && RESTATED.names.includes(name.by) && !name.braces) pieces.push([start(node), name.end, `\\input{${text.slice(name.from, name.to)}}`]);
@@ -198,10 +203,68 @@ export function restateLatex(source, files = [], stands = 'body') {
       pieces.push([start(node), opening, `\\begin{${plain}}`], [stop(node) - `\\end{${node.env}}`.length, stop(node), `\\end{${plain}}`]);
       say(`\\begin{${node.env}}`, node);
     } else if (node.type === 'environment' && RESTATED.long.includes(node.env)) long.push(node);
+    else if (isMacro(node, RESTATED.bold) && !ownBold) {
+      const its = argumentsAfter(list, i, RESTATED.bold[node.content]);
+      if (!its) continue;
+      pieces.push([start(node), stop(node), '\\textbf']);
+      for (const math of inlineMathUnder(its.group.content)) {
+        const opens = text.startsWith('\\(', start(math)) ? 2 : 1;
+        pieces.push([start(math) + opens, start(math) + opens, '\\bm{'], [stop(math) - opens, stop(math) - opens, '}']);
+      }
+      say('\\bm', node);
+    }
   }
   // A long table last: the foot it moves is moved with the forms in it restated.
   for (const node of long) if (longTable(text, node, pieces)) say(`\\begin{${node.env}}`, node);
   return { text: pieces.length ? changed(text, pieces) : text, entries: entries.sort((a, b) => a.line - b.line) };
+}
+
+/** The pieces of mathematics in a line of text under `list` (`$…$`, `\(…\)`), not what is inside one. */
+function inlineMathUnder(list) {
+  const out = [];
+  for (const node of list) {
+    if (node.type === 'inlinemath') out.push(node);
+    else if (Array.isArray(node.content)) out.push(...inlineMathUnder(node.content));
+  }
+  return out;
+}
+
+/** The commands that define a command: their name, then the command, by itself or in braces. */
+const DEFINE_COMMAND = { newcommand: '', renewcommand: '', providecommand: '', DeclareRobustCommand: '', def: '', gdef: '', edef: '', let: '' };
+/** Whether `nodes` define the command `name` (`\newcommand{\bm}…`, `\def\bm…`, `\let\bm…`). */
+function defines(nodes, name) {
+  for (const { node, list, i } of walk(nodes)) {
+    if (!isMacro(node, DEFINE_COMMAND)) continue;
+    let k = i + 1;
+    while (['whitespace', 'comment'].includes(list[k]?.type) || isWord(list[k], '*')) k += 1;
+    const named = list[k]?.type === 'group' ? list[k].content.find((n) => !['whitespace', 'comment'].includes(n.type)) : list[k];
+    if (named?.type === 'macro' && named.content === name) return true;
+  }
+  return false;
+}
+
+/**
+ * What a source uses (#908; "The macro file", condition 3): each package it loads and the class it is, as the file LaTeX
+ * loads for each (`\usepackage[opt]{a,b}` as `a.sty`, `b.sty`; `\documentclass{c}` as `c.cls`), in the main file or a
+ * file it reads in, read by the parser, so that one in a comment or in literal text is none.
+ */
+export function usesOf(text, files = []) {
+  const out = new Set();
+  for (const t of [text, ...files.map((f) => f.text)]) {
+    for (const { node, list, i } of walk(nodesOf(t))) {
+      const ending = isMacro(node, { usepackage: '', RequirePackage: '' }) ? 'sty' : isMacro(node, { documentclass: '' }) ? 'cls' : null;
+      const its = ending && argumentsAfter(list, i, '[{');
+      if (!its?.group) continue;
+      for (const name of t.slice(start(its.group) + 1, stop(its.group) - 1).split(',')) if (name.trim()) out.add(`${name.trim()}.${ending}`);
+    }
+  }
+  return out;
+}
+
+/** What the LaTeX file at `path` uses (usesOf), read as the rest of this step reads it, with the files it reads in. */
+export function usesOfFile(path) {
+  const read = textOf(path);
+  return read ? usesOf(read.text, readInFiles(path, read.text)) : new Set();
 }
 
 /** What each table under `list` holds, its rows among it. */

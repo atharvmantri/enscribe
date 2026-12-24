@@ -3,7 +3,7 @@
  "from": "quarto.lua-smart",
  "reader-sha256": "9c0ee69d5de728bd3c4889cda39754efade73128cdf9ea91d94bc10f6fcb8b1b",
  "source-sha256": "d1912835749ccbf225db49d37b656e6758a9c293afbd786bd6fb62c5abd27629",
- "pieces-sha256": "9d75683e8b7acf4aaef89a5b17869d42a655bc5e94d2d16c89cfe71cb17dc001",
+ "pieces-sha256": "5b92953910eee0574f02859ba08ed0d65ce9eb89407586eaf1a31509b9552b9f",
  "tree": {
   "pandoc-api-version": [
    1,
@@ -486,7 +486,40 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Link",
+         "c": [
+          [
+           "",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Span",
+            "c": [
+             [
+              "enscribe:rjournal-CRANpkg",
+              [],
+              []
+             ],
+             [
+              {
+               "t": "Str",
+               "c": "PKGR1"
+              }
+             ]
+            ]
+           }
+          ],
+          [
+           "https://CRAN.R-project.org/package=PKGR1",
+           ""
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -509,7 +542,24 @@
         ],
         []
        ],
-       []
+       [
+        {
+         "t": "Span",
+         "c": [
+          [
+           "enscribe:rjournal-code",
+           [],
+           []
+          ],
+          [
+           {
+            "t": "Str",
+            "c": "CODER1"
+           }
+          ]
+         ]
+        }
+       ]
       ]
      },
      {
@@ -1286,44 +1336,7 @@
     ]
    }
   ],
-  "log": [
-   {
-    "contents": "\\CRANpkg{PKGR1}",
-    "pretty": "Skipped '\\CRANpkg{PKGR1}' at line 5 column 16",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 29,
-    "column": 20,
-    "table": "latex"
-   },
-   {
-    "contents": "\\CRANpkg{PKGR1}",
-    "pretty": "Skipped '\\CRANpkg{PKGR1}' at line 5 column 16",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 29,
-    "column": 20,
-    "table": "latex"
-   },
-   {
-    "contents": "\\code{CODER1}",
-    "pretty": "Skipped '\\code{CODER1}' at line 5 column 14",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 29,
-    "column": 44,
-    "table": "latex"
-   },
-   {
-    "contents": "\\code{CODER1}",
-    "pretty": "Skipped '\\code{CODER1}' at line 5 column 14",
-    "type": "SkippedContent",
-    "verbosity": "INFO",
-    "line": 29,
-    "column": 44,
-    "table": "latex"
-   }
-  ],
+  "log": [],
   "markdown": {
    "The cup we used, in a text reference TRR1.": [
     {

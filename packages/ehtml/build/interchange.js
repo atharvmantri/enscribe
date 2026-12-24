@@ -195,6 +195,9 @@ export function compileInterchange(files, vocabulary) {
     else if (Array.isArray(src?.labels) && isObject(files[src.labels[0]]?.labels)) table.labels = [{ ...files[src.labels[0]].labels }, 'target'];
     // The output formats that number the sections unless told not to (R Markdown's; "The R Markdown table").
     if (Array.isArray(src?.['numbered-outputs'])) table['numbered-outputs'] = [...src['numbered-outputs']];
+    // The packages each output format uses, whose lines of the macro file its LaTeX is read with (#908; "The R Markdown
+    // table", "The macro file", condition 3).
+    if (isObject(src?.['output-packages'])) table['output-packages'] = Object.fromEntries(Object.entries(src['output-packages']).map(([k, v]) => [k, [...v]]));
     // The kinds of its text, which need no row (check 6): its base file's.
     if (text) table.text = text;
     // A row's example sits in a frame of its own file: an inherited row (`inherited: <file>`)
@@ -243,16 +246,21 @@ function chainOf(file, files) {
 
 /** A Pandoc reader as `-f` takes it: a name (a word, or a path to a custom reader), then extensions. */
 const READER_FORM = /^[A-Za-z0-9_./-]+(?:[+-][A-Za-z0-9_]+)*$/;
-const FILE_KEYS = new Set(['format', 'name', 'extends', 'reader', 'labels', 'starred', 'statement-words', 'numbered-outputs', 'text', 'frames', 'choices', 'export-note', 'import-note', 'export', 'import']);
+const FILE_KEYS = new Set(['format', 'name', 'extends', 'reader', 'labels', 'starred', 'statement-words', 'numbered-outputs', 'output-packages', 'text', 'frames', 'choices', 'export-note', 'import-note', 'export', 'import']);
 const ROW_FIELDS = {
   export: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'back', 'round-trip', 'vocabulary']),
-  import: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'word', 'macro']),
+  import: new Set(['id', 'from', 'variant', 'example', 'frame', 'disposition', 'to', 'choice', 'message', 'report', 'limit', 'note', 'word', 'macro', 'macro-for']),
 };
 /**
  * A line of the macro file ("The macro file", interchange.md): the definition of one command whose body
  * sets one reserved label. The command's name, and the body, are read from it.
  */
 const MACRO_HEAD = /^\\(?:re)?newcommand\{\\([A-Za-z@]+)\}(?:\[([1-9])\](\[[^\]%]*\])?)?\{/;
+/** A package's or a class's file, as LaTeX loads it (`RJournal.sty`, `<name>.cls`): what `macro-for` names (#908). */
+const LATEX_FILE = /^[^\s/\\]+\.(?:sty|cls)$/;
+// A package's command that links its words holds its mark inside the package's own link, which holds the mark alone
+// (#908; "The macro file", condition 2): `{}\href{https://CRAN.R-project.org/package=#1}{\hypertarget{enscribe:…}{#1}}`.
+const LINKED_MARK = /^(?:\{\})?\\href\{[^{}%\s]+\}\{\\hypertarget\{enscribe:[^{}]+\}\{#1\}\}$/;
 // A reserved mark: a label, or an anchor that carries text (`\hypertarget{enscribe:…}{…}`).
 const RESERVED_MARK = /\\(?:label|hypertarget)\{(enscribe:[^{}]+)\}/g;
 /** Where the group opened at `open` closes: the index of its `}`, or -1 when its braces do not balance. */
@@ -288,7 +296,9 @@ export function macroLineOf(line) {
   if (body === '#1' && m[2] === '1' && m[3] === undefined) return { command, kind: 'template' };
   const marks = [...body.matchAll(RESERVED_MARK)].map((x) => x[1]);
   if (marks.length !== 1) return { problem: `sets ${marks.length} marks beginning "enscribe:", not one` };
-  return { command, kind: 'mark', label: marks[0] };
+  if (!/\\href\b/.test(body)) return { command, kind: 'mark', label: marks[0] };
+  if (!LINKED_MARK.test(body)) return { problem: 'holds a link that holds more than its mark (`\\href{…}{\\hypertarget{enscribe:…}{#1}}`, the whole body)' };
+  return { command, kind: 'mark', label: marks[0], linked: true };
 }
 const REQUIRED = ['id', 'from', 'example', 'disposition'];
 const VALUES = {
@@ -396,12 +406,17 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
   // one, so that it reads in both directions ("labels"): no empty prefix, no two Enscribe prefixes
   // the same, no prefix that begins with another of its side, and each Enscribe prefix a label's
   // form, ending with ":". (A map's keys are different by construction.)
-  for (const key of ['reader', 'labels', 'starred', 'statement-words', 'numbered-outputs']) {
+  for (const key of ['reader', 'labels', 'starred', 'statement-words', 'numbered-outputs', 'output-packages']) {
     if (src[key] !== undefined && typeof src.extends !== 'string') err(13, `"${key}" is in a file that extends no other`);
   }
   const outputs = src['numbered-outputs'];
   if (outputs !== undefined && (!Array.isArray(outputs) || outputs.some((o) => typeof o !== 'string' || !/^\S+$/.test(o)))) {
     err(13, `"numbered-outputs" must be a list of output formats, each one word, not ${JSON.stringify(outputs)}`);
+  }
+  const packages = src['output-packages'];
+  const word = (w) => typeof w === 'string' && /^\S+$/.test(w);
+  if (packages !== undefined && (!isObject(packages) || Object.entries(packages).some(([k, v]) => !word(k) || !Array.isArray(v) || !v.every((f) => LATEX_FILE.test(f))))) {
+    err(13, `"output-packages" must map each output format to a list of packages' or classes' files (\`RJournal.sty\`), not ${JSON.stringify(packages)}`);
   }
   if (src.starred !== undefined && src.starred !== true) err(13, `"starred" is \`true\` or absent, not ${JSON.stringify(src.starred)}`);
   if (src['statement-words'] !== undefined && src['statement-words'] !== true) err(13, `"statement-words" is \`true\` or absent, not ${JSON.stringify(src['statement-words'])}`);
@@ -443,6 +458,10 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
   // line sets is the id its row's `from` tests; no command defined by two lines.
   const defined = new Map();
   for (const r of (Array.isArray(src.import) ? src.import : [])) {
+    if (isObject(r) && r['macro-for'] !== undefined) {
+      if (r.macro === undefined) err(14, '"macro-for" is on a row with no "macro": it says to which documents a line is given', rowName(r, 0));
+      else if (!LATEX_FILE.test(r['macro-for'])) err(14, `"macro-for" must be the file of one package or one class (\`RJournal.sty\`, \`<name>.cls\`), not ${JSON.stringify(r['macro-for'])}`, rowName(r, 0));
+    }
     if (!isObject(r) || r.macro === undefined) continue;
     const name = rowName(r, 0);
     if (src.reader === undefined) { err(14, '"macro" is in a file with no "reader": no Pandoc reader reads it before the document', name); continue; }
@@ -451,6 +470,7 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
     let sel = null;
     try { sel = parseSelector(r.from); } catch { /* check 1 says it */ }
     const test = (attr) => sel?.attrs.find((a) => a.name === attr && a.op === '=')?.value ?? null;
+    if (line.linked && r['macro-for'] === undefined) err(14, '"macro" holds its mark inside a link, which only a package\'s or a class\'s line ("macro-for") may', name);
     if (line.kind === 'mark') {
       if (sel?.name !== 'Span' || test('id') !== line.label) err(14, `"macro" sets the mark ${line.label}, and the row's "from" is not the span of that id (Span[id=${line.label}])`, name);
     } else {
@@ -551,7 +571,11 @@ function checkFile(file, src, files, tables, vocabulary, errors) {
       // 8 — the disposition against the fields.
       if (r.disposition === 'none' && r.to !== undefined) err(8, 'a "none" row has a "to"', id);
       if (r.disposition !== undefined && r.disposition !== 'none' && r.to === undefined) err(8, `a "${r.disposition}" row has no "to"`, id);
-      if (r.to === 'text' && (r.disposition === 'maps' || r.disposition === 'choice')) err(8, `"to: text" keeps only the words, so the row cannot be "${r.disposition}"`, id);
+      // A reserved mark's span is the macro file's, not the author's: where its row keeps its words, they are all the
+      // command printed, and nothing is lost (#908: `\R`, `\email`).
+      const fromMark = /^Span\[id=enscribe:[^\]]+\]$/.test(r.from ?? '') && r.macro !== undefined;
+      if (r.to === 'text' && r.disposition === 'choice') err(8, '"to: text" keeps only the words, so the row cannot be "choice"', id);
+      if (r.to === 'text' && r.disposition === 'maps' && !fromMark) err(8, '"to: text" keeps only the words, so the row cannot be "maps", but where its "from" is the reserved mark its own "macro" line sets', id);
       if ((r.disposition === 'degrades' || r.disposition === 'none') && r.message === undefined) err(8, `a "${r.disposition}" row has no "message"`, id);
       // A message is read by an author, who does not know an issue: the issue goes in the row's note.
       if (namesIssue(r.message)) err(8, `the "message" names an issue (${namesIssue(r.message)}): an author reading the run does not know one; put it in the "note"`, id);

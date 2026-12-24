@@ -65,7 +65,7 @@ import { VFile } from 'vfile';
 import { run, writeImported } from '../src/cli.js';
 import { convertPandoc, pandocView, pandocNodes, pandocVersion, PANDOC_KINDS, loadPandocRows, loadPandocTables, PANDOC_CASES, IMPORTER_CASES, casesFor, PANDOC_SIDE, fieldsLine, sayingOf, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tableFor, holdsLatexPieces } from '../src/pandoc-import.js';
 import { enscribeView, GATE_GAPS, exportPandocTree, EXPORT_ROWS, EXPORT_CASES, EXPORT_TABLES, loadExportTables } from '../src/pandoc-export.js';
-import { readRowTrees, rowTreeJobs, readerOfFrame, framedPandocExample, makeTextTree, textSha256, readerSha256, mediaFilterSha256, leftOutFilterSha256, piecesSha256, macrosSha256, restatedTextSha256, probeName, storedTrees, TREE_SUFFIX, PROBE_PNG, writeRowProbeFiles, pandocTables, rowTreeKey, ROW_TREES_PATH, WRITTEN_TABLES, framedRowExample, exportTripJobs, exportTripKey, exportedTree, exportTreeSha256, makeExportTrip, piecesTripJobs, makePiecesTrip } from './make-pandoc-trees.mjs';
+import { readRowTrees, rowTreeJobs, readerOfFrame, framedPandocExample, makeTextTree, textSha256, readerSha256, mediaFilterSha256, leftOutFilterSha256, piecesSha256, macrosSha256, textUses, restatedTextSha256, probeName, storedTrees, TREE_SUFFIX, PROBE_PNG, writeRowProbeFiles, pandocTables, rowTreeKey, ROW_TREES_PATH, WRITTEN_TABLES, framedRowExample, exportTripJobs, exportTripKey, exportedTree, exportTreeSha256, makeExportTrip, piecesTripJobs, makePiecesTrip } from './make-pandoc-trees.mjs';
 import { THREW, judgeRegistry } from './round-trip-law.js';
 import { validateFile } from './xmllint.js';
 import { HANDLED_META, HANDLED_BACK, DROPPED_METADATA } from '../src/jats-import/index.js';
@@ -1352,9 +1352,9 @@ function checkPandocTrees(tables) {
     if ((rec['reader-sha256'] ?? null) !== readerSha256(job.reader)) { problems.push(`${job.key}: its tree was made by another version of the reader ${job.reader}`); continue; }
     if ((rec['media-filter-sha256'] ?? null) !== mediaFilterSha256(job.reader)) { problems.push(`${job.key}: its tree was made with another version of the filter that writes out the pictures a file holds`); continue; }
     if ((rec['left-out-filter-sha256'] ?? null) !== leftOutFilterSha256(job.reader)) { problems.push(`${job.key}: its tree was made with another version of the filter that says what Pandoc leaves out of a Word file`); continue; }
-    if ((rec['pieces-sha256'] ?? null) !== piecesSha256(job.reader, rec.tree)) { problems.push(`${job.key}: the LaTeX or the attributes' Markdown written in its example was read by another version of the filters or the macro file, or not read`); continue; }
+    if ((rec['pieces-sha256'] ?? null) !== piecesSha256(job.reader, rec.tree, job.table)) { problems.push(`${job.key}: the LaTeX or the attributes' Markdown written in its example was read by another version of the filters or the macro file, or not read`); continue; }
     if (!Array.isArray(rec.tree?.log)) { problems.push(`${job.key}: its tree was made before Pandoc's log was kept beside it`); continue; }
-    if ((rec['macros-sha256'] ?? null) !== macrosSha256(job.table)) { problems.push(`${job.key}: its tree was read with another macro file than its table's`); continue; }
+    if ((rec['macros-sha256'] ?? null) !== macrosSha256(job.table, textUses(job.reader, job.text))) { problems.push(`${job.key}: its tree was read with another macro file than its table's`); continue; }
     if ((rec['restated-sha256'] ?? null) !== restatedTextSha256(job.reader, job.text)) { problems.push(`${job.key}: its tree was made of other restated forms than the importer gives Pandoc now`); continue; }
     if (rec.pandoc !== here) { notCompared[rec.pandoc] = (notCompared[rec.pandoc] ?? 0) + 1; continue; }
     if (JSON.stringify(makeTextTree(job.text, job.reader, job.table).tree) !== JSON.stringify(rec.tree)) problems.push(`${job.key}: Pandoc ${here} gives another tree now`);
@@ -1376,7 +1376,7 @@ function checkPandocTrees(tables) {
       if (rec['tree-sha256'] !== exportTreeSha256(tree)) { problems.push(`${job.key}: the exporter gives another tree than the one its stored round trip was made from`); continue; }
       if ((rec['reader-sha256'] ?? null) !== readerSha256(rec.from)) { problems.push(`${job.key}: its file was read back by another version of the reader ${rec.from}`); continue; }
       if (!Array.isArray(rec.tree?.log)) { problems.push(`${job.key}: its tree read back was made before Pandoc's log was kept beside it`); continue; }
-      if ((rec['macros-sha256'] ?? null) !== macrosSha256(tableFor(`probe.${PANDOC_WRITERS[job.table.format].extension}`))) { problems.push(`${job.key}: its file was read back with another macro file than its table's`); continue; }
+      if ((rec['macros-sha256'] ?? null) !== macrosSha256(tableFor(`probe.${PANDOC_WRITERS[job.table.format].extension}`), textUses(rec.from, rec.written))) { problems.push(`${job.key}: its file was read back with another macro file than its table's`); continue; }
       if ((rec['restated-sha256'] ?? null) !== restatedTextSha256(rec.from, rec.written)) { problems.push(`${job.key}: its file was read back with other restated forms than the importer gives Pandoc now`); continue; }
       if (rec.pandoc !== here) { notCompared[rec.pandoc] = (notCompared[rec.pandoc] ?? 0) + 1; continue; }
       const now = makeExportTrip(job.table, tree);
