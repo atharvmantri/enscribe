@@ -207,11 +207,11 @@ export async function run() {
     console.log('PASS: content-places — a tag in a line of text, and a tag that holds paragraphs');
   }
 
-  // ── What the grammar builds: a ^{…} and an escape error, and the words between them ──
+  // ── A ^{…} the prose reading makes in pipe content, an escape error the grammar builds, and the words between ──
   {
     const source = 'So <aside | x^{2} and <b | y>, \\q <i | z>>\n';
     const read = watchedReading(source);
-    assert.equal(where(find(read, tag('sup'))), span(source, '^{2}'), 'the ^{…} the grammar built');
+    assert.equal(where(find(read, tag('sup'))), span(source, '^{2}'), 'the ^{…}, read with the words around it (#799)');
     assert.equal(where(find(read, text('2'))), span(source, '2'), 'its words');
     assert.equal(where(find(read, (n) => n.type === 'enscribeParseError')), span(source, '\\q'), 'the escape error');
     assert.equal(where(find(read, tag('b'))), span(source, '<b | y>'), 'a tag after the ^{…}');

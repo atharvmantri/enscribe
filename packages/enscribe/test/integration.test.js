@@ -359,8 +359,8 @@ export function run() {
 
   // ── Document 10: Inline TeX shortcuts fixture ────────────────────────────────
   // Exercises ^{...} → <sup> and _{...} → <sub> end-to-end in both top-level
-  // prose (G1b tokenizer surface) and inside named-tag content (G1a grammar
-  // surface). G1 is output-additive: the snapshot contains <sup> and <sub>
+  // prose and inside named-tag content, both read by the prose tokenizer (the
+  // grammar keeps a shortcut in pipe content as typed, #799). G1 is output-additive: the snapshot contains <sup> and <sub>
   // elements that did not exist before G1. The diff is the intended new output.
   {
     const src = readFileSync(join(FIXTURES_DIR, 'document-10-shortcuts.emd'), 'utf8');
@@ -374,7 +374,7 @@ export function run() {
     assert.ok(html.includes('<sup>nd</sup>'), 'doc10: 2^{nd} → <sup>nd</sup>');
     // Chemistry subscripts.
     assert.ok(html.includes('<sub>2</sub>'), 'doc10: H_{2}O → <sub>2</sub>');
-    // Superscript in tag content (G1a surface).
+    // Superscript in tag content (read where the content is read as prose, #799).
     assert.ok(html.includes('<sup>56</sup>'), 'doc10: ^{56}Fe has <sup>56</sup>');
     // No unexpected changes to structure.
     assert.ok(html.includes('<article>'), 'doc10: article structure present');

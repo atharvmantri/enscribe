@@ -10,8 +10,8 @@
 //
 //   - book-structuring.js routes each <book-part> to <book-front> / <book-body>
 //     / <book-back> by these sets, defaulting to body.
-//   - numbering.js gates the chapter counter on isBodyBookPart — only body
-//     book-parts advance it. A preface must NOT push the first chapter to "2",
+//   - numbering.js numbers a book's parts with it (bookPartNumbers) — only body
+//     book-parts get an arabic number. A preface must NOT push the first chapter to "2",
 //     which silently mis-prefixed cross-references as "figure 2.1" before the Phase 5
 //     fix (visible in doc-38's pre-fix snapshot). numbering used to re-list the
 //     body types as its own closed set; deriving the check as the complement of

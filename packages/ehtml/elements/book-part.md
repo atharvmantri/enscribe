@@ -60,7 +60,10 @@ enscribe_attributes:
         Whether this book-part participates in numbering. On by default; -numbered
         puts it outside the numbered sequence, regardless of number-depth (#218) —
         e.g. an "Introduction" chapter with no number: no number, no counter advance
-        (the next numbered chapter continues unbroken), the subtree carries no number.
+        (the next numbered chapter continues unbroken), and its sections carry no number.
+        A figure, a table or an equation in it counts on with the numbered chapter
+        before it (with no chapter number before the first), as in LaTeX's book
+        class (#560).
         (Front-matter and non-appendix back-matter already carry no number by
         region.) See notes/specs/toc-and-numbering.md. The default renders no
         attribute; -numbered renders numbered="false".
