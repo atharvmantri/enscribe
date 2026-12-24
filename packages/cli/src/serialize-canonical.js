@@ -60,7 +60,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, paragraphShowsBare, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, tagsShownBare, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
 import { opensWithTag } from '@enscribejs/enscribe/core/tag';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
@@ -172,12 +172,11 @@ function serializeBlocks(nodes, where = PROSE) {
 
 function serializeBlock(node, previousSibling, where = PROSE) {
   switch (node.type) {
-    // A paragraph that holds nothing but a tag that shows as a block is written as that tag alone, where a block stands,
-    // as the page shows it (paragraphShowsBare; shape-tokens.md, "How an element shows"): a display alone between blank
-    // lines is written as it was read.
-    case 'paragraph':     return paragraphShowsBare(node)
-      ? serializeTag(node.children.find((child) => child.type === 'enscribeTag'), /* block */ true, where)
-      : serializeInline(node.children ?? [], where);
+    // A paragraph shown as its tags alone (tagsShownBare; shape-tokens.md, "How an element shows") is written as those
+    // tags, each where a block stands and one under the other, so it reads back as the one paragraph it was: a display
+    // alone between blank lines is written as it was read.
+    case 'paragraph':     return tagsShownBare(node)?.map((tag) => serializeTag(tag, /* block */ true, where)).join('\n')
+      ?? serializeInline(node.children ?? [], where);
     case 'text':          return writeText(node.value ?? '', where, '\n', '\n'); // stray top-level text
     case 'thematicBreak': return '---';
     // A native blockquote is written by the tag writer, as the `<blockquote>` tag it reads
@@ -396,7 +395,9 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
       const sign = CALL.readsSigils ? sigilForm(node, text, true) : undefined;
       const forms = [rawLongForm(node, block), ...(sign !== undefined && signReadsAs(node, sign, text) ? [sign] : [])];
-      return forms.find((form) => readsBack(form, block) && standsHere(form))
+      // A tag that begins a line of its paragraph is read there, where its opener alone on its line holds the paragraph
+      // open (shorthand-syntax.md, "A tag that sits in a line of text"; #596), so it is asked there; elsewhere, in the line.
+      return forms.find((form) => readsBack(form, block || beginsALine) && standsHere(form))
         ?? (node.contentHandler === 'code-block' ? fenceOf(node, block, where) : undefined) ?? noSourceForm(node);
     }
     if (raw !== '') return verbatim(node, rawLongForm(node, block));
@@ -451,8 +452,12 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   return aroundVerbatim(content, block, asUsual, () => longForm(node, block, where), onItsLines);
 }
 
-/** A run of blocks, and not the one paragraph that a tag's content unwraps. */
-const holdsBlocks = (content) => content.some((n) => BLOCK_TYPES.has(n?.type)) && !(content.length === 1 && content[0].type === 'paragraph');
+/**
+ * A run of blocks, and not the one paragraph that a tag's content unwraps. A paragraph shown as its tags alone
+ * (tagsShownBare) is shown as blocks, so it counts as one.
+ */
+const isOneParagraphOfWords = (content) => content.length === 1 && content[0].type === 'paragraph' && !tagsShownBare(content[0]);
+const holdsBlocks = (content) => content.some((n) => BLOCK_TYPES.has(n?.type)) && !isOneParagraphOfWords(content);
 
 /**
  * `<tag attrs | content>`. Pipe content that holds blocks (inside a paragraph: a note of two
@@ -935,7 +940,7 @@ function hasNonEmptyContent(node) {
 function isPipeContent(content, atBlockPosition, tag) {
   if (!atBlockPosition) return true;
   if (content.length === 0) return true;
-  if (content.length === 1 && content[0].type === 'paragraph') return true;
+  if (isOneParagraphOfWords(content)) return true;
   return holdsPhrasing(content, tag);
 }
 

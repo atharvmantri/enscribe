@@ -82,19 +82,28 @@ export const BLOCK_SHOWING_TAGNAMES = new Set(
     .map(([tagname]) => tagname),
 );
 
+/** Space between the tags of a paragraph: blank words, or a line break. */
+const isSpaceBetween = (node) => (node?.type === 'text' && node.value.trim() === '') || node?.type === 'break';
+
 /**
- * Whether a paragraph is shown without its `<p>`: it holds nothing but one tag that shows as a block, and spaces
- * (shape-tokens.md, "How an element shows"). So a display between two blank lines shows as a display, as the
- * paragraph's own words would not let it. The one statement of that rule; the page's paragraph writer asks it.
+ * The tags a paragraph is shown as, when it is shown without its `<p>`: it holds nothing but tags that show as a block
+ * (one or more, with spaces or line breaks between), so a display between two blank lines shows as a display, and two
+ * displays on lines one under the other as two displays (shape-tokens.md, "How an element shows"). Otherwise null. A
+ * paragraph shown as another element (a heading of depth 4 to 6, `data.hName`) is never shown bare. The one statement
+ * of the rule: the page, the writer of lift and lower, and the exports ask it.
  *
  * @param {object} node - an mdast node
- * @returns {boolean}
+ * @returns {object[]|null}
  */
-export function paragraphShowsBare(node) {
-  if (node?.type !== 'paragraph') return false;
-  const held = (node.children ?? []).filter((child) => !(child?.type === 'text' && child.value.trim() === ''));
-  return held.length === 1 && held[0]?.type === 'enscribeTag' && BLOCK_SHOWING_TAGNAMES.has(held[0].tagname);
+export function tagsShownBare(node) {
+  if (node?.type !== 'paragraph' || node.data?.hName) return null;
+  const held = (node.children ?? []).filter((child) => !isSpaceBetween(child));
+  return held.length > 0 && held.every((child) => child?.type === 'enscribeTag' && BLOCK_SHOWING_TAGNAMES.has(child.tagname))
+    ? held : null;
 }
+
+/** Whether a paragraph is shown without its `<p>` (tagsShownBare). */
+export const paragraphShowsBare = (node) => tagsShownBare(node) !== null;
 
 /**
  * The attributes that are content, by tagname: `[attribute, child]` pairs, each an attribute whose entry declares

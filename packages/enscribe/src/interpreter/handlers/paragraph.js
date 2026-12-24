@@ -2,13 +2,11 @@
 //
 // A paragraph that holds nothing but a tag that shows as a block is shown as that tag alone, so a display between
 // two blank lines shows as a display, not inside a paragraph; every other paragraph is mdast's own `<p>`. Which
-// paragraph that is, paragraphShowsBare says (lib/content-model.js), from the vocabulary's `shows_as`; this writer
-// names no tag.
+// paragraph that is, and the tags it is shown as, tagsShownBare says (lib/content-model.js), from the vocabulary's
+// `shows_as`; this writer names no tag.
 
 import { defaultHandlers } from 'mdast-util-to-hast';
-import { paragraphShowsBare } from '../lib/content-model.js';
-
-const isSpace = (node) => node?.type === 'text' && node.value.trim() === '';
+import { tagsShownBare } from '../lib/content-model.js';
 
 /**
  * The page's writer of a paragraph, for mdast-util-to-hast's `handlers`.
@@ -17,6 +15,6 @@ const isSpace = (node) => node?.type === 'text' && node.value.trim() === '';
  * @param {object} node - an mdast paragraph
  */
 export function paragraphHandler(state, node) {
-  if (!paragraphShowsBare(node)) return defaultHandlers.paragraph(state, node);
-  return state.all({ ...node, children: node.children.filter((child) => !isSpace(child)) });
+  const tags = tagsShownBare(node);
+  return tags ? state.all({ ...node, children: tags }) : defaultHandlers.paragraph(state, node);
 }

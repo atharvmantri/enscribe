@@ -7,7 +7,7 @@ import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE, labelRules } from '@enscribejs/ehtml/interchange';
-import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf, tagsShownBare } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/xref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
@@ -1300,6 +1300,10 @@ const BUILDERS = {
     // A metadata element written as a paragraph (a chapter's own author): its words, each element's apart,
     // and none of it in the document's metadata.
     if (n.type === 'enscribeTag' && isMetaBearing(n)) return { t: 'Para', c: textInlines(wordsOfElement(n)) };
+    // A paragraph shown as its tags alone (tagsShownBare; shape-tokens.md, "How an element shows") is those tags, each
+    // where a block stands: a display alone is a paragraph of its own, and two displays two, as the page shows them.
+    const bare = n.type === 'paragraph' ? tagsShownBare(n) : null;
+    if (bare) return mapNodes(bare, { ...at, inline: false });
     return asBlocks(lineWith(lineNodes(n, at), inLine(at)).made);
   },
   Header(n, at, a) {
