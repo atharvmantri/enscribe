@@ -132,16 +132,15 @@ const inOrder = (tools) => [...tools.filter((t) => t.name === ENSCRIBE), ...tool
  */
 export function problemsOf(data, addresses, { issues = null, legend = null } = {}) {
   const problems = [];
-  const grades = GRADES;
-  if (!grades.every((g) => typeof data.marks?.[g] === 'string' && data.marks[g] !== '')) {
+  if (!GRADES.every((g) => typeof data.marks?.[g] === 'string' && data.marks[g] !== '')) {
     problems.push('the file gives no mark for yes, partly or no (`marks:`)');
   } else {
-    grades.forEach((g, i) => {
+    GRADES.forEach((g, i) => {
       const mark = data.marks[g];
       if (mark.trim() === '') problems.push(`the mark for ${g} is blank`);
       if (ENDS_A_TAG_IN_A_MARK.test(mark)) problems.push(`the mark for ${g} holds a character that would end or change its tag: ${mark}`);
       if (mark === '?') problems.push(`the mark for ${g} is ?, the sign for a grade the table does not know`);
-      for (const other of grades.slice(i + 1)) if (data.marks[other] === mark) problems.push(`the marks for ${g} and ${other} are alike: ${mark}`);
+      for (const other of GRADES.slice(i + 1)) if (data.marks[other] === mark) problems.push(`the marks for ${g} and ${other} are alike: ${mark}`);
       // The legend above the table, written by hand, begins each grade's line with its word: held to the file's.
       const begins = new RegExp(`^<li>\\s*${mark.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}:`, 'm');
       if (legend != null && !begins.test(legend)) problems.push(`the legend has no line that begins with the mark for ${g} and a colon: ${mark}:`);
@@ -277,11 +276,11 @@ export function regionOf(data, rows = new Map()) {
   const tableRows = [
     ['What you need', ...tools.map((t) => t.name)],
     ...data.needs.map((need) => [link(need, need.row), ...tools.map((t) => {
-      // The mark is a word; its title says, to a reader who hears the page, whose mark it is.
+      // The mark is a word, which says the grade; its title says, to a reader who hears the page, whose mark it is.
       const cell = t.cells[need.id];
       const grade = GRADES.includes(cell?.grade) ? cell.grade : null;
       const planned = t.name === ENSCRIBE ? plannedWords(cell) : null;
-      return link(need, mark(grade), grade ? `${t.name}: ${grade}` : null) + (planned ? `<note | ${planned}>` : '');
+      return link(need, mark(grade), t.name) + (planned ? `<note | ${planned}>` : '');
     })]),
     [`Number of ${mark('yes')}`, ...tools.map((t) => String(data.needs.filter((n) => t.cells[n.id]?.grade === 'yes').length))],
   ];
