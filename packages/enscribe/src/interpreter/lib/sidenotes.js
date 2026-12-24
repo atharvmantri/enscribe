@@ -8,7 +8,7 @@
 // remains as the below-breakpoint (mobile) fallback. The pass:
 //
 //   1. reads each note's rendered content from the bottom
-//      <note-list><ol><li id=ID>…</li></ol></note-list> (dropping the backref),
+//      <note-list><ol><li id=ID>…</li></ol></note-list> (dropping the way back and the space before it),
 //   2. inserts a <sidenote> carrying a copy of that content
 //      right after the matching inline marker <sup data-note-id=ID>, and marks the
 //      <li> it was copied from (`in-margin`),
@@ -61,7 +61,7 @@ function containsPCloser(nodes) {
  * real HTML parse: unwrap each direct-child <p> to its inline children, joining
  * consecutive paragraphs with a double <br> (the visual paragraph break, phrasing-legal).
  * A prose note renders as <p><sup>N</sup> inline… <a>↩</a></p> in the bottom list (#816), so this is a
- * total transform for a note of prose; the arrow back is left out after it (collectNotes).
+ * total transform for a note of prose; the arrow back is left out after it (withoutWayBack).
  */
 function phrasingSafe(content) {
   const out = [];
@@ -79,9 +79,26 @@ function phrasingSafe(content) {
 }
 
 /**
+ * A note's copied words without the way back to the text, which ends the note's last paragraph (#816), and without the
+ * space that stands before it: that space belongs to the way back, not to the note. The copy stands in the line of
+ * text, where the space after the marker follows it; ending in a space of its own, it would take that one, since one
+ * space is kept where two meet, and leave the words after the note glued to it (sidenotes.md, "Render"; #790).
+ */
+function withoutWayBack(content) {
+  const out = content.filter((c) => !(c.type === 'element' && c.tagName === 'a' && hasClass(c, 'note-backref')));
+  if (out.length === content.length) return out;
+  // The space may be a text of its own, or the end of the note's last words; spaces between the list entry's parts
+  // may stand after it too.
+  while (out.length && out[out.length - 1].type === 'text' && !out[out.length - 1].value.trim()) out.pop();
+  const last = out[out.length - 1];
+  if (last?.type === 'text') out[out.length - 1] = { ...last, value: last.value.replace(/\s+$/, '') };
+  return out;
+}
+
+/**
  * Collect id → { content, li } from the bottom <note-list>. Each note's content
- * is the <li>'s children minus the trailing back-reference link (which has no
- * place in the margin copy).
+ * is the <li>'s children without the way back to the text and the space before it
+ * (withoutWayBack), which have no place in the margin copy.
  */
 function collectNotes(node, entries, all, warn) {
   if (node.type === 'element' && node.tagName === 'note-list') {
@@ -99,9 +116,7 @@ function collectNotes(node, entries, all, warn) {
         // after the unwrap (a list, a code block) cannot be
         // projected without a real parser destroying the paragraph — skip relocating it
         // (its content stays in the bottom note-list) and say so, never silently.
-        // The way back ends the note's last paragraph (#816), so it is left out once the paragraphs are unwrapped.
-        const content = phrasingSafe((li.children ?? []).map(clone))
-          .filter((c) => !(c.type === 'element' && c.tagName === 'a' && hasClass(c, 'note-backref')));
+        const content = withoutWayBack(phrasingSafe((li.children ?? []).map(clone)));
         if (containsPCloser(content)) {
           warn?.(
             `note "${li.properties.id}": its body carries block content that cannot be projected ` +

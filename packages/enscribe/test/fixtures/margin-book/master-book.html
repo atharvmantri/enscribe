@@ -2225,6 +2225,12 @@ sidenote { display: none; }
   .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-chapter-rail { left: var(--enscribe-space-6); }
   .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-onthispage { right: var(--enscribe-space-6); }
 }
+@media (min-width: 984px) {
+  /* The chapter chevrons are placed from the book's grid columns (CHAPTER_ARROWS_CSS), which a margin book drops
+     above: like the floating regime it switches to (book-navigation.md, "Floating placement"; BOOK_FLOAT_CSS), it
+     draws none, and the foot prev/next links, shown at this width, lead between chapters (#957). */
+  .enscribe-layout--book.enscribe-layout--margin .enscribe-chapter-arrows { display: none; }
+}
 </style>
 <div class="enscribe-layout enscribe-layout--toc enscribe-layout--book enscribe-layout--book-3col enscribe-layout--margin">
   <nav class="enscribe-toc enscribe-chapter-rail" aria-label="Chapters">
@@ -2273,7 +2279,7 @@ sidenote { display: none; }
             </sub-section-title>
             <p>
               The document default is the ordinary foot/end note. A single note opts into the margin
-              on its own with <code>position=margin</code>.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467). </sidenote>The marker stays in this chapter.
+              on its own with <code>position=margin</code>.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467).</sidenote> The marker stays in this chapter.
             </p>
           </sub-section>
           <sub-section id="sec:second-section">

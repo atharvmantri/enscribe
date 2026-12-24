@@ -2050,6 +2050,12 @@ sidenote { display: none; }
   .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-chapter-rail { left: var(--enscribe-space-6); }
   .enscribe-layout--book.enscribe-layout--margin:not(.enscribe-layout--book-float) .enscribe-onthispage { right: var(--enscribe-space-6); }
 }
+@media (min-width: 984px) {
+  /* The chapter chevrons are placed from the book's grid columns (CHAPTER_ARROWS_CSS), which a margin book drops
+     above: like the floating regime it switches to (book-navigation.md, "Floating placement"; BOOK_FLOAT_CSS), it
+     draws none, and the foot prev/next links, shown at this width, lead between chapters (#957). */
+  .enscribe-layout--book.enscribe-layout--margin .enscribe-chapter-arrows { display: none; }
+}
 </style>
 <div class="enscribe-layout enscribe-layout--margin">
   <main class="enscribe-body">
@@ -2067,8 +2073,8 @@ sidenote { display: none; }
           <section-title>
             <h2>Notes in the page margin</h2><a class="enscribe-heading-link" href="#sec:notes-in-the-page-margin" aria-label="Link to this heading: Notes in the page margin"></a>
           </section-title>
-          <p>A margin note is a note positioned in the page margin — <code>&#x3C;note position=margin></code>.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> A margin note is numbered and collected like any note; its content is also projected into the margin beside its marker. </sidenote>It renders like any other note: one note type, three positions (foot, end, margin).</p>
-          <p>The body of a margin note takes normal inline interpretation.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup><sidenote><sup>2</sup> Inline markup works here: <i>emphasis</i>, <code>code</code>, and other inline elements all interpret normally. </sidenote>So emphasis, code, citations, and cross-references all work inside it.</p>
+          <p>A margin note is a note positioned in the page margin — <code>&#x3C;note position=margin></code>.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> A margin note is numbered and collected like any note; its content is also projected into the margin beside its marker.</sidenote> It renders like any other note: one note type, three positions (foot, end, margin).</p>
+          <p>The body of a margin note takes normal inline interpretation.<sup id="noteref-2" data-note-id="note-2"><a href="#note-2">2</a></sup><sidenote><sup>2</sup> Inline markup works here: <i>emphasis</i>, <code>code</code>, and other inline elements all interpret normally.</sidenote> So emphasis, code, citations, and cross-references all work inside it.</p>
           <p>Position is a per-note choice, independent of the document <code>note-position</code> default. A footnote collects to the foot of the document instead.<sup id="noteref-3" data-note-id="note-3"><a href="#note-3">3</a></sup> The two differ only in position; both are numbered notes.</p>
           <note-list class="footnotes">
             <ol>
@@ -2082,7 +2088,7 @@ sidenote { display: none; }
           <section-title>
             <h2>On narrow screens</h2><a class="enscribe-heading-link" href="#sec:on-narrow-screens" aria-label="Link to this heading: On narrow screens"></a>
           </section-title>
-          <p>Below the margin breakpoint (a narrow window) there is no margin to float into, so the projected margin copy hides and the note shows in the bottom note-list instead.<sup id="noteref-4" data-note-id="note-4"><a href="#note-4">4</a></sup><sidenote><sup>4</sup> Resize the window narrow to see this margin note fall back to the bottom list. </sidenote>The text stays readable either way.</p>
+          <p>Below the margin breakpoint (a narrow window) there is no margin to float into, so the projected margin copy hides and the note shows in the bottom note-list instead.<sup id="noteref-4" data-note-id="note-4"><a href="#note-4">4</a></sup><sidenote><sup>4</sup> Resize the window narrow to see this margin note fall back to the bottom list.</sidenote> The text stays readable either way.</p>
         </section>
       </article-body>
       <article-back>
