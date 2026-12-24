@@ -235,16 +235,18 @@ export function enscribeXrefResolution() {
         return [makeXrefError(null)];
       }
 
+      // A reference in the reference's own words is resolved as any reference is, and said when its target is not
+      // found, whether or not this one's is (#502): the words are kept as the marker's content, which this walk does
+      // not enter once it has replaced the node.
+      const words = ownWords(node);
+      if (words) walkReplace(words, 'xref', processXref);
+
       const entry = registry.findByLabel(targetId);
       if (!entry) {
         file?.message?.(`Reference target not found: ${targetId}`, node, 'xref:target-not-found');
         return [makeXrefError(targetId)];
       }
 
-      // A reference in the reference's own words is resolved as any reference is (#502): the words are kept as the
-      // marker's content, which this walk does not enter once it has replaced the node.
-      const words = ownWords(node);
-      if (words) walkReplace(words, 'xref', processXref);
       const marker = makeXrefMarker(targetId, entry, config, node, format);
       if (format === 'number' && entry.number === null && !ownWords(node)) {
         // The author asked for a number and the target has none: it prints what <xref> prints

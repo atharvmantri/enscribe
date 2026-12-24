@@ -368,10 +368,11 @@ and the date. The commit log is the record of every change.
 - A cross-reference with words of its own, such as `<xref @sec:soil | the soil chapter>`, shows those words as its
   link on the page. Before, the page showed the words Enscribe makes, such as "section 1", and dropped the author's
   without a warning. `enscribe export` and `enscribe export-jats` still write the words Enscribe makes.
-- A link whose words hold a note, a cross-reference, a citation that links or another link is written in pieces
-  around it: `<a https://example.com | the <note | a note> site>` shows "the" and "site" both leading to the address,
-  with the note's mark between them. Before, a browser ended the link at the note's mark, and the words after it
-  led nowhere. A cross-reference in a cross-reference's own words is resolved too; before, it was lost.
+- A link whose words hold a note, a cross-reference or another link is written in pieces around it:
+  `<a https://example.com | the <note | a note> site>` shows "the" and "site" both leading to the address, with the
+  note's mark between them. Before, a browser ended the link at the note's mark, and the words after it led nowhere.
+  An email address whose words hold a note is a link to its mailbox; before, it was no link. A cross-reference in a
+  cross-reference's own words is resolved too; before, it was lost.
 
 ## 0.5.1 — 2026-12-15
 

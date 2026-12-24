@@ -1286,10 +1286,6 @@ export function enscribeRendering(options = {}) {
     // sees corrected paragraph structure. Byte-identical for a document with no inline blocks.
     splitBlockParagraphs(hast);
 
-    // #502: a link inside a link (a note's mark, a reference, a second link in a link's words) is written in pieces
-    // around it, as one rule for every kind of link: a browser would end the outer link at the inner one.
-    splitNestedLinks(hast);
-
     // #54: smart typography — curly quotes / en-em dashes / ellipsis on the prose
     // text of the rendered hast. Runs right after toHast, on the content tree only
     // (before any asset <style>/<script> are injected), and skips verbatim
@@ -1372,9 +1368,15 @@ export function enscribeRendering(options = {}) {
 
     // A document read from HTML keeps its page's HTML tree, with the links, for the library (ehtml-spelling.md, "How
     // Enscribe finds each tag's parts"). One read from the shorthand has no links, and keeps none.
-    if (file && linkOf(tree) !== undefined) file.data[ENSCRIBE_PAGE_TREE] = hast;
+    const keepsTree = file && linkOf(tree) !== undefined;
+    if (keepsTree) file.data[ENSCRIBE_PAGE_TREE] = hast;
 
-    return toHtml(hast, { allowDangerousHtml: true });
+    // #502: a link inside a link (a note's mark, a reference, a second link in a link's words) is written in pieces
+    // around it, as one rule for every kind of link, last, on the page's own HTML: a browser would end the outer link
+    // at the inner one. The library's tree is kept whole, since there each tag's link stands in its own shadow root.
+    const page = keepsTree ? structuredClone(hast) : hast;
+    splitNestedLinks(page);
+    return toHtml(page, { allowDangerousHtml: true });
   };
 }
 

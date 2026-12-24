@@ -12,12 +12,21 @@
 // Each piece is a copy of the outer link (its attributes; an `id` only on the first piece). An element that holds an
 // inner link (emphasis across the whole) is kept, and the outer link is pushed into it: it holds a piece on each side.
 // The inner link is kept as it is, and is itself split if it holds a link. A run of only white space between two links
-// is written without a link. Byte-identical for a page with no link inside a link. It runs where the page's tree is
-// made, beside the paragraph split (split-block-paragraphs.js), so no tag's own code splits a link.
+// is written without a link. A link whose words are only links stays, empty, where it began (with its id), as a
+// browser makes of it: a limit, said in the spec, not an error. Byte-identical for a page with no link inside a link.
+// It runs last, on the page's own HTML (index.js), so no tag's own code splits a link.
 
 /** Does this node hold a link, at any depth? */
 function holdsLink(node) {
   return (node.children ?? []).some((child) => child.type === 'element' && (child.tagName === 'a' || holdsLink(child)));
+}
+
+/** A copy of the link for one piece: its attributes, with lists and data of its own; an `id` only on the first. */
+function pieceOf(link, children, first) {
+  const properties = { ...link.properties };
+  if (Array.isArray(properties.className)) properties.className = [...properties.className];
+  if (!first) delete properties.id;
+  return { ...link, properties, ...(link.data ? { data: { ...link.data } } : {}), children };
 }
 
 /** Only white space: written without a link, between two links. */
@@ -39,10 +48,8 @@ function pieces(link, children, at) {
     if (run.length === 0) return;
     if (blank(run)) out.push(...run);
     else {
-      const properties = { ...link.properties };
-      if (!at.first) delete properties.id;
+      out.push(pieceOf(link, run, at.first));
       at.first = false;
-      out.push({ ...link, properties, children: run });
     }
     run = [];
   };
@@ -72,7 +79,10 @@ export function splitNestedLinks(node) {
   for (let i = 0; i < children.length; i++) {
     const child = children[i];
     if (child.type === 'element' && child.tagName === 'a' && holdsLink(child)) {
-      const replaced = pieces(child, child.children ?? [], { first: true });
+      const at = { first: true };
+      const replaced = pieces(child, child.children ?? [], at);
+      // Words that are only links: the outer link has none of its own, and stays, empty, where it began.
+      if (at.first) replaced.unshift(pieceOf(child, [], true));
       children.splice(i, 1, ...replaced);
       i -= 1;   // the pieces are walked in their turn: an inner link may hold a link too
       continue;
