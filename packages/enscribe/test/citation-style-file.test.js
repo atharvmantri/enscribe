@@ -164,6 +164,18 @@ test('two files whose hashes meet never share a name in the register (review 5)'
   assert.notEqual(a.file.data[ENSCRIBE_CITATIONS].style, b.file.data[ENSCRIBE_CITATIONS].style);
 });
 
+test('a style file\'s form, as citeproc read it from its category, is kept beside the style (latex-export-style-form)', () => {
+  const withForm = (form) => SQUARE.replace('<updated>', `<category citation-format="${form}"/><updated>`);
+  const numbered = render(doc('n.csl'), { given: { 'n.csl': { content: withForm('numeric') } } });
+  assert.equal(numbered.file.data[ENSCRIBE_CITATIONS].styleForm, 'numeric');
+  const dated = render(doc('d.csl'), { given: { 'd.csl': { content: withForm('author-date') } } });
+  assert.equal(dated.file.data[ENSCRIBE_CITATIONS].styleForm, 'author-date');
+  const none = render(doc('square.csl'), { given: { 'square.csl': { content: SQUARE } } });
+  assert.equal(none.file.data[ENSCRIBE_CITATIONS].styleForm, undefined, 'a file that names no form');
+  const named = render(doc('vancouver'));
+  assert.equal(named.file.data[ENSCRIBE_CITATIONS].styleForm, undefined, 'a style citation-js has by name');
+});
+
 export function run() {
   const failed = [];
   for (const [name, fn] of CASES) {

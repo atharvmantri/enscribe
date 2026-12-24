@@ -66,6 +66,7 @@ import { run_tests as runRegistersMarkdownTests } from './registers-markdown.tes
 import { run_tests as runEhtmlBookNamesTests } from './ehtml-book-names.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runFaultLineTests } from './fault-line.test.js';
+import { run_tests as runEmptyBookTests } from './empty-book.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runContentsBesideNotesTests } from './contents-beside-notes.test.js';
@@ -125,6 +126,7 @@ try {
   runBuildLiveTests(); // #215: enscribe build --live (the live-folder build helper)
   runNoStackTests(); // #413: no CLI path leaks a stack (source-grep + behavioral)
   await runFaultLineTests(); // #918: a refusal is one line, and a fault says it is one (ENSCRIBE_STACK=1 shows the stack)
+  runEmptyBookTests(); // #931: a book with no chapters yet, as separate pages, is its cover
   runQuietTests(); // #738: no package Enscribe loads asks for Node's own punycode; a quiet render prints nothing
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)

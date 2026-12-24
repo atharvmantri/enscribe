@@ -106,8 +106,9 @@ frames:
 choices:
   # The document's citation style (`<config citation-style>`), as biblatex's style where TeX Live has one
   # (reply 28-7): Pandoc's template hands biblatex the metadata's `biblio-style`. A style is one citation-js has (#492):
-  # apa, the default, vancouver and harvard1; or a style given as a CSL file (#923), which biblatex cannot read, so it is
-  # said and written as `authoryear`. The export follows the style the page shows, as the render chose it.
+  # apa, the default, vancouver and harvard1; or a style given as a CSL file (#923), which biblatex cannot read: it is
+  # followed by its form, as the render read it (reply 24 to session 41), so a numbered file is biblatex-vancouver's
+  # style, and any other form is said and written as `authoryear`. The export follows the style the page shows.
   citation-style:
     follows: citation-style
     default: apa
@@ -115,7 +116,10 @@ choices:
     message: "The document's citation style has no style of biblatex's in TeX Live: biblatex's author-year style is written."
     options:
       apa: { description: "biblatex-apa's style (`apa`)", for: [apa], writes: "Meta[key=biblio-style][biblio-style=apa]" }
-      vancouver: { description: "biblatex-vancouver's style (`vancouver`)", for: [vancouver], writes: "Meta[key=biblio-style][biblio-style=vancouver]" }
+      # Also for a style given as a CSL file that numbers its works (`<category citation-format="numeric"/>`):
+      # biblatex-vancouver numbers the works in the order they are first cited, as the page does, so the page's [1] is
+      # a [1] in the PDF too. biblatex's own `numeric` numbers them by its list's order, by name.
+      vancouver: { description: "biblatex-vancouver's style (`vancouver`), for `vancouver` and for a numbered style given as a CSL file", for: [vancouver, numeric], writes: "Meta[key=biblio-style][biblio-style=vancouver]" }
       # Harvard (citation-js's `harvard1`) is an author-date style, which biblatex has no style of in TeX Live: it is
       # said, and written as biblatex's own author-year style, the closest form.
       authoryear: { description: "biblatex's own author-year style (`authoryear`), written for a style biblatex has none of", for: [], writes: "Meta[key=biblio-style][biblio-style=authoryear]" }
