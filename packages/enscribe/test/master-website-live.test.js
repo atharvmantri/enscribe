@@ -208,6 +208,10 @@ export async function run() {
       assert.strictEqual(details.open, false, 'a click OUTSIDE the open dropdown dismisses it');
       toggle.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true, cancelable: true }));
       assert.strictEqual(details.open, true, 're-opened for the Escape check');
+      // The focus in the list, on one of its items, as a reader who tabbed into it has it: Escape must not strand
+      // it in a list that just closed (master-document.md, "A group's menu": the focus goes back to the name only
+      // from inside the list, so a reader typing elsewhere keeps their place).
+      details.querySelector('.enscribe-site-dropdown-item').focus();
       dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       assert.strictEqual(details.open, false, 'Escape dismisses the open dropdown');
       assert.strictEqual(dom.window.document.activeElement, toggle, 'Escape returns focus to the summary (a11y)');
