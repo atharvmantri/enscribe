@@ -16,7 +16,7 @@
 // filesystem-bound CLI surface.
 
 import { readFileSync, writeFileSync, existsSync, copyFileSync, cpSync, statSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs';
-import { dirname, resolve, join, basename, extname, isAbsolute, relative } from 'node:path';
+import { dirname, resolve, join, basename, extname, isAbsolute, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, readNamedFile, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
 import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
@@ -31,11 +31,12 @@ import { readFailureReason, FILE_NOT_FOUND } from '@enscribejs/enscribe/core/rea
 import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
 import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
+import { pdfSayings, makePdfPicture, pdfLines } from './pdf-pictures.js';
 import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical, nameOfNode } from './serialize-canonical.js';
 import { picturesFolder, heldPictureNames } from './picture-files.js';
-import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS } from './pandoc-import.js';
+import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LONGEST_TIME_LIMIT, isTimeLimit, isMemoryLimit } from './pandoc-import.js';
 import { readInFiles } from './latex-source.js';
 import { exportPandocTree, exportTableFor, writerOptions, LIBRARY_MARK } from './pandoc-export.js';
 
@@ -163,7 +164,7 @@ Options:
   --embed              Self-contained HTML (default; ignored with --emd)
   --no-embed           Link assets externally
   --pandoc-time <seconds>
-                       Stop Pandoc after this many seconds (default ${PANDOC_LIMITS.seconds})
+                       Stop Pandoc after this many seconds (default ${PANDOC_LIMITS.seconds}, at most ${LONGEST_TIME_LIMIT})
   --pandoc-memory <size>
                        Pandoc's memory limit, e.g. 512m or 4g (default ${PANDOC_LIMITS.memory})
   --quiet              Suppress warnings (Pandoc's own, and what the import loses)
@@ -330,7 +331,7 @@ Options:
   --to <format>        quarto or latex
   -o, --output <file>  Write to <file> (default: stdout)
   --pandoc-time <seconds>
-                       Stop Pandoc after this many seconds (default ${PANDOC_LIMITS.seconds})
+                       Stop Pandoc after this many seconds (default ${PANDOC_LIMITS.seconds}, at most ${LONGEST_TIME_LIMIT})
   --pandoc-memory <size>
                        Pandoc's memory limit, e.g. 512m or 4g (default ${PANDOC_LIMITS.memory})
   --quiet              Suppress warnings (Pandoc's own, and what the export loses)
@@ -443,13 +444,13 @@ function parseCommandArgs(args) {
       // #538: the limits of the call to Pandoc (interchange.md, "The call to Pandoc"), for one run.
       const v = a.startsWith('--pandoc-time=') ? a.slice('--pandoc-time='.length) : args[++i];
       if (v == null) throw new CliError('--pandoc-time needs a number of seconds');
-      if (!LIMIT_FORMS.seconds.test(v)) throw new CliError(`--pandoc-time takes a whole number of seconds (got ${v})`);
+      if (!isTimeLimit(v)) throw new CliError(`--pandoc-time takes a whole number of seconds from 1 to ${LONGEST_TIME_LIMIT} (got ${v})`);
       opts.pandocTime = Number(v);
     } else if (a === '--pandoc-memory' || a.startsWith('--pandoc-memory=')) {
       // A size as Pandoc's runtime reads it (+RTS -M<size>): the form the one call accepts.
       const v = a.startsWith('--pandoc-memory=') ? a.slice('--pandoc-memory='.length) : args[++i];
       if (v == null) throw new CliError('--pandoc-memory needs a size (e.g. 512m, 4g)');
-      if (!LIMIT_FORMS.memory.test(v)) throw new CliError(`--pandoc-memory takes a size such as 512m or 4g (got ${v})`);
+      if (!isMemoryLimit(v)) throw new CliError(`--pandoc-memory takes a size such as 512m or 4g (got ${v})`);
       opts.pandocMemory = v;
     } else if (a.startsWith('-')) throw new CliError(`unknown option: ${a}`);
     else if (opts.input == null) opts.input = a;
@@ -995,6 +996,8 @@ export function siteAddress(given) {
  */
 function oneFileCopies(opts, { references, sourceOf, look }, pages) {
   const copies = new Map();
+  // What the copies say of their pictures in PDF is said once, with the site's own (#907): the build reads it from here.
+  copies.pdfSaid = pdfSayings();
   if (!opts.oneFile?.length) return copies;
   if (!opts.siteUrl) throw new CliError('--one-file needs --site-url: the copy leads to the published site, so the build must know where it is');
   for (const slug of opts.oneFile) {
@@ -1006,7 +1009,7 @@ function oneFileCopies(opts, { references, sourceOf, look }, pages) {
     if (pages.has(path)) throw new CliError(`--one-file ${slug}: the site has a page at ${path} already`);
     const res = buildSingleFile({
       master: source, delivery: 'inlined', site: { slug, base: opts.siteUrl, references, ...look },
-      warn: (m) => console.warn(`enscribe build (website): ${m}`),
+      warn: (m) => console.warn(`enscribe build (website): ${m}`), pdfSaid: copies.pdfSaid,
     });
     copies.set(path, res);
   }
@@ -1097,7 +1100,7 @@ function doBuild(opts, diag) {
       } catch (e) {
         // A refusal from inside the build (a diagram with no static drawing under --dsl-mode static) is said with
         // what could not be built. Any other error passes on as it is, and the command's catch says it is a fault
-        // (#918). A book with no chapters yet is no refusal: it is built as its cover (#931). (A missing chapter never reaches this — the
+        // (#918). A book with no part yet is no refusal: it is built as its cover (#931). (A missing chapter never reaches this — the
         // assembler emits its numbered placeholder marker, so the book still has chapters.)
         if (!(e instanceof Refusal)) throw e;
         throw new CliError(`could not build the separate-pages book: ${e.message}`);
@@ -1275,19 +1278,27 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
   const leavesFolder = (name) => { const to = relative(sourceDir, resolve(sourceDir, name)); return isAbsolute(to) || to === '..' || to.startsWith('../'); };
   const shown = [];
   const linked = [];
+  const pdfs = new Map();
   for (const html of pages) {
     const names = pageFileNames(html);
     for (const name of names.shown) if (!shown.includes(name)) shown.push(name);
     for (const name of names.linked) if (!linked.includes(name)) linked.push(name);
+    for (const [name, pdf] of names.pdfs) pdfs.set(name, pdf);
   }
   const copied = [];
+  const made = [];
+  const said = pdfSayings();
   const say = (m) => { if (!opts.quiet) console.warn(m); };
   for (const written of shown) {
     const name = fileOf(written);
-    const from = resolve(sourceDir, name);
-    if (!isFileOn(from)) { if (saysMissing) say(notThere(master, name)); continue; }
-    if (!elsewhere) continue;
-    if (leavesFolder(name)) { say(`${master} names ${name}, which is outside its folder: it is not copied beside the page`); continue; }
+    // A picture in PDF (#907, "A picture in PDF"): the page shows the SVG of the PDF, made beside the page, in another
+    // folder or the document's own, which is this build's output. The PDF is the file the checks read.
+    const pdf = pdfs.has(written) ? fileOf(pdfs.get(written)) : null;
+    const from = resolve(sourceDir, pdf ?? name);
+    if (!isFileOn(from)) { if (saysMissing) say(notThere(master, pdf ?? name)); continue; }
+    if (!elsewhere && pdf === null) continue;
+    if (leavesFolder(pdf ?? name)) { say(`${master} names ${pdf ?? name}, which is outside its folder: ${pdf ? 'its picture is not made' : 'it is not copied'} beside the page`); continue; }
+    if (pdf !== null) { if (makePdfPicture(from, join(outDir, name), pdf, said)) made.push(name); continue; }
     mkdirGuarded(dirname(join(outDir, name)));
     copyFileGuarded(from, join(outDir, name));
     copied.push(name);
@@ -1305,6 +1316,19 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
   if (copied.length && !opts.quiet) {
     out.write(`Copied ${copied.length === 1 ? 'the file the page shows' : `the ${copied.length} files the page shows`} beside it: ${copied.join(', ')}.\n`);
   }
+  if (made.length && !opts.quiet) out.write(`Made beside it the SVG the page shows of each picture in PDF: ${made.join(', ')}.\n`);
+  for (const line of pdfLines(said)) say(line);
+}
+
+/**
+ * A page written to standard output, or as a fragment, takes no files with it, so the SVG it shows of each picture in PDF
+ * is made nowhere (#907, "A picture in PDF"): said once, naming each PDF.
+ */
+function sayPdfNotMade(pages, opts) {
+  const pdfs = [...new Set(pages.flatMap((html) => [...pageFileNames(html).pdfs.values()]))];
+  if (!pdfs.length || opts.quiet) return;
+  console.warn(`the page shows ${pdfs.length === 1 ? 'a picture' : 'pictures'} in PDF by the SVG a build makes beside a page written to a file, `
+    + `and ${opts.fragment ? 'a fragment' : 'a page written to standard output'} has none: ${pdfs.join(', ')}. Write the page to a file with -o to show ${pdfs.length === 1 ? 'it' : 'them'}`);
 }
 
 /** Whether a single page went to a plain file with `-o` (not stdout; not `-o /dev/stdout`, which is a
@@ -1387,6 +1411,7 @@ export function run(argv, io = {}) {
         const written = (html) => {
           emit(html, opts, out);
           if (writtenToFile(opts)) placeShownFiles([html], opts, dirname(resolve(opts.output)), out);
+          else sayPdfNotMade([html], opts);
           diag.summary();
           return 0;
         };
@@ -1458,6 +1483,7 @@ export function run(argv, io = {}) {
             writeFileGuarded(at, text);
           }
           if (writtenToFile(opts)) placeShownFiles([result.html], opts, dirname(resolve(opts.output)), out);   // #626
+          else sayPdfNotMade([result.html], opts);
           diag.summary();
           return 0;
         }
@@ -1477,11 +1503,16 @@ export function run(argv, io = {}) {
           // A page carries its stylesheet inside it and runs no engine: only a site whose pages can be edited holds
           // the engine and the editor (#719, #726).
           if (result.editable) copyShellAssets(opts.output, Object.values(EDITOR_FILES));
+          const said = result.copies?.pdfSaid ?? pdfSayings();
           for (const a of result.assets) {
             const dest = join(opts.output, a.to);
             mkdirGuarded(dirname(dest));
-            copyFileGuarded(a.from, dest);
+            // A picture in PDF: its SVG is made, in place of a copy (#907).
+            // Said by its path in the site's folder, so that two pages' files of one name stay two.
+            if (a.pdf) makePdfPicture(a.from, dest, relative(dirname(resolve(opts.input)), a.from).split(sep).join('/'), said);
+            else copyFileGuarded(a.from, dest);
           }
+          if (!opts.quiet) for (const line of pdfLines(said)) console.warn(`enscribe build (website): ${line}`);
           // The site's own assets folder, as the build read it (#727): a link is copied as the file it points to, so the
           // icons and the picture a page names are files the built site holds.
           if (result.siteAssets) {
@@ -1508,7 +1539,7 @@ export function run(argv, io = {}) {
         for (const [name, html] of result.pages) {
           writeFileGuarded(join(opts.output, name), html);
         }
-        if (!opts.quiet) out.write(result.pages.size === 1   // a book with no chapters yet: its cover alone (#931)
+        if (!opts.quiet) out.write(result.pages.size === 1   // a book with no part yet: its cover alone (#931)
           ? `Wrote 1 page to ${opts.output}/ (index.html, the cover)\n`
           : `Wrote ${result.pages.size} pages to ${opts.output}/ (chapter pages + index.html)\n`);
         placeShownFiles([...result.pages.values()], opts, opts.output, out);   // #626
@@ -1557,6 +1588,7 @@ export function run(argv, io = {}) {
         const page = doImportJats(opts, diag);
         emit(page, opts, out);
         if (!opts.emd && writtenToFile(opts)) placeShownFiles([page], opts, dirname(resolve(opts.output)), out);   // #756
+        else if (!opts.emd) sayPdfNotMade([page], opts);
         diag.summary();
         return 0;
       }
@@ -1582,6 +1614,7 @@ export function run(argv, io = {}) {
         // output itself is on standard output.
         sayPictures(made.pictures, opts, made.toFile ? out : err);
         if (!opts.emd && writtenToFile(opts)) placeShownFiles([made.text], opts, dirname(resolve(opts.output)), out, { saysMissing: false });   // #756
+        else if (!opts.emd) sayPdfNotMade([made.text], opts);
         diag.summary();
         return 0;
       }
