@@ -68,6 +68,16 @@ export const BOOK_REGIONS = Object.freeze({
   'book-back': 'back',
 });
 
+/**
+ * Where a cover-off book's first words go (master-document.md, the cover-off paragraph; #439, #946). A book with
+ * no cover has no page for the words written before its first part, so they lead a part, right after its title:
+ * the first part of the first region in this order that has one, a chapter first (#439), else the front matter,
+ * else the back (#946). The render (book-structuring.js) and the Pandoc export (pandoc-export.js, inBookOrder)
+ * both read this one list, so the two cannot disagree. A book with no part of any kind keeps the words in its
+ * front region, where its cover shows them (#931).
+ */
+export const COVER_OFF_LEAD_REGIONS = Object.freeze(['body', 'front', 'back']);
+
 // Load-time guard (the book-regions subset-check style above): every wrapper
 // tagname must be a real vocab `structural-regions` element. A SUBSET check —
 // the category also holds the article-front/body/back regions, so equality would

@@ -56,14 +56,31 @@ function refusedBy(name) {
   }
 }
 
+/** The forms a CSL style says it has: its category's `citation-format`. */
+export const CITATION_FORMATS = ['author-date', 'author', 'numeric', 'label', 'note'];
+
+/**
+ * A style's form, as citeproc read it from the style's category (`<category citation-format="numeric"/>`): one of
+ * CITATION_FORMATS, or null when the style names none. citeproc's own reading of the style (`cslXml`) is asked, so
+ * Enscribe reads the words no second time.
+ */
+function formOf(name) {
+  const xml = plugins.config.get('@csl').engine([], name, 'en-US', 'html').cslXml;
+  for (const node of xml.getNodesByName(xml.dataObj, 'category')) {
+    const form = xml.getAttributeValue(node, 'citation-format');
+    if (CITATION_FORMATS.includes(form)) return form;
+  }
+  return null;
+}
+
 /**
  * Add a CSL file's words to citation-js's register, under a name made from them. The name is made from the words, not
  * the path: citation-js builds a style's engine once for each name and keeps it, so a path would keep an edited file's
  * first engine, and give one page of a website another page's file at the same path. citeproc is asked once whether it
  * can use the words; a style it refuses is taken out of the register again.
  * @param {string} words - a file's words
- * @returns {{ name: string } | { problem: 'dependent'|'unusable'|'no-list'|'prints-nothing' }} the name, which
- *   isCitationStyle holds from then on; or why citeproc cannot use the words
+ * @returns {{ name: string, form: string|null } | { problem: 'dependent'|'unusable'|'no-list'|'prints-nothing' }} the
+ *   name, which isCitationStyle holds from then on, and the style's form (formOf); or why citeproc cannot use the words
  */
 export function addStyleFile(words) {
   const text = String(words);
@@ -77,7 +94,7 @@ export function addStyleFile(words) {
     if (problem) { styles().remove(name); return { problem }; }
   }
   added.add(name);
-  return { name };
+  return { name, form: formOf(name) };
 }
 
 /** The styles citation-js has of its own, by name, in its register's order: not the files a page added. */

@@ -181,12 +181,39 @@ export { escapeHtml };
 /** The book cover's `<main>` body: the book-title hero + the "select a chapter" lede.
  *  Rendered verbatim by P1's static cover (`pages/index.html`) and the live cover view, so
  *  the published cover and the previewed cover are the same artifact. Each consumer wraps
- *  this in its own `<main class="enscribe-body">` + rail + layout. */
-export function coverBodyHtml(bookTitle, contentsHtml = '', frontHtml = '') {
+ *  this in its own `<main class="enscribe-body">` + rail + layout. A book with no part yet
+ *  says so in place of the lede (#931). */
+export function coverBodyHtml(bookTitle, contentsHtml = '', frontHtml = '', { chapters = true } = {}) {
   // #404/#406: `frontHtml` is the rendered pre-first-part front-region content — it renders on the
   // cover (the front region's landing page) after the lede, before the contents. '' (the default)
   // keeps the cover byte-identical for a book with no pre-first-part content.
-  return `<book-title>${escapeHtml(bookTitle)}</book-title><p class="enscribe-book-index-lede">Select a chapter to begin reading.</p>${frontHtml}${contentsHtml}`;
+  const lede = chapters ? 'Select a chapter to begin reading.' : 'This book has no chapters yet.';
+  return `<book-title>${escapeHtml(bookTitle)}</book-title><p class="enscribe-book-index-lede">${lede}</p>${frontHtml}${contentsHtml}`;
+}
+
+/**
+ * A book with no part of any kind yet is built as its cover alone, on every surface (principles.md, "Structure never fails
+ * the build"; #931). The cover is shown even when the book's `cover` setting is off, since there is no page
+ * to open on, and the run says so once, at the book's `<meta>`. The separate pages (publish-pages.js, prepareBook) and
+ * the live book (live-book.js, buildLiveBook) each call this with their own navigation settings, a fresh object.
+ *
+ * @param {object[]} parts - the book's parts, as collectBookParts gives them
+ * @param {object} bookNav - the book's navigation settings (resolveBookNavConfig): `cover` is set on when there are none
+ * @param {object} file - the run's file, which takes the message
+ * @param {object} bookEl - the book element (findBook)
+ */
+export function coverWhenNoChapters(parts, bookNav, file, bookEl) {
+  if (parts.length > 0) return;
+  bookNav.cover = true;
+  file?.message?.('the book has no chapters yet: its pages are its cover alone', bookDeclaration(bookEl), 'book-navigation:no-chapters');
+}
+
+/** Where a message about the book as a whole stands: its `<meta>`, the line that declares it a book. The book element
+ *  that structuring makes has no place in the source, and the meta is in its front region (#931). */
+function bookDeclaration(bookEl) {
+  const inside = (n) => [...(n?.children ?? []), ...(Array.isArray(n?.content) ? n.content : [])];
+  const front = inside(bookEl).find((c) => isEnscribeTag(c, 'book-front'));
+  return inside(front).find((c) => isEnscribeTag(c, 'meta') && c.position) ?? bookEl;
 }
 
 // ─── Book navigation config (#221) ────────────────────────────────────────────

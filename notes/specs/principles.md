@@ -25,7 +25,6 @@ Where localized recovery is genuinely hard to implement, the resulting shortfall
 - **A misspelt document type or book-part type** is warned about, but nothing is marked in the page (#586).
 - **A misspelt field in `<meta>` or `<author>`** drops its value with a warning, and nothing is marked in the page (#589).
 - **A warning raised inside a `<minipage>`** does not reach the document's warnings (#583). A mistake in the box's content keeps its mark in the page; a bad setting in the box reaches the author on neither channel.
-- **A book with no chapters, built as separate pages,** is refused, and no page is made, though its cover could be (#931). The same book built as one page, or as a live folder, is made.
 
 **Closed gaps.** The previously-tracked gaps are closed:
 
@@ -96,7 +95,13 @@ The rules that follow from it:
   structure marker), renders a **flagged placeholder** in its place, and the CLI **names the missing
   path**. This holds on every build surface (static separate-pages, single-page, and the `--live`
   folder copy, #413 C2). The recommended pairing is that the reader still gets a navigable, numbered
-  book with a clearly-flagged hole, not a "compilation failed" with no output.
+  book with a clearly-flagged hole, not a "compilation failed" with no output. A book with no part
+  of any kind yet (no chapter, preface, appendix or other part) is built too, on every surface, the
+  live book and a website's page included: it is its cover alone (as separate pages, `index.html`),
+  and the run warns once, at the book's `<meta>`, that it has no chapters (#931). The cover is shown
+  even when the book's `cover` setting is off, since there is no page to open on. The cover says that
+  the book has no chapters yet, where it would ask the reader to choose one, and draws no empty list
+  of chapters or contents.
 
 - **No CLI path leaks a stack.** At the CLI boundary a filesystem failure surfaces as one clean,
   named line, never a raw Node stack: every write, and every folder the command makes, routes through

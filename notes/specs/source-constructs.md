@@ -9,7 +9,7 @@ A construct is a kind of part of the source. Each has one name, used as the key 
 | Construct | Example | Who records it | TextMate scope | tree-sitter capture | CodeMirror tag |
 |---|---|---|---|---|---|
 | `tag` | a whole tag, from its `<` to its `>` | the parse (the tag's place) | `meta.tag` | `@tag` (region) | `special(content)` |
-| `bracket` | `<`, `>`, `</`, `/>` | the grammar | `punctuation.definition.tag` | `@tag.delimiter` | `angleBracket` |
+| `bracket` | `<`, `>`, `</`, `/>` (and `/ >`, with spaces or tabs between, #482) | the grammar | `punctuation.definition.tag` | `@tag.delimiter` | `angleBracket` |
 | `tag-name` | `fig` in `<fig …>` and in `</fig>` | the grammar | `entity.name.tag` | `@tag` | `tagName` |
 | `sign` | `<#`, `#>`, `<$$`, `$$>`, `` <` ``, `<^`, `<->`, `<*>`, `<li>`, `^{`, `}` \| the grammar; the parse for a shortcut and an item marker \| `punctuation.definition.tag` \| `@punctuation.special` \| `processingInstruction` \|
 | `id` | `#fig:cup` | the grammar | `entity.other.attribute-name.id` | `@label` | `labelName` |
