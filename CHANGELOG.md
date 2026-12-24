@@ -365,6 +365,9 @@ and the date. The commit log is the record of every change.
   sections took the wide column.
 - A tag closed with spaces or a tab between its `/` and its `>`, such as `<code / >`, is closed at once, as `<code />`
   is. Before, it showed a tag error, and with a tab a tag on a line of its own took in the rest of the document.
+- In a book or an article with numbered sections, a chapter or an appendix whose id has no colon, such as `#intro`, no
+  longer gets a warning that its id is a duplicate. Before, the build warned once for each such id and named its own
+  line as the first one.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.

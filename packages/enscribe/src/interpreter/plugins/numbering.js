@@ -242,8 +242,8 @@ export function enscribeNumbering() {
     // Visitor for book-parts (chapters / parts / appendices). Registered numbered:false with their
     // title so a cross-reference to a chapter RESOLVES even when section numbering is off (#246/core: a
     // `<xref @ch:methods>` then shows "Methods", not an xref-error). When numbering is ON, numberSections
-    // (#57 Layer 2) stamps the chapter/appendix number onto this same entry. Registering here (not only
-    // on-demand in stampSection) is what keeps unnumbered chapter cross-references from breaking.
+    // (#57 Layer 2) stamps the chapter/appendix number onto this same entry. This is the one place a
+    // book-part is registered: stampSection registers nothing (#505).
     visitors.set('book-part', (node) => {
       registry.assign('book-part', node.id || null, { numbered: false, data: { title: structuralTitleText(node) }, node });
     });
@@ -564,13 +564,9 @@ function stampSection(node, num, registry) {
   const title = findTitleNode(node);
   if (title) title.computedSectionNumber = num;
   if (node.id) {
-    let entry = registry.findByLabel(node.id);
-    // Sections already have a (numbered:false) registry entry from the numbering
-    // visitor; book-parts do NOT (#57 Layer 2 registers them here so cross-references
-    // resolve). Create the entry on demand for book-parts.
-    if (!entry && node.tagname === 'book-part') {
-      entry = registry.assign('book-part', node.id, { numbered: false, data: {}, node });
-    }
+    // The element's own entry, the one the numbering visitor made: every section and book-part has
+    // one (#246), whatever the form of its id. Nothing is registered here (#505).
+    const entry = registry.lookup(node.tagname === 'book-part' ? 'book-part' : 'section', node.id);
     if (entry) entry.number = num; // a string ("1" / "A" / "3.1.2"); computeXrefText renders it
   }
 }

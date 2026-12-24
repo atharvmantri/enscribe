@@ -756,8 +756,13 @@ stamp on the section / book-part node itself would print a second copy
 outside the title. Every reader of the number takes it from the title
 node: the HTML emission, the JATS `<label>`, and the book scaffold's rail
 and contents entries. The number is also written onto the element's
-registry `entry.number` — book-parts are **registered here** (they have
-no numbering-visitor entry) so cross-references resolve. Emission is one
+registry entry (`entry.number`), so that a cross-reference shows it. That
+entry is the one the numbering visitor made for the element: every section
+and every book-part has one (§3.7, #246). `numberSections` finds it by the
+element's registry type (`section` or `book-part`) and its id, whatever the
+id's form, and **registers nothing itself**. So an element's id is declared
+once: a chapter or an appendix with a plain id such as `#intro` raises no
+`registry:duplicate-id` warning (#505). Emission is one
 mechanism: the number is real DOM content, a
 `<section-number>` prepended in `schemaDispatch` (HTML), and
 a `<label>` before `<title>` in JATS — `<sec><label>` for sections and
@@ -1274,8 +1279,9 @@ nodes) and mdast `.children` arrays.
 
 **Purpose:** Register the numbered kinds (`NUMBERED_TAGNAMES`: display math and
 the math environments, figures, tables, the theorem family, boxes, minipages, …)
-with the registry; register `section`, `sub-section`, and `sub-sub-section` nodes
-for cross-reference lookup; and register code-block sigil nodes (tagname
+with the registry; register `section`, `sub-section`, and `sub-sub-section` nodes,
+and every `book-part` (a chapter, an appendix, a preface, …; #246), for
+cross-reference lookup; and register code-block sigil nodes (tagname
 `` ``` ``) for cross-reference lookup. Stores `{ node, entry }` pairs for
 numbered elements in `file.data.enscribeNumberingPending`. Display numbers
 are assigned by `enscribeApplyNumbers` (step 8) after `numberRegistry()`
