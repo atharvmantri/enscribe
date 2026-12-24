@@ -1627,8 +1627,9 @@ are kept.
   `div-refs` maps the block to Enscribe's marker, `<bibliography />`, where it stands; what
   the block holds (a note of the author's) stands before the marker, and its classes and
   attributes are not kept (`div-refs-attributes`). Enscribe's list brings its own heading
-  (`bibliography-heading`, "References" by default), and a marker in the body is placed
-  after the last section (#521). So where the author wrote the list's heading, the import
+  (`bibliography-heading`, "References" by default), and a marker in the body stands where
+  it is written, a section of its own (#521; the rows that still say it is moved wait for
+  a ruling, below). So where the author wrote the list's heading, the import
   carries it to the list. Once the whole document is mapped, where `labels: target` runs,
   one step takes in **the heading of the section that holds only the list**: the block is
   one of the document's own blocks (not inside a fenced block, a quotation, a list or a

@@ -105,8 +105,6 @@ only in another chapter then appears in no list
 (<a https://github.com/enscribejs/enscribe/issues/628 | #628>).
 <li> In a book whose chapters are all in one file, Enscribe ignores a chapter's <`<bibliography />`>
 and lists every work at the end (<a https://github.com/enscribejs/enscribe/issues/628 | #628>).
-<li> In an article, Enscribe does not move the list to where you write <`<bibliography />`>: the
-list stays at the end (<a https://github.com/enscribejs/enscribe/issues/521 | #521>).
 <li> In a book with one page for each chapter, the list appears on no page unless a chapter has its
 own <`<bibliography />`> (<a https://github.com/enscribejs/enscribe/issues/764 | #764>).
 </list>
