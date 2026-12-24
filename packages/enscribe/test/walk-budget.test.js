@@ -62,9 +62,7 @@ const DOC = [
 // one processSync of DOC. Attribution, so a diff names its suspect:
 //   discover (4):        the merged notes+numbering registration walk; the merged
 //                        table-stamp walk (#21/#105 + #108); the gate's host-format
-//                        validation walk; asset resolution (step 5.7, #476), whose walk was a
-//                        recursion of its own, which the budget did not see, and is now the shared
-//                        walker, so that it reaches a table's cells (no walk was added).
+//                        validation walk; asset resolution (step 5.7, #476).
 //   walkNormalize (2):   the gate's merged promote+rule walk; ONE cell sub-walk — the
 //                        GFM table lift re-normalizes each cell that holds markup, in
 //                        the header row as in a body row (DOC has one such cell).
