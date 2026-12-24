@@ -176,6 +176,8 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
+- A heading that holds a note is listed by its title alone: in the contents, the book's chapter rail and "on this
+  page" rail, and a separate chapter page's title. Before, the note's number was glued to the title ("A heading1").
 
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
