@@ -35,7 +35,7 @@ import { enscribeToJats, jatsRefusal } from './jats-export/index.js';
 import { importJats } from './jats-import/index.js';
 import { serializeCanonical, nameOfNode } from './serialize-canonical.js';
 import { picturesFolder, heldPictureNames } from './picture-files.js';
-import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LIMIT_FORMS, LONGEST_TIME_LIMIT, isTimeLimit } from './pandoc-import.js';
+import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSaid, writePandoc, requirePandocMinimum, PANDOC_WRITERS, PANDOC_LIMITS, LONGEST_TIME_LIMIT, isTimeLimit, isMemoryLimit } from './pandoc-import.js';
 import { readInFiles } from './latex-source.js';
 import { exportPandocTree, exportTableFor, writerOptions, LIBRARY_MARK } from './pandoc-export.js';
 
@@ -449,7 +449,7 @@ function parseCommandArgs(args) {
       // A size as Pandoc's runtime reads it (+RTS -M<size>): the form the one call accepts.
       const v = a.startsWith('--pandoc-memory=') ? a.slice('--pandoc-memory='.length) : args[++i];
       if (v == null) throw new CliError('--pandoc-memory needs a size (e.g. 512m, 4g)');
-      if (!LIMIT_FORMS.memory.test(v)) throw new CliError(`--pandoc-memory takes a size such as 512m or 4g (got ${v})`);
+      if (!isMemoryLimit(v)) throw new CliError(`--pandoc-memory takes a size such as 512m or 4g (got ${v})`);
       opts.pandocMemory = v;
     } else if (a.startsWith('-')) throw new CliError(`unknown option: ${a}`);
     else if (opts.input == null) opts.input = a;
