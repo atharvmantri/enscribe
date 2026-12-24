@@ -9,6 +9,15 @@ import { editConfigKwarg } from '../../src/interpreter/lib/config-source-edit.js
 const proc = buildEnscribePipeline({});
 
 export function run() {
+  {
+    // A slash form with a space or a tab before its `>` is a <config> too (#482): a setting goes in before its closer.
+    for (const close of [' / >', ' /\t>']) {
+      const out = editConfigKwarg(proc, `<meta type=article>\n<title|T>\n</meta>\n\n<config theme=tufte${close}\n\n# H\n`, 'theme-variant', 'dark');
+      assert.ok(out.includes('<config theme=tufte theme-variant=dark />'), `${JSON.stringify(close)}: ${JSON.stringify(out)}`);
+      assert.equal(out.match(/<config/g).length, 1, 'into that <config>, not a second one');
+    }
+    console.log('PASS: config-source-edit — a setting goes in before a "/ >" closer, as before "/>"');
+  }
   // set a kwarg the config does not yet carry → inserted INTO the existing <config> (not a new one).
   {
     const src = '<meta type=article>\n<title|T>\n</meta>\n\n<config xref-prefix-eqn="Eq." />\n\n# H\n';
