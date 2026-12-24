@@ -386,6 +386,17 @@ Site chrome is minimal and mostly metadata:
   bar does not stay in place: it scrolls away with the page (ruled 2026-12-18, #782), so nothing covers a heading
   opened by its address, which stands at the top of the window, and the page has the whole screen; a reader
   scrolls to the top for the menu. Nothing reads the height there.
+- **A group's menu.** A group (`<nav-group>`) stands in the top bar as its name, and its pages are a list
+  below it: a native disclosure (`<details>`, its name the `<summary>`). The list opens by a click or a tap on
+  the name, and by Enter or Space while the name has the keyboard's focus. A click elsewhere closes it, and so does
+  Escape, which gives the focus back to the name (`bindWebsiteNavDismiss`). Where a pointer can hover (a mouse or a
+  trackpad: `@media (hover: hover) and (pointer: fine)`), the list also shows while the pointer is over the name
+  or the list, with no click. The pointer can move from the name down into the list: the list's box reaches up to
+  the name, so no gap lies between them where the pointer would leave the menu. Tab does not open a list, so a
+  keyboard reader moves past a closed group to the next item, as the W3C's guidance on fly-out menus asks. A tap
+  opens a list as a click does, since a touch screen has no hover. A page that stands in the bar by itself, not in
+  a group, is a link, as before. The rules are the website's stylesheet (`WEBSITE_NAV_CSS`, `website-nav-asset.js`):
+  the list opens on hover with no script, as it opens on a click.
 
 A page's content — inline body or referenced `.emd` — is an ordinary document body, the same vocabulary an
 article uses, and it **numbers as one**: each page numbers as a standalone article — top-level sections
