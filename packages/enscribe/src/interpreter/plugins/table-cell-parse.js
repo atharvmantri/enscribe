@@ -216,7 +216,7 @@ function fromFile(name, format, { file, assetsDir }) {
   const got = readNamedFile(name, { file, assetsDir });
   if (typeof got.content === 'string') return { text: got.content, format, from: `the file ${name}`, whose: 'file' };
   if (got.missing && got.url) {
-    return { problem: `Table: Enscribe did not fetch ${name}: a web address is read by \`enscribe render\` and by a live page.`, kind: 'table:file' };
+    return { problem: `Table: Enscribe did not fetch ${name}: this run does not fetch a web address (every enscribe command but import and import-jats fetches it, and so does a live page).`, kind: 'table:file' };
   }
   if (got.missing) {
     return { problem: `Table: Enscribe was given no copy of the file ${name}, and has no folder to read it from.`, kind: 'table:file' };
