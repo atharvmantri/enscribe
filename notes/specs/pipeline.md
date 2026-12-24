@@ -1097,7 +1097,9 @@ convertContent: content is [text("emphasized")] (already inline, no para unwrap 
 
 **Source:**
 ```
-<$$ #eqn:newton | F = ma $$>
+<display-math #eqn:newton>
+F = ma
+</display-math>
 
 See <xref @eqn:newton>.
 ```

@@ -2467,7 +2467,7 @@ Some plugins use `file.message()` to attach diagnostics to the unified VFile:
   not allow (`content-model:not-allowed`), located at the tag's range.
 - `enscribeNormalizeToCanonical` (the gate): a host's leading format word is
   outside its accept-set (`HOST_ACCEPT_SETS`) — e.g. `<table xml>`, `<diagram
-  mermaidx>`, `<$$ bogus | … $$>`. Located on the offending node; the document
+  mermaidx>`, `<math bogus>`. Located on the offending node; the document
   still renders (#85). Also a starred environment word written with `+numbered`
   (`normalize-to-canonical:starred-environment-numbered`, #543).
 

@@ -127,7 +127,7 @@ row 2026-12-22):
 | a picture | Enscribe does not read Markdown pictures, so `![a picture](picture.png)` shows as typed. Write `<fig src=picture.png \| a picture>`. |
 | a footnote | Enscribe does not read Markdown footnotes, so `[^1]` and its line `[^1]: The note.` show as typed. Write the note where it belongs: `<^ The note.>`. |
 | a link named on its own line | Enscribe does not read Markdown's named links, so the line `[site]: https://example.com` shows as typed. Write the address where the link stands: `<a https://example.com \| …>`. |
-| a label inside the mathematics | In Enscribe a label goes on the tag, not inside the mathematics, so `\label{eq:sum}` is not a label. Write `<$$ #eq:sum \| … $$>`. |
+| a label inside the mathematics | In Enscribe a label goes on the tag, not inside the mathematics, so `\label{eq:sum}` is not a label. Write `<display-math #eq:sum>` … `</display-math>`. |
 | an HTML tag Enscribe has a tag for | unknown tag `<img>`. Enscribe's tag for a picture is `<fig>`: `<fig src=x.png \| …>`. |
 | a code block opened the Quarto way | Enscribe does not read Pandoc's braces on a code block's first line, so ```` ```{r} ```` gives the code the language `{r}`. Write ```` ```r ````. |
 

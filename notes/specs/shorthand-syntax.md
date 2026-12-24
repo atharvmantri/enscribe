@@ -60,6 +60,10 @@ identical with or without it.
 construct       ::= sigil_tag | footnote_tag | named_tag
 
 sigil_tag       ::= "<" sigil [ws+ attributes] ["|" content] sigil ">"
+                    (* A math sign, "$" or "$$", takes no attributes and no "|": its whole
+                       body is content, and a bar is a character of the formula. A label, a
+                       class, a flag or an environment word is written on the named tag
+                       (<display-math #eq:x> … </display-math>). Ruled 2026-12-24 (#482). *)
 sigil           ::= "#" | "##" | "###" | "$" | "$$" | "`" | "```"
                     (* currently registered levels; extensible, but only these
                        lengths are accepted — the `+` form is not open-ended *)
@@ -266,7 +270,7 @@ A short-form construct ends at the first `>` that closes no nested construct. It
 
 Everything else is as in a named tag's content, the nested construct included. A `<` followed by a letter, `/`, `#` or `^`, or a `<$` or `` <` `` with no closer of its own, opens one, which a `>` closes; so `<# Why a<b holds #>` and `<# Price <$5 #>` do not close at their `#>`. The title runs on, across blank lines, to the next closer outside a nested construct or to the end of the document, as `<section | Why a<b holds>` does. Such a `<` is written `\<`, or with a space after it; `lower` writes `\<`.
 
-The words before a `|` are the sign's settings where they read as settings (§"Sigil tags without `|`"); the grammar decides by reading them as `Attributes`. The finder, which must know where the body begins, reads them as it reads a named tag's settings: a quoted value is one unit, as is an escaped `|` or `\`; and it takes them for settings only if no `<` or `>` stands before the bar outside a quoted value, as none stands in `Attributes`. Otherwise the body begins at the sign. The two readings part only where a quote mark the grammar does not read as a value, an apostrophe, is closed by another on the same line before a bar, with the closer between them (`<# Bob's #> and Al's | notes #>`): a sign with words after it on its line, which is an error either way, here a tag error over both.
+In a heading or code sign, the words before a `|` are the sign's settings where they read as settings (§"Sigil tags without `|`"); a math sign has none, and a bar in it is a character of the formula (#482, ruled 2026-12-24: "sigil math doesn't take arguments so "|" means "|""); the grammar decides by reading them as `Attributes`. The finder, which must know where the body begins, reads them as it reads a named tag's settings: a quoted value is one unit, as is an escaped `|` or `\`; and it takes them for settings only if no `<` or `>` stands before the bar outside a quoted value, as none stands in `Attributes`. Otherwise the body begins at the sign. The two readings part only where a quote mark the grammar does not read as a value, an apostrophe, is closed by another on the same line before a bar, with the closer between them (`<# Bob's #> and Al's | notes #>`): a sign with words after it on its line, which is an error either way, here a tag error over both.
 
 **Opaque content with a bare `>` must use the long form.** Because the short form ends at the first depth-0 `>` (above), it cannot carry an *opaque-content* tag — a DSL/host tag whose body is preserved verbatim (`<diagram>`, `<math>`, `<mermaid>`, `<csv>`, …) — when that body contains an unbalanced (bare) `>`: a mermaid arrow `-->`, a math comparison `a > b`. In `<diagram mermaid | graph TD; A-->B>` the `>` in `-->` sits at depth 0 (no preceding tag-like `<` opened a pair), so it closes the construct early and the body truncates to `graph TD; A--`. Such content uses the **long form** `<diagram mermaid>…</diagram>` instead — its `</tagname>` closer is a distinct token that cannot be mistaken for a content `>`. The **sigil forms** (`<$ … $>` and `` <` … `> ``) are unambiguous for the same reason: their mirrored closer is a distinct sequence, not a bare `>`. This is a permanent boundary of the short form — an opaque body cannot distinguish a content `>` from the closer, and redefining the closer would only trade one breakage for another (#269). Inside pipe content the long form of such a tag is read whole when its closer is on its opener's line (§"Closing rules — Short form", #812): `<note | see <code>a > b</code> here>` is one footnote. Over more than one line it is not: there the code is written in its sigil, which is read whole anywhere, or the outer tag takes the long form too: `<note>see <code>a > b</code> here</note>`.
 
@@ -288,7 +292,7 @@ The closing sigil must match the opening sigil exactly (same character, same cou
 
 Sigil tag content is **opaque** — no nested-tag parsing happens inside. The whole content from after `|` to before the closing sigil is a literal string. The heading signs are the exception: their body is prose, read by the short form's rule (§"Closing rules — Short form"; §"Hash sigils are not opaque"). This is what makes sigil tags suitable for math (which contains `<`, `>`, `\`, etc.) and code (which contains anything).
 
-The `|` separator is optional. Without it, the tag has no attributes and the entire body is opaque content. `<$ \frac{x}{2} $>` produces `content: " \\frac{x}{2} "` with `isOpaqueContent: true`. The `|` form exists only to attach attributes: `<$ #myeq | \frac{x}{2} $>`.
+A math sign has no `|` separator: the entire body is opaque content, a bar included. `<$ \frac{x}{2} $>` produces `content: " \\frac{x}{2} "` with `isOpaqueContent: true`, and `<$ |x| < 1 $>` is the formula `|x| < 1`. A label or another setting is written on the named tag: `<inline-math #myeq>\frac{x}{2}</inline-math>` (#482). In a code sign the `|` is optional, and exists only to attach attributes: `` <` js | let x `> ``.
 
 When a math or code sigil appears nested inside the content of a named tag, it is read to its mirrored closer and its content is opaque (§"Short form" above). In `<figure | nested <$ x $>>` the inner `$>` does not close `figure`, and in `<aside | Let <$p > 0$> be prime.>` neither does the `>` inside the math (#482). A nested hash sigil (`<# … #>`) or footnote sigil (`<^ … >`) opens a nested construct that a `>` closes, like a named tag.
 
@@ -469,7 +473,7 @@ The general form `<category language | content>` lets a structural tag declare i
 
 <code python | print("hello")>
 
-<$$ align | x &= a \\ &= c $$>
+<math align>x &= a \\ &= c</math>
 
 <diagram mermaid | graph TD; A-->B >
 ```
@@ -782,7 +786,7 @@ The cite resolver handles both forms.
 ### Example 11: Inline math
 
 ```
-<$ | \frac{1}{\sqrt{2}} $>
+<$ \frac{1}{\sqrt{2}} $>
 ```
 
 ```
@@ -796,7 +800,7 @@ The cite resolver handles both forms.
 ### Example 12: Display math
 
 ```
-<$$ | \int_0^1 x^2 \, dx $$>
+<$$ \int_0^1 x^2 \, dx $$>
 ```
 
 ```
