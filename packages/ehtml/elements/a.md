@@ -172,6 +172,8 @@ The fragment identifier points at an element with the corresponding id.
 
 When no page holds the place a link names, the link still goes to its page, and the build says so once for each such link: "the link to `#sec:windows` (on the page `install`) finds no such place" (`notes/specs/spec-internal-links.md`, "A link to a place").
 
+A page has a name only on a website. In a document built on its own, a link to a page by its name keeps its words but goes nowhere, and the render says so once for each such link: "the link to the page `install` goes nowhere: a page has a name only on a website".
+
 `target` controls how the link opens. `_blank` opens in a new tab. Other values are rare.
 
 `rel` describes the relationship between the current page and the target. Common values: `nofollow`, `noopener`, `noreferrer`, `external`. Multiple values are space-separated.
