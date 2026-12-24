@@ -31,7 +31,10 @@
 //   i. two lines load the library (ehtml-spelling.md, "Loading the library"): tea.html with Enscribe's stylesheet in its
 //      head and the small file at the end of its body, in a folder that holds only a copy of the built dist/, opened
 //      from the server and from disk, shows the words the page of tea.emd shows, numbers included; its head links the
-//      stylesheet once, the engine comes from that dist/, and no hidden tag is drawn before it has its compartment.
+//      stylesheet once, the engine comes from that dist/, and no hidden tag is drawn before it has its compartment;
+//   j. a tag written with its whole name looks as the element does (packages/ehtml/SPEC.md, `html_name_whole`): an
+//      <emd-p> has the box of a <p> in the same place, in a section and in a quote, last or not, before the library
+//      runs, after it, and in the built file with JavaScript off.
 //
 // The root's name, and every other, comes from the vocabulary. The test asks the one rule (browserToUse, #874) and
 // skips with one line on a computer with no browser.
@@ -54,9 +57,8 @@ const DEFAULT_CSS = join(HERE, '..', '..', 'enscribe', 'src', 'interpreter', 'as
 const KATEX_DIST = dirname(createRequire(join(HERE, '..', '..', 'enscribe', 'package.json')).resolve('katex/dist/katex.min.css'));
 
 
-/** tea.html, or another example, with the engine and the library loaded after its document. */
-function withLibrary(name) {
-  const page = readFileSync(join(EHTML, name), 'utf8');
+/** tea.html, or another example (or a page's own text), with the engine and the library loaded after its document. */
+function withLibrary(name, page = readFileSync(join(EHTML, name), 'utf8')) {
   const load = [
     '<script>window.warned = []; const warn = console.warn; console.warn = (...args) => { window.warned.push(args); warn(...args); };</script>',
     '<script src="enscribe.browser.global.js"></script>',
@@ -404,6 +406,44 @@ export async function run_tests() {
       const early = frames.filter((f) => f.drawn.length);
       assert.deepEqual(early.map((f) => f.drawn.join(' ')), [], `${how}: no hidden tag is drawn before it has its compartment`);
       console.log(`PASS: two lines load the library ${how}, from the page's own dist/: tea.html shows the ${wordsTwo.split(' ').length} words of the page of tea.emd, the head links the stylesheet once, and of ${before.length} frames before the library read the page, none draws a hidden tag`);
+    }
+    // j. A tag written with its whole name looks as the element does: the same box in the same place.
+    const [articleName, sectionName, titleName, noteName] = ['article', 'section', 'title', 'note'].map((key) => VOCABULARY[key].html_name);
+    const pairs = Object.entries(VOCABULARY).filter(([key, e]) => e._sourceFile === `${key}.md` && e.html_name_whole);
+    assert.ok(pairs.length > 0, 'the vocabulary has an element with a name that keeps its content whole');
+    for (const [key, entry] of pairs) {
+      const [own, whole] = [entry.html_name, entry.html_name_whole];
+      // The element's note holds one paragraph, as the element can hold it; the whole name's holds two, which it is for.
+      const words = (name) => `<${name} class="probe">We waited.<${noteName}>${name === whole ? '<p>Ten minutes is enough.</p><p>Less for green tea.</p>' : 'Ten minutes is enough.'}</${noteName}> Then we poured.</${name}>`;
+      // Each place twice: once with the element, once with its whole name; only the probe's name differs.
+      const places = (name) => [
+        `<${sectionName} id="sec:a-${name}"><${titleName}>Between</${titleName}><p>Before.</p>${words(name)}<p>After.</p></${sectionName}>`,
+        `<${sectionName} id="sec:b-${name}"><${titleName}>Last</${titleName}><p>Before.</p>${words(name)}</${sectionName}>`,
+        `<blockquote><p>Before.</p>${words(name)}<p>After.</p></blockquote>`,
+        `<blockquote><p>Before.</p>${words(name)}</blockquote>`,
+      ];
+      const page = `<!DOCTYPE html>\n<html lang="en">\n<head><meta charset="utf-8"><title>Boxes</title><link rel="stylesheet" href="default.css"></head>\n<body>\n<${articleName}>\n${[...places(own), ...places(whole)].join('\n')}\n</${articleName}>\n</body>\n</html>\n`;
+      writeFileSync(join(dir, 'boxes.html'), page);
+      writeFileSync(join(dir, 'boxes-library.html'), withLibrary(null, page));
+      const builtBoxes = cli(['build', join(dir, 'boxes.html'), '-o', join(dir, 'boxes.built.html'), '--quiet'], { stdout: { write() {} }, stderr: { write() {} } });
+      assert.equal(builtBoxes, 0, `enscribe build of the page of boxes (${key})`);
+      const boxes = () => [...document.querySelectorAll('.probe')].map((el) => {
+        const s = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return { display: s.display, marginTop: s.marginTop, marginBottom: s.marginBottom, fontSize: s.fontSize, lineHeight: s.lineHeight, x: Math.round(r.x), width: Math.round(r.width) };
+      });
+      for (const [state, url, script] of [['before the library runs', 'boxes.html', true], ['after the library', 'boxes-library.html', true], ['in the built file, with JavaScript off', 'boxes.built.html', false]]) {
+        const shown = await browser.page(false, { script });
+        await shown.goto(`${base}/${url}`);
+        if (url === 'boxes-library.html') await shown.eval(() => window.emd.whenRead());
+        const all = await shown.eval(boxes);
+        assert.equal(all.length, 8, `${state}: the page holds the eight probes`);
+        const [asElement, asWhole] = [all.slice(0, 4), all.slice(4)];
+        ['in a section, between paragraphs', 'in a section, last', 'in a quote, between paragraphs', 'in a quote, last'].forEach((where, i) => {
+          assert.deepEqual(asWhole[i], asElement[i], `${state}, ${where}: <${whole}> has the box of a <${own}>`);
+        });
+      }
+      console.log(`PASS: <${whole}> has the box of a <${own}> in the same place, in a section and in a quote, last or not, before the library runs, after it, and in the built file with JavaScript off`);
     }
   } finally {
     await browser?.close();

@@ -2419,6 +2419,65 @@ stay as typed, as Quarto shows them.
   imported, and the run says so. The list holds bookdown's formats that number their
   sections, every one but its fragments, notebooks, vignettes, slides and `tufte_html2`
   (bookdown 0.48.1's source); R Markdown's own formats number none (rmarkdown 2.31).
+- **bookdown's own forms** (#700; ruled 2026-12-23, replies 66 and 69, the proposal's
+  `bookdown-forms`). bookdown reads four forms of an `.Rmd` that Quarto shows as typed
+  ("Markdown extensions by bookdown", "Tables":
+  <https://pkg.yihui.org/bookdown/markdown-extensions-by-bookdown.html>,
+  <https://pkg.yihui.org/bookdown/tables.html>). The reader reads them as bookdown does, for
+  an `.Rmd` only (a `.qmd` keeps each as typed, as Quarto does), each at the step bookdown
+  reads it at: a theorem chunk before Pandoc reads the text, as knitr writes it; the rest
+  on Pandoc's tree, as bookdown reads them on what Pandoc made, so that a table laid out
+  by its columns, a code span and a code block stay as Pandoc read them. Every line keeps
+  its place.
+  1. **A theorem written as a chunk**, ` ```{theorem, cool, name="Decay"} `, the form
+     bookdown "still works, but we do not recommend": before Pandoc reads the text, its
+     header becomes a block of the kind, ` ::: {.theorem #cool name="Decay"} `, at the
+     chunk's own indentation, and its closing fence the block's, as bookdown's
+     `fence_theorems()` writes it; its lines are then Markdown. The kinds are bookdown's:
+     theorem, lemma, corollary, proposition, conjecture, definition, example, exercise,
+     hypothesis, and proof, remark and solution.
+  2. **A theorem's block, by its class** (`::: {.theorem #pyth name="Pythagoras"}`): its id
+     is the label bookdown refers to it by, its kind's prefix and its own label
+     (`thm:pyth`; `prp:` for a proposition, `exm:` for an example, as bookdown's table of
+     kinds gives them); an id already in Quarto's form (`#thm-pyth`) is left for the
+     Quarto table's rows. A reference `\@ref(thm:pyth)` then reaches it, and both are
+     renamed by the element they name (`labels`), so `prp:x` comes back `prop:x`. The R
+     Markdown table's rows read the block by its class, as the LaTeX table reads an
+     environment's: theorem, lemma, corollary, proposition, definition and example make
+     the statement, its `name=` the name, and a case of each says what else the block
+     carries that is not kept, as the Quarto table's statements do; conjecture, exercise
+     and hypothesis, which Enscribe has no element for, keep their text, headed by their
+     word, and the line for a statement of a kind with no element says it (#655). proof,
+     remark and solution are read by the Quarto table's rows, by their class, and bookdown
+     numbers none of them; solution, which Enscribe has no element for either, keeps its
+     text headed by its word and is said in the same way. bookdown numbers theorems by
+     chapter or section; the page numbers them in Enscribe's one series (#528). Whether
+     bookdown numbers a theorem with no label was not measured (bookdown cannot be run
+     here); the import numbers what is labelled.
+  3. **A table's label in its caption,** `Table: (\#tab:rates) Rates of cooling.`: the label
+     at the start of the caption is the table's id and leaves the caption, unless the table
+     has an id already. A caption that held only the label is none.
+  4. **A text reference:** a paragraph of one line, `(ref:cupcap) A cup that holds *hot*
+     coffee.`, defines one, and is not kept. `(ref:cupcap)` anywhere else in the words of
+     the document, its metadata, a table's cells and a caption included, is that text,
+     its markup kept; in a chunk's caption, in its header or its `#|` lines, it is that
+     text as Markdown, which the caption is read as. A code span's and a code block's
+     text, and a chunk's code, stay as they are. A text reference that no paragraph
+     defines stays as typed.
+  5. **The appendix:** after a first-level heading whose title starts `(APPENDIX)`, "all
+     chapters after this header are appendices". The heading is read as LaTeX's
+     `\appendix`, which an `.Rmd` may hold and the LaTeX table reads ("LaTeX written in
+     Markdown"): it shows nothing, and each first-level heading after it is an appendix.
+     That the heading's words are not shown follows `\appendix`, not bookdown: the page
+     read, "Markdown extensions by bookdown"
+     (<https://pkg.yihui.org/bookdown/markdown-extensions-by-bookdown.html>), says what
+     the heading starts, and not whether bookdown's HTML shows its words. bookdown could
+     not be run here to see; whoever can run it settles the question by building a book
+     with such a heading.
+
+  Not read: an aligned display with a label on each row (#700, which needs a ruling on
+  the tie rule); a book's `# (PART) …`; and the forms in a file `--from rmarkdown` reads
+  whose name does not end in `.Rmd`, since the reader knows an `.Rmd` by its name.
 
 ### The LaTeX table
 

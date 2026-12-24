@@ -128,6 +128,27 @@ shorthand name, every kind but `glossary` and `other` to having its HTML name, a
 the engine's `test/html-names.test.js` holds a name with no hyphen to being HTML's own element, which a
 browser's parser keeps whole, and an `emd-` name to being a custom element name.
 
+### A name that keeps a tag's content whole (the `html_name_whole` field)
+
+A browser's parser ends some of HTML's elements before their closing tag, when certain content stands inside them,
+even inside another tag. Enscribe's reader would keep that content where the author wrote it. An element written
+with HTML's own name declares `html_name_whole` when the parser ends it early for content the element may hold in
+Enscribe: an `emd-` name that keeps the content whole, written only for that content. `p` declares `emd-p`, for a
+paragraph whose note holds a block: a `<p>` ends where the note's first paragraph or list starts
+(`notes/specs/ehtml-spelling.md`, "A paragraph that holds a block").
+
+A tag written with this name is the HTML element under another name. Enscribe reads it as the element, adds nothing
+to it, gives it no compartment, and its stylesheet styles it as the element. In the strict mode, the name is flagged
+where HTML's own name would keep the content whole, so each tag has one spelling.
+
+Today `p` is the only element that declares it. One function asks the parser whether an element keeps some content
+whole (`packages/enscribe/src/elements/keeps-whole.js`); the reader asks it too. The engine's
+`test/html-name-whole.test.js` holds the field from the parser itself. For each element written with HTML's own name that holds content, it writes the element holding a note
+that holds paragraphs, a list, a quote or a table, reads it with an HTML parser, and holds that the parser ends the
+element early exactly where the element declares `html_name_whole`. Of these elements, only `<p>` is ended
+early. `<a>` is ended early by a link inside the note, which HTML forbids inside a link in any case, so `a` declares
+none.
+
 ### The HTML tags an element stands for (the `html_counterparts` field)
 
 An author who knows HTML types `<img>`, `<h1>` or `<ul>`, which Enscribe does not read. Where Enscribe has its own
