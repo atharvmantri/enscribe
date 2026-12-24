@@ -64,7 +64,8 @@ enscribe_attributes:
         browser's renderAsync. A render that fetches nothing (`enscribe
         import` and `import-jats`, and the engine's own `render()`) flags it:
         "a web address, which this run does not fetch (every enscribe command
-        but import and import-jats fetches it, and so does a live page)".
+        but import and import-jats fetches it, and so do a live page and the
+        engine's renderAsync)".
 content:
   becomes: 'parsed entries (registered in citation system)'
   notes: |
