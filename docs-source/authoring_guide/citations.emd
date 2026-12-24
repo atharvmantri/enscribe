@@ -176,7 +176,7 @@ Prior work <cite @pike2018> said the same.
 
 Put the library in the document's <`<data>`> tag instead.
 
-If Enscribe cannot find a library file, it shows a warning with the file's name. If a library file
+If a library file is not found, Enscribe shows a warning with the file's name. If a library file
 contains a work that Enscribe cannot read, the warning also gives the line number. You can still
 cite the other works in the file.
 

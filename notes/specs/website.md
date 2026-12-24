@@ -304,7 +304,9 @@ Every page **always renders**; no website-specific condition halts the build. In
   a build warning, not a failure;
 - a nav `<item src>` that **does not resolve** to a page body ships a visible **failed-page view at
   its own address**, with a warning (#405) — the nav link lands on a real, explicable page, never a
-  dead link or a silent skip;
+  dead link or a silent skip. The view and the warning give the reason in the one wording for a file
+  that is not there, on the built site and the live one alike: `could not load "absent.emd": file not
+  found` (`principles.md`, #919);
 - a **slug collision** uniquifies-or-warns (above), never a build error;
 - a **broken cross-page reference** renders the unresolved-reference marker inline (its target page was
   never produced), never a crash;

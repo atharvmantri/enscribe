@@ -121,8 +121,16 @@ The rules that follow from it:
   as `permission denied`. Each message keeps its own sentence around the reason: `could not load
   library source "teas.bib": file not found`, `Table: could not load cups.csv: file not found.`,
   `could not load <chapter src=leaves.emd>: file not found`, `tea.emd names pot.png: file not found;
-  the page shows it missing`. The import, the export and the Quarto reader say it in the same words.
-  A message that names the command's own input says `input file not found`.
+  the page shows it missing`. The import, the export and the Quarto reader say it in the same words,
+  and so does a website's page that is not there, on the built site and on the live one
+  (`could not load "absent.emd": file not found`). A folder that is not there is `folder not found`
+  in the same way: `cannot write drafts/paper.html: folder not found`, for every file the command
+  writes, an export's included (#930). A reason never repeats the name its sentence already holds.
+- **Where "not found" keeps its own sentence.** A few messages said "not found" before #919, and keep
+  their sentences: the command's own input (`input file not found: paper.emd`), a website's picture or
+  icon that is not under its folder (`… not found under …`), and LaTeX's line for a file the document
+  reads in. A file of Enscribe's own that is not there (the engine's bundle before it is built, a
+  diagram's library on the web) is said in that message's own words: it is no file of the author's.
 
 **Where the shared machinery lives** (so a new failure joins the family instead of inventing its own):
 
