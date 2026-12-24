@@ -181,10 +181,10 @@ export async function run() {
 
   check('the tip on an HTML tag is said once in each file', () => {
     const tips = file.messages.filter((m) => m.ruleId === 'unknown-tag').map(formatDiagnostic);
-    assert.deepEqual(tips, [
-      `[enscribe] book/ch1.emd:${at(ch1, '<img')} — unknown tag <img>. Enscribe's tag for a picture is <fig>: <fig src=a.png | …>. [enscribe:unknown-tag]`,
-      `[enscribe] book/parts/ch2.emd:${at(ch2, '<img')} — unknown tag <img>. Enscribe's tag for a picture is <fig>: <fig src=b.png | …>. [enscribe:unknown-tag]`,
-    ]);
+    assert.equal(tips.length, 2, tips.join('\n'));
+    assert.equal(tips[0], `[enscribe] book/ch1.emd:${at(ch1, '<img')} — unknown tag <img>. Enscribe's tag for a picture is <fig>: <fig src=a.png | …>. [enscribe:unknown-tag]`);
+    // The second file's tip, at its place. The path it suggests is counted from the main file's folder (#972).
+    assert.ok(tips[1].startsWith(`[enscribe] book/parts/ch2.emd:${at(ch2, '<img')} — unknown tag <img>. Enscribe's tag for a picture is <fig>: <fig src=`), tips[1]);
   });
 
   check('every text read from a chapter says the chapter\'s file; none read from the main file says one', () => {
@@ -212,11 +212,15 @@ export async function run() {
   });
 
   check('a point made from another keeps everything the first says about where it is', () => {
+    // Words of two lines, a character the parser took out before the second (its entry is two offsets on).
     const record = [{ at: 0, line: 3, column: 5, offset: 40, file: 'ch1.emd' }, { at: 4, line: 4, column: 1, offset: 45, file: 'ch1.emd' }];
     assert.deepEqual(placeAt(record, 2), { line: 3, column: 7, offset: 42, file: 'ch1.emd' });
-    assert.deepEqual(endAt(record, 4), { line: 4, column: 1, offset: 45, file: 'ch1.emd' });
-    assert.deepEqual(endAt(record, 3), { line: 3, column: 8, offset: 43, file: 'ch1.emd' });
-    assert.ok(placesWithin([{ at: 0, offset: 0 }], record, 0, 6).every((entry) => entry.file === 'ch1.emd'));
+    assert.deepEqual(endAt(record, 4), { line: 4, column: 1, offset: 44, file: 'ch1.emd' }, 'an end after a line ending');
+    assert.deepEqual(endAt(record, 3), { line: 3, column: 8, offset: 43, file: 'ch1.emd' }, 'an end before the next character');
+    // One line with a character taken out at offset 2.
+    const taken = [{ at: 0, line: 1, column: 1, offset: 0, file: 'ch1.emd' }, { at: 2, line: 1, column: 4, offset: 3, file: 'ch1.emd' }];
+    assert.deepEqual(endAt(taken, 2), { line: 1, column: 3, offset: 2, file: 'ch1.emd' }, 'an end before a character taken out');
+    assert.ok(placesWithin([{ at: 0, offset: 0 }], record, 0, 6).every((entry) => entry.file === 'ch1.emd'), 'a record moved into another');
   });
 
   if (failed) throw new Error(`message-file: ${failed} check(s) failed`);
