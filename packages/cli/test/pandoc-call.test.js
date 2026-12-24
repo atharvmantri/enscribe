@@ -221,7 +221,16 @@ export function run_tests() {
   check('a bad limit is refused with one line', false, () => {
     const time = invoke(['import', join(INPUTS, 'unreadable.tex'), '--pandoc-time', '2x']);
     assert.equal(time.code, 1);
-    assert.deepEqual(time.lines, ['enscribe: --pandoc-time takes a whole number of seconds (got 2x)']);
+    assert.deepEqual(time.lines, ['enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got 2x)']);
+    // #932: the flag is read with the call's own check, so a value it takes is one the call takes. A day
+    // and one second is too long; 17 digits Node would hold as another number; 21 and 22 digits it
+    // writes back as 1e+21, which the call refused as a fault inside Enscribe.
+    for (const v of ['86401', '9007199254740993', '999999999999999999999', '1000000000000000000000']) {
+      const big = invoke(['import', join(INPUTS, 'unreadable.tex'), '--pandoc-time', v]);
+      assert.equal(big.code, 1, `--pandoc-time ${v}: the command stops`);
+      assert.deepEqual(big.lines, [`enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got ${v})`],
+        `--pandoc-time ${v}: one line, and no fault`);
+    }
     const memory = invoke(['import', join(INPUTS, 'unreadable.tex'), '--pandoc-memory', '4GB']);
     assert.equal(memory.code, 1);
     assert.deepEqual(memory.lines, ['enscribe: --pandoc-memory takes a size such as 512m or 4g (got 4GB)']);
