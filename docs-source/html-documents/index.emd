@@ -54,7 +54,7 @@ This file is a short article. Every tag that starts with <`emd-`> is one of Ensc
 </html>
 ```>
 
-The document stands inside one root tag, <`emd-article`>. A book stands inside <`emd-book`>. Enscribe reads only what stands inside the root.
+The document stands inside one root tag, <`emd-article`>. A book stands inside <`emd-book`>. Enscribe reads only what stands inside the root; a page with no root tag is read whole, as an article (see "Plain HTML, loose and strict").
 
 <# Seeing it in a browser #>
 

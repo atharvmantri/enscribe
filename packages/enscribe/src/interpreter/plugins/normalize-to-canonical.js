@@ -185,6 +185,20 @@ export function canonicalTagname(tagname) {
   return shorthandRegistry.map.get(tagname)?.tagname ?? tagname;
 }
 
+/**
+ * Whether a shorthand name expands in a document of this kind (`ctx.isBook`): a book part's kind expands only in a
+ * book, except `appendix` (#100). The reader of a document written in HTML asks the same of a book part's short HTML
+ * name (`<emd-chapter>`), so the two forms agree (ehtml-spelling.md, "A document").
+ *
+ * @param {string} shorthand - a shorthand name, such as `chapter`
+ * @param {{ isBook: boolean }} ctx
+ * @returns {boolean}
+ */
+export function shorthandExpandsIn(shorthand, ctx) {
+  const entry = shorthandRegistry.map.get(shorthand);
+  return Boolean(entry) && (!entry.condition || entry.condition(ctx));
+}
+
 shorthandRegistry.register('appendix', {
   tagname: 'book-part',
   kwargs: { type: 'appendix' },

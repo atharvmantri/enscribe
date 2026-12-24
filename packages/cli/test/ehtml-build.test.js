@@ -95,4 +95,17 @@ export function run_tests() {
   assert.match(kettle, new RegExp(`<${code} language="js"><template shadowrootmode="open"[^>]*>[\\s\\S]*?class="language-js"`), 'the code block\'s compartment is written into it');
   assert.ok(kettle.includes('<h1>Kettle</h1>') && kettle.includes('<p>Set the timer:</p>'), 'the page\'s own HTML stays as written');
   console.log('PASS: a page of plain HTML with one Enscribe tag and no root tag builds, with no message, to its built file: the tag\'s compartment written in, the page\'s own HTML as written');
+  // The same page with a note: the list of notes is added at the end of the <body>, and the note's links reach.
+  const noteName = VOCABULARY.note.html_name;
+  const endnotes = VOCABULARY.endnotes.html_name;
+  writeFileSync(join(plainDir, 'notes.html'), ['<!doctype html>', '<html><head><meta charset="utf-8"><title>Kettle</title></head><body>',
+    '<h1>Kettle</h1>', `<p>Set the timer.<${noteName}>Three minutes for green tea.</${noteName}> Then pour.</p>`, '</body></html>', ''].join('\n'));
+  const noted = invoke(['build', join(plainDir, 'notes.html'), '-o', join(plainDir, 'notes.built.html')]);
+  assert.equal(noted.code, 0, noted.err);
+  const notesFile = readFileSync(join(plainDir, 'notes.built.html'), 'utf8');
+  assert.match(notesFile, new RegExp(`<${endnotes} data-emd-added="">[\\s\\S]*id="note-1"[\\s\\S]*</${endnotes}></body>`), 'the list of notes is added at the end of the <body>');
+  for (const id of ['note-1', 'noteref-1']) {
+    assert.ok(notesFile.replace(/<template[\s\S]*?<\/template>/g, '').includes(`id="${id}"`), `#${id} stands outside every compartment, where its link reaches`);
+  }
+  console.log('PASS: on such a page with a note, the list of notes is added at the end of the <body>, and the note\'s two links reach');
 }

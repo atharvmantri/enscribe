@@ -33,15 +33,20 @@ Enscribe has done its work. `DESIGN.md` and some older specs still use "eHTML" f
 </emd-article>
 ```
 
-The document sits inside one root tag. `<emd-article>` holds an article and `<emd-book>` a book; the
-root's name says what `type=` on `<meta>` says in the shorthand. HTML outside the root is the page's
-own, and Enscribe does not read it.
+The document sits inside one root tag, or, on a page with no root tag, in the page's `<body>` (below).
+`<emd-article>` holds an article and `<emd-book>` a book; the root's name says what `type=` on `<meta>` says in
+the shorthand. HTML outside the root is the page's own, and Enscribe does not read it.
 
 **A page with no root tag** is one loose article, whose root is the page's `<body>`. Ariel ruled on 22 December
 that a page of ordinary HTML with some Enscribe tags in it is a document Enscribe reads: Enscribe reads each of its
 Enscribe tags, and keeps the rest of the page as written, as in any loose document (see "Strict and loose"). Such a
-page has no root to carry the strict flag, so it is always loose. A book part on it is said, since a book part
-stands only in a book.
+page has no root to carry the strict flag, so it is always loose. Its `<body>` is HTML's own element, so it has no
+compartment, but the lists Enscribe adds to a document's root (the list of notes, the list of references) are added
+to the `<body>`, as marked children, at its end. A page with no `<body>` either, a frameset, is read whole.
+
+A book part's short name, such as `<emd-chapter>`, stands only where the shorthand's name expands: in a book, for
+every kind but an appendix, which an article may hold too (#100). Anywhere else Enscribe says so and keeps the tag as
+written, its words shown, as the shorthand shows `<chapter>` in an article.
 
 ## Names
 
@@ -494,8 +499,7 @@ document, and every step after the reading is the same for both forms.
   them after the tag's name.
 - **The root** gives the document's class: `<emd-article>` becomes `type=article` on the document's
   `<meta>`, and `<emd-book>` becomes `type=book`. Only these two are roots. A page holding neither is read as an
-  article whose root is its `<body>` (see "A document"); a book part or a chapter on such a page is said, since it
-  stands only in a book.
+  article whose root is its `<body>` (see "A document"), where a chapter is said and kept as written.
 - **A section or a book part** becomes its title, from its `<emd-title>`, with its body after it, as the
   shorthand writes `<section #sec:method | Method>` before the section's paragraphs. Enscribe's tree ends a
   section only where the next one starts, so two things an author can write in HTML have no place there, and

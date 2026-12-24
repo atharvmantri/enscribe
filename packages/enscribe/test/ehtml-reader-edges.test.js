@@ -81,4 +81,16 @@ export function run() {
     assert.ok(JSON.stringify(tree).includes('"tagName":"h1"'), 'its own HTML is kept as written');
     console.log('PASS: a plain page with one Enscribe tag and no root tag is read with no message: its tag read, its own HTML kept');
   }
+  {
+    // A book part's short name stands where the shorthand's expands: an appendix in an article, a chapter only in a book.
+    const [article, title] = ['article', 'title'].map((key) => VOCABULARY[key].html_name);
+    const kind = (k) => VOCABULARY['book-part'].shorthand_expansions.find((e) => e.shorthand === k).html_name;
+    const said = (body) => { const file = new VFile({ path: 'parts.html', value: body }); readHtmlDocument(body, { file }); return file.messages.map((m) => m.reason); };
+    assert.deepEqual(said(`<${article}><${kind('appendix')}><${title}>Methods</${title}><p>Words.</p></${kind('appendix')}></${article}>`), [], 'an appendix in an article says nothing');
+    const chapter = said(`<${article}><${kind('chapter')}><${title}>Origins</${title}><p>Words.</p></${kind('chapter')}></${article}>`);
+    assert.deepEqual(chapter, [`<${kind('chapter')}> stands only in a book: its words are shown as they stand.`], `a chapter in an article is said: ${JSON.stringify(chapter)}`);
+    // The strict flag on a <body> is no root's: the page stays loose, and plain HTML in it is not said.
+    assert.deepEqual(said(`<!doctype html><html><head><title>t</title></head><body strict><div class="box">Words.</div></body></html>`), [], 'a page whose root is its <body> is loose, whatever its attributes');
+    console.log('PASS: an appendix in an article says nothing, a chapter in an article is said and kept, and a page whose root is its <body> stays loose');
+  }
 }

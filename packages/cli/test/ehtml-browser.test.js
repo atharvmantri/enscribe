@@ -362,16 +362,18 @@ export async function run_tests() {
     // k. A page of plain HTML with one Enscribe tag and no root tag.
     const codeName = VOCABULARY['code-block'].html_name;
     writeFileSync(join(dir, 'kettle.html'), withLibrary(null, ['<!doctype html>', '<html><head><meta charset="utf-8"><title>Kettle</title><link rel="stylesheet" href="default.css"></head><body>',
-      '<h1>Kettle</h1>', '<p>Set the timer:</p>', `<${codeName} language="js">const minutes = 3;</${codeName}>`, '</body></html>', ''].join('\n')));
+      '<h1>Kettle</h1>', `<p>Set the timer.<${VOCABULARY.note.html_name}>Three minutes for green tea.</${VOCABULARY.note.html_name}></p>`, `<${codeName} language="js">const minutes = 3;</${codeName}>`, '</body></html>', ''].join('\n')));
     const kettle = await browser.page(false);
     await kettle.goto(`${base}/kettle.html`);
     await kettle.eval(() => window.emd.whenRead());
-    const drawn = await kettle.eval((name) => {
+    const plainShown = await kettle.eval((name, endnotes) => {
       const el = document.querySelector(name);
-      return { code: el?.shadowRoot?.querySelector('code')?.className ?? null, heading: document.querySelector('body > h1')?.textContent, warned: window.warned.length };
-    }, codeName);
-    assert.deepEqual(drawn, { code: 'language-js', heading: 'Kettle', warned: 0 }, `a plain page's Enscribe tag gets its compartment, its own HTML stays, nothing is said: ${JSON.stringify(drawn)}`);
-    console.log('PASS: on a page of plain HTML with no root tag, the library gives its Enscribe tag a compartment and keeps the page\'s own HTML');
+      return { code: el?.shadowRoot?.querySelector('code')?.className ?? null, heading: document.querySelector('body > h1')?.textContent,
+        notesAtEnd: document.body.lastElementChild?.localName === endnotes,
+        backReaches: Boolean(document.getElementById('noteref-1')), warned: window.warned.length };
+    }, codeName, VOCABULARY.endnotes.html_name);
+    assert.deepEqual(plainShown, { code: 'language-js', heading: 'Kettle', notesAtEnd: true, backReaches: true, warned: 0 }, `a plain page's Enscribe tags get their compartments and its list of notes, its own HTML stays, nothing is said: ${JSON.stringify(plainShown)}`);
+    console.log('PASS: on a page of plain HTML with no root tag, the library gives its Enscribe tags their compartments and its list of notes, and keeps the page\'s own HTML');
 
     // h. A change after the takeover shows.
     const section = VOCABULARY.section.html_name;
