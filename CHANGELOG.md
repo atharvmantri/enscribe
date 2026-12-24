@@ -352,6 +352,9 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- A `^{…}` or `_{…}` inside a tag that stands in a tag written with a bar, or in a heading sign's title, is read
+  with the words around it: `<note | see <i>H_{2}O</i>>` shows H₂O in italics. Before, the italic was lost and `</i>`
+  showed as text.
 
 ## 0.5.1 — 2026-12-15
 
