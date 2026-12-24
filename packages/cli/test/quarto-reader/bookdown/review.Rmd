@@ -1,0 +1,38 @@
+---
+title: "Notes on (ref:short)"
+---
+
+(ref:short) cooling  
+
+(ref:cap) A cup that holds "hot" coffee.
+
+| Thing | Words |
+|-------|-------|
+| cup   | (ref:short) |
+
++------+-------------+
+| Grid | Cell        |
++======+=============+
+| a    | (ref:short) |
++------+-------------+
+
+Write `(ref:short)` as typed.
+
+```{r chart}
+#| fig.cap: "(ref:cap)"
+plot(1)
+```
+
+- A list item.
+
+  ```{lemma, inlist}
+  Inside the list.
+  ```
+
+::: {.theorem #thm-quarto name="Quarto's form"}
+Kept for the Quarto rows.
+:::
+
+::: {.theorem #margin .column-margin}
+In the margin.
+:::
