@@ -1525,25 +1525,27 @@ importer's; tries four sources in order):
 - All keys missing → one `__cite-error` with `kwargs.keys`.
 - Mixed → `[__cite-marker, __cite-error]` (both visible in output).
 
-**The citations are formatted together, in the document's order (#763).** The walk makes each citation's
-marker and records its citation, as citeproc takes one (a cluster: one item per key, `{id, locator, label, prefix,
-suffix}`); the narrative form records two, its author part (`author-only`) and its year part (`suppress-author`,
-#418). The suffix is passed as the reader returned it, with its own leading comma or space; nothing is added to it
-here. Once the walk is done, citation-js's own engine formats every recorded citation at once
-(`plugins.config.get('@csl').engine(data, style, 'en-US', 'html')`, from `lib/citation-js.js`: the engine its
-`citation` output uses, over the same data, which that output, as Enscribe calls it, does not downgrade; one
-`rebuildProcessorState`), and each marker takes its
-words. So a numbered style numbers each work by the place where it is first cited, as the list of references
-orders it, and Enscribe keeps no counter beside citeproc's. A book whose chapters have lists of their own
-(`bibliography.js`, split_bib) formats each such chapter's citations apart, so its numbering starts again with the
-chapter's list. Why the engine once, not the `citation` output's `citationsPre`: called once for each citation, that
-formats every earlier citation again; measured, 200 citations took 9.3 s that way and 1.1 s at once, with the same
-words (2026-12-23, citation-js 0.7.22; 0.9.0 keeps both the engine and the option).
+**The citations are recorded in citing order (#763).** The citing order is the order in which the citations stand
+in the text. A citation in a note counts where the note is marked. A box's citations count where the box stands, in
+the order they stand in the box. Each run's walk makes its citations' markers before its notes move (this step, 10,
+runs before note placement, 11), so the walk's order is the citing order.
 
-**Citation order tracking:** First-cited order is recorded in `citations.order`
-as keys are resolved, in the document's order: a box's citations count where the box stands, for the document
-resolves them there (`minipage.md`, "Citations"); a box's own run resolves none. This list drives bibliography
-assembly.
+- **What the walk records.** Each citation as citeproc takes one (a cluster: one item per key, `{id, locator, label,
+  prefix, suffix}`); the narrative form records two, its author part (`author-only`) and its year part
+  (`suppress-author`, #418). The suffix is passed as the reader returned it, with its own leading comma or space;
+  nothing is added to it here. Each record keeps its marker and the keys the library holds. The run's record, in
+  citing order, stands on its file (`enscribeCiting`).
+- **A box's citations.** The box's own run makes their markers and records them in its walk, before the box's notes
+  move, and formats none. The deferred phase hands the box's record up with its resolved body
+  (`node.minipageCitations`). The document's walk meets the box where it stands (it walks `cite` and `minipage`
+  nodes in one pass) and takes the box's record there. A box in a box hands its record to the outer box's run in the
+  same way. Like the box's other messages, a box's message about a citation stays with the box (`minipage.md`,
+  "Citations").
+- **The document's order.** When the walk is done, the step writes the document's first-cited `order` from the
+  record. A box's own run writes none.
+- **The words come later.** A marker's words are written by the bibliography step (§3.12, "The citations' words"),
+  from the same record. That step runs after the notes move, so it knows which list holds each citation, and it makes
+  each list and its citations' words from one group of the record.
 
 **CSL-driven ordering.** Multi-key citations are sorted by the CSL processor
 (usually alphabetically for author-date styles), not in the authored key
@@ -1610,16 +1612,42 @@ falls back to `notes` (neutral).
 **Purpose:** Render the bibliography HTML and inject it into the back-matter
 region — `<article-back>` for an article, `<book-back>` for a book.
 
-**When it runs:** After `enscribeCiteResolution` (`citations.order` is populated).
+**When it runs:** After `enscribeCiteResolution` (`citations.order` and the record of citations are written) and after
+`enscribeNotePlacement` (the notes stand where the page shows them).
 
 **What a list holds:** the works cited where it stands, one rule for every list: the
 document's list holds the keys of `citations.order`, a chapter's list the keys its
 chapter cites, in a table's cell and a box too (a note the page collects at the book's end
-is cited there, not in the chapter). A list whose author asks for every work (`<bibliography type=full>`)
+is cited there, not in the chapter), in citing order, from its group of the record ("The citations' words"). A list whose author asks for every work (`<bibliography type=full>`)
 holds the cited ones, then the rest of the registry, and carries
 `data-bibliography-type="full"` on the page. `type=cited-only` is the default; any
 other value (`hybrid`, which is planned) lists the cited works, with a message. A marker
 the page does not fill (one inside a box) still says what the list the page adds holds.
+
+**The citations' words (#763).** This step formats the citations of the run's record (`enscribeCiting`, written by
+enscribeCiteResolution in citing order) and makes the lists from the same record, so a citation's number and its
+work's place in a list cannot disagree.
+
+- **The groups.** A chapter that keeps a list of its own (split_bib) is a group: the records whose markers stand in
+  the chapter now, after the notes have moved, in citing order. Its numbering starts again with that chapter's list,
+  its citations take their words from it, and its list holds the group's works in that order. A note the page
+  collects at the book's end leaves the chapter, so its citation is in no chapter's group. The document's list holds
+  every work the document cites, in `order`, so the document's group is every record, and a citation in no chapter's
+  group takes its words from it. A list never walks the tree for its order.
+- **Formatting.** Citation-js's own engine formats a group: `plugins.config.get('@csl').engine(data, style, 'en-US',
+  'html')`, from `lib/citation-js.js`, the engine its `citation` output uses, over the data `Cite#format` gives every
+  output, `plugins.input.util.clean(cite.data)`. One `rebuildProcessorState` formats a group, and each marker takes
+  its words (the narrative form's two, joined by a space). So a numbered style numbers each work where it is first
+  cited, an author-date style tells two works of one author and year apart (2020a, 2020b) as the list does, and
+  Enscribe keeps no counter beside citeproc's.
+- **A format error.** If citeproc throws for a group, each citation of the group shows `??cite-error: …??`, and one
+  message (`cite:format-error`) names the group's first citation. The step does not format each citation alone
+  again: with the data cleaned as above, no citation is known that fails in a group and not in the list, and such a
+  citation stops the list too.
+- **Why the engine once,** not the `citation` output's `citationsPre`: called once for each citation, that formats
+  every earlier citation again. Measured, 200 citations took 9.3 s that way and 1.1 s at once, with the same words
+  (2026-12-23, citation-js 0.7.22; 0.9.0 keeps both the engine and the option).
+- **A box's run** formats nothing: its citations are in the document's record, and the document's run formats them.
 
 **Empty case:** a list that holds no work. Where the author placed the
 `<bibliography>` tag, a visible placeholder stands under its heading, with a message.
