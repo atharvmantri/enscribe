@@ -200,7 +200,8 @@ and the date. The commit log is the record of every change.
 
 ### Changed
 - A list of references written between two sections (`<bibliography />`) stands there, as a section of its own at their
-  level. Before, it was moved after the last section. A list written after the last section stays at the end.
+  level. Before, it was moved after the last section. A list written after the last section stays at the end. An import of
+  a Pandoc Markdown, Quarto, R Markdown or LaTeX file says the list is moved only when it stands after an appendix.
 - A reference to a glossary entry with an id (`<xref @term:otter>`) is a link into the entry, showing its term ("Otter"). Before,
   the page showed an error mark and the run said the target was not found.
 - A display equation stays in its paragraph, as in LaTeX, in every spelling (`<$$ … $$>`, `<display-math>`, `<math>`,
