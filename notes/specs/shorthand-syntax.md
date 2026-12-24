@@ -1081,7 +1081,7 @@ Two short-form constructs sit alongside the tag shorthand, both for the common c
 
 **Escapes.** `\^` and `\_` produce literal `^` and `_` (suppressing the shortcut even before a `{`); `\{` and `\}` produce literal braces. The four characters are in the enscribe-significant escape class, and each escape is read once, by the parse that reads the text as prose (see `escape-rules-spec.md`).
 
-**Two surfaces.** The shortcuts work both inside named-tag content (the Peggy grammar handles them as `SuperscriptShortcut` / `SubscriptShortcut`) and in top-level prose (a dedicated micromark tokenizer recognizes them). The two-surface design is the reason the same shortcut works whether the author writes `<aside | H_{2}O>` or `H_{2}O` in a bare paragraph.
+**One reading, where prose is read** (#799). A shortcut is read where the words around it are read as prose: in a paragraph by the parser's own tokenizer, and in a tag's pipe content or a heading sign's title by the same tokenizer, when that content is read as prose (the recursive-content pass, `recursive-content-spec.md`). The grammar keeps a shortcut there as typed, as it keeps an escape (#482, Q4), so the words on both sides of it are read together: `<note | see <i>H_{2}O</i>>` holds its italic, as `<note>see <i>H_{2}O</i></note>` does. The same shortcut works whether the author writes `<aside | H_{2}O>`, `<# H_{2}O #>` or `H_{2}O` in a bare paragraph. A `>` still ends a tag's pipe content inside an open `^{` (§"Closing rules — Short form"), and a sign's closer ends its title there; what is left open is an unterminated shortcut where the prose is read.
 
 ## Coexistence with raw HTML
 
