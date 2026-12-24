@@ -193,7 +193,7 @@ export async function run_tests() {
     assert.equal(live.code, 0, live.said);
     assert.ok(!existsSync(join(doc, 'shared')), 'nothing is written outside the live folder');
     assert.match(live.said, /names \.\.\/shared\/up\.png, which is outside its folder/, `the live folder says what it does not hold:\n${live.said}`);
-    assert.match(live.said, /links to nowhere\.pdf, which is not there/, `a link that is not there is said as a link:\n${live.said}`);
+    assert.match(live.said, /links to nowhere\.pdf: file not found/, `a link that is not there is said as a link:\n${live.said}`);
     const one = enscribe(doc, ['build', 'paper.emd', '--single-file', '--assets', 'cdn', '-o', 'paper.html']);
     assert.equal(one.code, 0, one.said);
     const { source, files } = readOneFilePage(readFileSync(join(doc, 'paper.html'), 'utf8'));

@@ -123,8 +123,8 @@ export async function run() {
       const MASTER_MISSING = `<meta type=article title="Err Demo" />\n\n<section src="nope.emd" />`;
       const out = await renderMasterAsync(MASTER_MISSING);
       // #620: the one wording for an unreadable named file (the tag and path as written, then the reason)
-      assert.ok(out.includes('could not load &#x3C;section src=nope.emd>: HTTP 404 Not Found'),
-        'missing child (404) renders a visible "could not load <section src=…>: HTTP 404" note');
+      assert.ok(out.includes('could not load &#x3C;section src=nope.emd>: file not found'),
+        'missing child (404) renders a visible "could not load <section src=…>: file not found" note, as from the disk (#919)');
       // #413 S1: the placeholder is now a FLAGGED family block (⚠ role=alert + the family class), not a
       // bare paragraph that reads like content — so the error-family CSS styles it as a deliberate marker.
       assert.ok(/enscribe-master-src-error/.test(out) && out.includes('⚠') && /role="alert"/.test(out),

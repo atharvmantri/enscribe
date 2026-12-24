@@ -139,13 +139,30 @@ The rules that follow from it:
   leaves a page to make is a message at a line, never a refusal.
 
 - **A file that cannot be read is said in plain words.** Every reader of a file that a document
-  names gives the reason without Node's error code and without the path Node tried: `no such file
-  or directory`, not `ENOENT: no such file or directory, open '/home/…/refs.bib'` (#713, #574).
+  names gives the reason without Node's error code and without the path Node tried (#713, #574).
   One function makes the reason, `readFailureReason` in `packages/enscribe/src/core/read-failure.js`;
   the one reader of named files (`lib/named-files.js`), the assembler, the website's published
-  sources, and the command's own reads and copies all use it. The message names the file as the
-  author wrote it. A library's and a table's message stands at the line of the tag that names the
-  file, in a document the run reads from its text.
+  sources, the fetch of a file named by its web address, and the command's own reads and copies all
+  use it. The message names the file as the author wrote it. A library's and a table's message stands
+  at the line of the tag that names the file, in a document the run reads from its text.
+
+- **A file that is not there is `file not found`, wherever it is said** (#919). A file is not there
+  when the disk has none at its path, or a fetch is answered "not found" (HTTP 404). The reason is
+  then `file not found`, from the disk as from the web: not `ENOENT: no such file or directory, open
+  '/home/…/refs.bib'`, and not `HTTP 404 Not Found`. Any other reason is said in its own words, such
+  as `permission denied`. Each message keeps its own sentence around the reason: `could not load
+  library source "teas.bib": file not found`, `Table: could not load cups.csv: file not found.`,
+  `could not load <chapter src=leaves.emd>: file not found`, `tea.emd names pot.png: file not found;
+  the page shows it missing`. The import, the export and the Quarto reader say it in the same words,
+  and so does a website's page that is not there, on the built site and on the live one
+  (`could not load "absent.emd": file not found`). A folder that is not there is `folder not found`
+  in the same way: `cannot write drafts/paper.html: folder not found`, for every file the command
+  writes, an export's included (#930). A reason never repeats the name its sentence already holds.
+- **Where "not found" keeps its own sentence.** A few messages said "not found" before #919, and keep
+  their sentences: the command's own input (`input file not found: paper.emd`), a website's picture or
+  icon that is not under its folder (`… not found under …`), and LaTeX's line for a file the document
+  reads in. A file of Enscribe's own that is not there (the engine's bundle before it is built, a
+  diagram's library on the web) is said in that message's own words: it is no file of the author's.
 
 **Where the shared machinery lives** (so a new failure joins the family instead of inventing its own):
 

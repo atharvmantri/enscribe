@@ -160,6 +160,10 @@ and the date. The commit log is the record of every change.
   book built as one page. A link to a place that no page holds gets a warning, `link:place-missing`, in a lone document
   too. Before, `<a install#sec:windows>` was written out as the address `install#sec:windows`, which a built site does
   not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
+- A citation style can be any CSL style, given as its file: `<config citation-style=styles/nature.csl />`. The path
+  starts from the `.emd`'s folder, and a one-file page carries the file; with `enscribe render`, the file can be a
+  web address. Every style is written in English. Before, the setting took only the three styles citation-js has,
+  `apa`, `vancouver` and `harvard1`.
 
 ### Changed
 
@@ -186,6 +190,9 @@ and the date. The commit log is the record of every change.
   moved with it, as every website's do: Design is at `about/design/`, and the Authoring Guide, Writing in HTML,
   Theming and both vocabularies are under `usage/`. Before, most of those pages stood alone in the bar, at the
   site's top, and the vocabularies under `reference/`.
+- On a website, a group's list in the top bar opens when a mouse pointer comes onto the group's name, and stays
+  while the pointer moves into it; it closes a moment after the pointer leaves. A click on the name keeps it open,
+  and Escape closes it. A tap, Enter and Space open it as before. Before, only a click or a key opened the list.
 - The first line of a Markdown code fence is read like the opening of a code tag: after the language it can take an
   id, classes and settings (```` ```python #code:a ````). Before, only the language was read. Words it cannot read are
   named in the run, and the code still shows. A code block written `` <``` python | `` with its code on the next line
@@ -265,8 +272,22 @@ and the date. The commit log is the record of every change.
 - In APA, the default style, a citation with a section locator spells the word out:
   `<cite @smith2023, sec. 3.4.1, p. 24>` shows "(Smith, 2023, Section 3.4.1, p. 24)". Before, it showed "sec. 3.4.1".
 - When a library file that a document names is not there, the run and the page say
-  `could not load library source "refs.bib": no such file or directory`. Before, they said Node's error code and the
+  `could not load library source "refs.bib": file not found`. Before, they said Node's error code and the
   file's full path on the author's computer, and a published page showed that path.
+- A file that is not there is said in the same words: `file not found`, on the disk as on the web. A table says
+  `Table: could not load cups.csv: file not found.`, a chapter `could not load <chapter src=leaves.emd>: file not
+  found`, and a website's page `could not load "absent.emd": file not found`, on the built site and the live one.
+  The build's line for a picture or a link, the import's line for a picture, and the Quarto reader's line for an
+  included file say it too. A folder that is not there is `folder not found`: `cannot write drafts/paper.html:
+  folder not found`. Before, Enscribe said it in several ways ("no such file or directory", "Enscribe cannot find
+  the file", "which is not there", "is not there", "no such file", "did not resolve", "no such directory"), and a
+  live page said `HTTP 404 Not Found`. A library or a table named by its web address no longer says the address
+  twice when the web answers with an error.
+- `enscribe export` into a folder that does not exist says `cannot write drafts/paper.tex: folder not found`.
+  Before, it said that Pandoc was not installed.
+- An error inside Enscribe that the command did not expect is said in one line, such as
+  `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. Before, a page of program detail
+  (a stack trace) followed it.
 - When a command cannot go on, it says why in one line, such as
   `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. When the cause is a fault inside
   Enscribe, a second line says so and asks for a report at the project's issue tracker. With `ENSCRIBE_STACK=1` the
