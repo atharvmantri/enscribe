@@ -51,7 +51,7 @@
    * nothing, however it arranges them: the frame has the width any other page's frame has. */
   .enscribe-layout--book:has(> .enscribe-body > [data-enscribe-mode="side"]), .enscribe-body:has(> [data-enscribe-mode="side"]) { display: contents; }
   .enscribe-layout--book:has(> .enscribe-body > [data-enscribe-mode="side"]) > :not(.enscribe-body) { display: none; }
-  /* The arrows stand in the gaps beside the lists (book-nav-asset.js). The links at the chapter's end lead on, at every width. */
+  /* The arrows stand in the gaps beside the text (book-nav-asset.js). The links at the chapter's end lead on, at every width. */
   [data-enscribe-mode="side"].enscribe-edit-main .enscribe-chapter-arrows { display: none; }
   [data-enscribe-mode="side"].enscribe-edit-main .enscribe-chapter-nav { display: flex; }
   /* the STANDALONE article body is capped at the reading column (default.css `body { max-width }`) — widen it so

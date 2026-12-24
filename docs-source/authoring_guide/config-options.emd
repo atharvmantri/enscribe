@@ -65,15 +65,15 @@ The complete set of document-level <`<config>`> settings, grouped by concern —
 <table md>
 | Option | Values | Default | Scope | Description |
 |---|---|---|---|---|
-| `chapter-nav` | true \| false | on | book-only | The persistent chapter rail (its header is the return-to-cover link). |
+| `chapter-nav` | true \| false | on | book-only | The persistent chapter rail (its header is the return-to-cover link). Off leaves its margin empty; the text keeps its width and its place. |
 | `chapter-nav-depth` | 1 = chapters; &gt;=2 = chapters + their sections | 1 | book-only | How deep the chapter rail lists. |
-| `chapter-nav-side` | left \| right | left | book-only | Which side the chapter rail floats on (#459). A non-default side (or margin notes) switches the book to the floating-nav layout: the rail becomes a fixed overlay on the chosen side. Inert when chapter-nav is off. |
+| `chapter-nav-side` | left \| right | left | book-only | Which margin the chapter rail stands in (#459). Moving it moves the rail and nothing else: the text keeps its width and its place. Inert when chapter-nav is off. |
 | `page-navigation` | true \| false | on | book-only | Prev / next chapter links at the foot of each chapter. |
 | `cover` | true \| false | on | book-only | Show the cover / title page as the landing view. Off = land on the book's first part: its front matter (a preface) if it has any, else its first chapter, else its back matter (an appendix); a book with no part of any kind yet lands on its cover all the same. |
 | `back-to-top` | true \| false | off | book-only | An optional scroll-to-top control within a chapter. |
-| `on-this-page` | true \| false | on | book-only | The per-chapter "on this page" rail (the current chapter’s section list, right column). Off drops the reading interface to two columns. |
-| `on-this-page-side` | left \| right | right | book-only | Which side the on-this-page rail floats on (#459). A non-default side (or margin notes) switches the book to the floating-nav layout: the rail becomes a fixed overlay on the chosen side. Inert when on-this-page is off. |
-| `combined-nav` | true \| false | off | book-only | The scrollable expanding combined nav (#459, bookdown/Quarto style): ONE panel absorbs the chapter rail + on-this-page rail, with the current chapter expanded to its sections. It floats on chapter-nav-side (default left, leaving the right note gutter clear); on-this-page toggles whether the current chapter expands; on-this-page-side is inert. Off = the two separate navs. |
+| `on-this-page` | true \| false | on | book-only | The per-chapter "on this page" rail (the current chapter’s section list, in the right margin). Off leaves its margin empty; the text keeps its width and its place. |
+| `on-this-page-side` | left \| right | right | book-only | Which margin the on-this-page rail stands in (#459). Moving it moves the rail and nothing else: the text keeps its width and its place. Inert when on-this-page is off. |
+| `combined-nav` | true \| false | off | book-only | The scrollable expanding combined nav (#459, bookdown/Quarto style): ONE panel absorbs the chapter rail + on-this-page rail, with the current chapter expanded to its sections. It stands in the margin of chapter-nav-side (default left, leaving the right margin to the notes); on-this-page toggles whether the current chapter expands; on-this-page-side is inert. Off = the two separate navs. |
 | `split-by` | chapter \| section \| none | chapter | book-only | The pagination unit. Only chapter is built; section and none are specified but deferred. |
 </table>
 
