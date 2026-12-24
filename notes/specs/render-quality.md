@@ -119,17 +119,26 @@ chapters) are not read by it.
 
 **A link inside a link (#502; Ariel, 2026-12-24: "Try to follow the author's
 instructions").** HTML's parser also ends a link where another link starts, so a
-link's words that hold a link (a plain link, a cross-reference, a note's mark, a
-citation that links) would come apart in a browser. Enscribe writes what the author
+link's words that hold a link (a plain link, a cross-reference, a note's mark, an
+email address) would come apart in a browser. (A citation is no link on the page: a
+link may hold one as it is.) Enscribe writes what the author
 asked for instead: the outer link is written in pieces around each link inside it.
 Each piece is a link to the outer address with the same attributes (an `id` only on
 the first piece), the words before and after an inner link both lead there, and an
 element that holds an inner link (emphasis across the whole) holds a piece on each
 side of it. The inner link is kept as it is. A run of only white space between two
-links is written without a link. One rule, for every kind of link, where the page's
-tree is made (`lib/split-nested-links.js`, run beside the paragraph split): no tag's
-own code splits a link. Each piece is a link of its own to a screen reader, named by
-its own words.
+links is written without a link. One rule, for every kind of link, run last on the
+page's HTML, just before it is written (`lib/split-nested-links.js`): no tag's own
+code splits a link, and no tag declines to make its link because its words hold one.
+The tree the library keeps for a document written in HTML is not split: there each
+tag's link stands in its own shadow root, which keeps links apart.
+
+Each piece is a link of its own to a screen reader, named by its own words, so a
+reader hears "the" and "site" as two links to one address. That is the cost of a
+page that holds no link inside a link. A link whose words are only links has no words
+of its own to stand on: the page shows the links inside it, and the outer link stays,
+empty, where it began (with its `id`), as a browser makes of it. That is a limit, not
+an error, and nothing is said.
 
 ---
 

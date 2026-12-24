@@ -253,7 +253,7 @@ The words after the pipe are the link's text, in place of the text Enscribe make
 <xref @sec:soil | the *first* part>    →  the <i>first</i> part
 ```
 
-The link, the hover preview and `-link` work as for any `<xref>`. Words that hold a link of their own (a note's mark, a citation, a link, another reference) are written as a link in pieces around it, as for `<a>` (`a.md`, "A link inside the words"). With words, `format` changes no text. Its value is still checked, and an accepted value still reaches the link as `data-xref-format`. A target with no number is no fault then, since no number is printed, so `xref:no-number` is not said. An empty pipe (`<xref @sec:soil | >`) gives no words, and the reference prints its usual text. A reference whose target is not found shows the error above, not the words.
+The link, the hover preview and `-link` work as for any `<xref>`. Words that hold a link of their own (a note's mark, a link, another reference) are written as a link in pieces around it, as for `<a>` (`a.md`, "A link inside the words"). A reference in the words is resolved as any reference is, and said when its target is not found, even where the outer reference's target is not found either. With words, `format` changes no text. Its value is still checked, and an accepted value still reaches the link as `data-xref-format`. A target with no number is no fault then, since no number is printed, so `xref:no-number` is not said. An empty pipe (`<xref @sec:soil | >`) gives no words, and the reference prints its usual text. A reference whose target is not found shows the error above, not the words.
 
 ## Content
 

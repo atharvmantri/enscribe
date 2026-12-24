@@ -204,11 +204,14 @@ The JATS exporter dispatches based on the href value.
 
 `<a>` is HTML-native; no lowering needed.
 
-**A link inside the words.** A link's words can hold a note, a citation, a cross-reference or another link:
+**A link inside the words.** A link's words can hold a note, a cross-reference or another link:
 `<a https://example.com | the <note | a note> site>`. HTML has no link inside a link, so the page writes the outer link in
 pieces around the inner one: "the" and "site" both lead to `https://example.com`, and the note's mark stands between
 them and works. Emphasis around the whole stays around the whole. The same rule holds for every kind of link
-(`render-quality.md` §0.5, "A link inside a link"; #502).
+(`render-quality.md` §0.5, "A link inside a link"; #502). A screen reader hears each piece as a link of its own.
+
+A link whose words are only another link, `<a https://example.com | <a https://other.example | other>>`, cannot be
+shown as written: the page shows the inner link, and the outer one stays as an empty anchor where it began.
 
 ## See also
 
