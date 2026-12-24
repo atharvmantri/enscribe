@@ -1158,8 +1158,9 @@ export function run_tests() {
       assert.equal(latex.files.length, 2, `two files after --, the macro file then the input: ${latex.args.join(' ')}`);
       assert.equal(latex.files[1], 'doc.tex', 'the input, by its name, in its folder');
       assert.ok(isAbsolute(latex.files[0]) && dirname(latex.files[0]) !== dirname(input), `the macro file, outside the input's folder: ${latex.files[0]}`);
-      const lines = INTERCHANGE.latex.import.filter((x) => x.macro).map((x) => x.macro);
-      assert.ok(lines.length > 0 && latex.first === lines.join('\n'), `the macro file is the table's lines, in the order of its rows:\n${latex.first}`);
+      // The lines given to every document: those of no package or class, since this one uses none (#908; condition 3).
+      const lines = INTERCHANGE.latex.import.filter((x) => x.macro && x['macro-for'] === undefined).map((x) => x.macro);
+      assert.ok(lines.length > 0 && latex.first === lines.join('\n'), `the macro file is the table's lines for a document that uses no package of its, in the order of its rows:\n${latex.first}`);
       assert.ok(!existsSync(latex.files[0]) && !existsSync(logArg.slice('--log='.length)), 'the macro file and the log are removed when Pandoc ends');
       assert.deepEqual(readdirSync(dirname(input)).sort(), before, 'and nothing is written in the input\'s folder');
       assert.deepEqual(latex.said, ['Could not fetch resource elephant.png'], `a warning a row of the table takes is not handed out; the other is: ${JSON.stringify(latex.said)}`);
