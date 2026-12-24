@@ -196,7 +196,7 @@ import { resolvePageSlugLinksInTree } from '../master-document/cross-page-links.
 // @enscribejs/cli can replicate the HTML pipeline's
 // thead/tbody/tr/th/td emission inside <table-wrap>. Same re-export
 // pattern as fillNumbering (slice 5b).
-import { parseCsv, parseTsv, isMarkdownTableFormat } from './handlers/table.js';
+import { parseCsv, csvField, parseTsv, isMarkdownTableFormat } from './handlers/table.js';
 // Render-quality bug-fix arc, JATS analog of slice B (2026-05-29):
 // re-export the scoped-number formatter so @enscribejs/cli derives
 // its <label> display numbers through the same helper the HTML render
@@ -260,7 +260,7 @@ export { readLinkTarget, contentAttributesOf, languageOf } from './plugins/norma
 export { leadingChildOf } from './plugins/normalize-to-canonical.js';   // the child a body may open with (an exhibit's <caption>); the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
-export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, parseTsv, isMarkdownTableFormat, formatScopedNumber };
+export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, csvField, parseTsv, isMarkdownTableFormat, formatScopedNumber };
 
 // ─── KaTeX CSS ────────────────────────────────────────────────────────────────
 
