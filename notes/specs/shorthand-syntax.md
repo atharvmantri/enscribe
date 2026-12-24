@@ -193,6 +193,14 @@ Attributes can appear in any order. Multiple positional, multiple flags, multipl
 
 A boolean argument is always **named for its positive (on) sense**, and toggled with the sign: `+name` sets it true, `-name` sets it false, and a bare `name` is the canonical `true` spelling. **Never name a boolean for its off/exception state** (no `unlisted`, no `nohover`), and never an ad-hoc on/off spelling — one uniform rule across the whole vocabulary. Examples: `+numbered`/`-numbered`, `+listed`/`-listed`, `+border`/`-border`, `+open`/`-open`.
 
+**On `<config>` the same three forms are one setting** (#977). `<config toc />`, `<config +toc />` and
+`<config toc=true />` turn the contents list on, and `<config -toc />` is `<config toc=false />`. A `<config>`
+keeps every setting as a named value (the gate's one rule for where a flag lives, `booleanHome` in
+`normalize-to-canonical.js`), so the gate writes a flag in either form there, as `true` or `false`, beside the
+settings written with `=`. A setting written with `=` wins over the same setting written as a flag, as it does over
+the bare form. A signed name that no `<config>` setting has is warned about as any unknown setting is, and a sign on
+a setting that takes a value (`+toc-depth`) is warned about as a wrong value.
+
 The **default is chosen independently of the name** (naming ≠ default). A positively-named boolean may default *on* — `listed`, `numbered` on a `<section>` (opt out with `-listed`/`-numbered`) — or *off* — `numbered` on a `<proof>`, `open` on `<details>` (opt in with `+numbered`/`+open`). The name records the axis; the vocabulary entry's `default` records the resting value. In the archival eHTML, a boolean attribute records the value only when it **deviates from that default**: a deviating `true` is the bare presence form (`<details open>`), a deviating `false` is the transparent valued form (`<section listed="false">`) — so what the author types corresponds to what the eHTML carries.
 
 ### Identifiers
