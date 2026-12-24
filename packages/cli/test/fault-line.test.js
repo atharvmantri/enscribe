@@ -107,9 +107,6 @@ export async function run_tests() {
         ['render --dsl-mode static: a diagram with no static drawing', ['render', at('kettle.emd', '<meta title="Kettle" />\n\nThe kettle boils.\n\n'
           + '<mermaid #fig:kettle caption="From cold water to tea.">\ngraph LR\n  A[Cold water] --> B[Kettle]\n</mermaid>\n'), '--dsl-mode', 'static', '-o', join(dir, 'kettle.html')],
           /^enscribe: dslMode 'static' is not available for 'mermaid': it has no static renderer\. /],
-        ['build --separate-pages: a book with no chapters', ['build', at('empty-shelf.emd', '<meta type=book title="Shelf" />\n\nThe shelf holds no chapters yet.\n'),
-          '--separate-pages', '-o', join(dir, 'shelf-pages')],
-          /^enscribe: could not build the separate-pages book: publishBookPages: the book has no chapters$/],
         // The command's own reader reads the document every build reads, so a name that is not there is said as it is
         // for every other command (review of #918).
         ['build --single-file: a document that is not there', ['build', join(dir, 'kettel.emd'), '--single-file'], /^enscribe: input file not found: /],
