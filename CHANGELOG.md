@@ -162,8 +162,9 @@ and the date. The commit log is the record of every change.
   not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
 - A citation style can be any CSL style, given as its file: `<config citation-style=styles/nature.csl />`. The path
   starts from the `.emd`'s folder, and a one-file page carries the file; with `enscribe render`, the file can be a
-  web address. Every style is written in English. Before, the setting took only the three styles citation-js has,
-  `apa`, `vancouver` and `harvard1`.
+  web address. Every style is written in English. The LaTeX export writes a numbered style file as biblatex's
+  `vancouver` style, which numbers the works as the page does, and any other style file as `authoryear`, with a
+  warning. Before, the setting took only the three styles citation-js has, `apa`, `vancouver` and `harvard1`.
 
 ### Changed
 
