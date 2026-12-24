@@ -100,7 +100,7 @@ export const CONFIG_OPTIONS_DOC = [
   // ── Citations & bibliography ─────────────────────────────────────────────────
   // The styles are read when asked, as the render asks (#492): a style citation-js gains is offered, with no list here to update.
   { key: 'citation-style', family: 'Citations & bibliography', type: 'valued',
-    get values() { return `a CSL style that citation-js has: ${citationStyles().join(', ')}`; }, default: DEFAULT_CITATION_STYLE, scope: 'all',
+    get values() { return `a CSL style that citation-js has (${citationStyles().join(', ')}), or the path or web address of a CSL file`; }, default: DEFAULT_CITATION_STYLE, scope: 'all',
     gear: { label: 'Citation style', get options() { return citationStyles(); } },
     description: 'The bibliography and in-text citation style.',
     verifiedNote: 'The config key is read in library-load.js (which builds the styled citation index); cite-resolution.js — the Map comment’s named consumer — formats with the already-resolved style.' },
@@ -134,7 +134,7 @@ export const CONFIG_OPTIONS_DOC = [
   { key: 'page-navigation', family: 'Book navigation', type: 'boolean', values: null, default: 'on', scope: 'book-only',
     description: 'Prev / next chapter links at the foot of each chapter.' },
   { key: 'cover', family: 'Book navigation', type: 'boolean', values: null, default: 'on', scope: 'book-only',
-    description: 'Show the cover / title page as the landing view. Off = land on the first chapter.' },
+    description: 'Show the cover / title page as the landing view. Off = land on the book\'s first part: its front matter (a preface) if it has any, else its first chapter, else its back matter (an appendix); a book with no part of any kind yet lands on its cover all the same.' },
   { key: 'back-to-top', family: 'Book navigation', type: 'boolean', values: null, default: 'off', scope: 'book-only',
     description: 'An optional scroll-to-top control within a chapter.' },
   { key: 'on-this-page', family: 'Book navigation', type: 'boolean', values: null, default: 'on', scope: 'book-only',

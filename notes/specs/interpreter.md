@@ -503,7 +503,9 @@ checked at a different layer** (#436), so a wrong style does enter the map: its 
 (the bibliography's build, the export's choice of style) each check it against the styles
 citation-js has. Enscribe keeps no list of styles of its own (Ariel, 2026-12-23: "that should
 simply be a matter of tapping into the citation.js capability"; #492): whether a name is a style
-is asked of citation-js's register of styles (`lib/citation-styles.js`). A name it does not have
+is asked of citation-js's register of styles (`lib/citation-styles.js`); a path that ends in `.csl`, or a web
+address, names a CSL file, which the library step reads and adds to that register (§3.5, "The citation style, and a
+style given as a file"). A name it does not have
 is caught there, emitting one `cite:unknown-style` warning that names the styles citation-js has,
 read from that register (mirroring the theme's `KNOWN_THEMES` guard, `injectTheme`), while the
 default style still applies. The warned-default guarantee holds; only the layer
@@ -513,7 +515,7 @@ differs, so no `<config>` value silently becomes a wrong default.
 
 | Key | Consumed by | Effect |
 |-----|-------------|--------|
-| `citation-style` | `buildCitationIndex` | CSL style for citation formatting: a style citation-js has (default: `apa`, the style citation-js shows when no style is named) |
+| `citation-style` | `buildCitationIndex` | CSL style for citation formatting: a style citation-js has, or a CSL file's path or web address (default: `apa`, the style citation-js shows when no style is named) |
 | `number-equations`, `number-figures`, … (one key per numbered kind; `CONFIG_KEY` in `numbering.js`) | `enscribeNumbering` | Which elements of that kind are numbered: `true`, every one; `false`, none; with no setting, those with a label (§3.7, the one rule) |
 | `number-sections` | `numberSections` | Turn section numbering on/off (#57; its default: `toc-and-numbering.md`, "Defaults") |
 | `bibliography-heading` | `enscribeBibliography` | Override the bibliography heading text (default: `References`) |
@@ -917,6 +919,51 @@ Each `<data>` may contain one or more `<library>` nodes. A `<library>` anywhere
 else (body level, inside `<config>`/`<meta>`) is not loaded and is flagged
 (`library.md` §Placement).
 
+**The citation style, and a style given as a file (#492, #923).** `buildCitationIndex` decides the style the page
+shows, from `<config citation-style>`, when the document declares a library.
+
+- **A name,** such as `vancouver`, is a style citation-js has: `lib/citation-styles.js` asks its register. A name it
+  does not have gets one `cite:unknown-style` warning, and the default applies.
+- **A path that ends in `.csl`, or a web address,** names a CSL file (reply 17 to session 41: one setting that holds
+  a name or a path, as Typst has it; a web address too, since the one reader takes one). Quarto's `csl:` and Pandoc's
+  take a CSL file the same way.
+  - The file is read by the one reader of named files (`lib/named-files.js`), as a library's `src` is. A path starts
+    from the folder of the `.emd`. A web address is fetched where a library's is: by every command that reads a
+    document (`delivery-modes.md`, "Every command reads a file named by a web address"; a website's build fetches
+    none yet, #761) and by a run that fetches (`renderAsync`), before the run whose page they keep. The run's record holds the file, so a one-file page carries it and a
+    moved document takes it (`delivery-modes.md`, "What travels with a document").
+  - Its words are added to citation-js's register (`addStyleFile`, in `lib/citation-styles.js`), under a name made from
+    its words: `csl-file-` and a hash of them. citation-js builds a style's engine once for each name and keeps it.
+    A name made from the path would keep an edited file's first engine, and would give one page of a website another
+    page's file at the same path. If the name already stands for other words (two files whose hashes meet), it is
+    made longer, so two files never share one.
+  - **citeproc is asked, once.** The words are not read a second time by Enscribe: citeproc, the one reader of CSL,
+    formats one made-up work with them, a citation and a list, when the file is added. A style it cannot build, one
+    that makes no list of references (no `<bibliography>`: a note style may lack one, and Enscribe always shows a
+    list), and one whose citation prints nothing (citeproc writes `[NO_PRINTED_FORM]` or `[CSL STYLE ERROR …]` in its
+    place) is refused, and taken out of the register again.
+  - From then on the style is one citation-js has: the citations and the lists are formatted with it as with any
+    other, and `citations.style` holds that name.
+  - **Its form.** The file says its own form, in its `<category citation-format="…"/>`: `numeric`, `author-date`,
+    `note`, `label` or `author`. citeproc's own reading of the file gives it (`engine.cslXml`, the category's
+    `citation-format`), when the file is added; Enscribe reads the words no second time. `citations.styleForm` holds
+    it for a style given as a file, and is unset for a style citation-js has by name and for a file that names no
+    form. The LaTeX export follows it (`interchange.md`, "The citation style").
+- **What is said.** Each of these gets one warning that names the path (`cite:style-file`), and the default applies,
+  as for a name citation-js does not have:
+  - a file that cannot be read (the one reader's words say why), or one a run cannot reach (a web address in a
+    render that fetches nothing; a file a page was not given);
+  - a file citeproc refuses, as above, with citeproc's own words where it gives any;
+  - a dependent style, which only names its parent (`independent-parent`) and holds no `<citation>`: its warning asks
+    for the parent's file.
+
+  The words for a file a run cannot reach are the library's, from one home beside the one reader
+  (`unreachedReason`, `lib/named-files.js`).
+- **Its language.** Every style is written in English (`en-US`), as the three citation-js has are: citation-js builds
+  its engine with that language forced, so a style's own `default-locale` is not read (#945).
+- **citationStyles()** lists citation-js's own styles, not the names a file's style was added under: the settings
+  gear's picker and the warning for an unknown name list those.
+
 **Content sources (checked in order):**
 
 1. `kwargs.src` is set → the node's own body is ignored, and:
@@ -961,7 +1008,7 @@ injected at the top of the body) and makes a `file.message` with the same senten
 
 | Case | Page sentence | Rule |
 |---|---|---|
-| a source that yields nothing (read error, failed fetch, a URL in a sync render, empty, unparseable, or no entry read) | `could not load library source "<src>": <reason>` (inline: `the inline <library>: <reason>`); for a file that is not there the reason is `no such file or directory`, with no code and no path (`principles.md`) | `library:load-failed` |
+| a source that yields nothing (read error, failed fetch, a URL in a sync render, empty, unparseable, or no entry read) | `could not load library source "<src>": <reason>` (inline: `the inline <library>: <reason>`); for a file that is not there, on the disk or on the web, the reason is `file not found`, with no code and no path (`principles.md`) | `library:load-failed` |
 | some entries unread, some loaded | `library source "<src>": N entries could not be read and were skipped (lines …); M entries loaded` | `library:partial-load` |
 | an accepted format with no citation-js parser (`endnote-xml`) | `<library> format "<f>" is accepted but not yet supported …` | `library:unwired-format` |
 | a `<library>` outside a `<data>` block (in `<config>`/`<meta>`, or bare) | the #410 misplacement sentences | `library:misplaced` |

@@ -90,6 +90,9 @@ and the date. The commit log is the record of every change.
   the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
 - A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
   read. Before, the entry was fetched while the page was made.
+- `--pandoc-time`, on `enscribe import` and `enscribe export`, takes a whole number of seconds from 1 to 86400, one
+  day, and its message says so. Before, it took any whole number above zero: one of 16 digits or more could be read as
+  another number, and one of 21 digits or more could stop the run with the line for a fault inside Enscribe.
 
 ### New
 
@@ -162,9 +165,27 @@ and the date. The commit log is the record of every change.
   book built as one page. A link to a place that no page holds gets a warning, `link:place-missing`, in a lone document
   too. Before, `<a install#sec:windows>` was written out as the address `install#sec:windows`, which a built site does
   not have, a link to a place on another page or chapter stayed on its own page, and nothing warned.
+- A citation style can be any CSL style, given as its file: `<config citation-style=styles/nature.csl />`. The path
+  starts from the `.emd`'s folder, and a one-file page carries the file; with `enscribe render`, the file can be a
+  web address. Every style is written in English. The LaTeX export writes a numbered style file as biblatex's
+  `vancouver` style, which numbers the works as the page does, and any other style file as `authoryear`, with a
+  warning. Before, the setting took only the three styles citation-js has, `apa`, `vancouver` and `harvard1`.
+  web address. Every style is written in English. Before, the setting took only the three styles citation-js has,
+  `apa`, `vancouver` and `harvard1`.
+- A figure whose picture is a PDF (`<fig src=contour.pdf>`) shows that picture on the page: a build makes an SVG of the
+  PDF's first page beside the page, `contour.pdf.svg`, with Poppler's `pdftocairo`, and a one-file page carries it.
+  Before, the page named the PDF, which a browser does not show as a picture, and nothing said why. The document and its
+  exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
 
+- A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
+  cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
+  is such a book is built too; before, its address showed the page that says it failed.
+- In a book with its cover off and a preface or an appendix but no chapter yet, the words written before that part
+  stand at its head, under its title: on the page the book opens on, on one page, and in an export to LaTeX or Quarto.
+  Before, they showed on none of its separate pages, nor in the live book; on one page they stood after the part, and
+  the export put them before it.
 - A caption of one paragraph stands on its label's line: "Figure 3. Compilation flow". Before, it stood under the
   label. "Minipage 1." and "Box 1." are bold, as "Figure 1." is.
 - In a note's list, each note's number, words and arrow back sit in one run, as in a printed footnote. A numbered list
@@ -179,9 +200,18 @@ and the date. The commit log is the record of every change.
   an empty place on the page and in exports. A tag that runs over three or more lines inside a sentence no longer
   stops the whole document. `lift`, `lower` and the imports keep code and mathematics whole, and what no form can
   hold is marked, with a message that names the place.
+- Code in a sentence that is too long for a line of its own breaks at the edge of the column. Before, on a phone,
+  a long path or address ran past the edge, and the page slid sideways.
 - A value after `=` can begin with `-`, `+` or `@` without quotes, as in `href=-notes.pdf`. Before, the link or the
   picture was lost and nothing was said.
 - A heading written `<# … #>` can hold mathematics, code or another tag in its title. Before, it showed a tag error.
+- The docs site's menu is regrouped into Home, Usage, Import and Export, Try It! and About. Its pages' addresses
+  moved with it, as every website's do: Design is at `about/design/`, and the Authoring Guide, Writing in HTML,
+  Theming and both vocabularies are under `usage/`. Before, most of those pages stood alone in the bar, at the
+  site's top, and the vocabularies under `reference/`.
+- On a website, a group's list in the top bar opens when a mouse pointer comes onto the group's name, and stays
+  while the pointer moves into it; it closes a moment after the pointer leaves. A click on the name keeps it open,
+  and Escape closes it. A tap, Enter and Space open it as before. Before, only a click or a key opened the list.
 - The first line of a Markdown code fence is read like the opening of a code tag: after the language it can take an
   id, classes and settings (```` ```python #code:a ````). Before, only the language was read. Words it cannot read are
   named in the run, and the code still shows. A code block written `` <``` python | `` with its code on the next line
@@ -261,11 +291,27 @@ and the date. The commit log is the record of every change.
 - In APA, the default style, a citation with a section locator spells the word out:
   `<cite @smith2023, sec. 3.4.1, p. 24>` shows "(Smith, 2023, Section 3.4.1, p. 24)". Before, it showed "sec. 3.4.1".
 - When a library file that a document names is not there, the run and the page say
-  `could not load library source "refs.bib": no such file or directory`. Before, they said Node's error code and the
+  `could not load library source "refs.bib": file not found`. Before, they said Node's error code and the
   file's full path on the author's computer, and a published page showed that path.
+- A file that is not there is said in the same words: `file not found`, on the disk as on the web. A table says
+  `Table: could not load cups.csv: file not found.`, a chapter `could not load <chapter src=leaves.emd>: file not
+  found`, and a website's page `could not load "absent.emd": file not found`, on the built site and the live one.
+  The build's line for a picture or a link, the import's line for a picture, and the Quarto reader's line for an
+  included file say it too. A folder that is not there is `folder not found`: `cannot write drafts/paper.html:
+  folder not found`. Before, Enscribe said it in several ways ("no such file or directory", "Enscribe cannot find
+  the file", "which is not there", "is not there", "no such file", "did not resolve", "no such directory"), and a
+  live page said `HTTP 404 Not Found`. A library or a table named by its web address no longer says the address
+  twice when the web answers with an error.
+- `enscribe export` into a folder that does not exist says `cannot write drafts/paper.tex: folder not found`.
+  Before, it said that Pandoc was not installed.
 - An error inside Enscribe that the command did not expect is said in one line, such as
   `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. Before, a page of program detail
   (a stack trace) followed it.
+- When a command cannot go on, it says why in one line, such as
+  `enscribe: JATS import: <book> (BITS) import is not yet supported (article only)`. When the cause is a fault inside
+  Enscribe, a second line says so and asks for a report at the project's issue tracker. With `ENSCRIBE_STACK=1` the
+  command also prints where the error happened (a stack trace). Before, a page of program detail followed an error
+  the command did not expect, and nothing said whether it was the author's mistake or a fault.
 - When whoever reads a command's output stops early, as `enscribe render paper.emd | head -1` does, the command ends
   quietly. Before, it ended with a page of program detail about a broken pipe.
 - Importing an R Markdown file reads more of bookdown's forms. A theorem, lemma, corollary, proposition, definition or
@@ -285,12 +331,42 @@ and the date. The commit log is the record of every change.
   `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
   and every citation showed the missing-work mark. The import names the project's files it does not read, such as a
+  profile's `_quarto-<name>.yml`. A passage shown or hidden for a value of the metadata (`when-meta="draft"`) follows
+  the project's value too, unless the document gives its own.
   profile's `_quarto-<name>.yml`.
+- Importing a LaTeX file that uses the R Journal's style (`\usepackage{RJournal}`), or an R Markdown file whose output
+  is one of rjtools' article formats, keeps the words of the style's commands: `\CRANpkg{longevity}` comes in as a link
+  to the package's page on CRAN holding its name in bold, `\code{lm()}` as code, `\kbd`, `\samp` and `\var` as keys,
+  output and a variable, and `\R` as "R". Before, each was left out with its words, and the run named it. A file that
+  does not use the style is read as before. `\dfn{hazard}` comes in as a defined term. `\bm{…}` in a sentence, in a
+  LaTeX file or in LaTeX written in a Markdown file, comes in bold; before, it was left out with what it held.
 - A note, an id or a link in a table's cell inside a minipage leads where it should: the box renames it with its
   other ids. Before, a note's mark in such a cell led nowhere, and a link to a row's anchor there found nothing.
 - An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
   notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
   contents, and the notes were drawn over the contents.
+- On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
+  wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
+  sections took the wide column.
+- In a book with its list of chapters turned off (`chapter-nav=false`), a chapter that lists its sections keeps a
+  margin left of its text, and the arrow to the previous chapter stands in it, as the arrow to the next chapter
+  stands right of the text. In a window the page fills, the text is 48 pixels narrower for it. Before, the arrow
+  covered the first words of every line.
+- A link to a page by its name, such as `<a install | the install page>`, in a document that is not a website is
+  said once in the run: it goes nowhere, since a page has a name only on a website. Its words stay, and a link with
+  no words shows its address, `install`. Before, nothing was said, and a link with no words showed nothing.
+- `enscribe build`, `enscribe export` and `enscribe export-jats` fetch a library or a citation style named by a web
+  address, as `enscribe render` does, and each command now says once for each address that it fetched it. With no
+  network, the file is said as one that could not be read, and the page is still written. Before, those three wrote
+  the page without the file, and said it "needs an async render".
+- On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
+  wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
+  sections took the wide column.
+- A tag closed with spaces or a tab between its `/` and its `>`, such as `<code / >`, is closed at once, as `<code />`
+  is. Before, it showed a tag error, and with a tab a tag on a line of its own took in the rest of the document.
+- Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
+  of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
+  LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
 
 ## 0.5.1 — 2026-12-15
 

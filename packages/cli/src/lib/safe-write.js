@@ -7,17 +7,20 @@
 // generalizes emit()'s C1 write-guard (cli.js) to the sibling raw writes the audit found: the
 // jats-package XML, the website pages + their asset copies, the separate-pages book pages, and the
 // live-shell write. A greppable source guard (test/no-stack.test.js) forbids a bare writeFileSync /
-// copyFileSync / cpSync from reappearing outside this module, keeping the "no CLI path leaks a stack"
-// invariant honest as new write sites are added.
+// copyFileSync / cpSync / mkdirSync from reappearing outside this module, keeping the "no CLI path leaks a stack"
+// invariant honest as new write sites are added. The importer's temporary files for Pandoc (pandoc-import.js,
+// latex-source.js) are written here too, so that a TMPDIR that is not there or a full disk is a refusal, not
+// called a fault inside Enscribe (#918).
 
-import { writeFileSync, copyFileSync, mkdirSync, readdirSync, statSync, realpathSync } from 'node:fs';
+import { writeFileSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, statSync, realpathSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CliError } from './cli-error.js';
-import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
+import { readFailureReason, FOLDER_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 
 /** Map an fs error to a clean, remedy-bearing CliError. `verb` reads in the message ("write" / "copy to"). */
 function fsCliError(verb, path, e) {
-  if (e.code === 'ENOENT') return new CliError(`cannot ${verb} ${path}: no such directory (create the parent directory first)`);
+  // The folder it goes into is not there: the one wording for a thing that is not there (principles.md; #930).
+  if (e.code === 'ENOENT') return new CliError(`cannot ${verb} ${path}: ${FOLDER_NOT_FOUND}`);
   if (e.code === 'EISDIR') return new CliError(`cannot ${verb} ${path}: that path is a directory (give a file path)`);
   if (e.code === 'ENOTDIR') return new CliError(`cannot ${verb} ${path}: a path segment is not a directory`);
   if (e.code === 'EACCES') return new CliError(`cannot ${verb} ${path}: permission denied`);
@@ -30,10 +33,11 @@ export function writeFileGuarded(path, data, encoding = 'utf8') {
   catch (e) { throw fsCliError('write', path, e); }
 }
 
-/** copyFileSync, but an fs failure becomes a clean CliError naming the destination. */
+/** copyFileSync, but an fs failure becomes a clean CliError naming the destination, or the source when it is the
+ *  source that is not there ("could not read …: file not found"; #919). */
 export function copyFileGuarded(src, dest) {
   try { copyFileSync(src, dest); }
-  catch (e) { throw fsCliError('copy to', dest, e); }
+  catch (e) { throw e.code === 'ENOENT' && !existsSync(src) ? readError(src, e) : fsCliError('copy to', dest, e); }
 }
 
 /** A source that cannot be read, as a clean error naming it (the destination's words, in fsCliError, do not fit). */
@@ -90,4 +94,11 @@ function copyInto(src, dest, inside, above, notCopied) {
 export function mkdirGuarded(path, opts = { recursive: true }) {
   try { mkdirSync(path, opts); }
   catch (e) { throw fsCliError('create directory', path, e); }
+}
+
+/** mkdtempSync, but an fs failure becomes a clean CliError naming the folder it could not make: the folder a call to
+ *  Pandoc works in, under the system's temporary folder (TMPDIR). Returns the folder's path. (#918) */
+export function mkdtempGuarded(prefix) {
+  try { return mkdtempSync(prefix); }
+  catch (e) { throw fsCliError('create directory', `${prefix}XXXXXX`, e); }
 }

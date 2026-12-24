@@ -124,7 +124,21 @@ add a setting such as <`<config citation-style=harvard1 />`>. The settings are l
 
 Enscribe uses the citation styles that its citation library, citation-js, has: <`apa`>,
 <`vancouver`> and <`harvard1`>. If you name another style, such as <`chicago`> or <`ieee`>,
-Enscribe warns you, names these three, and writes APA. With <`vancouver`>, each citation
+Enscribe warns you, names these three, and writes APA.
+
+For any other CSL style, give its file in place of a name:
+<`<config citation-style=styles/nature.csl />`>. The path starts from the folder of your
+<`.emd`> file, as every path does. The file can also be a web address: Enscribe fetches it, and says that it did.
+A website's build does not fetch one yet.
+The Zotero Style Repository (<a https://www.zotero.org/styles | zotero.org/styles>) offers CSL
+styles to download. A dependent style, which only names its parent style, does not work: give
+the parent's file. If Enscribe cannot read the file, or cannot use it as a style, Enscribe warns
+you and writes APA.
+
+Enscribe writes every style in English, with words such as "and" and "p.", even a style made
+for another language (<a https://github.com/enscribejs/enscribe/issues/945 | #945>).
+
+With <`vancouver`>, each citation
 shows the number of its work in the list. The works are numbered in the order the document
 first cites them.
 
@@ -176,7 +190,7 @@ Prior work <cite @pike2018> said the same.
 
 Put the library in the document's <`<data>`> tag instead.
 
-If Enscribe cannot find a library file, it shows a warning with the file's name. If a library file
+If a library file is not found, Enscribe shows a warning with the file's name. If a library file
 contains a work that Enscribe cannot read, the warning also gives the line number. You can still
 cite the other works in the file.
 

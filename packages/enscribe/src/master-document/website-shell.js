@@ -68,9 +68,13 @@ export const WEBSITE_SHELL_CSS = `
      3-col grid), so the centred grid recenters wider on a chapter and the chapter rail + reading
      column shift sideways. Give the cover the chapter's 3-col template + max-width (an empty reserved
      right column) so moving cover↔chapter does not move the layout. Website-only (scoped to
-     .enscribe-site .content) — the standalone separate-pages book's own pageShell is untouched. */
-  .enscribe-site .content .enscribe-layout--book:not(.enscribe-layout--book-3col) {
+     .enscribe-site .content) — the standalone separate-pages book's own pageShell is untouched.
+     A chapter with its chapter rail off (--book-noleft) keeps its own columns (BOOK_NAV_NOLEFT_CSS: the
+     contents' column at no width, the text, the on-this-page rail), which the chapter arrows are placed
+     for; it has no rail to keep still. */
+  .enscribe-site .content .enscribe-layout--book:not(.enscribe-layout--book-3col):not(.enscribe-layout--book-noleft) {
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 13rem;
+    grid-template-areas: "contents text this-page";
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 }`;
@@ -131,8 +135,8 @@ function universalHeadStyle(defaultCss) {
 // reading-interface scripts — each guards on its target element (`nav.enscribe-toc` /
 // `nav.enscribe-onthispage` / `[data-enscribe-back-to-top]`) and returns immediately when it is absent,
 // so they are pure no-ops on a page without that chrome (e.g. a plain article). The last is the website
-// nav-bar dropdown dismissal (outside-click + Escape) — the static counterpart of the live shell's direct
-// bindWebsiteNavDismiss() call, so a static page's "Reference" dropdown closes like the live one's. It is
+// nav-bar dropdown's script (the hover, outside-click and Escape) — the static counterpart of the live shell's
+// direct bindWebsiteDropdowns() call, so a static page's dropdown opens and closes like the live one's. It is
 // a no-op on a page whose chrome has no dropdown (its handlers find no open `.enscribe-site-dropdown`).
 // Uniform shell, no per-page-type branching.
 const SHELL_BODY_SCRIPTS =

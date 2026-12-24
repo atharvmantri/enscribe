@@ -199,8 +199,8 @@ body (`<section src=f | T>` is `<section | T>` followed by the include, and only
 fails). An `<include>` opens nothing, so its marker stands alone.
 
 **A file that cannot be read** is flagged where it stands, in both channels, in one wording for both
-kinds of entry: `could not load <section src=missing.emd> (resolved "ch/missing.emd"): no such
-file or directory` — the tag and path as the author wrote them (the path bare, quoted only where a
+kinds of entry: `could not load <section src=missing.emd> (resolved "ch/missing.emd"): file not
+found` — the tag and path as the author wrote them (the path bare, quoted only where a
 bare value could not hold it), the path they resolved to inside
 the document when it differs, then the reason. Neither the marker on the page nor the terminal
 message shows a path from the author's computer or Node's code for the failure: the reason is the
@@ -266,7 +266,15 @@ view. So pre-first-part loose content is instead routed as **lead content of the
 first body book-part), preserving projection equivalence rather than dropping it (#439). Consequently it
 **numbers in that chapter's scope** — a figure becomes `figure 1.1`, not `figure 1` — exactly as trailing
 interstitial content numbers within its preceding part (§"Numbering and float consequences"). With a
-cover (the default), the content stays in `book-front`, renders on the cover, and numbers flat.
+cover (the default), the content stays in `book-front`, renders on the cover, and numbers flat. A book with front
+or back matter but no chapter yet (a preface, say, or an appendix) has no first chapter: the content leads the first
+part of its front region instead, else of its back, right after that part's title. It is numbered as that part's
+own content is, on every surface and in the export (#946). For such a book that part is also the one the redirect
+opens; a book that has a chapter opens on its first part too, which can be a preface, while the content leads the
+chapter (#439). The order in which the regions are searched, the body's first, then the front's, then the back's, is
+one list, `COVER_OFF_LEAD_REGIONS` in `book-regions.js`, which the render and the export both read. A book with no
+part of any kind yet has no page to redirect to or to take that content: its cover is shown all the same, on the
+static build and in the live shell, and the content stays in the front region and shows there (#931).
 
 ### Numbering and float consequences
 
@@ -386,6 +394,28 @@ Site chrome is minimal and mostly metadata:
   bar does not stay in place: it scrolls away with the page (ruled 2026-12-18, #782), so nothing covers a heading
   opened by its address, which stands at the top of the window, and the page has the whole screen; a reader
   scrolls to the top for the menu. Nothing reads the height there.
+- **A group's menu.** A group (`<nav-group>`) stands in the top bar as its name, and its pages are a list
+  below it: a native disclosure (`<details>`, its name the `<summary>`). The list opens by a click or a tap on
+  the name, and by Enter or Space while the name has the keyboard's focus. A click elsewhere closes it, and so does
+  Escape, which gives the focus back to the name. One list is open at a time.
+  - **On hover.** When a mouse pointer comes onto a group, its list opens, as a click would open it: the
+    `<details>` is open, so the page's own state says so and everything above holds for it. When the pointer leaves
+    the menu, the list closes after a short wait (300 ms), so that a pointer that leaves for a moment, moving down
+    or across to the list, finds it still there. The W3C's tutorial on fly-out menus asks for such a wait (its
+    example waits a second); a short one keeps the list from lingering over the page. The list
+    stands a little below the name, and a strip fills the gap, so the pointer can move down without leaving.
+  - A click on the name of a list the hover opened keeps it open, and the pointer leaving no longer closes it.
+    Escape closes it while the pointer is still on it, and the pointer opens it again only after leaving and
+    coming back. Escape gives the focus back to the name only if the focus was in the list, so a reader typing
+    elsewhere, with the pointer resting on a name, keeps their place. Enter or Space on the name toggles the list
+    as before.
+  - Only a mouse opens a list on hover: a finger or a pen does not (the pointer events' `pointerType`). A tap opens
+    a list as a click does, also on a laptop with a touch screen. Tab does not open a list, so a keyboard reader
+    moves past a closed group to the next item.
+  - A page that stands in the bar by itself, not in a group, is a link, as before.
+  - The rules are the dropdown's one script, `bindWebsiteDropdowns` (`website-nav-asset.js`), which a static
+    page runs as an inline script and the live website calls, and the website's stylesheet (`WEBSITE_NAV_CSS`).
+    Where scripts do not run, the list opens on a click only, as the native disclosure does.
 
 A page's content — inline body or referenced `.emd` — is an ordinary document body, the same vocabulary an
 article uses, and it **numbers as one**: each page numbers as a standalone article — top-level sections

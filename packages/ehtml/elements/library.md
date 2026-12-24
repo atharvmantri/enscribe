@@ -59,8 +59,9 @@ enscribe_attributes:
         loads (see "An entry the reader cannot read"). Filesystem paths apply on
         the CLI/build; in the browser a relative path resolves against the
         document base URL and is fetched (cross-origin URLs are CORS-limited). A
-        URL source needs an async render (the CLI render command / the browser
-        renderAsync); a synchronous render flags it.
+        URL source is fetched by a render that fetches: the command line's
+        commands that read a document (a website's build not yet) and the
+        browser's renderAsync; a synchronous render flags it.
 content:
   becomes: 'parsed entries (registered in citation system)'
   notes: |
@@ -283,7 +284,7 @@ The format word (or the `format=` kwarg) names the parser. Every parser is citat
 |--------------|--------|
 | `bibtex` | citation-js's BibTeX reader (forced as `@bibtex/text`). |
 | `csl-json` | citation-js's CSL-JSON reader, found by auto-detect (the word forces no type). |
-| `ris` | citation-js's RIS reader (`@ris/file`); RIS does not auto-detect, so the word is what selects it. |
+| `ris` | citation-js's RIS reader (`@ris/file`), forced by the word. An RIS file is also found by auto-detect. |
 | `endnote-xml` | Accepted, but citation-js has no parser for it: the library is not loaded, and the page and the build warnings say so. |
 | `other` | No forced parser: citation-js auto-detects the payload. |
 | *(omitted)* | citation-js auto-detects the payload (reliable for BibTeX and CSL-JSON). |

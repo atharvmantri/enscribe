@@ -90,9 +90,9 @@ export async function run() {
   // ── unreachable / load error → visible inline error; document still renders ──
   {
     const out = htmlWithLoaded(docWithSrc('https://example.com/missing.bib'), {
-      'https://example.com/missing.bib': { error: 'HTTP 404 Not Found' },
+      'https://example.com/missing.bib': { error: 'HTTP 500 Internal Server Error' },
     });
-    assert.ok(out.includes('enscribe-library-error') && out.includes('404'), 'load failure renders a visible error naming the source');
+    assert.ok(out.includes('enscribe-library-error') && out.includes('HTTP 500 Internal Server Error'), 'load failure renders a visible error naming the source');
     assert.ok(out.includes('<p>Body.'), 'the document still renders around the error');
     console.log('PASS: #133 — unreachable source → visible inline error; document still renders');
   }

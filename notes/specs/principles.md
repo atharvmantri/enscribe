@@ -95,25 +95,79 @@ The rules that follow from it:
   structure marker), renders a **flagged placeholder** in its place, and the CLI **names the missing
   path**. This holds on every build surface (static separate-pages, single-page, and the `--live`
   folder copy, #413 C2). The recommended pairing is that the reader still gets a navigable, numbered
-  book with a clearly-flagged hole, not a "compilation failed" with no output.
+  book with a clearly-flagged hole, not a "compilation failed" with no output. A book with no part
+  of any kind yet (no chapter, preface, appendix or other part) is built too, on every surface, the
+  live book and a website's page included: it is its cover alone (as separate pages, `index.html`),
+  and the run warns once, at the book's `<meta>`, that it has no chapters (#931). The cover is shown
+  even when the book's `cover` setting is off, since there is no page to open on. The cover says that
+  the book has no chapters yet, where it would ask the reader to choose one, and draws no empty list
+  of chapters or contents.
 
-- **No CLI path leaks a stack.** At the CLI boundary a filesystem failure or an internal invariant
-  surfaces as one clean, named line, never a raw Node stack — every write routes through the shared
-  guarded writer (`packages/cli/src/lib/safe-write.js`) and every throw is a `CliError`. An error the
-  command did not make itself, thrown by the engine, an importer or a fault, is said the same way:
-  `enscribe: <its message>`, one line, and the command exits 1 (#579). When whoever reads the
+- **No CLI path leaks a stack.** At the CLI boundary a filesystem failure surfaces as one clean,
+  named line, never a raw Node stack: every write, and every folder the command makes, routes through
+  the shared guarded writer (`packages/cli/src/lib/safe-write.js`), the temporary folder of a call to
+  Pandoc included. Every throw in `cli.js`, `build-live.js` and `static-website.js` is a `CliError`.
+  The command reads the document it is given through one reader, which says a name that is not there.
+  An error that stops a command is said as the next rule says (#579, #918). When whoever reads the
   command's output stops reading, as `enscribe render paper.emd | head -1` does, the command says
   nothing of it: what it writes after that is dropped, what was read is what was asked for, and the
   exit code is the one its work gave. Any other failure to write the output is one line, and exit 1. A standing guard (`packages/cli/test/no-stack.test.js`) keeps this true.
 
+- **A refusal is one line; a fault says it is one.** An error that stops a command is one of two
+  kinds (#918).
+  - A **refusal** says what Enscribe will not do, so that the author can act: a file given to
+    `import-jats` that is not XML, a flag given with no value. A refusal is a `Refusal`
+    (`packages/enscribe/src/core/refusal.js`). The command's own `CliError`, the export's
+    `ExportRefusal` and the three Pandoc errors are refusals too. The command prints a refusal as one
+    line, `enscribe: <its message>`, and exits 1.
+  - Any other error is a **fault** inside Enscribe, and the author did nothing wrong. The command
+    prints its message, or its kind (`TypeError`) when it has no message. Then it prints a second line:
+    `enscribe: this is a fault inside Enscribe, not in your document. Please report it at
+    https://github.com/enscribejs/enscribe/issues with the command you ran; ENSCRIBE_STACK=1 shows
+    where it happened.` The address is the `bugs` field of the command's `package.json`. The command
+    exits 1.
+  - The environment variable `ENSCRIBE_STACK` is one switch. Set to `1`, it makes the command print the
+    error's stack after its lines, for a refusal as for a fault. Any other value, or none, leaves it
+    off.
+  - A throw is a `Refusal` only where a document or a command can reach it. A check that only a fault
+    in Enscribe can fail stays a plain `Error`, so that the command calls it a fault if it is ever
+    thrown. Code that catches an error to add words to it keeps its kind: a refusal stays a refusal,
+    and any other error passes on as it is.
+  - A live page in the browser says a failure its own way for now (#928).
+
+- **A refusal, or a message at a line.** A mistake in a document is a message at a line. The run
+  says it at the file and line of the mistake, the page shows a flag where it stood ("Always both
+  channels", above), and the command goes on, makes its output and exits 0. An `<xref>` to an id that
+  no element has is one such mistake. A message at a line never stops the run. A refusal is for a
+  command that cannot go on at all. `enscribe import-jats shelf.xml`, where
+  `shelf.xml` holds a book in BITS, which the importer does not read yet, is one. A mistake that still
+  leaves a page to make is a message at a line, never a refusal.
+
 - **A file that cannot be read is said in plain words.** Every reader of a file that a document
-  names gives the reason without Node's error code and without the path Node tried: `no such file
-  or directory`, not `ENOENT: no such file or directory, open '/home/…/refs.bib'` (#713, #574).
+  names gives the reason without Node's error code and without the path Node tried (#713, #574).
   One function makes the reason, `readFailureReason` in `packages/enscribe/src/core/read-failure.js`;
   the one reader of named files (`lib/named-files.js`), the assembler, the website's published
-  sources, and the command's own reads and copies all use it. The message names the file as the
-  author wrote it. A library's and a table's message stands at the line of the tag that names the
-  file, in a document the run reads from its text.
+  sources, the fetch of a file named by its web address, and the command's own reads and copies all
+  use it. The message names the file as the author wrote it. A library's and a table's message stands
+  at the line of the tag that names the file, in a document the run reads from its text.
+
+- **A file that is not there is `file not found`, wherever it is said** (#919). A file is not there
+  when the disk has none at its path, or a fetch is answered "not found" (HTTP 404). The reason is
+  then `file not found`, from the disk as from the web: not `ENOENT: no such file or directory, open
+  '/home/…/refs.bib'`, and not `HTTP 404 Not Found`. Any other reason is said in its own words, such
+  as `permission denied`. Each message keeps its own sentence around the reason: `could not load
+  library source "teas.bib": file not found`, `Table: could not load cups.csv: file not found.`,
+  `could not load <chapter src=leaves.emd>: file not found`, `tea.emd names pot.png: file not found;
+  the page shows it missing`. The import, the export and the Quarto reader say it in the same words,
+  and so does a website's page that is not there, on the built site and on the live one
+  (`could not load "absent.emd": file not found`). A folder that is not there is `folder not found`
+  in the same way: `cannot write drafts/paper.html: folder not found`, for every file the command
+  writes, an export's included (#930). A reason never repeats the name its sentence already holds.
+- **Where "not found" keeps its own sentence.** A few messages said "not found" before #919, and keep
+  their sentences: the command's own input (`input file not found: paper.emd`), a website's picture or
+  icon that is not under its folder (`… not found under …`), and LaTeX's line for a file the document
+  reads in. A file of Enscribe's own that is not there (the engine's bundle before it is built, a
+  diagram's library on the web) is said in that message's own words: it is no file of the author's.
 
 **Where the shared machinery lives** (so a new failure joins the family instead of inventing its own):
 

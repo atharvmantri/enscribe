@@ -326,7 +326,7 @@ export function run_tests() {
       assert.strictEqual(multi.editable, false, 'a document with `<… src>` children is NOT editable (read-only)');
       assert.deepStrictEqual([...multi.childSrcs].sort(), ['a.emd', 'b.emd'], 'the files it names are found by its assembly');
       assert.ok(warned.some((m) => /opens read-only/.test(m)), `a document kept in several files opens read-only, and the build says so: ${warned.join(' | ')}`);
-      assert.ok(['a.emd', 'b.emd'].every((f) => warned.some((m) => m.includes(`names ${f}, which is not there`))), 'each file it names that is not there is named');
+      assert.ok(['a.emd', 'b.emd'].every((f) => warned.some((m) => m.includes(`names ${f}: file not found`))), 'each file it names that is not there is named');
       assert.ok(!warned.some((m) => /self-contained|load from the web/.test(m)), 'the build calls no page self-contained, and says nothing loads from the web');
       assert.ok(!multi.html.includes('codeMirrorEditorFactory') && multi.html.includes('const opts = {};'),
         'read-only → no editor module, edit disabled');
@@ -572,7 +572,7 @@ export function run_tests() {
       assert.ok(!existsSync(join(out, 'gone.emd')), 'C2: the missing child is skipped, not copied');
       assert.ok(res.children.includes('ch1.emd'), 'C2: the present child is reported');
       // The CLI names the missing source (channel: console/CLI warning).
-      assert.ok(warns.some((w) => /names gone\.emd, which is not there/.test(w)),
+      assert.ok(warns.some((w) => /names gone\.emd: file not found/.test(w)),
         'C2: the CLI names the missing chapter source');
       // No-stack: the warning is a clean line, not a raw Node fs stack.
       assert.ok(!warns.some((w) => / at | node:fs/.test(w)), 'C2: the missing-chapter warning is clean (no raw stack)');

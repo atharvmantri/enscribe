@@ -268,7 +268,9 @@ paper.emd
   export makes the page's three regions as nodes of its own, as the render's book
   structuring makes them (each part, chosen by its kind, `book-regions.js`, holding what
   follows it up to the next part, list or the document's `<meta>`; what stands before the
-  first part is front matter, or, with `cover=false`, the first chapter's), and each region
+  first part is front matter, or, with `cover=false`, leads the first chapter, else the
+  first part of the front, else of the back, in the one order of `book-regions.js`,
+  `COVER_OFF_LEAD_REGIONS`, #946), and each region
   and each part is written by its row; no kind of part is named in the exporter.
   - **The class.** LaTeX's book class, and Quarto's `documentclass: book` for a format it
     makes with LaTeX, written as the entry a row of the metadata names with its value
@@ -419,13 +421,21 @@ paper.emd
     digits and `_-+=:;.`, and each other character as `ux` and its code, so that a
     `\label` and a `\ref` the export writes meet those Pandoc writes.
   - **The citation style** is a choice of LaTeX's table, `citation-style`, which
-    follows the style the page shows (`<config citation-style>`, a style citation-js has;
-    Enscribe's default `apa`, #492): biblatex's style where TeX Live has one Pandoc's LaTeX
+    follows the style the page shows (`<config citation-style>`, a style citation-js has or a
+    CSL file; Enscribe's default `apa`, #492, #923), as the render chose it (`citations.style`): biblatex's style where TeX Live has one Pandoc's LaTeX
     can load (`apa` and `vancouver`), written in the metadata (`biblio-style`), which
     Pandoc's template hands biblatex, where the document cites. A style with none
     (`harvard1`) is said, and biblatex's own `authoryear` is written, the closest form of an
     author-date style. A name citation-js does not have is no style: the page shows the
     default, and so does the export.
+    A style given as a CSL file has no name a table could list, and biblatex cannot read the file. So the value the
+    choice follows for it is the file's form, as the render read it (`citations.styleForm`: `numeric`,
+    `author-date`, `note`, …; reply 24 to session 41: "the file says its own form"). A numbered file is written as
+    biblatex-vancouver's style, the table's numbered style, which numbers the works in the order the document first
+    cites them, as the page does: so the page's [1] is a [1] in the PDF too. biblatex's own `numeric` would not do
+    it: it numbers the works in the order of its list, by the authors' names, so the page's [1] became [2] in the PDF
+    (measured 2026-12-23, `latexmk -xelatex`, "First [2], then [1]"). Every other form, and a file that names none,
+    is said, and `authoryear` is written.
   - **An SVG picture** is LaTeX's `\includesvg`, which needs Inkscape where the file is
     compiled: its row says so, once a run.
   - **A character** is written as typed; whether it prints depends on the LaTeX
@@ -757,6 +767,7 @@ labels: { 'fig-': 'fig:', … }             # optional, with extends; see "label
 starred: true                             # optional, with extends; see "Selectors" below
 statement-words: true                     # optional, with extends; see "Selectors" below
 numbered-outputs: [ … ]                   # optional, with extends; see "The R Markdown table" below
+output-packages: { … }                    # optional, with extends; see "The R Markdown table" below
 text: [Str, Space, SoftBreak]             # optional, without extends: the kinds of the format's text, which need no row
 frames:                      # where an example sits, per direction; {example} occurs once
   export: { body: "<meta type=article>\n<title | Probe>\n</meta>\n\n{example}\n", … }
@@ -813,6 +824,7 @@ keyed.
 | `message` | both | one sentence: what is lost, in the words a user will read, naming no issue (an issue the loss belongs to goes in the `note`) | when `degrades` or `none` |
 | `report` | both | `each`, `summary` (once per run, in one line) or `page` (on "What translates" alone: "The four dispositions") | no; `each`; only with `none`; `page` only on an import row of a format with an outside reader |
 | `macro` | import | one line Pandoc reads before the document, which marks a construct Pandoc's reader skips ("The macro file") | no; only in a file with a `reader` |
+| `macro-for` | import | the file of the package or class whose command the row's `macro` line marks (`RJournal.sty`, `<name>.cls`): the line is given only to a document that uses it ("The macro file", condition 3) | no; only on a row with a `macro` |
 | `limit` | both | whose limit the loss is: `format` (the other format has no form for it), `reader` (the outside reader or writer, Pandoc, does not hand it over; `note` names the upstream issue when one is known), `language` (Enscribe has no form for it) | no; only with `degrades` or `none` |
 | `back` | export | a selector on the Enscribe side, or `text` | when the format has an import list and something comes back |
 | `round-trip` | export | `maps`, `degrades`, `none` | when the format has an import list |
@@ -880,7 +892,15 @@ table"); an environment declared in a package of the author's own (`\usepackage{
 which the importer does not read, is not seen so (#922). A block of a statement's own name is seen
 by its name, whatever it prints: a proof's title takes the place of its word (amsthm prints
 "*Of the claim.*"), and an author may print a word of another language under Enscribe's
-names. Only Enscribe's English words are read (reply 29-67). So the rows that know a kind by
+names. Only Enscribe's English words are read (reply 29-67). Such a block is seen with
+`starred` where the source's `\newtheorem*` line declares its name (`\newtheorem*{remark}{Remark}`),
+as LaTeX numbers no such statement: Pandoc gives it the tree of an environment with no star
+(measured, Pandoc 3.10), so only its line says it, and the statement's rows read it as they
+read `\begin{remark*}` (reply 29-70). A name declared twice keeps its first line, as LaTeX
+refuses the second: the main file's lines first, then those of each file it reads in. A
+statement declared otherwise than by `\newtheorem` (Springer's `\spnewtheorem*`, thmtools'
+`\declaretheorem[numbered=no]`, ntheorem's `nonumberplain` style) is not read so, and keeps
+the number Pandoc prints. So the rows that know a kind by
 its environment's name stay, and the word is a second way to see a kind, not the only one.
 An entry of the document's metadata is a node named `Meta` whose attribute `key` is
 the entry's key (`Meta[key=title]`), and whose value, where it is one word or one
@@ -1157,7 +1177,7 @@ written once, and a convention of Quarto's once. The rules:
   file keeps that file's frames, and the compiled row names the file it comes from;
 - `limit: reader` is allowed only in a file that extends another or is extended:
   a format with a direct converter (JATS) has no outside reader;
-- `reader`, `labels`, `starred`, `statement-words` and `numbered-outputs` are a file's own: only a file
+- `reader`, `labels`, `starred`, `statement-words`, `numbered-outputs` and `output-packages` are a file's own: only a file
   that extends another has them, and none is inherited, from the file it extends or
   any further: a file that reads as another does names its reader again. `labels` is a
   map ("`labels`"), the word `target`, or a list of the two in that order, the map named
@@ -1207,16 +1227,53 @@ tree, where a row reads it. Ruled on #188 (Q2, 2026-12-11), on five conditions:
 2. **Each line belongs to one row, and lives beside it, as data.** A row's `macro`
    holds one line: the definition of one command, whose body is one group that sets a
    reserved mark, a label (`\renewcommand{\appendix}{{}\label{enscribe:appendix}}`) or
-   an anchor that carries text (`\hypertarget{enscribe:printbibliography}{#1}`). The row's
+   an anchor that carries text (`\hypertarget{enscribe:printbibliography}{#1}`). A
+   package's command that links its words (condition 3) holds its mark inside the link
+   the package's own definition makes, written as the package writes it
+   (`\href{https://CRAN.R-project.org/package=#1}{\hypertarget{enscribe:rjournal-CRANpkg}{#1}}`,
+   as `RJournal.sty` defines `\CRANpkg`): Pandoc reads the link as it reads an author's,
+   and the row says what the words inside it are. A command whose words the package sets
+   as typed, with LaTeX's ligatures off (`RJournal.sty`'s `\code`, `\samp`, `\kbd`), holds
+   them in `\texttt` inside its mark (`{}\hypertarget{enscribe:rjournal-code}{\texttt{#1}}`),
+   so that Pandoc reads them as typed: `--` two hyphens, not a dash (measured, Pandoc
+   3.10: without it, `\code{R CMD check --as-cran}` gave "–as-cran"). The row's
    `from` is the span Pandoc gives that mark (`Span[id=enscribe:appendix]`). The body
    begins with an empty group because Pandoc's reader looks ahead after a heading for
    a `\label`, expanding macros as it goes: a mark that began with `\label` would become
    the id of a heading written just before the command (measured, Pandoc 3.10). The
    table's lines, in the order of its rows, are the file. A line no row holds cannot be
    written (check 14).
-3. **A class's lines are given only when the document uses that class.** No line yet is
-   a class's own. The field for one comes with the first (L2: the margin notes of
-   tufte's classes).
+3. **A class's or a package's lines are given only when the document uses that class
+   or package** (ruled 2026-12-23, reply 72, #908). A row says which in its field
+   `macro-for`, the file LaTeX loads for it: `RJournal.sty` for a package, `<name>.cls`
+   for a class. A line with no `macro-for` is given to every document the table reads. A LaTeX file uses each package it loads
+   (`\usepackage{RJournal}`, or among others in one `\usepackage`, with options or
+   not) and the class it is (`\documentclass{…}`), in the main file or a file it reads
+   in, as the importer's reading of the source finds them (`latex-source.js`), a comment
+   among the names in the braces left out, `\RequirePackage` counted with `\usepackage`
+   (a package a local `.sty` of the author's loads is not followed). An R Markdown file
+   uses the packages of the formats its `output:` names, by the R Markdown table's
+   `output-packages` ("The R Markdown table"), and those its header loads
+   (`header-includes`): its LaTeX pieces are read with those lines ("LaTeX written in
+   Markdown"). In a document that uses neither, a command
+   of the same name is the author's own or another package's, and is read as any command
+   Pandoc does not know: left out, and said ("What the reader leaves out"). Where a
+   package's or a class's lines are given, the call gives Pandoc an empty file of its
+   name (`RJournal.sty`) first, in a folder of its own on `TEXINPUTS`, as for the files
+   restated ("Restated forms"): Pandoc reads that in place of the author's copy beside
+   the paper, as the R Journal's template keeps it, and the macro file's lines are the
+   package. Beside the macro file, it is the second thing the import gives Pandoc, and
+   only where the document uses a package or a class whose lines the table has
+   (reply 77). Measured with Pandoc 3.10: reading the style's own file after the lines, its
+   `\let\pkg=\strong` made `\pkg` the bold of importance, and the run said each of its
+   definitions as the author's, not used. Each line
+   still only sets a mark (condition 2), so nothing repairs an author's macro
+   (condition 5). The model is LaTeXML's: a binding of its own for each package, used
+   only where the document loads the package, which "avoids processing style files when
+   a binding is unavailable"
+   (<https://math.nist.gov/~BMiller/LaTeXML/manual/customization/latexml/packages.html>).
+   The first such lines are `RJournal.sty`'s ("The LaTeX table", "A package's commands
+   that print words"); the margin notes of tufte's classes (L2) would be a class's.
 4. **Every case where the profile's definition wins over an author's own is reported,
    with its line.** Pandoc keeps the first definition of a command. So an author's
    `\newcommand` of a command the file defines is not used, and Pandoc logs that
@@ -1246,13 +1303,15 @@ keep). The rules of such a line:
   other `MacroAlreadyDefined` entry keeps its line.
 - **Only what is measured.** A line only for a command of the template that the export's
   body uses in the stored round trips and whose reading loses content; none in case.
-- **Never for anything else**, not for an author's macro and not for a package's:
-  conditions 2 and 5 stand for both. A second line of this kind needs a yes on #188.
+- **Never for anything else**: not for an author's macro, and for a package's only as
+  condition 3 gives it; conditions 2 and 5 stand for every line. A second line of this
+  kind needs a yes on #188.
 - **How it leaves.** When Pandoc's reader reads the command in a complete document, the
   line and its row are deleted; the row's note says so.
 
 The call writes the lines to a file of its own, in a new temporary folder, and gives it
-to Pandoc before the document ("The call to Pandoc"). Pandoc names each file by the
+to Pandoc before the document ("The call to Pandoc"): the lines given to that document
+(condition 3). Pandoc names each file by the
 path it opened, so every entry of its log still names the author's file and line. A
 stored tree records the hash of the lines it was read with, and one read with other
 lines is stale ("A reader the importer ships").
@@ -1721,7 +1780,7 @@ are kept.
   each, and once for a file however its path is written (`a.png`, `./a.png`). A picture the
   import does not write (one inside a link, a figure's panels after its first) is not
   looked for. A path is read as written, with its %-escapes read, and without a `?` or a
-  `#` and what follows. The line is "The picture `kingfisher.png` is not there." Not
+  `#` and what follows. The line is "The picture `kingfisher.png`: file not found." Not
   looked for: a picture the import writes out (below), one given as an address (a
   scheme, as `https:` or `data:`, or `//` and a host), and one with no path. The look
   needs the source's folder, so it is made where the import is given one (`enscribe
@@ -2134,7 +2193,7 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      1.11.9 crashes there.)
   4. **A file that is not there, or cannot be read** (a folder, a file that is not UTF-8
      text): the line stays as typed, the rest of the document imports, and the run says
-     why: "include: could not load `_gone.qmd`: no such file". (Quarto stops.) A byte-order
+     why: "include: could not load `_gone.qmd`: file not found". (Quarto stops.) A byte-order
      mark at the start of a file is dropped, and a Windows line ending is read as a line
      ending, as Pandoc reads its own input.
   5. **A picture** in an included file keeps its path as written, read from the main
@@ -2193,7 +2252,7 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      (ruled 2026-12-22, reply 59: nothing vanishes without a word): a child named by R
      code, or one whose `eval` is R code ("child: the chunk names its child document by R
      code, `parts`, which is not run; the chunk is kept as typed."); a file that cannot be
-     read ("child: could not load `part.Rmd`: no such file; the chunk is kept as
+     read ("child: could not load `part.Rmd`: file not found; the chunk is kept as
      typed."); a file already in the chain, and the cap, as for an include. A chunk
      whose `eval` is false keeps its chunk with no line (2).
 
@@ -2223,15 +2282,30 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      the import reads as of the document's own (Quarto removes it too, and applies its
      options itself), and `book:`.
   3. **Merges them as Quarto does,** in that order, and then the document's own front
-     matter: a map key by key; a list joined with a list, or with a single value, which
-     joins as a list of one, without repeats, the first of two equal items kept; and any
-     other value the later one. Pandoc's `--metadata-file` would let a document's list
+     matter (`mergeConfigs` and `mergeArrayCustomizer` in Quarto's `config.ts`, Quarto
+     1.11.9): a map key by key; a list with none beside it (`false`, or an empty text,
+     which YAML's null is) stays the list; a list with any other value is the two joined,
+     a single value as a list of one, without repeats, the first of two equal items kept;
+     any other value the later one. Pandoc's `--metadata-file` would let a document's list
      replace the file's (measured, Pandoc 3.10: a document's `keywords` replaced the
-     file's), where Quarto joins the two. So the importer writes the merged files, as a
-     document of front matter alone, into the call's own folder, never into the author's;
-     Pandoc reads it with the same reader, and what that reading says is said as any
-     message of Pandoc's; and the importer merges what Pandoc gives into the document's
-     metadata itself.
+     file's), where Quarto joins the two. So the importer writes what each of the
+     project's files gives the document (steps 2 and 4), unmerged, into a file in the
+     call's own folder, never in the author's, and names it to the reader
+     (`ENSCRIBE_QUARTO_PROJECT`, empty for a document of no project), in the one call that
+     reads the document. The reader reads each as it reads the document's own front
+     matter, with the same options, and merges them and then the document's metadata, as
+     soon as it has read the document: before anything reads the metadata. The rule has
+     that one place, in the reader. So a passage shown for a value of the metadata
+     (`when-meta`; "A passage written for one output") and the second call's texts
+     ("Markdown written in an attribute") read the merged metadata, as Quarto's filters
+     read it. The file is YAML the importer wrote from YAML it had read, so Pandoc reads
+     it as it reads any front matter.
+
+     Two items are equal where Pandoc writes them the same, since the reader has Pandoc's
+     reading of each and Quarto compares the YAML. So, where Quarto keeps both, the
+     import keeps one of two author maps whose keys differ only in their order, and one
+     of `*a*` and `_a_`; and a `0` beside a list is joined to it, where Quarto, for which
+     0 is none, keeps the list.
   4. **Reads a path** (`bibliography`, `csl`) from the folder of the file that names it,
      where such a file is there, as Quarto does; any other stays as written.
 
@@ -2244,16 +2318,25 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   the Quarto table, which would, needs files beside a row's example, which the guard's
   frames do not write.
 
-  **What it does not do yet.** A passage shown only for a value of the metadata
-  (`when-meta`; "A passage written for one output") is decided by the reader on the
-  document's own metadata, before the project's is merged in: a project's `draft: true`
-  does not show a block shown when-meta `draft`. A notebook of a project (`.ipynb`, read
-  by Pandoc's own reader) takes no project metadata.
+  A project's `draft: true` shows a block shown `when-meta="draft"`, and hides one hidden
+  for it, as Quarto does (ruled 2026-12-23, reply 73; before, the reader decided the
+  passages on the document's own metadata, and the importer merged the project's in
+  afterwards, in a second call to Pandoc). A document's own `draft: false` wins over the
+  project's, as any value of the document's does.
 
-  A stored tree (the read-back guard's) of such a document holds the hash of each file
-  merged into it, as of an included file, so an edit to the project's file makes it stale,
-  and so does a file of the project added since; the acceptance set reads the markers of
-  each such file.
+  **What it does not do yet.** A notebook of a project (`.ipynb`, read by Pandoc's own
+  reader) takes no project metadata.
+
+  A stored tree (the read-back guard's) of such a document holds the hash of the text the
+  import gives the reader for the project (`project-sha256`), as a LaTeX file's holds the
+  hash of what Pandoc was given in place of the author's files (`restated-sha256`). So the
+  tree is stale whenever the import would give the reader other metadata: when a file of the
+  project gives other metadata, when a file that gives metadata is added or taken away, and
+  when a file that a path names is put there or taken away, where that changes the path the
+  import writes (#943). An edit that changes nothing the reader is given, such as a comment
+  or the `project:` entry, leaves the tree as it is. The acceptance set reads the markers of
+  each of the project's files (`files`: its `_quarto.yml` and each folder's
+  `_metadata.yml`), as of an included file.
 - **A passage written for one output** (#825). Quarto shows a block, a span or a code
   block with the class `.content-visible` where its conditions hold, and one with
   `.content-hidden` where they do not; it drops a passage it does not show in its first
@@ -2265,9 +2348,10 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      format holds where Quarto's web page is that format: `html` and `html:js` do, and
      every other name does not (`html5`, `revealjs`, `pdf`, `latex`, `docx`), as
      `isFormat` reads it (measured with `quarto render --to html`). A key of the metadata
-     holds where the document's metadata gives it the value `true` (a dotted key, `a.b`,
-     is a key inside a map); a key that is not there, or not `true`, does not. No profile
-     is active: an import has no project, so `when-profile` never holds and
+     holds where the document's metadata, its project's merged in ("A project's
+     metadata"), gives it the value `true` (a dotted key, `a.b`, is a key inside a map); a
+     key that is not there, or not `true`, does not. No profile is active: the import
+     reads no profile's file ("A project's metadata"), so `when-profile` never holds and
      `unless-profile` always does.
   2. **A passage the page shows** is itself without its class and its conditions, as Quarto
      keeps a span or a code block, and nothing is said of it; a block with nothing else of
@@ -2419,6 +2503,13 @@ stay as typed, as Quarto shows them.
   imported, and the run says so. The list holds bookdown's formats that number their
   sections, every one but its fragments, notebooks, vignettes, slides and `tufte_html2`
   (bookdown 0.48.1's source); R Markdown's own formats number none (rmarkdown 2.31).
+- **The packages an output uses** (`output-packages`; #908, "The macro file", condition
+  3). A format of R Markdown that defines a LaTeX package's commands for the author,
+  whether it renders through LaTeX or not, is named with the packages it uses. An R
+  Markdown file uses the packages of every format its `output:` names, and the LaTeX
+  written in it is read with those packages' lines of the macro file. rjtools' three
+  article formats define the R Journal's commands: `RJournal.sty` for the PDF, the same
+  commands for the web page.
 - **bookdown's own forms** (#700; ruled 2026-12-23, replies 66 and 69, the proposal's
   `bookdown-forms`). bookdown reads four forms of an `.Rmd` that Quarto shows as typed
   ("Markdown extensions by bookdown", "Tables":
@@ -2559,7 +2650,8 @@ entry of Pandoc's log (below).
   LaTeX never numbers, and Pandoc gives it no label of its own (a `\label` inside it is a
   point in its text), so the rule leaves it unnumbered. Pandoc prints
   a number for an author's `\newtheorem*{remark}` too, and gives the same tree as for
-  `\newtheorem{remark}` (measured), so such a remark comes back numbered.
+  `\newtheorem{remark}` (measured), so its line says which: the view sees such a block
+  starred ("Selectors"), and it comes in unnumbered.
   Enscribe counts theorems, lemmas, corollaries and propositions in one series, and
   definitions, examples and remarks each in a series of its own, through the whole document
   (the engine's counters). An author's `\newtheorem` lines say how LaTeX counts them:
@@ -2579,7 +2671,8 @@ entry of Pandoc's log (below).
   the counters is #528.
   A starred environment (`theorem*`) is one LaTeX does not number; the export writes one
   for a statement the page does not number (a `remark`, by default). Its block is seen as
-  its element's class with `starred` ("Selectors"), and its row, a case of its element's
+  its element's class with `starred` ("Selectors"), as is the block of an environment of
+  a statement's own name that a `\newtheorem*` line declares; and its row, a case of its element's
   own (`Div.remark`, starred), adds `numbered=false` to the element that row makes. The
   starred rows and `latex-remark-numbered` are decided together ("Cases decided
   together"), by the block's class and its star: at most one holds for a block, and rows
@@ -2703,12 +2796,15 @@ entry of Pandoc's log (below).
   package (`\usepackage[style=…]{biblatex}`), which Pandoc's tree and log both drop, and
   the importer reads no option of a package (ruled 2026-12-13). The export's `cite` row
   says so; the line that names `biblatex.sty` already says the package is not read.
-- **A mark ends its paragraph** (ruled 2026-12-13). Every mark of the macro file stands for
+- **A mark ends its paragraph** (ruled 2026-12-13). A mark whose row makes a block stands for
   a place among the blocks (`\appendix`'s, the list's), as LaTeX starts what the command
-  begins as a block wherever it stands, with a blank line before it or not. So a mark ends
+  begins as a block wherever it stands, with a blank line before it or not. (A mark whose
+  row makes words, or an element that sits in a line of text (`source_position: inline`,
+  `shape-tokens.md`), as a package's command that prints words does, stays in its
+  sentence: "A package's commands that print words".) So such a mark ends
   the paragraph it stands in: the words before it are a paragraph, the mark stands there
   as a block of its own, and words after it are another paragraph. One rule for every
-  mark: a list written on the line after a paragraph keeps its place, and no line is said
+  such mark: a list written on the line after a paragraph keeps its place, and no line is said
   where it stands where the author wrote it. Only a file read with a macro file has marks:
   in Markdown a span whose id begins `enscribe:` is the author's own, and its paragraph
   stays one. What the rule reads, measured with Pandoc 3.10:
@@ -2728,6 +2824,51 @@ entry of Pandoc's log (below).
   is an `<appendix>`, by the table of Pandoc's tree's own row (`header-appendix`), as
   after a Markdown file's `\appendix`. An author's own `\renewcommand{\appendix}` is
   read as the author defined it, and the headings after it stay sections.
+- **A package's commands that print words** (#908; ruled 2026-12-23, reply 72). Pandoc's
+  reader does not load a package, so a command a package defines and Pandoc does not know
+  is left out with all it holds, and said ("What the reader leaves out"). Where a package
+  defines commands that print words in a sentence, the table has a group of rows for it,
+  each with its line of the macro file ("The macro file", condition 3), given only to a
+  document that uses the package. Each mark stays in its sentence (it makes no block:
+  "A mark ends its paragraph"), and its row says what its words are, in the vocabulary's
+  own terms: by what the command means, not by how the package sets it. LaTeX mixes
+  meaning and typesetting; Enscribe does not (Ariel's rule). So where the package prints
+  bold or italic only to set a name apart, the element says that (`<b>`, `<i>`), not
+  importance or stress (`<strong>`, `<em>`), and a typeface, quotation marks or capitals
+  the package adds are typesetting, which the row does not keep. A command that links its
+  words holds its mark inside the package's own link (condition 2): the page has the link,
+  and the element inside it.
+
+  **The R Journal's style** (`RJournal.sty` v0.17, 2025/10/05, as rjtools ships it:
+  <https://github.com/rjournal/rjtools/blob/main/inst/rmarkdown/templates/rjournal/skeleton/RJournal.sty>).
+  A LaTeX file uses it with `\usepackage{RJournal}`; an R Markdown file with an output
+  format of rjtools (`rjournal_article`, `rjournal_pdf_article`, `rjournal_web_article`;
+  <https://rjournal.github.io/rjtools/reference/rjournal_article.html>), which the R
+  Markdown table's `output-packages` names. Its rows, `rjournal-<command>`:
+
+  | Command | What the style prints | What it is on the page |
+  |---|---|---|
+  | `\code`, `\env`, `\command` | the words in typewriter, ligatures off | `<inline-code>` (HTML's `<code>`), the words as typed |
+  | `\kbd`, `\key` | typewriter (`\key` in capitals) | `<kbd>`, the words as typed |
+  | `\samp` | typewriter, in quotation marks, ligatures off | `<samp>`, the words as typed |
+  | `\option` | as `\samp` | `<kbd>`, the words as typed: an option is what a user types (reply 77) |
+  | `\var` | slanted | `<var>` |
+  | `\dfn` | slanted | `<term>`, the vocabulary's element for a term being introduced or defined |
+  | `\strong` | bold | `<strong>`: the command itself says importance |
+  | `\pkg` | bold | `<b>`, a name set apart |
+  | `\CRANpkg`, `\cpkg` | bold, a link to `https://CRAN.R-project.org/package=` and the name | that link, holding the name in `<b>` |
+  | `\BIOpkg` | bold, a link to Bioconductor's page of the package | that link, holding the name in `<b>` |
+  | `\ctv` | italic, a link to `https://CRAN.R-project.org/view=` and the name | that link, holding the name in `<i>` |
+  | `\email` | typewriter, a `mailto:` link | that link, holding the words |
+  | `\file` | sans-serif, in quotation marks | `<inline-code>`, the words as typed |
+  | `\acronym` | the words | the words |
+  | `\R` | "R" | "R" |
+
+  Each row maps: nothing the author meant is lost. `\address` sets a block of the front
+  matter, and `\url` is the `url` package's, which Pandoc reads; neither is in the group.
+  A document that does not use the style, and has a `\code` or a `\pkg` of its own, gets
+  no line of the group: its command is the author's, read as the author defined it, or
+  left out and said where the author did not define it.
 
 ### The Word table
 
@@ -2868,7 +3009,10 @@ The generator refuses to write the module, naming the file and the row, when:
    follows a setting has an option with no `for`, a value two options are for, no
    `message`, or an `unmatched` that is not one of its options; or a row's `choice`
    names an undeclared key, or `choice` and `disposition: choice` do not go together;
-8. a `none` row has a `to`, another row has none; `to: text` is `maps` or `choice`; a
+8. a `none` row has a `to`, another row has none; `to: text` is `choice`, or `maps` on a
+   row other than one read from the reserved mark its own `macro` line sets (a mark's span
+   is the macro file's, not the author's, so where its row keeps its words they are all the
+   command printed: `\R`, `\email`; #908); a
    `degrades` or `none` row has no `message`; a row's or a choice's `message` names an
    issue (`#521` after a space, a bracket or the start; an author reading the run does
    not know one; a `#` after anything else, `{#1}` or `&#38;`, names none); `report`
@@ -2885,8 +3029,10 @@ The generator refuses to write the module, naming the file and the row, when:
     other than once;
 12. `extends` names a file that does not exist, or following it from file to file meets
     a file twice;
-13. `reader`, `labels`, `starred` or `numbered-outputs` is in a file that extends no other;
-    `starred` is not `true`; `numbered-outputs` is not a list of words; `reader` is not a word
+13. `reader`, `labels`, `starred`, `numbered-outputs` or `output-packages` is in a file that extends no other;
+    `starred` is not `true`; `numbered-outputs` is not a list of words; `output-packages`
+    is not a map from a word to a list of packages' or classes' files (`RJournal.sty`), or
+    names one that no row's `macro-for` names; `reader` is not a word
     Pandoc's `-f` could take (a name, then `+` or `-` extensions); `labels` is neither
     the word `target`, nor a map of strings, nor a list of two whose first names a table
     the file extends, one whose `labels` is a map, and whose second is `target`; or, as a
@@ -2901,7 +3047,14 @@ The generator refuses to write the module, naming the file and the row, when:
     whose name is the `id` the row's `from` tests, or, for a command of Pandoc's template
     ("The macro file"), is `#1` alone, with one argument and no default, in a row keyed by `MacroAlreadyDefined` for that
     command whose note names the Pandoc version it was measured with and the upstream
-    report (#654); or two rows' lines define one command.
+    report (#654); or two rows' lines define one command, but where each is a different
+    package's or class's (`macro-for`), since no document is given both unless it uses
+    both. A line whose row has `macro-for` holds nothing but its mark after the empty
+    group: `\hypertarget{enscribe:…}{…}` carrying `#1`, `\texttt{#1}` or the words the
+    command prints, or that mark carrying `#1` inside one link,
+    `\href{<address>}{\hypertarget{enscribe:…}{#1}}`, whose address holds no command; no
+    other line holds a link. `macro-for` is on a row with no `macro`, or is not a
+    package's or a class's file, one word ending `.sty` or `.cls`.
 15. a value that is not quoted is followed, on its line, by a space and `#`: YAML reads a
     comment there, and the value ends in the middle of its sentence (#771). Such a value is
     quoted, and a comment in a table is on a line of its own.
@@ -2965,7 +3118,9 @@ would be rows nothing runs. It fails, naming the row, when:
   all, where the bare frame holds the construct itself, or the frame is only the
   example: an empty document still exports a title, or `to` names the document itself,
   `Pandoc`, which every tree holds once), or
-  `to: text` leaves an element round exactly the construct's words, or a `none` row's
+  `to: text` leaves an element round exactly the construct's words (but the link a row's
+  macro line holds its mark in, which is the package's, not the row's: "The macro file",
+  condition 2), or a `none` row's
   words are in the output (an output that is not XML holds nothing);
 - on an export row: `round-trip: maps` and the two documents do not render the same;
   a `degrades` round trip gives back the row's own element, with every attribute and
@@ -3224,7 +3379,7 @@ carries) goes behind the same call, with the same shape.
 | | |
 |---|---|
 | Given | the input's path, Pandoc's reader (`-f`), the table that reads it, the limits, and a sink for what Pandoc says |
-| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file when the table has macro lines ("The macro file"); and, for a reader whose file holds its pictures inside it, with the filter that writes them out, and, for a Word file, a second that says what Pandoc's reader leaves out (below) |
+| Runs | `pandoc +RTS -M<memory> -RTS -f <reader> -t json --log=<file> -- [<macro file>] <file name>`, in the input's folder, with stdin closed; the macro file's lines given to that document, when there are any ("The macro file", condition 3); and, for a reader whose file holds its pictures inside it, with the filter that writes them out, and, for a Word file, a second that says what Pandoc's reader leaves out (below) |
 | Returns | Pandoc's tree (its JSON AST), with Pandoc's log beside its blocks, as its `log` (the entries as Pandoc writes them, then, for a Word file, those of the second filter), and, beside it, the pictures the file holds inside, each its path in the file and its bytes, as its `media` |
 | Hands out | each message Pandoc gives, as `{ level, text, count }` (the same message once, with its count), however the run ends; on a run that did not finish, the first 20 different messages, then how many more. A message that is an entry of the log of a type the table has rows for is not handed out: its row says it |
 
@@ -3307,8 +3462,16 @@ An author changes either for one run: `enscribe import --pandoc-time <seconds>
 --pandoc-memory <size>` (a size as Pandoc's runtime writes it: `512m`, `4g`), and the
 same two flags on `enscribe export`. They
 are flags, not `<config>` keys: they govern the run, not the document. The call
-itself refuses a limit that is not of these forms (whole seconds above zero; a size),
-before Pandoc starts: Node reads a timeout of 0 as none.
+itself refuses a limit that is not of these forms (whole seconds from 1 to 86400, one
+day; a size), before Pandoc starts: Node reads a timeout of 0 as none. The command
+reads its flags with the call's own check, so a value the flag takes is one the call
+takes, and a value it refuses is said in one line, `enscribe: --pandoc-time takes a
+whole number of seconds from 1 to 86400 (got 2x)` (#932). The time has a largest value
+because Node holds a whole number exactly only up to 9007199254740991 (16 digits): above
+it, Node could read another limit than the author wrote, and from 10^21 on (22 digits,
+and the 21-digit numbers that round up to it) it writes the number as `1e+21`, which the
+call refused as a fault inside Enscribe. A day is far more than any document needs; a
+run that long is reading without end.
 
 The memory limit is always on Pandoc's command line, never in its `GHCRTS`
 environment variable. A Pandoc built without runtime options refuses `+RTS -M` and
@@ -3359,7 +3522,10 @@ as the command and writes none, with the hash of the filter that wrote them out
 (`media-filter-sha256`), and, for a Word file, the hash of the filter that says what is left
 out (`left-out-filter-sha256`); one made by another version of either is stale. For a LaTeX file
 that holds a restated form ("Restated forms"), it holds the hash of what Pandoc was given for it
-(`restated-sha256`), and is stale when the importer would now give Pandoc something else. A stored
+(`restated-sha256`), and is stale when the importer would now give Pandoc something else. For a
+document of a Quarto project whose files give it metadata ("A project's metadata"), it holds the
+hash of the text the import gives the reader for the project (`project-sha256`), and is stale when
+the import would now give the reader other metadata (#943). A stored
 tree with no log, or one made with other lines, is stale.
 
 **What Pandoc says.** Pandoc's warnings are read from its stderr and go through the
@@ -3440,6 +3606,7 @@ and what it holds. These are the forms, all of them:
 | a `%` in a web address in a table (`\url`, `\href`, `\nolinkurl`, `\path`) | a comment begins there. In a row's first cell, the rest of the row is words of that cell or lost, and so is the next row's first cell; in a later one the whole table is loose words, without its caption (#797) | `\%` |
 | an `&` in a web address in a table, as in `?x=1&y=2` | a row with a cell too many: the whole table is loose words, without its caption (#800) | `\&` |
 | a web address between two signs of one kind, as `\url\|…\|` or `\nolinkurl+…+`, in the text or in a table | in the text, the import stops at the first sign ("unexpected \|"); in a table, the address is lost and the run says nothing (#814) | the address in braces, `\url{…}`; in a table, its `%` and `&` escaped as above |
+| `\bm{…}` in the text, outside mathematics (`bm`'s bold, as in `\bm{$r\in\{25,26\}$}`) | nothing: the command and all it holds are left out (#908, for Pandoc's tracker, #654). Inside mathematics Pandoc keeps `\bm`, which the page's mathematics reads | what it holds in bold, `\textbf{…}`, each piece of mathematics in it `$\bm{…}$`, so the mathematics stays bold (ruled 2026-12-23, reply 72). A source that defines `\bm` itself (in the main file, a file it reads in, or the header of a file of another format, `header-includes`) is left as it stands: Pandoc reads the author's definition. A `\bm` in a definition's body or in `\ensuremath` is mathematics or a definition, and is left as it stands. Its bold is kept, so nothing is lost, and, as for an address between two signs, the run says nothing of it |
 
 **How a form leaves the list.** A form goes when Pandoc reads it. A test gives Pandoc each
 form as an author writes it, and fails when Pandoc reads it right. The importer's list is
@@ -3543,10 +3710,12 @@ it says of a piece.
   that restates the forms Pandoc misreads ("Restated forms"), and one more call to
   Pandoc reads them all, with a filter of Enscribe's own
   (`packages/cli/src/latex-pieces.lua`): each piece by the LaTeX table's `reader`, with
-  the LaTeX table's macro file before it, and what the document's header
-  (`header-includes`) defines, as LaTeX reads the body after its preamble: its commands,
-  environments, kinds of theorem (`\newtheorem`) and operators, read by the parser of
-  "Restated forms"; not its packages and settings, which set nothing a piece holds. The
+  the lines of the LaTeX table's macro file the document is given before it (those of
+  the packages its output formats use and its header loads: "The macro file", condition
+  3), and what the document's header (`header-includes`) defines, as LaTeX reads the body
+  after its preamble: its commands, environments, kinds of theorem (`\newtheorem`) and
+  operators, read by the parser of "Restated forms"; not its settings, which set nothing
+  a piece holds. The
   call runs only when the tree holds a piece, of LaTeX or of Markdown written in an
   attribute (the next section): **one second call for a file at most**, which reads both
   kinds. A file a piece reads in (`\input`) is found

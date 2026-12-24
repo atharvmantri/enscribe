@@ -18,14 +18,16 @@
 // (shell / fetch / asset seam, and the unbuilt single-file mode) is specced in
 // `notes/specs/delivery-modes.md`.
 
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
-import { dirname, basename, join, resolve, extname } from 'node:path';
+import { readFileSync, writeFileSync, copyFileSync, statSync } from 'node:fs';
+import { dirname, basename, join, resolve, extname, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, assembleRecordingReads, hasMasterSrcEntries, emitLiveShell, emitSingleFileShell, extractDocumentTitle, getInlineDisplayHead, collectDslNames, SINGLE_FILE_ASSETS } from '@enscribejs/enscribe';
 import { ENSCRIBE_NAV_MODEL, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
+import { FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { CliError } from './lib/cli-error.js';
 import { writeFileGuarded, copyFileGuarded, mkdirGuarded } from './lib/safe-write.js';
+import { pdfSayings, pdfSvg, makePdfPicture, pdfLines } from './pdf-pictures.js';
 import { resolvePageSource, pageDirAssets, pageFileNames } from './static-website.js';
 import { renderArticleFile } from './render-document.js';
 
@@ -59,7 +61,7 @@ export const SHELL_ASSET_SPECS = {
  * @returns {string[]} the copied filenames.
  */
 export function copyShellAssets(destDir, only) {
-  mkdirSync(destDir, { recursive: true });
+  mkdirGuarded(destDir);
   const names = only ?? Object.keys(SHELL_ASSET_SPECS);
   for (const name of names) {
     // #413 C3: a shipped asset (esp. the ~3 MB engine bundle) is a tsup build artifact, absent on a
@@ -179,7 +181,7 @@ function documentFiles(masterPath) {
   const page = pageFileNames(html);
   const shown = page.shown.filter((name) => !read.includes(name));
   const linked = page.linked.filter((name) => !read.includes(name) && !shown.includes(name));
-  return { documents, read, shown, linked, diagrams: collectDslNames(html).size > 0 };
+  return { documents, read, shown, linked, pdfs: page.pdfs, diagrams: collectDslNames(html).size > 0 };
 }
 
 const isFileOn = (path) => { try { return statSync(path).isFile(); } catch { return false; } };
@@ -191,8 +193,9 @@ const leavesFolder = (name) => name.startsWith('/') || name === '..' || name.sta
 
 // The words a build says of a document's files, in one place (plain words; no issue numbers).
 const listFiles = (names) => (names.length === 1 ? `the file it names: ${names[0]}` : `the ${names.length} files it names: ${names.join(', ')}`);
-export const notThere = (master, name) => `${master} names ${name}, which is not there: the page shows it missing`;
-const linkNotThere = (master, name) => `${master} links to ${name}, which is not there`;
+// A file that is not there is said in the one wording, `file not found` (principles.md; #919).
+export const notThere = (master, name) => `${master} names ${name}: ${FILE_NOT_FOUND}; the page shows it missing`;
+const linkNotThere = (master, name) => `${master} links to ${name}: ${FILE_NOT_FOUND}`;
 
 /**
  * Build a self-standing live folder for a master document — book OR article (#216): copy the master
@@ -226,10 +229,11 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
 
   // Copy `srcPath` into the folder as `name`, skipping a self-copy (the source may already be there,
   // e.g. when building in place over a committed example folder).
+  const said = pdfSayings();
   const copyInto = (srcPath, name) => {
     const dest = join(out, name);
     if (resolve(srcPath) !== dest) {
-      mkdirSync(dirname(dest), { recursive: true });   // a website page may sit in a subdir (sources/…); flat for book/article (no-op)
+      mkdirGuarded(dirname(dest));   // a website page may sit in a subdir (sources/…); flat for book/article (no-op)
       copyFileGuarded(srcPath, dest);   // #413 no-stack sweep: clean CliError on a copy failure, not a raw stack
     }
   };
@@ -262,15 +266,21 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     children = doc.documents;
     diagrams = doc.diagrams;
     for (const name of [...doc.read, ...doc.shown, ...doc.linked]) {
-      const from = resolve(masterDir, name);
+      // A picture in PDF (#907, "A picture in PDF"): the page shows the SVG of the PDF, made in the live folder, a build's
+      // output. The PDF is the file the checks read.
+      const pdf = doc.pdfs.get(name) ?? null;
+      const source = pdf ?? name;
+      const from = resolve(masterDir, source);
       const linkedOnly = doc.linked.includes(name);
       if (!(linkedOnly ? existsOn(from) : isFileOn(from))) {
-        missing.push(name);
-        console.warn(linkedOnly ? linkNotThere(masterName, name) : notThere(masterName, name));
-      } else if (leavesFolder(name)) {
-        console.warn(`${masterName} names ${name}, which is outside its folder: the live folder does not hold it`);
+        missing.push(source);
+        console.warn(linkedOnly ? linkNotThere(masterName, source) : notThere(masterName, source));
+      } else if (leavesFolder(source)) {
+        console.warn(`${masterName} names ${source}, which is outside its folder: the live folder does not hold ${pdf ? 'its picture' : 'it'}`);
       } else if (!isFileOn(from)) {
         console.warn(`${masterName} links to ${name}, a folder: the live folder does not copy it`);
+      } else if (pdf !== null) {
+        if (makePdfPicture(from, join(out, name), pdf, said)) files.push(name);
       } else {
         copyInto(from, name);
         files.push(name);
@@ -287,7 +297,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     // and copy as before (byte-identical). An unresolvable website page is skipped (warn), not a crash.
     const resolved = isWebsite ? resolvePageSource(masterDir, src) : null;
     if (isWebsite && !resolved) {
-      console.warn(`enscribe build (--live): nav item src "${src}" did not resolve to a .emd or page-directory — skipped`);
+      console.warn(`enscribe build (--live): could not load "${src}": ${FILE_NOT_FOUND} — skipped`);
       continue;
     }
     const pageSourcePath = resolved ? resolved.sourcePath : join(masterDir, src);
@@ -325,8 +335,18 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
       for (const { from, to } of pageDirAssets(resolved.pageDir, masterDir, `${src}/`)) {
         copyInto(from, to);
       }
+      // A picture in PDF the page shows (#907): its SVG is made in the page's folder, of the PDF, by the page's own list of
+      // the files it shows, as an article's live folder is.
+      for (const [name, pdf] of documentFiles(pageSourcePath).pdfs) {
+        const from = join(resolved.pageDir, pdf);
+        if (isFileOn(from) && !leavesFolder(relative(masterDir, from).split(sep).join('/'))) {
+          makePdfPicture(from, join(out, src, name), relative(masterDir, from).split(sep).join('/'), said);
+        }
+      }
     }
   }
+
+  for (const line of pdfLines(said)) console.warn(line);
 
   // 2. the chrome assets, per the delivery mode (#363/#364). `siblings` copies all four flat; `cdn`
   //    copies none (the shell references the pinned jsDelivr package); `inlined` copies ONLY the editor
@@ -397,7 +417,7 @@ const FILE_MIME = {
  *   `carried`: the files in the page; `linked`: the files it links to and does not carry; `missing`: the
  *   files it names that are not there; `diagrams`: whether it draws a diagram (null for a website).
  */
-export function buildSingleFile({ master, title, edit = false, assetBase, delivery = 'cdn', site = null, warn = (m) => console.warn(m) }) {
+export function buildSingleFile({ master, title, edit = false, assetBase, delivery = 'cdn', site = null, warn = (m) => console.warn(m), pdfSaid = null }) {
   if (delivery === 'siblings') {
     throw new CliError('buildSingleFile: --assets siblings is invalid for a single file (it has no siblings); use cdn or inlined');
   }
@@ -421,13 +441,24 @@ export function buildSingleFile({ master, title, edit = false, assetBase, delive
   const files = {};
   const carried = [];
   const missing = [];
+  // The website build that makes this copy says the run's lines of its pictures in PDF once, with its own (`pdfSaid`).
+  const said = pdfSaid ?? pdfSayings();
   for (const name of doc ? [...doc.read, ...doc.shown] : []) {
+    // A picture in PDF (#907, "A picture in PDF"): the page carries the SVG made of it, not the PDF.
+    const pdf = doc.pdfs.get(name) ?? null;
+    if (pdf !== null) {
+      if (!isFileOn(resolve(masterDir, pdf))) { missing.push(pdf); continue; }
+      const svg = pdfSvg(resolve(masterDir, pdf), pdf, said);
+      if (svg) { files[name] = { mime: 'image/svg+xml', b64: svg.toString('base64') }; carried.push(name); }
+      continue;
+    }
     // Carried by its name, wherever it lives — the page's reader reads it by that name.
     const abs = resolve(masterDir, name);
     if (!isFileOn(abs)) { missing.push(name); continue; }
     files[name] = { mime: FILE_MIME[extname(name).toLowerCase()] ?? 'application/octet-stream', b64: readFileSync(abs).toString('base64') };
     carried.push(name);
   }
+  if (!pdfSaid) for (const line of pdfLines(said)) warn(line);
   // In a one-file copy of a website's page, a file it links to is where the page is published (#824), the site's to hold.
   const linked = [];
   for (const name of doc && !site ? doc.linked : []) {

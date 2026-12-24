@@ -20,6 +20,8 @@ import { run_tests as runLatexInMarkdownTests } from './latex-in-markdown.test.j
 import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
 import { run_tests as runQuartoBlocksTests } from './quarto-blocks.test.js';
 import { run_tests as runQuartoProjectTests } from './quarto-project.test.js';
+import { run_tests as runPdfPicturesTests } from './pdf-pictures.test.js';
+import { run_tests as runLatexPackageCommandsTests } from './latex-package-commands.test.js';
 import { run_tests as runCellOptionsTests } from './cell-options.test.js';
 import { run_tests as runNumberingImportTests } from './numbering-import.test.js';
 import { run_tests as runMarkdownCaptionsTests } from './markdown-captions.test.js';
@@ -32,6 +34,7 @@ import { run_tests as runPandocExportTests } from './pandoc-export.test.js';
 import { run_tests as runJatsImportTests } from './import.test.js';
 import { run_tests as runRoundtripComplexTests } from './roundtrip-complex.test.js';
 import { run_tests as runLibrarySrcTests } from './library-src.test.js';
+import { run_tests as runBuildFetchTests } from './build-fetch.test.js';
 import { run_tests as runLibraryBadEntryTests } from './library-bad-entry.test.js';
 import { run_tests as runUntitledBookPartTests } from './untitled-book-part.test.js';
 import { run_tests as runJatsExportSilentTests } from './jats-export-silent.test.js';
@@ -51,23 +54,30 @@ import { run_tests as runWebsiteXrefTests } from './website-xref.test.js';
 import { run_tests as runLiveFolderReadsTests } from './live-folder-reads.test.js';
 import { run_tests as runFilesTravelTests } from './files-travel.test.js';
 import { run_tests as runStaticPageFilesTests } from './static-page-files.test.js';
+import { run_tests as runNotFoundTests } from './not-found.test.js';
 import { run_tests as runWebsiteAssetLinksTests } from './website-asset-links.test.js';
 import { run_tests as runDiagnosticsTests } from './diagnostics.test.js';
 import { run_tests as runDarkVariantTests } from './dark-variant.test.js';
 import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js';
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
+import { run_tests as runLongCodeBreaksTests } from './long-code-breaks.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
 import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
 import { run_tests as runSignsCheckTests } from './signs-check.test.js';
 import { run_tests as runCodeLanguagesCheckTests } from './code-languages-check.test.js';
 import { run_tests as runRegistersMarkdownTests } from './registers-markdown.test.js';
+import { run_tests as runEhtmlBookNamesTests } from './ehtml-book-names.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
+import { run_tests as runFaultLineTests } from './fault-line.test.js';
+import { run_tests as runEmptyBookTests } from './empty-book.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runContentsBesideNotesTests } from './contents-beside-notes.test.js';
+import { run_tests as runContentsColumnsTests } from './contents-columns.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
+import { run_tests as runMenuHoverTests } from './menu-hover.test.js';
 import { run_tests as runSiteHeadTests } from './site-head.test.js';
 import { run_tests as runPictureWidthTests } from './picture-width.test.js';
 import { run_tests as runPictureWidthImportTests } from './picture-width-import.test.js';
@@ -78,6 +88,10 @@ import { run_tests as runEditorColoursTests } from './editor-colours.test.js';
 import { run_tests as runCodeBoxColoursTests } from './code-box-colours.test.js';
 import { run_tests as runHeadingLinksTests } from './heading-links.test.js';
 import { run_tests as runXrefNameTests } from './xref-name.test.js';
+
+// ENSCRIBE_STACK=1 makes every failure print its stack (#918): a developer's own setting would change what the
+// tests read on standard error, here and in every command they start, so the suite runs without it.
+delete process.env.ENSCRIBE_STACK;
 
 try {
   runCliTests();
@@ -97,6 +111,8 @@ try {
   runLatexInMarkdownTests(); // #741: LaTeX written in a Quarto, R Markdown or Markdown file
   runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
   runQuartoProjectTests(); // #906: a Quarto document takes its project's metadata, as Quarto merges it
+  await runPdfPicturesTests(); // #907: a picture in PDF is shown from the SVG a build makes of it (Tier 2: the mark)
+  runLatexPackageCommandsTests(); // #908: a package's commands that print words, where the document uses the package
   runCellOptionsTests(); // #740: a cell labelled by its own options
   runNumberingImportTests(); // #836: no import loses a number its source showed
   runMarkdownCaptionsTests(); // #828: Markdown written in an attribute, read as Quarto reads it
@@ -114,6 +130,8 @@ try {
   runFreshEngineTests(); // the browser tests run the engine built from the tree they sit in
   runBuildLiveTests(); // #215: enscribe build --live (the live-folder build helper)
   runNoStackTests(); // #413: no CLI path leaks a stack (source-grep + behavioral)
+  await runFaultLineTests(); // #918: a refusal is one line, and a fault says it is one (ENSCRIBE_STACK=1 shows the stack)
+  runEmptyBookTests(); // #931: a book with no chapters yet, as separate pages, is its cover
   runQuietTests(); // #738: no package Enscribe loads asks for Node's own punycode; a quiet render prints nothing
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
@@ -126,23 +144,28 @@ try {
   await runLiveFolderReadsTests(); // #633: a live folder holds every file its live page reads
   await runFilesTravelTests(); // #626: what travels with a document — the live folder, the one-file page, the run's words
   await runStaticPageFilesTests(); // #626: a page built into another folder takes the files it shows
+  await runNotFoundTests(); // #919, #930: a thing that is not there, files and folders alike
   await runDiagnosticsTests(); // #402/#415: the reporting seam (three channels; Tier 2 browser recap)
   await runEhtmlBrowserTests(); // first eHTML slice, test 1 and conditions c, d: the library on tea.html in a browser
   await runDarkVariantTests(); // #398: derived dark variants (baked blocks; hook; Tier 2 computed styles ×4 themes)
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
   await runNotesInSightTests(); // #773: every note a page marks is on it, and in sight once (Tier 2)
   await runContentsBesideNotesTests(); // #705: contents beside the text and notes in the margin, each in its own column (Tier 2)
+  await runContentsColumnsTests(); // every contents sidebar's parts take their columns by name, not by their place in the page (Tier 2)
   await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
   await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
+  await runMenuHoverTests(); // reply 46: a group's menu in the top bar opens on hover, keyboard and tap still open it (Tier 2)
   await runSiteHeadTests(); // #727: a built page names only the icons the site has, and a shared picture only at the address it was told
   await runPictureWidthTests(); // #832: a picture's width is a share of the column, and align places it (Tier 2)
   await runPictureWidthImportTests(); // #748: an imported width written as LaTeX's share of the line is read as that share
   await runHeadingBelowBarTests(); // #782: a heading opened by its address stands below a website's top bar, in a wide window
   await runChangeStaysTests(); // #469: a reader's change stays in the browser tab, and the page says so (Tier 2)
   await runWideTablesTests(); // #703: a wide table keeps to the reading column; still a table; keyboard reaches it (Tier 2)
+  await runLongCodeBreaksTests(); // #705: long code in a sentence breaks at the column's edge on a phone (Tier 2)
   runWebsiteAssetLinksTests(); // #296: a website article links each head asset (KaTeX + fonts) exactly once
   await runLibrarySrcTests(); // #133: async (mocked URL fetch via the render command)
+  await runBuildFetchTests(); // #944: every command fetches a file named by a web address, from a server of the test's own
   runLibraryBadEntryTests(); // #539: a .bib with an entry the reader cannot read — render stderr, export-jats ref-list, import
   runUntitledBookPartTests(); // #506/#510: a book part with no title has an empty title element holding its number, on every surface; an empty one never stops
   runJatsExportSilentTests(); // #576/#578/#591/#496: export-jats reads a document by render's route, and writes no empty or refused file in silence
@@ -156,6 +179,7 @@ try {
   runXrefNameTests(); // #355: an import writes <xref> and xref-prefix-<kind>; the JATS export reads <xref>
   runCodeLanguagesCheckTests(); // every code box on a docs page names its language (documentation.md)
   runRegistersMarkdownTests(); // the vocabulary's "Markdown:" lines come from the rows of Markdown forms (idioms.md)
+  runEhtmlBookNamesTests(); // #933: each element's section in the eHTML Vocabulary says how it is written in HTML
   process.exit(0);
 } catch (err) {
   console.error('FAIL:', err?.message ?? err);

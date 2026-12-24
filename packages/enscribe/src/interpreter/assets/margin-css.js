@@ -86,14 +86,12 @@ sidenote { display: none; }
     max-width: calc(14rem + var(--enscribe-content-width) + 18rem + 2 * var(--enscribe-space-12));
   }
   /* Contents on the right (#705; sidenotes.md, "Beside a contents sidebar"): the notes keep their place next to the
-     text, and the contents move to the right edge. Each part takes its column by what it is, because the layout
-     writes a right-hand listing after the text and a left-hand one before it. */
+     text, and the contents move to the right edge. default.css places each part by its column's name
+     (toc-and-numbering.md, "The columns"); these rules add the notes' column and order the names. */
   .enscribe-layout--toc-right.enscribe-layout--margin:not(.enscribe-layout--book) {
     grid-template-columns: minmax(0, var(--enscribe-content-width)) 18rem 14rem;
     grid-template-areas: "text notes contents";
   }
-  .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) > .enscribe-toc { grid-area: contents; }
-  .enscribe-layout--toc.enscribe-layout--margin:not(.enscribe-layout--book) > .enscribe-body { grid-area: text; }
   /* In the combined grid the gutter is the track right of the body, on either side
      the contents stand, so the floats use the column-gap offset, not the
      single-layout negative margin against the body. */

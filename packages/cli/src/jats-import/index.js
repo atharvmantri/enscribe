@@ -62,6 +62,7 @@
 import { SaxesParser } from 'saxes';
 import { MathMLToLaTeX } from 'mathml-to-latex';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
+import { Refusal } from '@enscribejs/enscribe/core/refusal';
 import { SECTION_TAGNAMES } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { idPrefixOf } from '@enscribejs/ehtml';
 import { escapeXmlAttr, escapeXmlText } from '../lib/xml-escape.js';
@@ -100,7 +101,7 @@ function parseXml(xml) {
   parser.on('error', (e) => { if (!firstError) firstError = e; });
 
   parser.write(xml).close();
-  if (firstError) throw new Error(`JATS parse error: ${firstError.message}`);
+  if (firstError) throw new Refusal(`JATS parse error: ${firstError.message}`);
 
   // #112: find the document root tolerantly — it may be the immediate root (a bare
   // `<article>`/`<book>`) or nested inside an envelope (PMC efetch wraps it as
@@ -215,11 +216,11 @@ export function importJats(xml, { onDropped = null } = {}) {
 
 function importJatsInner(xml) {
   const doc = parseXml(xml);
-  if (!doc) throw new Error('JATS import: no <article> or <book> root element found');
+  if (!doc) throw new Refusal('JATS import: no <article> or <book> root element found');
   if (doc.name === 'book') {
     // Book import is a later slice; for now, surface a clear error rather than a
     // mangled article.
-    throw new Error('JATS import: <book> (BITS) import is not yet supported (article only)');
+    throw new Refusal('JATS import: <book> (BITS) import is not yet supported (article only)');
   }
   return { type: 'root', children: convertArticle(doc) };
 }

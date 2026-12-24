@@ -220,7 +220,11 @@ function refusals() {
     const other = invoke(['export', plain, '--to', 'docx']);
     assert.deepEqual(other.lines, ['enscribe: export cannot write docx yet: --to takes quarto or latex'], 'a format the export does not offer: one line');
     const limit = invoke(['export', plain, '--to', 'latex', '--pandoc-time', '2x']);
-    assert.deepEqual(limit.lines, ['enscribe: --pandoc-time takes a whole number of seconds (got 2x)'], 'a bad limit: one line, as for import');
+    assert.deepEqual(limit.lines, ['enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got 2x)'], 'a bad limit: one line, as for import');
+    // #932: 22 digits, which the call refused as a fault inside Enscribe.
+    const long = invoke(['export', plain, '--to', 'latex', '--pandoc-time', '1000000000000000000000']);
+    assert.deepEqual(long.lines, ['enscribe: --pandoc-time takes a whole number of seconds from 1 to 86400 (got 1000000000000000000000)'],
+      'a limit of 22 digits: one line, and no fault');
     if (read) console.log('PASS: pandoc-export — a minipage, a website and a master document are refused in one line with nothing written');
     console.log('PASS: pandoc-export — --to that names no format, and a bad limit, are one line');
   } finally {
@@ -422,7 +426,7 @@ function stepTwoA() {
     assert.deepEqual(nodesNamed(tree, 'Table'), []);
     assert.ok(textOf(tree.blocks).includes('Lost rows'), 'the caption');
     // The render's one read says it once, at the table's line; the export says nothing beside it (#862).
-    assert.deepEqual(said, ['7: Table: Enscribe cannot find the file gone.csv.'], JSON.stringify(said));
+    assert.deepEqual(said, ['7: Table: could not load gone.csv: file not found.'], JSON.stringify(said));
   });
   check('a table the render does not number, with a caption, is said; a table in HTML is HTML\'s, and LaTeX\'s table leaves it out and says so', () => {
     const { reports } = inFolder(ARTICLE('<table csv caption="Prices">\na,b\n</table>'));
@@ -929,6 +933,37 @@ function stepTwoB() {
     assert.ok(/does not keep/.test(latexMessage('xref-words')), latexMessage('xref-words'));
   });
 
+  check('a style given as a CSL file is one biblatex has none of: LaTeX\'s export says so, following the style the page shows (#923)', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'enscribe-export-style-'));
+    // A numbered style of this test's own.
+    writeFileSync(join(folder, 'square.csl'), '<?xml version="1.0" encoding="utf-8"?>\n<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0"><info><title>square</title><id>http://example.org/styles/square</id><updated>2026-12-23T00:00:00+00:00</updated></info><citation><layout prefix="[" suffix="]"><text variable="citation-number"/></layout></citation><bibliography><layout><text variable="title"/></layout></bibliography></style>');
+    const LIBRARY = '<data>\n<library bibtex>\n@article{g24, author = {Goodall, Jane}, title = {Chimps}, journal = {Primates}, year = {2024}}\n</library>\n</data>\n';
+    const choice = INTERCHANGE.latex.choices?.['citation-style'];
+    const exported = (config) => {
+      const { tree, reports } = exportOf(ARTICLE(`${config}Cite <cite @g24>.\n\n${LIBRARY}`), join(folder, 'probe.emd'), 'latex');
+      return { value: tree.meta['biblio-style'], reports: reports.filter((r) => /biblatex/.test(r)) };
+    };
+    const file = exported('<config citation-style=square.csl />\n\n');
+    assert.deepEqual(file.value, { t: 'MetaString', c: 'authoryear' }, JSON.stringify(file.value));
+    assert.deepEqual(file.reports, [choice.message], 'said once');
+    // A file that says its form (reply 24): a numbered one is biblatex-vancouver's style, and nothing is said; any other form is.
+    const formed = (name, form) => writeFileSync(join(folder, name), readFileSync(join(folder, 'square.csl'), 'utf8').replace('<updated>', `<category citation-format="${form}"/><updated>`));
+    formed('numbered.csl', 'numeric');
+    formed('dated.csl', 'author-date');
+    const numbered = exported('<config citation-style=numbered.csl />\n\n');
+    // biblatex-vancouver numbers the works in the order they are first cited, as the page does; biblatex's own numeric
+    // numbers them by the order of its list, by name (spec: interchange.md, the citation style).
+    assert.deepEqual(numbered.value, { t: 'MetaString', c: 'vancouver' }, JSON.stringify(numbered.value));
+    assert.deepEqual(numbered.reports, [], 'a numbered file has biblatex\'s form: nothing is said');
+    const dated = exported('<config citation-style=dated.csl />\n\n');
+    assert.deepEqual(dated.value, { t: 'MetaString', c: 'authoryear' }, JSON.stringify(dated.value));
+    assert.deepEqual(dated.reports, [choice.message]);
+    // A file the page could not read: the page shows the default, and so does the export, which says nothing.
+    const none = exported('<config citation-style=missing.csl />\n\n');
+    assert.deepEqual(none.value, { t: 'MetaString', c: 'apa' }, JSON.stringify(none.value));
+    assert.deepEqual(none.reports, []);
+  });
+
   check('the citation style in LaTeX is biblatex\'s, as the choice of LaTeX\'s table maps the document\'s; a style with none is said', () => {
     const LIBRARY = '<data>\n<library bibtex>\n@article{g24, author = {Goodall, Jane}, title = {Chimps}, journal = {Primates}, year = {2024}}\n</library>\n</data>\n';
     const doc = (config, cite = 'Cite <cite @g24>.') => ARTICLE(`${config}${cite}\n\n${LIBRARY}`);
@@ -1372,6 +1407,11 @@ function booksInOneFile() {
     assert.deepEqual(cover, ['R:latex:\\frontmatter', 'Para', 'R:latex:\\mainmatter', 'H1:::One', 'Para']);
     const nocover = shapeOf(exportOf(BOOK('<config cover=false />\n\nBefore.\n\n<chapter | One>\n\nC.'), 'probe.emd', 'latex').tree);
     assert.deepEqual(nocover, ['R:latex:\\mainmatter', 'H1:::One', 'Para', 'Para']);
+    // #946: with no chapter, the words lead the first part of the front, else of the back, as the render puts them.
+    const preface = shapeOf(exportOf(BOOK('<config cover=false />\n\nBefore.\n\n<preface | Preface>\n\nP.\n\n<appendix | Data>\n\nA.'), 'probe.emd', 'latex').tree);
+    assert.deepEqual(preface, ['R:latex:\\frontmatter', 'H1::unnumbered:Preface', 'Para', 'Para', 'R:latex:\\backmatter', 'R:latex:\\appendix', 'H1:::Data', 'Para'], `the preface leads: ${JSON.stringify(preface)}`);
+    const appendix = shapeOf(exportOf(BOOK('<config cover=false />\n\nBefore.\n\n<appendix | Data>\n\nA.'), 'probe.emd', 'latex').tree);
+    assert.deepEqual(appendix, ['R:latex:\\backmatter', 'R:latex:\\appendix', 'H1:::Data', 'Para', 'Para'], `the appendix leads: ${JSON.stringify(appendix)}`);
   });
   check('\\backmatter stands after the last part the page numbers, so an appendix after a glossary keeps its letter', () => {
     const body = '<config number-sections=true />\n\n<chapter | One>\n\nC.\n\n<glossary | Terms>\n\nG.\n\n<appendix | Data>\n\nA.';

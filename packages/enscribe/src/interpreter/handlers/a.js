@@ -20,7 +20,7 @@
 
 import { schemaDispatch } from '../interpret-plugin.js';
 import { isEmptyLabel, siteHoldsPlace } from '../../master-document/cross-page-links.js';
-import { ENSCRIBE_SITE_PLACES } from '../../core/file-data-keys.js';
+import { ENSCRIBE_SITE_PLACES, ENSCRIBE_PAGE_LINK_RESOLVER } from '../../core/file-data-keys.js';
 import { holdsPlace, placeOfHref, placesOfRun } from '../lib/places.js';
 
 // A bare page slug: slugifyPage's output. Any `:`/`/`/`.`/`#` means a real URL/path/fragment, not a slug.
@@ -55,7 +55,8 @@ export function pageSlugOf(href) {
  * Say a link to a place that is not there (spec-internal-links.md, "A link to a place"). This page's places are its own
  * run's (a book's: every chapter's); on a website, the other pages' are those Phase 1 learned (`<a page#place>`: that
  * page's). A run that learned no places (a pipeline without the address pass) checks nothing; nor does `<a page#place>`
- * off a website, where no page has a name (#917), or to a page the website does not have, which its builder says.
+ * off a website, where no page has a name, which the handler says instead (#917), or to a page the website does not
+ * have, which its builder says.
  */
 function sayMissingPlace(file, node, place, slug) {
   const own = placesOfRun(file);
@@ -79,6 +80,13 @@ export function aHandler(state, node, vocab, opts = {}) {
     // record the slug (and the place) as a marker; keep every other property (id, classes, …) and the label children.
     const { href: _dropped, ...rest } = el.properties || {};
     el.properties = { ...rest, 'data-page-slug': page.slug, ...(page.place != null ? { 'data-page-place': page.place } : {}) };
+    // A page has a name only on a website, whose builder gives the run its page resolver (spec-internal-links.md, "A
+    // link to a place"; #917). Off one, the link keeps its words and goes nowhere, and the render says so, once a
+    // link; with no words it shows its address as written, since no page's title is known.
+    if (!opts.file?.data?.[ENSCRIBE_PAGE_LINK_RESOLVER]) {
+      opts.file?.message?.(`the link to the page \`${page.slug}\` goes nowhere: a page has a name only on a website`, node, 'link:page-off-website');
+      if (isEmptyLabel(el)) el.children = [{ type: 'text', value: href }];
+    }
   } else if (typeof href === 'string' && href !== '' && isEmptyLabel(el)) {
     // A link with no words shows its address; an email's without `mailto:`, as a typed address
     // shows (RUL-12; a.md). Made here, when the page is rendered: the document keeps the link as

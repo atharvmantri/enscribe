@@ -687,6 +687,10 @@ code {
   background: var(--enscribe-bg-code);
   border-radius: 3px;
   padding: 0.1em 0.35em;
+  /* Code too long for a line of its own breaks at the column's edge (RQ-INL-S3, #705). break-word, not anywhere:
+     it leaves a box's narrowest width as it is, so the code in a table's cells is not broken and the table scrolls.
+     In a code block the lines are kept (white-space: pre), so this adds no break there. */
+  overflow-wrap: break-word;
 }
 
 pre {
@@ -721,6 +725,15 @@ code-block pre {
 figure {
   display: block;
   margin: var(--enscribe-space-8) 0;
+}
+
+/* A picture in PDF whose SVG no build has made (#907): its words and what makes it shown, in a box. */
+.picture-not-shown {
+  display: block;
+  padding: var(--enscribe-space-3) var(--enscribe-space-4);
+  border: 1px dashed var(--enscribe-border);
+  border-radius: 4px;
+  font-size: 0.9em;
 }
 
 /* #274: a figure's text content (prose, lists, code, tables — common in a <frame> /
@@ -1187,12 +1200,20 @@ body:has(.enscribe-layout--toc) {
   color: var(--enscribe-text-primary);
 }
 
+/* Each part takes its column by its name, never by its place in the page's HTML: one rule places every part, and
+ * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"). Below the breakpoint the
+ * layout is no grid, and the names do nothing. */
+.enscribe-layout--toc > .enscribe-toc { grid-area: contents; }
+.enscribe-layout--toc > .enscribe-body { grid-area: text; }
+.enscribe-layout--toc > .enscribe-onthispage { grid-area: this-page; }
+
 /* Desktop: a two-column grid with the ToC as a sticky left sidebar; the
  * disclosure is forced open (its <summary> toggle hidden). */
 @media (min-width: 900px) {
   .enscribe-layout--toc {
     display: grid;
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width));
+    grid-template-areas: "contents text";
     column-gap: var(--enscribe-space-12);
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width));
   }
@@ -1388,6 +1409,7 @@ toc-num {
 @media (min-width: 900px) {
   .enscribe-layout--book.enscribe-layout--book-3col {
     grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 13rem;
+    grid-template-areas: "contents text this-page";
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 

@@ -1231,6 +1231,29 @@ export function run_tests() {
     ], '\\newtheorem{thm}{Theorem}\n\\newtheorem*{thmu}{Theorem}');
     assert.deepEqual(declared.stmts, [['theorem', 'thm:main', 'as its element is'], ['theorem', null, 'unnumbered']],
       `a declared environment is its word's statement, a starred one unnumbered: ${JSON.stringify(declared.stmts)}`);
+    // An environment of a statement's own name whose \newtheorem* line is starred is unnumbered, as LaTeX prints it
+    // (reply 29-70): Pandoc gives it the tree of one with no star, its number printed at its head (in italics under
+    // \theoremstyle{remark}: the stored tree of latex-remark-starred), so only its line says it. Each block's numbering as
+    // its element says it: true, false, or none said; and its words, from which the printed head is taken.
+    const emph = (...ws) => ({ t: 'Emph', c: words(...ws) });
+    const numbering = (blocks, preamble, files = []) => {
+      const tree = convertPandoc({ meta: {}, blocks, log: [] }, { table: 'latex', source: { name: 'doc.tex', text: doc(preamble), files }, onDropped: () => {} });
+      return tree.children.filter((c) => c.type === 'enscribeTag' && !['config', 'meta'].includes(c.tagname))
+        .map((n) => [n.tagname, n.id ?? null, n.booleans?.numbered ?? 'none said', plainWords(n.content)]);
+    };
+    const remarkBlock = (id, cls = 'remark') => div(id, [cls], [emph('Remark', '1'), str('.'), sp, ...words('A', 'remark.')]);
+    assert.deepEqual(numbering([remarkBlock('rem:a'), div('lem:a', ['lemma'], [strong('Lemma', '1'), str('.'), sp, ...words('A', 'lemma.')])],
+      '\\theoremstyle{remark}\n\\newtheorem*{remark}{Remark}\n\\theoremstyle{plain}\n\\newtheorem*{lemma}{Lemma}'),
+    [['remark', 'rem:a', false, 'A remark.'], ['lemma', 'lem:a', false, 'A lemma.']], 'a statement of Enscribe\'s own name declared starred: unnumbered, its printed head taken in');
+    assert.deepEqual(numbering([remarkBlock('rem:b')], '\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}').map((x) => x[2]), [true], 'with no star it is numbered');
+    assert.deepEqual(numbering([remarkBlock('rem:c')], '\\input{defs}', [{ name: 'defs.tex', text: '\\theoremstyle{remark}\n\\newtheorem*{remark}{Remark}\n' }]).map((x) => x[2]), [false], 'a line in a file the source reads in');
+    assert.deepEqual(numbering([remarkBlock('rem:d')], '\\newtheorem*{remark}{Observation}').map((x) => [x[0], x[2]]), [['remark', false]], 'another word: still a remark, by its own name');
+    assert.deepEqual(numbering([remarkBlock('rem:e'), div('', ['remark*'], [emph('Remark', '2'), str('.'), sp, ...words('Another.')])],
+      '\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}\n\\newtheorem*{remark*}{Remark}').map((x) => x[2]), [true, false], 'the export\'s own pair: remark numbered, remark* not');
+    assert.deepEqual(numbering([div('', ['remark*'], [emph('Lemma'), str('.'), sp, ...words('A', 'word.')])], '\\newtheorem*{remark*}{Lemma}').map((x) => [x[0], x[2]]),
+      [['remark', false]], 'a starred block of a statement\'s own name stays that statement, whatever word its line gives it');
+    assert.deepEqual(numbering([remarkBlock('rem:f')], '\\theoremstyle{remark}\n\\newtheorem{remark}{Remark}\n\\newtheorem*{remark}{Remark}').map((x) => x[2]), [true],
+      'a name declared twice keeps its first line, as LaTeX refuses the second');
     // A block that only looks like one, a box the author opens in bold, stays what it is.
     const box = read([div('', ['center'], [strong('Example.'), sp, ...words('Two', 'and', 'two.')])], '\\newtheorem{thm}{Theorem}');
     assert.deepEqual(box.stmts, [], `a box opened in bold with a statement's word is no statement: ${JSON.stringify(box.stmts)}`);
@@ -2189,8 +2212,8 @@ export function run_tests() {
       ] };
       const source = join(root, 'doc');
       // Every picture of a figure is looked for, each a figure of its own (#743): its second picture too.
-      const lines = ['The picture `kingfisher.png` is not there.', 'The picture `figs/gone.png` is not there.', 'The picture `second-panel.png` is not there.',
-        'The picture `a-folder.png` is not there.', 'The picture `/nowhere/at/all.png` is not there.'];
+      const lines = ['The picture `kingfisher.png`: file not found.', 'The picture `figs/gone.png`: file not found.', 'The picture `second-panel.png`: file not found.',
+        'The picture `a-folder.png`: file not found.', 'The picture `/nowhere/at/all.png`: file not found.'];
       for (const target of [source, join(root, 'out')]) {
         const said = [];
         convertPandoc(structuredClone(ast), { source: { name: 'notes.md', text: '' }, onDropped: (m) => said.push(m), paths: { source, target } });
@@ -2206,9 +2229,9 @@ export function run_tests() {
         return { said: pictureLines(said), srcs: [...JSON.stringify(tree).matchAll(/"src":"([^"]*)"|"href":"([^"]*)"/g)].map((m) => m[1] ?? m[2]) };
       };
       const hash = '5ee8d2482d9e6bdeba99b04254fd6c41e3430329.png';
-      assert.deepEqual(byMedia('docx', 'paper.docx', null, '/nowhere/at/all.png').said, ['The picture `/nowhere/at/all.png` is not there.'], 'a picture a Word file names by an absolute path is looked for');
+      assert.deepEqual(byMedia('docx', 'paper.docx', null, '/nowhere/at/all.png').said, ['The picture `/nowhere/at/all.png`: file not found.'], 'a picture a Word file names by an absolute path is looked for');
       assert.deepEqual(byMedia('docx', 'report.bin', { 'media/image1.png': hash }, 'media/image1.png'), { said: [], srcs: [`paper-media/${hash}`] }, 'one the file holds is written out, named from the output\'s folder, whatever the file is called');
-      assert.deepEqual(byMedia('docx', 'paper.docx', null, 'media/image1.png').said, ['The picture `media/image1.png` is not there.'], 'one it does not hold is looked for, whatever the reader');
+      assert.deepEqual(byMedia('docx', 'paper.docx', null, 'media/image1.png').said, ['The picture `media/image1.png`: file not found.'], 'one it does not hold is looked for, whatever the reader');
       assert.deepEqual(byMedia('ipynb', 'notes.ipynb', { [hash]: hash, 'heron.png': `${'1'.repeat(40)}.png` }, hash, 'heron.png').said, [],
         'a notebook holds what its cells printed and what is attached to them: both written out');
       // Only the pictures the output names are written (#677): the import notes each name it gives. One inside a link is not

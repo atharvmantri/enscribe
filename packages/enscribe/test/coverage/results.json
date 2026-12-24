@@ -55,6 +55,10 @@
     "kind": "S",
     "pass": true
   },
+  "RQ-INL-S3": {
+    "kind": "S",
+    "pass": true
+  },
   "RQ-FRM-S1": {
     "kind": "S",
     "pass": true

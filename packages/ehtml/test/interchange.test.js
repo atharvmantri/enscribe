@@ -354,6 +354,24 @@ provoke('`text` that is not a list of words', 6, (f) => { f.base.text = 'Str'; }
 provoke('`numbered-outputs` in a file that extends no other', 13, (f) => { f.base['numbered-outputs'] = ['tool::numbered']; }, { file: 'base' });
 provoke('`numbered-outputs` that is not a list', 13, (f) => { f.ext['numbered-outputs'] = 'tool::numbered'; }, { file: 'ext' });
 provoke('`numbered-outputs` holding something other than a word', 13, (f) => { f.ext['numbered-outputs'] = ['tool::numbered', 'two words']; }, { file: 'ext' });
+// #908: the packages an output format uses ("The R Markdown table", `output-packages`): a map from a word to a list of words.
+{
+  const files = valid();
+  files.ext['output-packages'] = { 'tool::journal': ['Journal.sty'], 'tool::journal_pdf': ['Journal.sty', 'url.sty'] };
+  // Each file it names is some row's package.
+  for (const [id, sty] of [['journal-code', 'Journal.sty'], ['url-code', 'url.sty']]) {
+    files.ext.import.push({ id, from: `Span[id=enscribe:${id}]`, example: 'x', disposition: 'maps', to: 'b', macro: `\\newcommand{\\${id.replace('-', '')}}[1]{{}\\hypertarget{enscribe:${id}}{#1}}`, 'macro-for': sty });
+  }
+  const { tables, errors } = compile(files);
+  check('`output-packages` in a file that extends another compiles, and is the table\'s own', errors.length === 0
+    && JSON.stringify(tables.ext?.['output-packages']) === JSON.stringify(files.ext['output-packages']), errors.map((e) => e.message).join(' | ') || JSON.stringify(tables.ext?.['output-packages']));
+}
+provoke('`output-packages` in a file that extends no other', 13, (f) => { f.base['output-packages'] = { 'tool::journal': ['Journal.sty'] }; }, { file: 'base' });
+provoke('`output-packages` that is not a map', 13, (f) => { f.ext['output-packages'] = ['Journal.sty']; }, { file: 'ext' });
+provoke('`output-packages` whose value is not a list', 13, (f) => { f.ext['output-packages'] = { 'tool::journal': 'Journal.sty' }; }, { file: 'ext' });
+provoke('`output-packages` naming a package by no file of its own', 13, (f) => { f.ext['output-packages'] = { 'tool::journal': ['Journal'] }; }, { file: 'ext' });
+provoke('`output-packages` naming a file that is a list', 13, (f) => { f.ext['output-packages'] = { 'tool::journal': [['Journal.sty']] }; }, { file: 'ext' });
+provoke('`output-packages` naming a package no row is for', 13, (f) => { f.ext['output-packages'] = { 'tool::journal': ['Unknown.sty'] }; }, { file: 'ext' });
 
 // 8 — a message names no issue (reply 32-13): an author reading the run does not know one.
 provoke('a message that names an issue', 8, (f) => { row(f, 'import', 'xref').message = 'The link is lost (#521).'; }, { row: 'xref' });
@@ -408,6 +426,52 @@ provoke('a line that reads a command as its argument, its row keyed by another c
 provoke('a line that reads a command as its argument, its row naming no Pandoc version', 14, (f) => withBounded(f, { note: 'The upstream report is on the list of #654.' }), { file: 'ext', row: 'bounded' });
 provoke('a line that reads a command as its argument, its row naming no upstream report', 14, (f) => withBounded(f, { note: 'Measured with Pandoc 3.10.' }), { file: 'ext', row: 'bounded' });
 provoke('a line that reads a command as its argument, with a default for it', 14, (f) => withBounded(f, { macro: '\\newcommand{\\pandocbounded}[1][junk]{#1}' }), { file: 'ext', row: 'bounded' });
+// #908: a package's line, given only to a document that uses the package (`macro-for`); a command that links its words
+// holds its mark inside the package's own link.
+const withPackage = (f, row) => f.ext.import.push({ id: 'pkg', from: 'Span[id=enscribe:pkg]', example: 'x', disposition: 'maps', to: 'b',
+  macro: '\\newcommand{\\CRANpkg}[1]{{}\\href{https://CRAN.R-project.org/package=#1}{\\hypertarget{enscribe:pkg}{#1}}}', 'macro-for': 'RJournal.sty', ...row });
+{
+  const files = valid();
+  withPackage(files, {});
+  files.ext.import.push({ id: 'code', from: 'Span[id=enscribe:code]', example: 'x', disposition: 'maps', to: 'code',
+    macro: '\\newcommand{\\code}[1]{{}\\hypertarget{enscribe:code}{#1}}', 'macro-for': 'rjournal.cls' });
+  const { tables, errors } = compile(files);
+  check('check 14 accepts a package\'s line, a class\'s line, and a package\'s mark inside its own link', errors.length === 0, errors.map((e) => e.message).join(' | '));
+  check('a row keeps its `macro-for`', tables.ext?.import.find((r) => r.id === 'pkg')?.['macro-for'] === 'RJournal.sty',
+    JSON.stringify(tables.ext?.import.find((r) => r.id === 'pkg')));
+}
+provoke('a mark inside a link, on a row with no `macro-for`', 14, (f) => withPackage(f, { 'macro-for': undefined }), { file: 'ext', row: 'pkg' });
+provoke('a link that holds more than the mark', 14, (f) => withPackage(f, { macro: '\\newcommand{\\CRANpkg}[1]{{}\\href{https://x/#1}{\\hypertarget{enscribe:pkg}{#1} more}}' }), { file: 'ext', row: 'pkg' });
+provoke('a `macro-for` on a row with no `macro`', 14, (f) => withPackage(f, { macro: undefined }), { file: 'ext', row: 'pkg' });
+provoke('a `macro-for` that names neither a package\'s file nor a class\'s', 14, (f) => withPackage(f, { 'macro-for': 'RJournal' }), { file: 'ext', row: 'pkg' });
+provoke('a `macro-for` that names two', 14, (f) => withPackage(f, { 'macro-for': 'RJournal.sty article.cls' }), { file: 'ext', row: 'pkg' });
+// The review of latex-known-commands: a list for a file, a package's line that sets more than its mark, another link,
+// a command in the address, no empty group; and two packages that each define a command of one name.
+provoke('a `macro-for` that is a list', 14, (f) => withPackage(f, { 'macro-for': ['RJournal.sty'] }), { file: 'ext', row: 'pkg' });
+provoke('a package\'s line that sets more than its mark', 14, (f) => withPackage(f, { macro: '\\newcommand{\\CRANpkg}[1]{{}\\hypertarget{enscribe:pkg}{#1}\\renewcommand{\\appendix}{}}' }), { file: 'ext', row: 'pkg' });
+provoke('a mark inside a link that is not the package\'s `\\href`', 14, (f) => withPackage(f, { macro: '\\newcommand{\\CRANpkg}[1]{{}\\hyperlink{x}{\\hypertarget{enscribe:pkg}{#1}}}' }), { file: 'ext', row: 'pkg' });
+provoke('a link whose address holds a command', 14, (f) => withPackage(f, { macro: '\\newcommand{\\CRANpkg}[1]{{}\\href{\\let\\appendix\\relax}{\\hypertarget{enscribe:pkg}{#1}}}' }), { file: 'ext', row: 'pkg' });
+provoke('a linked mark with no empty group before it', 14, (f) => withPackage(f, { macro: '\\newcommand{\\CRANpkg}[1]{\\href{https://x/#1}{\\hypertarget{enscribe:pkg}{#1}}}' }), { file: 'ext', row: 'pkg' });
+{
+  const files = valid();
+  withPackage(files, {});
+  files.ext.import.push({ id: 'pkg-other', from: 'Span[id=enscribe:pkg-other]', example: 'x', disposition: 'maps', to: 'b',
+    macro: '\\newcommand{\\CRANpkg}[1]{{}\\hypertarget{enscribe:pkg-other}{#1}}', 'macro-for': 'other.cls' });
+  const { errors } = compile(files);
+  check('check 14 lets two packages each define a command of one name', errors.length === 0, errors.map((e) => e.message).join(' | '));
+}
+provoke('a package\'s line and a line for every document that define one command', 14, (f) => {
+  withPackage(f, {});
+  f.ext.import.push({ id: 'pkg-all', from: 'Span[id=enscribe:pkg-all]', example: 'x', disposition: 'maps', to: 'b', macro: '\\newcommand{\\CRANpkg}[1]{{}\\hypertarget{enscribe:pkg-all}{#1}}' });
+}, { file: 'ext', row: 'pkg-all' });
+// Check 8: a row read from the reserved mark its own line sets may keep its words as a map; no other row may.
+{
+  const files = valid();
+  withPackage(files, { to: 'text' });
+  const errors = compile(files).errors.filter((e) => e.check === 8);
+  check('check 8 lets a mark\'s row keep its words as a map', errors.length === 0, errors.map((e) => e.message).join(' | '));
+}
+provoke('a row that keeps its words as a map, read from no mark of its own', 8, (f) => { row(f, 'import', 'xref').to = 'text'; row(f, 'import', 'xref').disposition = 'maps'; }, { row: 'xref' });
 provoke('a line whose body is more than its argument and sets no mark', 14, (f) => withBounded(f, { macro: '\\newcommand{\\pandocbounded}[1]{\\fbox{#1}}' }), { file: 'ext', row: 'bounded' });
 
 // `starred` (reply 32-12): a file's own, only in a file that extends another, and only `true`.

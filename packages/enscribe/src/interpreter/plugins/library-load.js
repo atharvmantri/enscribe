@@ -46,9 +46,9 @@ import { Cite, plugins } from '../lib/citation-js.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_LOADED_SOURCES } from '../../core/file-data-keys.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { makeErrorNode, injectBodyErrors } from '../lib/error-injection.js';
-import { DEFAULT_CITATION_STYLE, isCitationStyle, citationStyles } from '../lib/citation-styles.js';
+import { DEFAULT_CITATION_STYLE, isCitationStyle, citationStyles, namesStyleFile, addStyleFile } from '../lib/citation-styles.js';
 import { libraryErrorText } from '../handlers/cite.js';
-import { readNamedFile } from '../lib/named-files.js';
+import { readNamedFile, unreachedReason } from '../lib/named-files.js';
 import { placeAt } from '../../core/content-places.js';
 
 
@@ -243,9 +243,10 @@ export function countCites(nodes, n = 0) {
 // through to citation-js auto-detect, the default-when-omitted behavior.
 // citation-js auto-detects BibTeX reliably, so forcing `@bibtex/text` yields the
 // same parse as the bare form — proven by a round-trip unit test.
-// #413 L4: RIS is now wired — @citation-js/plugin-ris is a first-party plugin auto-loaded by
-// citation-js, and `@ris/file` is its file-body (String) parser. RIS does NOT auto-detect cleanly,
-// so the forceType is what makes `<library ris | …>` honor the format word.
+// #413 L4: RIS is wired — @citation-js/plugin-ris is a first-party plugin, loaded in lib/citation-js.js,
+// and `@ris/file` is its file-body (String) parser. Since citation-js 0.9 an RIS file is also found by
+// auto-detect (library.md, "Supported formats"); the forceType makes `<library ris | …>` read as RIS
+// whatever the payload looks like, as the format word says.
 const FORMAT_FORCETYPE = {
   bibtex: '@bibtex/text',
   ris: '@ris/file',
@@ -386,9 +387,7 @@ export function buildCitationIndex(tree, file, options = {}) {
         if (got.missing) {
           // Nobody could read it in this run: a URL before an async render fetches it, or a file a
           // browser has not fetched yet. The async renders read what the record says was missed.
-          flag(libraryNode, src, got.url
-            ? 'remote source needs an async render (renderAsync, or the CLI render command); not loaded in a synchronous render'
-            : 'not loaded: this render was given no copy of the file, and has no folder to read it from', LOAD_FAILED);
+          flag(libraryNode, src, unreachedReason(got), LOAD_FAILED);
           continue;
         }
         if (got.error != null) { flag(libraryNode, src, got.error, LOAD_FAILED); continue; }
@@ -504,19 +503,41 @@ export function buildCitationIndex(tree, file, options = {}) {
     // the seam like every warned-default
     // (#401), naming the styles citation-js has, and the default applies: the bibliography still renders. An unset
     // value is never "wrong", so only an explicit `configured` is checked.
-    if (configured != null && !isCitationStyle(configured)) {
+    // #923: a path that ends in `.csl`, or a web address, names a CSL file. It is read by the one reader, as a library's
+    // `src` is (so it is fetched, recorded and carried as one is), and its words are added to citation-js's register.
+    // What keeps it from giving a style is said once, by its path, and the default applies.
+    let styleForm = null;   // a style file's form, as citeproc read it (the LaTeX export follows it)
+    const styleOfFile = (path) => {
+      const got = readNamedFile(path, { file, loaded, assetsDir });
+      const added = typeof got.content === 'string' ? addStyleFile(got.content) : null;
+      const why = got.missing ? unreachedReason(got)
+        : got.error != null ? `the file could not be read: ${got.error}`
+        : added.problem === 'dependent' ? 'it is a dependent style, which only names its parent style: give the parent\'s file'
+        : added.problem === 'no-list' ? 'it makes no list of references (it has no <bibliography>), and Enscribe always shows one'
+        : added.problem === 'prints-nothing' ? 'its citation prints nothing (citeproc gives no words for it)'
+        : added.problem ? 'citeproc cannot use it as a CSL style' : null;
+      if (why === null) { styleForm = added.form; return added.name; }
+      file?.message?.(`config: citation-style="${path}": ${why}; the default, ${DEFAULT_CITATION_STYLE}, applies`, undefined, 'cite:style-file');
+      return DEFAULT_CITATION_STYLE;
+    };
+    if (configured != null && !namesStyleFile(configured) && !isCitationStyle(configured)) {
       file?.message?.(
         `config: citation-style="${configured}" is not a recognized citation style — ` +
           `citation-js has ${citationStyles().join(', ')}; the default, ${DEFAULT_CITATION_STYLE}, applies`,
         undefined, 'cite:unknown-style',
       );
     }
-    const style = (configured != null && isCitationStyle(configured)) ? String(configured) : DEFAULT_CITATION_STYLE;
+    const style = configured == null ? DEFAULT_CITATION_STYLE
+      : namesStyleFile(configured) ? styleOfFile(String(configured))
+      : isCitationStyle(configured) ? String(configured) : DEFAULT_CITATION_STYLE;
     file.data = file.data ?? {};
     file.data[ENSCRIBE_CITATIONS] = {
       cite: mergedCite,
       order: [],   // filled by cite-resolution in citation-document order
       style,
+      // A style file's form (`numeric`, `author-date`, …), unset for a style citation-js has by name and for a file
+      // that names none (interpreter.md §3.5, "Its form").
+      ...(styleForm ? { styleForm } : {}),
       incomplete,
       // Each library read, in the document's order: { node, src, content, bibtex, cite }.
       sources: citeOrigins,

@@ -19,15 +19,16 @@ import { NUMBERED_TAGNAMES, SCOPED_COUNTER_TYPES } from '@enscribejs/enscribe/in
 import { isMetaBearing } from '@enscribejs/enscribe/interpreter/plugins/book-structuring';
 import { SECTION_TAGNAMES, findTitleNode } from '@enscribejs/enscribe/interpreter/lib/section-kinds';
 import { BACK_MATTER_TAGS } from '@enscribejs/enscribe/interpreter/lib/back-matter';
-import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES } from '@enscribejs/enscribe/interpreter/lib/book-regions';
+import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES, COVER_OFF_LEAD_REGIONS } from '@enscribejs/enscribe/interpreter/lib/book-regions';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
-import { isCitationStyle, DEFAULT_CITATION_STYLE } from '@enscribejs/enscribe/interpreter/lib/citation-styles';
+import { isCitationStyle, DEFAULT_CITATION_STYLE, CITATION_FORMATS } from '@enscribejs/enscribe/interpreter/lib/citation-styles';
 import { enscribeTableCellParse } from '@enscribejs/enscribe/interpreter/plugins/table-cell-parse';
 import { parseCiteInterior, mergeKwargLocators, writeCiteInterior } from '@enscribejs/enscribe/interpreter/lib/cite-items';
 import { unknownTagEcho } from '@enscribejs/enscribe/interpreter/interpret-plugin';
 import { citationForm } from '@enscribejs/enscribe/interpreter/plugins/cite-resolution';
 import { ensureRegistry } from '@enscribejs/enscribe/core/registry';
-import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_ASSETS } from '@enscribejs/enscribe/core/file-data-keys';
+import { Refusal } from '@enscribejs/enscribe/core/refusal';
+import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_ASSETS, ENSCRIBE_LOADED_SOURCES } from '@enscribejs/enscribe/core/file-data-keys';
 import { PANDOC_SIDE, PANDOC_FIELDS, PANDOC_ATTR_KINDS, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tieLine } from './pandoc-import.js';
 import { runArticleFile } from './render-document.js';
 
@@ -253,7 +254,7 @@ export { CASES as EXPORT_CASES };
 export const exportTableFor = (format) => (format !== 'pandoc' && EXPORT_TABLES[format] ? format : 'pandoc');
 
 /** Thrown for a document the export does not write: the CLI prints its message as one line. */
-export class ExportRefusal extends Error {
+export class ExportRefusal extends Refusal {
   constructor(message) { super(message); this.name = 'ExportRefusal'; }
 }
 
@@ -709,7 +710,8 @@ const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'table', 'themat
  * the body (each part of any other kind, and what follows a list and is no part), and the back (each part
  * of a back kind, and each list), each region a node of its own (`book-front`, `book-body`, `book-back`).
  * Each part holds what follows it up to the next part, list or the document's `<meta>`. Without a cover
- * (`cover=false`), what stands before the first part opens the first part of the body. Settings and data
+ * (`cover=false`), what stands before the first part opens the first part of the body, else of the front,
+ * else of the back (COVER_OFF_LEAD_REGIONS, #946). Settings and data
  * make no block, and stand outside the regions.
  */
 function inBookOrder(children, config) {
@@ -736,8 +738,11 @@ function inBookOrder(children, config) {
     else regions.body.push(node);
   }
   if (loose.length) {
-    const first = regions.body.findIndex((x) => tagOf(x) === 'book-part');
-    if (!readConfigBool(config, 'cover', true) && first >= 0) regions.body.splice(first + 1, 0, ...loose);
+    // Without a cover, the first part of the first region in the render's order leads with them, right after its
+    // heading (COVER_OFF_LEAD_REGIONS: a chapter, else the front matter, else the back; #439, #946).
+    const lead = readConfigBool(config, 'cover', true) ? null : COVER_OFF_LEAD_REGIONS
+      .map((r) => [regions[r], regions[r].findIndex((x) => tagOf(x) === 'book-part')]).find(([, at]) => at >= 0);
+    if (lead) lead[0].splice(lead[1] + 1, 0, ...loose);
     else regions.front.unshift(...loose);
   }
   const region = (tagname, content) => ({ type: 'enscribeTag', tagname, positional: [], kwargs: {}, booleans: {}, classes: [], id: null, content });
@@ -860,8 +865,15 @@ function writeChoices(tree, table, doc) {
 
 /** The settings of the render a choice can follow: the values it accepts, and its default. */
 const RENDER_SETTINGS = {
-  // A style is one citation-js has (#492): the export follows the style the page shows, asked where the render asks.
-  'citation-style': { accepts: { has: isCitationStyle }, default: DEFAULT_CITATION_STYLE },
+  // A style is one citation-js has (#492): the export follows the style the page shows, as the render chose it, and a
+  // file the page could not read is the default, as on the page. A style the page gives as a CSL file has no name a
+  // table could list: it is followed by its form, as the render read it (`numeric`, `author-date`, …), and a file that
+  // names none by its register name, which no option is for (#923). A document with no library has no such choice
+  // made: its setting is read as written.
+  'citation-style': {
+    accepts: { has: (value) => isCitationStyle(value) || CITATION_FORMATS.includes(value) }, default: DEFAULT_CITATION_STYLE,
+    of: (doc) => doc.citationStyleForm ?? doc.citationStyle ?? doc.config?.get('citation-style'),
+  },
   // A boolean, false unless the document sets it (numbering.js, resolveNumberSections).
   'number-sections': { accepts: new Set(['true', 'false']), default: 'false' },
   // Whether a book numbers its chapters and what they hold (a book whose sections are numbered).
@@ -1869,7 +1881,7 @@ const CLASS_WORDS = { book: 'a book', 'book-part': 'a chapter kept as its own fi
  *   output names (`<name>-media/…`), all beside the output
  * @throws {ExportRefusal} for a document the export does not write yet, naming what
  */
-export function exportPandocTree(source, path, { table = 'pandoc', outDir, name, onDropped, onTaken } = {}) {
+export function exportPandocTree(source, path, { table = 'pandoc', outDir, name, onDropped, onTaken, given = null } = {}) {
   // What is written beside the output is named after it: its library, the folder of its pictures.
   const stem = name ?? basename(path).replace(/\.[^.]*$/, '');
   const rows = EXPORT_TABLES[table];
@@ -1887,7 +1899,8 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
     throw new ExportRefusal(`export: ${CLASS_WORDS[type] ?? `a document of type ${type}`} (<meta type=${type}>) is not exported yet.`);
   }
   const folder = dirname(resolve(path));
-  const { tree: rendered, file } = runArticleFile({ value: source, path }, { assetsDir: folder });
+  // `given`: the files a fetch gave the command, by name (a web address too; #944, the command line's readFetching).
+  const { tree: rendered, file } = runArticleFile({ value: source, path, ...(given ? { data: { [ENSCRIBE_LOADED_SOURCES]: given } } : {}) }, { assetsDir: folder });
   const registry = ensureRegistry(file);
   const config = file.data[ENSCRIBE_CONFIG];
   // The render's node at each place in the source (both trees are parsed from it, and a node at any depth
@@ -1946,6 +1959,9 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   const sources = file.data[ENSCRIBE_CITATIONS]?.sources ?? [];
   const doc = {
     meta: {}, summarized: new Set(), onDropped, onTaken, rows, folder, inData, lists, config, assets: file.data[ENSCRIBE_ASSETS] ?? null,
+    // The style the render chose (library-load.js), and a style file's form, which the choice of style follows.
+    citationStyle: file.data[ENSCRIBE_CITATIONS]?.style,
+    citationStyleForm: file.data[ENSCRIBE_CITATIONS]?.styleForm,
     // The pictures the document holds, written beside the output: the path the output names them by.
     media: new Map(),
     hold(mime, bytes) {

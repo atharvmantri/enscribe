@@ -26,7 +26,7 @@
 //   mode (its per-chapter loop edits chapter files, not the master <config> where the display options
 //   live — reader tier only there; the master-affordance follow-on is tracked on GitHub).
 //
-// Dual delivery (like bindWebsiteNavDismiss / WEBSITE_DROPDOWN_JS): the reader-tier binder is a
+// Dual delivery (like bindWebsiteDropdowns / WEBSITE_DROPDOWN_JS): the reader-tier binder is a
 // self-contained function; static pages run its IIFE-string form as an inline <script>, the live paths
 // import and call it directly (their chrome is innerHTML-set, where a <script> stays inert).
 
@@ -281,7 +281,7 @@ export function bindSettingsPanel() {
   });
 
   // DISMISS — Escape + outside-click close the open settings panel and return focus to the gear (a11y:
-  // focus must not strand on a control that just collapsed). Mirrors bindWebsiteNavDismiss; document-
+  // focus must not strand on a control that just collapsed). Mirrors bindWebsiteDropdowns; document-
   // delegated so it survives the live chrome re-render and needs no re-binding. The #445 per-control
   // info popovers get the same treatment first: an outside click closes any open info, and Escape
   // closes open infos BEFORE it would close the panel (one press, one layer — the overlay convention).
@@ -313,5 +313,5 @@ export function readerVariant() {
 
 // The IIFE-string form for STATIC pages (injected as an inline <script>), derived from the one function
 // above so the bind logic has a single source — exactly as WEBSITE_DROPDOWN_JS derives from
-// bindWebsiteNavDismiss. The live paths import and call bindSettingsPanel() directly.
+// bindWebsiteDropdowns. The live paths import and call bindSettingsPanel() directly.
 export const SETTINGS_PANEL_JS = `(${bindSettingsPanel.toString()})();`;

@@ -64,6 +64,16 @@ If you try Enscribe, you can say what you think, or ask a question, in [the proj
 
 [home]: https://enscribe.org/
 
+[authoring-guide]: https://enscribe.org/usage/authoring-guide/
+
+[html-documents]: https://enscribe.org/usage/html-documents/
+
+[theming]: https://enscribe.org/usage/theming/
+
+[enscribe-vocabulary]: https://enscribe.org/usage/enscribe-vocabulary/
+
+[ehtml]: https://enscribe.org/usage/ehtml/
+
 [bring-your-document]: https://enscribe.org/import-and-export/bring-your-document/
 
 [import-export]: https://enscribe.org/import-and-export/import-export/
@@ -74,23 +84,13 @@ If you try Enscribe, you can say what you think, or ask a question, in [the proj
 
 [sample-longevity]: https://enscribe.org/import-and-export/sample-longevity/
 
-[design]: https://enscribe.org/design/
-
-[authoring-guide]: https://enscribe.org/authoring-guide/
-
-[html-documents]: https://enscribe.org/html-documents/
-
-[enscribe-vocabulary]: https://enscribe.org/reference/enscribe-vocabulary/
-
-[ehtml]: https://enscribe.org/reference/ehtml/
-
-[theming]: https://enscribe.org/theming/
-
 [try-it]: https://enscribe.org/try-it/
 
 [compare]: https://enscribe.org/about/compare/
 
 [what-works]: https://enscribe.org/about/what-works/
+
+[design]: https://enscribe.org/about/design/
 
 [contributors]: https://enscribe.org/about/contributors/
 
