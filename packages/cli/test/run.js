@@ -63,6 +63,7 @@ import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
 import { run_tests as runSignsCheckTests } from './signs-check.test.js';
 import { run_tests as runCodeLanguagesCheckTests } from './code-languages-check.test.js';
 import { run_tests as runRegistersMarkdownTests } from './registers-markdown.test.js';
+import { run_tests as runEhtmlBookNamesTests } from './ehtml-book-names.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runFaultLineTests } from './fault-line.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
@@ -168,6 +169,7 @@ try {
   runXrefNameTests(); // #355: an import writes <xref> and xref-prefix-<kind>; the JATS export reads <xref>
   runCodeLanguagesCheckTests(); // every code box on a docs page names its language (documentation.md)
   runRegistersMarkdownTests(); // the vocabulary's "Markdown:" lines come from the rows of Markdown forms (idioms.md)
+  runEhtmlBookNamesTests(); // #933: each element's section in the eHTML Vocabulary says how it is written in HTML
   process.exit(0);
 } catch (err) {
   console.error('FAIL:', err?.message ?? err);

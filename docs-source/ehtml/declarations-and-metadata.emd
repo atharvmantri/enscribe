@@ -15,6 +15,8 @@ Statements about the work, not part of its discourse — titles, contributors, p
 
 Produced by: canonical <`<abstract>`>.
 
+In HTML: <`<emd-abstract>`>. Its settings are attributes of the same names.
+
 <## Examples ##>
 
 <``` #code:eh-abstract-1 enscribe |
@@ -85,6 +87,8 @@ This paper presents...
 
 Produced by: canonical <`<affiliation>`>.
 
+In HTML: <`<emd-affiliation>`>.
+
 <## Examples ##>
 
 <``` #code:eh-affiliation-1 enscribe |
@@ -142,6 +146,8 @@ self-closing tag. JATS exporter generates the appropriate
 
 Produced by: canonical <`<article-subtitle>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-article-title | <`<article-title>`> #>
 
 <## Specification ##>
@@ -151,6 +157,8 @@ Produced by: canonical <`<article-subtitle>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<article-title>`>.
+
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-author | <`<author>`> #>
 
@@ -169,6 +177,8 @@ Produced by: canonical <`<article-title>`>.
 </table>
 
 Produced by: canonical <`<author>`>.
+
+In HTML: <`<emd-author>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -250,6 +260,8 @@ as \<contrib-group\>.>
 
 Produced by: canonical <`<book-part-subtitle>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-book-part-title | <`<book-part-title>`> #>
 
 <## Specification ##>
@@ -259,6 +271,8 @@ Produced by: canonical <`<book-part-subtitle>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<book-part-title>`>.
+
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-book-subtitle | <`<book-subtitle>`> #>
 
@@ -270,6 +284,8 @@ Produced by: canonical <`<book-part-title>`>.
 
 Produced by: canonical <`<book-subtitle>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-book-title | <`<book-title>`> #>
 
 <## Specification ##>
@@ -279,6 +295,8 @@ Produced by: canonical <`<book-subtitle>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<book-title>`>.
+
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-config | <`<config>`> #>
 
@@ -293,6 +311,8 @@ Produced by: canonical <`<book-title>`>.
 </table>
 
 Produced by: canonical <`<config>`>.
+
+In HTML: <`<emd-config>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -349,6 +369,8 @@ wins over both; the rule is in notes/specs/interpreter.md §3.7.>
 </table>
 
 Produced by: canonical <`<date>`>.
+
+In HTML: <`<emd-date>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -421,6 +443,8 @@ machine readability and for predictable JATS export.>
 
 Produced by: canonical <`<editor>`>.
 
+In HTML: <`<emd-editor>`>. Its settings are attributes of the same names.
+
 <## Examples ##>
 
 <code #code:eh-editor-1 language=enscribe>
@@ -455,6 +479,8 @@ attribute (data-role) — the one field that differs from \<author\>.>
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<email>`>.
+
+In HTML: <`<emd-email>`>.
 
 <## Examples ##>
 
@@ -497,6 +523,8 @@ the same mailto: link.>
 
 Produced by: canonical <`<keywords>`>.
 
+In HTML: <`<emd-keywords>`>.
+
 <## Examples ##>
 
 <``` #code:eh-keywords-1 enscribe |
@@ -533,6 +561,8 @@ authoring form. The exporter splits on commas when emitting JATS.>
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<lang>`>.
+
+In HTML: <`<emd-lang>`>.
 
 <## Examples ##>
 
@@ -575,6 +605,8 @@ the render-mode lowering) project it where each format expects.>
 </table>
 
 Produced by: canonical <`<license>`>.
+
+In HTML: <`<emd-license>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -621,6 +653,8 @@ form at the normalize-to-canonical gate.>
 </table>
 
 Produced by: canonical <`<meta>`>.
+
+In HTML: <`<emd-meta>`>. Its settings are attributes of the same names. Its <`type`> is not an attribute: the document's root tag says it, <`<emd-article>`> or <`<emd-book>`>. Its title and subtitle are child tags, <`<emd-title>`> and <`<emd-subtitle>`>.
 
 <## Examples ##>
 
@@ -685,6 +719,8 @@ wrapper.>
 
 Produced by: canonical <`<name>`>.
 
+In HTML: <`<emd-name>`>.
+
 <## Examples ##>
 
 <``` #code:eh-name-1 enscribe |
@@ -724,6 +760,8 @@ scalar marker, not a structured field).>
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<orcid>`>.
+
+In HTML: <`<emd-orcid>`>.
 
 <## Examples ##>
 
@@ -773,6 +811,8 @@ Produced by: canonical <`<orcid>`>.
 
 Produced by: canonical <`<publication-date>`>.
 
+In HTML: <`<emd-publication-date>`>. Its settings are attributes of the same names.
+
 <## Examples ##>
 
 <``` #code:eh-publication-date-1 enscribe |
@@ -814,6 +854,8 @@ for predictable JATS export and machine readability.>
 
 Produced by: canonical <`<section-subtitle>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-section-title | <`<section-title>`> #>
 
 <## Specification ##>
@@ -823,6 +865,8 @@ Produced by: canonical <`<section-subtitle>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<section-title>`>.
+
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-sub-section-subtitle | <`<sub-section-subtitle>`> #>
 
@@ -834,6 +878,8 @@ Produced by: canonical <`<section-title>`>.
 
 Produced by: canonical <`<sub-section-subtitle>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-sub-section-title | <`<sub-section-title>`> #>
 
 <## Specification ##>
@@ -843,6 +889,8 @@ Produced by: canonical <`<sub-section-subtitle>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<sub-section-title>`>.
+
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-sub-sub-section-subtitle | <`<sub-sub-section-subtitle>`> #>
 
@@ -854,6 +902,8 @@ Produced by: canonical <`<sub-section-title>`>.
 
 Produced by: canonical <`<sub-sub-section-subtitle>`>.
 
+In HTML: an author does not write it. Enscribe makes it.
+
 <# #eh-sub-sub-section-title | <`<sub-sub-section-title>`> #>
 
 <## Specification ##>
@@ -863,6 +913,8 @@ Produced by: canonical <`<sub-sub-section-subtitle>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<sub-sub-section-title>`>.
+
+In HTML: an author does not write it. Enscribe makes it.
 
 <# #eh-subject | <`<subject>`> #>
 
@@ -877,6 +929,8 @@ Produced by: canonical <`<sub-sub-section-title>`>.
 </table>
 
 Produced by: canonical <`<subject>`>.
+
+In HTML: <`<emd-subject>`>. Its settings are attributes of the same names.
 
 <## Examples ##>
 
@@ -922,6 +976,8 @@ generates the appropriate \<subj-group subj-group-type="..."\> wrapper.>
 
 Produced by: canonical <`<subtitle>`>.
 
+In HTML: <`<emd-subtitle>`>.
+
 <## Examples ##>
 
 <``` #code:eh-subtitle-1 enscribe |
@@ -947,6 +1003,8 @@ Produced by: canonical <`<subtitle>`>.
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<title>`>.
+
+In HTML: <`<emd-title>`>.
 
 <## Examples ##>
 
@@ -1006,6 +1064,8 @@ handles nested constructs.>
 <i | No kwargs or boolean flags.>
 
 Produced by: canonical <`<version>`>.
+
+In HTML: <`<emd-version>`>.
 
 <## Examples ##>
 
