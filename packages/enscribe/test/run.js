@@ -76,6 +76,8 @@ import { run as runRawHtmlComments } from './raw-html-comments.test.js';
 import { run as runSameLineLongForm } from './same-line-long-form.test.js';
 import { run as runPipeShortcut } from './pipe-shortcut.test.js';
 import { run as runTagEnds } from './tag-ends.test.js';
+import { run as runMathNoSettings } from './math-no-settings.test.js';
+import { run as runDisplayInALine } from './display-in-a-line.test.js';
 import { run as runNestedNavGroup } from './nested-nav-group.test.js';
 import { run as runSvgContent } from './svg-content.test.js';
 import { run as runLinksImages } from './links-images.test.js';
@@ -262,6 +264,8 @@ const suites = [
   ['same-line-long-form',          runSameLineLongForm],
   ['pipe-shortcut',                runPipeShortcut],         // #799: a ^{…} / _{…} in pipe content is read with the words around it
   ['tag-ends',                     runTagEnds],              // #482: where a tag ends (a slash form with a space or a tab)
+  ['math-no-settings',             runMathNoSettings],       // #482: a math sign takes no settings; a bar is a character
+  ['display-in-a-line',            runDisplayInALine],       // #482: a display sits in a line of text and shows as a block
   ['nested-nav-group',             runNestedNavGroup],
   ['svg-content',                  runSvgContent],
   ['links-images',                 runLinksImages],

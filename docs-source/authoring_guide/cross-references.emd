@@ -39,7 +39,7 @@ for the other kinds are listed in <xref @sec:config-options>.
 The kind at the start of a label tells Enscribe which word to write in a reference:
 
 <``` #code:xr-kinds enscribe |
-<$$ #eqn:growth | y = a e^{b t} $$>
+<display-math #eqn:growth>y = a e^{b t}</display-math>
 
 <theorem #thm:bound | Every bounded sequence has a convergent subsequence.>
 
@@ -47,7 +47,7 @@ By <xref @eqn:growth> and <xref @thm:bound>, the cost has a limit.
 ```>
 
 <minipage #mp:xr-kinds -numbered>
-<$$ #eqn:growth | y = a e^{b t} $$>
+<display-math #eqn:growth>y = a e^{b t}</display-math>
 
 <theorem #thm:bound | Every bounded sequence has a convergent subsequence.>
 

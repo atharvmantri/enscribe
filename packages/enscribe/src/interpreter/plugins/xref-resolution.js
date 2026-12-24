@@ -15,7 +15,7 @@
 //
 // NOTE: Only colon-ids (ids containing ':') are indexed by the registry.
 // A <xref> targeting an id without ':' will always produce __xref-error.
-// Authors must use labeled elements (e.g., <$$ #eqn:newton | ...>) to create
+// Authors must use labeled elements (e.g., <display-math #eqn:newton> … </display-math>) to create
 // referenceable targets.
 //
 // Reference text is made here and nowhere else (computeXrefText): the word from

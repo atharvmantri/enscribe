@@ -209,7 +209,7 @@ export async function runBrowserTier({ FIXTURE, buildSingleFile, buildLiveFolder
     //      blocked, the page links nothing from the web, and pointing at a reference shows its preview.
     {
       const master = join(dir, 'hover.emd');
-      writeFileSync(master, '<section #sec:cups | Cups>\n\nA cup cools <cite @k1>. See <xref @eqn:c>.\n\n<$$ #eqn:c |\nT = 21\n$$>\n\n<data>\n<library format=bibtex |\n@book{k1, author={Doe, Jo}, title={A Title}, publisher={P}, year={2020}}\n>\n</data>\n');
+      writeFileSync(master, '<section #sec:cups | Cups>\n\nA cup cools <cite @k1>. See <xref @eqn:c>.\n\n<display-math #eqn:c>\nT = 21\n</display-math>\n\n<data>\n<library format=bibtex |\n@book{k1, author={Doe, Jo}, title={A Title}, publisher={P}, year={2020}}\n>\n</data>\n');
       const { html } = buildSingleFile({ master, delivery: 'inlined', warn: () => {} });
       const file = join(dir, 'hover.html');
       writeFileSync(file, html, 'utf8');

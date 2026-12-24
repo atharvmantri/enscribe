@@ -489,7 +489,7 @@ export:
     example: |-
       <chapter | Origins>
 
-      <$$ #eqn:one | a = b $$>
+      <display-math #eqn:one>a = b</display-math>
     disposition: choice
     choice: chapter-numbers
     to: Pandoc
@@ -537,7 +537,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ #eqn:sum | \sum_{i=1}^{n} x_i = X $$>
+      <display-math #eqn:sum>\sum_{i=1}^{n} x_i = X</display-math>
 
       Bravo.
     disposition: maps
@@ -551,7 +551,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ +numbered | \sum_{i=1}^{n} x_i = X $$>
+      <display-math +numbered>\sum_{i=1}^{n} x_i = X</display-math>
 
       Bravo.
     disposition: degrades
@@ -566,7 +566,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ #eqn:sum .boxed | \sum_{i=1}^{n} x_i = X $$>
+      <display-math #eqn:sum .boxed>\sum_{i=1}^{n} x_i = X</display-math>
 
       Bravo.
     disposition: degrades
@@ -581,7 +581,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ +numbered .boxed | \sum_{i=1}^{n} x_i = X $$>
+      <display-math +numbered .boxed>\sum_{i=1}^{n} x_i = X</display-math>
 
       Bravo.
     disposition: degrades
@@ -596,7 +596,7 @@ export:
     example: |-
       Alpha.
 
-      <$$ -numbered #eqn:plain | a = b $$>
+      <display-math -numbered #eqn:plain>a = b</display-math>
 
       Bravo.
     disposition: degrades
@@ -718,7 +718,7 @@ export:
     from: xref
     variant: "to any other element Quarto numbers as the page does (a numbered equation, figure or table with its label, a section where the document numbers its sections)"
     example: |-
-      <$$ #eqn:sum | a = b $$>
+      <display-math #eqn:sum>a = b</display-math>
 
       As <xref @eqn:sum> shows.
     disposition: maps

@@ -12,6 +12,13 @@ and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- `<$ … $>` and `<$$ … $$>` take no settings: everything between the two signs is the formula, a `|` included, so
+  `<$ |x| $>` shows |x|. A label, a class, a flag or an environment word is written in the tag:
+  `<display-math #eq:mass>` … `</display-math>`, `<math align>` … `</math>`, `<inline-math .key>` … `</inline-math>`.
+  A sign written with settings now reads them as part of its formula, and nothing warns of it:
+  `<$$ #eq:mass | E = mc^2 $$>` shows KaTeX's red error in its place, and a reference to its label is reported as not
+  found; `<$$ -numbered | a = b $$>` and `<$ .key | x $>` show the words as part of the formula. `lift`, `lower` and
+  `enscribe import` write a math tag that has settings as the named tag.
 - The registry's `assign()` (`@enscribejs/enscribe/core/registry.js`) takes the tree node an entry is about,
   `{ node }`, in place of `{ position }`, and the entry keeps that node's position; `onCollision` is given `node` in
   place of `position`. A call that still gives `{ position }` gets no error, but its entry has no position, and the
@@ -194,6 +201,14 @@ and the date. The commit log is the record of every change.
 ### Changed
 - A reference to a glossary entry with an id (`<xref @term:otter>`) is a link into the entry, showing its term ("Otter"). Before,
   the page showed an error mark and the run said the target was not found.
+- A display equation stays in its paragraph, as in LaTeX, in every spelling (`<$$ … $$>`, `<display-math>`, `<math>`,
+  `<align>` and the other environment tags): the words after it go on with the paragraph, and a display on the line
+  under a list item's or a quotation's words goes on with that item or quotation. A display alone between blank lines
+  shows as before. Before, a display that stood on lines of its own ended its paragraph, and the words after it began
+  a new one. The JATS export writes a display inside a paragraph as a `<disp-formula>` in the `<p>`; before, it wrote
+  the formula's TeX as words.
+- An inline formula opened alone on its line with a setting and never closed, `<inline-math .k>`, is flagged where it
+  opens. Before, it showed an empty formula, with no message.
 - A note's number sits against the word before it when one space or a line break stands between them: "every
   prime.¹". Before, the page showed a space before the number ("every prime. ¹"), as did the JATS export. Two spaces
   still show one. Citations and cross-references keep their space.

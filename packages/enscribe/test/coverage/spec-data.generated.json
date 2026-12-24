@@ -431,7 +431,7 @@
       "id": "RQ-MATH-M3",
       "area": "RQ-MATH",
       "kind": "M",
-      "asserts": "a display renders `<display-math>` whatever its environment word or authored form: `<$$ align | … $$>`, `<math gather>`, and the shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` render no element of their own. The word changes only how the content is set."
+      "asserts": "a display renders `<display-math>` whatever its environment word or authored form: `<math align>`, `<display-math gather>`, and the shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` render no element of their own. The word changes only how the content is set."
     },
     {
       "id": "RQ-MATH-M4",

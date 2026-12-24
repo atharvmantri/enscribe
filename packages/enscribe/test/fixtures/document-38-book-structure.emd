@@ -15,7 +15,7 @@ and footnotes that should collect at the chapter's end.
 
 <fig #fig:intro src=intro.png | An introductory diagram.>
 
-<$$ #eqn:intro | E = mc^2 $$>
+<display-math #eqn:intro>E = mc^2</display-math>
 
 A reference to <xref @fig:intro> should resolve to "figure 1.1"
 (chapter 1, figure 1).<note | An introduction footnote.>
@@ -31,7 +31,7 @@ numbered starting from 1 in this chapter.
 
 <fig #fig:method src=method.png | The methodology diagram.>
 
-<$$ #eqn:method | F = ma $$>
+<display-math #eqn:method>F = ma</display-math>
 
 Cross-reference <xref @fig:method> resolves to "figure 2.1"
 (chapter 2, figure 1).<note | A methods footnote.>

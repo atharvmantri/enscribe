@@ -4,7 +4,7 @@
 //   - inline-math (the `<$ ... $>` sigil's canonical name)
 //   - display-math (the `<$$ ... $$>` sigil's canonical name; the gate also rewrites the
 //     long form `<math>` and the environment shorthands `<align>`, `<cases>`, `<matrix>`,
-//     `<eqnarray>` to it). Its leading word names its LaTeX environment (`<$$ align | … $$>`,
+//     `<eqnarray>` to it). Its leading word, on the named tag, names its LaTeX environment (`<math align>`,
 //     #543): the author writes the environment's body, and displayMathTex
 //     (core/math-environments.js, the one table of the words) wraps it in the environment
 //     KaTeX is given — the form that prints no number of its own (`align` as `aligned`).
@@ -182,9 +182,9 @@ function mathElement(node, katexChildren) {
 /**
  * The error block for a display whose leading word is not an environment (#543): the house
  * `⚠ [role=alert]` block (styled by the name-agnostic selector in default.css), as the diagram
- * host renders for an unknown engine. Its words hold whatever stood there: a misspelt
- * environment, or mathematics whose own `|` came before the separator (`<$$ P(A | B) = 1 $$>`
- * reads `P(A` as the word; #482 owns which bar is the separator). The content is shown below.
+ * host renders for an unknown engine. Its words hold whatever stood there: a misspelt environment on the
+ * named tag (`<math bogus>`). A math sign takes no word (#482), so it never meets this block. The content is
+ * shown below.
  */
 function unknownEnvironmentBlock(word, content) {
   const accepted = [...MATH_ENVIRONMENTS.keys()].join(', ');
@@ -197,8 +197,6 @@ function unknownEnvironmentBlock(word, content) {
         type: 'text',
         value:
           `⚠ "${String(word)}" was read as this display's environment, and it is not one — expected one of: ${accepted}. ` +
-          'In <$$ … $$>, what stands before the first | is the display\'s attributes, and its first word is read as the environment. ' +
-          'To write mathematics that holds a |, begin with one, <$$ | … $$>, or use the long form, <math> … </math>. ' +
           'The display\'s content:',
       },
       { type: 'element', tagName: 'pre', properties: {}, children: [{ type: 'text', value: content }] },

@@ -606,7 +606,7 @@ table.table-parse-error {
  * the full width and the equation is centered by KaTeX's text-align: center.
  *
  * RQ-MATH-S3: no environment has a rule of its own. Every display renders as
- * display-math whatever its environment word (#543: `<$$ align | … $$>`, and the
+ * display-math whatever its environment word (#543: `<math align>`, and the
  * shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>`), as authored
  * `<math>` does (#466), so these rules cover them all. (Numbering the rows of an
  * aligned display is #541; a display has one number.)
@@ -1440,10 +1440,10 @@ toc-num {
  * Each Enscribe tag's compartment links this stylesheet. In a compartment, :host is the tag that holds it; outside a
  * compartment, :host matches nothing. The tag's own box steps aside, so what its compartment holds stands in the
  * page's flow. A tag a link can point to (one with an id) keeps a block box, because a browser scrolls to no element
- * without one; a tag that stands in a line of text needs none. */
+ * without one; a tag that stands in a line of text needs none, unless it shows as a block (shows_as: block). */
 :host { display: contents; }
 :host([id]:not(
-/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES). ── */
+/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES, less BLOCK_SHOWING_TAGNAMES). ── */
 emd-cite,
 emd-inline-math,
 emd-lost,
@@ -2003,7 +2003,7 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v1200 v585 h43z"></path>
         <h2>A word outside the set</h2><a class="enscribe-heading-link" href="#sec:a-word-outside-the-set" aria-label="Link to this heading: A word outside the set"></a>
       </section-title>
       <display-math id="eqn:bogus">
-        <div class="enscribe-math-error" role="alert">⚠ "bogus" was read as this display's environment, and it is not one — expected one of: equation, align, gather, alignat, eqnarray, cases, dcases, rcases, matrix, pmatrix, bmatrix, Bmatrix, vmatrix, Vmatrix, smallmatrix. In &#x3C;$$ … $$>, what stands before the first | is the display's attributes, and its first word is read as the environment. To write mathematics that holds a |, begin with one, &#x3C;$$ | … $$>, or use the long form, &#x3C;math> … &#x3C;/math>. The display's content:
+        <div class="enscribe-math-error" role="alert">⚠ "bogus" was read as this display's environment, and it is not one — expected one of: equation, align, gather, alignat, eqnarray, cases, dcases, rcases, matrix, pmatrix, bmatrix, Bmatrix, vmatrix, Vmatrix, smallmatrix. The display's content:
           <pre>x = y</pre>
         </div><equation-number>(17)</equation-number>
       </display-math>
@@ -2013,12 +2013,8 @@ c-10,0,-16.667,5,-20,15z M410 15 H367 v585 v1200 v585 h43z"></path>
       <section-title>
         <h2>Mathematics that holds a bar</h2><a class="enscribe-heading-link" href="#sec:mathematics-that-holds-a-bar" aria-label="Link to this heading: Mathematics that holds a bar"></a>
       </section-title>
-      <display-math>
-        <div class="enscribe-math-error" role="alert">⚠ "P(A" was read as this display's environment, and it is not one — expected one of: equation, align, gather, alignat, eqnarray, cases, dcases, rcases, matrix, pmatrix, bmatrix, Bmatrix, vmatrix, Vmatrix, smallmatrix. In &#x3C;$$ … $$>, what stands before the first | is the display's attributes, and its first word is read as the environment. To write mathematics that holds a |, begin with one, &#x3C;$$ | … $$>, or use the long form, &#x3C;math> … &#x3C;/math>. The display's content:
-          <pre>B) = 1</pre>
-        </div><equation-number>(18)</equation-number>
-      </display-math>
-      <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">x</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span><equation-number>(19)</equation-number></display-math>
+      <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span><equation-number>(18)</equation-number></display-math>
+      <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">x</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span><equation-number>(19)</equation-number></display-math>
       <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mord">∣</span></span></span></span></span><equation-number>(20)</equation-number></display-math>
       <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span><equation-number>(21)</equation-number></display-math>
       <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">P</span><span class="mopen">(</span><span class="mord mathnormal">A</span><span class="mord">∣</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span></span><equation-number>(22)</equation-number></display-math>

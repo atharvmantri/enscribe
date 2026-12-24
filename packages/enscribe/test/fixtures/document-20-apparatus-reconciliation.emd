@@ -5,7 +5,7 @@
 The `<xref>` tag now honors kwargs (`type`, `format`) as data attributes and
 the boolean flags `+link`/`-link`, `+preview`/`-preview`.
 
-<$$ #eqn:newton | F = ma $$>
+<display-math #eqn:newton>F = ma</display-math>
 
 A default ref renders as a hyperlink with hover preview enabled:
 <xref @eqn:newton>.

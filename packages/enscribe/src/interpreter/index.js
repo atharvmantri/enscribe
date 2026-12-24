@@ -118,6 +118,7 @@ import { enscribeParser } from '../parser/index.js';
 import remarkRecursiveContent from '../parser/recursive-content.js';
 import remarkRecoverUnclosedTags, { recoverUnclosed } from './plugins/recover-unclosed-tags.js';
 import { FLOW_TAGNAMES, INLINE_TAGNAMES, languageParser } from './lib/content-model.js';
+import { paragraphHandler } from './handlers/paragraph.js';
 import { toHast, defaultHandlers } from 'mdast-util-to-hast';
 import { marking, linkOf } from '../core/emd-from.js';
 import { toHtml } from 'hast-util-to-html';
@@ -252,7 +253,7 @@ import { SCROLL_SPY_JS } from './assets/scroll-spy-asset.js';
 import { BOOK_NAV_NOLEFT_CSS, BOOK_NAV_DEPTH_CSS, BOOK_FLOAT_CSS, COMBINED_NAV_CSS, COMBINED_NAV_JS, resolveBookPlacement } from './assets/book-nav-asset.js';
 
 export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly
-export { INLINE_TAGNAMES, FLOW_TAGNAMES, showsParagraphBare, languageParser } from './lib/content-model.js';
+export { INLINE_TAGNAMES, FLOW_TAGNAMES, BLOCK_SHOWING_TAGNAMES, showsParagraphBare, tagsShownBare, paragraphShowsBare, languageParser } from './lib/content-model.js';
 export { sourceConstructs } from './lib/source-constructs.js';   // the source's parts, for its colours (#815)
 export { readLinkTarget, contentAttributesOf, languageOf } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too; a code's language, which the exporter asks (#17)
 export { leadingChildOf } from './plugins/normalize-to-canonical.js';   // the child a body may open with (an exhibit's <caption>); the writer asks it too
@@ -1265,12 +1266,15 @@ export function enscribeRendering(options = {}) {
         // Text read inside an HTML element whose spaces HTML keeps (`<pre>`) stands as typed; mdast's own text handler
         // folds the spaces round a line break.
         text: keptTextHandler,
+        // A paragraph that holds nothing but a tag that shows as a block is shown as that tag alone (handlers/paragraph.js).
+        paragraph: paragraphHandler,
       }),
       allowDangerousHtml: true,
     });
 
     // #464: split block content out of paragraphs. A block-level construct authored inline
-    // (an <aside>, an inline <fig>, display-math, a diagram, an injected asset-error box)
+    // (an <aside>, an inline <fig>, a diagram, an injected asset-error box; not a display, which
+    // a browser keeps inside its `<p>`, lib/split-block-paragraphs.js)
     // reaches here as a `<p>` wrapping the block — which every browser ejects (the #442 class
     // in normal flow). Emit the valid shape directly: `<p>before</p><block/><p>after</p>`.
     // Runs first (before typography / asset detection / injection) so every downstream pass

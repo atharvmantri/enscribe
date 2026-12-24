@@ -886,7 +886,7 @@ abcjs (keys on `data-enscribe-dsl="abc"`) themselves.
 
 **What it is.** Math is KaTeX-rendered. Inline math (`<$ … $>` / bare `$x$`)
 renders in inline mode; display math (`<$$ … $$>` / bare `$$x$$` / `<math>`,
-with or without an environment word such as `<$$ align | … $$>`, and the
+with or without an environment word such as `<math align>`, and the
 environment shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>`) renders
 in display mode, as `<display-math>` (`format-words.md`, "The math
 environments").
@@ -911,7 +911,7 @@ environments").
   `<equation-number>(N)</equation-number>` is appended (parenthesised number,
   no period). Numbering is conditional on the document/element numbering config.
 - **`RQ-MATH-M3`** — a display renders `<display-math>` whatever its
-  environment word or authored form: `<$$ align | … $$>`, `<math gather>`, and
+  environment word or authored form: `<math align>`, `<display-math gather>`, and
   the shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` render no element
   of their own. The word changes only how the content is set.
 - **`RQ-MATH-M4`** — rendered output contains KaTeX HTML (a `.katex` /
