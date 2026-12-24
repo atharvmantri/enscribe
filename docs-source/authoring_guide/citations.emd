@@ -129,7 +129,7 @@ Enscribe warns you, names these three, and writes APA.
 For any other CSL style, give its file in place of a name:
 <`<config citation-style=styles/nature.csl />`>. The path starts from the folder of your
 <`.emd`> file, as every path does. The file can also be a web address: Enscribe fetches it, and says that it did.
-A website's build does not fetch one yet.
+A page you build as one file holds the fetched file, so it shows the style with no network.
 The Zotero Style Repository (<a https://www.zotero.org/styles | zotero.org/styles>) offers CSL
 styles to download. A dependent style, which only names its parent style, does not work: give
 the parent's file. If Enscribe cannot read the file, or cannot use it as a style, Enscribe warns

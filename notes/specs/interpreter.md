@@ -739,6 +739,29 @@ prefix) or "Figure 1.2.3" (chapter.section.figure) per the resolved
 scope. Articles render "Figure 3" (no prefix) — current behavior
 preserved.
 
+**The chapter's number is the one its heading shows (#560).** A scope's
+`chapter` is the number section numbering gives the book part the element
+stands in: a chapter's arabic number, an appendix's letter. So in a book a
+figure in appendix A is "Figure A.1", and a figure in the chapter headed
+"2" is "Figure 2.1", whatever unnumbered parts stand before it. A part that gets
+no number (front matter, a `-numbered` chapter, back matter other than an
+appendix) leaves the scope as it was: before the first chapter there is no
+number, and after a chapter it is that chapter's, as LaTeX's book class
+counts. One rule (`bookPartNumbers`) numbers the part's heading and its
+elements' scope, so the two cannot disagree. It numbers the parts whether
+or not the book shows its headings' numbers (`number-sections` off with
+`counter-reset-scope=chapter`, or `number-depth=0`): the elements carry the
+number the heading would show. A document with no `<book>` around its parts
+(an article, a chapter's file alone) gives its elements no chapter number.
+Every counted kind counts this way: a figure, a table, an equation, every
+statement (a theorem and the kinds that share its count, a definition, an
+example, a remark, a proof), a box and a minipage. Where a count starts again
+is one setting, `counter-reset-scope` (`none`, `chapter`, `section`), the
+same for every kind; an author who wants one count through the whole book
+writes `counter-reset-scope=none` (#560; Ariel, 2026-12-24: "Everything the
+same. For the default numbering scheme. If an author wants a global
+numbering scheme, that should be a thing they can request.").
+
 **Section numbering (`numberSections`, #57).** Optional, gated by
 `<config number-sections>` (its default: `toc-and-numbering.md`, "Defaults"). It
 runs in `enscribeApplyNumbers` after `fillNumbering` (so section registry
@@ -756,8 +779,13 @@ stamp on the section / book-part node itself would print a second copy
 outside the title. Every reader of the number takes it from the title
 node: the HTML emission, the JATS `<label>`, and the book scaffold's rail
 and contents entries. The number is also written onto the element's
-registry `entry.number` — book-parts are **registered here** (they have
-no numbering-visitor entry) so cross-references resolve. Emission is one
+registry entry (`entry.number`), so that a cross-reference shows it. That
+entry is the one the numbering visitor made for the element: every section
+and every book-part has one (§3.7, #246). `numberSections` finds it by the
+element's registry type (`section` or `book-part`) and its id, whatever the
+id's form, and **registers nothing itself**. So an element's id is declared
+once: a chapter or an appendix with a plain id such as `#intro` raises no
+`registry:duplicate-id` warning (#505). Emission is one
 mechanism: the number is real DOM content, a
 `<section-number>` prepended in `schemaDispatch` (HTML), and
 a `<label>` before `<title>` in JATS — `<sec><label>` for sections and
@@ -929,8 +957,8 @@ shows, from `<config citation-style>`, when the document declares a library.
   take a CSL file the same way.
   - The file is read by the one reader of named files (`lib/named-files.js`), as a library's `src` is. A path starts
     from the folder of the `.emd`. A web address is fetched where a library's is: by every command that reads a
-    document (`delivery-modes.md`, "Every command reads a file named by a web address"; a website's build fetches
-    none yet, #761) and by a run that fetches (`renderAsync`), before the run whose page they keep. The run's record holds the file, so a one-file page carries it and a
+    document (`delivery-modes.md`, "Every command reads a file named by a web address"; a website's build too, #761)
+    and by a run that fetches (`renderAsync`), before the run whose page they keep. The run's record holds the file, so a one-file page carries it and a
     moved document takes it (`delivery-modes.md`, "What travels with a document").
   - Its words are added to citation-js's register (`addStyleFile`, in `lib/citation-styles.js`), under a name made from
     its words: `csl-file-` and a hash of them. citation-js builds a style's engine once for each name and keeps it.
@@ -968,9 +996,12 @@ shows, from `<config citation-style>`, when the document declares a library.
 
 1. `kwargs.src` is set → the node's own body is ignored, and:
    - if the async pre-load pass supplied this `src` on
-     `file.data.enscribeLoadedSources` (the browser's `renderAsync`, the CLI render
-     command), its `{ content }` is used, and its `{ error }` is flagged;
-   - otherwise a URL (`scheme://…`) is flagged as needing an async render;
+     `file.data.enscribeLoadedSources` (the browser's `renderAsync`, and the command
+     line's commands that read a document), its `{ content }` is used, and its
+     `{ error }` is flagged;
+   - otherwise a URL (`scheme://…`) is flagged: the run does not fetch it, and every
+     command but `import` and `import-jats` does, as a live page does
+     (`unreachedReason`, `lib/named-files.js`; #761);
    - otherwise the path is read synchronously at `resolve(assetsDir ?? '.', src)`,
      and a read error is flagged.
 2. `node.content` is a string → use it as the inline payload.
@@ -1274,8 +1305,9 @@ nodes) and mdast `.children` arrays.
 
 **Purpose:** Register the numbered kinds (`NUMBERED_TAGNAMES`: display math and
 the math environments, figures, tables, the theorem family, boxes, minipages, …)
-with the registry; register `section`, `sub-section`, and `sub-sub-section` nodes
-for cross-reference lookup; and register code-block sigil nodes (tagname
+with the registry; register `section`, `sub-section`, and `sub-sub-section` nodes,
+and every `book-part` (a chapter, an appendix, a preface, …; #246), for
+cross-reference lookup; and register code-block sigil nodes (tagname
 `` ``` ``) for cross-reference lookup. Stores `{ node, entry }` pairs for
 numbered elements in `file.data.enscribeNumberingPending`. Display numbers
 are assigned by `enscribeApplyNumbers` (step 8) after `numberRegistry()`
@@ -1653,6 +1685,40 @@ falls back to `notes` (neutral).
 
 **Tree walk:** Uses `walkReplace()` from `core/walkers/walk-replace.js` to splice
 `__note-marker` nodes in place of the found `<note>` nodes.
+
+**One free space before the marker (#613).** Ruled by Ariel, 2026-12-12: "You get one
+free space." One space in front of a note is not shown: the note's number sits against the
+word before it. A line break in front of a note reads as one space, as it does everywhere
+in a paragraph, so it is the free one.
+
+| The author writes | The page shows |
+|---|---|
+| `rivers<^ Mostly at night.>` | rivers¹ |
+| `rivers <^ Mostly at night.>` | rivers¹ |
+| `rivers.` and the note on the next line | rivers.¹ |
+| `rivers  <^ Mostly at night.>` (two spaces) | rivers ¹ |
+
+- The rule is built in one place: the splice above. Where the node before a `<note>` is text
+  that ends in one space, one tab or one line break (CR LF counts as one), that one space or
+  line break is left out as the marker takes the note's place. Only the node directly before
+  the note is read: a space outside a tag the note opens (`rivers <b | <^ n> fast>`) stays.
+- A no-break space (U+00A0, `&nbsp;`) is a character, as the HTML reader reads it, not a
+  space: it stays, and the number shows after it on the same line.
+- It holds for every spelling of a note (`<^ …>`, `<note | …>`, `<note>…</note>`) and every
+  position (foot, end, margin), since each is a `<note>` here. It holds wherever a note
+  stands: after a bracket or a quotation mark, after another note, in a table's cell, in a
+  heading. A note at the start of its paragraph has no space before it, and nothing changes.
+- It is about notes only. A citation or a cross-reference keeps the space before it: each
+  is a word of the sentence.
+- The source is not changed: `lift` and `lower` write back the spaces the author typed. The
+  space is left out of what is rendered and of the JATS export, which is made from this tree.
+
+  **What it does not do yet.** The export through Pandoc (LaTeX, Quarto, Word) is made from
+  the source before this step, and still writes the space (`rivers \footnote{…}`). Whether
+  this fix reaches it waits for Ariel (#613).
+- A browser shows a run of spaces as one (CSS `white-space: normal`; measured in Chrome).
+  So two or more spaces before a note show as one space: the author who wants a space
+  writes two.
 
 ---
 
@@ -2194,7 +2260,14 @@ Visible in the rendered output. Authors see unresolved cross-references immediat
 <cite class="cite" data-keys="Smith2020">(Smith, 2020)</cite>
 ```
 The citation HTML from citation-js is emitted as a raw node to preserve any
-markup citation-js produces (e.g., `<i>` for journal names).
+markup citation-js produces (e.g., `<i>` for journal names). The typography step
+(`smart-typography.js`) does not enter a raw node, so an item's prefix and suffix,
+the author's words, are given the page's typography before the style engine is
+handed them: the resolver (`cite-resolution.js`, where it builds each citeproc item)
+applies the same rule to each, as one run of prose (`educateProse`), unless the
+pipeline's `smartTypography` is `false` (`cite.md`, "A prefix and a suffix are words
+of the sentence"; #492). The style engine keeps the curled quotes it is handed. The
+reader (`cite-items.js`) keeps the prefix and the suffix as typed.
 
 **`citeErrorHandler`** (`__cite-error` → missing citation key):
 ```html

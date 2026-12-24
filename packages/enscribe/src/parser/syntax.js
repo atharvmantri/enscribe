@@ -317,13 +317,13 @@ const SIGN_SETTINGS = { tokenize: tokenizeSignSettings, partial: true }
 //
 // The finder decides where a named tag's pipe content (and the `<^ …>` footnote sigil's
 // content, and a heading sign's body, #796) ends; the grammar then reads the same span (`ContentItem`, `ContentChar`,
-// `NestedSigil`, `OpaqueSpan`, `BraceContentItem` in grammar/enscribe.peggy) and must agree, or
+// `NestedSigil`, `OpaqueSpan` in grammar/enscribe.peggy) and must agree, or
 // the tag becomes an error. Both follow one rule (shorthand-syntax.md, "Closing rules — Short
 // form"):
 //   - `\X` is one unit: X never opens, closes or balances anything;
 //   - an opaque span — `$…$`, `$$…$$`, `` `…` ``, ``` ``…`` ``` — is read whole, never across a
-//     `>`; a delimiter with no closer before the next `>` is literal. Inside a `^{…}` / `_{…}`
-//     shortcut at the top of the content, spans are not recognised (as in the grammar);
+//     `>`; a delimiter with no closer before the next `>` is literal. A `^{…}` / `_{…}` shortcut is no
+//     construct here, and its braces are characters: both keep it as typed for the prose reading (#799);
 //   - a nested math or code sigil (`<$`, `<$$`, `` <` ``, `` <``` ``) is read to its mirrored
 //     closer, its content opaque;
 //   - the long form of a tag that keeps its words as written (`<code>…</code>`) is read to the first closer of its
@@ -606,9 +606,8 @@ function longFormInWords(inBackticks) {
 
 /**
  * The content state of a named tag's pipe form, of the footnote sigil, and of a heading sign's body,
- * by the one rule above. Depth counts the nested constructs open; `braces` counts the `^{` / `_{`
- * shortcut braces open at the top of the content, inside which (as in the grammar's
- * `BraceContentItem`) no opaque span is recognised.
+ * by the one rule above. Depth counts the nested constructs open. A `^{` / `_{` shortcut is no construct here: its
+ * braces are characters, as the grammar keeps the shortcut as typed for the prose reading to read (#799).
  *
  * @param {Effects} effects
  * @param {{ close: State, eof: State, closer?: { marker: number, construct: import('micromark-util-types').Construct }, context: import('micromark-util-types').TokenizeContext, start: () => import('micromark-util-types').Point }} hooks
@@ -623,7 +622,6 @@ function longFormInWords(inBackticks) {
  */
 function tagContent(effects, { close, eof, closer, context, start }) {
   let depth = 0
-  let braces = 0
   /** @type {import('micromark-util-types').Point} */ let ltAt
   // The tag's text from its own `<` to the `<` just read (#812): asked only once a tag that keeps its words as written
   // has been named, so a tag's words are not read again for every tag in them.
@@ -638,18 +636,9 @@ function tagContent(effects, { close, eof, closer, context, start }) {
       effects.consume(code)
       return escaped
     }
-    if ((code === DOLLAR || code === GRAVE) && !(depth === 0 && braces > 0)) {
+    if (code === DOLLAR || code === GRAVE) {
       const [two, one] = code === DOLLAR ? [SPAN_DOLLAR_2, SPAN_DOLLAR_1] : [SPAN_GRAVE_2, SPAN_GRAVE_1]
       return effects.attempt(two, content, effects.attempt(one, content, literal))(code)
-    }
-    if (SHORTCUT_CHARS.has(code) && depth === 0) {
-      effects.consume(code)
-      return afterShortcutChar
-    }
-    if (code === CLOSE_BRACE && depth === 0 && braces > 0) {
-      braces--
-      effects.consume(code)
-      return content
     }
     if (closer && depth === 0 && code === closer.marker) {
       return effects.attempt(closer.construct, close, literal)(code)
@@ -679,16 +668,6 @@ function tagContent(effects, { close, eof, closer, context, start }) {
     if (code === null || markdownLineEnding(code)) return content(code)
     effects.consume(code)
     return content
-  }
-
-  /** @param {Code} code — the char after a `^` or `_` at the top of the content */
-  function afterShortcutChar(code) {
-    if (code === OPEN_BRACE) {
-      braces++
-      effects.consume(code)
-      return content
-    }
-    return content(code)
   }
 
   /** @param {Code} code — the char after a `<` in content */
@@ -1307,9 +1286,8 @@ function tokenizeShortcutTag(effects, ok, nok) {
     }
     // All other characters (including < and > from nested <tag> constructs)
     // are captured verbatim. The brace content is extracted as a raw string
-    // and passed to remarkRecursiveContent for later parsing — exactly as
-    // G1a's BraceContentItem grammar rule does. We do NOT parse nested <...>
-    // here; we just capture their text.
+    // and passed to remarkRecursiveContent for later parsing. We do NOT parse
+    // nested <...> here; we just capture their text.
     effects.consume(code)
     return braceContent
   }
