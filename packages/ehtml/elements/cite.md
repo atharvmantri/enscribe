@@ -145,8 +145,8 @@ shorthand_examples:
     notes: |
       A locator value may be a list, and may hold ranges (#492 — Pandoc's
       reading): every number after the term belongs to the locator, and
-      `--` is read as an en dash. Text after the value is the suffix,
-      printed as typed.
+      `--` is read as an en dash. Text after the value is the suffix: it
+      keeps its own comma or space, and gets the page's typography.
 # <cite> is resolved by the cite-resolution plugin into an internal marker node
 # (__cite-marker / __cite-error, dispatched via INTERNAL_REGISTRY) — it is NOT
 # dispatched through HANDLER_REGISTRY, so it declares no handler_module. Its
@@ -252,13 +252,22 @@ Worked forms (with the document's citation style rendering the result):
 <cite @smith2023, pp. 1--3>                  →  (Smith, 2023, pp. 1–3)   (a range)
 <cite @smith2023, sec. 3.4.1, p. 24>         →  (Smith, 2023, Section 3.4.1, p. 24)   (the suffix keeps its comma)
 <cite @smith2023, Theorem 2.2>               →  (Smith, 2023, Theorem 2.2)   (no locator: all of it is suffix)
+<cite @smith2023, p. 4, and 7--9 there>      →  (Smith, 2023, p. 4, and 7–9 there)   (the suffix's typography)
 ```
 
 Each item's `{prefix, key, locator, label, suffix}` flows through the CSL renderer
 (citation-js) as a citeproc citation item, so the style — not enscribe — renders locator
 labels, punctuation, and ordering. The suffix is handed over as it was read, with its own
-leading comma or space. The label's number (`p.` or `pp.`) is the style engine's choice,
+leading comma or space, and with the page's typography (below). The label's number (`p.` or `pp.`) is the style engine's choice,
 made from the value it is handed.
+
+**A prefix and a suffix are words of the sentence.** On the page they get the typography
+the rest of the text gets: `--` is an en dash, `---` an em dash, `...` an ellipsis, `-->` an
+arrow, and a straight quote curls as it does in the text (`<cite compare @smith2023, and
+7--9 there>` shows "and 7–9 there"; `suffix=", and 'passim'"` shows ‘passim’), as Pandoc's
+reading of them does (#492). This holds for `prefix=` and `suffix=` too, and not for
+`smartTypography: false`, which turns the typography off for the whole page. The source keeps
+what the author typed.
 
 **Locator vocabulary (v1)** — the recognized locator terms and the CSL label each maps to:
 

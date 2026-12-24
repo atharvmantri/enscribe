@@ -123,7 +123,8 @@ carries its own `ENSCRIBE_MINIPAGE_DEPTH` (bound 10) — this is the "loop guard
 A numbered minipage counts in its **own "Minipage N" series** — the `minipage` registry counter, the
 `number-minipages` config suppress key, the `mp` xref-prefix (`<xref @mp:x>` → "minipage N") — **not** the figure
 counter. A sealed sub-document is distinct from a figure and must never consume a document figure number. Like
-`<aside>`'s "Box N", the counter is global (flat), not chapter-scoped. border defaults **true**; whether it is
+`<aside>`'s "Box N", the counter counts as every counted kind does: in a book numbered by chapter, within its chapter
+("Minipage 2.1"; `interpreter.md`, "The chapter's number is the one its heading shows", #560). border defaults **true**; whether it is
 numbered is the one rule of the counted kinds (`interpreter.md` §3.7): its flag, `number-minipages`, its label. Caption / title are **kwarg-only** (`caption=` / `title=`), not child tags —
 the body is opaque, so the gate's frameable-lift opaque guard leaves them as kwargs, the same as every other
 opaque frameable (`<svg>` / `<table>` / `<csv>`); a `<caption>` written inside the pipe is part of the sealed body.

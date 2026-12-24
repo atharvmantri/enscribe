@@ -1204,9 +1204,9 @@ console.log('\nAll F1 ordering pin tests passed.')
 // ─── G1b: inline TeX shortcuts — top-level prose tokenizer ───────────────────
 //
 // These tests exercise the micromark tokenizer for ^{...} and _{...} in top-
-// level prose (outside any <...> tag). The tokenizer emits the same enscribeTag
-// node shape as G1a's grammar rules, so both surfaces converge on identical
-// nodes downstream.
+// level prose (outside any <...> tag). It is the one reader of a shortcut: in a
+// tag's pipe content the grammar keeps a shortcut as typed, and the prose reading
+// of that content comes here too (#799).
 
 console.log('\n--- G1b: top-level prose shortcut tokenizer ---')
 

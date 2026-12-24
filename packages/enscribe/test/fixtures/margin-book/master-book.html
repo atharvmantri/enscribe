@@ -729,7 +729,10 @@ code-block pre {
 
 /* ─── Figures and tables ─────────────────────────────────────────────────────── */
 
-figure {
+/* A figure, a frame, a minipage and an aside are set off by one space from the blocks before and after them
+ * (RQ-FRM-S2): the first three lower to <figure>, and an aside's boxed prose keeps its own element (#916). */
+figure,
+aside {
   display: block;
   margin: var(--enscribe-space-8) 0;
 }
@@ -1616,8 +1619,10 @@ note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
-/* Figure tooltips: constrain image and caption within the tooltip box. */
-.tippy-box figure {
+/* Figure tooltips: constrain image and caption within the tooltip box. A box (an aside) shown whole in a tooltip
+ * drops the page's space around it too (default.css gives both one margin; #916). */
+.tippy-box figure,
+.tippy-box aside {
   margin: 0;
 }
 
@@ -2274,7 +2279,7 @@ sidenote { display: none; }
             </sub-section-title>
             <p>
               The document default is the ordinary foot/end note. A single note opts into the margin
-              on its own with <code>position=margin</code>.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467). </sidenote>The marker stays in this chapter.
+              on its own with <code>position=margin</code>.<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup><sidenote><sup>1</sup> This margin note’s body lives in the document-level residual note-list, outside this book-part, yet its side note must reach this chapter page (#467).</sidenote> The marker stays in this chapter.
             </p>
           </sub-section>
           <sub-section id="sec:second-section">
