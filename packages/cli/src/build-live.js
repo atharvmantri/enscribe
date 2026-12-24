@@ -289,7 +289,7 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
     // and copy as before (byte-identical). An unresolvable website page is skipped (warn), not a crash.
     const resolved = isWebsite ? resolvePageSource(masterDir, src) : null;
     if (isWebsite && !resolved) {
-      console.warn(`enscribe build (--live): nav item src "${src}" did not resolve to a .emd or page-directory — skipped`);
+      console.warn(`enscribe build (--live): could not load "${src}": ${FILE_NOT_FOUND} — skipped`);
       continue;
     }
     const pageSourcePath = resolved ? resolved.sourcePath : join(masterDir, src);

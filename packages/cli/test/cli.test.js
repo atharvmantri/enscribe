@@ -543,8 +543,8 @@ export function run_tests() {
     // Object.writeFileSync (node:fs:…)`. After: one clean line naming the path and the remedy.
     const badOut = invoke(['render', FIXTURE, '-o', join(tmpdir(), 'enscribe-c1-no-such-dir', 'out.html')]);
     assert.equal(badOut.code, 1, 'unwritable -o path → exit 1');
-    assert.ok(badOut.err.includes('cannot write') && badOut.err.includes('no such directory'),
-      'the message names the write failure and the remedy (create the parent directory)');
+    assert.ok(badOut.err.includes('cannot write') && badOut.err.includes('folder not found'),
+      'the message names the write failure and the folder that is not there (#930)');
     // The heart of C1: no raw Node stack leaks (this is what fails before the fix).
     assert.ok(!badOut.err.includes(' at ') && !badOut.err.includes('node:fs'),
       'no raw fs stack trace in the output');

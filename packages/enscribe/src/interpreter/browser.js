@@ -1772,7 +1772,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   })().catch((err) => {
     // #405: a page that cannot be loaded is said; the rest of the site mounts.
     console.warn(`[enscribe] website page "${p.slug ?? p.src}" failed to load: ${readFailureReason(err)} — the rest of the site mounts; this page shows the failed-page view`);
-    return { p, error: readFailureReason(err) };
+    return { p, error: `could not load "${p.src}": ${readFailureReason(err)}` };   // the built site's words (static-website.js)
   })));
   // Assemble a book master to a FRESH pre-runSync tree from its cached (pre-fetched) children — re-parse
   // only, no re-fetch. resolve is identity (the loaded map is keyed by the raw child src).
@@ -1876,7 +1876,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     } catch (err) {
       // #405: a failed footer degrades VISIBLY in its slot, with a console account — never a
       // silent absence.
-      console.warn(`enscribe website: <footer src> failed to load: ${err.message}`);
+      console.warn(`enscribe website: <footer src> failed to load: ${readFailureReason(err)}`);
       footerHtml = `<div class="enscribe-footer-error" role="alert">⚠ footer failed to load</div>`;
     }
   }

@@ -67,7 +67,8 @@ export async function run_tests() {
       assert.equal(r.code, 0, `the site builds (got ${r.code}: ${r.said})`);
       assert.match(r.said, /could not load "absent\.emd": file not found — its address ships the failed-page view/, `the build's line:\n${r.said}`);
       const pages = filesUnder(join(dir, 'built')).filter((f) => f.endsWith('.html'));
-      const failed = pages.filter((f) => readFileSync(join(dir, 'built', f), 'utf8').includes('could not load "absent.emd": file not found'));
+      // The page's HTML writes the quotation marks as `&quot;`.
+      const failed = pages.filter((f) => readFileSync(join(dir, 'built', f), 'utf8').includes('could not load &quot;absent.emd&quot;: file not found'));
       assert.equal(failed.length, 1, `one page says it at its address (got ${JSON.stringify(failed)})`);
       const live = enscribe(dir, ['build', 'site/index.emd', '--live', '-o', 'live']);
       assert.equal(live.code, 0, `the live folder builds (got ${live.code}: ${live.said})`);

@@ -28,7 +28,7 @@ export async function preloadSources(srcs, loadOne) {
         out[src] = { content: await loadOne(src) };
       } catch (err) {
         // The reason in plain words: a fetch answered "not found" is `file not found`, as a file not on the disk is (#919).
-        out[src] = { error: readFailureReason(err), ...(err?.status ? { status: err.status } : {}) };   // a fetch's HTTP status
+        out[src] = { error: readFailureReason(err) };
       }
     }),
   );

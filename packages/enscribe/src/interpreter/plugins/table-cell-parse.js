@@ -222,5 +222,5 @@ function fromFile(name, format, { file, assetsDir }) {
     return { problem: `Table: Enscribe was given no copy of the file ${name}, and has no folder to read it from.`, kind: 'table:file' };
   }
   // The library's shape, with the one reader's reason: `file not found` for a file that is not there (#919).
-  return { problem: `Table: could not load ${name}: ${got.error}.`, kind: 'table:file' };
+  return { problem: `Table: could not load ${name}: ${String(got.error).replace(/\.$/, '')}.`, kind: 'table:file' };   // one full stop
 }

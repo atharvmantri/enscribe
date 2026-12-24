@@ -1,12 +1,11 @@
 // The reason a file could not be read, in plain words: without Node's error code and without the path
 // it tried (principles.md, "A file that cannot be read is said in plain words"; #713, #574).
 //
-// A Node file-system error reads `ENOENT: no such file or directory, open '/home/…/refs.bib'`: the code,
-// Node's own description, then the absolute path on the author's computer. Only the description is
-// kept: `no such file or directory`. A message names the file as the author wrote it and stands at the
-// line where they wrote it, so the path adds nothing, and a built page that showed it would publish a
-// folder of the author's. Other readers' reasons (a browser's `HTTP 404 Not Found`, an editor's map)
-// carry no path and pass as they are.
+// A Node file-system error reads `EACCES: permission denied, open '/home/…/refs.bib'`: the code, Node's own
+// description, then the absolute path on the author's computer. Only the description is kept: `permission
+// denied`. A message names the file as the author wrote it and stands at the line where they wrote it, so the
+// path adds nothing, and a built page that showed it would publish a folder of the author's. Other readers'
+// reasons (a fetch's `HTTP 500 Internal Server Error`, an editor's map) carry no path and pass as they are.
 //
 // A file that is not there has one reason, whoever reads it (#919): `file not found`, for the disk's ENOENT and
 // for a fetch answered "not found" (HTTP 404, the status kept on the error by the fetch that threw it). Each
@@ -21,6 +20,9 @@
 
 /** The reason for a file that is not there, on the disk or on the web (#919). */
 export const FILE_NOT_FOUND = 'file not found';
+
+/** The reason for a folder that is not there: one a file is to be written into (#930). */
+export const FOLDER_NOT_FOUND = 'folder not found';
 
 /**
  * @param {unknown} err - what the read threw

@@ -613,7 +613,8 @@ function librarySources(tree) {
 /** Fetch a library source URL's text; throws (→ a visible error) on a non-OK response. */
 async function fetchSourceText(url) {
   const res = await fetch(url);
-  if (!res.ok) throw Object.assign(new CliError(`could not fetch ${url}: HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`), { status: res.status });
+  // The answer alone: each message names the address itself (#919), and a 404 is `file not found` (core/read-failure.js).
+  if (!res.ok) throw Object.assign(new CliError(`HTTP ${res.status}${res.statusText ? ' ' + res.statusText : ''}`), { status: res.status });
   return res.text();
 }
 
