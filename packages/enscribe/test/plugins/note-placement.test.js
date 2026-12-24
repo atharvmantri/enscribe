@@ -140,7 +140,7 @@ export function run() {
   // ─── Test 1: <xref> inside <note> content resolves to __xref-marker ─────────
 
   {
-    // Build: equation <$$ #eqn:newton>, then note whose content has <xref #eqn:newton>.
+    // Build: equation <display-math #eqn:newton>, then note whose content has <xref #eqn:newton>.
     const xrefNode = makeXref('eqn:newton');
     const noteContent = [{
       type: 'paragraph',

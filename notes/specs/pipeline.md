@@ -330,8 +330,7 @@ earlier still, before recursive-content — see §0/Stage 2.) Each is registered
 the unified processor in this order and runs as a unified transform during the
 `processor.run()` step. The per-plugin detail follows in §4.0–§4.10; book-structuring is in §4.2.5, the
 opt-in table-cell passes in §4.4.5 / §4.4.6 (#21/#105, #108; full detail in
-`interpreter.md` §3.5.5 / §3.5.6), and list-structuring reuses the `lists.md`
-model.
+`interpreter.md` §3.5.5 / §3.5.6), and a list's one shape, made at the gate, is in `lists.md`.
 
 ### Phase 0 — Normalization
 
@@ -647,8 +646,7 @@ heading that stands where no section may stand becomes an ordinary line (a
 paragraph), giving back any blocks section nesting put in it.
 
 **Dependencies:** after `enscribeTableCellParse` (a data table's cells are parsed)
-and so after `enscribeHeadingLevelsAndLists` (lists lowered: a `<list>` and a
-`- item` list are one node type); before numbering (a heading shown as a line is
+and so after the gate (a `<list>` and a `- item` list are one tag, #484); before numbering (a heading shown as a line is
 never numbered). Render pipeline only.
 
 #### 4.4.6.7 enscribeHeadingAddresses
@@ -986,9 +984,8 @@ constraints are called out below.
   to article-back.
 - `buildCitationIndex` must precede `enscribeCiteResolution`. Cite resolution
   needs the citation-js instance.
-- `enscribeContentModel` must follow `enscribeTableCellParse` (and so the list
-  lowering of `enscribeHeadingLevelsAndLists`) and precede `enscribeNumbering`.
-  Before the lowering a `<list>` tag has no kind; before the cell parse a data
+- `enscribeContentModel` must follow `enscribeTableCellParse` and precede `enscribeNumbering`.
+  A list is one tag from the gate on (#484); before the cell parse a data
   table's cells are a string; after numbering a heading it shows as a line would
   already carry a number.
 
@@ -1099,7 +1096,9 @@ convertContent: content is [text("emphasized")] (already inline, no para unwrap 
 
 **Source:**
 ```
-<$$ #eqn:newton | F = ma $$>
+<display-math #eqn:newton>
+F = ma
+</display-math>
 
 See <xref @eqn:newton>.
 ```

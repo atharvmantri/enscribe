@@ -62,10 +62,7 @@ import { ON_THIS_PAGE_JS } from '../interpreter/assets/on-this-page-asset.js';
 import { HEAD_ASSET_LINKS } from '../interpreter/assets/font-loader.js';
 import {
   composeBookBody,
-  resolveBookPlacement,
-  BOOK_NAV_NOLEFT_CSS,
   BOOK_NAV_DEPTH_CSS,
-  BOOK_FLOAT_CSS,
   BACK_TO_TOP_CSS,
   BACK_TO_TOP_HTML,
   BACK_TO_TOP_JS,
@@ -157,12 +154,10 @@ function pageShell(body, title, defaultCss, bookNav, themeVariant, themeCss = ''
   // Conditional book-nav assets (#221), appended AFTER default.css so a DEFAULT book
   // (chapter-nav on, depth 1, back-to-top off) appends nothing and stays byte-identical.
   const extraCss = [];
-  if (!bookNav.chapterNav) extraCss.push(BOOK_NAV_NOLEFT_CSS);
   if (bookNav.chapterNavDepth >= 2 || (bookNav.combined && bookNav.onThisPage)) extraCss.push(BOOK_NAV_DEPTH_CSS);   // #459 part 2 — combined renders sections
   if (bookNav.backToTop) extraCss.push(BACK_TO_TOP_CSS);
   if (bookNav.pageNavigation) extraCss.push(CHAPTER_ARROWS_CSS);   // #293 — same gate as the bottom prev/next bar
-  if (resolveBookPlacement(bookNav).floating) extraCss.push(BOOK_FLOAT_CSS);   // #459 — after arrows so the float override wins
-  if (bookNav.combined) extraCss.push(COMBINED_NAV_CSS);   // #459 part 2 — the expand/collapse layer, AFTER float
+  if (bookNav.combined) extraCss.push(COMBINED_NAV_CSS);   // #459 part 2 — the expand/collapse layer
   if (bookNav.margin) extraCss.push(MARGIN_CSS);   // #467 — the book+margin layering (extractBookPart stripped the compiler's copy)
   const css = extraCss.length ? `\n${extraCss.join('\n')}` : '';
   const extraJs = (bookNav.backToTop ? `\n<script>${BACK_TO_TOP_JS}</script>` : '')
@@ -217,7 +212,7 @@ function bookBodyHtml(rail, content, prevNext, onThisPage, bookNav, arrows = '')
   return composeBookBody({
     rail, content, prevNext, onThisPage, arrows,
     backToTop: bookNav.backToTop ? BACK_TO_TOP_HTML : '',
-    bookNav,   // #459 — the nav-placement sides drive the floating dock layout
+    bookNav,   // #459 — the nav-placement sides: which side's box holds each nav (#952)
   });
 }
 

@@ -39,6 +39,8 @@ import { diagramHandler } from './handlers/diagram.js';
 import { svgHandler } from './handlers/svg.js';
 import { frameHandler } from './handlers/frame.js';
 import { asideHandler } from './handlers/aside.js';
+import { listHandler } from './handlers/list.js';
+import { itemHandler } from './handlers/li.js';
 import { minipageHandler } from './handlers/minipage.js';
 import { theoremFamilyHandler } from './handlers/theorem.js';
 import { lostHandler } from './handlers/lost.js';
@@ -58,6 +60,8 @@ export const HANDLER_REGISTRATIONS = [
   { handlerModule: './handlers/svg.js', handler: svgHandler },
   { handlerModule: './handlers/frame.js', handler: frameHandler },
   { handlerModule: './handlers/aside.js', handler: asideHandler },
+  { handlerModule: './handlers/list.js', handler: listHandler },
+  { handlerModule: './handlers/li.js', handler: itemHandler },
   { handlerModule: './handlers/minipage.js', handler: minipageHandler },
   { handlerModule: './handlers/theorem.js', handler: theoremFamilyHandler },
   { handlerModule: './handlers/lost.js', handler: lostHandler },

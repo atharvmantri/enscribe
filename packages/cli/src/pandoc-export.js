@@ -7,7 +7,7 @@ import { pictureFileName } from './picture-files.js';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { INTERCHANGE, loadRows, isMainRow, namedRows, ENSCRIBE_SIDE, labelRules } from '@enscribejs/ehtml/interchange';
-import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf } from '@enscribejs/enscribe';
+import { liftToCanonicalMdast, buildEnscribePipeline, hasMasterSrcEntries, plainWords, languageOf, showsParagraphBare, tagsShownBare } from '@enscribejs/enscribe';
 import { referenceText, referenceAroundNumber } from '@enscribejs/enscribe/interpreter/plugins/xref-resolution';
 import { educateTree } from '@enscribejs/enscribe/interpreter/smart-typography';
 import { rawTableHtml } from '@enscribejs/enscribe/interpreter/handlers/table';
@@ -39,10 +39,10 @@ import { runArticleFile } from './render-document.js';
 // `from` (and an import row's `to`) in the canonical tree by it. The importer states Pandoc's side
 // (`pandocView`).
 
-// How the canonical tree writes four constructs as Markdown nodes, by design: a paragraph is a
-// <p> (elements/p.md), a list and its items are <list> and <li> (notes/specs/lists.md: <list>
-// lowers to a Markdown list at the gate), and a comment is an `html` node. Permanent.
-const CANONICAL_MDAST = { paragraph: 'p', list: 'list', listItem: 'li', html: 'comment' };
+// How the canonical tree writes two constructs as Markdown nodes, by design: a paragraph is a
+// <p> (elements/p.md), and a comment is an `html` node. Permanent. (A list is the <list> tag holding
+// <li> tags from the gate on, notes/specs/lists.md, "One shape"; #484.)
+const CANONICAL_MDAST = { paragraph: 'p', html: 'comment' };
 
 // TEMPORARY: Markdown nodes the gate does not yet make into the element they stand for. Each
 // entry names the issue that removes it, and a probe; the guard fails when the gate rewrites the
@@ -81,9 +81,6 @@ export function enscribeView(node) {
   if (!name) return null;
   const attrs = new Map();
   for (const [k, v] of Object.entries(node)) if (['string', 'number', 'boolean'].includes(typeof v) && k !== 'type' && k !== 'value') attrs.set(k, String(v));
-  // A list's `marker=` is kept as its style (notes/specs/lists.md): read it back as the attribute.
-  const marker = /list-style-type:\s*([\w-]+)/.exec(node.data?.hProperties?.style ?? '');
-  if (node.type === 'list' && marker) attrs.set('marker', marker[1]);
   return { name, classes: [], attrs };
 }
 
@@ -97,9 +94,8 @@ export function enscribeView(node) {
 const CASES = {
   // A title outside `<meta>` is a box's (`<aside title=…>` lifts it to a child).
   'title-in-box': (n, at) => !at.inMeta,
-  // A bullet list whose items have a marker of their own (`marker=square`): lists.md keeps it as the
-  // list's style.
-  'list-marker': (n) => n.ordered !== true && /list-style-type:/.test(n.data?.hProperties?.style ?? ''),
+  // A bullet list whose items have a marker of their own (`marker=square`, lists.md).
+  'list-marker': (n) => n.booleans?.ordered !== true && n.kwargs?.marker != null,
   'comment-inline': (n, at) => at.inline,
   'xref-unresolved': (n, at) => at.doc.xrefWords(n) === null,
   // A reference whose target's form in LaTeX carries no number of LaTeX's, the render's (latexNumbers).
@@ -152,8 +148,6 @@ const CASES = {
   // A display whose word is no display of LaTeX's: an environment LaTeX does not number (cases, a matrix).
   'display-math-inner': (n) => !MATH_ENVIRONMENTS.get(valueOf(n, 'environment'))?.latexNumbers,
   'title-id': (n, at) => at.inMeta && Boolean(n.id),
-  // A list whose items carry a box (`- [x]`): the parser keeps it as the item's `checked`.
-  'list-task': (n) => (n.children ?? []).some((item) => typeof item.checked === 'boolean'),
   // Whether the render numbered a figure, a drawing or a table (its run), and whether it has a caption
   // or a title (what it holds, or its attributes, as the render reads them: frameParts). One with no
   // number and no caption loses nothing: the format's tool numbers only a captioned one (#836).
@@ -445,8 +439,8 @@ const PANDOC_STYLE = { decimal: 'Decimal', 'lower-alpha': 'LowerAlpha', 'upper-a
  */
 const VALUE_OF = {
   target: (n) => (n.tagname === 'xref' ? `#${n.atRefs?.[0] ?? n.kwargs?.target ?? ''}` : enscribeView(n)?.attrs.get('href') ?? null),
-  start: (n) => (n.type === 'list' && n.ordered ? String(n.start ?? 1) : null),
-  style: (n) => PANDOC_STYLE[/list-style-type:\s*([\w-]+)/.exec(n.data?.hProperties?.style ?? '')?.[1]] ?? null,
+  start: (n) => (isTagNamed(n, 'list') && n.booleans?.ordered === true ? String(n.kwargs?.start ?? 1) : null),
+  style: (n) => (isTagNamed(n, 'list') ? PANDOC_STYLE[n.kwargs?.marker] ?? null : null),
 };
 const valueOf = (n, name) => (VALUE_OF[name] ? VALUE_OF[name](n) : enscribeView(n)?.attrs.get(name) ?? null);
 
@@ -701,7 +695,7 @@ function inPageOrder(children) {
 
 /** The regions of a book, each a node of the export's own made as the render makes it, which its row writes. */
 const BOOK_REGION_TAGS = new Set(['book-front', 'book-body', 'book-back']);
-const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'table', 'thematicBreak']);
+const BLOCK_TYPES = new Set(['paragraph', 'blockquote', 'table', 'thematicBreak']);
 
 /**
  * A book's top-level content in the order and the regions the page sets (the render's book structuring,
@@ -1300,6 +1294,10 @@ const BUILDERS = {
     // A metadata element written as a paragraph (a chapter's own author): its words, each element's apart,
     // and none of it in the document's metadata.
     if (n.type === 'enscribeTag' && isMetaBearing(n)) return { t: 'Para', c: textInlines(wordsOfElement(n)) };
+    // A paragraph shown as its tags alone (tagsShownBare; shape-tokens.md, "How an element shows") is those tags, each
+    // where a block stands: a display alone is a paragraph of its own, and two displays two, as the page shows them.
+    const bare = n.type === 'paragraph' ? tagsShownBare(n) : null;
+    if (bare) return mapNodes(bare, { ...at, inline: false });
     return asBlocks(lineWith(lineNodes(n, at), inLine(at)).made);
   },
   Header(n, at, a) {
@@ -1436,12 +1434,12 @@ const BUILDERS = {
     const cellOf = (c) => (Array.isArray(c?.inline) ? markup(c) : textInlines(c?.text == null ? '' : String(c.text)));
     let rows;
     if (cells.grid) {
-      rows = cells.grid.rows.map((r) => ({ head: r.section === 'head', cells: r.cells.map((c) => ({ inlines: cellOf(c), rowspan: c.rowspan ?? 1, colspan: c.colspan ?? 1 })) }));
+      rows = cells.grid.rows.map((r) => ({ head: r.section === 'head', cells: r.cells.map((c) => ({ inlines: cellOf(c), rowspan: c.rowspan ?? 1, colspan: c.colspan ?? 1, align: c.align })) }));
     } else {
       // The cells the one read carries (table.md, "Reading a data table"); a table it did not take (a word the
       // table host does not take) has none.
       const read = cells.carried ?? { headers: null, rows: [] };
-      const one = (c) => ({ inlines: cellOf(c), rowspan: 1, colspan: 1 });
+      const one = (c) => ({ inlines: cellOf(c), rowspan: 1, colspan: 1, align: c.align });
       rows = [...(read.headers ? [{ head: true, cells: read.headers.map(one) }] : []), ...read.rows.map((r) => ({ head: false, cells: r.map(one) }))];
     }
     return [...before, pandocTable(attr(a), captionBlocks, rows)];
@@ -1541,28 +1539,39 @@ function tableCells(n, rendered, at) {
   return { carried: copy._parsedCells ?? null, grid: copy._htmlTable ?? null };
 }
 
+/** A cell's alignment (`align`, #514) as Pandoc's: HTML's `justify` and `char` have none in Pandoc, so they are its default. */
+const PANDOC_ALIGN = { left: 'AlignLeft', center: 'AlignCenter', right: 'AlignRight' };
+const pandocAlign = (align) => ({ t: PANDOC_ALIGN[align] ?? 'AlignDefault' });
+
 /**
- * Pandoc's table: its head rows and body rows, each cell with its spans; its width, the columns its
- * widest row covers, a cell spanning rows covering the rows below.
+ * Pandoc's table: its head rows and body rows, each cell with its spans and its alignment; its width, the columns its
+ * widest row covers, a cell spanning rows covering the rows below. A column whose cells all carry one alignment has it
+ * as the column's too (interchange.md, "A table"): a writer of a pipe table or of LaTeX reads the column's alone.
  */
 function pandocTable(attribute, captionBlocks, rows) {
   const noAttr = ['', [], []];
   const covered = [];
+  const columns = [];   // each column's cells: those that start in it and cover it alone
   let width = 1;
   rows.forEach((row, r) => {
     let col = 0;
     for (const c of row.cells) {
       while (covered[r]?.[col]) col++;
       for (let i = 0; i < c.rowspan; i++) for (let j = 0; j < c.colspan; j++) ((covered[r + i] ??= [])[col + j] = true);
+      if (c.colspan === 1) (columns[col] ??= []).push(c);
       col += c.colspan;
     }
     width = Math.max(width, covered[r]?.length ?? 0);
   });
-  const cellOf = (c) => [noAttr, { t: 'AlignDefault' }, c.rowspan, c.colspan, c.inlines.length ? [{ t: 'Plain', c: c.inlines }] : []];
+  const columnAlign = (cells = []) => {
+    const aligns = new Set(cells.map((c) => pandocAlign(c.align).t));
+    return aligns.size === 1 ? { t: [...aligns][0] } : pandocAlign(null);
+  };
+  const cellOf = (c) => [noAttr, pandocAlign(c.align), c.rowspan, c.colspan, c.inlines.length ? [{ t: 'Plain', c: c.inlines }] : []];
   const rowOf = (row) => [noAttr, row.cells.map(cellOf)];
   return { t: 'Table', c: [
     attribute, [null, captionBlocks],
-    Array.from({ length: width }, () => [{ t: 'AlignDefault' }, { t: 'ColWidthDefault' }]),
+    Array.from({ length: width }, (_, col) => [columnAlign(columns[col]), { t: 'ColWidthDefault' }]),
     [noAttr, rows.filter((r) => r.head).map(rowOf)],
     [[noAttr, 0, [], rows.filter((r) => !r.head).map(rowOf)]],
     [noAttr, []],
@@ -1600,16 +1609,13 @@ function pictureAddress(src, n, at) {
   return isAbsolute(src) ? src : relative(at.doc.outDir, file).split(sep).join('/');
 }
 
+/**
+ * A list's items, each the blocks it holds. Its paragraphs follow the page's rule, asked of the one function that
+ * decides it (showsParagraphBare; the tight/loose state, notes/specs/shape-tokens.md; #484): an item that holds exactly
+ * one paragraph shows it bare, a Plain; any other item's paragraphs are each a Para.
+ */
 function itemsOf(n, at) {
-  const tight = n.spread !== true;
-  return children(n).map((item) => {
-    const blocks = blocksOf(item, at, tight);
-    if (typeof item.checked !== 'boolean') return blocks;
-    // A task list's box, as Pandoc's readers give it: ☐ or ☒ at the head of the item.
-    const box = [{ t: 'Str', c: item.checked ? '\u2612' : '\u2610' }, { t: 'Space' }];
-    if (blocks[0] && (blocks[0].t === 'Plain' || blocks[0].t === 'Para')) return [{ ...blocks[0], c: [...box, ...blocks[0].c] }, ...blocks.slice(1)];
-    return [{ t: 'Plain', c: box.slice(0, 1) }, ...blocks];
-  });
+  return children(n).filter((item) => isTagNamed(item, 'li')).map((item) => blocksOf(item, at, showsParagraphBare(item)));
 }
 
 // Every deciding row's `to`, in every table the exporter loads, names a kind a builder makes, or the
@@ -1699,10 +1705,19 @@ function mapNode(n, at) {
     }
   }
   if (n.type === 'enscribeTag' && n.tagname === 'book-part' && !at.nested) {
-    if (children(n).some((c) => c && typeof c === 'object' && BLOCK_TYPES.has(c.type))) {
+    if (children(n).some((c) => c && typeof c === 'object' && (BLOCK_TYPES.has(c.type) || isTagNamed(c, 'list')))) {
       throw new ExportRefusal(`export: a <${n.kwargs?.type ?? 'book-part'}> written round its body is not exported yet: its heading is the words its tag holds.`);
     }
     at.doc.partOpen = n;
+  }
+  // An item outside a list (a list's builder maps its own items, itemsOf): written as typed, as the page shows it
+  // (handlers/li.js), the way a tag the vocabulary does not hold is written, and said.
+  if (isTagNamed(n, 'li')) {
+    at.doc.say('<li> stands only in a list: it is written as typed, as the page shows it.', n, 'item-outside-a-list');
+    const typed = (value) => ({ type: 'text', value, literal: true });
+    if (n.form === 'item-marker') return mapNode(typed(`<${n.marker ?? 'li'}>`), at);
+    const echo = unknownTagEcho(n);
+    return mapNodes(echo.whole !== undefined ? [typed(echo.whole)] : [typed(echo.open), ...children(n), typed(echo.close)], at);
   }
   const taken = at.doc.rows.take(n, at);
   if (!taken) {

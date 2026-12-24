@@ -322,7 +322,12 @@ paper.emd
 - **A table** becomes Pandoc's table: its id, its caption, its header row and its
   rows, the cells as the render reads them (a cell the author opted into markup keeps
   it; a table written as HTML rows is read as the render reads its grid, spans and
-  markup included). A table the render cannot read is said in the render's words, and
+  markup included). A cell's alignment (`align`, which a Markdown table's alignment
+  row gives each cell of its column and a cell written in HTML gives itself;
+  `interpreter.md`, "A column's alignment is each of its cells'") is the cell's
+  alignment in Pandoc's table. A column whose cells all carry one alignment has it as
+  the column's too, which is the one a writer of a pipe table or of LaTeX reads (#514).
+  A table the render cannot read is said in the render's words, and
   its caption is written. A table written in HTML (no format word) is written as HTML, which only a
   writer of HTML keeps: LaTeX's table says so. A table or a figure the render numbers
   and that has no caption is written with none, and LaTeX numbers only a captioned
@@ -482,7 +487,7 @@ paper.emd
     is no figure. So an element of such a kind that the page numbers is written with
     its label, its id with Quarto's prefix: an id
     that does not begin with its kind's prefix takes it (`<lemma #half>` is
-    `lem-half`, `<$$ #one …>` is `eq-one`), and comes back with Enscribe's. One with no
+    `lem-half`, `<display-math #one>` is `eq-one`), and comes back with Enscribe's. One with no
     id is given a label of its kind (`thm-1`, `eq-1`, `fig-1`, `tbl-1`), free in both
     spellings (an author's `eq-1` is not given again), and the run says so once for each
     kind. One the page does not number keeps its id as typed, so that Quarto does not

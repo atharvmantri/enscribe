@@ -101,13 +101,13 @@ set of tags that sit in a line of text (#483) — not mdast transforms; they aff
 so the wiring is visible in one place. The **fractional
 step numbers** — `1.5` (`enscribeNormalizeToCanonical`), and likewise `0c`
 (`resolveStrictMode`), `2.5` (`enscribeBookStructuring`), `4.5`
-(`enscribeListStructuring`), `5.5` (`enscribeTableCellParse`), and `5.6`
+(`enscribeHeadingLevels`), `5.5` (`enscribeTableCellParse`), and `5.6`
 (`enscribeHtmlTableCells`) — mark plugins inserted *between* the
 originally-numbered steps, so the existing integer step-2 through step-12
 references throughout §3 stay unchanged. `enscribeNormalizeToCanonical`'s `1.5`
 matches the inline `1.5.` comment in the source
 ([src/index.js](../../packages/enscribe/src/interpreter/index.js)). Of the
-inserted plugins, book-structuring has its own detail in §3.3.5, list-structuring
+inserted plugins, book-structuring has its own detail in §3.3.5, a list's one shape (made at the gate)
 in `notes/specs/lists.md`, strict-mode in `notes/specs/strict-mode.md`, and the
 opt-in table-cell passes `enscribeTableCellParse` / `enscribeHtmlTableCells`
 (#21/#105, #108) in §3.5.5 / §3.5.6.
@@ -386,8 +386,20 @@ can (emphasis, code, math, a tag, a link, a cross-reference, a footnote) and is
 carried on the same test: `{ text }` when it holds only text, `{ inline }` when
 it holds markup. Nothing is flattened and there is no warning. A footnote in a
 header cell is numbered before one in the body, the order of the document.
-Column alignment is not carried
-([#514](https://github.com/enscribejs/enscribe/issues/514)).
+
+**A column's alignment is each of its cells' (#514).** The alignment row gives
+each column an alignment: `:---` left, `:---:` center, `---:` right, and
+`---` none. The Markdown library reads it (`align` on the table node), and the
+gate gives each cell of an aligned column, the header cell too, the field
+`align` (`left`, `center` or `right`). That is the field a cell of a table
+written in HTML carries (§3.5.6, `align`). A column with no colon gives its
+cells none. A cell beyond the header row's columns has no column, so it has no
+alignment. A cell written in HTML gives its `align` in lowercase, since HTML
+reads the value in any case (`align="Right"` is `right`). Every writer of a
+table writes a cell's `align`: the page and the JATS export as the cell's
+`align` attribute, the Pandoc export as Pandoc's alignment (`interchange.md`,
+"A table"). The page shows it wherever the table stands, in a reference's
+hover preview too.
 
 **Fenced code: one node in three spellings (#480).** A code block is written
 as a Markdown fence (```` ```python ```` … ```` ``` ````, or the same with
@@ -1195,7 +1207,9 @@ passthrough; a data-format table is left to §3.5.5; a table already carrying
 is untouched.
 
 **Output:** `node._htmlTable = { rows: [{ section: 'head' | 'body', cells:
-[{ header, inline: Node[], colspan?, rowspan?, align? }] }] }`.
+[{ header, inline: Node[], colspan?, rowspan?, align? }] }] }`. `align` is the
+cell's attribute in lowercase (§3.1.5, "A column's alignment is each of its
+cells'").
 
 **What it does not show, it says** (#865, #869; ruled 2026-12-21 as the step before Enscribe's own
 reader of these tables, which is a design of its own and removes these messages). The grid reader
@@ -1218,8 +1232,8 @@ show a heading that stands where no section may stand as an ordinary line
 `notes/specs/shape-tokens.md` §"What a tag may hold is checked".
 
 **When it runs:** Step 5.6, after `enscribeTableCellParse` (a data table's cells
-hold parsed nodes) and so after `enscribeHeadingLevelsAndLists` (a `<list>` is
-lowered to the Markdown list a `- item` list already is), and before numbering (a
+hold parsed nodes) and so after the gate (a list in any spelling is the one `<list>` tag holding `<li>`
+tags, #484), and before numbering (a
 heading shown as a line is never numbered or registered). Render pipeline only: `liftToCanonicalMdast` does not run it, so
 `lift` and `lower` write back what the author wrote.
 
@@ -1357,6 +1371,16 @@ label index as the sigil does. A code block with no id, in any spelling, is
 not referenceable (AUD-09, `notes/archive/audit-findings-2026-05.md`). Switching to numbered listings later requires
 flipping `numbered: false` to `numbered: true` here, adding `'code'` to
 `NUMBERED_TAGNAMES`, and adding a `CONFIG_KEY` entry for `'code'`.
+
+**Glossary entry registration (#794):** a `<glossary-entry>` with an id is
+registered under registry type `glossary-entry` with `numbered: false`, so
+`<xref @term:otter>` resolves into the entry by the same `registry.findByLabel()`
+path a code block's label takes (`glossary-entry.md`, "Cross-referencing"). Its term
+(`<dt>`) is its name, as a section's title is (reply 29-91), so the entry is registered
+with the term's plain words as its title, and a reference on its page prints the term
+(`Otter`), by the table of §3.9's rule for a target with a title. An empty term leaves
+the label's tail (`otter`). An entry with no id is not registered, as an element with no
+number and no label is not.
 
 **The numbering decision** (#836; ruled 2026-12-17). This is the one statement of how
 an element of a counted kind gets a number; every other page that speaks of numbering
@@ -1531,7 +1555,7 @@ the entry's number:
 | Known prefix + numbered | `"equation 3"`, `"figure 1"`, etc. |
 | Unknown prefix + numbered | just `"3"` |
 | `format=number` + numbered | just the number, whatever the prefix: `"3"`, `"2.1"`, `"A"` |
-| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` |
+| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` unless the reference has words of its own |
 
 The built-in words are one dictionary, `DEFAULT_PREFIXES` in
 `core/xref-prefixes.js` (id prefix → word); the reference pages publish it
@@ -1550,14 +1574,20 @@ Any other value gets one `xref:invalid-format` warning (the kwarg, the value,
 the accepted values, "the default applies"), the default text and no
 `xrefFormat`; the node keeps the authored kwarg, so `lift` / `lower` write it
 back. `format=number` on an unnumbered target gets one `xref:no-number`
-warning. Neither is flagged in the document (`principles.md`, "Always both
+warning, unless the reference has words of its own. Neither is flagged in the document (`principles.md`, "Always both
 channels"). What each value prints is
 stated in `xref.md`. The `type` kwarg flows through to `data-xref-type` and does
 not change the text. The `+link` / `+preview` boolean
 flags control the rendered output's anchor-vs-span shape and hover-preview
 attachment respectively (both default true). The `+title` flag is reserved.
-Author-supplied pipe content in `<xref>` (custom link text override) is
-still deferred.
+The marker's `content` is the words the reference prints, decided here and
+nowhere else: the reference's own words (its content: `<xref @id | the first
+part>`), their markup kept, else one text node holding the generated `text`
+(`xref.md`, "Pipe content"; #502). The page's handler and the plain words
+(`plain-words.js`) read that content as any content is read. With words, `format` changes no text, though its value is still
+checked; `xref:no-number` is not said, since no number is printed. An empty
+pipe gives no words. The JATS and Pandoc exports still write the generated
+text (#961).
 
 ---
 
@@ -2540,7 +2570,7 @@ Some plugins use `file.message()` to attach diagnostics to the unified VFile:
   not allow (`content-model:not-allowed`), located at the tag's range.
 - `enscribeNormalizeToCanonical` (the gate): a host's leading format word is
   outside its accept-set (`HOST_ACCEPT_SETS`) — e.g. `<table xml>`, `<diagram
-  mermaidx>`, `<$$ bogus | … $$>`. Located on the offending node; the document
+  mermaidx>`, `<math bogus>`. Located on the offending node; the document
   still renders (#85). Also a starred environment word written with `+numbered`
   (`normalize-to-canonical:starred-environment-numbered`, #543).
 
@@ -2680,7 +2710,6 @@ packages/enscribe/src/interpreter/
     book-structuring.js         enscribeBookStructuring (books; runs before article-structuring)
     article-structuring.js      enscribeArticleStructuring
     section-nesting.js          enscribeSectionNesting
-    list-structuring.js         enscribeListStructuring (#137; lowers <list>/<li> to ul/ol/li)
     library-load.js             buildCitationIndex; enscribeLibraryLoad (wrapper for external callers)
     table-cell-parse.js         enscribeTableCellParse (#21/#105; opt-in DATA-cell inline parse)
     html-table-cells.js         enscribeHtmlTableCells (#108; raw-HTML table cell re-resolution)

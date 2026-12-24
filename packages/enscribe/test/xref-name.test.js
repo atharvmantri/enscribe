@@ -56,7 +56,7 @@ export function run() {
   const missing = render('See <xref @fig:none>.');
   assert.ok(missing.html.includes('<a href="#fig:none" class="xref-error">??xref: fig:none??</a>'), 'a missing target prints ??xref: fig:none??');
   assert.ok(missing.messages.some((m) => m.startsWith('xref:target-not-found ')), `its message is of the kind xref:target-not-found: ${missing.messages}`);
-  const unnumbered = render('<$$ #eqn:aside -numbered | a = b $$>\n\nEquation <xref @eqn:aside format=number>.');
+  const unnumbered = render('<display-math #eqn:aside -numbered>a = b</display-math>\n\nEquation <xref @eqn:aside format=number>.');
   assert.ok(unnumbered.messages.some((m) => m.startsWith('xref:no-number ') && m.includes('<xref @eqn:aside format=number>')),
     `a number asked of a target with none: the message quotes the tag as <xref …>: ${unnumbered.messages}`);
   console.log('PASS: xref-name — the page writes class xref and xref-error, the element xref, data-xref-*, ??xref:, and messages of the kinds xref:*');

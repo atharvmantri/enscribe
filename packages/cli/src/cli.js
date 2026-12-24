@@ -84,8 +84,9 @@ Options:
 
 Notes:
   - Markdown math and inline code, and the math and code sigils, come out in
-    their sigil forms (<$ … $>, <\$\$ … \$\$>, <\` … \`>, <\`\`\` … \`\`\`>) — the
-    only forms that preserve verbatim content.
+    their sigil forms (<$ … $>, <\$\$ … \$\$>, <\` … \`>, <\`\`\` … \`\`\`>). A math
+    sign takes no settings, so mathematics with a label, a class, a flag or an
+    environment word comes out as its named tag (<display-math #eq:x> …).
   - A Markdown fenced code block and a thematic break (---) are written back
     as Markdown.
   - Lists are written as <list> with <li> items.
@@ -257,8 +258,9 @@ the reading-interface chrome and cross-chapter references linking across pages. 
 -o <dir> to choose the output directory. --single-page builds the whole book as one
 complete, styled, standalone HTML file instead. Articles are always single-page.
 
-A document written in HTML (an .html file, its root <emd-article> or <emd-book>) is read
-into the same tree; a message about it names its line. An article written in HTML builds
+A document written in HTML (an .html file, its root <emd-article> or <emd-book>, or a page
+with no root tag, read as an article) is read into the same tree; a message about it names
+its line. An article written in HTML builds
 to its built file: the file as written, with Enscribe's parts written into its tags, which
 a browser shows with no JavaScript, and Enscribe's stylesheet, default.css, beside it.
 With --fragment it gives the page an .emd file gives. A book written in HTML builds as a

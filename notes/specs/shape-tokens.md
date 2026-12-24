@@ -49,13 +49,25 @@ Mixing categories within one content model is normal: section bodies mix `block`
 
 `contains` records what an element holds, never where the element itself sits. `<note>` shows the difference: its marker sits in a line of prose, and it holds block content (a note may have paragraphs), so it declares `contains: [block]` and `source_position: inline`.
 
-Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. Three things read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`):
+Where an element sits is the frontmatter field `source_position`. It has one value, `inline`: the element sits in a line of text. It is declared on each such element — every element of the `inline-formatting` category, `inline-code`, `inline-math`, `display-math`, `xref`, `cite` and `note` — and on no other; an element without it is not read inside a line. An element's shorthands (`shorthand_expansions`) are spellings of it, and sit where it sits: `<align>` … `</align>` sits in a line of text as `<math align>` does (#482). These read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`):
 
 - the parser's rule that a tag which sits in a line of text never changes whether a line is a paragraph (`shorthand-syntax.md`, §"A tag that sits in a line of text");
 - the serializer, which writes content holding such a tag as pipe content (`lift-lower-round-trip.md`, §"Pipe content or the long form");
-- the LaTeX import's rule that a mark of the macro file ends its paragraph only where its row makes a block: a mark whose row makes such an element stays in its sentence (`interchange.md`, "A mark ends its paragraph"; #908).
+- the LaTeX import's rule that a mark of the macro file ends its paragraph only where its row makes a block: a mark whose row makes such an element stays in its sentence (`interchange.md`, "A mark ends its paragraph"; #908);
+- the recovery of a tag left open: such a tag, opened alone on its line with arguments, is the tag with no content, unless its content is a language of its own (`shorthand-syntax.md`, "A long form whose closer starts a later line");
+- the reader of a document written in HTML, for which of an element's children make one paragraph (`elements/read-elements.js`);
+- the stylesheet's rule for a document written in HTML, for which tags keep no block box (less those that show as a block, below).
 
 A test in `packages/ehtml` holds that every element of the `inline-formatting` category declares it, so a formatting tag cannot be added without it. `block` and `section` are not values of the field: one word per element is not enough for every question of where an element may stand (a display equation may stand in a paragraph but not inside bold), and that design belongs to the content-model check (§"What a tag may hold is checked", #597).
+
+## How an element shows: `shows_as`
+
+Where an element sits in the source and how it shows on the page are two facts. A display equation sits in a line of text, as in LaTeX, and shows as a block: the words after it go on with its paragraph, below it.
+
+How an element shows is the frontmatter field `shows_as`. It has one value, `block`: the element shows as a block wherever it stands. It is declared on `display-math` and on no other element; an element without it shows as where it sits says. An element's shorthands show as it does. Two rules read it, each through the set the interpreter derives from it (`interpreter/lib/content-model.js`), and neither names an element:
+
+- a paragraph that holds nothing but such elements is shown as those elements alone (`tagsShownBare`), so a display between two blank lines shows as a display, not inside a paragraph. The page asks it, and so do the writer of `lift` and `lower` (which writes such a paragraph's elements where a block stands), the JATS export and the Pandoc export;
+- the stylesheet's rule for a document written in HTML gives such an element a block box wherever it stands, so a link to it scrolls to it (`ehtml-spelling.md`, "One stylesheet for every compartment").
 
 Asides and blockquotes count as `block` content in whatever holds them, even when their content is short.
 
@@ -86,6 +98,16 @@ three content-model states:
 | **flow** | includes `block`, not `inline` (e.g. `[block]`, `[block, section]`) | yes | **wrap** in `<p>` | consistency (single ≡ multi), uniform CSS targeting (`abstract p {…}`), structural uniformity for consumers (JATS and TEI model this as `<p>`), least-surprise; matches Pandoc / CommonMark / HTML / JATS |
 | **tight/loose** | `[inline, block]` (both) | yes | **stay bare (tight)**; multiple paragraphs **wrap (loose)** | the Markdown/Pandoc list-item (tight-vs-loose) convention — the one case where a single-paragraph stays bare for a non-phrasing element |
 
+**The tight/loose state, for a list's item** (`li`; `lists.md`, "An item's paragraphs"; #484). It counts the
+item's paragraphs, not its blocks: an item that holds exactly one paragraph shows it bare, beside any other block it
+holds (a nested list, a code block); an item that holds more than one shows every paragraph in `<p>`. The tree keeps
+every paragraph of an item, as the author wrote it, so every step after the gate reads the item's words where they
+stand. One function decides what is shown bare (`showsParagraphBare`, `lib/content-model.js`), and the two places
+that show an item ask it: the page (the list's handler) and the Pandoc export (a `Plain` or a `Para`). JATS writes
+every paragraph in `<p>`, and the writer of the source writes the paragraphs as they stand. Nothing reads blank lines
+or Markdown's `spread`. (A pipe body of one paragraph, `<li | x>`, is read bare, as the table says; in a list the
+gate gives it back its paragraph, as every item has.)
+
 The rule is therefore **derivable, not arbitrary**: classify any element by whether a `<p>` is valid in
 it (does `contains` include `block`?) and, when it is, whether a bare inline phrase is *also* valid
 (does `contains` *also* include `inline`?) — and its wrapping behavior follows. `inline` only →
@@ -115,8 +137,8 @@ the flow goldens were re-baselined to the wrapped render.)*
 ### Finalized classification (maintainer-ratified, implemented in #326)
 
 Every prose-bearing element, classified by `<p>`-validity and encoded as
-`content.shape.contains`. **The prose content model is a binary: flow or phrasing — there are NO prose
-tight/loose members** (the only tight/loose element is the structural `<item>`). The interpreter gate
+`content.shape.contains`. **The prose content model is a binary: flow or phrasing — the one prose
+tight/loose member is a list's item, `li`.** The interpreter gate
 consumes this directly; the goldens are re-baselined to match.
 
 **phrasing → unwrap** (`content.shape.contains: [inline]`):
@@ -136,9 +158,9 @@ consumes this directly; the goldens are re-baselined to match.
 - **`dd`** — a `<p>` is valid in `<dd>`; **maintainer chose flow** (wrap for consistency), not the list-item tight/loose convention.
 - *(`aside`/`blockquote`/etc. unwrapped a single paragraph before #326; under this model they wrap — that behavior change is what #326 landed.)*
 
-**No prose tight/loose.** `<item>` keeps `content.shape.contains: [inline, block]` (the encoded
-exemplar of tight/loose) but it is structural navigation (`category: navigation`), not a
-prose-bearing element.
+**One prose tight/loose element: `li`**, a list's item (`contains: [inline, block]`; §"The tight/loose state,
+for a list's item" above). The website's `<item>` is a navigation entry (`category: navigation`), not a list's item;
+its content is a list of children, not a tight/loose state.
 
 **Out of scope of this prose table (not prose-bearing elements):**
 - `dl`, `glossary`, `glossary-entry` — containers whose `content.shape` is a nested sub-element list (no top-level `contains`); their single-paragraph `<dd>` children wrap because `dd` is flow, but the containers themselves carry no prose content model.
@@ -206,5 +228,5 @@ The stream adds the likely cause when there is one: a tag written in its pipe fo
 - `DESIGN.md` — the layer model and the vocabulary's place in it.
 - `notes/specs/interpreter.md` §6.2 — `convertContent`, the interpreter consumer of this content-model
   (the single-paragraph wrapping decision).
-- `notes/specs/lists.md` — list `<item>` content (the tight/loose list-item convention this model names).
+- `notes/specs/lists.md` — a list's item, `li` (the tight/loose list-item convention this model names).
 - `notes/specs/frameable.md` — frameable `title` (phrasing) vs `caption` and the frameable body (both flow).

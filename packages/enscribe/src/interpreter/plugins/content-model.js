@@ -7,9 +7,9 @@
 // renders, except a heading where no section may stand. The rule, the marks and the wording are
 // notes/specs/shape-tokens.md §"What a tag may hold is checked".
 //
-// Where it runs: after enscribeTableCellParse, so a data table's cells hold nodes, and so after
-// enscribeHeadingLevelsAndLists, so a `<list>` is already the Markdown list a `- item` list is (one
-// node type per construct); before numbering. Render pipeline only: the lift path
+// Where it runs: after enscribeTableCellParse, so a data table's cells hold nodes, and so after the
+// gate, where a list in any spelling became the `<list>` tag holding `<li>` tags (one node type per
+// construct; lists.md, "One shape", #484); before numbering. Render pipeline only: the lift path
 // (liftToCanonicalMdast) does not run it, so `lift` and `lower` write back what the author wrote.
 //
 // How: one walk of its own (every tag's content, every Markdown node's children, every parsed table
@@ -67,6 +67,8 @@ const NOUNS = {
 };
 function nounOf(node) {
   if (kindOf(node) === 'section') return ['a heading', 'headings'];
+  // A list is the `<list>` tag in every spelling from the gate on (#484): still "a list".
+  if (node.type === 'enscribeTag' && node.tagname === 'list') return NOUNS.list;
   if (node.type === 'enscribeTag') return [`the tag <${node.tagname}>`, `<${node.tagname}> tags`];
   return NOUNS[node.type] ?? ['a block', 'blocks'];
 }

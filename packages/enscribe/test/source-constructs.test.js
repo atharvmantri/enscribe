@@ -49,7 +49,7 @@ export async function run() {
     ['tags with no closer, whole', '<hr>\n\n<toc>', ['<hr>', '<toc>']],
     ['a section\'s sign and its closer; its words are not marks', '<# Data, as a table #>', ['<#', '#>']],
     ['a deeper section\'s', '<## Sub ##>', ['<##', '##>']],
-    ['the signs of math, with an id; its words are math', 'E <$ a < b $> and <$$ #eqn:e | x $$>', ['<$', '$>', '<$$ #eqn:e |', '$$>']],
+    ['the signs of math; their words are math, a bar included (#482)', 'E <$ a < b $> and <$$ #eqn:e | x $$>', ['<$', '$>', '<$$', '$$>']],
     ['math by its name, with a bar: a < in it is math', 'So <inline-math | a < b> it', ['<inline-math |', '>']],
     ['a footnote\'s sign, and a tag in its words', 'A note<^ Here, <b | bold>.> end', ['<^', '<b |', '>', '>']],
     ['the shortcuts\' signs and braces', 'x^{2} and H_{2}O', ['^{', '}', '_{', '}']],
@@ -119,7 +119,8 @@ export async function run() {
     ['a reference key', 'See <xref @fig:cup>.', ['bracket:<', 'tag-name:xref', 'reference-key:@fig:cup', 'bracket:>']],
     ['a format word, by the vocabulary', '<table csv | a,b>', ['bracket:<', 'tag-name:table', 'format-word:csv', 'bar:|', 'bracket:>']],
     ['an address, by the vocabulary', 'A <a https://x.org | link>.', ['bracket:<', 'tag-name:a', 'address:https://x.org', 'bar:|', 'bracket:>']],
-    ['a positional word the vocabulary does not describe is a format word', '<list ordered>\n<-> a\n</list>', ['bracket:<', 'tag-name:list', 'format-word:ordered', 'bracket:>', 'sign:<->', 'bracket:</', 'tag-name:list', 'bracket:>']],
+    ['a flag, by the vocabulary', '<list ordered>\n<-> a\n</list>', ['bracket:<', 'tag-name:list', 'flag:ordered', 'bracket:>', 'sign:<->', 'bracket:</', 'tag-name:list', 'bracket:>']],
+    ['a positional word the vocabulary does not describe is a format word', 'A <note draft | x>.', ['bracket:<', 'tag-name:note', 'format-word:draft', 'bar:|', 'bracket:>']],
     ['a word a tag lists as a flag, written bare', '<details open | x>', ['bracket:<', 'tag-name:details', 'flag:open', 'bar:|', 'bracket:>']],
     ['a quoted value that is not content, its marks with it', '<fig src="a | b.png" | x>', ['bracket:<', 'tag-name:fig', 'setting-name:src', 'setting-value:="a | b.png"', 'bar:|', 'bracket:>']],
     ['a quoted value that is content: its = and quotes', '<fig caption="A | b" | x>', ['bracket:<', 'tag-name:fig', 'setting-name:caption', 'setting-value:="', 'setting-value:"', 'bar:|', 'bracket:>']],
@@ -301,13 +302,13 @@ export async function run() {
     console.log('PASS: source-constructs — an example is read as the page reads it, as a document of its own, in a strict document too');
   }
 
-  // ── Tags a step reads before the vocabulary is asked are known (#873): no warning under include or list ──
+  // ── A tag a step reads before the vocabulary is asked is known, and so is list, by its entry (#873) ──
   {
     const kinds = new Set(['warning']);
     assert.deepEqual(parts('Before.\n\n<include src=methods.emd />\n\nAfter.\n', kinds), [], 'include is known');
-    assert.deepEqual(parts('<list>\n<li> one\n</list>\n', kinds), [], 'list is known');
+    assert.deepEqual(parts('<list>\n<li> one\n</list>\n', kinds), [], 'list is known, by its entry in the vocabulary');
     assert.deepEqual(parts('A <bogus | x>.\n', kinds), ['warning:bogus'], 'a tag nothing knows still is not');
-    console.log('PASS: source-constructs — include and list are known, by the steps that read them');
+    console.log('PASS: source-constructs — include is known by the step that reads it, and list by its entry in the vocabulary');
   }
 
   // ── A tag's words as the gate reads the tag as written (the second review, hand-over 4) ──

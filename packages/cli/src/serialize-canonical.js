@@ -60,7 +60,7 @@ import { citeArgsSource } from '@enscribejs/enscribe/interpreter/lib/cite-items'
 // The document's strict mode: which registers it reads (shortestRegisterRead). The reader's
 // pipeline: the Markdown writer is configured from it (writerExtensions). The tags that sit in
 // a line of text, the set the parser is handed (sitsInALine, isPipeContent; #483).
-import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
+import { detectStrictMode, buildEnscribePipeline, liftToCanonicalMdast, readLinkTarget, INLINE_TAGNAMES, tagsShownBare, contentAttributesOf, leadingChildOf } from '@enscribejs/enscribe';
 import { opensWithTag } from '@enscribejs/enscribe/core/tag';
 import { discover } from '@enscribejs/enscribe/core/walkers/discover';
 // The Markdown half of writing text is the Markdown writer's own escape function (the engine
@@ -172,14 +172,17 @@ function serializeBlocks(nodes, where = PROSE) {
 
 function serializeBlock(node, previousSibling, where = PROSE) {
   switch (node.type) {
-    case 'paragraph':     return serializeInline(node.children ?? [], where);
+    // A paragraph shown as its tags alone (tagsShownBare; shape-tokens.md, "How an element shows") is written as those
+    // tags, each where a block stands and one under the other, so it reads back as the one paragraph it was: a display
+    // alone between blank lines is written as it was read.
+    case 'paragraph':     return tagsShownBare(node)?.map((tag) => serializeTag(tag, /* block */ true, where)).join('\n')
+      ?? serializeInline(node.children ?? [], where);
     case 'text':          return writeText(node.value ?? '', where, '\n', '\n'); // stray top-level text
     case 'thematicBreak': return '---';
     // A native blockquote is written by the tag writer, as the `<blockquote>` tag it reads
     // back as: one rule for both, so lift is idempotent by construction.
     case 'blockquote':    return serializeTag({ tagname: 'blockquote', content: node.children ?? [] }, /* block */ true, where);
-    case 'list':          return serializeList(node, previousSibling, where);
-    case 'enscribeTag':   return serializeTag(node, /* block */ true, where);
+    case 'enscribeTag':   return isListTag(node) ? serializeList(node, previousSibling, where) : serializeTag(node, /* block */ true, where);
     default:              return serializeAnywhere(node);
   }
 }
@@ -334,6 +337,8 @@ const ON_ITS_OWN_LINE = Object.freeze({ before: '\n', after: '\n' });
  */
 function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, beginsALine = false) {
   const tag = node.tagname;
+  // An item's marker outside a list (lists.md, "Recognition"): written as its sign, as it was typed.
+  if (tag === 'li' && node.form === 'item-marker') return `<${node.marker ?? 'li'}>`;
   if (tag === 'a' && CALL.asked !== 'canonical') node = linkAddressFirst(node);
 
   // The 'markdown' target: the inline elements that have a markdown idiom — exactly the tags
@@ -379,16 +384,21 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     if (opening) node = { ...node, content: opening + node.content, partsInBody: new Set(inside) };
     const raw = node.content;
     // With no attributes, the separator is written only where the reader would read the words before a `|` of the
-    // content as attributes (signReadsWhole asks it).
+    // content as attributes (signOf asks it).
     if (CALL.target === 'markdown' && node.contentHandler === 'code-block') {
       const idiom = fenceOf(node, block, where, { languageOnly: true });
       if (idiom !== undefined) return idiom;
     }
     const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
-    if (sigilHolds(tag, raw)) return sigilForm(node, text, !signReadsWhole(tag, text));
+    // A math sign takes no settings (#482), so a display with a label or a word is written as its named tag, below.
+    const sign = signOf(node);
+    if (sign !== undefined) return sign;
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
-      const forms = [rawLongForm(node, block), ...(CALL.readsSigils ? [sigilForm(node, text, true)] : [])];
-      return forms.find((form) => readsBack(form, block) && standsHere(form))
+      const sign = CALL.readsSigils ? sigilForm(node, text, true) : undefined;
+      const forms = [rawLongForm(node, block), ...(sign !== undefined && signReadsAs(node, sign, text) ? [sign] : [])];
+      // A tag that begins a line of its paragraph is read there, where its opener alone on its line holds the paragraph
+      // open (shorthand-syntax.md, "A tag that sits in a line of text"; #596), so it is asked there; elsewhere, in the line.
+      return forms.find((form) => readsBack(form, block || beginsALine) && standsHere(form))
         ?? (node.contentHandler === 'code-block' ? fenceOf(node, block, where) : undefined) ?? noSourceForm(node);
     }
     if (raw !== '') return verbatim(node, rawLongForm(node, block));
@@ -443,8 +453,12 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   return aroundVerbatim(content, block, asUsual, () => longForm(node, block, where), onItsLines);
 }
 
-/** A run of blocks, and not the one paragraph that a tag's content unwraps. */
-const holdsBlocks = (content) => content.some((n) => BLOCK_TYPES.has(n?.type)) && !(content.length === 1 && content[0].type === 'paragraph');
+/**
+ * A run of blocks, and not the one paragraph that a tag's content unwraps. A paragraph shown as its tags alone
+ * (tagsShownBare) is shown as blocks, so it counts as one.
+ */
+const isOneParagraphOfWords = (content) => content.length === 1 && content[0].type === 'paragraph' && !tagsShownBare(content[0]);
+const holdsBlocks = (content) => content.some((n) => BLOCK_TYPES.has(n?.type)) && !isOneParagraphOfWords(content);
 
 /**
  * `<tag attrs | content>`. Pipe content that holds blocks (inside a paragraph: a note of two
@@ -524,19 +538,33 @@ function sigilHolds(tag, raw) {
 }
 
 /**
- * Does the reader read the sign written with no separator, `<SIGIL content SIGIL>`, as `content` and no attributes? Its
- * rule for a sign's opener (attributes, then `|`; else everything is content) is the grammar's, stated once there and
- * asked here (escape-rules-spec.md, "Writing text back").
+ * The raw-text tag written in its sign, or undefined where no sign holds it. The one statement of when a raw node is
+ * written in its sign: serializeTag writes the sign it gives, and holdsVerbatim counts every other raw node as text
+ * written as it stands, so the two cannot disagree. A sign holds the node where it holds the content (sigilHolds) and
+ * reads back as the node, its settings and its content (signReadsAs): with no separator where the reader reads the
+ * content whole, else with one (escape-rules-spec.md, "Writing text back"). A math sign takes no settings and reads
+ * every `|` as the formula's (#482), so a math tag with settings has no sign.
  */
-function signReadsWhole(tag, content) {
-  const sigil = TAGNAME_TO_SIGIL[tag];
+function signOf(node) {
+  const raw = node.content;
+  if (typeof raw !== 'string' || !sigilHolds(node.tagname, raw)) return undefined;
+  const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
+  return [false, true].map((separator) => sigilForm(node, text, separator)).find((sign) => signReadsAs(node, sign, text));
+}
+
+/**
+ * Does the sign, as written, read back as the node: its attributes, and the text it was given as its content? Which
+ * signs take settings, and where a `|` separates, is the grammar's (a code or heading sign takes settings, a math sign
+ * takes none, so a bar in it is the formula's: shorthand-syntax.md; #482), stated once there and asked here.
+ */
+function signReadsAs(node, written, text) {
   let read;
   try {
-    read = parseTag(`<${sigil}${content}${sigil}>`);
+    read = parseTag(written);
   } catch {
     return false;
   }
-  return read.content === content && genericAttrs(read) === '';
+  return attrs(read) === attrs(node) && read.content === text;
 }
 
 /**
@@ -638,14 +666,16 @@ function genericAttrs(node) {
  * (inBody, bodyChildSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it
  * is the marker of a node with no source form (noSourceForm).
  */
-const PART_BLOCKS = new Set(['paragraph', 'heading', 'list', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
+const PART_BLOCKS = new Set(['paragraph', 'heading', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
+/** A block of a part's content: a Markdown block, or a list, which is the `<list>` tag from the gate on (#484). */
+const isPartBlock = (c) => PART_BLOCKS.has(c?.type) || isListTag(c);
 const fitsAnAttribute = (part) => {
   const content = Array.isArray(part.content) ? part.content : [];
-  return !content.some((c) => PART_BLOCKS.has(c?.type)) || (content.length === 1 && content[0].type === 'paragraph');
+  return !content.some(isPartBlock) || (content.length === 1 && content[0].type === 'paragraph');
 };
 function partSource(part) {
   const content = Array.isArray(part.content) ? part.content : [];
-  if (!content.some((c) => PART_BLOCKS.has(c?.type))) return serializeInline(content, PROSE);
+  if (!content.some(isPartBlock)) return serializeInline(content, PROSE);
   if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
   return noSourceForm(part);
 }
@@ -677,9 +707,10 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
 /**
  * The sigil spelling of a tag the cipher map has a sigil for: `<SIGIL attrs | content SIGIL>`.
  * The first `|` separates attributes from content. It is written when there are attributes,
- * and where the reader would read the content's words before a `|` as attributes
- * (signReadsWhole) — with no attributes that leaves an empty attribute region (`<$ | |S| $>`),
- * which the sigil grammar reads as none.
+ * and where it is asked for (needsSeparator: signOf asks for it where the reader would read the content's
+ * words before a `|` as attributes) — with no attributes that leaves an empty attribute region
+ * (`` <` | |S| `> ``), which the sigil grammar reads as none. In a math sign every `|` is the formula's
+ * (#482): signOf asks signReadsAs, which refuses a math sign written with attributes or a separator.
  */
 function sigilForm(node, content, needsSeparator = false) {
   const sigil = TAGNAME_TO_SIGIL[node.tagname];
@@ -687,44 +718,52 @@ function sigilForm(node, content, needsSeparator = false) {
   return a || needsSeparator ? `<${sigil}${a} |${content}${sigil}>` : `<${sigil}${content}${sigil}>`;
 }
 
-// ─── native mdast block helpers ──────────────────────────────────────────────
+// ─── the list, written from its tag ──────────────────────────────────────────
 
+/** The `<list>` tag: from the gate on, every list in any spelling (lists.md, "One shape"; #484). */
+const isListTag = (node) => node?.type === 'enscribeTag' && node.tagname === 'list';
+
+/**
+ * A list. The `markdown` target keeps the bare `- item` / `1. item` idiom when the idiom holds this list (round-trip
+ * law 6: a shorter form only if it reads back as the same node). The idiom holds a list's items and an ordered list's
+ * start, and nothing else: not `marker=`, `reversed`, an id or a class. And it cannot hold a list right after a list
+ * of the same kind: Markdown has no way to end one list and begin another, so the two would read back as one. Such a
+ * list, and every list in the canonical and shorthand targets, is written as the `<list>` construct, its items begun
+ * by markers (notes/specs/lists.md).
+ */
 function serializeList(node, previousSibling, where = PROSE) {
-  const args = listArgs(node);
-  // The `markdown` target keeps the bare `- item` / `1. item` idiom — when the idiom can
-  // hold this list (round-trip law 6: a shorter form only if it reads back as the same
-  // node). Two things it cannot hold:
-  //   - `marker=` and `reversed`: the idiom has no place for them;
-  //   - a list right after a list of the same kind: markdown has no way to end one list
-  //     and begin another, so the two would read back as one.
-  // Such a list — and every list in the canonical and shorthand targets — is written as
-  // the canonical `<list>` / `<li>` open-marker construct (notes/specs/lists.md).
-  const idiomHoldsIt = args.marker === null && !args.reversed;
-  const followsItsOwnKind = previousSibling?.type === 'list' && (previousSibling.ordered === true) === args.ordered;
-  if (CALL.target === 'markdown' && idiomHoldsIt && !followsItsOwnKind) return serializeMarkdownList(node, where);
+  const ordered = node.booleans?.ordered === true;
+  const followsItsOwnKind = isListTag(previousSibling) && (previousSibling.booleans?.ordered === true) === ordered;
+  if (CALL.target === 'markdown' && idiomHolds(node) && !followsItsOwnKind) return serializeMarkdownList(node, where);
   return listConstruct(node, where);
 }
 
-/** The canonical `<list …>` / `<li>` construct, standing in `where`. */
-function listConstruct(node, where = PROSE) {
-  const args = listArgs(node);
-  const written = [
-    args.ordered && 'ordered',
-    args.marker !== null && `marker=${args.marker}`,
-    args.start !== null && `start=${args.start}`,
-    args.reversed && 'reversed',
-  ].filter(Boolean).map((arg) => ' ' + arg).join('');
-  const items = (node.children ?? []).map((item) => serializeListItem(item, where)).join('\n');
-  return `<list${written}>\n${items}\n</list>`;
+/**
+ * Whether Markdown's idiom holds the list's attributes: at most its flag `ordered`, and an ordered list's start; and
+ * no item's (an id or a class written on `<li | …>`).
+ */
+function idiomHolds(node) {
+  const ordered = node.booleans?.ordered === true;
+  const { start, ...otherSettings } = node.kwargs ?? {};
+  const otherFlags = Object.entries(node.booleans ?? {}).filter(([name, on]) => name !== 'ordered' && on !== false);
+  return !node.id && !(node.classes?.length) && !(node.positional?.length) && !Object.keys(otherSettings).length
+    && !otherFlags.length && (start == null || (ordered && /^\d+$/.test(String(start))))
+    && (node.content ?? []).every((item) => !genericAttrs(item));
 }
 
-/** Bare markdown list (`- item` / `N. item`) — the 'markdown' target — standing in `where`. */
+/** The `<list …>` construct, its attributes written as every tag's are, standing in `where`. */
+function listConstruct(node, where = PROSE) {
+  const items = (node.content ?? []).filter((item) => item?.tagname === 'li').map((item) => serializeListItem(item, where));
+  return `<list${genericAttrs(node)}>\n${items.join('\n')}\n</list>`;
+}
+
+/** Markdown's list (`- item` / `N. item`), the `markdown` target, standing in `where`. */
 function serializeMarkdownList(node, where = PROSE) {
-  const ordered = node.ordered === true;
-  let start = ordered ? (node.start ?? 1) : 0;
-  const items = (node.children ?? []).map((item) => {
-    const marker = ordered ? `${start++}. ` : '- ';
-    const body = serializeBlocks(item.children ?? [], where);
+  const ordered = node.booleans?.ordered === true;
+  let number = ordered ? Number.parseInt(String(node.kwargs?.start ?? 1), 10) : 0;
+  const items = (node.content ?? []).filter((item) => item?.tagname === 'li').map((item) => {
+    const marker = ordered ? `${number++}. ` : '- ';
+    const body = serializeBlocks(item.content ?? [], where);
     // A further line belongs to the item only when it is indented to where the item's
     // text starts, which is the width of its marker (two for `- `, three for `1. `).
     const indent = ' '.repeat(marker.length);
@@ -733,43 +772,30 @@ function serializeMarkdownList(node, where = PROSE) {
   return items.join('\n');
 }
 
-/** A list node's `<list …>` arguments: ordered, marker=, start=, reversed (null / false when absent). */
-function listArgs(node) {
-  const ordered = node.ordered === true;
-  const style = node.data?.hProperties?.style;
-  const m = typeof style === 'string' && /list-style-type:\s*([\w-]+)/.exec(style);
-  return {
-    ordered,
-    marker: m ? m[1] : null,
-    start: ordered && node.start != null && node.start !== 1 ? node.start : null,
-    reversed: ordered && Boolean(node.data?.hProperties?.reversed),
-  };
-}
-
 /**
- * Serialize one `listItem` as an open-marker item: the first paragraph rides the
- * `<li>` marker line; any further blocks (more paragraphs, a nested `<list>`)
- * follow on their own lines (peer-closed by the next marker / `</list>`). The item's texts
- * stand where its list does (`where`).
+ * One item, begun by its marker: its first paragraph rides the `<li>` marker line; any further block follows on lines
+ * of its own, after a blank line, and a nested list on the next line (an item runs to the next item's start). An item
+ * with attributes (an id, a class) is begun `<li #id | words>`, its first paragraph after the bar, the one form of an
+ * item that holds them; its further blocks follow as any item's do. Its texts stand where its list does (`where`).
  */
 function serializeListItem(item, where = PROSE) {
-  const children = item.children ?? [];
-  if (children.length === 0) return '<li>';
-
+  const blocks = item.content ?? [];
+  const attributes = genericAttrs(item);
   const out = [];
-  let tail = children.slice(1);
-  if (children[0].type === 'paragraph') {
-    out.push(`<li> ${serializeInline(children[0].children ?? [], where)}`);
+  let rest = blocks;
+  if (blocks[0]?.type === 'paragraph') {
+    // After a bar the words stand in a tag's content, where `>` ends it (TAG_CONTENT, as a title's pipe form has it).
+    out.push(attributes ? `<li${attributes} | ${serializeInline(blocks[0].children ?? [], TAG_CONTENT)}>`
+      : `<li> ${serializeInline(blocks[0].children ?? [], where)}`);
+    rest = blocks.slice(1);
   } else {
-    out.push('<li>'); // first block is not a paragraph (e.g. a nested list) → bare marker
-    tail = children;
+    out.push(attributes ? `<li${attributes} | >` : '<li>'); // the item opens with a block (a nested list, a code block)
   }
-  for (const block of tail) {
-    // A nested list, on its own lines — as the construct in every target. Inside a
-    // `<list>` a markdown item marker (`- x`) authors an item of that same list
-    // (lists.md: the three item markers are interchangeable), so the idiom cannot nest.
-    if (block.type === 'list') out.push(listConstruct(block, where));
-    else out.push('', serializeBlock(block, undefined, where)); // blank line → a further block of the same item
+  for (const block of rest) {
+    // A nested list, on its own lines: inside a `<list>` a Markdown marker (`- x`) begins an item of that same list
+    // (lists.md, the three item markers are one), so the idiom cannot nest here.
+    if (isListTag(block)) out.push(listConstruct(block, where));
+    else out.push('', serializeBlock(block, undefined, where));
   }
   return out.join('\n');
 }
@@ -912,13 +938,13 @@ function hasNonEmptyContent(node) {
 function isPipeContent(content, atBlockPosition, tag) {
   if (!atBlockPosition) return true;
   if (content.length === 0) return true;
-  if (content.length === 1 && content[0].type === 'paragraph') return true;
+  if (isOneParagraphOfWords(content)) return true;
   return holdsPhrasing(content, tag);
 }
 
 /** Content that holds no block and holds phrasing: a run of words, which one paragraph holds. */
 function holdsPhrasing(content, tag) {
-  if (content.some((n) => BLOCK_TYPES.has(n?.type))) return false;
+  if (content.some((n) => BLOCK_TYPES.has(n?.type) || isListTag(n))) return false;
   return content.some((n) => PHRASING_TYPES.has(n?.type) || sitsInALine(n));
 }
 
@@ -930,18 +956,18 @@ function holdsVerbatim(nodes) {
   return (nodes ?? []).some((n) => n?.type === 'html'
     || (n?.type === 'inlineCode' && (n.value ?? '').includes('`'))
     || (Array.isArray(n?.children) && holdsVerbatim(n.children))
-    || (n?.type === 'enscribeTag' && (typeof n.content === 'string' ? n.content !== '' && !sigilHolds(n.tagname, n.content) : holdsVerbatim(n.content))));
+    || (n?.type === 'enscribeTag' && (typeof n.content === 'string' ? n.content !== '' && signOf(n) === undefined : holdsVerbatim(n.content))));
 }
 
 /** A tag that sits in a line of text (`source_position: inline`): phrasing wherever it stands. */
 const sitsInALine = (node) => node?.type === 'enscribeTag' && INLINE_TAGNAMES.has(node.tagname);
 
 // The node types that stand only between paragraphs (blocks), and only inside one
-// (phrasing). A parse error is phrasing: the grammar raises it while it scans pipe
+// (phrasing); and a list, the `<list>` tag from the gate on (isListTag), which stands only between paragraphs. A parse error is phrasing: the grammar raises it while it scans pipe
 // content, and its source is an error only there. A tag that sits in a line of text is
 // phrasing too (sitsInALine). Any other tag, raw HTML and a tag error can stand in either
 // place, so they are in neither set.
-const BLOCK_TYPES = new Set(['paragraph', 'blockquote', 'list', 'thematicBreak']);
+const BLOCK_TYPES = new Set(['paragraph', 'blockquote', 'thematicBreak']);
 const PHRASING_TYPES = new Set(['text', 'strong', 'emphasis', 'inlineCode', 'break', 'enscribeParseError']);
 
 /**

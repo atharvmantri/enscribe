@@ -5,14 +5,17 @@
 // that makes them; each of those places asks it, and none makes its own.
 //
 // They are the words of the content, each run of white space one space (a line break is a space); a note left out; a
-// reference as the words it prints (none where it is asked before references are resolved, as a heading's address is,
-// so a published address never changes); a citation as the words it prints; what a link or emphasis holds; and
-// mathematics, and code, as typed (mathematics as its TeX). An error's mark is left out: it is no word of the author's.
+// reference as the words it prints (a resolved one holds them as its content, #502; one asked before references are
+// resolved, as a heading's address is, gives its own words or none, so a published address never changes); a
+// citation as the words it prints; what a link or emphasis holds; and mathematics, and code, as typed (mathematics as
+// its TeX). An error's mark is left out: it is no word of the author's.
 
 const LEFT_OUT = new Set(['note', '__note-marker', '__xref-error', '__cite-error']);
 const VALUE_HOLDERS = new Set(['inlineCode', 'inlineMath', 'math', 'code']);
 // A block's words are a run of their own: two paragraphs are two runs, a space between them.
-const BLOCKS = new Set(['paragraph', 'heading', 'blockquote', 'list', 'listItem', 'table', 'tableRow', 'tableCell']);
+const BLOCKS = new Set(['paragraph', 'heading', 'blockquote', 'table', 'tableRow', 'tableCell']);
+// A list and its items are tags from the gate on (lists.md, "One shape"; #484): each item's words a run of its own.
+const BLOCK_TAGS = new Set(['list', 'li']);
 
 /** The text of a citation's formatted HTML: its tags left out, its few character references read. */
 const htmlText = (html) => String(html)
@@ -25,7 +28,6 @@ function wordsOf(node) {
   if (node.type === 'break') return ' ';
   if (node.type === 'enscribeTag') {
     if (LEFT_OUT.has(node.tagname)) return '';
-    if (node.tagname === '__xref-marker') return String(node.kwargs?.text ?? '');
     if (node.tagname === '__cite-marker') return htmlText(node.kwargs?.html ?? '');
     // As typed, without the spaces a sign's delimiters hold (`<$ y $>` is `y`): they are no part of its TeX.
     if (typeof node.content === 'string') return node.content.trim();
@@ -36,7 +38,7 @@ function wordsOf(node) {
   if (node.type === 'html') return '';
   const kids = Array.isArray(node.content) ? node.content : (node.children ?? []);
   const words = kids.map(wordsOf).join('');
-  return BLOCKS.has(node.type) ? ` ${words} ` : words;
+  return BLOCKS.has(node.type) || (node.type === 'enscribeTag' && BLOCK_TAGS.has(node.tagname)) ? ` ${words} ` : words;
 }
 
 /**

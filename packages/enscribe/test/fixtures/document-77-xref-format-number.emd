@@ -7,9 +7,9 @@
 
 A reference prints the kind of its target and the target's number. When the sentence already names the kind, the author writes the word and asks for the number alone.
 
-<$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
+<display-math #eqn:model>y = \beta_0 + \beta_1 x</display-math>
 
-<$$ #eqn:aside -numbered | z = 0 $$>
+<display-math #eqn:aside -numbered>z = 0</display-math>
 
 <fig #fig:scatter src=chart.png | A scatter plot of the results.>
 

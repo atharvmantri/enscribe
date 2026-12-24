@@ -4,6 +4,6 @@ A code block with a language:
 
 <``` python | x = 1 ```>
 
-<$$ #eqn:one -numbered | c = d $$>
+<display-math #eqn:one -numbered>c = d</display-math>
 
 See <xref @eqn:one>.
