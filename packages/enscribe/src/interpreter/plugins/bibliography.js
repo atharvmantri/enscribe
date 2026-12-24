@@ -141,6 +141,13 @@ function findAuthorPlacedBibliography(treeChildren) {
   const root = article ?? findDeep(treeChildren, 'book');
   if (!root) return null;
 
+  // An article's list stands where its author wrote it (#521): in the body, where section nesting placed it, or in the
+  // back matter.
+  if (article) {
+    const body = findDeep(root.content ?? [], 'article-body');
+    const inBody = Array.isArray(body?.content) ? findBibWithParent(body) : null;
+    if (inBody) return inBody;
+  }
   const backName = article ? 'article-back' : 'book-back';
   const back = findDeep(root.content ?? [], backName);
   if (!back || !Array.isArray(back.content)) return null;
@@ -148,7 +155,7 @@ function findAuthorPlacedBibliography(treeChildren) {
   const idx = back.content.findIndex(n => isEnscribeTag(n, 'bibliography'));
   if (idx === -1) return null;
 
-  return { backNode: back, index: idx };
+  return { parent: back.content, index: idx };
 }
 
 // ─── Per-chapter (split_bib) helpers (#190) ────────────────────────────────────
@@ -302,7 +309,9 @@ export function enscribeBibliography() {
     // emitted raw, so the author-supplied text is HTML-escaped before the wrapper.
     const headingText =
       file?.data?.[ENSCRIBE_CONFIG]?.get('bibliography-heading') ?? 'References';
-    const headingHtml = `<h2>${escapeHtmlAttr(headingText)}</h2>`;
+    // The list's heading is a heading of the level it stands at: a section of level L heads with h(L+1), so a list at the
+    // end or between two sections has an h2, and one among subsections an h3 (#521).
+    const headingAt = (level = 1) => `<h${level + 1}>${escapeHtmlAttr(headingText)}</h${level + 1}>`;
 
     const { cite, style } = citations ?? {};
     const registry = { cite, style, cslById: new Map((cite?.data ?? []).map((e) => [e.id, e])) };
@@ -332,7 +341,7 @@ export function enscribeBibliography() {
       if (authored && works.length === 0) {
         file?.message?.(`bibliography: ${chapterScoped ? 'a chapter' : 'an authored'} <bibliography> resolved no citations — rendering an empty-References placeholder`);
       }
-      return makeBibliographyNode(headingHtml, registry, works, { chapterScoped, full });
+      return makeBibliographyNode(headingAt(marker?.listLevel), registry, works, { chapterScoped, full });
     };
 
     // #190 split_bib: a <bibliography> authored inside a chapter holds that chapter's works (drawn from the one
@@ -345,8 +354,8 @@ export function enscribeBibliography() {
     if (authorPlaced) {
       // An explicit back-matter <bibliography> → the document's list, in place. It coexists with any
       // per-chapter lists.
-      const { backNode, index } = authorPlaced;
-      replaceMarker(backNode.content, index, listFor(backNode.content[index], cited));
+      const { parent, index } = authorPlaced;
+      replaceMarker(parent, index, listFor(parent[index], cited));
     } else if (chapterPlaced.length === 0 && cited.length > 0) {
       // Default (no list placed, and a work cited): auto-place the document's list at
       // back-matter (after notes, which used unshift). It holds what a marker the page does not fill (one

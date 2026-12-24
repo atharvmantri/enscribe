@@ -269,7 +269,13 @@ export function enscribeArticleStructuring() {
     );
     const items = hasAppendix ? assembleBookPartContents(content, metaNode) : content;
 
-    for (const node of items) {
+    // A list of references stands where its author wrote it (#521; interpreter.md, enscribeBibliography, "Placement"):
+    // one written before the body's last node stays in the body, where section nesting gives it a section of its own;
+    // one after the body is back matter, as before.
+    const toBody = (node) => node !== metaNode && node !== explicitArticleTag && !isEnscribeTag(node, 'data')
+      && !(isBookPartTag(node) && bookPartType(node) === 'appendix') && !isBackMatter(node);
+    const lastBody = items.reduce((last, node, i) => (toBody(node) ? i : last), -1);
+    for (const [i, node] of items.entries()) {
       if (node === metaNode) continue; // goes to front
       if (node === explicitArticleTag) continue; // structural tag, not body
       if (isEnscribeTag(node, 'data')) {
@@ -277,6 +283,8 @@ export function enscribeArticleStructuring() {
       } else if (isBookPartTag(node) && bookPartType(node) === 'appendix') {
         restructureBookPart(node); // promote the pipe title → <book-part-title>
         backContent.push(node); // article appendices live in <article-back>
+      } else if (isEnscribeTag(node, 'bibliography') && i < lastBody) {
+        bodyContent.push(node);
       } else if (isBackMatter(node)) {
         backContent.push(node);
       } else {

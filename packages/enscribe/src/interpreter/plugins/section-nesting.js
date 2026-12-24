@@ -63,6 +63,13 @@ function nestSectionArray(siblings) {
       }
 
       stack.push({ depth, node: child });
+    } else if (isEnscribeTag(child, 'bibliography')) {
+      // A list of references (#521): a section of its own where it is written, at the level of the section it is
+      // written in. That section ends; the list stands in its parent, and its heading is of that level.
+      const level = stack.length > 0 ? stack[stack.length - 1].depth : 1;
+      while (stack.length > 0 && stack[stack.length - 1].depth >= level) stack.pop();
+      child.listLevel = level;
+      if (stack.length > 0) stack[stack.length - 1].node.content.push(child); else result.push(child);
     } else {
       // Non-section content: goes into the innermost open section's body.
       if (stack.length > 0) {
