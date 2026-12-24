@@ -14,6 +14,7 @@ import { run as runListStructuring } from './plugins/list-structuring.test.js';
 import { run as runNumbering } from './plugins/numbering.test.js';
 import { run as runXrefResolution } from './plugins/xref-resolution.test.js';
 import { run as runXrefFormatNumber } from './xref-format-number.test.js';
+import { run as runXrefOwnWords } from './xref-own-words.test.js';
 import { run as runFigureHandler } from './handlers/figure.test.js';
 import { run as runDiagramError } from './handlers/diagram-error.test.js';
 import { run as runMathHandler } from './handlers/math.test.js';
@@ -185,6 +186,7 @@ const suites = [
   ['plugins/numbering',            runNumbering],
   ['plugins/xref-resolution',       runXrefResolution],
   ['xref-format-number',            runXrefFormatNumber],
+  ['xref-own-words',               runXrefOwnWords],
   ['handlers/figure',              runFigureHandler],
   ['handlers/math',                runMathHandler],
   ['handlers/xref',                runXrefHandler],
