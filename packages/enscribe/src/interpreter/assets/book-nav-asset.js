@@ -33,8 +33,9 @@ export function resolveBookPlacement(bookNav = {}) {
 
 /** Compose a book chapter/cover body from the chrome pieces present (#221 / #459). At default
  *  placement (rail left, on-this-page right) this is exactly the pre-#221 sticky-grid layout;
- *  chapter-nav off drops the left column — `--book-noleft` (a 2-col grid) when a right rail
- *  remains, or no grid at all when neither rail is present. When the author moves a nav to a
+ *  chapter-nav off drops the left rail — `--book-noleft` (the contents' column at no width, then the
+ *  text and the on-this-page rail; #951) when a right rail remains, or no grid at all when neither
+ *  rail is present (#952). When the author moves a nav to a
  *  non-default side (#459 part 1), the layout switches to the FLOATING regime: `--book-float`
  *  on the wrapper + a fixed per-side DOCK holding whichever navs chose that side (so same-side
  *  navs stack in one dock, and each nav floats independently). The back-to-top control rides
@@ -73,16 +74,18 @@ export function composeBookBody({ rail = '', content = '', prevNext = '', onThis
   return bookNav.margin ? `<div class="${layout}">${main}</div>` : main;
 }
 
-// chapter-nav OFF while the right "on this page" rail is still present: a two-column
-// grid with NO left rail. The base `.enscribe-layout--toc` desktop rule reserves a
-// 14rem left column; this overrides it (its selector is the more specific, and the
-// conditional-append below injects it after default.css as well). The base rule places each
-// part by its column's name (toc-and-numbering.md, "The columns"); this orders the names.
+// chapter-nav OFF while the right "on this page" rail is still present: NO left rail. The base
+// `.enscribe-layout--toc` desktop rule reserves a 14rem left column; this overrides it (its
+// selector is the more specific, and the conditional-append below injects it after default.css as
+// well). The base rule places each part by its column's name (toc-and-numbering.md, "The
+// columns"); this orders the names. The contents' column stays, at no width, so the grid's gap
+// gives the text a gutter on its left, as a chapter with a rail has: the previous-chapter chevron
+// sits there (CHAPTER_ARROWS_CSS; #951).
 export const BOOK_NAV_NOLEFT_CSS = `@media (min-width: 900px) {
   .enscribe-layout--book.enscribe-layout--book-noleft {
-    grid-template-columns: minmax(0, var(--enscribe-content-width)) 13rem;
-    grid-template-areas: "text this-page";
-    max-width: calc(var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
+    grid-template-columns: 0 minmax(0, var(--enscribe-content-width)) 13rem;
+    grid-template-areas: "contents text this-page";
+    max-width: calc(var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 }`;
 
@@ -166,8 +169,8 @@ export const CHAPTER_ARROWS_CSS = `.enscribe-chapter-arrows {
     --enscribe-book-rrail: 13rem;
   }
   .enscribe-layout--book.enscribe-layout--book-noleft {
-    --enscribe-book-gridw: calc(var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
-    --enscribe-book-lrail: 0px;
+    --enscribe-book-gridw: calc(var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
+    --enscribe-book-lrail: 0px;   /* the contents' column, at no width: the chevron centers in the gap after it */
     --enscribe-book-rrail: 13rem;
   }
   .enscribe-chapter-arrow {

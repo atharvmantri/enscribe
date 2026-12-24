@@ -28,7 +28,7 @@ import { unknownTagEcho } from '@enscribejs/enscribe/interpreter/interpret-plugi
 import { citationForm } from '@enscribejs/enscribe/interpreter/plugins/cite-resolution';
 import { ensureRegistry } from '@enscribejs/enscribe/core/registry';
 import { Refusal } from '@enscribejs/enscribe/core/refusal';
-import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_ASSETS } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_CONFIG, ENSCRIBE_CITATIONS, ENSCRIBE_ASSETS, ENSCRIBE_LOADED_SOURCES } from '@enscribejs/enscribe/core/file-data-keys';
 import { PANDOC_SIDE, PANDOC_FIELDS, PANDOC_ATTR_KINDS, BLOCK_KINDS, PANDOC_API_VERSION, PANDOC_WRITERS, tieLine } from './pandoc-import.js';
 import { runArticleFile } from './render-document.js';
 
@@ -1881,7 +1881,7 @@ const CLASS_WORDS = { book: 'a book', 'book-part': 'a chapter kept as its own fi
  *   output names (`<name>-media/…`), all beside the output
  * @throws {ExportRefusal} for a document the export does not write yet, naming what
  */
-export function exportPandocTree(source, path, { table = 'pandoc', outDir, name, onDropped, onTaken } = {}) {
+export function exportPandocTree(source, path, { table = 'pandoc', outDir, name, onDropped, onTaken, given = null } = {}) {
   // What is written beside the output is named after it: its library, the folder of its pictures.
   const stem = name ?? basename(path).replace(/\.[^.]*$/, '');
   const rows = EXPORT_TABLES[table];
@@ -1899,7 +1899,8 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
     throw new ExportRefusal(`export: ${CLASS_WORDS[type] ?? `a document of type ${type}`} (<meta type=${type}>) is not exported yet.`);
   }
   const folder = dirname(resolve(path));
-  const { tree: rendered, file } = runArticleFile({ value: source, path }, { assetsDir: folder });
+  // `given`: the files a fetch gave the command, by name (a web address too; #944, the command line's readFetching).
+  const { tree: rendered, file } = runArticleFile({ value: source, path, ...(given ? { data: { [ENSCRIBE_LOADED_SOURCES]: given } } : {}) }, { assetsDir: folder });
   const registry = ensureRegistry(file);
   const config = file.data[ENSCRIBE_CONFIG];
   // The render's node at each place in the source (both trees are parsed from it, and a node at any depth

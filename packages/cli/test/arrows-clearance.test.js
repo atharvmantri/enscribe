@@ -5,13 +5,14 @@
 // that the chevron's fixed-position calc omitted the grid's own horizontal padding — so the right
 // chevron sat ON the on-this-page rail at every desktop width. This guard closes the gap for good:
 // across a viewport sweep, BOTH chevrons must rect-intersect NONE of {reading column, left chapter
-// rail, right on-this-page rail, back-to-top} — on a 3-col (both-rails) book page.
+// rail, right on-this-page rail, back-to-top} — on a 3-col (both-rails) book page, and on a page of a
+// book with its chapter list off, which keeps a gutter left of its text for the chevron (#951).
 //
 // Tier 2 (opportunistic, the delivery-browser.mjs pattern): a real headless browser measures
 // getBoundingClientRect. SKIP (loud, with a human-check note) when no driver is importable.
 
 import assert from 'node:assert';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -67,14 +68,16 @@ export async function run_tests() {
   const chromium = findChromium();
   if (!driver) {
     console.log('SKIP: chapter-arrow gutter clearance — no playwright/puppeteer driver importable.');
-    console.log('      Human check: open a 3-col book page (the docs authoring guide) and resize 984→1700px;');
-    console.log('      the ‹/› gutter chevrons must never touch the chapter rail or the on-this-page rail.');
+    console.log('      Human check: open a 3-col book page (the docs authoring guide), and a chapter of a book with');
+    console.log('      chapter-nav=false, and resize 984→1700px; the ‹/› gutter chevrons must never touch the text');
+    console.log('      or a rail.');
     return;
   }
   const dir = mkdtempSync(join(tmpdir(), 'enscribe-arrows-'));
   let browser = null;
   try {
-    // The two rendered surfaces that carry CHAPTER_ARROWS_CSS on a 3-col (both-rails) book page:
+    // The two rendered surfaces that carry CHAPTER_ARROWS_CSS on a 3-col (both-rails) book page, each
+    // also with a book whose chapter list is off (#951, below):
     //  - a static WEBSITE book page (website-mini's `guide` book — the reported defect surface), and
     //  - a STANDALONE separate-pages book (master-book — the prompt's "confirm standalone unaffected").
     // The live-website SPA carries byte-identical CSS (the #420 co-travel guard) over the same grid, so
@@ -82,9 +85,26 @@ export async function run_tests() {
     // engine to measure — so the static surfaces are the meaningful geometry coverage.
     build(join(FIX, 'website-mini/index.emd'), join(dir, 'web'));
     build(join(ROOT, 'packages/enscribe/test/fixtures/master-book/master-book.emd'), join(dir, 'book'));
+    // #951: a book with its chapter list off keeps a gutter left of its text for the chevron
+    // (toc-and-numbering.md, "The columns"), on its own and as a website's page.
+    const noRail = join(dir, 'norail');
+    mkdirSync(noRail);
+    const chapter = (n) => `<chapter | The ${n} chapter>\n\n${`Words of the ${n} chapter. `.repeat(60)}`
+      + `\n\n<# A section #>\n\n${'Words of its section. '.repeat(60)}\n`;
+    const noRailBook = '<meta type=book>\n<title | A book>\n</meta>\n\n<config chapter-nav=false />\n\n'
+      + ['first', 'second', 'third'].map(chapter).join('\n');
+    writeFileSync(join(noRail, 'book.emd'), noRailBook);
+    writeFileSync(join(noRail, 'index.emd'), '<meta type=website>\n<title | No rail>\n</meta>\n\n'
+      + '<config repo="https://github.com/enscribejs/enscribe" />\n\n'
+      + '<nav>\n<item src="home" +homepage | Home>\n<item src="book" | The book>\n</nav>\n');
+    writeFileSync(join(noRail, 'home.emd'), '<meta title="home" />\n\nThe home page.\n');
+    build(join(noRail, 'book.emd'), join(dir, 'norail-book'));
+    build(join(noRail, 'index.emd'), join(dir, 'norail-site'));
     const PAGES = [
       ['static website book page', join(dir, 'web/guide/first-chapter.html')],
       ['standalone book page', join(dir, 'book/counting-elephants.html')],
+      ['standalone book page with chapter-nav=false', join(dir, 'norail-book/the-second-chapter.html')],
+      ['static website book page with chapter-nav=false', join(dir, 'norail-site/a-book/the-second-chapter.html')],
     ];
 
     browser = await openBrowser(driver, /-core$/.test(driver.name) ? chromium : undefined);
@@ -96,6 +116,17 @@ export async function run_tests() {
       if (label.includes('website')) {
         const present = await page.eval(() => !!document.querySelector('.enscribe-shell-actions'));
         assert.ok(present, `${label}: the chrome corner (.enscribe-shell-actions) must render — the fixture carries <config repo>`);
+      }
+      // #951 non-vacuity: a chapter-nav=false page must be the no-rail grid and carry both chevrons, else the
+      // intersect checks below find nothing to check.
+      if (label.includes('chapter-nav=false')) {
+        const shape = await page.eval(() => ({
+          noleft: !!document.querySelector('.enscribe-layout--book-noleft'),
+          prev: !!document.querySelector('.enscribe-chapter-arrow--prev'),
+          next: !!document.querySelector('.enscribe-chapter-arrow--next'),
+        }));
+        assert.deepEqual(shape, { noleft: true, prev: true, next: true },
+          `${label}: the no-rail grid with both chevrons`);
       }
       const failures = [];
       let minClearance = Infinity;
@@ -126,6 +157,9 @@ export async function run_tests() {
         }
         if (rects.prev && rects.leftRail && rects.column) {
           minClearance = Math.min(minClearance, rects.prev.left - rects.leftRail.right, rects.column.left - rects.prev.right);
+        } else if (rects.prev && rects.column) {
+          // No rail on the left: the chevron stands in the text's gutter (#951).
+          minClearance = Math.min(minClearance, rects.column.left - rects.prev.right);
         }
       }
       assert.equal(failures.length, 0,
