@@ -23,6 +23,7 @@ import yaml from 'js-yaml';
 import { dirname, join, extname, basename, resolve, isAbsolute, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeTag, makeOpaqueTag } from '@enscribejs/enscribe/core/tag';
+import { FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { textOfLines } from '@enscribejs/enscribe/core/code-block-text';
 import { cellLineOptions, optionName } from './cell-options.js';
 import { VOCABULARY, idPrefixOf } from '@enscribejs/ehtml';
@@ -2178,7 +2179,7 @@ function lookForPicture(src) {
   _lookedFor.add(file);
   const ways = [...new Set([src, read].flatMap((p) => [p, p.replace(/[?#].*$/, '')]))].filter((p) => p !== '');
   if (ways.some((p) => { try { return statSync(resolve(_paths.source, p)).isFile(); } catch { return false; } })) return;
-  say(`picture ${file}`, `The picture \`${src}\` is not there.`);
+  say(`picture ${file}`, `The picture \`${src}\`: ${FILE_NOT_FOUND}.`);
 }
 
 /**

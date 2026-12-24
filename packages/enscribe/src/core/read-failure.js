@@ -8,16 +8,26 @@
 // folder of the author's. Other readers' reasons (a browser's `HTTP 404 Not Found`, an editor's map)
 // carry no path and pass as they are.
 //
+// A file that is not there has one reason, whoever reads it (#919): `file not found`, for the disk's ENOENT and
+// for a fetch answered "not found" (HTTP 404, the status kept on the error by the fetch that threw it). Each
+// message keeps its own sentence around the reason (principles.md, "A file that is not there is `file not found`,
+// wherever it is said").
+//
 // One function for every reader: the reader of named files (interpreter/lib/named-files.js), the
 // assembler (master-document/assemble.js), and in the command line the website's published sources
 // (static-website.js), the input's read and the JATS package's copies (cli.js), the guarded writes and
-// copies (lib/safe-write.js), and a failure to write the output (bin/enscribe.js).
+// copies (lib/safe-write.js), a failure to write the output (bin/enscribe.js), and the fetches of the browser and
+// the command line (lib/preload-library-sources.js; a live page's main file and its website's pages, browser.js).
+
+/** The reason for a file that is not there, on the disk or on the web (#919). */
+export const FILE_NOT_FOUND = 'file not found';
 
 /**
  * @param {unknown} err - what the read threw
  * @returns {string} the reason, with no error code and no path
  */
 export function readFailureReason(err) {
+  if (err?.code === 'ENOENT' || err?.status === 404) return FILE_NOT_FOUND;
   const message = String(err?.message ?? err);
   // Node's own error: `<code>: <description>, <syscall> <paths>`. The code and the syscall with its paths go, whether
   // or not the error names a path (`EISDIR: illegal operation on a directory, read` names none).

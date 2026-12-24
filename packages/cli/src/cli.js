@@ -26,7 +26,7 @@ import { VFile } from 'vfile';
 import { renderArticleFile, runArticleFile, assembleAndNumber, readAndNumberHtml } from './render-document.js';
 import { createDiagnostics, diagnosticsScript } from './diagnostics.js';
 import { CliError } from './lib/cli-error.js';
-import { readFailureReason } from '@enscribejs/enscribe/core/read-failure';
+import { readFailureReason, FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { writeFileGuarded, copyFileGuarded, copyFolderGuarded, mkdirGuarded } from './lib/safe-write.js';
 import { buildLiveFolder, buildSingleFile, copyShellAssets, singleFileWords, liveFolderWords, notThere } from './build-live.js';
 import { buildStaticWebsite, pageFileNames, EDITOR_FILES } from './static-website.js';
@@ -1310,7 +1310,7 @@ function placeShownFiles(pages, opts, outDir, out, { saysMissing = true } = {}) 
       if (!saysMissing && !existsOn(resolve(sourceDir, name))) continue;
       say(existsOn(resolve(sourceDir, name))
         ? `the page links to ${name}, which is not beside it: the link works where that file sits beside the page`
-        : `the page links to ${name}, which is not there`);
+        : `the page links to ${name}: ${FILE_NOT_FOUND}`);
     }
   }
   if (copied.length && !opts.quiet) {

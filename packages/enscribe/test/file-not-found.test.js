@@ -15,7 +15,7 @@ import { ENSCRIBE_LOADED_SOURCES } from '../src/core/file-data-keys.js';
 
 const TEA = '<meta title="Tea" />\n\nGreen tea steeps for two minutes <cite @Leaf2021>.\n\n<table src=cups.csv caption="Cups" />\n\n'
   + '<bibliography></bibliography>\n\n<data>\n<library src=teas.bib />\n</data>\n';
-const SHELF = '<meta type=book title="Shelf" />\n\n<chapter src=leaves.emd>\n';
+const SHELF = '<meta type=book title="Shelf" />\n\n<chapter src=leaves.emd | Leaves>\n';
 /** A fetch the server answered "not found", as the browser's and the command line's fetches throw it. */
 const answeredNotFound = async () => { throw Object.assign(new Error('HTTP 404 Not Found'), { status: 404 }); };
 

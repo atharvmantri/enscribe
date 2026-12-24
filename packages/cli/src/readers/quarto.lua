@@ -89,7 +89,8 @@ end
 -- A file's text as Pandoc reads its own input (a byte-order mark dropped, a Windows line ending read as a
 -- line ending), or nil and why it cannot be.
 local function read_file(path)
-  local function why(err) return tostring(err):find('No such file', 1, true) and 'no such file'
+  -- A file that is not there is said in Enscribe's one wording, `file not found` (principles.md; #919).
+  local function why(err) return tostring(err):find('No such file', 1, true) and 'file not found'
     or tostring(err):find('Is a directory', 1, true) and 'it is a folder' or 'it cannot be read' end
   local f, err = io.open(path, 'rb')
   if not f then return nil, why(err) end
