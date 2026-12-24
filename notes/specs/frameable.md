@@ -163,8 +163,9 @@ reference to a heading that is not numbered; the browser's tab, from the
 document's title. One function makes them (`plainWords`,
 `interpreter/lib/plain-words.js`), and each of these places asks it. They are
 the words of the content, each run of white space one space (a line break is a
-space, and two paragraphs are two runs of words, a space between them), a note left out, a reference as the words it prints (none, where it is
-asked before references are resolved, as a heading's address is), what a link
+space, and two paragraphs are two runs of words, a space between them), a note left out, a reference as the words it prints (its own words, when the
+author gave it any, else none where it is asked before references are
+resolved, as a heading's address is), what a link
 or emphasis holds, and mathematics as its TeX, as typed (ruled 2026-12-18,
 #569: a published heading address must not change, and the TeX claims nothing;
 an author who wants other words for a screen reader writes `alt=`).

@@ -51,7 +51,8 @@ enscribe_attributes:
         word and the number (`equation 1`). "Equation <xref @eqn:x
         format=number>" reads "Equation 1". A target with no number prints
         its title or its label's tail under either value, and with `number`
-        raises one `xref:no-number` warning. Any other value gets one
+        raises one `xref:no-number` warning, unless the reference has words
+        of its own, which it prints instead. Any other value gets one
         `xref:invalid-format` warning, prints the default text and writes no
         `data-xref-format`, as if no `format` were written; `name`, `full`
         and `label-only` are reserved (see "Reserved values" below).
@@ -225,7 +226,7 @@ As Figure <xref @fig:scatter format=number> shows    →  As Figure 1 shows
 
 The number is the one the target's own label prints. In a book with section numbering on, that is `3.2` for the second figure of chapter 3, `A` for an appendix and `A.1` for its first section. `format=default`, or no `format`, prints the word and the number. The link, the hover preview and `-link` work as for any `<xref>`, and the rendered link carries `data-xref-format="number"`.
 
-A target with no number prints what it prints without `format` (above), and one `xref:no-number` warning names the reference. A value other than `number` or `default` gets one `xref:invalid-format` warning that names the value and the accepted values; the reference prints the default text and carries no `data-xref-format`, as if no `format` were written. Neither is flagged in the document. The source keeps what the author wrote.
+A target with no number prints what it prints without `format` (above), and one `xref:no-number` warning names the reference. A reference with words of its own prints them, so it gets no warning ("Pipe content", below). A value other than `number` or `default` gets one `xref:invalid-format` warning that names the value and the accepted values; the reference prints the default text and carries no `data-xref-format`, as if no `format` were written. Neither is flagged in the document. The source keeps what the author wrote.
 
 **Reserved values.**
 

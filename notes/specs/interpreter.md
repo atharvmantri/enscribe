@@ -1499,7 +1499,7 @@ the entry's number:
 | Known prefix + numbered | `"equation 3"`, `"figure 1"`, etc. |
 | Unknown prefix + numbered | just `"3"` |
 | `format=number` + numbered | just the number, whatever the prefix: `"3"`, `"2.1"`, `"A"` |
-| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` |
+| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` unless the reference has words of its own |
 
 The built-in words are one dictionary, `DEFAULT_PREFIXES` in
 `core/xref-prefixes.js` (id prefix → word); the reference pages publish it
@@ -1518,16 +1518,17 @@ Any other value gets one `xref:invalid-format` warning (the kwarg, the value,
 the accepted values, "the default applies"), the default text and no
 `xrefFormat`; the node keeps the authored kwarg, so `lift` / `lower` write it
 back. `format=number` on an unnumbered target gets one `xref:no-number`
-warning. Neither is flagged in the document (`principles.md`, "Always both
+warning, unless the reference has words of its own. Neither is flagged in the document (`principles.md`, "Always both
 channels"). What each value prints is
 stated in `xref.md`. The `type` kwarg flows through to `data-xref-type` and does
 not change the text. The `+link` / `+preview` boolean
 flags control the rendered output's anchor-vs-span shape and hover-preview
 attachment respectively (both default true). The `+title` flag is reserved.
-A reference's own words (its content: `<xref @id | the first part>`) are the
-marker's `content`, and the page's handler and the plain words (`plain-words.js`)
-read them in place of the generated `text`, their markup kept (`xref.md`, "Pipe
-content"; #502). With words, `format` changes no text, though its value is still
+The marker's `content` is the words the reference prints, decided here and
+nowhere else: the reference's own words (its content: `<xref @id | the first
+part>`), their markup kept, else one text node holding the generated `text`
+(`xref.md`, "Pipe content"; #502). The page's handler and the plain words
+(`plain-words.js`) read that content as any content is read. With words, `format` changes no text, though its value is still
 checked; `xref:no-number` is not said, since no number is printed. An empty
 pipe gives no words. The JATS and Pandoc exports still write the generated
 text (#961).
