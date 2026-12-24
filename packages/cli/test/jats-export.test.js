@@ -1489,6 +1489,15 @@ ${dateXml}
     texOf(jatsOf('<display-math pmatrix>1 & 2</display-math>'))[0] === '\\begin{pmatrix}\n1 & 2\n\\end{pmatrix}');
   check('#543 JATS: equation writes the body alone', texOf(jatsOf('<display-math equation>E = mc^2</display-math>'))[0] === 'E = mc^2');
   check('#543 JATS: a word outside the set writes the body as written', texOf(jatsOf('<display-math bogus>x = y</display-math>'))[0] === 'x = y');
+  // #482 (reply 32): a display sits in a line of text and shows as a block. Alone between blank lines it is a
+  // <disp-formula> of its own, in the sign and in the named tag; inside a paragraph it is a <disp-formula> in the <p>.
+  const bodyOf = (jats) => jats.replace(/\s+/g, ' ').match(/<body>(.*)<\/body>/)?.[1].replace(/<tex-math>.*?<\/tex-math>/g, 'TEX') ?? '';
+  for (const dm of ['<$$ a = b $$>', '<display-math>\na = b\n</display-math>']) {
+    check(`#482 JATS: a display alone is a <disp-formula> of its own (${dm})`,
+      / <p>Alpha\.<\/p> <disp-formula> TEX <\/disp-formula> <p>Bravo\.<\/p> /.test(bodyOf(jatsOf(`Alpha.\n\n${dm}\n\nBravo.`))));
+    check(`#482 JATS: a display in a paragraph is a <disp-formula> in the <p> (${dm})`,
+      /<p>Words before <disp-formula> TEX <\/disp-formula> and after\.<\/p>/.test(bodyOf(jatsOf(`Words before ${dm} and after.`))));
+  }
 }
 
 // ─── #483: a tag that sits in a line of text, alone on a line, exports inside a paragraph ─────
