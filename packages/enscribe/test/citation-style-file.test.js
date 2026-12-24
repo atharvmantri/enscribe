@@ -96,7 +96,7 @@ test('a file that is not there is said once, by its path, and the default applie
 test('a file that is not a CSL style, and a dependent style, are said, and the default applies', () => {
   const notStyle = render(doc('notes.csl'), { given: { 'notes.csl': { content: 'Just some words.' } } });
   assert.equal(said(notStyle, 'cite:style-file').length, 1, JSON.stringify(notStyle.messages.map((m) => m.reason)));
-  assert.match(said(notStyle, 'cite:style-file')[0], /not a CSL style/);
+  assert.match(said(notStyle, 'cite:style-file')[0], /citeproc cannot use it/);
   assert.deepEqual(notStyle.cites, ['(Birch, 2002)', '(Ash, 2001)']);
   const child = render(doc('child.csl'), { given: { 'child.csl': { content: DEPENDENT } } });
   assert.equal(said(child, 'cite:style-file').length, 1);
@@ -116,6 +116,52 @@ test('a web address names a file too: a render that fetches nothing says so, and
 test('the styles citation-js has are listed without the files a page added', () => {
   render(doc('styles/square.csl'), { given: { 'styles/square.csl': { content: SQUARE } } });
   assert.deepEqual(citationStyles(), ['apa', 'vancouver', 'harvard1']);
+});
+
+// ── What the review of the branch found (review 1) ──────────────────────────────────────────────
+
+// A note style may have no list of references; Enscribe always shows a list.
+const NO_LIST = `<?xml version="1.0" encoding="utf-8"?>
+<style ${CSL} class="note" version="1.0">
+  ${INFO('nolist')}
+  <citation><layout><text variable="title"/></layout></citation>
+</style>`;
+// A citation whose layout prints nothing.
+const PRINTS_NOTHING = `<?xml version="1.0" encoding="utf-8"?>
+<style ${CSL} class="in-text" version="1.0">
+  ${INFO('nothing')}
+  <citation><layout></layout></citation>
+  <bibliography><layout><text variable="title"/></layout></bibliography>
+</style>`;
+
+test('a style citeproc cannot use is refused, said once, and the default applies: the render never stops (review 1)', () => {
+  for (const [name, words, why] of [['nolist.csl', NO_LIST, /list of references/], ['nothing.csl', PRINTS_NOTHING, /prints nothing/],
+    ['page.csl', '<html><body><p>A web page.</p></body></html>', /citeproc cannot use it/]]) {
+    const r = render(doc(name), { given: { [name]: { content: words } } });
+    const got = said(r, 'cite:style-file');
+    assert.equal(got.length, 1, `${name}: ${JSON.stringify(r.messages.map((m) => m.reason))}`);
+    assert.match(got[0], why, got[0]);
+    assert.deepEqual(r.cites, ['(Birch, 2002)', '(Ash, 2001)'], name);
+    assert.match(r.list, /Ash, A\. \(2001\)/, `${name}: the list, in the default style`);
+  }
+});
+
+test('a web address a render cannot fetch is said in the library\'s words, from their one home (review 7)', () => {
+  const r = render(doc('https://styles.example.org/square.csl'));
+  assert.match(said(r, 'cite:style-file')[0], /render command/, 'it names the command that fetches it');
+});
+
+// Two style files whose words have one FNV-1a hash: each comment number was found by a search for such a pair.
+const COMMENTED = (n, title, citation, list) => `<?xml version="1.0" encoding="utf-8"?>\n<!-- ${n} -->\n<style ${CSL} class="in-text" version="1.0">${INFO(title)}<citation>${citation}</citation><bibliography>${list}</bibliography></style>`;
+const MEET_A = COMMENTED(115657, 'square', '<layout prefix="[" suffix="]" delimiter=","><text variable="citation-number"/></layout>', '<layout><text variable="title"/></layout>');
+const MEET_B = COMMENTED(85239, 'braces', '<layout prefix="{" suffix="}"><names variable="author"><name form="short"/></names></layout>', '<layout><names variable="author"><name/></names></layout>');
+
+test('two files whose hashes meet never share a name in the register (review 5)', () => {
+  const a = render(doc('a.csl'), { given: { 'a.csl': { content: MEET_A } } });
+  const b = render(doc('b.csl'), { given: { 'b.csl': { content: MEET_B } } });
+  assert.deepEqual(a.cites, ['[1]', '[2]']);
+  assert.deepEqual(b.cites, ['{Birch}', '{Ash}'], 'the second file\'s style, not the first\'s');
+  assert.notEqual(a.file.data[ENSCRIBE_CITATIONS].style, b.file.data[ENSCRIBE_CITATIONS].style);
 });
 
 export function run() {
