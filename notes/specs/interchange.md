@@ -2738,8 +2738,9 @@ entry of Pandoc's log (below).
 - **A mark ends its paragraph** (ruled 2026-12-13). A mark whose row makes a block stands for
   a place among the blocks (`\appendix`'s, the list's), as LaTeX starts what the command
   begins as a block wherever it stands, with a blank line before it or not. (A mark whose
-  row makes what stands in a line of text, a package's command that prints words, stays
-  in its sentence: "A package's commands that print words".) So such a mark ends
+  row makes words, or an element that sits in a line of text (`source_position: inline`,
+  `shape-tokens.md`), as a package's command that prints words does, stays in its
+  sentence: "A package's commands that print words".) So such a mark ends
   the paragraph it stands in: the words before it are a paragraph, the mark stands there
   as a block of its own, and words after it are another paragraph. One rule for every
   such mark: a list written on the line after a paragraph keeps its place, and no line is said
@@ -2786,7 +2787,7 @@ entry of Pandoc's log (below).
 
   | Command | What the style prints | What it is on the page |
   |---|---|---|
-  | `\code`, `\env`, `\command` | the words in typewriter | `<code>`, the words as Pandoc read them |
+  | `\code`, `\env`, `\command` | the words in typewriter | `<inline-code>` (HTML's `<code>`), the words as Pandoc read them |
   | `\kbd`, `\key` | typewriter (`\key` in capitals) | `<kbd>` |
   | `\samp`, `\option` | typewriter, in quotation marks | `<samp>` |
   | `\var` | slanted | `<var>` |
@@ -2797,7 +2798,7 @@ entry of Pandoc's log (below).
   | `\BIOpkg` | bold, a link to Bioconductor's page of the package | that link, holding the name in `<b>` |
   | `\ctv` | italic, a link to `https://CRAN.R-project.org/view=` and the name | that link, holding the name in `<i>` |
   | `\email` | typewriter, a `mailto:` link | that link, holding the words |
-  | `\file` | sans-serif, in quotation marks | `<code>` |
+  | `\file` | sans-serif, in quotation marks | `<inline-code>` |
   | `\acronym` | the words | the words |
   | `\R` | "R" | "R" |
 
@@ -2946,7 +2947,10 @@ The generator refuses to write the module, naming the file and the row, when:
    follows a setting has an option with no `for`, a value two options are for, no
    `message`, or an `unmatched` that is not one of its options; or a row's `choice`
    names an undeclared key, or `choice` and `disposition: choice` do not go together;
-8. a `none` row has a `to`, another row has none; `to: text` is `maps` or `choice`; a
+8. a `none` row has a `to`, another row has none; `to: text` is `choice`, or `maps` on a
+   row other than one read from the reserved mark its own `macro` line sets (a mark's span
+   is the macro file's, not the author's, so where its row keeps its words they are all the
+   command printed: `\R`, `\email`; #908); a
    `degrades` or `none` row has no `message`; a row's or a choice's `message` names an
    issue (`#521` after a space, a bracket or the start; an author reading the run does
    not know one; a `#` after anything else, `{#1}` or `&#38;`, names none); `report`
