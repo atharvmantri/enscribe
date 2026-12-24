@@ -36,7 +36,7 @@ import { basename, dirname, extname, join, relative, resolve, sep } from 'node:p
 import { existsSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { SaxesParser } from 'saxes';
-import { convertPandoc, sayingOf, tableFor } from '../src/pandoc-import.js';
+import { convertPandoc, sayingOf, tableFor, projectOfRead } from '../src/pandoc-import.js';
 import { INTERCHANGE } from '@enscribejs/ehtml/interchange';
 import { importJats } from '../src/jats-import/index.js';
 import { VFile } from 'vfile';
@@ -96,12 +96,17 @@ export function markersGone(text, html) {
   const seen = [page.replace(/<[^>]*>/g, ' '), ...[...page.matchAll(/<a\b[^>]*\btitle="([^"]*)"/g)].map((m) => m[1])].join('\n');
   return [...new Set(text.match(MARKER) ?? [])].filter((m) => !holdsWord(seen, m));
 }
-/** A real paper's whole text: its file, and each file it pastes in (an included file and a child document, as its stored tree names them; an `\input` file, as the command reads it). */
+/**
+ * A real paper's whole text: its file, each file it pastes in (an included file and a child document, as its stored tree
+ * names them; an `\input` file, as the command reads it), and each file of its Quarto project (its `_quarto.yml` and
+ * each folder's `_metadata.yml`), as the command finds them (interchange.md, "A project's metadata"; #943).
+ */
 export function paperText(source) {
   const stored = JSON.parse(readFileSync(`${source}${TREE_SUFFIX}`, 'utf8'));
   const pasted = Object.keys(stored['included-sha256'] ?? {}).map((path) => readFileSync(resolve(dirname(source), path), 'utf8'));
   const readIn = tableFor(source) === 'latex' ? readInFiles(source).map((f) => f.text) : [];
-  return [readFileSync(source, 'utf8'), ...pasted, ...readIn].join('\n');
+  const project = (projectOfRead(source, stored.from)?.files ?? []).map((file) => readFileSync(file, 'utf8'));
+  return [readFileSync(source, 'utf8'), ...pasted, ...readIn, ...project].join('\n');
 }
 
 // The engine's marks for what it could not do, by its own names (lift-lower-round-trip.md, "The acceptance set"):
@@ -357,14 +362,14 @@ export function run_tests() {
     }
   }
   // What the review of real-papers-guard found ("The real papers"): a marker matches as a whole word, in the page's text or
-  // a link's title, not in a picture's alt text or a script; a paper's markers include those of each file it pastes in;
-  // only the seven papers may have registry entries.
+  // a link's title, not in a picture's alt text or a script; a paper's markers include those of each file it pastes in,
+  // and of each file of its Quarto project merged into it (#943); only the seven papers may have registry entries.
   {
     const gone = markersGone('CAPQ1 TITLQ1 ALTQ1 SCRQ1 KEPTQ1', '<p>TCAPQ1 KEPTQ1</p><a title="TITLQ1">x</a><img alt="ALTQ1"><script>SCRQ1</script>');
     assert.deepEqual(gone, ['CAPQ1', 'ALTQ1', 'SCRQ1'], `import read-back: a marker is read as a whole word, in the text or a link's title only: ${JSON.stringify(gone)}`);
-    for (const [doc, marker] of [['quarto/report.qmd', 'INCQ2'], ['rmarkdown/report.Rmd', 'CHILDR3'], ['latex/report.tex', 'INPR2']]) {
+    for (const [doc, marker] of [['quarto/report.qmd', 'INCQ2'], ['rmarkdown/report.Rmd', 'CHILDR3'], ['latex/report.tex', 'INPR2'], ['quarto-project/paper.qmd', 'TIPQ1']]) {
       const path = join(REPO_ROOT, 'packages/cli/test/fixtures/import-readback/real-papers', doc);
-      assert.ok(paperText(path).includes(marker), `import read-back: ${doc}'s markers include ${marker}, of a file it pastes in`);
+      assert.ok(paperText(path).includes(marker), `import read-back: ${doc}'s markers include ${marker}, of a file it pastes in or of its project`);
     }
     assert.equal(registryProblems({ faults: { [ACCEPTANCE[0]]: { marks: { '??xref: x??': '#1' } } }, said: {} }).length, 1, 'import read-back: an acceptance paper cannot have a registry entry');
   }
