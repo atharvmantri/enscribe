@@ -349,6 +349,9 @@ and the date. The commit log is the record of every change.
 - On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
   wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
   sections took the wide column.
+- Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
+  of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
+  LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
 
 ## 0.5.1 — 2026-12-15
 
