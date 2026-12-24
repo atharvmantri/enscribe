@@ -177,6 +177,8 @@ and the date. The commit log is the record of every change.
   an empty place on the page and in exports. A tag that runs over three or more lines inside a sentence no longer
   stops the whole document. `lift`, `lower` and the imports keep code and mathematics whole, and what no form can
   hold is marked, with a message that names the place.
+- Code in a sentence that is too long for a line of its own breaks at the edge of the column. Before, on a phone,
+  a long path or address ran past the edge, and the page slid sideways.
 - A value after `=` can begin with `-`, `+` or `@` without quotes, as in `href=-notes.pdf`. Before, the link or the
   picture was lost and nothing was said.
 - A heading written `<# … #>` can hold mathematics, code or another tag in its title. Before, it showed a tag error.
