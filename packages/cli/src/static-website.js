@@ -30,7 +30,7 @@
 import { CliError } from './lib/cli-error.js';
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, statSync, lstatSync, readdirSync } from 'node:fs';
-import { join, dirname, extname, basename } from 'node:path';
+import { join, dirname, extname, basename, posix } from 'node:path';
 import { VFile } from 'vfile';
 import {
   publishBookPageBodies,
@@ -68,6 +68,7 @@ import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-d
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
 import { buildDocumentPipeline, renderArticleFile, renderArticleTreeFile, assembleAndNumber } from './render-document.js';
 import { diagnosticsScript } from './diagnostics.js';
+import { isMadeSvg } from './pdf-pictures.js';
 
 /**
  * Walk the nav tree and map each page slug → its OUTPUT nav-path: the slugified titles of the groups
@@ -227,6 +228,7 @@ export function pageDirAssets(pageDir, masterDir, destPrefix) {
     const full = join(pageDir, name);
     if (!statSync(full).isFile()) continue;
     if (extname(name) === '.emd') continue; // sources are rendered, not copied
+    if (isMadeSvg(full)) continue; // the SVG a build made of the PDF beside it: each build makes it again (#907)
     out.push({ from: full, to: `${destPrefix}${name}` });
   }
   return out;
@@ -252,15 +254,17 @@ const decodeAttr = (v) => v
  * The files a rendered page shows and links to (#408, #626; delivery-modes.md §"What travels with a
  * document"): its relative `src`s (`shown`) and relative `href`s (`linked`), each once, in page order,
  * entity-decoded, a `#…` or `?…` tail dropped; of a whole page, its body only. `<pre>`, `<code>` and `<script>` regions are left out (a
- * docs page demonstrates `src=` in escaped examples; the diagnostics recap carries JSON).
+ * docs page demonstrates `src=` in escaped examples; the diagnostics recap carries JSON). `pdfs`: each shown name that is the SVG
+ * of a picture in PDF, by the PDF's name the figure writes beside it (`data-enscribe-pdf`; #907, "A picture in PDF").
  * @param {string} html
- * @returns {{ shown: string[], linked: string[] }}
+ * @returns {{ shown: string[], linked: string[], pdfs: Map<string, string> }}
  */
 export function pageFileNames(html) {
   // A whole page's head (its stylesheet and icon links) is the page's, not the document's: read its body.
   const page = String(html);
   const body = page.search(/<body\b/i);
   const found = { src: [], href: [] };
+  const pdfs = new Map();
   let code = 0;
   for (const [tag, , close, element] of (body >= 0 ? page.slice(body) : page).matchAll(TAGS)) {
     if (element === 'pre' || element === 'code') code += close ? -1 : 1;
@@ -270,9 +274,11 @@ export function pageFileNames(html) {
       if (NOT_A_FILE.test(value)) continue;
       const name = value.replace(/[?#].*$/, '');
       if (name && !found[attr].includes(name)) found[attr].push(name);
+      const pdf = attr === 'src' ? / data-enscribe-pdf="([^"]+)"/.exec(tag)?.[1] : undefined;
+      if (name && pdf) pdfs.set(name, decodeAttr(pdf).replace(/[?#].*$/, ''));
     }
   }
-  return { shown: found.src, linked: found.href };
+  return { shown: found.src, linked: found.href, pdfs };
 }
 
 const PICTURE = /\.(?:png|jpe?g|gif|svg|webp|avif)$/i;
@@ -286,9 +292,11 @@ const PICTURE = /\.(?:png|jpe?g|gif|svg|webp|avif)$/i;
  */
 function markOf(html, baseDir) {
   const seen = createHash('sha256').update(html);
-  const { shown, linked } = pageFileNames(html);
+  const { shown, linked, pdfs } = pageFileNames(html);
   for (const name of [...shown, ...linked.filter((n) => PICTURE.test(n))]) {   // a drawing in the page shows a picture by `href`
-    const file = [name, name.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('%', ''), 'hex').toString())].map((n) => join(baseDir, n)).find((f) => existsSync(f));
+    // A picture in PDF is shown from the SVG made of it: the PDF's bytes are its picture's (#907).
+    const named = pdfs.get(name) ?? name;
+    const file = [named, named.replace(/(?:%[0-9a-f]{2})+/gi, (bytes) => Buffer.from(bytes.replaceAll('%', ''), 'hex').toString())].map((n) => join(baseDir, n)).find((f) => existsSync(f));
     if (file) seen.update(name).update(readFileSync(file));
   }
   return seen.digest('base64url').slice(0, 16);
@@ -296,10 +304,22 @@ function markOf(html, baseDir) {
 
 function auditReferencedAssets(html, baseDir, destPrefix, shipped, warnings, label) {
   const out = [];
-  for (const src of pageFileNames(html).shown) {
+  const { shown, pdfs } = pageFileNames(html);
+  for (const src of shown) {
     const to = `${destPrefix}${src}`;
     if (shipped.has(to)) continue;
     shipped.add(to);
+    // A picture in PDF (#907, "A picture in PDF"): its SVG is made where the page is placed, of the PDF, and within the
+    // site, as any file the page shows is placed.
+    const pdf = pdfs.get(src);
+    if (pdf !== undefined) {
+      let there = false;
+      try { there = statSync(join(baseDir, pdf)).isFile(); } catch { /* missing */ }
+      if (posix.normalize(to).startsWith('../')) warnings.push(`page "${label}": "${pdf}" is outside the site's folder — its picture is not made`);
+      else if (there) out.push({ from: join(baseDir, pdf), to, pdf });
+      else warnings.push(`page "${label}": referenced asset "${pdf}" not found under ${baseDir} — the emitted page will 404 its picture`);
+      continue;
+    }
     const from = join(baseDir, src);
     let ok = false;
     try { ok = statSync(from).isFile(); } catch { /* missing */ }

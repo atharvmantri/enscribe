@@ -52,7 +52,7 @@ import { readConfigBool } from '../lib/config-helpers.js';   // #439: read the `
 // Book-part-type → region routing (front/back enumerated, body the default) and
 // the back-matter tag set are single sources of truth in lib/. numbering.js
 // derives its chapter-counter gate from the same book-regions sets (F4).
-import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES, isBodyBookPart } from '../lib/book-regions.js';
+import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES, COVER_OFF_LEAD_REGIONS } from '../lib/book-regions.js';
 import { BACK_MATTER_TAGS, takeOutConfiguration } from '../lib/back-matter.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { markMadeFrom } from '../../core/emd-from.js';
@@ -485,16 +485,18 @@ export function enscribeBookStructuring() {
     // numbering pass), the numbering walker enters this book-part, increments the chapter counter, and
     // stamps the moved nodes with chapter scope — so a figure there renders "Figure 1.1", and it renders
     // on the first chapter's page (which always exists) across static, website, and live paths at once.
+    // #946: a book with a preface or an appendix but no chapter yet has no chapter 1, so the first part of
+    // its front, else of its back, leads with the content. The order is COVER_OFF_LEAD_REGIONS, which the
+    // Pandoc export reads too. A book with no part at all keeps it in book-front, where its cover shows it (#931).
     if (frontLoose.length > 0) {
-      const firstChapter = bodyContent.find((n) => isBookPartTag(n) && isBodyBookPart(bookPartType(n)));
-      if (firstChapter) {
-        const c = Array.isArray(firstChapter.content) ? firstChapter.content : [];
+      const byRegion = { front: frontContent, body: bodyContent, back: backContent };
+      const firstPart = COVER_OFF_LEAD_REGIONS.map((r) => byRegion[r].find(isBookPartTag)).find(Boolean);
+      if (firstPart) {
+        const c = Array.isArray(firstPart.content) ? firstPart.content : [];
         const metaIdx = c.findIndex((x) => isEnscribeTag(x, 'meta'));
-        const at = metaIdx >= 0 ? metaIdx + 1 : 0;   // after the chapter's <meta> (its title lives there)
-        firstChapter.content = [...c.slice(0, at), ...frontLoose, ...c.slice(at)];
+        const at = metaIdx >= 0 ? metaIdx + 1 : 0;   // after the part's <meta> (its title lives there)
+        firstPart.content = [...c.slice(0, at), ...frontLoose, ...c.slice(at)];
       } else {
-        // Degenerate: a cover-off book with no body book-part (only front/back parts) — keep the
-        // content in book-front rather than dropping it (there is no chapter to host it).
         frontContent.push(...frontLoose);
       }
     }

@@ -181,7 +181,7 @@ export { escapeHtml };
 /** The book cover's `<main>` body: the book-title hero + the "select a chapter" lede.
  *  Rendered verbatim by P1's static cover (`pages/index.html`) and the live cover view, so
  *  the published cover and the previewed cover are the same artifact. Each consumer wraps
- *  this in its own `<main class="enscribe-body">` + rail + layout. A book with no chapters yet
+ *  this in its own `<main class="enscribe-body">` + rail + layout. A book with no part yet
  *  says so in place of the lede (#931). */
 export function coverBodyHtml(bookTitle, contentsHtml = '', frontHtml = '', { chapters = true } = {}) {
   // #404/#406: `frontHtml` is the rendered pre-first-part front-region content — it renders on the
@@ -192,8 +192,8 @@ export function coverBodyHtml(bookTitle, contentsHtml = '', frontHtml = '', { ch
 }
 
 /**
- * A book with no chapters yet is built as its cover alone, on every surface (principles.md, "Structure never fails
- * the build"; #931). The cover is shown even when the book's `cover` setting is off, since there is no first chapter
+ * A book with no part of any kind yet is built as its cover alone, on every surface (principles.md, "Structure never fails
+ * the build"; #931). The cover is shown even when the book's `cover` setting is off, since there is no page
  * to open on, and the run says so once, at the book's `<meta>`. The separate pages (publish-pages.js, prepareBook) and
  * the live book (live-book.js, buildLiveBook) each call this with their own navigation settings, a fresh object.
  *

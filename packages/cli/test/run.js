@@ -20,6 +20,7 @@ import { run_tests as runLatexInMarkdownTests } from './latex-in-markdown.test.j
 import { run_tests as runQuartoReaderTests } from './quarto-reader.test.js';
 import { run_tests as runQuartoBlocksTests } from './quarto-blocks.test.js';
 import { run_tests as runQuartoProjectTests } from './quarto-project.test.js';
+import { run_tests as runPdfPicturesTests } from './pdf-pictures.test.js';
 import { run_tests as runCellOptionsTests } from './cell-options.test.js';
 import { run_tests as runNumberingImportTests } from './numbering-import.test.js';
 import { run_tests as runMarkdownCaptionsTests } from './markdown-captions.test.js';
@@ -71,6 +72,7 @@ import { run_tests as runEmptyBookTests } from './empty-book.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runContentsBesideNotesTests } from './contents-beside-notes.test.js';
+import { run_tests as runContentsColumnsTests } from './contents-columns.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
@@ -108,6 +110,7 @@ try {
   runLatexInMarkdownTests(); // #741: LaTeX written in a Quarto, R Markdown or Markdown file
   runQuartoBlocksTests(); // #820, #825, #826: Quarto's labelled blocks, callouts, passages for one output; a figure's body
   runQuartoProjectTests(); // #906: a Quarto document takes its project's metadata, as Quarto merges it
+  await runPdfPicturesTests(); // #907: a picture in PDF is shown from the SVG a build makes of it (Tier 2: the mark)
   runCellOptionsTests(); // #740: a cell labelled by its own options
   runNumberingImportTests(); // #836: no import loses a number its source showed
   runMarkdownCaptionsTests(); // #828: Markdown written in an attribute, read as Quarto reads it
@@ -146,6 +149,7 @@ try {
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
   await runNotesInSightTests(); // #773: every note a page marks is on it, and in sight once (Tier 2)
   await runContentsBesideNotesTests(); // #705: contents beside the text and notes in the margin, each in its own column (Tier 2)
+  await runContentsColumnsTests(); // every contents sidebar's parts take their columns by name, not by their place in the page (Tier 2)
   await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
   await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)

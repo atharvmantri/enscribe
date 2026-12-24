@@ -317,7 +317,7 @@ function renderIndexBody(parts, opts) {
   const sectionHref = (p, s) => `${p.slug}#${s.id}`;
   // #459 part 2 — the combined nav also fronts the cover (no active chapter → nothing expanded);
   // otherwise the depth>=2 chapter rail, as before.
-  // A book with no chapters yet draws no empty list of them (#931).
+  // A book with no part yet draws no empty list of them (#931).
   const coverNav = parts.length === 0 ? null : bookNav.combined
     ? buildCombinedNav(parts, (p) => p.slug, null, home, { sectionHref, bookNav })
     : (bookNav.chapterNav ? buildChapterRail(parts, (p) => p.slug, null, home, bookNav.chapterNavDepth >= 2 ? { navDepth: bookNav.chapterNavDepth, sectionHref } : {}) : null);
@@ -367,7 +367,7 @@ export function prepareBook(numbered, file, addresses) {
   bookNav.margin = isMarginBook(numbered, file);   // #467 — drives composeBookBody's --margin class + the extraCss MARGIN_CSS
   const bookTitle = bookTitleOf(bookEl);
   const parts = collectBookParts(bookEl);
-  // A book with no chapters yet is its cover alone (#931). (Every caller checks first that the document is a book, so
+  // A book with no part yet is its cover alone (#931). (Every caller checks first that the document is a book, so
   // the throw above stays a fault.)
   coverWhenNoChapters(parts, bookNav, file, bookEl);
 

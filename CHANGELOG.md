@@ -90,6 +90,9 @@ and the date. The commit log is the record of every change.
   the packages ask for a newer one, and a page whose music is drawn at build time stops with an error.
 - A `<library>` whose text is a DOI or a Wikidata id is no longer read from the web: the run says it could not be
   read. Before, the entry was fetched while the page was made.
+- `--pandoc-time`, on `enscribe import` and `enscribe export`, takes a whole number of seconds from 1 to 86400, one
+  day, and its message says so. Before, it took any whole number above zero: one of 16 digits or more could be read as
+  another number, and one of 21 digits or more could stop the run with the line for a fault inside Enscribe.
 
 ### New
 
@@ -165,12 +168,22 @@ and the date. The commit log is the record of every change.
   web address. Every style is written in English. The LaTeX export writes a numbered style file as biblatex's
   `vancouver` style, which numbers the works as the page does, and any other style file as `authoryear`, with a
   warning. Before, the setting took only the three styles citation-js has, `apa`, `vancouver` and `harvard1`.
+  web address. Every style is written in English. Before, the setting took only the three styles citation-js has,
+  `apa`, `vancouver` and `harvard1`.
+- A figure whose picture is a PDF (`<fig src=contour.pdf>`) shows that picture on the page: a build makes an SVG of the
+  PDF's first page beside the page, `contour.pdf.svg`, with Poppler's `pdftocairo`, and a one-file page carries it.
+  Before, the page named the PDF, which a browser does not show as a picture, and nothing said why. The document and its
+  exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
 
-- A book with no chapters yet, built as separate pages, is built as its cover, `index.html`, and the build warns once
-  that the book has no chapters. Before, the build stopped and made nothing. A website's page that is such a book is
-  built too; before, its address showed the page that says it failed.
+- A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
+  cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
+  is such a book is built too; before, its address showed the page that says it failed.
+- In a book with its cover off and a preface or an appendix but no chapter yet, the words written before that part
+  stand at its head, under its title: on the page the book opens on, on one page, and in an export to LaTeX or Quarto.
+  Before, they showed on none of its separate pages, nor in the live book; on one page they stood after the part, and
+  the export put them before it.
 - A caption of one paragraph stands on its label's line: "Figure 3. Compilation flow". Before, it stood under the
   label. "Minipage 1." and "Box 1." are bold, as "Figure 1." is.
 - In a note's list, each note's number, words and arrow back sit in one run, as in a printed footnote. A numbered list
@@ -316,6 +329,8 @@ and the date. The commit log is the record of every change.
   `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
   and every citation showed the missing-work mark. The import names the project's files it does not read, such as a
+  profile's `_quarto-<name>.yml`. A passage shown or hidden for a value of the metadata (`when-meta="draft"`) follows
+  the project's value too, unless the document gives its own.
   profile's `_quarto-<name>.yml`.
 - A note, an id or a link in a table's cell inside a minipage leads where it should: the box renames it with its
   other ids. Before, a note's mark in such a cell led nowhere, and a link to a row's anchor there found nothing.
@@ -329,6 +344,9 @@ and the date. The commit log is the record of every change.
   address, as `enscribe render` does, and each command now says once for each address that it fetched it. With no
   network, the file is said as one that could not be read, and the page is still written. Before, those three wrote
   the page without the file, and said it "needs an async render".
+- On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
+  wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
+  sections took the wide column.
 
 ## 0.5.1 — 2026-12-15
 
