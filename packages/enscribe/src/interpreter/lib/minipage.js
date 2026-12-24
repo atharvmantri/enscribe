@@ -9,6 +9,7 @@
 // circular import).
 
 import { isEnscribeTag } from './ast-helpers.js';
+import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { placeOfHref } from './places.js';
 
 // Nesting bound for a minipage-in-a-minipage chain. recursive-content's
@@ -157,6 +158,9 @@ export function qualifyScopeIds(bodyMdast, slug) {
     for (const arr of [n.children, Array.isArray(n.content) ? n.content : null, n.minipageResolved]) {
       if (Array.isArray(arr)) for (const c of arr) visit(c, fn);
     }
+    // What a node carries beside its body, a table's cells too, as the other walkers reach it (cell-descent.js): a
+    // note, an id or a link in a cell is renamed like one in the box's words (minipage.md, "DOM id namespace").
+    descendCarried(n, (arr) => { for (const c of arr) visit(c, fn); });
   };
 
   // Pass 1 — collect every id DEFINED in the box (and its nested boxes).
