@@ -1326,10 +1326,11 @@ chapter-arrow {
  * scroll-spy (left) and the on-this-page script (right); JS off → no highlight.
  */
 
-/* Number + title in a rail link: a fixed number gutter so titles align ("1" / "2.1"
- * / "A" all start the title at the same x). These <toc-num> elements are emitted by
- * the BOOK path only (lib/toc.js bookLink); the article ToC keeps its glued link text,
- * so an article ToC — numbered or not — is byte-identical to pre-Slice-C. A space stands
+/* Number + title in a list link: a fixed number gutter so titles align ("1" / "2.1"
+ * / "A" all start the title at the same x). These <toc-num> elements are written by
+ * lib/toc.js bookLink, for a book's lists and an article's <config toc> list, and by
+ * chapterLink for the foot links; the older --toc list of an article keeps its glued
+ * link text (#965). A space stands
  * after the number whatever its width (toc-and-numbering.md, "Scope and links"; #509): the
  * padding is inside the gutter, so a short number's title keeps its place, and a number
  * that fills the gutter widens it by the padding. */
@@ -1345,7 +1346,7 @@ toc-num {
  * before it is the same space, and the list keeps its width (#509). */
 .enscribe-chapter-rail .enscribe-rail-item toc-num::after {
   content: "·";
-  margin-left: var(--enscribe-space-1);
+  margin-inline-start: var(--enscribe-space-1);
   color: var(--enscribe-border-strong);
 }
 

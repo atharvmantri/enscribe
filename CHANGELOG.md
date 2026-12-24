@@ -177,8 +177,8 @@ and the date. The commit log is the record of every change.
 
 ### Changed
 
-- In a book's lists of contents, a space stands between a number and its title, whatever the number's width:
-  "1.1 Aerial Transects". Before, a number such as 1.1 touched its title in the list of a chapter's sections.
+- In lists of contents (a book's lists, and an article's `<config toc>` list), a space stands between a number and its
+  title, whatever the number's width: "1.1 Aerial Transects". Before, a number such as 1.1 touched its title.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.
