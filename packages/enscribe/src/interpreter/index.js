@@ -139,11 +139,8 @@ import { enscribeArticleStructuring } from './plugins/article-structuring.js';
 import { enscribeBookStructuring } from './plugins/book-structuring.js';
 import { enscribeWebsiteStructuring } from './plugins/website-structuring.js';
 import { enscribeSectionNesting } from './plugins/section-nesting.js';
-import { enscribeHeadingLevelsAndLists } from './plugins/heading-levels.js';
+import { enscribeHeadingLevels } from './plugins/heading-levels.js';
 import { enscribeSrcRebase } from './plugins/src-rebase.js';
-// #137: lower the `<list>` construct (+ `<-`/`<*` markers, `-`/`*` idiom) to a
-// markdown list node, reusing the existing list render + JATS mapping.
-import { enscribeListStructuring } from './plugins/list-structuring.js';
 // #21: opt-in Enscribe inline markup in data-format table cells. Runs in the
 // mdast phase so cell <xref>/<cite> become tree-resident before resolution.
 import { enscribeTableCellParse } from './plugins/table-cell-parse.js';
@@ -256,13 +253,13 @@ import { SCROLL_SPY_JS } from './assets/scroll-spy-asset.js';
 import { BOOK_NAV_NOLEFT_CSS, BOOK_NAV_DEPTH_CSS, BOOK_FLOAT_CSS, COMBINED_NAV_CSS, COMBINED_NAV_JS, resolveBookPlacement } from './assets/book-nav-asset.js';
 
 export { detectStrictMode, buildStrictOffProcessor, resolveAssemblyStrict } from './lib/strict-mode.js';   // #460: registers-off assembly
-export { INLINE_TAGNAMES, FLOW_TAGNAMES, languageParser } from './lib/content-model.js';
+export { INLINE_TAGNAMES, FLOW_TAGNAMES, showsParagraphBare, languageParser } from './lib/content-model.js';
 export { sourceConstructs } from './lib/source-constructs.js';   // the source's parts, for its colours (#815)
 export { readLinkTarget, contentAttributesOf, languageOf } from './plugins/normalize-to-canonical.js';   // the gate's own step: a link's first word is where it leads; the writer asks it too; a code's language, which the exporter asks (#17)
 export { leadingChildOf } from './plugins/normalize-to-canonical.js';   // the child a body may open with (an exhibit's <caption>); the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
-export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, csvField, parseTsv, isMarkdownTableFormat, formatScopedNumber };
+export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, csvField, parseTsv, isMarkdownTableFormat, formatScopedNumber };
 
 // ─── KaTeX CSS ────────────────────────────────────────────────────────────────
 
@@ -776,16 +773,11 @@ export function enscribeRendering(options = {}) {
   this.use(enscribeBookStructuring);
   this.use(enscribeArticleStructuring);
   this.use(enscribeSectionNesting);
-  // #397 + #137, ONE walk (wave-1 merge): stamp computedHeadingLevel on outline
-  // title nodes (a structural fact — 1 + enclosing outline containers; the render
-  // stage materializes the native heading wrap from the stamp) AND lower `<list>`
-  // to a markdown list node, in a single traversal. Runs after the structurers so
-  // nesting is physical and a `<list>` is lowered wherever it landed; before the
-  // semantic plugins, which see plain lists. The heading-tags gate (default on)
-  // applies to stamping only — lists lower regardless. Per-node order matters
-  // once: titles resident in a list body are stamp-descended BEFORE the list is
-  // lowered (see enscribeHeadingLevelsAndLists' header).
-  this.use(enscribeHeadingLevelsAndLists);
+  // #397: stamp computedHeadingLevel on outline title nodes (a structural fact — 1 + enclosing outline
+  // containers; the render stage materializes the native heading wrap from the stamp). Runs after the structurers
+  // so nesting is physical. It lowers no list: from the gate on, a list is the `<list>` tag holding `<li>` tags
+  // (lists.md, "One shape"; #484).
+  this.use(enscribeHeadingLevels);
 
 
   // 4.9 (#115): minipage no-external guard. A NO-OP on every normal document;
@@ -834,8 +826,8 @@ export function enscribeRendering(options = {}) {
 
   // 5.6 (#571, #590): the content-model check. A tag holding a kind its declaration does not allow
   //     is flagged once in the page and once on the stream (shape-tokens.md, "What a tag may hold
-  //     is checked"). After the cell parse above (a data table's cells hold nodes) and so after the
-  //     list lowering of 4.5 (a `<list>` is the Markdown list a `- item` list is); before numbering.
+  //     is checked"). After the cell parse above (a data table's cells hold nodes), and after the gate, where
+  //     a list in any spelling became the `<list>` tag holding `<li>` tags (#484); before numbering.
   //     Render path only: liftToCanonicalMdast does not run it.
   this.use(enscribeContentModel);
 
@@ -1592,10 +1584,6 @@ export function canonicalizeTree(tree, file) {
     // render pipeline's gate reads them with its inner processor, which also turns indented code
     // off: the two differ only on an indented line in such a table's rows, which no importer writes.
     .use(enscribeNormalizeToCanonical, { processor: registersOnParser(), contentAttributesOf })
-    // Lower `<list>` (and its open markers) to a mdast list so the serializer sees
-    // the canonical list shape — and so lift is idempotent (re-parsing the emitted
-    // `<list>` / `<li>` lowers to the same list).
-    .use(enscribeListStructuring)
     .runSync(tree, file);
   return tree;
 }

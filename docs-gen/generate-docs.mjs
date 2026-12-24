@@ -91,7 +91,7 @@ const MARKDOWN_FORM_OF = markdownFormOf(liftToCanonicalMdast);
 
 // A one-line family intro for each surface's chapter opener.
 const FAMILY_INTRO = {
-  'primary-prose':            'The running-text unit — the paragraph.',
+  'primary-prose':            'The running text: the paragraph and the list.',
   'emphasis-and-marking':     'Marks the author places on their own words — emphasis and the small typographic and semantic marks.',
   'aside':                    'The author steps aside in their own secondary voice — notes, boxed asides, and disclosure.',
   'quotation-and-sourcing':   'Others’ words, and pointers at sources — quotation, citation, cross-reference, and links.',
@@ -768,13 +768,21 @@ function inHtmlLine(el) {
   const rootSays = el === VOCABULARY.meta ? 'type' : null;
   const settings = Object.keys(attrs.kwargs ?? {}).filter((k) => !words.includes(k) && k !== el.html_key
     && k !== rootSays && !children.some(([c]) => c === k));
-  const flags = Object.keys(attrs.booleans ?? {});
+  // A flag that declares its own name is written as that name, not as an attribute (SPEC.md, `html_name`): a list's
+  // `ordered` is `<ol>`.
+  const allFlags = Object.keys(attrs.booleans ?? {});
+  const namedFlags = allFlags.filter((f) => attrs.booleans[f].html_name);
+  const flags = allFlags.filter((f) => !attrs.booleans[f].html_name);
   const said = [`In HTML: ${code('<' + el.html_name + '>')}.`];
   if (el.html_name_whole) {
     said.push(`Where HTML would end it before its closing tag, it is written ${code('<' + el.html_name_whole + '>')}.`);
   }
   if (el.authoring === 'generated') said.push('Enscribe makes what it holds.');
-  const nouns = [flags.length && 'flags', settings.length && 'settings'].filter(Boolean);
+  for (const f of namedFlags) {
+    said.push(`With its flag ${code(f)} on, it is written ${code('<' + attrs.booleans[f].html_name + '>')}.`);
+  }
+  const nouns = [flags.length && (namedFlags.length ? 'other flags' : 'flags'), settings.length && 'settings']
+    .filter(Boolean);
   if (nouns.length) said.push(`Its ${nouns.join(' and ')} are attributes of the same names.`);
   if (flags.length) said.push(`A flag that is off has the value false: ${code(flags[0] + '="false"')}.`);
   if (rootSays) {

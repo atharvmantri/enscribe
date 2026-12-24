@@ -917,6 +917,10 @@
       "area": "RQ-THM",
       "disposition": "specified"
     },
+    "li": {
+      "area": "RQ-BLK",
+      "disposition": "specified"
+    },
     "library": {
       "area": "RQ-META",
       "disposition": "no-output"
@@ -1421,6 +1425,11 @@
       "—",
       "✓"
     ],
+    "li": [
+      "✓",
+      "—",
+      "—"
+    ],
     "library": [
       "✓",
       "✓",
@@ -1670,6 +1679,26 @@
       "tagname": "sub-section"
     },
     {
+      "bare": "bullets",
+      "tagname": "list"
+    },
+    {
+      "bare": "numbers",
+      "tagname": "list"
+    },
+    {
+      "bare": "numbers-start",
+      "tagname": "list"
+    },
+    {
+      "bare": "list-nested",
+      "tagname": "list"
+    },
+    {
+      "bare": "list-loose",
+      "tagname": "list"
+    },
+    {
       "bare": "fence",
       "tagname": "code-block"
     },
@@ -1679,10 +1708,6 @@
     },
     {
       "bare": "bold",
-      "tagname": "b"
-    },
-    {
-      "bare": "bold-italic",
       "tagname": "b"
     },
     {

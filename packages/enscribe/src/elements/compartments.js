@@ -70,9 +70,12 @@ export function compartmentsOf(nodes, page) {
 
   for (const [link, el] of nodes.entries()) {
     const key = enscribeKeyOf(el);
-    if (!key) continue;
+    // The root of a page with no root tag is its <body>, HTML's own element (ehtml-spelling.md, "A document"): it gets
+    // no compartment, but what Enscribe adds to a document's root, the lists, is added to it as marked children.
+    const plainRoot = !key && link === 0 && el?.type === 'element';
+    if (!key && !plainRoot) continue;
     const mine = own.get(link) ?? [];
-    const list = mine.length === 1 && LIST_TAGS.get(mine[0].tagName) === key ? mine[0] : null;
+    const list = key && mine.length === 1 && LIST_TAGS.get(mine[0].tagName) === key ? mine[0] : null;
     if (list) {
       // A list tag the author placed: the list goes in as its ordinary children.
       result.lists.set(link, [addedCopy(list)]);
@@ -92,6 +95,7 @@ export function compartmentsOf(nodes, page) {
       const ownId = el.properties?.id === undefined ? undefined : String(el.properties.id);
       compartment = mine.map((piece) => copyOf(piece, link, { file, own, added, reached, ownId }));
     }
+    if (plainRoot) continue;
     result.tags.set(link, slotsOf(link, compartment, file, result));
   }
   return result;

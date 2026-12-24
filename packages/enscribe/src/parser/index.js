@@ -28,7 +28,10 @@
  */
 
 import remarkMath from 'remark-math'
-import { gfm } from 'micromark-extension-gfm'
+import { gfmAutolinkLiteral } from 'micromark-extension-gfm-autolink-literal'
+import { gfmFootnote } from 'micromark-extension-gfm-footnote'
+import { gfmStrikethrough } from 'micromark-extension-gfm-strikethrough'
+import { gfmTable } from 'micromark-extension-gfm-table'
 import { gfmFromMarkdown, gfmToMarkdown } from 'mdast-util-gfm'
 import { enscribeSyntax } from './syntax.js'
 import { enscribeFromMarkdown } from './from-markdown.js'
@@ -47,9 +50,11 @@ const NO_TAGS = new Set()
 export const MARKDOWN_LINK_CONSTRUCTS = Object.freeze(['labelStartLink', 'labelStartImage', 'labelEnd', 'definition'])
 
 /**
- * GFM (pipe tables, strikethrough, footnotes, task lists, addresses), registered as remark-gfm
- * registers it, from the same two parts, with one change: an address is read once, as the text is
- * read (notes/specs/idioms.md, "An address in text is a link").
+ * GFM (pipe tables, strikethrough, footnotes, addresses), registered as remark-gfm registers it,
+ * from the same parts, with two changes. An address is read once, as the text is read
+ * (notes/specs/idioms.md, "An address in text is a link"). And a task list's box is not read: GFM's
+ * task-list part is left out, so `- [ ] alpha` is an item whose words are `[ ] alpha`, printed as
+ * typed (ruled 2026-12-08, #481; notes/specs/lists.md).
  *
  * remark-gfm reads an address twice, as GitHub does: once as the text is read, where a backslash
  * escape is seen and stops it, and again in a pass over the text already read, after the escape is
@@ -62,7 +67,7 @@ export const MARKDOWN_LINK_CONSTRUCTS = Object.freeze(['labelStartLink', 'labelS
  */
 export function remarkGfmReadOnce() {
   const data = this.data()
-  ;(data.micromarkExtensions ??= []).push(gfm())
+  ;(data.micromarkExtensions ??= []).push(gfmAutolinkLiteral(), gfmFootnote(), gfmStrikethrough(), gfmTable())
   ;(data.fromMarkdownExtensions ??= []).push(gfmFromMarkdown().map(readOnce))
   ;(data.toMarkdownExtensions ??= []).push(gfmToMarkdown())
 }

@@ -3,6 +3,9 @@
   <author | Enscribe>
 </meta>
 
+<!-- cell: list/register:markdown -->
+<!-- cell: li/base -->
+
 <section | Item registers>
 
 The same list, written four ways — the canonical `<li>` marker, the `<->` and
