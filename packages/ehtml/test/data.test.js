@@ -184,6 +184,15 @@ const SEMANTIC_FAMILIES = new Set([
   check('the two list tags an author may place have an html_name',
     VOCABULARY.endnotes?.html_name === 'emd-endnotes' && VOCABULARY.bibliography?.html_name === 'emd-bibliography');
 
+  // html_name_whole (SPEC.md, "A name that keeps a tag's content whole"): the element's second name, written where HTML's
+  // own name would be cut short. Only an element written with HTML's own name has one; it is `emd-` and the element's
+  // own name; and it is no other element's name. That the parser cuts exactly these short is the engine's test
+  // (packages/enscribe/test/html-name-whole.test.js).
+  const wholeBad = primaries.filter(([key, e]) => e.html_name_whole !== undefined
+    && (e.html_name_whole !== `emd-${key}` || /-/.test(e.html_name ?? '-') || byName.has(e.html_name_whole)))
+    .map(([key, e]) => `${key}=${e.html_name_whole}`);
+  check(`every html_name_whole is emd- and the entry's own name, on an entry written with HTML's own name, and no entry's html_name (bad: ${wholeBad.join(', ') || 'none'})`, wholeBad.length === 0);
+
   // A book's parts (ehtml-spelling.md, "A book's parts"): every kind of book part, the words of `type`, has a
   // shorthand name that is the kind, except `other`, which names no kind; and an HTML name, `emd-` and the kind,
   // except also `glossary`, which is another entry's name. The entries live under `book-part`'s

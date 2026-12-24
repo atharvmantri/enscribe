@@ -124,9 +124,9 @@ add a setting such as <`<config citation-style=harvard1 />`>. The settings are l
 
 Enscribe uses the citation styles that its citation library, citation-js, has: <`apa`>,
 <`vancouver`> and <`harvard1`>. If you name another style, such as <`chicago`> or <`ieee`>,
-Enscribe warns you, names these three, and writes APA. With <`vancouver`>, every citation
-of one work shows (1) for now, whatever its number in the list
-(<a https://github.com/enscribejs/enscribe/issues/763 | #763>).
+Enscribe warns you, names these three, and writes APA. With <`vancouver`>, each citation
+shows the number of its work in the list. The works are numbered in the order the document
+first cites them.
 
 <# When a work cannot be found #>
 

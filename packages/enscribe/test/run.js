@@ -42,6 +42,8 @@ import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
 import { run as runHtmlReaderReadings } from './html-reader-readings.test.js';
 import { run as runDataTableRead } from './data-table-read.test.js';
 import { run as runEhtmlSameTree } from './ehtml-same-tree.test.js';
+import { run as runEhtmlParagraphBlock } from './ehtml-paragraph-block.test.js';
+import { run as runHtmlNameWhole } from './html-name-whole.test.js';
 import { run as runEhtmlBookWords } from './ehtml-book-words.test.js';
 import { run as runEhtmlPieces } from './ehtml-pieces.test.js';
 import { run as runEhtmlCompartments } from './ehtml-compartments.test.js';
@@ -53,6 +55,7 @@ import { run as runTitleBlock } from './title-block.test.js';
 import { run as runEhtmlBuiltFile } from './ehtml-built-file.test.js';
 import { run as runDataTableCaption } from './data-table-caption.test.js';
 import { run as runCitationStyleNames } from './citation-style-names.test.js';
+import { run as runCitationNumbering } from './citation-numbering.test.js';
 import { run as runExhibitCaptionFirst } from './exhibit-caption-first.test.js';
 import { run as runPlaceLinks } from './place-links.test.js';
 import { run as runMinipageTableCells } from './minipage-table-cells.test.js';
@@ -215,6 +218,7 @@ const suites = [
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
   ['data-table-caption',           runDataTableCaption], // #676: a table's caption written first in its body
   ['citation-style-names',         runCitationStyleNames], // #492: a citation style is one citation-js has; the default is apa
+  ['citation-numbering',           runCitationNumbering], // #763: the citations formatted together, in the document's order
   ['exhibit-caption-first',        runExhibitCaptionFirst], // #676: a drawing's, a diagram's and a minipage's caption written first (reply 12)
   ['place-links',                  runPlaceLinks], // a link to a place: <a page#place>, and a place that is not there (reply 16)
   ['minipage-table-cells',         runMinipageTableCells], // a box renames the ids and links in its tables' cells (reply 17, section 3)
@@ -222,6 +226,8 @@ const suites = [
   ['plugins/html-table-skips',     runHtmlTableSkips],   // #865 #869
   ['html-reader-readings',         runHtmlReaderReadings], // how parse5 builds five kinds of HTML, and its fault (reply 9 to session 41)
   ['ehtml-same-tree',              runEhtmlSameTree],      // a document read from HTML is the shorthand's tree (first eHTML slice, test 6)
+  ['ehtml-paragraph-block',        runEhtmlParagraphBlock], // a paragraph that holds a block is <emd-p> (reply 14)
+  ['html-name-whole',              runHtmlNameWhole],      // html_name_whole, held from the HTML parser (reply 14)
   ['ehtml-book-words',             runEhtmlBookWords],     // <emd-chapter> is <emd-book-part type="chapter"> (first eHTML slice, test 7)
   ['ehtml-pieces',                 runEhtmlPieces],        // every Enscribe tag of tea has its part of the page, in one place (test 5)
   ['ehtml-compartments',           runEhtmlCompartments],  // each tag's compartment, worked out with no browser (reply 5, condition b)

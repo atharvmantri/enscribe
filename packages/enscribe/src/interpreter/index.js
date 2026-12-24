@@ -186,7 +186,7 @@ import { getRegisteredDsls, resolveDslMode } from './dsl/registry.js';
 import { ensureRegistry, makeReadThroughRegistry } from '../core/registry.js';
 import { placeIn } from '../core/content-places.js';
 // Phase 8 Slice 2: <config theme=…> flows here via the config map on file.data.
-import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_CITING, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
 import { filesReadRecord } from './lib/named-files.js';
 // #318: the render-time `<a {slug}>` page-link resolver — a hast tree-pass run in the compiler (just
 // before serialization) when the website builder has injected a resolver on file.data. Imported for USE
@@ -929,16 +929,15 @@ export function enscribeRendering(options = {}) {
             // resolves <cite> against the DOCUMENT's library — the parent's
             // citation index, shared BY REFERENCE, deliberately:
             //   - `cite`/`style` are read-only lookups;
-            //   - `order` is MUTATED by the child's cite-resolution, so a boxed
-            //     cite joins the document's first-cited order. This is the
-            //     "boxed cites feed the bibliography" contract (#411): the
-            //     document's list holds the works of `citations.order`
-            //     (bibliography.js, #155) — replacing this with a copy would
-            //     leave a work cited only in a box out of the list. Do NOT
-            //     copy. (Known nuance: the deferred phase runs before parent
-            //     cite-resolution, so boxed cites claim earlier order slots than
-            //     textually-earlier document cites: in a numbered style the
-            //     list holds them first; an author-date style sorts by name.)
+            //   - the box's run makes its citations' markers and records them in
+            //     the box's own order, before the box's notes move; it formats
+            //     none and writes nothing to `order`. Its record comes up with the
+            //     box's body (node.minipageCitations, below), and the document's
+            //     citation step takes it where the box stands, so a boxed cite
+            //     joins the document's first-cited `order` at the box's place;
+            //     the document's bibliography step words it with the list that
+            //     holds it (#411, #155, #763; interpreter.md, "The citations are
+            //     recorded in citing order").
             // The seal elsewhere is unchanged: notes stay box-local (LaTeX
             // seals footnotes), cross-references stay one-way read-through, and a boxed
             // <library> is prohibited (minipage-guard, the #410 flag family).
@@ -968,6 +967,8 @@ export function enscribeRendering(options = {}) {
         if (node.contentPlaces) placeIn(body.children, node.contentPlaces);
         const resolved = proc.runSync(body, childFile);
         node.minipageResolved = projectMinipageBody(resolved);
+        // The box's citations, in the box's citing order: the document takes them where the box stands (#763).
+        node.minipageCitations = childFile.data[ENSCRIBE_CITING] ?? [];
         // #267: scope-qualify every id DEFINED in this box (auto note-N / noteref-N, author
         // colon-ids) with the box's document-unique slug, and rewrite its in-box references in
         // lockstep — on the RESOLVED MDAST, before the handler converts it to hast. Acting here
