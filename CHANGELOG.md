@@ -192,6 +192,8 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
+- In a Quarto project, the `_metadata.yml` in the project's own folder reaches only the documents in that folder, as
+  in Quarto. Before, the import gave it to the documents in every subfolder too.
 - A reference to a glossary entry with an id (`<xref @term:otter>`) is a link into the entry, showing its term ("Otter"). Before,
   the page showed an error mark and the run said the target was not found.
 - A note's number sits against the word before it when one space or a line break stands between them: "every
