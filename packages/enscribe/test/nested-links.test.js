@@ -46,7 +46,8 @@ export async function run() {
     const { html } = render('A <a https://example.com | the <note | a note> site> here.\n');
     const { links, nested, paragraph } = linksAsRead(html);
     assert.equal(nested, 0, `no link inside a link, as a browser reads the page\n${paragraph}`);
-    assert.deepEqual(links, [['https://example.com', 'the '], ['#note-1', '1'], ['https://example.com', ' site']],
+    // The space before a note's mark is not kept (note-marker-space, #613): "the" ends where the mark begins.
+    assert.deepEqual(links, [['https://example.com', 'the'], ['#note-1', '1'], ['https://example.com', ' site']],
       `"the" and " site" both lead to the outer address, and the note's mark between them leads to the note\n${paragraph}`);
   }
   console.log('PASS: nested links — a plain link whose words hold a note is written in pieces around the note\'s mark');
@@ -69,7 +70,7 @@ export async function run() {
     const { links, nested } = linksAsRead(`<article-body>${p.slice(p.lastIndexOf('<p>'))}`);
     assert.equal(nested, 0, p);
     assert.deepEqual(links, [
-      ['#sec:soil', 'the '], ['#note-1', '1'], ['#sec:soil', ' chapter'],
+      ['#sec:soil', 'the'], ['#note-1', '1'], ['#sec:soil', ' chapter'],
       ['#sec:soil', 'see '], ['#sec:yield', 'Yield'], ['#sec:soil', ' there'],   // an unnumbered section: its title
     ], `both references keep their words, in pieces around the note's mark and around the inner reference\n${p}`);
     assert.deepEqual(messages.map((m) => m.ruleId), [], 'nothing is said');
