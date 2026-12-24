@@ -3312,9 +3312,11 @@ day; a size), before Pandoc starts: Node reads a timeout of 0 as none. The comma
 reads its flags with the call's own check, so a value the flag takes is one the call
 takes, and a value it refuses is said in one line, `enscribe: --pandoc-time takes a
 whole number of seconds from 1 to 86400 (got 2x)` (#932). The time has a largest value
-because Node holds a number of 17 digits or more only roughly: it would read another
-limit than the author wrote, and from 21 digits on it writes it back as `1e+21`. A day
-is far more than any document needs; a run that long is reading without end.
+because Node holds a whole number exactly only up to 9007199254740991 (16 digits): above
+it, Node could read another limit than the author wrote, and from 10^21 on (22 digits,
+and the 21-digit numbers that round up to it) it writes the number as `1e+21`, which the
+call refused as a fault inside Enscribe. A day is far more than any document needs; a
+run that long is reading without end.
 
 The memory limit is always on Pandoc's command line, never in its `GHCRTS`
 environment variable. A Pandoc built without runtime options refuses `+RTS -M` and
