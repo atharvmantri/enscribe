@@ -177,6 +177,8 @@ and the date. The commit log is the record of every change.
 
 ### Changed
 
+- In a book read live in the browser (built with `--live`), the link to another chapter opens it at its top, or at
+  the section the link names. Before, the next chapter opened at the height the reader had left the last one.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.
