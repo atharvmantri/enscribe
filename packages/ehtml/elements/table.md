@@ -512,8 +512,7 @@ table keeps its caption, its label and its number. The words:
 - any other error `csv-parse` reports (none can, with these options): "Table: Enscribe cannot read row 2: " and its reason, then ". Enscribe shows the rows before it."
 - a JSON or YAML text Enscribe cannot read: "Table: Enscribe cannot read the JSON: " and the reader's reason.
 - JSON or YAML of another shape: "Table: the JSON is not a list of rows."
-- a file that cannot be found (not on the disk; a fetch answered "not found"; a one-file page does not carry it): "Table: Enscribe cannot find the file data/yields.csv."
-- a file that cannot be read for another reason: "Table: Enscribe cannot read the file data/yields.csv: " and the reason.
+- a file that cannot be read: "Table: could not load data/yields.csv: " and the reason, then ".". For a file that is not there (not on the disk; a fetch answered "not found"; a one-file page does not carry it), the reason is "file not found" (`principles.md`, #919).
 - a file the run was given no copy of and has no folder to read from (a render in the browser that does not fetch; an editor's rebuild after a new file is named): "Table: Enscribe was given no copy of the file data/yields.csv, and has no folder to read it from."
 - a web address the run does not fetch (a synchronous run, such as `enscribe export-jats`): "Table: Enscribe did not fetch https://example.org/yields.csv: a web address is read by `enscribe render` and by a live page."
 - data that holds nothing at all, no header and no rows (JSON's `[[]]` and `[{}]` too): "Table: the file data/yields.csv holds no rows." (or "the dataset harvest", or "the table"). A header with no rows shows the header and is not flagged: nothing is lost.
