@@ -162,7 +162,8 @@ const ESCAPABLE = /[!-/:-@[-`{-~]/;
 
 /**
  * Where the escaped opener read ahead of the content stands (#524): each of its characters, and the backslash put
- * before one, where that character of the opener stands. The opener is one line, from the tag's start.
+ * before one, where that character of the opener stands. The opener is one line, from the tag's start. Each point is
+ * made from the start and keeps the rest of it, its file too (#619).
  * @param {string} opener - the opener as written
  * @param {{line: number, column: number, offset: number}} start - where it stands
  */
@@ -170,7 +171,7 @@ function openerPlaces(opener, start) {
   const places = [];
   let at = 0;
   for (let i = 0; i < opener.length; i++) {
-    const place = { line: start.line, column: start.column + i, offset: start.offset + i };
+    const place = { ...start, column: start.column + i, offset: start.offset + i };
     if (ESCAPABLE.test(opener[i])) places.push({ at: at++, ...place });
     places.push({ at: at++, ...place });
   }

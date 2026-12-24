@@ -61,8 +61,9 @@ const MASTER = join(ROOT, 'docs-source/index.emd');
 export const ANONYMOUS_PAGE = '(input)';
 
 // ── The allowlist — every deliberate survivor, individually justified ────────────────────────
-// A message is keyed by its source page's path relative to docs-source/ (the summary reports the
-// master vfile path); a mark by its built page's path (`….html`).
+// A message is keyed by its source file's path relative to docs-source/: the summary reports the file
+// the message is about, a chapter's own file in a book written over several files (#619); a mark by
+// its built page's path (`….html`).
 // { page → { kind → { count, why } } }. Ideal: empty. Each present entry is a documented choice.
 const ALLOWLIST = {
   'usage/authoring-guide/tags-across-lines.html': {
@@ -81,7 +82,7 @@ const ALLOWLIST = {
         'a tag that holds words comes to hold paragraphs.',
     },
   },
-  'authoring_guide/index.emd': {
+  'authoring_guide/citations.emd': {
     'cite-resolution': {
       count: 1,
       why: 'The chapter "Citations" (documentation.md rule 7) cites the unknown key hale1951 outside a frame, on purpose, to show its ??cite: …?? mark beside a citation that finds its work.',

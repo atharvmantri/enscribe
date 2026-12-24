@@ -113,7 +113,10 @@ commit changes the row, so the rows keep no list of known failures. Each row nam
 
 Where the page shows a Markdown form as typed, or reads it as something the author did not mean, the run says so
 once for each kind in each file, at the place of the first, and says what to write instead, built from the author's
-own text. With more of one kind in a file, the tip ends "(and 11 more in this file)". A form read twice (the gate runs
+own text. With more of one kind in a file, the tip ends "(and 11 more in this file)". A file is the one the tip's place
+stands in: in a document written over several files, each chapter's or included file's forms are counted on their own,
+and its first tip names it (#619; `delivery-modes.md`, "Diagnostics"). The tip on an HTML tag is given once for each tag
+in each file, by the same rule. A form read twice (the gate runs
 again over a tree it has read) is counted once. What a tip suggests writing is written as Enscribe reads it: a `>`
 or a `\` in the author's words is escaped (`\>`, `\\`), so the short form does not end early
 (`escape-rules-spec.md`). Each tip goes through the one

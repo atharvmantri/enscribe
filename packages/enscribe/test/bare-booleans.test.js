@@ -8,7 +8,7 @@
 // PARSE-level promotion (in the shared gate), so static and live see the same booleans.
 
 import assert from 'node:assert';
-import { buildEnscribePipeline } from '../src/interpreter/index.js';
+import { buildEnscribePipeline, liftToCanonicalMdast } from '../src/interpreter/index.js';
 import { render } from '../src/interpreter/browser.js';
 
 const BROWSER_DEFAULTS = { embedResources: false, hoverPreviewMode: 'link', dslMode: 'live-link' };
@@ -102,6 +102,24 @@ export async function run() {
     // bare ≡ +open at the parse level (#219 promotion now recognizes boolean-valued kwargs).
     eq(`<details open>${D}`, `<details +open>${D}`, 'bare <details open> ≡ <details +open>');
     console.log('PASS: #270 — <details> open (a boolean-valued kwarg) maps for +open / bare / =true');
+  }
+
+  // ── #554: a heading's sign is a spelling of its element, so a bare known boolean in it is read as in the named tag ──
+  {
+    // The page cannot show it (listed and numbered default on), so the tree the gate leaves is compared.
+    const tag = (src) => liftToCanonicalMdast(src).children.find((n) => n.type === 'enscribeTag');
+    const fields = (n) => ({ tagname: n.tagname, booleans: n.booleans, positional: n.positional });
+    for (const [sign, named] of [
+      ['<# numbered | T #>', '<section numbered | T>'],
+      ['<## listed | U ##>', '<sub-section listed | U>'],
+      ['<### listed numbered | V ###>', '<sub-sub-section listed numbered | V>'],
+      ['<## spare | W ##>', '<sub-section spare | W>'],   // a bare unknown word stays a word, in both
+    ]) {
+      assert.deepStrictEqual(fields(tag(sign)), fields(tag(named)), `${sign} reads as ${named}`);
+    }
+    assert.deepStrictEqual(tag('<## listed | U ##>').booleans, { listed: true }, 'the sign\'s bare listed is the flag');
+    assert.deepStrictEqual(tag('<## spare | W ##>').positional, ['spare'], 'a bare unknown word is no flag');
+    console.log('PASS: #554 — a heading\'s sign reads a bare known boolean as the named tag does');
   }
 
   console.log('All bare-boolean authoring-form (#219) checks passed.');
