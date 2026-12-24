@@ -266,12 +266,15 @@ view. So pre-first-part loose content is instead routed as **lead content of the
 first body book-part), preserving projection equivalence rather than dropping it (#439). Consequently it
 **numbers in that chapter's scope** — a figure becomes `figure 1.1`, not `figure 1` — exactly as trailing
 interstitial content numbers within its preceding part (§"Numbering and float consequences"). With a
-cover (the default), the content stays in `book-front`, renders on the cover, and numbers flat. A book with a
-preface or an appendix but no chapter yet has no first chapter either: the content leads its first part instead,
-right after that part's title, which is the part the redirect opens. It is numbered as that part's own content is,
-on every surface (#946). A book with no part at all yet (no chapter, no preface, no appendix) has no page to
-redirect to or to take that content: its cover is shown all the same, on the static build and in the live shell,
-and the content stays in the front region and shows there (#931).
+cover (the default), the content stays in `book-front`, renders on the cover, and numbers flat. A book with front
+or back matter but no chapter yet (a preface, say, or an appendix) has no first chapter: the content leads the first
+part of its front region instead, else of its back, right after that part's title. It is numbered as that part's
+own content is, on every surface and in the export (#946). For such a book that part is also the one the redirect
+opens; a book that has a chapter opens on its first part too, which can be a preface, while the content leads the
+chapter (#439). The order in which the regions are searched, the body's first, then the front's, then the back's, is
+one list, `COVER_OFF_LEAD_REGIONS` in `book-regions.js`, which the render and the export both read. A book with no
+part of any kind yet has no page to redirect to or to take that content: its cover is shown all the same, on the
+static build and in the live shell, and the content stays in the front region and shows there (#931).
 
 ### Numbering and float consequences
 

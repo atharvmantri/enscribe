@@ -96,12 +96,12 @@ The rules that follow from it:
   path**. This holds on every build surface (static separate-pages, single-page, and the `--live`
   folder copy, #413 C2). The recommended pairing is that the reader still gets a navigable, numbered
   book with a clearly-flagged hole, not a "compilation failed" with no output. A book with no part
-  yet (no chapter, no preface, no appendix) is built too, on every surface, the live book and a
-  website's page included: it is its cover alone (as separate pages, `index.html`), and the run warns
-  once, at the book's `<meta>`, that it has no chapters (#931). The cover is shown even when the
-  book's `cover` setting is off, since there is no page to open on. The cover says that the book has
-  no chapters yet, where it would ask the reader to choose one, and draws no empty list of chapters
-  or contents.
+  of any kind yet (no chapter, preface, appendix or other part) is built too, on every surface, the
+  live book and a website's page included: it is its cover alone (as separate pages, `index.html`),
+  and the run warns once, at the book's `<meta>`, that it has no chapters (#931). The cover is shown
+  even when the book's `cover` setting is off, since there is no page to open on. The cover says that
+  the book has no chapters yet, where it would ask the reader to choose one, and draws no empty list
+  of chapters or contents.
 
 - **No CLI path leaks a stack.** At the CLI boundary a filesystem failure surfaces as one clean,
   named line, never a raw Node stack: every write, and every folder the command makes, routes through

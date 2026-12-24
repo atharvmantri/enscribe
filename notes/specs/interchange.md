@@ -268,7 +268,9 @@ paper.emd
   export makes the page's three regions as nodes of its own, as the render's book
   structuring makes them (each part, chosen by its kind, `book-regions.js`, holding what
   follows it up to the next part, list or the document's `<meta>`; what stands before the
-  first part is front matter, or, with `cover=false`, the first chapter's), and each region
+  first part is front matter, or, with `cover=false`, leads the first chapter, else the
+  first part of the front, else of the back, in the one order of `book-regions.js`,
+  `COVER_OFF_LEAD_REGIONS`, #946), and each region
   and each part is written by its row; no kind of part is named in the exporter.
   - **The class.** LaTeX's book class, and Quarto's `documentclass: book` for a format it
     makes with LaTeX, written as the entry a row of the metadata names with its value
