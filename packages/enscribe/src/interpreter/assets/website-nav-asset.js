@@ -155,7 +155,8 @@ body:has(.enscribe-site) { max-width: none; margin: 0; padding: 0; }
 }
 .enscribe-site-nav-link:hover, .enscribe-site-dropdown-toggle:hover { color: var(--enscribe-text-primary, #1f2328); }
 .enscribe-site-nav-link[aria-current="page"] { color: var(--enscribe-text-primary, #1f2328); font-weight: 600; }
-/* The dropdown (a <nav-group> in the top bar) — a native <details> disclosure, CSS-only (no JS). */
+/* The dropdown (a <nav-group> in the top bar) — a native <details> disclosure; bindWebsiteDropdowns adds the hover
+   and the closing (master-document.md, "A group's menu"). */
 .enscribe-site-dropdown { position: relative; }
 /* <summary> is the toggle: drop the default disclosure marker (both engines) and keep the nav-link look. */
 .enscribe-site-dropdown-toggle { display: inline-block; list-style: none; cursor: pointer; }
@@ -244,8 +245,8 @@ export function injectWebsiteNavStyles(doc) {
 // One top-bar item: a page → a link; a <nav-group> → a NATIVE <details> disclosure dropdown (the panel
 // lists the group's child pages — the first cut is shallow, one level). <details>/<summary> OPEN on summary
 // click with no script (the CSS reveals the panel on `[open]`), so opening works identically on a static
-// page and in the live shell; the small dismissal layer (outside-click + Escape, bindWebsiteDropdowns
-// below) ships to both. data-less; the active mover keys on href.
+// page and in the live shell; the dropdown's small script (bindWebsiteDropdowns below: the hover, the outside
+// click and Escape) ships to both. data-less; the active mover keys on href.
 function topItemHtml(entry) {
   if (entry.kind === 'group') {
     const items = (entry.children || [])
@@ -320,7 +321,7 @@ export function setActivePage(root, slug) {
 }
 
 // The top-bar dropdown is a native <details>/<summary> disclosure: it OPENS on summary click and the CSS
-// reveals the panel on `[open]` — no script needed to open. But a native <details> does NOT dismiss on an
+// reveals the panel on `[open]` — no script needed to open on a click. But a native <details> does NOT dismiss on an
 // outside-click or on Escape, which is broken dropdown UX (an audit-7.1 finding), and it does not open on hover.
 // bindWebsiteDropdowns adds those and nothing else (master-document.md, "A group's menu"): the element stays a
 // <details>, native open/close (summary click, keyboard, tap) and its native expanded-state semantics are kept —
@@ -342,7 +343,8 @@ export function bindWebsiteDropdowns() {
   if (typeof document === 'undefined' || document.__enscribeDropdownsBound) return;
   document.__enscribeDropdownsBound = true;
   // How long a list the hover opened stays after the pointer leaves the menu: long enough for a pointer that
-  // leaves for a moment, moving down or across to the list, to find it there (the W3C's fly-out menus tutorial).
+  // leaves for a moment, moving down or across to the list, to find it there. The W3C's fly-out menus tutorial asks
+  // for such a wait (its example waits a second); this one is short, so a list does not linger over the page.
   var HOVER_CLOSE_MS = 300;
   var closeTimer = null;
   function openDropdowns() {
@@ -367,17 +369,18 @@ export function bindWebsiteDropdowns() {
       if (!open[i].contains(ev.target)) close(open[i]);
     }
   });
-  // Escape closes every open dropdown and returns focus to its <summary> (a11y: focus must not strand on a
-  // control that just collapsed). Only one dropdown is ever open at a time (opening one outside-click-closes
-  // the others), so this restores focus to the dropdown the user was actually in.
+  // Escape closes every open dropdown, and returns the focus to its <summary> if the focus was in it (a11y: focus
+  // must not strand on a control that just collapsed). A list the hover opened can be open while the reader types
+  // elsewhere, in the editor or the settings panel, so the focus moves only from inside the list.
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape' && ev.key !== 'Esc') return;
     clearTimeout(closeTimer);
     var open = openDropdowns();
     for (var i = 0; i < open.length; i++) {
+      var had = open[i].contains(document.activeElement);
       close(open[i]);
       var summary = open[i].querySelector('summary');
-      if (summary && typeof summary.focus === 'function') summary.focus();
+      if (had && summary && typeof summary.focus === 'function') summary.focus();
     }
   });
   // A mouse coming onto a group opens its list, as a click would, and closes any other. Moves within the menu are
@@ -401,16 +404,16 @@ export function bindWebsiteDropdowns() {
     clearTimeout(closeTimer);
     closeTimer = setTimeout(function () { if (d.hasAttribute('data-hover-open')) close(d); }, HOVER_CLOSE_MS);
   });
-  // A click on the name of a list the hover opened keeps it open: the reader asked for the list they already see,
-  // and the native toggle would shut it under the pointer. From then on, the pointer leaving does not close it.
-  // Capture phase, so this runs before the summary's own toggle.
+  // A mouse's click on the name of a list the hover opened keeps it open: the reader asked for the list they already
+  // see, and the native toggle would shut it under the pointer. From then on, the pointer leaving does not close it.
+  // A keyboard's click (Enter or Space on the name: `detail` 0) toggles as before. Either way the hover's mark goes.
   document.addEventListener('click', function (ev) {
     var summary = ev.target && ev.target.closest ? ev.target.closest('summary') : null;
     var d = summary ? dropdownOf(summary) : null;
     if (!d || summary.parentElement !== d || !d.hasAttribute('data-hover-open')) return;
-    ev.preventDefault();
     clearTimeout(closeTimer);
     d.removeAttribute('data-hover-open');
+    if (ev.detail !== 0) ev.preventDefault();
   }, true);
 }
 

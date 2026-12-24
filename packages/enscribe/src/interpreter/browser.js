@@ -1905,7 +1905,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const corner = root.querySelector('.enscribe-shell-actions');
   const control = editable ? createModeControl({ corner, editorFactory, mode: readersState().atLoad(edit), editor }) : null;
   if (root.classList && typeof root.classList.add === 'function') root.classList.add('enscribe-site');
-  // The top-bar dropdown opens natively (<details>/<summary>); wire the missing dismissal — close on
+  // The top-bar dropdown opens natively (<details>/<summary>); wire its script — the hover, and the closing on
   // outside-click + Escape — once for the persistent chrome. Document-level + idempotent, so it stays live
   // across every content swap and never double-binds (the static shell gets the same via WEBSITE_DROPDOWN_JS).
   bindWebsiteDropdowns();

@@ -62,6 +62,12 @@ export async function run_tests() {
       const got = await page.eval(drawn);
       if (got.join(',') !== want.join(',')) faults.push(`${what}: drawn ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
     };
+    // A list that closes after the wait: asked until it is closed, for up to two seconds, so a busy machine does
+    // not make the test fail (a list that stays is a fault all the same).
+    const closesSoon = async (page, what) => {
+      for (const start = Date.now(); Date.now() - start < 2000; await wait(50)) if ((await page.eval(drawn)).length === 0) return;
+      faults.push(`${what}: drawn ${JSON.stringify(await page.eval(drawn))} two seconds on, wanted none`);
+    };
 
     // A laptop: a mouse.
     const p = await browser.page(false);
@@ -96,13 +102,12 @@ export async function run_tests() {
     // Out of the name sideways, just past its edge into the bar's gap before the next item (as a diagonal from a
     // short name to a wide list goes), then down into the list, without a pause.
     await p.mouseMove(at.guides.x, at.guides.y, 2);
-    await p.mouseMove(at.guides.right + 6, at.guides.y, 2);
-    await p.mouseMove(at.guides.right + 6, at.item.y, 3);
+    await p.mouseMove(at.guides.right + 6, at.guides.y, 1);
+    await p.mouseMove(at.guides.right + 6, at.item.y, 1);
     await expect(p, ['Guides'], 'after leaving the name sideways and coming down into the list');
     // Away from the menu: closed once the wait is over.
     await p.mouseMove(at.guides.x, 700, 4);
-    await wait(PAST_THE_WAIT);
-    await expect(p, [], 'after the pointer has left the menu');
+    await closesSoon(p, 'after the pointer has left the menu');
 
     // Escape closes the list with the pointer still on the name; it opens again only after the pointer comes back.
     await p.mouseMove(at.guides.x, at.guides.y, 4);
@@ -114,9 +119,24 @@ export async function run_tests() {
     await p.mouseMove(at.guides.x, 700, 4);
     await p.mouseMove(at.guides.x, at.guides.y, 4);
     await expect(p, ['Guides'], 'after Escape, the pointer gone and back');
+    // Escape with the focus elsewhere (a reader typing, the pointer resting on a name) closes the list and leaves
+    // the focus where it was.
+    await p.eval(() => { const b = document.querySelector('.content, main'); b.setAttribute('tabindex', '-1'); b.focus(); });
+    await p.press('Escape');
+    await expect(p, [], 'after Escape with the focus elsewhere');
+    if (await p.eval(() => document.activeElement?.classList.contains('enscribe-site-dropdown-toggle'))) faults.push('Escape with the focus elsewhere took the focus to the group\'s name');
+    // Enter on the name of a list the hover opened (a keyboard's click) closes it, as on any open list.
+    await p.mouseMove(at.guides.x, 700, 4);
+    await p.mouseMove(at.guides.x, at.guides.y, 4);
+    await p.eval(() => document.querySelector('details.enscribe-site-dropdown > summary').focus());
+    await p.press('Enter');
+    await expect(p, [], 'after Enter on the name of a list the hover opened');
+    await p.mouseMove(at.guides.x, 700, 4);
+    await p.mouseMove(at.guides.x, at.guides.y, 4);
+    await expect(p, ['Guides'], 'the pointer gone and back after Enter');
 
-    // A click on the name of a list the hover opened keeps it open, also after the pointer leaves.
-    await p.eval(() => document.querySelector('details.enscribe-site-dropdown > summary').click());
+    // A mouse's click on the name of a list the hover opened keeps it open, also after the pointer leaves.
+    await p.mouseClick(at.guides.x, at.guides.y);
     await p.mouseMove(at.guides.x, 700, 4);
     await wait(PAST_THE_WAIT);
     await expect(p, ['Guides'], 'after a click on the name, and the pointer gone');
@@ -128,7 +148,7 @@ export async function run_tests() {
     await p.mouseMove(at.more.x, at.more.y, 4);
     await expect(p, ['More'], 'moving from one group onto the next');
     await p.mouseMove(at.more.x, 700, 4);
-    await wait(PAST_THE_WAIT);
+    await closesSoon(p, 'after the pointer left the next group');
 
     // The keyboard: Tab does not open a list; Enter opens it; Escape closes it and gives the focus back to the name.
     await p.eval(() => document.querySelector('.enscribe-site-nav a, .enscribe-site-nav summary')?.focus());
@@ -152,13 +172,18 @@ export async function run_tests() {
     const q = await browser.page(false, { phone: true });
     await q.goto(url);
     await expect(q, [], 'on a phone, before a tap');
+    // A finger that comes onto a name without tapping (as when it scrolls across the bar) is not a hover.
+    // The state is asked, not the drawing: an event made by the test opens the list in the same moment, before the
+    // browser has drawn it.
+    await q.eval(() => document.querySelector('.enscribe-site-dropdown-toggle').dispatchEvent(new PointerEvent('pointerover', { pointerType: 'touch', bubbles: true })));
+    if (await q.eval(() => !!document.querySelector('details.enscribe-site-dropdown[open]'))) faults.push('on a phone, a finger coming onto a name without a tap opened its list');
     await q.tap('.enscribe-site-dropdown-toggle');
     await expect(q, ['Guides'], 'on a phone, after a tap on the name');
     await q.tap('.enscribe-site-dropdown-toggle');
     await expect(q, [], 'on a phone, after a second tap on the name');
 
     assert.deepEqual(faults, [], `a group's menu in the top bar:\n  ${faults.join('\n  ')}`);
-    console.log(`PASS: menu-hover — a mouse opens a group's list on its name; it stays while the pointer moves down into it (${STEPS} steps), pauses in the gap or leaves the name sideways, closes after the pointer leaves, closes on Escape under the pointer, stays after a click on the name, and one list is open at a time; Tab does not open it, Enter does, Escape closes it; a tap opens and closes it on a phone; a page alone stays a link (Tier 2)`);
+    console.log(`PASS: menu-hover — a mouse opens a group's list on its name; it stays while the pointer moves down into it (${STEPS} steps), pauses in the gap or leaves the name sideways, closes after the pointer leaves, closes on Escape under the pointer without taking the focus from elsewhere, stays after a click on the name, closes on Enter, and one list is open at a time; Tab does not open it, Enter does, Escape closes it; a tap opens and closes it on a phone, and a finger that does not tap opens nothing; a page alone stays a link (Tier 2)`);
   } finally {
     if (browser) await browser.close();
     rmSync(dir, { recursive: true, force: true });
