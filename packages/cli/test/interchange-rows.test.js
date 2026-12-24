@@ -575,9 +575,10 @@ function constructWords(src, sel) {
 }
 
 /** No node of the tree holds exactly these words and nothing else: nothing wraps them. */
-function wrapsExactly(tree, words, elementsOnly) {
+function wrapsExactly(tree, words, elementsOnly, exceptLinks = false) {
   for (const n of walkTree(tree)) {
     if (elementsOnly && !(n.type === 'enscribeTag' || n.name)) continue;
+    if (exceptLinks && (n.type === 'link' || (n.type === 'enscribeTag' && n.tagname === 'a'))) continue;
     if (n.name === '#root' || ['text', 'root', 'paragraph'].includes(n.type)) continue;
     if (n.type === 'enscribeTag' && ['p', 'article', 'article-body', 'book', 'book-body'].includes(n.tagname)) continue;
     if (norm(n.text ?? wordsOf(n)) === words) return true;
@@ -1064,7 +1065,9 @@ function checkPandocRow(table, row, dir, bare) {
   } else if (row.to === 'text') {
     if (!words) broken.to.push('`to: text`, and the shape has no words');
     else if (!gotWords.includes(words)) broken.to.push(`\`to: text\`, and its words are not in the output ("${words.slice(0, 60)}")`);
-    else if (wrapsExactly(got.gate, words, false)) broken.to.push(`\`to: text\`, and a node wraps exactly its words ("${words.slice(0, 60)}")`);
+    // A mark the row's line holds inside the package's own link (`\href`; "The macro file", condition 2): that link is the
+    // line's, not the row's element, and wraps the words (`\email`, #908).
+    else if (wrapsExactly(got.gate, words, false, /\\href\{/.test(row.macro ?? ''))) broken.to.push(`\`to: text\`, and a node wraps exactly its words ("${words.slice(0, 60)}")`);
   } else if (!enough(countIn(got, row.selectors.to), countIn(frame.src, row.selectors.to), inFrame)) {
     broken.to.push(`no ${row.to} in the output`);
   }

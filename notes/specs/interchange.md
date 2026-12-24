@@ -3051,7 +3051,9 @@ would be rows nothing runs. It fails, naming the row, when:
   all, where the bare frame holds the construct itself, or the frame is only the
   example: an empty document still exports a title, or `to` names the document itself,
   `Pandoc`, which every tree holds once), or
-  `to: text` leaves an element round exactly the construct's words, or a `none` row's
+  `to: text` leaves an element round exactly the construct's words (but the link a row's
+  macro line holds its mark in, which is the package's, not the row's: "The macro file",
+  condition 2), or a `none` row's
   words are in the output (an output that is not XML holds nothing);
 - on an export row: `round-trip: maps` and the two documents do not render the same;
   a `degrades` round trip gives back the row's own element, with every attribute and
