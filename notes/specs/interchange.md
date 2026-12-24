@@ -2236,8 +2236,10 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
      before anything reads the metadata. So the passages shown for a value of it
      (`when-meta`; "A passage written for one output"), bookdown's text references in it
      ("bookdown's own forms") and the second call's texts ("Markdown written in an
-     attribute") all read the merged metadata, as Quarto's filters read it. A reading of
-     that file that fails is said, and the document stands with its own metadata.
+     attribute") all read the merged metadata, as Quarto's filters read it. The file is
+     YAML the importer wrote from YAML it had read, so Pandoc reads it as it reads any
+     front matter; there is no second call whose failure could leave the document with
+     its own metadata alone.
   4. **Reads a path** (`bibliography`, `csl`) from the folder of the file that names it,
      where such a file is there, as Quarto does; any other stays as written.
 
