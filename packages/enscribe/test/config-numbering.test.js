@@ -5,6 +5,7 @@
 // hierarchical numbers (1 / 1.1 / 1.1.1), `number-depth` (the deepest numbered level), `-numbered`
 // (outside the sequence — no number AND no counter advance), independence from `toc-depth`, the
 // composition with the ToC listing (numbers show un-glued), default-off, and static≡live parity.
+// It also holds that numbering declares no id: a heading with a plain id raises no duplicate-id warning (#505).
 
 import assert from 'node:assert';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
@@ -116,6 +117,37 @@ export async function run() {
         `static ≡ live numbering from the same config (${cfg.split('\n')[0]})`);
     }
     console.log('PASS: #218 — numbering runs in the shared runSync; static and live number identically');
+  }
+
+  // ── Gate 8: numbering declares no id (#505) ─────────────────────────────────────────────────────
+  // A chapter or an appendix with a plain id (no colon) is declared once, by its tag: numbering it
+  // raises no duplicate-id warning. Ids with a colon still get their numbers in a cross-reference.
+  // A book (the scope walk) and an article's appendix (the plain walk) take the two numbering paths.
+  {
+    const duplicatesIn = (file) => file.messages.filter((m) => m.ruleId === 'duplicate-id')
+      .map((m) => `${m.line}:${m.column} ${m.reason}`);
+    const book = '<meta type=book>\n<title | A book>\n</meta>\n\n<config number-sections />\n\n'
+      + '<chapter #intro | Intro>\n\nSee <xref @chapter:two> and <xref @app:extra>.\n\n'
+      + '<chapter #chapter:two | Two>\n\nText.\n\n'
+      + '<appendix #notes | Notes>\n\nNotes.\n\n'
+      + '<appendix #app:extra | Extra>\n\nMore.\n';
+    const file = buildEnscribePipeline(BROWSER_DEFAULTS).processSync(book);
+    const h = String(file);
+    assert.deepStrictEqual(duplicatesIn(file), [], 'a chapter or an appendix with a plain id raises no duplicate-id warning');
+    const titled = (id) => (h.match(new RegExp(`<book-part id="${id}"[\\s\\S]*?<section-number>([^<]*)<`)) || [])[1];
+    assert.deepStrictEqual(['intro', 'chapter:two', 'notes', 'app:extra'].map(titled), ['1', '2', 'A', 'B'],
+      'every chapter and appendix shows its number, whatever the form of its id');
+    assert.ok(h.includes('<a href="#chapter:two" class="xref">chapter 2</a>'), 'a cross-reference to a chapter shows its number');
+    assert.ok(h.includes('<a href="#app:extra" class="xref">appendix B</a>'),
+      'a cross-reference to an appendix shows its letter');
+
+    const article = META + '<config number-sections />\n\n<section | Body>\n\nSee <xref @app:extra>.\n\n'
+      + '<appendix #notes | Notes>\n\nNotes.\n\n<appendix #app:extra | Extra>\n\nMore.\n';
+    const articleFile = buildEnscribePipeline(BROWSER_DEFAULTS).processSync(article);
+    assert.deepStrictEqual(duplicatesIn(articleFile), [], "an article's appendix with a plain id raises no duplicate-id warning");
+    assert.ok(String(articleFile).includes('<a href="#app:extra" class="xref">appendix B</a>'),
+      "a cross-reference to an article's appendix shows its letter");
+    console.log('PASS: #505 — numbering declares no id: a plain-id chapter or appendix raises no duplicate-id warning');
   }
 
   console.log('All section-numbering (#218) checks passed.');

@@ -189,6 +189,8 @@ const noErrors = (html, what) => {
     '<$p > 0$>', '<$$ a > b $$>', '<` a > b `>', '<``` a > b ```>', '<$a<b$>', '<$ |x| $>',
     '<b | x>', '<b | <i | y>>', '<b | $x<y$>', '<b | <$a>b$>>', 'a <^ n> b', '`<^ x>`', 'a < b',
     '^{a < b}', '^{$a$}', 'x^{2} y_{i}', '<# h #>', 'a <b>x</b> c',
+    // A span inside a shortcut's braces is read whole, as anywhere: the shortcut is kept as typed (#799).
+    '^{$a<b$}', '_{`a<b`}',
     // Found by the slice's review (a fuzzer over random contents): a nested sigil whose longer
     // closer is missing falls back as the grammar's NestedSigil does, and a `<$` with no closer at
     // all opens a nested construct whose `$` is part of its opener, not the start of a span.
@@ -284,7 +286,7 @@ const noErrors = (html, what) => {
   const contents = [
     'plain', 'a > b', 'a \\> b', 'a \\| b', 'a \\\\', '\\#', 'C\\#> x', '<$p > 0$>', '<$\\alpha$>', '$\\alpha$',
     '$x<y$', '`\\d+`', '<`\\d+`>', '<`#>`>', '<``` #> ```>', '<$$ a #> b $$>', '<b | x>', '<b | x #> y>',
-    '<b | <i | y>>', 'a <^ n> b', '<# h #>', '^{a > b}', 'x^{2} y_{i}', 'a < b', 'a <b>x</b> c',
+    '<b | <i | y>>', 'a <^ n> b', '<# h #>', '^{a > b}', 'x^{2} y_{i}', 'a < b', 'a <b>x</b> c', '^{$a<b$}', '_{`a<b`}',
     '#sec:a | The <$\\alpha$> test', '| a | b',
     // Found by the branch's review: braces in a title, open or holding `>`; a quoted setting that holds the closer.
     'x^{2 term', '_{ token', '2^{n > 3}', 'a^{b^{c > d}}', '#a key="x #> y" | Title', "It's a | b's",
