@@ -2135,7 +2135,7 @@ const _config = Object.freeze({
       {
         "source": "<config number-theorems number-figures=false />",
         "ehtml": "",
-        "notes": "With no setting, an element is numbered when it carries a label\n(`<$$ #eqn:x | … $$>`), and one with no label is not. `true` numbers every\nelement of the kind, labelled or not: here every theorem, lemma, corollary\nand proposition. `false` numbers none, even one with a label, which a\nreference still reaches. A flag on the element (`+numbered`, `-numbered`)\nwins over both; the rule is in notes/specs/interpreter.md §3.7.\n",
+        "notes": "With no setting, an element is numbered when it carries a label\n(`<display-math #eqn:x>` … `</display-math>`), and one with no label is not. `true` numbers every\nelement of the kind, labelled or not: here every theorem, lemma, corollary\nand proposition. `false` numbers none, even one with a label, which a\nreference still reaches. A flag on the element (`+numbered`, `-numbered`)\nwins over both; the rule is in notes/specs/interpreter.md §3.7.\n",
       },
     ],
     "interpreter_strategy": "schema",
@@ -2791,7 +2791,7 @@ const _display_math = Object.freeze({
             "Vmatrix",
             "smallmatrix",
           ],
-          "notes": "The LaTeX environment whose body the display's content is; no word means\n`equation`. `<$$ align | x &= a \\\\ &= c $$>` and `<math align>` … `</math>`\nset the content as the body of `align`: `&` aligns and `\\\\` ends a row.\nThe display still has one number, Enscribe's. Each word is handed to KaTeX\nin the form that prints no number of its own (the table says which). A\nstarred word whose LaTeX form numbers is read as the word with `-numbered`\n(`align*` is `align -numbered`). An explicit `equation` is not kept. This\nlist mirrors the table in `core/math-environments.js`, which is where a word\nis added; a load-time check binds the two. A word outside it renders an\nerror block in the display and a warning. See `notes/specs/format-words.md`,\n\"The math environments\" (#543).\n",
+          "notes": "The LaTeX environment whose body the display's content is; no word means\n`equation`. `<math align>` … `</math>` sets the content as the body of\n`align`: `&` aligns and `\\\\` ends a row.\nThe display still has one number, Enscribe's. Each word is handed to KaTeX\nin the form that prints no number of its own (the table says which). A\nstarred word whose LaTeX form numbers is read as the word with `-numbered`\n(`align*` is `align -numbered`). An explicit `equation` is not kept. This\nlist mirrors the table in `core/math-environments.js`, which is where a word\nis added; a load-time check binds the two. A word outside it renders an\nerror block in the display and a warning. See `notes/specs/format-words.md`,\n\"The math environments\" (#543).\n",
         },
       ],
       "booleans": {
@@ -2833,32 +2833,37 @@ const _display_math = Object.freeze({
     ],
     "shorthand_examples": [
       {
-        "source": "<$$ #eqn:sum | \\sum_{i=1}^{n} x_i = X $$>",
+        "source": "<$$ \\sum_{i=1}^{n} x_i = X $$>",
+        "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
+        "notes": "The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line.\nEverything between the two signs is the formula, a `|` included: the\nsigil takes no settings. A display with no label has no number.\n",
+      },
+      {
+        "source": "<display-math #eqn:sum>\\sum_{i=1}^{n} x_i = X</display-math>",
         "ehtml": "<display-math id=\"eqn:sum\"><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
-        "notes": "The `$$` sigil. Display-mode LaTeX rendered by KaTeX on its own line;\nnumbered by its label (the equation number is appended after the KaTeX\noutput). A display with no label has no number.\n",
+        "notes": "A label is written in the tag. The display is numbered by its label (the\nequation number is appended after the KaTeX output).\n",
       },
       {
         "source": "<math>\nE = mc^2\n</math>\n",
         "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
-        "notes": "The long-form `<math>` alias — semantically identical to the `<$$ … $$>`\nsigil, rewritten to canonical `<display-math>` at the gate. Use the long\nform for multi-line source or explicit tag bounds; the sigil for brevity.\n",
+        "notes": "The long-form `<math>` alias — semantically identical to the `<$$ … $$>`\nsigil, rewritten to canonical `<display-math>` at the gate. Use the long\nform for multi-line source, for explicit tag bounds, and for a label, a\nclass, a flag or an environment word; the sigil for brevity.\n",
       },
       {
-        "source": "<$$ #eqn:sums align | x &= a + b \\\\ &= c $$>",
+        "source": "<display-math #eqn:sums align>x &= a + b \\\\ &= c</display-math>",
         "ehtml": "<display-math id=\"eqn:sums\"><span class=\"katex-display\">…</span><equation-number>(1)</equation-number></display-math>",
         "notes": "A leading word names the LaTeX environment: here two rows of `align`,\naligned at their equals signs. One number for the display.\n",
       },
       {
         "source": "<math gather>\na + b = c \\\\\nd = e\n</math>\n",
         "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
-        "notes": "The long form takes the word the same way. Write an environment's rows in\nthe sigil or the long form, which keep `\\\\` as typed.\n",
+        "notes": "`<math>` takes the word the same way. The rows may stand on lines of\ntheir own, and `\\\\` is kept as typed.\n",
       },
       {
-        "source": "<$$ pmatrix | 1 & 2 \\\\ 3 & 4 $$>",
+        "source": "<display-math pmatrix>1 & 2 \\\\ 3 & 4</display-math>",
         "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "The matrix and cases families are words too; the `environment` list\nabove holds every word.\n",
       },
       {
-        "source": "<$$ align* | u &= v \\\\ &= w $$>",
+        "source": "<display-math align*>u &= v \\\\ &= w</display-math>",
         "ehtml": "<display-math><span class=\"katex-display\">…</span></display-math>",
         "notes": "A starred environment is the word with `-numbered`: this display is\n`align -numbered`, with no number.\n",
       },
@@ -7261,9 +7266,9 @@ const _xref = Object.freeze({
         "notes": "format=number prints the target's number alone, for a sentence where\nthe author writes the word. The number is the one the figure's own\nlabel prints.\n",
       },
       {
-        "source": "<$$ #eqn:model | y = \\beta_0 + \\beta_1 x $$>\nAs shown in <xref @eqn:model>.\n",
+        "source": "<display-math #eqn:model>y = \\beta_0 + \\beta_1 x</display-math>\nAs shown in <xref @eqn:model>.\n",
         "html_output": "<figure id=\"eqn:model\" class=\"equation\">(KaTeX-rendered HTML of the display equation)</figure>\n<p>As shown in <a href=\"#eqn:model\" class=\"xref\">equation 1</a>.</p>\n",
-        "notes": "Equation references use the \"equation\" prefix word by default; the\ndisplay equation <$$ #eqn:model … $$> supplies the in-scope target.\nConfig override: <config xref-prefix-eqn=\"Eq.\"> changes this to \"Eq.\".\n",
+        "notes": "Equation references use the \"equation\" prefix word by default; the\ndisplay equation <display-math #eqn:model> supplies the in-scope target.\nConfig override: <config xref-prefix-eqn=\"Eq.\"> changes this to \"Eq.\".\n",
       },
       {
         "source": "<xref @eqn:missing />",

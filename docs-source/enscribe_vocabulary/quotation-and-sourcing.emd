@@ -481,17 +481,17 @@ the author writes the word. The number is the one the figure's own
 label prints.>
 
 <``` #code:sh-xref-3 enscribe |
-<$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
+<display-math #eqn:model>y = \beta_0 + \beta_1 x</display-math>
 As shown in <xref @eqn:model>.
 ```>
 
 <minipage #mp:sh-xref-3 -numbered>
-<$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
+<display-math #eqn:model>y = \beta_0 + \beta_1 x</display-math>
 As shown in <xref @eqn:model>.
 </minipage>
 
 <i | Equation references use the "equation" prefix word by default; the
-display equation \<<$#eqn:model …$>\> supplies the in-scope target.
+display equation \<display-math #eqn:model\> supplies the in-scope target.
 Config override: \<config xref-prefix-eqn="Eq."\> changes this to "Eq.".>
 
 <code #code:sh-xref-4 language=enscribe>
