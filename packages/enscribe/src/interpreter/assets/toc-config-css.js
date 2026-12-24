@@ -9,7 +9,7 @@
 // Reuses the base `.enscribe-layout` / `.enscribe-layout--toc` sidebar chrome and the
 // `--enscribe-*` tokens from the consumer's default.css (the same dependency the legacy
 // ToC layout and MARGIN_CSS have). The injected <style> sits in the body, after the head's
-// default.css, so the right-column flip wins the cascade over the base left grid.
+// default.css, so the right-hand order of the names wins the cascade over the base order.
 //
 // Three placements:
 //   - body (default): `.enscribe-contents` — an in-flow block at the top of the body,

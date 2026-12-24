@@ -297,6 +297,9 @@ and the date. The commit log is the record of every change.
 - An article with its contents on the right (`toc-location=right`) and its notes in the margin shows its text, its
   notes and its contents side by side, in that order. Before, the text stood in the narrow column meant for the
   contents, and the notes were drawn over the contents.
+- On a website, a book with its list of chapters turned off (`chapter-nav=false`) shows each chapter's text in the
+  wide column, with the list of its sections to its right. Before, the text stood in a narrow strip and the list of
+  sections took the wide column.
 
 ## 0.5.1 — 2026-12-15
 

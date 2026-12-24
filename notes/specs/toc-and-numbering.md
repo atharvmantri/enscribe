@@ -74,15 +74,12 @@ than the top — is deferred, not part of this spec.)
 name for what it holds: `contents` (an article's sidebar, or a book's chapter rail), `text`, and, in a book,
 `this-page` (the on-this-page rail). Margin notes add `notes` (`sidenotes.md`, "Beside a contents sidebar"). Each
 part takes its column by its name, never by where it stands in the page's HTML. One rule places every part, and
-each layout only orders the names:
-
-- `toc-location=left`, and a book's cover: contents, text;
-- `toc-location=right`: text, contents;
-- a book's chapter: contents, text, this-page;
-- a book's chapter with `chapter-nav=false`: text, this-page.
-
-A book whose navigation floats (`book-navigation.md`, "Floating placement") is not a grid, and its parts have no
-columns.
+each layout only orders the names, with one column for each. The contents stand on the side the author chose
+(`toc-location`); a book's chapter rail stands left of the text, and its on-this-page rail right of it. On a
+website, a book's cover keeps its chapters' three columns, the last one empty, so that the text does not move
+between the cover and a chapter; a chapter with its chapter rail off has two, the text and the on-this-page rail
+(#735). A book whose navigation floats (`book-navigation.md`, "Floating placement") is not a grid, and its parts
+have no columns.
 
 ## Per-heading overrides
 

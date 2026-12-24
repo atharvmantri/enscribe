@@ -1,13 +1,13 @@
 // Every contents sidebar names its columns (notes/specs/toc-and-numbering.md, "Placement", "The columns"): above the
 // breakpoint each part of the page takes its column by what it is, never by where it stands in the page's HTML. In a
 // real browser, for each layout with a contents sidebar, in a wide window (1600 px) and a narrower one (1000 px): the
-// parts stand side by side in the order the spec gives, and the text is the widest; then the test reverses the parts
-// in the page, and each must keep its column. The layouts with margin notes have their own test
-// (contents-beside-notes). Skipped, by the one rule for a test with no browser (#874; delivery-browser.mjs,
-// browserToUse).
+// grid has as many columns as parts, the parts stand side by side in the order the spec gives, and the text is the
+// widest; then the test reverses the parts in the page, and each must keep its column. The layouts with margin notes
+// have their own test (contents-beside-notes). Skipped, by the one rule for a test with no browser (#874;
+// delivery-browser.mjs, browserToUse).
 
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -48,6 +48,15 @@ ${'Words of its section. '.repeat(8)}
 Words of the second chapter.
 `;
 
+// A website whose book has its chapter rail off (#735): the website keeps a book's cover in the chapter's three
+// columns, and a chapter with no rail keeps its own two.
+const WEBSITE = {
+  'site.emd': '<meta type=website>\n<title | A site>\n</meta>\n\n<nav>\n<item src="home" +homepage | Home>\n'
+    + '<item src="book" | The book>\n</nav>\n',
+  'home.emd': '<meta title="home" />\n\nThe home page.\n',
+  'book.emd': book('\n<config chapter-nav=false />\n'),
+};
+
 // Each source, and the pages of it to look at, with their columns from left to right.
 const SOURCES = {
   'left.emd': article('left'),
@@ -62,6 +71,8 @@ const PAGES = [
   { page: 'book.html/the-first-chapter.html', what: "a book's chapter", order: ['contents', 'text', 'this-page'] },
   { page: 'book-noleft.html/the-first-chapter.html', what: "a book's chapter with chapter-nav=false",
     order: ['text', 'this-page'] },
+  { page: 'site/out/a-small-book/the-first-chapter.html', what: "a website's book chapter with chapter-nav=false",
+    order: ['text', 'this-page'] },
 ];
 const WIDTHS = [1600, 1000];
 
@@ -75,6 +86,7 @@ const measure = () => {
     return { left: b.left, right: b.right, top: b.top };
   };
   return {
+    tracks: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ').length : 0,
     contents: edges(part('enscribe-toc')),
     text: edges(part('enscribe-body')),
     'this-page': edges(part('enscribe-onthispage')),
@@ -91,6 +103,11 @@ export async function run_tests() {
       const r = spawnSync(process.execPath, [CLI, 'build', file, '-o', out], { encoding: 'utf8', cwd: dir });
       assert.equal(r.status, 0, r.stderr);
     }
+    mkdirSync(join(dir, 'site'));
+    for (const [file, source] of Object.entries(WEBSITE)) writeFileSync(join(dir, 'site', file), source, 'utf8');
+    const site = spawnSync(process.execPath, [CLI, 'build', 'site.emd', '-o', 'out'],
+      { encoding: 'utf8', cwd: join(dir, 'site') });
+    assert.equal(site.status, 0, site.stderr);
     const use = await browserToUse();
     if (!use) {
       console.log('SKIP: contents-columns in a real browser — no browser to run in (#874).');
@@ -116,6 +133,10 @@ export async function run_tests() {
             const [left, right] = [order[i - 1], order[i]];
             faults.push(`${where}: the ${left} (${span(a)}) does not stand left of the ${right} (${span(b)})`);
           }
+        }
+        // As many columns as parts: a part whose name the layout leaves out goes to a column the browser adds.
+        if (before.tracks !== order.length) {
+          faults.push(`${where}: the grid has ${before.tracks} columns, not ${order.length}`);
         }
         // Side by side: in one row of the grid, each part starts where the text starts.
         for (const name of order) {

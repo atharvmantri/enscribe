@@ -75,8 +75,8 @@ export function composeBookBody({ rail = '', content = '', prevNext = '', onThis
 
 // chapter-nav OFF while the right "on this page" rail is still present: a two-column
 // grid with NO left rail. The base `.enscribe-layout--toc` desktop rule reserves a
-// 14rem left column; this overrides it (same specificity, so it must be injected AFTER
-// default.css — which the conditional-append below guarantees). The base rule places each
+// 14rem left column; this overrides it (its selector is the more specific, and the
+// conditional-append below injects it after default.css as well). The base rule places each
 // part by its column's name (toc-and-numbering.md, "The columns"); this orders the names.
 export const BOOK_NAV_NOLEFT_CSS = `@media (min-width: 900px) {
   .enscribe-layout--book.enscribe-layout--book-noleft {
