@@ -429,8 +429,11 @@ paper.emd
     A style given as a CSL file has no name a table could list, and biblatex cannot read the file. So the value the
     choice follows for it is the file's form, as the render read it (`citations.styleForm`: `numeric`,
     `author-date`, `note`, …; reply 24 to session 41: "the file says its own form"). A numbered file is written as
-    biblatex's own `numeric`, so the page's [1] is a [1] in the PDF too. Every other form, and a file that names
-    none, is said, and `authoryear` is written.
+    biblatex-vancouver's style, the table's numbered style, which numbers the works in the order the document first
+    cites them, as the page does: so the page's [1] is a [1] in the PDF too. biblatex's own `numeric` would not do
+    it: it numbers the works in the order of its list, by the authors' names, so the page's [1] became [2] in the PDF
+    (measured 2026-12-23, `latexmk -xelatex`, "First [2], then [1]"). Every other form, and a file that names none,
+    is said, and `authoryear` is written.
   - **An SVG picture** is LaTeX's `\includesvg`, which needs Inkscape where the file is
     compiled: its row says so, once a run.
   - **A character** is written as typed; whether it prints depends on the LaTeX
