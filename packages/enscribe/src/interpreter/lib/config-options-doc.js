@@ -134,7 +134,7 @@ export const CONFIG_OPTIONS_DOC = [
   { key: 'page-navigation', family: 'Book navigation', type: 'boolean', values: null, default: 'on', scope: 'book-only',
     description: 'Prev / next chapter links at the foot of each chapter.' },
   { key: 'cover', family: 'Book navigation', type: 'boolean', values: null, default: 'on', scope: 'book-only',
-    description: 'Show the cover / title page as the landing view. Off = land on the first chapter; a book with no chapters yet lands on its cover all the same.' },
+    description: 'Show the cover / title page as the landing view. Off = land on the book\'s first chapter, preface or appendix; a book with none of them yet lands on its cover all the same.' },
   { key: 'back-to-top', family: 'Book navigation', type: 'boolean', values: null, default: 'off', scope: 'book-only',
     description: 'An optional scroll-to-top control within a chapter.' },
   { key: 'on-this-page', family: 'Book navigation', type: 'boolean', values: null, default: 'on', scope: 'book-only',

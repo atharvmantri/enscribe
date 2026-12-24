@@ -485,16 +485,18 @@ export function enscribeBookStructuring() {
     // numbering pass), the numbering walker enters this book-part, increments the chapter counter, and
     // stamps the moved nodes with chapter scope — so a figure there renders "Figure 1.1", and it renders
     // on the first chapter's page (which always exists) across static, website, and live paths at once.
+    // #946: a book with a preface or an appendix but no chapter yet has no chapter 1; its first part (front
+    // matter first, then back) is the page the cover-off book opens on, so that part leads with the content.
+    // A book with no part at all keeps it in book-front, where its cover shows it (#931).
     if (frontLoose.length > 0) {
-      const firstChapter = bodyContent.find((n) => isBookPartTag(n) && isBodyBookPart(bookPartType(n)));
-      if (firstChapter) {
-        const c = Array.isArray(firstChapter.content) ? firstChapter.content : [];
+      const firstPart = bodyContent.find((n) => isBookPartTag(n) && isBodyBookPart(bookPartType(n)))
+        ?? [...frontContent, ...backContent].find(isBookPartTag);
+      if (firstPart) {
+        const c = Array.isArray(firstPart.content) ? firstPart.content : [];
         const metaIdx = c.findIndex((x) => isEnscribeTag(x, 'meta'));
-        const at = metaIdx >= 0 ? metaIdx + 1 : 0;   // after the chapter's <meta> (its title lives there)
-        firstChapter.content = [...c.slice(0, at), ...frontLoose, ...c.slice(at)];
+        const at = metaIdx >= 0 ? metaIdx + 1 : 0;   // after the part's <meta> (its title lives there)
+        firstPart.content = [...c.slice(0, at), ...frontLoose, ...c.slice(at)];
       } else {
-        // Degenerate: a cover-off book with no body book-part (only front/back parts) — keep the
-        // content in book-front rather than dropping it (there is no chapter to host it).
         frontContent.push(...frontLoose);
       }
     }
