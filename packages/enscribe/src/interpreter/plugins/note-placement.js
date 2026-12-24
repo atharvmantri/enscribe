@@ -272,6 +272,15 @@ function listClassFor(placements) {
 // ─── Plugin ───────────────────────────────────────────────────────────────────
 
 /**
+ * One free space before a note's marker (#613; interpreter.md, enscribeNotePlacement, "One free space before the
+ * marker"): where the node before a note is text that ends in a space, a tab or one line break, that one character is
+ * left out, so the number sits against the word. A second space stays. The source is not touched.
+ */
+function takeFreeSpace(node) {
+  if (node?.type === 'text') node.value = node.value.replace(/(?:\r\n|[ \t\n\r])$/, '');
+}
+
+/**
  * Unified plugin. Runs after cite-resolution. Splices __note-marker nodes
  * into the tree at authored positions; collects foot-placed notes into
  * per-top-level-section __note-lists at the end of each containing section;
@@ -341,12 +350,13 @@ export function enscribeNotePlacement() {
     // has run). After this pass, the original <note> nodes are removed
     // from the tree; the section-membership map from Step 1 stays valid
     // because it keys off note-node references.
-    walkReplace(tree.children, 'note', (noteNode) => {
+    walkReplace(tree.children, 'note', (noteNode, siblings, index) => {
       const entry = noteMap.get(noteNode);
       if (!entry) return [noteNode]; // defensive: unregistered note stays in place
       const { id: noteId } = entry;
       const number = entry.number;
       const refId = entry.refId; // computed once in enscribeNotePlacement; see the stamp loop there
+      takeFreeSpace(siblings[index - 1]);
       return [makeInternalMarker('__note-marker', {
         kwargs: { noteId, number, refId },
         content: [],

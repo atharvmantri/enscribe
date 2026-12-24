@@ -92,6 +92,11 @@ export async function run() {
       ['unknown tag <img>. Enscribe\'s tag for a picture is <fig>: <fig src=x.png | …>.']);
     assert.deepEqual(tipsOf('<h1>A heading</h1>\n', 'unknown-tag').map((m) => m.text),
       ['unknown tag <h1>. Enscribe\'s tag for a heading is <section>: <# A heading #>.']);
+    // A list, since `<list>` has its entry (#873).
+    assert.deepEqual(tipsOf('<ul><li>green</li></ul>\n', 'unknown-tag').map((m) => m.text).slice(0, 1),
+      ['unknown tag <ul>. Enscribe\'s tag for a list is <list>: <list><li> …</list>.']);
+    assert.deepEqual(tipsOf('<ol><li>first</li></ol>\n', 'unknown-tag').map((m) => m.text).slice(0, 1),
+      ['unknown tag <ol>. Enscribe\'s tag for a numbered list is <list>: <list ordered><li> …</list>.']);
   });
 
   check('an HTML tag with no tag of Enscribe\'s for it keeps today\'s warning', () => {

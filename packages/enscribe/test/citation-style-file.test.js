@@ -148,7 +148,8 @@ test('a style citeproc cannot use is refused, said once, and the default applies
 
 test('a web address a render cannot fetch is said in the library\'s words, from their one home (review 7)', () => {
   const r = render(doc('https://styles.example.org/square.csl'));
-  assert.match(said(r, 'cite:style-file')[0], /render command/, 'it names the command that fetches it');
+  assert.match(said(r, 'cite:style-file')[0], /which this run does not fetch \(every enscribe command but import and import-jats fetches it, and so do a live page and the engine's renderAsync\)/,
+    'it says what fetches it');
 });
 
 // Two style files whose words have one FNV-1a hash: each comment number was found by a search for such a pair.

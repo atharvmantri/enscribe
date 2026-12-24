@@ -10384,7 +10384,7 @@
  "row plain": {
   "pandoc": "3.10",
   "from": "markdown",
-  "source-sha256": "6375c3ec1e7569ca1be6a0a12ab2a65cd88ad8177799f06df0fcfc8566614c22",
+  "source-sha256": "64706caae7b4199ae89d74f5441e37675ac553143efe5a2950fd7a762850429b",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -10411,32 +10411,42 @@
      ]
     },
     {
-     "t": "BulletList",
+     "t": "DefinitionList",
      "c": [
       [
-       {
-        "t": "Plain",
-        "c": [
+       [
+        {
+         "t": "Str",
+         "c": "Term"
+        }
+       ],
+       [
+        [
          {
-          "t": "Str",
-          "c": "A"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "tight"
-         },
-         {
-          "t": "Space"
-         },
-         {
-          "t": "Str",
-          "c": "item."
+          "t": "Plain",
+          "c": [
+           {
+            "t": "Str",
+            "c": "A"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "tight"
+           },
+           {
+            "t": "Space"
+           },
+           {
+            "t": "Str",
+            "c": "definition."
+           }
+          ]
          }
         ]
-       }
+       ]
       ]
      ]
     },

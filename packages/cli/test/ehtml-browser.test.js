@@ -26,6 +26,8 @@
 //   g. before the library runs, a file written by hand, with Enscribe's stylesheet in its head, draws none of the
 //      words of a tag whose words a reader never sees as written (each tag whose file declares `html_words`), and
 //      draws the others;
+//   k. a page of plain HTML with one Enscribe tag and no root tag is a loose article whose root is its <body> (#934):
+//      with the library, the tag gets its compartment, and the page's own HTML stays as written;
 //   h. after the library has taken a page over, a change of the author's tags shows: a paragraph added to the section,
 //      and a note's new words in the list of notes, on the built file and on the page the library made;
 //   i. two lines load the library (ehtml-spelling.md, "Loading the library"): tea.html with Enscribe's stylesheet in its
@@ -359,6 +361,22 @@ export async function run_tests() {
     assert.deepEqual(drawn.drawn, [], `before the library runs, these tags are drawn: ${drawn.drawn.join(', ')}`);
     assert.ok(drawn.rootDrawn, 'the other words are drawn');
     console.log(`PASS: before the library runs, none of the ${drawn.tags} tags of tea.html whose words a reader never sees as written is drawn, and the other words are`);
+
+    // k. A page of plain HTML with one Enscribe tag and no root tag.
+    const codeName = VOCABULARY['code-block'].html_name;
+    writeFileSync(join(dir, 'kettle.html'), withLibrary(null, ['<!doctype html>', '<html><head><meta charset="utf-8"><title>Kettle</title><link rel="stylesheet" href="default.css"></head><body>',
+      '<h1>Kettle</h1>', `<p>Set the timer.<${VOCABULARY.note.html_name}>Three minutes for green tea.</${VOCABULARY.note.html_name}></p>`, `<${codeName} language="js">const minutes = 3;</${codeName}>`, '</body></html>', ''].join('\n')));
+    const kettle = await browser.page(false);
+    await kettle.goto(`${base}/kettle.html`);
+    await kettle.eval(() => window.emd.whenRead());
+    const plainShown = await kettle.eval((name, endnotes) => {
+      const el = document.querySelector(name);
+      return { code: el?.shadowRoot?.querySelector('code')?.className ?? null, heading: document.querySelector('body > h1')?.textContent,
+        notesAtEnd: document.body.lastElementChild?.localName === endnotes,
+        backReaches: Boolean(document.getElementById('noteref-1')), warned: window.warned.length };
+    }, codeName, VOCABULARY.endnotes.html_name);
+    assert.deepEqual(plainShown, { code: 'language-js', heading: 'Kettle', notesAtEnd: true, backReaches: true, warned: 0 }, `a plain page's Enscribe tags get their compartments and its list of notes, its own HTML stays, nothing is said: ${JSON.stringify(plainShown)}`);
+    console.log('PASS: on a page of plain HTML with no root tag, the library gives its Enscribe tags their compartments and its list of notes, and keeps the page\'s own HTML');
 
     // h. A change after the takeover shows.
     const section = VOCABULARY.section.html_name;
