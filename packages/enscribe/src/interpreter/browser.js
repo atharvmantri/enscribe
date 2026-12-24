@@ -197,7 +197,11 @@ function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
     corner, say,
     /** Bring the element with this id into sight, or with no id the page's top: now, or when the page comes into
      *  sight. */
-    goTo(id) { if (shown() === 'edit') place = id ? { id } : { height: 0 }; else goToId(id); },
+    goTo(id) {
+      if (shown() !== 'edit') { goToId(id); return; }
+      place = id ? { id } : { height: 0 };
+      if (!id) goToId();   // the source of another page or chapter scrolls with the window: it starts at its top too
+    },
     /**
      * The page shown from now on, in the place of the last one: what that one put into the chrome is taken back.
      * `region`: the element that holds the page. `begin(editor)` puts the editor into it (editInPlace). A page that
@@ -1195,7 +1199,9 @@ function liveBook({
       // body the website router uses) — never a silent stale view, never the cover. Home = the no-chapter route.
       region.innerHTML = notFoundViewHtml(`chapter "${String(chapter)}"`, coverHref(pageSlug));
       current = 'not found';
-      return control?.show({});
+      shown = control?.show({});
+      (control?.goTo ?? goToId)(null);   // another view: it starts at its top (website.md, "The routing invariant", 4)
+      return shown;
     }
     const stem = dest.cover ? COVER_STEM : model.parts[dest.index].stem;
     const another = stem !== current;
@@ -1207,9 +1213,12 @@ function liveBook({
       shown = control?.show({ changes, ...(can && { region, begin }) });   // the book is changed when any of its files is
     }
     // A section anchor: scroll to it once its owning page — a chapter OR the cover (#404: front-region anchors
-    // live there) — is mounted. Another chapter with none starts at its top, as its own page does (website.md, "The
-    // routing invariant", point 4; #774); Back and Forward then put the reader back, the browser's work.
-    if (dest.anchor || another) (control?.goTo ?? goToId)(dest.anchor);
+    // live there) — is mounted. Another chapter with none, or with an anchor it does not hold, starts at its top, as
+    // its own page does (website.md, "The routing invariant", point 4; #774). Back and Forward then put the reader
+    // back: the browser restores the place after this handler, so everything up to here must stay synchronous (an
+    // await before the swap would let the browser restore first, and Back would land at the top).
+    const there = dest.anchor && typeof document !== 'undefined' && document.getElementById(dest.anchor);
+    if (there || another) (control?.goTo ?? goToId)(there ? dest.anchor : null);
     return shown;
   };
   return { route, edit: () => control.show({ changes, undrawn, region, begin }), bookNav: model?.bookNav };

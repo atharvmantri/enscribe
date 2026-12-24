@@ -291,10 +291,13 @@ navigation-safe:
    resolution markers: every failure a reader can click has a visible, explicable landing.
 
 4. **A page a link opens starts at its top, or at the place its address names,** as a page of its own
-   does in the static build: the live router scrolls there when it shows another page or chapter, and
-   only then. Back and Forward come back to where the reader was: the router draws the page, and the
-   browser, which keeps each entry's place, restores it after. One rule for the live website's pages and
-   the live book's chapters (#774).
+   does in the static build: the live router scrolls there when it shows another page or chapter (an
+   address whose `#` names nothing on that page opens it at its top). Back and Forward come back to where
+   the reader was: the router draws the page, and the browser, which keeps each entry's place, restores it
+   after. One rule for the live website's pages and the live book's chapters (#774). Not yet kept: Back or
+   Forward between two entries whose `#` differs scrolls to the section again after the browser has
+   restored the place (#963). This point is held by `packages/cli/test/live-chapter-top.test.js`, in a real
+   browser, not by the routing gate.
 
 > **The machine-checkable gate.** The implementation slice ships a check with this exact shape:
 > *every id in the assembled document appears on exactly one emitted page; every emitted href either
