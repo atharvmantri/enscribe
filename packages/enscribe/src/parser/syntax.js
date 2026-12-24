@@ -1530,7 +1530,7 @@ function makeLongFormTokenizer({ multiLine, inlineTags = NO_TAGS }) {
       // they preserve the flag; any other char clears it.
       if (code === SLASH) {
         prevWasSlash = true
-      } else if (code !== 32 && code !== 9) {  // not space, not tab
+      } else if (!markdownSpace(code)) {  // not a space or a tab (micromark hands a tab over as virtual-space codes)
         prevWasSlash = false
       }
       return scanOpenAttrs
