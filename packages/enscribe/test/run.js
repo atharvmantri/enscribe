@@ -164,6 +164,7 @@ import { run as runWalkBudget } from './walk-budget.test.js';
 import { run as runStrictMode } from './strict-mode.test.js';
 import { run as runCaretFootnoteSigil } from './caret-footnote-sigil.test.js';
 import { run as runNoteFreeSpace } from './note-free-space.test.js';
+import { run as runGlossaryXref } from './glossary-xref.test.js';
 import { run as runRoutingInvariant } from './routing-invariant.test.js';
 import { run as runBrowserLiveSwap } from './browser-live-swap.test.js';
 import { run as runHoverPreview } from './hover-preview.test.js';
@@ -285,6 +286,7 @@ const suites = [
   ['strict-mode',                  runStrictMode],
   ['caret-footnote-sigil',         runCaretFootnoteSigil],
   ['note-free-space',              runNoteFreeSpace],
+  ['glossary-xref',                runGlossaryXref],
   ['lib/chapter-nav',              runChapterNav],
   ['config-options',               runConfigOptions],
   ['plugins/html-table-cells',     runHtmlTableCells],
