@@ -14,6 +14,8 @@ import { run as runListOneShape } from './list-one-shape.test.js';
 import { run as runNumbering } from './plugins/numbering.test.js';
 import { run as runXrefResolution } from './plugins/xref-resolution.test.js';
 import { run as runXrefFormatNumber } from './xref-format-number.test.js';
+import { run as runXrefOwnWords } from './xref-own-words.test.js';
+import { run as runNestedLinks } from './nested-links.test.js';
 import { run as runFigureHandler } from './handlers/figure.test.js';
 import { run as runDiagramError } from './handlers/diagram-error.test.js';
 import { run as runMathHandler } from './handlers/math.test.js';
@@ -76,6 +78,8 @@ import { run as runRawHtmlComments } from './raw-html-comments.test.js';
 import { run as runSameLineLongForm } from './same-line-long-form.test.js';
 import { run as runPipeShortcut } from './pipe-shortcut.test.js';
 import { run as runTagEnds } from './tag-ends.test.js';
+import { run as runMathNoSettings } from './math-no-settings.test.js';
+import { run as runDisplayInALine } from './display-in-a-line.test.js';
 import { run as runNestedNavGroup } from './nested-nav-group.test.js';
 import { run as runSvgContent } from './svg-content.test.js';
 import { run as runLinksImages } from './links-images.test.js';
@@ -113,6 +117,7 @@ import { run as runMasterDocumentBrowser } from './master-document-browser.test.
 import { run as runInclude } from './include.test.js';
 import { run as runIncludeLoops } from './include-loops.test.js';
 import { run as runAssemblyReads } from './assembly-reads.test.js';
+import { run as runMessageFile } from './message-file.test.js';
 import { run as runLiveReads } from './live-reads.test.js';
 import { run as runRenderParity } from './render-parity.test.js';
 import { run as runCrossPageLinks } from './cross-page-links.test.js';
@@ -190,6 +195,8 @@ const suites = [
   ['plugins/numbering',            runNumbering],
   ['plugins/xref-resolution',       runXrefResolution],
   ['xref-format-number',            runXrefFormatNumber],
+  ['xref-own-words',               runXrefOwnWords],
+  ['nested-links',                 runNestedLinks],
   ['handlers/figure',              runFigureHandler],
   ['handlers/math',                runMathHandler],
   ['handlers/xref',                runXrefHandler],
@@ -262,6 +269,8 @@ const suites = [
   ['same-line-long-form',          runSameLineLongForm],
   ['pipe-shortcut',                runPipeShortcut],         // #799: a ^{…} / _{…} in pipe content is read with the words around it
   ['tag-ends',                     runTagEnds],              // #482: where a tag ends (a slash form with a space or a tab)
+  ['math-no-settings',             runMathNoSettings],       // #482: a math sign takes no settings; a bar is a character
+  ['display-in-a-line',            runDisplayInALine],       // #482: a display sits in a line of text and shows as a block
   ['nested-nav-group',             runNestedNavGroup],
   ['svg-content',                  runSvgContent],
   ['links-images',                 runLinksImages],
@@ -296,6 +305,7 @@ const suites = [
   ['include',                  runInclude],
   ['include-loops',            runIncludeLoops],
   ['assembly-reads',           runAssemblyReads],
+  ['message-file',             runMessageFile],
   ['live-reads',               runLiveReads],
   ['render-parity',                runRenderParity],
   ['cross-page-links',             runCrossPageLinks],

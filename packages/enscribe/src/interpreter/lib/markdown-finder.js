@@ -127,6 +127,8 @@ const isFormatting = (node) => isTag(node) && Array.isArray(node.content) && VOC
  * A text node as a piece of a run: its words, and a way to find where a character of them stands in the file. The
  * place is exact where the node holds its characters as typed, its escapes counted from the parse's record (each
  * `\x` is two characters in the file and one in the words); otherwise every character stands at the node's start.
+ * A character's point is made from the node's start and keeps the rest of it, its file too (#619; recursive-content-spec.md,
+ * "A point made from another keeps everything the first says about where it is").
  */
 function pieceOf(node) {
   const text = node.value ?? '';
@@ -139,13 +141,13 @@ function pieceOf(node) {
     && node.position.end.offset - start.offset === text.length + escapes.length;
   const pointAt = (i) => {
     if (!start) return null;
-    if (!exact) return { line: start.line, column: start.column, offset: start.offset };
+    if (!exact) return { ...start };
     const offset = start.offset + i + escaped.filter((at) => at < i).length;
     const before = text.slice(0, i);
     const nl = before.lastIndexOf('\n');
-    if (nl === -1) return { line: start.line, column: start.column + (offset - start.offset), offset };
+    if (nl === -1) return { ...start, column: start.column + (offset - start.offset), offset };
     const lineStart = start.offset + nl + 1 + escaped.filter((at) => at <= nl).length;
-    return { line: start.line + before.split('\n').length - 1, column: offset - lineStart + 1, offset };
+    return { ...start, line: start.line + before.split('\n').length - 1, column: offset - lineStart + 1, offset };
   };
   return { node, text, isEscaped: (i) => escaped.includes(i), pointAt };
 }

@@ -852,7 +852,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
         };
         const renderOpts = { assetsDir: resolved.pageDir, documentFontsCss: 'skip', katexCss: 'skip' };
         const pageFile = tree
-          ? renderArticleTreeFile(tree, renderOpts, pageData2)
+          ? renderArticleTreeFile(tree, renderOpts, pageData2, page.src != null ? resolved.sourcePath : undefined)
           : renderArticleFile({ value: source, path: resolved.sourcePath, data: pageData2 }, renderOpts);
         onRun?.(pageFile);
         diagnostics?.report(pageFile);

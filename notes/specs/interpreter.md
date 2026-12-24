@@ -1332,7 +1332,11 @@ type — is a **warned last-wins**: the render is deterministic (the last
 declaration wins; references resolve to it, nothing is dropped) and the build
 says so — one `registry:duplicate-id` warning per duplicate through the #402
 diagnostics seam, about the later declaration's tree node and naming the first
-origin's position when known. Being about the node, the warning names the node's
+origin's position when known. When the first declaration stands in another file
+(a chapter's, an included file's, or the master's), the message names that file
+before its line, as every message names a file (`delivery-modes.md`,
+"Diagnostics"; #619), in the console's form: "first declared at
+book/ch1.emd:7:1". Being about the node, the warning names the node's
 line in the command line, and in a document written in HTML the library hands the
 node's element to the browser's console (`ehtml-spelling.md`, "Messages"). The
 detection lives in the shared registry's `assign()` (one sink wired by
@@ -1541,7 +1545,7 @@ the entry's number:
 | Known prefix + numbered | `"equation 3"`, `"figure 1"`, etc. |
 | Unknown prefix + numbered | just `"3"` |
 | `format=number` + numbered | just the number, whatever the prefix: `"3"`, `"2.1"`, `"A"` |
-| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` |
+| Unnumbered target | its title (a section or book part), else the label-tail of id (e.g., `"newton"` from `eqn:newton`); the same under `format=number`, which also warns `xref:no-number` unless the reference has words of its own |
 
 The built-in words are one dictionary, `DEFAULT_PREFIXES` in
 `core/xref-prefixes.js` (id prefix → word); the reference pages publish it
@@ -1560,14 +1564,20 @@ Any other value gets one `xref:invalid-format` warning (the kwarg, the value,
 the accepted values, "the default applies"), the default text and no
 `xrefFormat`; the node keeps the authored kwarg, so `lift` / `lower` write it
 back. `format=number` on an unnumbered target gets one `xref:no-number`
-warning. Neither is flagged in the document (`principles.md`, "Always both
+warning, unless the reference has words of its own. Neither is flagged in the document (`principles.md`, "Always both
 channels"). What each value prints is
 stated in `xref.md`. The `type` kwarg flows through to `data-xref-type` and does
 not change the text. The `+link` / `+preview` boolean
 flags control the rendered output's anchor-vs-span shape and hover-preview
 attachment respectively (both default true). The `+title` flag is reserved.
-Author-supplied pipe content in `<xref>` (custom link text override) is
-still deferred.
+The marker's `content` is the words the reference prints, decided here and
+nowhere else: the reference's own words (its content: `<xref @id | the first
+part>`), their markup kept, else one text node holding the generated `text`
+(`xref.md`, "Pipe content"; #502). The page's handler and the plain words
+(`plain-words.js`) read that content as any content is read. With words, `format` changes no text, though its value is still
+checked; `xref:no-number` is not said, since no number is printed. An empty
+pipe gives no words. The JATS and Pandoc exports still write the generated
+text (#961).
 
 ---
 
@@ -2550,7 +2560,7 @@ Some plugins use `file.message()` to attach diagnostics to the unified VFile:
   not allow (`content-model:not-allowed`), located at the tag's range.
 - `enscribeNormalizeToCanonical` (the gate): a host's leading format word is
   outside its accept-set (`HOST_ACCEPT_SETS`) — e.g. `<table xml>`, `<diagram
-  mermaidx>`, `<$$ bogus | … $$>`. Located on the offending node; the document
+  mermaidx>`, `<math bogus>`. Located on the offending node; the document
   still renders (#85). Also a starred environment word written with `+numbered`
   (`normalize-to-canonical:starred-environment-numbered`, #543).
 

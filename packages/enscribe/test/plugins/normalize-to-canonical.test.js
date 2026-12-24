@@ -865,9 +865,9 @@ export function run() {
     return { node: findHostTag(tree.children, 'display-math'), messages };
   }
 
-  // --- accepted words pass, on the sigil and on the long form ---
+  // --- accepted words pass, in the tag on one line and on lines of their own ---
   {
-    for (const src of ['<$$ align | x &= a $$>', '<$$ pmatrix | 1 & 2 $$>', '<math gather>\na \\\\ b\n</math>']) {
+    for (const src of ['<display-math align>x &= a</display-math>', '<display-math pmatrix>1 & 2</display-math>', '<math gather>\na \\\\ b\n</math>']) {
       const { node, messages } = gateDisplay(src);
       assert.equal(messages.length, 0, `no message: ${src}`);
       assert.equal(node.positional.length, 1, `the word is kept: ${src}`);
@@ -877,16 +877,17 @@ export function run() {
 
   // --- a word outside the set warns, and the display stays in the tree ---
   {
-    const bogus = gateDisplay('<$$ bogus | x = y $$>');
+    const bogus = gateDisplay('<display-math bogus>x = y</display-math>');
     assert.equal(bogus.messages.length, 1);
     assert.equal(bogus.messages[0].ruleId, 'host:unaccepted-format');
     assert.ok(/<display-math>: "bogus" is not an accepted display-math format \(accepted: equation, align, /.test(bogus.messages[0].reason),
       bogus.messages[0].reason);
     assert.ok(bogus.node, 'still in the tree');
+    // A math sign takes no settings (#482, ruled 2026-12-24): its bar is the formula's, and no word is read.
     const bar = gateDisplay('<$$ P(A | B) = 1 $$>');
-    assert.equal(bar.messages.length, 1, 'mathematics whose own bar comes first: its first part is read as the word');
-    assert.ok(/"P\(A" is not an accepted display-math format/.test(bar.messages[0].reason));
-    const mathtools = gateDisplay('<$$ matrix* | 1 & 2 $$>');
+    assert.equal(bar.messages.length, 0, 'a bar in a math sign is the formula\'s');
+    assert.deepEqual(bar.node.positional, [], 'no word is read from a math sign');
+    const mathtools = gateDisplay('<display-math matrix*>1 & 2</display-math>');
     assert.equal(mathtools.messages.length, 1, 'a mathtools star is not read as -numbered');
     assert.deepEqual(mathtools.node.positional, ['matrix*']);
     console.log('PASS: normalize-to-canonical: #543 a word outside the set warns and still renders');
@@ -894,31 +895,31 @@ export function run() {
 
   // --- the default word: dropped when it is the one positional ---
   {
-    assert.deepEqual(gateDisplay('<$$ equation | E = mc^2 $$>').node.positional, [], 'sigil');
+    assert.deepEqual(gateDisplay('<display-math equation>E = mc^2</display-math>').node.positional, [], 'on one line');
     assert.deepEqual(gateDisplay('<math equation>\nE = mc^2\n</math>').node.positional, [], 'long form');
-    assert.deepEqual(gateDisplay('<$$ equation foo | E $$>').node.positional, ['equation', 'foo'],
+    assert.deepEqual(gateDisplay('<display-math equation foo>E</display-math>').node.positional, ['equation', 'foo'],
       'not dropped when another word would move into its place');
     console.log('PASS: normalize-to-canonical: #543 an explicit equation is dropped');
   }
 
   // --- the star: the word with -numbered, for the words LaTeX numbers ---
   {
-    const star = gateDisplay('<$$ align* | x &= a $$>');
+    const star = gateDisplay('<display-math align*>x &= a</display-math>');
     assert.deepEqual(star.node.positional, ['align']);
     assert.equal(star.node.booleans.numbered, false, 'align* is align -numbered');
     assert.equal(star.messages.length, 0);
-    const eq = gateDisplay('<$$ equation* | E $$>');
+    const eq = gateDisplay('<display-math equation*>E</display-math>');
     assert.deepEqual(eq.node.positional, [], 'equation* is the default, unnumbered');
     assert.equal(eq.node.booleans.numbered, false);
-    const agrees = gateDisplay('<$$ gather* -numbered | a $$>');
+    const agrees = gateDisplay('<display-math gather* -numbered>a</display-math>');
     assert.equal(agrees.messages.length, 0, 'a star with -numbered agrees: no message');
-    const both = gateDisplay('<$$ align* +numbered | x &= a $$>');
+    const both = gateDisplay('<display-math align* +numbered>x &= a</display-math>');
     assert.deepEqual(both.node.positional, ['align']);
     assert.equal(both.node.booleans.numbered, true, 'the flag decides');
     assert.equal(both.messages.length, 1, 'a star with +numbered warns');
     assert.equal(both.messages[0].ruleId, 'normalize-to-canonical:starred-environment-numbered');
     assert.ok(both.messages[0].node === both.node, 'the warning is located on the display');
-    const kwarg = gateDisplay('<$$ align* numbered=true | x &= a $$>');
+    const kwarg = gateDisplay('<display-math align* numbered=true>x &= a</display-math>');
     assert.equal(kwarg.messages.length, 1, 'numbered=true is the flag too');
     console.log('PASS: normalize-to-canonical: #543 a starred word reads as -numbered; the flag decides');
   }

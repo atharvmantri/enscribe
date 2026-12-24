@@ -13,7 +13,7 @@ simple linear model predicts <$ \hat{y}_i = m x_i + b $>. The fit is judged by
 the residual sum of squares — the total squared vertical distance between the
 data and the line:
 
-<$$ #eqn:rss | S(m, b) = \sum_{i=1}^{n} \left( y_i - m x_i - b \right)^2 $$>
+<display-math #eqn:rss>S(m, b) = \sum_{i=1}^{n} \left( y_i - m x_i - b \right)^2</display-math>
 
 Ordinary least squares chooses the slope <$ m $> and intercept <$ b $> that
 make <xref @eqn:rss> as small as possible.
@@ -23,7 +23,7 @@ make <xref @eqn:rss> as small as possible.
 Setting the partial derivatives of <xref @eqn:rss> to zero and solving gives the
 closed-form minimizer:
 
-<$$ #eqn:slope | m = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sum_i (x_i - \bar{x})^2} $$>
+<display-math #eqn:slope>m = \frac{\sum_i (x_i - \bar{x})(y_i - \bar{y})}{\sum_i (x_i - \bar{x})^2}</display-math>
 
 with the intercept following from the means, <$ b = \bar{y} - m \bar{x} $>.
 Because <xref @eqn:rss> is convex in both parameters, the solution in

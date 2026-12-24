@@ -149,7 +149,7 @@ The outer parse can leave a node's `content` as a **`(string | Node)[]` array** 
 
 **A block that is already built ends the run.** A content array can also arrive already built, as an importer's tree gives it (`enscribe import` without `--emd` renders that tree), with blocks among its nodes: a footnote's two paragraphs, a figure's paragraph, a theorem's paragraphs. A resolved node that is a block stands as a block: it closes the run of words before it and is never put inside a paragraph. Whether a node is a block is Markdown's own answer, the one the content-model check reads (`shape-tokens.md`, §"What a tag may hold is checked"): anything that is not phrasing content is a block; an error mark and raw HTML get no answer from Markdown and join the run, and so does a tag, except where the next rule places it. So a footnote an importer built with two paragraphs holds two paragraphs, not one paragraph holding two (#609).
 
-**A tag that is already built stands where the parser would put it.** A content array that is all built and holds no bare words (every node in it a block, a tag, an error mark or raw HTML) is the container's list of blocks, as an importer builds it or a parse left it. There a tag stands where the parser puts a tag that fills its line (`shorthand-syntax.md`, §"A tag that sits in a line of text"): a tag that sits in a line of text joins a run of words, which becomes a paragraph, and any other tag stands as a block. Which tags sit in a line is the one set the parser is handed (`inlineTags`, derived from the vocabulary's `source_position`); recursive content is handed that same set and names no tag. Where built words stand in the array (text, emphasis, inline code, …), it is a run of words, and every tag in it joins the run, as a tag the outer parse resolved does: an italic holding words, a display and words stays one run. So a theorem an importer built with a paragraph and a display holds the paragraph and the display, as its saved source reads (#666).
+**A tag that is already built stands where the parser would put it.** A content array that is all built and holds no bare words (every node in it a block, a tag, an error mark or raw HTML) is the container's list of blocks, as an importer builds it or a parse left it. There a tag stands where the parser puts a tag that fills its line (`shorthand-syntax.md`, §"A tag that sits in a line of text"): a tag that sits in a line of text joins a run of words, which becomes a paragraph, and any other tag stands as a block. Which tags sit in a line is the one set the parser is handed (`inlineTags`, derived from the vocabulary's `source_position`); recursive content is handed that same set and names no tag. Where built words stand in the array (text, emphasis, inline code, …), it is a run of words, and every tag in it joins the run, as a tag the outer parse resolved does: an italic holding words, a display and words stays one run. So a theorem an importer built with a paragraph and a display holds the paragraph and a paragraph that holds the display, as its saved source reads (#666): a display sits in a line of text, and a paragraph that holds nothing but one is shown as the display alone (`shape-tokens.md`, "How an element shows"; #482).
 
 **A segment that is one tag is read as the document reads it.** Each string segment is parsed as a document, so a segment that holds only a tag which sits in a line of text is a paragraph and joins the run (`Text <u | \z<b | x>> more.` stays one paragraph); a segment that holds only a block tag is a block, as anywhere else (`shorthand-syntax.md`, §"A tag that sits in a line of text").
 
@@ -177,6 +177,22 @@ The record is counted in the frame the tag was read in. A tag read from the file
 - a `<table md>`'s rows (`normalize-to-canonical.js`).
 
 Each reading moves what it made into the frame of the words it read, and those words are already in the frame of the tag that holds them. So each level maps into its parent, and a node three tags deep stands in the file.
+
+**A place says its file (#619).** A book or an article may be written over several files (`master-document.md`,
+"Transclusion"). Assembly reads each file the master names and writes that file's one name into every place of what it
+read: into each point of each node's `position` and `constructs`, and into each entry of each tag's `contentPlaces` and
+`valuePlaces`, as `file` (`master-document.md`, "The files assembly reads"). A place in the master's own text carries
+no `file`: it stands in the file the run was given. The one function that moves places takes the file with the rest of
+the place, so a node read from a tag's words, at any depth, says the file its words stand in. A message made with the
+node names that file (`delivery-modes.md`, "Diagnostics").
+
+**A point made from another keeps everything the first says about where it is.** A step that makes a point from
+another changes its line, its column and its offset, and copies the rest: the file too. The one function that moves
+places does so in each point it makes. So do the always-render recovery, for each character of the escaped opener it
+reads ahead of the content, and the finder of Markdown forms, for each character of a run of words it says a tip
+about. The parse makes its points before assembly writes a file into any of them, so there is no file for it to keep;
+the tree builder's points made from another follow the rule all the same (`parser/from-markdown.js`). No step that runs
+on the assembled tree writes a point field by field from another point.
 
 **A node's constructs are places too.** A node keeps its parts as a list, `constructs` (`source-constructs.md`): a tag's brackets, name, settings and bar, recorded by the grammar; Markdown's marks, recorded from micromark's tokens. Each entry's `start` and `end` are places, and the one function moves them with the node's `position`. A piece the grammar builds counts its constructs in the tag's words, as it counts its place.
 

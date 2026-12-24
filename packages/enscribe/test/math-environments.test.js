@@ -115,34 +115,25 @@ export function run() {
     console.log('PASS: math-environments: the element page and the accept-set mirror the table');
   }
 
-  // --- mathematics that holds a bar: what each does (pinned for #482, which owns the bar) ---
-  // In the sigil, what stands before the first `|` is the display's attributes. Which bar is
-  // the separator is #482's; these pin what this slice makes of each case.
+  // --- mathematics that holds a bar (#482, ruled 2026-12-24) ---
+  // A math sign takes no settings: everything between its signs is the formula, every bar
+  // included. A word is written in the tag.
   {
-    // 1. `P(A` stands before the first bar: it is read as the environment, and is not one.
-    const pa = display(render('<$$ P(A | B) = 1 $$>\n'));
-    assert.ok(pa.block?.startsWith('⚠ "P(A" was read as this display\'s environment, and it is not one'), pa.block);
-    assert.ok(pa.block.includes('<pre>B) = 1</pre>'), 'the block shows the display\'s content');
-    assert.equal(pa.katexText, '', 'nothing is typeset');
-    // 2. A bar first: an empty attribute region, then `x| + 1` typeset (unchanged by #543).
-    const abs = display(render('<$$ |x| + 1 $$>\n'));
-    assert.equal(abs.block, null);
-    assert.equal(abs.katexText, 'x∣+1');
-    // 3. No attribute can be read before the bar: the whole is mathematics (unchanged by #543).
-    const whole = display(render('<$$ x = |y| $$>\n'));
-    assert.equal(whole.block, null);
-    assert.equal(whole.katexText, 'x=∣y∣');
-    // The two spellings the block prints both typeset the bar.
-    for (const src of ['<$$ | P(A | B) = 1 $$>\n', '<math>\nP(A | B) = 1\n</math>\n']) {
+    for (const [src, typeset] of [
+      ['<$$ P(A | B) = 1 $$>\n', 'P(A∣B)=1'],
+      ['<$$ |x| + 1 $$>\n', '∣x∣+1'],
+      ['<$$ x = |y| $$>\n', 'x=∣y∣'],
+      ['<math>\nP(A | B) = 1\n</math>\n', 'P(A∣B)=1'],
+    ]) {
       const d = display(render(src));
       assert.equal(d.block, null, src);
-      assert.equal(d.katexText, 'P(A∣B)=1', src);
+      assert.equal(d.katexText, typeset, src);
     }
-    // A bar after a word's separator is the body's own.
-    const caseBar = display(render('<$$ cases | x & |x| > 0 \\\\ 0 & x = 0 $$>\n'));
+    // A bar in the body of a display with a word is the body's own.
+    const caseBar = display(render('<display-math cases>x & |x| > 0 \\\\ 0 & x = 0</display-math>\n'));
     assert.equal(caseBar.block, null);
     assert.equal(caseBar.katexError, false);
-    console.log('PASS: math-environments: mathematics that holds a bar — the three cases pinned, the printed spellings typeset');
+    console.log('PASS: math-environments: mathematics that holds a bar — every bar in a sign is the formula\'s');
   }
 
   // ── The shorthands (#543 Q2: the four tags are kept; none is added) ─────────

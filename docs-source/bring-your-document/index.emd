@@ -115,9 +115,9 @@ It prints the same lines, and writes:
 
 A small cup loses heat to the room at a rate set by how much hotter it is than the air <cite @okafor2019>. The temperature then falls as
 
-<$$ #eqn:cooling |
+<display-math #eqn:cooling>
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
-$$>
+</display-math>
 
 where <$k$> depends on the cup. <xref @eqn:cooling> has one free constant, and <xref @fig:curve> shows the curve it gives <cite see also @marsh2021>.
 
@@ -154,9 +154,9 @@ constant, and Figure \@ref(fig:curve) shows the curve it gives.
 In what the import writes, the label is the equation's id, the references point at the equation and the figure, and the chunk is a numbered figure that holds its code:
 
 <code-block #code:byod-rmd-emd enscribe>
-<$$ #eqn:cooling |
+<display-math #eqn:cooling>
 T(t) = T_{\text{room}} + (T_0 - T_{\text{room}})\, e^{-k t}
-$$>
+</display-math>
 
 where <$k$> depends on the cup. Equation (<xref @eqn:cooling format=number>) has one free constant, and Figure <xref @fig:curve format=number> shows the curve it gives.
 

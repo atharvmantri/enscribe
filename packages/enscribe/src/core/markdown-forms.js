@@ -29,6 +29,7 @@
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { ENSCRIBE_TIPS_SAID } from './file-data-keys.js';
+import { placeFile } from './message-file.js';
 
 const row = (fields) => Object.freeze({ ...fields, type: Object.freeze([].concat(fields.type)) });
 
@@ -271,7 +272,7 @@ export const MARKDOWN_TIPS = Object.freeze({
   // A footnote whose line is not in sight (a strict mark on the reference alone): the same words, without the line.
   'footnote-alone': 'Enscribe does not read Markdown footnotes, so `%typed%` shows as typed. Write the note where it belongs: `<^ …>`.',
   'named-link': 'Enscribe does not read Markdown\'s named links, so the line `%typed%` shows as typed. Write the address where the link stands: `<a %address% | …>`.',
-  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%sign% #%label% | … %sign%>`.',
+  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%tag% #%label%>` … `</%tag%>`.',
   'html-tag': 'unknown tag `<%tag%>`. %counterpart%.',
   'html-counterpart': 'Enscribe\'s tag for %what% is `<%element%>`: `%write%`',
   braces: 'Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```` %typed% ```` gives the code the language `%language%`. Write ```` %write% ````.',
@@ -353,10 +354,17 @@ export function sayTip(file, kind, markdown, place, origin, node) {
   return message;
 }
 
-/** What the run has said in a file (ENSCRIBE_TIPS_SAID), made when first asked for; none where the file has no data. */
-function said(file) {
+/**
+ * What the run has said in the file a place stands in (ENSCRIBE_TIPS_SAID), made when first asked for; none where the
+ * run's file has no data. A document written over several files keeps a record for each: a chapter's or an included
+ * file's tips are counted on their own (#619; idioms.md, "What the run says where a form is not read").
+ */
+function said(file, place) {
   if (!file?.data) return null;
-  return (file.data[ENSCRIBE_TIPS_SAID] ??= { kinds: new Map(), keys: new Set(), forms: new WeakMap() });
+  const records = (file.data[ENSCRIBE_TIPS_SAID] ??= new Map());
+  const where = placeFile(place) ?? '';
+  if (!records.has(where)) records.set(where, { kinds: new Map(), keys: new Set(), forms: new WeakMap() });
+  return records.get(where);
 }
 
 /**
@@ -370,7 +378,7 @@ function said(file) {
  * @param {{ node?: object, point?: object, origin: string, seen?: [object, string] }} o
  */
 export function sayTipOnce(file, kind, markdown, { node, point, origin, seen }) {
-  const record = said(file);
+  const record = said(file, point ?? node?.position);
   if (record && seen) {
     const [owner, key] = seen;
     const keys = record.forms.get(owner) ?? new Set();
@@ -392,9 +400,16 @@ export function sayTipOnce(file, kind, markdown, { node, point, origin, seen }) 
   record?.kinds.set(kind, { message, markdown, count: 1 });
 }
 
-/** Whether a key (an HTML tag's tip, by its name) is said for the first time in a file; true where the file keeps none. */
-export function firstTip(file, key) {
-  const record = said(file);
+/**
+ * Whether a key (an HTML tag's tip, by its name) is said for the first time in the file `node` stands in; true where
+ * the run's file keeps none.
+ *
+ * @param {import('vfile').VFile} file
+ * @param {string} key
+ * @param {object} [node] - the node the tip is about
+ */
+export function firstTip(file, key, node) {
+  const record = said(file, node?.position);
   if (!record) return true;
   if (record.keys.has(key)) return false;
   record.keys.add(key);

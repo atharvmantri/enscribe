@@ -113,7 +113,10 @@ commit changes the row, so the rows keep no list of known failures. Each row nam
 
 Where the page shows a Markdown form as typed, or reads it as something the author did not mean, the run says so
 once for each kind in each file, at the place of the first, and says what to write instead, built from the author's
-own text. With more of one kind in a file, the tip ends "(and 11 more in this file)". A form read twice (the gate runs
+own text. With more of one kind in a file, the tip ends "(and 11 more in this file)". A file is the one the tip's place
+stands in: in a document written over several files, each chapter's or included file's forms are counted on their own,
+and its first tip names it (#619; `delivery-modes.md`, "Diagnostics"). The tip on an HTML tag is given once for each tag
+in each file, by the same rule. A form read twice (the gate runs
 again over a tree it has read) is counted once. What a tip suggests writing is written as Enscribe reads it: a `>`
 or a `\` in the author's words is escaped (`\>`, `\\`), so the short form does not end early
 (`escape-rules-spec.md`). Each tip goes through the one
@@ -128,7 +131,7 @@ row 2026-12-22):
 | a picture | Enscribe does not read Markdown pictures, so `![a picture](picture.png)` shows as typed. Write `<fig src=picture.png \| a picture>`. |
 | a footnote | Enscribe does not read Markdown footnotes, so `[^1]` and its line `[^1]: The note.` show as typed. Write the note where it belongs: `<^ The note.>`. |
 | a link named on its own line | Enscribe does not read Markdown's named links, so the line `[site]: https://example.com` shows as typed. Write the address where the link stands: `<a https://example.com \| …>`. |
-| a label inside the mathematics | In Enscribe a label goes on the tag, not inside the mathematics, so `\label{eq:sum}` is not a label. Write `<$$ #eq:sum \| … $$>`. |
+| a label inside the mathematics | In Enscribe a label goes on the tag, not inside the mathematics, so `\label{eq:sum}` is not a label. Write `<display-math #eq:sum>` … `</display-math>`. |
 | an HTML tag Enscribe has a tag for | unknown tag `<img>`. Enscribe's tag for a picture is `<fig>`: `<fig src=x.png \| …>`. |
 | a code block opened the Quarto way | Enscribe does not read Pandoc's braces on a code block's first line, so ```` ```{r} ```` gives the code the language `{r}`. Write ```` ```r ````. |
 
@@ -166,7 +169,7 @@ row 2026-12-22):
 
 The default is: delegate the lexer. There is one circumstance that overrides the default — a construct for which remark's tokenizer cannot recognize what enscribe needs to treat as that construct.
 
-The example is math. remark-math's tokenizer recognizes delimiter-shaped math: `$...$` and `$$...$$`. It does not recognize environment-shaped math — `\begin{matrix}...\end{matrix}` and similar. Enscribe intends to support a wider LaTeX math surface than the delimiter forms. For the environment forms, there is no remark wheel to reuse, so enscribe provides its own: the environment named as display math's leading word (`<$$ matrix | … $$>`, `<math align>`), with the tags `<matrix>`, `<cases>`, `<align>`, `<eqnarray>` kept as its shorthands (#543). That is not superseding remark — it is covering ground remark never covered.
+The example is math. remark-math's tokenizer recognizes delimiter-shaped math: `$...$` and `$$...$$`. It does not recognize environment-shaped math — `\begin{matrix}...\end{matrix}` and similar. Enscribe intends to support a wider LaTeX math surface than the delimiter forms. For the environment forms, there is no remark wheel to reuse, so enscribe provides its own: the environment named as display math's leading word (`<math matrix>`, `<math align>`), with the tags `<matrix>`, `<cases>`, `<align>`, `<eqnarray>` kept as its shorthands (#543). That is not superseding remark — it is covering ground remark never covered.
 
 Genuine lexer supersession — enscribe replacing remark's tokenizer for a construct remark *does* tokenize — is reserved for the case where remark's coverage of that construct is inadequate for enscribe's needs. It is a deliberate, per-construct, spec-recorded decision. It is never done reflexively, and it is never done merely to avoid the normalization pass.
 

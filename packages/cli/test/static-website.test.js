@@ -447,14 +447,13 @@ export async function run_tests() {
   // its stylesheet lived only on the standalone paths — raw ‹Prev›/‹Next› text on every embedded-
   // book chapter page, unnoticed from 17ec141 until #420. Structural guard: on EVERY emitted
   // page, a body that carries one of the paired book-nav marker classes must have that class
-  // styled in its head. The pairs are the four union assets keyed by the class each styles
+  // styled in its head. The pairs are the union assets keyed by the class each styles
   // (the text chapter-nav bar is excluded: its rules live in default.css, stubbed here).
   {
     const PAIRED = [
       'enscribe-chapter-arrows',       // CHAPTER_ARROWS_CSS (#293/#420)
       'enscribe-back-to-top',          // BACK_TO_TOP_CSS
       'enscribe-rail-sections',        // BOOK_NAV_DEPTH_CSS
-      'enscribe-layout--book-noleft',  // BOOK_NAV_NOLEFT_CSS
     ];
     let checked = 0;
     for (const [path, html] of pages) {

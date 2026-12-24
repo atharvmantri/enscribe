@@ -71,18 +71,13 @@ render as a sticky sidebar instead, and the top placement does not apply.
 than the top — is deferred, not part of this spec.)
 
 **The columns.** Above the breakpoint, a page with a contents sidebar is a grid, and each of its columns has a name
-for what it holds: `contents` (an article's sidebar, or a book's chapter rail), `text`, and, in a book, `this-page`
-(the on-this-page rail). Margin notes add `notes` (`sidenotes.md`, "Beside a contents sidebar"). Each part takes its
-column by its name, never by where it stands in the page's HTML. One rule places every part, and each layout only
-orders the names, with one column for each. The contents stand on the side the author chose (`toc-location`); a
-book's chapter rail stands left of the text, and its on-this-page rail right of it. On a website, a book's cover
-keeps its chapters' three columns, the last one empty, so that the text does not move between the cover and a
-chapter; a chapter with its chapter rail off keeps its own columns, not the cover's (#735). Wherever a chapter has
-its chapter rail off and its on-this-page rail shown, it keeps the `contents` column at no width, so that its text
-has a gutter on its left, as a chapter with a rail has. On a wide screen the arrow to the previous chapter stands
-there (`book-navigation.md`, `page-navigation`; #951); the gutter stands also where no arrow does. A chapter that
-shows neither rail is no grid (#952). A book whose navigation floats (`book-navigation.md`, "Floating placement") is
-not a grid, and its parts have no columns.
+for what it holds: `contents` (an article's sidebar), `text`, and, with margin notes, `notes` (`sidenotes.md`,
+"Beside a contents sidebar"). Each part takes its column by its name, never by where it stands in the page's HTML.
+One rule places every part, and each layout only orders the names, with one column for each. The contents stand on
+the side the author chose (`toc-location`). A book's page is the same kind of grid, with its columns named for their
+place: `left-margin`, `text`, `right-margin`. Each side's lists stand in one box, which takes its side's column, and
+a margin with no list stays empty, at its width, so the text has one width and one place on every page of a book
+(`book-navigation.md`, "The columns"; #952).
 
 ## Per-heading overrides
 
@@ -104,7 +99,9 @@ meaningful authored form is the opt-out — `<section -listed | …>`,
 `<book-part type="appendix" -numbered | …>`. The `+flag` / bare forms set the default (on) explicitly
 and are therefore redundant: a bare *known* boolean parses as `true`
 ([#219](https://github.com/enscribejs/enscribe/issues/219)), and a bare unknown name stays
-unrecognized, so a typo never becomes a phantom boolean.
+unrecognized, so a typo never becomes a phantom boolean. A sign is a spelling of its element, so
+it reads a bare known boolean as the named tag does: a heading's `<## listed | … ##>` is
+`<sub-section +listed | …>` ([#554](https://github.com/enscribejs/enscribe/issues/554)).
 
 ## eHTML form
 

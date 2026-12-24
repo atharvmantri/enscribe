@@ -178,8 +178,10 @@ export function run() {
     const long = flagsOnce('<b>\nalpha\n\nbeta\n</b>\n', 'a long form across lines');
     assert.ok(/A closing > is probably missing/.test(pipe.warnings[0].reason), 'a pipe form that ran on names the likely missing >');
     assert.ok(!/closing >/.test(long.warnings[0].reason), `a long form closes at its own closing tag: no > is blamed — ${long.warnings[0].reason}`);
+    // A display alone between blank lines is a paragraph that holds it (#482: it sits in a line of text), so the bold
+    // holds two paragraphs: the words, and the display.
     const odd = flagsOnce('A <b | one\n\n<$$ x $$>\n\n> b.\n', 'a paragraph beside a display');
-    assert.ok(odd.warnings[0].reason.startsWith('<b> holds a paragraph, which it may not hold: it holds only words.'), odd.warnings[0].reason);
+    assert.ok(odd.warnings[0].reason.startsWith('<b> holds 2 paragraphs, which it may not hold: it holds only words.'), odd.warnings[0].reason);
     console.log('PASS: content-model — the mark is the same for every form and layout; only a pipe form that ran on is told of a missing >');
   }
   {
