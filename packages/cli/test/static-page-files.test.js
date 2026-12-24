@@ -61,6 +61,17 @@ export async function run_tests() {
     assert.doesNotMatch(said, /[Cc]opied/, `nothing is copied:\n${said}`);
     assert.equal(count(said, 'supp.pdf'), 0, `the link works where it is:\n${said}`);
     assert.equal(count(said, 'missing.png'), 1, `the picture that is not there is still named, once:\n${said}`);
+    // #919: the line says it in the one wording for a file that is not there.
+    assert.match(said, /paper\.emd names missing\.png: file not found; the page shows it missing/, `the line's words:\n${said}`);
+  });
+
+  kase('#919: a link to a file that is not there is "file not found"', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-static-'));
+    writeTree(dir, { 'paper.emd': '<meta type=article>\n<title | T>\n</meta>\n\nSee <a href=notes.pdf | the notes>.\n' });
+    mkdirSync(join(dir, 'out'));
+    const { code, said } = enscribe(dir, ['render', 'paper.emd', '-o', 'out/paper.html']);
+    assert.equal(code, 0, said);
+    assert.match(said, /the page links to notes\.pdf: file not found/, `the line's words:\n${said}`);
   });
 
   kase('a book built as separate pages into a folder takes the pictures its chapters show', () => {

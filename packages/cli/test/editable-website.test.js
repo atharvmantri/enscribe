@@ -181,7 +181,7 @@ export async function run_tests() {
     console.log(`PASS: editable website — THE LAW: on each of ${Object.keys(EDITABLE).length} kinds of page, a change undone gives back the page as it was built`);
 
     // ── The words of a file that could not be read, without the author's folders (#574) ─────────────────
-    assert.deepEqual(JSON.parse(built.files.get(`lacks/${SOURCE}`)).files['gone.bib'], { error: 'no such file or directory' });
+    assert.deepEqual(JSON.parse(built.files.get(`lacks/${SOURCE}`)).files['gone.bib'], { error: 'file not found' });
 
     // ── The author picks light or dark in the gear, and sees it ────────────────────────────────────────
     await inPage(built.pages.get('own/index.html'), 'own/', async (document) => {
