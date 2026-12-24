@@ -150,6 +150,9 @@ export function run_tests() {
     // to a place"), so chapter one's unresolved reference, whose link names the entry `#term:alpha`, goes to the
     // glossary's page (`terms-used.html#term:alpha`), where the entry is, as it lands on the book's one page; that one
     // link was stored again in each.
+    // And every case: since `glossary-xref` (#794) a reference to a glossary entry resolves, so `<xref @term:alpha>` is a
+    // link printing "alpha" (its JATS an <xref>), the page that holds it takes the hover preview's style and script, and
+    // a separate page carries no messages script, since nothing is reported; those surfaces were stored again.
     block('A glossary holds its entries: unchanged from main', () => {
       const BOOK = "<meta type=book title=\"Glossed Book\">\n</meta>\n\n<config number-sections />\n\n<chapter #ch:one | One>\n\nText about <xref @term:alpha> and <xref @gl:terms>.\n\n";
       const ENTRIES = "<glossary-entry #term:alpha>\n<dt | Alpha>\n<dd | The first letter.>\n</glossary-entry>\n<glossary-entry #term:beta>\n<dt | Beta>\n<dd | The second letter.>\n</glossary-entry>\n";

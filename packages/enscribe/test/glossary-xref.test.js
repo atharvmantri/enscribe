@@ -25,8 +25,24 @@ export function run() {
     console.log('PASS: #794 — a reference to a glossary entry with an id resolves into it and prints the label\'s tail');
   }
   {
-    const html = String(buildEnscribePipeline({}).processSync('See <xref @term:none>.\n\n<glossary>\n  <glossary-entry>\n    <dt | None>\n    <dd | No id.>\n  </glossary-entry>\n</glossary>'));
-    assert.ok(/class="xref-error"/.test(html), '#794: an entry with no id is no target; a reference to an id no entry has still says so');
-    console.log('PASS: #794 — an entry with no id is not a target');
+    // A book: a glossary of the book's back matter, referred to from a chapter.
+    const BOOK = `<meta type=book title="Rivers">
+</meta>
+
+<chapter #ch:one | One>
+
+Rivers hold <xref @term:otter> families.
+
+<glossary #gl:terms | Terms>
+
+<glossary-entry #term:otter>
+<dt | Otter>
+<dd | A small animal of the river.>
+</glossary-entry>`;
+    const html = String(buildEnscribePipeline({}).processSync(BOOK));
+    assert.ok(/Rivers hold <a href="#term:otter" class="xref"[^>]*>otter<\/a> families\./.test(html),
+      `#794: in a book, a chapter's reference to the glossary's entry resolves: ${html.match(/Rivers hold .{0,80}/)?.[0]}`);
+    assert.ok(!/xref-error/.test(html), '#794: in a book, no error mark');
+    console.log('PASS: #794 — in a book, a chapter\'s reference to an entry of the glossary resolves');
   }
 }

@@ -1327,11 +1327,12 @@ flipping `numbered: false` to `numbered: true` here, adding `'code'` to
 `NUMBERED_TAGNAMES`, and adding a `CONFIG_KEY` entry for `'code'`.
 
 **Glossary entry registration (#794):** a `<glossary-entry>` with an id is
-registered under registry type `glossary-entry` with `numbered: false`, as a code
-block is, so `<xref @term:otter>` resolves into the entry by the same
-`registry.findByLabel()` path (`glossary-entry.md`, "Cross-referencing"). It has no
-number and no title, so the reference prints the label's tail (`otter`), by the
-table of §3.9. An entry with no id is not referenceable.
+registered under registry type `glossary-entry` with `numbered: false`, so
+`<xref @term:otter>` resolves into the entry by the same `registry.findByLabel()`
+path a code block's label takes (`glossary-entry.md`, "Cross-referencing"). It has no
+number and no title, so a reference on its page prints the label's tail (`otter`), by
+the table of §3.9. An entry with no id is not registered, as an element with no number
+and no label is not.
 
 **The numbering decision** (#836; ruled 2026-12-17). This is the one statement of how
 an element of a counted kind gets a number; every other page that speaks of numbering
