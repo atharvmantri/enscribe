@@ -162,6 +162,71 @@ test('a document that names no web address is read once, as before, and nothing 
   assert.equal(server.hits.size, 0);
 });
 
+// ── What the review of the branch found (review 1) ──────────────────────────────────────────────
+
+test('a website\'s build fetches nothing yet, not even for its main file (review 1; #761 is the second part)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  writeFileSync(join(dir, 'index.emd'), `<meta type=website>\n<title|S>\n</meta>\n\n<nav>\n<item src="page" +homepage | Page>\n</nav>\n\n<data>\n<library src="${server.base}/refs.bib" />\n</data>\n`);
+  writeFileSync(join(dir, 'page.emd'), '<meta type=article>\n<title|Page>\n</meta>\n\nWords.\n');
+  server.hits.clear();
+  const r = await cli(['build', join(dir, 'index.emd'), '-o', join(dir, 'out')]);
+  assert.equal(r.code, 0, r.err);
+  assert.equal(server.hits.size, 0, 'nothing is fetched');
+  assert.equal(r.promised, false);
+  assert.equal(fetchedNotes(r.err).length, 0);
+});
+
+test('the note follows the document\'s <config quiet>, in every command (review 3)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  writeFileSync(join(dir, 'doc.emd'), ARTICLE(server.base).replace('<config citation-style=', '<config quiet />\n\n<config citation-style='));
+  for (const argv of [['render', join(dir, 'doc.emd'), '-o', join(dir, 'r.html')], ['build', join(dir, 'doc.emd'), '-o', join(dir, 'b.html')],
+    ['export-jats', join(dir, 'doc.emd'), '-o', join(dir, 'j.xml')]]) {
+    const r = await cli(argv);
+    assert.equal(r.code, 0, `${argv[0]}: ${r.err}`);
+    assert.equal(r.err, '', `${argv[0]}: a quiet document says nothing, the note included (got ${JSON.stringify(r.err)})`);
+  }
+});
+
+test('the page\'s own list shows the note as a note, with console.info (review 3)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  writeFileSync(join(dir, 'doc.emd'), ARTICLE(server.base));
+  const r = await cli(['render', join(dir, 'doc.emd'), '-o', join(dir, 'doc.html')]);
+  assert.equal(r.code, 0, r.err);
+  const script = (readFileSync(join(dir, 'doc.html'), 'utf8').match(/<script data-enscribe-diagnostics>[\s\S]*?<\/script>/) ?? [''])[0];
+  assert.match(script, /"message":"fetched from the web: [^"]+","kind":"read:fetched","info":true/, script.slice(0, 600));
+  assert.match(script, /console\.info/, 'the page\'s script has a channel for a note');
+});
+
+test('every command that reads a document with no web address reads it once, and nothing waits (review 7)', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  writeFileSync(join(dir, 'doc.emd'), '<meta type=article>\n<title | Plain>\n</meta>\n\nNo web here.\n');
+  const commands = [['render', join(dir, 'doc.emd'), '-o', join(dir, 'r.html')], ['export-jats', join(dir, 'doc.emd'), '-o', join(dir, 'j.xml')],
+    ['export-jats', join(dir, 'doc.emd'), '--package', '-o', join(dir, 'pkg')]];
+  if (hasPandoc()) commands.push(['export', join(dir, 'doc.emd'), '--to', 'quarto', '-o', join(dir, 'q.qmd')]);
+  for (const argv of commands) {
+    const r = await cli(argv);
+    assert.equal(r.code, 0, `${argv.join(' ')}: ${r.err}`);
+    assert.equal(r.promised, false, `${argv[0]}: nothing waits`);
+  }
+});
+
+test('export to Quarto and the JATS package fetch too, and --quiet says nothing on the waiting path (review 7)', async () => {
+  if (!hasPandoc()) throw new Error('Pandoc is needed for export: run the suite under Pandoc 3.10');
+  const dir = mkdtempSync(join(tmpdir(), 'enscribe-fetch-'));
+  writeFileSync(join(dir, 'doc.emd'), ARTICLE(server.base));
+  const quarto = await cli(['export', join(dir, 'doc.emd'), '--to', 'quarto', '-o', join(dir, 'doc.qmd')]);
+  assert.equal(quarto.code, 0, quarto.err);
+  assert.match(readFileSync(join(dir, 'doc.bib'), 'utf8'), /birch2002/, 'the fetched works, beside the Quarto file');
+  const pkg = await cli(['export-jats', join(dir, 'doc.emd'), '--package', '-o', join(dir, 'pkg')]);
+  assert.equal(pkg.code, 0, pkg.err);
+  assert.match(readFileSync(join(dir, 'pkg', 'doc.xml'), 'utf8'), /<ref\b/);
+  assert.equal(fetchedNotes(pkg.err).length, 2, pkg.err);
+  const quiet = await cli(['build', join(dir, 'doc.emd'), '--quiet', '-o', join(dir, 'q.html')]);
+  assert.equal(quiet.code, 0);
+  assert.equal(quiet.err, '', `--quiet: ${JSON.stringify(quiet.err)}`);
+  assert.match(readFileSync(join(dir, 'q.html'), 'utf8'), /Bark of the Birch/);
+});
+
 export async function run_tests() {
   server = await startServer();
   const failed = [];
