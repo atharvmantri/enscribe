@@ -58,8 +58,8 @@ export const SAVE_STATUS = {
  * The frame that holds the source beside the page.
  *
  * The PREVIEW pane carries the `content` class so the page is framed EXACTLY as reading frames it (the website
- * `.content` rules — the bare-article reading column, and the `.content .enscribe-toc`/`.enscribe-onthispage`
- * sticky-below-nav offsets): the page owns its layout here too. (In a standalone mount the class is inert; the
+ * `.content` rules — the bare-article reading column, and the sticky-below-nav offsets of an article's contents
+ * and of a book's list boxes): the page owns its layout here too. (In a standalone mount the class is inert; the
  * page's own `.enscribe-layout--*` lays it out.) In View the frame draws nothing of its own.
  * The browser entry moves the page's own nodes into it.
  *

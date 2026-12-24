@@ -21,9 +21,7 @@ import { WEBSITE_NAV_CSS, WEBSITE_DROPDOWN_JS, BAR_HEIGHT_JS } from '../interpre
 import { SETTINGS_PANEL_JS } from '../interpreter/assets/settings-panel.js';
 import { pageEditorScripts } from '../interpreter/assets/page-editor-asset.js';
 import {
-  BOOK_NAV_NOLEFT_CSS,
   BOOK_NAV_DEPTH_CSS,
-  BOOK_FLOAT_CSS,
   BACK_TO_TOP_CSS,
   BACK_TO_TOP_JS,
   CHAPTER_ARROWS_CSS,
@@ -45,11 +43,12 @@ import { escapeHtml } from './book-scaffold.js';
 //     carries its OWN `.enscribe-layout--*` width + centring, so it is left untouched: the
 //     `.content > article` selector matches ONLY a top-level <article>, which a book/toc layout
 //     never has at the top level);
-//   - push the book's full-height chapter rail / an article ToC / the right on-this-page rail
-//     BELOW the sticky nav (default.css sticks them at `top: space-8` ≈ 2rem, which would slide
-//     them UNDER the top bar — these overrides clear it, by the bar's height, which the website states
-//     once: WEBSITE_NAV_CSS, #782). Same `@media` + higher specificity
-//     (0,3,0 > 0,1,0) so they win the cascade.
+//   - push what stays in place beside the text — an article's contents sidebar, or a box of a book's
+//     lists (its chapter rail, its on-this-page rail; book-navigation.md, "The columns") — BELOW the
+//     sticky nav (default.css sticks them at `top: space-8` ≈ 2rem, which would slide them UNDER the
+//     top bar — these overrides clear it, by the bar's height, which the website states once:
+//     WEBSITE_NAV_CSS, #782). Same `@media` + higher specificity (0,3,0 / 0,4,0 > 0,1,0) so they win
+//     the cascade. A book's lists inside a box stay as default.css sets them: the box is what stays.
 export const WEBSITE_SHELL_CSS = `
 /* Static website shell (#295): each page's content fragment sits below the sticky top nav. */
 .enscribe-site .content { padding-top: var(--enscribe-space-6); }
@@ -59,23 +58,10 @@ export const WEBSITE_SHELL_CSS = `
   padding: 0 var(--enscribe-content-padding);
 }
 @media (min-width: 900px) {
-  .enscribe-site .content .enscribe-toc,
-  .enscribe-site .content .enscribe-onthispage {
+  .enscribe-site .content .enscribe-layout--toc > .enscribe-toc,
+  .enscribe-site .content .enscribe-book-dock {
     top: calc(var(--enscribe-site-nav-height) + var(--enscribe-space-4));
     max-height: calc(100vh - var(--enscribe-site-nav-height) - var(--enscribe-space-8));
-  }
-  /* Cover↔chapter jump: the book COVER has no right rail (a 2-col grid), the chapters have one (a
-     3-col grid), so the centred grid recenters wider on a chapter and the chapter rail + reading
-     column shift sideways. Give the cover the chapter's 3-col template + max-width (an empty reserved
-     right column) so moving cover↔chapter does not move the layout. Website-only (scoped to
-     .enscribe-site .content) — the standalone separate-pages book's own pageShell is untouched.
-     A chapter with its chapter rail off (--book-noleft) keeps its own columns (BOOK_NAV_NOLEFT_CSS: the
-     contents' column at no width, the text, the on-this-page rail), which the chapter arrows are placed
-     for; it has no rail to keep still. */
-  .enscribe-site .content .enscribe-layout--book:not(.enscribe-layout--book-3col):not(.enscribe-layout--book-noleft) {
-    grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 13rem;
-    grid-template-areas: "contents text this-page";
-    max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
   }
 }`;
 
@@ -85,7 +71,7 @@ export const WEBSITE_SHELL_CSS = `
  *  folds them all together: default.css, the nav/dropdown CSS (slice 1, unchanged), the book
  *  pageShell CSS (the #206 masthead + the chapter-rail / reading-column rules live in default.css),
  *  and the conditional book-nav CSS — each scoped to a class that only appears when its feature is
- *  active (`--book-noleft`, `.enscribe-rail-sections`, `.enscribe-back-to-top`), so it is INERT on a
+ *  active (`.enscribe-rail-sections`, `.enscribe-back-to-top`), so it is INERT on a
  *  page that does not use it and is safe to include on every page. WEBSITE_SHELL_CSS is last so its
  *  content-region overrides win. (The KaTeX + document-fonts CSS are LINKED separately — see
  *  HEAD_ASSET_LINKS — not inlined here.) */
@@ -94,7 +80,6 @@ function universalHeadStyle(defaultCss) {
     defaultCss,
     WEBSITE_NAV_CSS,
     BOOK_HOME_CSS,
-    BOOK_NAV_NOLEFT_CSS,
     BOOK_NAV_DEPTH_CSS,
     BACK_TO_TOP_CSS,
     // #420: the #293 chapter-arrows CSS — its markup reaches website book pages via the
@@ -105,15 +90,9 @@ function universalHeadStyle(defaultCss) {
     // markup — so it rides the universal head unconditionally (the BACK_TO_TOP
     // precedent: gated at emission in pageShell, unconditional-inert here).
     CHAPTER_ARROWS_CSS,
-    // #459 part 1: the floating book-nav regime — fully class-scoped (.enscribe-layout--book-float,
-    // .enscribe-book-dock*), inert on any page without a moved nav, so it rides the union
-    // unconditionally like its siblings. After CHAPTER_ARROWS_CSS so the float override of the
-    // gutter chevrons wins; its dock `top:` reads --enscribe-site-nav-height, so the docks tuck
-    // under this surface's sticky top bar automatically.
-    BOOK_FLOAT_CSS,
     // #459 part 2: the combined expanding nav's expand/collapse layer — fully scoped to
     // .enscribe-chapter-rail--combined, inert on any page without a combined nav, so it rides the
-    // union unconditionally like its siblings. After BOOK_FLOAT_CSS (the combined nav floats).
+    // union unconditionally like its siblings.
     COMBINED_NAV_CSS,
     // #467: the book+margin layering — fully class-scoped (.enscribe-layout--book.enscribe-layout--margin
     // …), inert on any page without a margin book, so it rides the union unconditionally like its

@@ -1211,14 +1211,14 @@ body:has(.enscribe-layout--toc) {
 }
 
 /* Each part takes its column by its name, never by its place in the page's HTML: one rule places every part, and
- * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"). Below the breakpoint the
- * layout is no grid, and the names do nothing. */
+ * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"; a book's boxes below). Below the
+ * breakpoint the layout is no grid, and the names do nothing. */
 .enscribe-layout--toc > .enscribe-toc { grid-area: contents; }
 .enscribe-layout--toc > .enscribe-body { grid-area: text; }
-.enscribe-layout--toc > .enscribe-onthispage { grid-area: this-page; }
 
 /* Desktop: a two-column grid with the ToC as a sticky left sidebar; the
- * disclosure is forced open (its <summary> toggle hidden). */
+ * disclosure is forced open (its <summary> toggle hidden). A sidebar is a part of the
+ * layout itself; a book's lists stand in a box that stays in place for them (below). */
 @media (min-width: 900px) {
   .enscribe-layout--toc {
     display: grid;
@@ -1228,7 +1228,7 @@ body:has(.enscribe-layout--toc) {
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width));
   }
 
-  .enscribe-toc {
+  .enscribe-layout--toc > .enscribe-toc {
     position: sticky;
     top: var(--enscribe-space-8);
     align-self: start;
@@ -1318,12 +1318,13 @@ chapter-arrow {
 
 /* ─── Book reading interface (Slice C) ──────────────────────────────────────────
  *
- * A book + ToC renders as ONE scrolling document with chapter-navigation chrome:
- * a left chapter rail (`nav.enscribe-toc.enscribe-chapter-rail`), the reading
- * column, and a right "on this page" rail (`nav.enscribe-onthispage`). Every rule
- * here is gated on `.enscribe-layout--book`, which lib/toc.js emits ONLY for a book
- * — so an ARTICLE ToC (`.enscribe-layout--toc` without `--book`) is visually
- * untouched. Highlight hooks (`.enscribe-toc-active`) are set at runtime by
+ * A book's page has chapter-navigation chrome: the chapter rail
+ * (`nav.enscribe-toc.enscribe-chapter-rail`) and the "on this page" rail
+ * (`nav.enscribe-onthispage`), each in the box of the side the author chose
+ * (`.enscribe-book-dock`), around the reading column (book-navigation.md, "The
+ * columns"). These elements and the `.enscribe-layout--book` wrapper appear ONLY in
+ * a book (lib/toc.js, book-nav-asset.js) — so an ARTICLE ToC (`.enscribe-layout--toc`
+ * without `--book`) is visually untouched. Highlight hooks (`.enscribe-toc-active`) are set at runtime by
  * scroll-spy (left) and the on-this-page script (right); JS off → no highlight.
  */
 
@@ -1420,22 +1421,45 @@ toc-num {
   display: block;
 }
 
-/* Desktop: the book becomes a THREE-column grid (chapter rail | reading column |
- * on-this-page rail) when the right rail is present; both rails are sticky. A book
- * with no sections (no right rail) keeps the article two-column grid. */
+/* The book's columns (notes/specs/book-navigation.md, "The columns"; #952). Every page of a book, on every surface, is
+ * one grid of three columns named for their place: a margin each side of the text. The text column has one width and
+ * one place, the text width's (as an article's text: the grid's padding comes out of it). Each margin is as wide as
+ * what stands in it: a list's width here, and margin-css.js widens the right one for margin notes. Each side's lists
+ * stand in one box (`.enscribe-book-dock`), which takes its side's column; a margin with no list stays empty, at its
+ * width, so a list turned off or moved changes nothing else. The chapter arrows are placed from these values too
+ * (CHAPTER_ARROWS_CSS in book-nav-asset.js). Below the breakpoint there is no grid: the left box stands above the
+ * text, the right one below it. */
+.enscribe-layout--book {
+  --enscribe-book-margin-left: 14rem;
+  --enscribe-book-margin-right: 14rem;
+  --enscribe-book-width: calc(var(--enscribe-book-margin-left) + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + var(--enscribe-book-margin-right));
+}
+
+.enscribe-layout--book > .enscribe-book-dock--left { grid-area: left-margin; }
+.enscribe-layout--book > .enscribe-book-dock--right { grid-area: right-margin; }
+
 @media (min-width: 900px) {
-  .enscribe-layout--book.enscribe-layout--book-3col {
-    grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 13rem;
-    grid-template-areas: "contents text this-page";
-    max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
+  .enscribe-layout--toc.enscribe-layout--book {
+    grid-template-columns: var(--enscribe-book-margin-left) minmax(0, var(--enscribe-content-width)) var(--enscribe-book-margin-right);
+    grid-template-areas: "left-margin text right-margin";
+    max-width: var(--enscribe-book-width);
   }
 
-  .enscribe-onthispage {
+  /* A side's box stays in place while the text scrolls, above anything that passes through its margin (margin notes:
+   * book-navigation.md, "The stacking rule"), as an opaque panel of the page's colour. Its lists stand one above the
+   * other in it, and scroll with it. */
+  .enscribe-book-dock {
     position: sticky;
     top: var(--enscribe-space-8);
     align-self: start;
     max-height: calc(100vh - 2 * var(--enscribe-space-8));
     overflow-y: auto;
+    z-index: 30;
+    background: var(--enscribe-bg);
+  }
+
+  .enscribe-book-dock > * + * {
+    margin-top: var(--enscribe-space-8);
   }
 
   .enscribe-onthispage .enscribe-toc-summary {
