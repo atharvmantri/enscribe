@@ -19,7 +19,6 @@ const PAGES = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'd
 // read back fails the test, so the line goes with the fix.
 const KNOWN = new Map([
   ['p type', 948],        // a paragraph written in HTML loses its settings
-  ['svg viewBox', 949],   // HTML gives the reader the name in lower case
   // A list written in HTML stays HTML's own <ul> or <ol> until the lists' third branch reads it as the shorthand's list
   // (read-elements.js, the LIFESPAN line in NAMES).
   ['list ordered', 886],

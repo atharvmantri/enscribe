@@ -249,6 +249,26 @@ const SEMANTIC_FAMILIES = new Set([
   check('the reference names its key in HTML, and the citation its words', VOCABULARY.xref?.html_key !== undefined && VOCABULARY.cite?.html_words !== undefined);
 }
 
+// A name is read from HTML whatever its capitals (SPEC.md, "What an attribute or a tag's words hold in HTML"; #949): an
+// HTML parser gives every attribute's name in lower case. So no two settings, flags or bare words of one element may
+// differ only in their capitals, or the reader could not tell which one an attribute sets.
+{
+  const clash = [];
+  for (const [key, entry] of Object.entries(VOCABULARY)) {
+    if (entry._sourceFile !== `${key}.md`) continue;
+    const attrs = entry.enscribe_attributes ?? {};
+    const names = new Set([...Object.keys(attrs.kwargs ?? {}), ...Object.keys(attrs.booleans ?? {}),
+      ...(attrs.positional ?? []).map((p) => p.name)]);
+    const byLower = new Map();
+    for (const name of names) {
+      const other = byLower.get(name.toLowerCase());
+      if (other) clash.push(`${key}: ${other} and ${name}`);
+      else byLower.set(name.toLowerCase(), name);
+    }
+  }
+  check(`no two settings, flags or bare words of one element differ only in their capitals (bad: ${clash.join('; ') || 'none'})`, clash.length === 0);
+}
+
 // list_element (SPEC.md, "Where a list tag's list stands on today's page"): the two list tags name an element of
 // the vocabulary that Enscribe builds, and no other entry declares the field.
 {

@@ -433,17 +433,32 @@ function htmlElement(el, reader, why) {
 // ─── Settings ─────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
+ * Each entry's settings, flags and bare words by their names in lower case. An HTML parser gives every attribute's name
+ * in lower case, so the reader matches a name without regard to capitals: `viewbox` sets SVG's `viewBox` (SPEC.md,
+ * "What an attribute or a tag's words hold in HTML"; #949). No two names of one entry differ only in their capitals
+ * (`packages/ehtml/test/data.test.js`).
+ */
+const DECLARED = new Map(Object.entries(VOCABULARY).map(([key, entry]) => {
+  const attrs = entry.enscribe_attributes ?? {};
+  const names = [...Object.keys(attrs.kwargs ?? {}), ...Object.keys(attrs.booleans ?? {}), ...(attrs.positional ?? []).map((p) => p.name)];
+  return [key, new Map(names.map((name) => [name.toLowerCase(), name]))];
+}));
+
+/**
  * An element's attributes as the shorthand's settings (ehtml-spelling.md, "What a tag carries"): its id, its classes,
  * its flags (an attribute the entry names as a boolean: present is on, `="false"` is off), its bare words (an
- * attribute the entry names as a positional word) and its settings (every other attribute).
+ * attribute the entry names as a positional word) and its settings (every other attribute). Each name is the entry's
+ * own, whatever the capitals it reaches the reader with (`DECLARED`).
  */
 function settingsOf(el, named, reader) {
   const attrs = VOCABULARY[named.key].enscribe_attributes ?? {};
   const words = (attrs.positional ?? []).map((p) => p.name);
   const flags = attrs.booleans ?? {};
+  const declared = DECLARED.get(named.key);
   const out = { id: null, classes: [], kwargs: { ...named.kwargs }, booleans: {}, positional: [] };
   for (const [property, value] of Object.entries(el.properties ?? {})) {
-    const name = find(htmlSchema, property).attribute;
+    const written = find(htmlSchema, property).attribute;
+    const name = declared.get(written.toLowerCase()) ?? written;
     const text = Array.isArray(value) ? value.join(' ') : value === true ? '' : String(value);
     if (name === 'slot' && reader.placed.has(el)) continue;   // a built file's, placing the tag in its host's slot
     if (name === 'id') out.id = text;

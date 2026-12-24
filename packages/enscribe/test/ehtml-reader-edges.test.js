@@ -10,7 +10,9 @@
 //   outline.html  words after a section's end tag, and a section inside a section of its own depth, are said;
 //   chapter-alone a page with no root tag is a loose article whose root is its <body> (#934): its chapter, which
 //                 stands only in a book, is said at its line, and its words are read;
-//   a plain page  of HTML, written here, with one Enscribe tag and no root tag, is read with no message.
+//   a plain page  of HTML, written here, with one Enscribe tag and no root tag, is read with no message;
+//   a drawing     written here, whose tag carries viewBox: the parser gives the name in lower case, and the reader
+//                 sets SVG's own name, viewBox (#949).
 
 import assert from 'node:assert/strict';
 import { VFile } from 'vfile';
@@ -92,5 +94,14 @@ export function run() {
     // The strict flag on a <body> is no root's: the page stays loose, and plain HTML in it is not said.
     assert.deepEqual(said(`<!doctype html><html><head><title>t</title></head><body strict><div class="box">Words.</div></body></html>`), [], 'a page whose root is its <body> is loose, whatever its attributes');
     console.log('PASS: an appendix in an article says nothing, a chapter in an article is said and kept, and a page whose root is its <body> stays loose');
+  }
+  {
+    // A name is read whatever its capitals (SPEC.md, "What an attribute or a tag's words hold in HTML"; #949).
+    const [article, svg] = ['article', 'svg'].map((key) => VOCABULARY[key].html_name);
+    const page = `<${article}><${svg} id="fig:sq" viewBox="0 0 24 24"><svg><rect width="8" height="8"></rect></svg></${svg}></${article}>`;
+    const drawing = tags(readHtmlDocument(page).tree).find((n) => n.id === 'fig:sq');
+    assert.equal(drawing?.kwargs?.viewBox, '0 0 24 24', `the drawing's viewBox is read under SVG's name: ${JSON.stringify(drawing?.kwargs)}`);
+    assert.ok(!Object.hasOwn(drawing.kwargs, 'viewbox'), 'and not under the name in lower case');
+    console.log('PASS: a setting written viewBox is read as viewBox, though the parser gives its name in lower case');
   }
 }
