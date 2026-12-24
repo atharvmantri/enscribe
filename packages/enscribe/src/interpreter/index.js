@@ -859,7 +859,7 @@ export function enscribeRendering(options = {}) {
   //    registry sequences, nothing between the old steps consumed either
   //    registry. Discover-branch only: a scoped document (counter-reset-scope
   //    chapter/section) keeps notes' own discover walk beside walkWithScope,
-  //    which lacks cell descent and stamps `_scope` (see numbering.js).
+  //    which stamps `_scope` (see numbering.js).
   //    enscribeNotes remains exported for standalone use (public API).
   this.use(enscribeNumbering);
 

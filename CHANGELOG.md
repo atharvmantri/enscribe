@@ -365,6 +365,9 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- A figure written in a table's cell is numbered in a document that numbers by chapter or by section
+  (`counter-reset-scope`, as a book with `<config number-sections />` does), and a reference to it works. Before, it
+  had no number there, and a reference to it said that its target was not found.
 
 ## 0.5.1 — 2026-12-15
 
