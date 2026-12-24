@@ -1,7 +1,7 @@
 // Every contents sidebar names its columns (notes/specs/toc-and-numbering.md, "Placement", "The columns"): above the
 // breakpoint each part of the page takes its column by what it is, never by where it stands in the page's HTML. In a
 // real browser, for each layout with a contents sidebar, in a wide window (1600 px) and a narrower one (1000 px): the
-// grid has as many columns as parts, the parts stand side by side in the order the spec gives, and the text is the
+// grid has a column for each name, the parts stand side by side in the order the spec gives, and the text is the
 // widest; then the test reverses the parts in the page, and each must keep its column. The layouts with margin notes
 // have their own test (contents-beside-notes). Skipped, by the one rule for a test with no browser (#874;
 // delivery-browser.mjs, browserToUse).
@@ -49,7 +49,7 @@ Words of the second chapter.
 `;
 
 // A website whose book has its chapter rail off (#735): the website keeps a book's cover in the chapter's three
-// columns, and a chapter with no rail keeps its own two.
+// columns, and a chapter with no rail keeps its own: the contents' column at no width, the text, this-page (#951).
 const WEBSITE = {
   'site.emd': '<meta type=website>\n<title | A site>\n</meta>\n\n<nav>\n<item src="home" +homepage | Home>\n'
     + '<item src="book" | The book>\n</nav>\n',
@@ -69,10 +69,11 @@ const PAGES = [
   { page: 'right.html', what: 'toc-location=right', order: ['text', 'contents'] },
   { page: 'book.html/index.html', what: "a book's cover", order: ['contents', 'text'] },
   { page: 'book.html/the-first-chapter.html', what: "a book's chapter", order: ['contents', 'text', 'this-page'] },
+  // With its chapter list off, a chapter keeps the contents' column at no width: a gutter for the chevron (#951).
   { page: 'book-noleft.html/the-first-chapter.html', what: "a book's chapter with chapter-nav=false",
-    order: ['text', 'this-page'] },
+    order: ['text', 'this-page'], empty: 1 },
   { page: 'site/out/a-small-book/the-first-chapter.html', what: "a website's book chapter with chapter-nav=false",
-    order: ['text', 'this-page'] },
+    order: ['text', 'this-page'], empty: 1 },
 ];
 const WIDTHS = [1600, 1000];
 
@@ -87,6 +88,7 @@ const measure = () => {
   };
   return {
     tracks: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ').length : 0,
+    firstTrack: layout ? getComputedStyle(layout).gridTemplateColumns.split(' ')[0] : null,
     contents: edges(part('enscribe-toc')),
     text: edges(part('enscribe-body')),
     'this-page': edges(part('enscribe-onthispage')),
@@ -119,7 +121,7 @@ export async function run_tests() {
     const p = await browser.page(false);
     const faults = [];
     const span = (c) => (c ? `${Math.round(c.left)}–${Math.round(c.right)}` : 'nowhere');
-    for (const { page, what, order } of PAGES) {
+    for (const { page, what, order, empty = 0 } of PAGES) {
       for (const width of WIDTHS) {
         await p.goto(pathToFileURL(join(dir, page)).href);
         await p.setViewport({ width, height: 900 });
@@ -134,9 +136,13 @@ export async function run_tests() {
             faults.push(`${where}: the ${left} (${span(a)}) does not stand left of the ${right} (${span(b)})`);
           }
         }
-        // As many columns as parts: a part whose name the layout leaves out goes to a column the browser adds.
-        if (before.tracks !== order.length) {
-          faults.push(`${where}: the grid has ${before.tracks} columns, not ${order.length}`);
+        // As many columns as names: a part whose name the layout leaves out goes to a column the browser adds.
+        if (before.tracks !== order.length + empty) {
+          faults.push(`${where}: the grid has ${before.tracks} columns, not ${order.length + empty}`);
+        }
+        // The empty column is the contents' own, first, at no width: the text's gutter (#951).
+        if (empty && before.firstTrack !== '0px') {
+          faults.push(`${where}: the first column is ${before.firstTrack}, not 0px`);
         }
         // Side by side: in one row of the grid, each part starts where the text starts.
         for (const name of order) {
