@@ -31,6 +31,24 @@ export async function run() {
     console.log('PASS: #219 — a bare boolean <config> kwarg ≡ its =true form');
   }
 
+  // ── #977: on <config>, the signed forms are the setting too: +flag ≡ bare ≡ =true, -flag ≡ =false ──
+  {
+    const SX = '\n\n<section | A>\n\nx.\n\n<sub-section | B>\n\ny.';
+    const messagesOf = (src) => buildEnscribePipeline({}).processSync(src).messages.map((m) => String(m.reason));
+    eq(META + '<config +toc />' + SX, META + '<config toc />' + SX, '<config +toc> ≡ <config toc>');
+    eq(META + '<config +number-sections />' + SX, META + '<config number-sections />' + SX,
+      '<config +number-sections> ≡ <config number-sections>');
+    eq(META + '<config toc />\n\n<config -toc />' + SX, META + '<config toc />\n\n<config toc=false />' + SX,
+      'a later <config -toc> ≡ a later <config toc=false>');
+    assert.ok(!/enscribe-contents/.test(R(META + '<config toc />\n\n<config -toc />' + SX)), 'a later -toc turns the contents list off');
+    eq(META + '<config +toc toc=false />' + SX, META + '<config toc=false />' + SX, 'a setting written with = wins over its flag');
+    assert.ok(messagesOf(META + '<config +flooble />' + SX).some((m) => m.includes('flooble')),
+      'a signed name no <config> setting has is warned about');
+    assert.ok(messagesOf(META + '<config toc +toc-depth />' + SX).some((m) => m.includes('toc-depth')),
+      'a sign on a setting that takes a value is warned about');
+    console.log('PASS: #977 — a <config> flag written with its sign is the setting');
+  }
+
   // ── Gate: bare ≡ the +flag form — element booleans ────────────────────────────────────────────
   {
     // #230: listed / numbered default ON, so bare ≡ +form is a redundant explicit-on (both the
