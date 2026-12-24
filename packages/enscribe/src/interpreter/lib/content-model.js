@@ -74,9 +74,9 @@ export const INLINE_TAGNAMES = new Set(
 /**
  * Tagnames that show as a block wherever they stand — every entry that declares `shows_as: block`
  * (notes/specs/shape-tokens.md, "How an element shows"): a display sits in a line of text and shows as a
- * block. Derived, never listed: a tag joins it by declaring the field. Two readers ask it, and neither names a
- * tag: paragraphShowsBare (the page) and the stylesheet's rule for a document written in HTML
- * (scripts/gen-compartment-rules.mjs).
+ * block. Derived, never listed: a tag joins it by declaring the field, and an entry's shorthands with it. Two rules
+ * read it, and neither names a tag: tagsShownBare (asked by the page, the writer of lift and lower, and the exports)
+ * and the stylesheet's rule for a document written in HTML (scripts/gen-compartment-rules.mjs).
  *
  * @type {ReadonlySet<string>}
  */

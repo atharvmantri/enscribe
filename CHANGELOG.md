@@ -192,9 +192,14 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
-- A display written with its named tag stays in its paragraph, as `<$$ … $$>` does: the words after `</display-math>`
-  go on with the paragraph, as in LaTeX. Before, a `<display-math>` whose opening tag stood alone on its line ended its
-  paragraph, and the words after it began a new one.
+- A display equation stays in its paragraph, as in LaTeX, in every spelling (`<$$ … $$>`, `<display-math>`, `<math>`,
+  `<align>` and the other environment tags): the words after it go on with the paragraph, and a display on the line
+  under a list item's or a quotation's words goes on with that item or quotation. A display alone between blank lines
+  shows as before. Before, a display that stood on lines of its own ended its paragraph, and the words after it began
+  a new one. The JATS export writes a display inside a paragraph as a `<disp-formula>` in the `<p>`; before, it wrote
+  the formula's TeX as words.
+- An inline formula opened alone on its line with a setting and never closed, `<inline-math .k>`, is flagged where it
+  opens. Before, it showed an empty formula, with no message.
 - A note's number sits against the word before it when one space or a line break stands between them: "every
   prime.¹". Before, the page showed a space before the number ("every prime. ¹"), as did the JATS export. Two spaces
   still show one. Citations and cross-references keep their space.

@@ -97,9 +97,10 @@ tokens, which record what an element *holds*. `test/data.test.js` holds every
 
 An element that shows as a block wherever it stands declares `shows_as: block`.
 It is declared on `display-math`, which sits in a line of text and shows as a
-block, and on no other element; it has no other value. Two readers ask it,
-through the interpreter, and neither names an element: the page shows a
-paragraph that holds nothing but such an element as the element alone, and the
+block, and on no other element; it has no other value. Two rules read it,
+through the interpreter, and neither names an element: a paragraph that holds
+nothing but such elements is shown as those elements alone (by the page, the
+writer of `lift` and `lower`, and the JATS and Pandoc exports), and the
 stylesheet's rule for a document written in HTML gives such an element a block
 box. `notes/specs/shape-tokens.md` defines it beside `source_position`.
 `test/data.test.js` holds it to its one value.

@@ -1436,7 +1436,7 @@ toc-num {
  * without one; a tag that stands in a line of text needs none, unless it shows as a block (shows_as: block). */
 :host { display: contents; }
 :host([id]:not(
-/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES). ── */
+/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES, less BLOCK_SHOWING_TAGNAMES). ── */
 emd-cite,
 emd-inline-math,
 emd-lost,

@@ -1281,7 +1281,8 @@ export function enscribeRendering(options = {}) {
     });
 
     // #464: split block content out of paragraphs. A block-level construct authored inline
-    // (an <aside>, an inline <fig>, display-math, a diagram, an injected asset-error box)
+    // (an <aside>, an inline <fig>, a diagram, an injected asset-error box; not a display, which
+    // a browser keeps inside its `<p>`, lib/split-block-paragraphs.js)
     // reaches here as a `<p>` wrapping the block — which every browser ejects (the #442 class
     // in normal flow). Emit the valid shape directly: `<p>before</p><block/><p>after</p>`.
     // Runs first (before typography / asset detection / injection) so every downstream pass

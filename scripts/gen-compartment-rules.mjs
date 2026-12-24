@@ -33,7 +33,7 @@ const RULES = [
     what: 'tags in a line of text',
     names: htmlNames(([key]) => INLINE_TAGNAMES.has(key) && !BLOCK_SHOWING_TAGNAMES.has(key)),
     source: 'content-model.js INLINE_TAGNAMES, less BLOCK_SHOWING_TAGNAMES',
-    begin: '/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES). ── */',
+    begin: '/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES, less BLOCK_SHOWING_TAGNAMES). ── */',
     end: '/* ── END generated: tags in a line of text ── */',
   },
   {
