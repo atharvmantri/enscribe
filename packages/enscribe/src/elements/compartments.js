@@ -15,7 +15,7 @@ import { fromHtml } from 'hast-util-from-html';
 import { toHtml } from 'hast-util-to-html';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { linkOf } from '../core/emd-from.js';
-import { enscribeKeyOf, isWholeName } from './read-elements.js';
+import { enscribeKeyOf } from './read-elements.js';
 
 /** The list tags (`list_element`), by the element of today's page that holds each list. */
 const LIST_TAGS = new Map(
@@ -68,8 +68,7 @@ export function compartmentsOf(nodes, page) {
 
   for (const [link, el] of nodes.entries()) {
     const key = enscribeKeyOf(el);
-    // A tag written with its whole name is the element under another name: Enscribe adds nothing to it.
-    if (!key || isWholeName(el.tagName)) continue;
+    if (!key) continue;
     const mine = own.get(link) ?? [];
     const list = mine.length === 1 && LIST_TAGS.get(mine[0].tagName) === key ? mine[0] : null;
     if (list) {

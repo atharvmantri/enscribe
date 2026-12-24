@@ -25,6 +25,7 @@ import { FLOW_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../interpret
 import { TITLE_TAGNAME_MAP, SECTION_DEPTH_MAP, SECTION_TAGNAMES } from '../interpreter/lib/section-kinds.js';
 import { parseCiteInterior } from '../interpreter/lib/cite-items.js';
 import { ejectsFromParagraph } from '../interpreter/lib/split-block-paragraphs.js';
+import { keepsWhole } from './keeps-whole.js';
 import { APPARATUS_TAGS } from '../interpreter/lib/apparatus-allowlists.js';
 import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
 
@@ -81,7 +82,7 @@ export const isWholeName = (name) => NAMES.get(name)?.whole === true;
  * @returns {string|undefined}
  */
 export function enscribeKeyOf(el) {
-  return el?.type === 'element' && el.tagName.startsWith(OWN) ? NAMES.get(el.tagName)?.key : undefined;
+  return el?.type === 'element' && el.tagName.startsWith(OWN) && !isWholeName(el.tagName) ? NAMES.get(el.tagName)?.key : undefined;
 }
 
 // The classes a document can be (`<meta type=…>` in the shorthand), and the one a document is when it says none. A
@@ -93,7 +94,7 @@ const ROOT_NAMES = [...ROOTS].map((key) => `<${VOCABULARY[key].html_name}>`).joi
 
 /** The HTML names of the tags Enscribe acts on (rule 3), a book part's kinds included: the one list of them. */
 export function enscribeNames() {
-  return new Set([...NAMES.keys()].filter((name) => name.startsWith(OWN)));
+  return new Set([...NAMES.keys()].filter((name) => name.startsWith(OWN) && !isWholeName(name)));
 }
 
 /** The HTML names of a document's roots (`<emd-article>`, `<emd-book>`), from the vocabulary. */
@@ -133,17 +134,19 @@ export function readElements(hast, { file } = {}) {
   // The elements a built file can give a slot attribute: each child of an Enscribe tag (ehtml-spelling.md, "A built
   // file names the same slots"). Only theirs is dropped; a slot attribute elsewhere is the author's.
   const placed = new Set();
+  const parentOf = new Map();
   const count = (node, parent) => {
     if (isLeftOut(node)) return;
     if (node.type === 'element' || node.type === 'text') { number.set(node, nodes.length); nodes.push(node); }
-    if (node.type === 'element' && parent?.tagName?.startsWith(OWN) && NAMES.has(parent.tagName)) placed.add(node);
+    if (node.type === 'element' && enscribeKeyOf(parent)) placed.add(node);
+    if (node.type === 'element') parentOf.set(node, parent);
     for (const child of node.children ?? []) count(child, node);
   };
   count(root, null);
   // The strict flag is a flag like any other: present is on, `="false"` is off.
   const strict = Object.hasOwn(root.properties ?? {}, 'strict') && String(root.properties.strict) !== 'false';
   const reader = { file, nodes, number, placed, strict, forbidden: 0, keepSpaces: 0 };
-  sayClosedByTheParser(nodes, reader);
+  sayClosedByTheParser(nodes, parentOf, reader);
 
   const children = readBlocks(root.children, reader);
   // The root's name gives the document's class, which the shorthand writes on its <meta>.
@@ -268,12 +271,9 @@ function readElement(el, reader) {
   const named = NAMES.get(el.tagName);
   if (!named) return [htmlElement(el, reader)];
   const { key } = named;
+  if (named.whole) sayWholeName(el, named, reader);
   // A paragraph is the tree's own paragraph, as the shorthand's are.
-  if (key === 'p') {
-    const paragraph = made({ type: 'paragraph', children: trimEdges(readWords(el.children, reader)) }, el, reader);
-    if (named.whole) sayWholeParagraph(el, paragraph, reader);
-    return [paragraph];
-  }
+  if (key === 'p') return [made({ type: 'paragraph', children: trimEdges(readWords(el.children, reader)) }, el, reader)];
   // A section or a book part: its title, then its body after it, as the shorthand's short form writes it.
   if (TITLE_TAGNAME_MAP.has(key)) return readOutline(el, named, reader);
   const settings = settingsOf(el, named, reader);
@@ -444,46 +444,59 @@ function made(node, from, reader) {
   return node;
 }
 
-/** A message on the run's file, naming the tree node it is about and its place in the file. */
 /**
  * Every element is closed with its closing tag (ehtml-spelling.md, "A paragraph that holds a block"). An Enscribe tag
- * that an HTML parser closed for the author has no closing tag of its own in the parser's record. Where the element
- * that begins at its end is one that ends a <p> (split-block-paragraphs.js), a block cut the paragraph short; else the
- * author forgot the closing tag. Only a file read by the parser has the record: a page in a browser has none.
+ * that an HTML parser closed for the author has no closing tag of its own in the parser's record. When an element
+ * written with HTML's own name whose entry declares a whole name (`html_name_whole`) was closed at the same place, the
+ * parser cut it short there; else the author forgot the closing tag. Only the outermost Enscribe tag closed at a place
+ * is said. Only a file read by the parser has the record: a page in a browser has none.
  */
-function sayClosedByTheParser(nodes, reader) {
-  const elements = nodes.filter((n) => n.type === 'element');
-  for (const el of elements) {
-    if (!el.tagName.startsWith(OWN) || !NAMES.has(el.tagName) || !el.data?.position || el.data.position.closing) continue;
+function sayClosedByTheParser(nodes, parentOf, reader) {
+  const closedEarly = (el) => el?.type === 'element' && el.data?.position && !el.data.position.closing;
+  for (const el of nodes) {
+    if (el.type !== 'element' || !el.tagName.startsWith(OWN) || !NAMES.has(el.tagName) || !closedEarly(el)) continue;
     const end = el.position?.end?.offset;
-    const next = elements.find((other) => other.position?.start?.offset === end && other !== el);
-    if (next && ejectsFromParagraph(next)) {
-      say(reader, `The paragraph ended inside <${el.tagName}>, where a block starts: a paragraph whose ${NAMES.get(el.tagName).key} holds a block is written <${VOCABULARY.p.html_name_whole}>.`, null, el, 'paragraph-cut-short');
-    } else {
-      say(reader, `<${el.tagName}> has no closing tag.`, null, el, 'no-closing-tag');
+    let outer = false;
+    let cut = null;
+    for (let at = parentOf.get(el); at; at = parentOf.get(at)) {
+      if (!closedEarly(at) || at.position?.end?.offset !== end) continue;
+      if (at.tagName.startsWith(OWN) && NAMES.has(at.tagName)) outer = true;
+      const entry = VOCABULARY[NAMES.get(at.tagName)?.key];
+      if (entry?.html_name_whole && entry.html_name === at.tagName) cut ??= { at, whole: entry.html_name_whole };
     }
+    if (outer) continue;
+    if (cut) say(reader, `The <${cut.at.tagName}> ended inside <${el.tagName}>, where a block starts: a <${cut.at.tagName}> that holds it is written <${cut.whole}>.`, null, el, 'cut-short');
+    else say(reader, `<${el.tagName}> has no closing tag.`, null, el, 'no-closing-tag');
   }
+}
+
+/** A copy of an element in which each Enscribe tag holds nothing: what stands directly in it, apart from their words. */
+function withoutEnscribeWords(node) {
+  if (node.type !== 'element') return node;
+  if (node.tagName.startsWith(OWN) && NAMES.has(node.tagName)) return { ...node, children: [] };
+  return { ...node, children: (node.children ?? []).map(withoutEnscribeWords) };
 }
 
 /**
- * A paragraph written with its whole name (`<emd-p>`): a block directly in it is said, and kept as written; in the
- * strict mode, one whose notes hold no block is said, since `<p>` keeps it whole (ehtml-spelling.md, "A paragraph that
- * holds a block").
+ * A tag written with its whole name (`html_name_whole`, packages/ehtml/SPEC.md), asked of the parser (keeps-whole.js):
+ * what stands directly in it that the element written with HTML's own name could not hold, apart from what an Enscribe
+ * tag in it holds, is said and kept as written; and in the strict mode, a whole name where HTML's own name keeps all
+ * the tag holds is said, so each tag has one spelling.
  */
-function sayWholeParagraph(el, paragraph, reader) {
+function sayWholeName(el, named, reader) {
+  const { html_name: own, html_name_whole: whole } = VOCABULARY[named.key];
   for (const kid of el.children ?? []) {
-    if (kid.type === 'element' && !NAMES.has(kid.tagName) && ejectsFromParagraph(kid)) {
-      say(reader, `<${kid.tagName}> stands between paragraphs, not inside one: it is kept as written.`, null, kid, 'block-in-paragraph');
+    if (kid.type !== 'element' || isLeftOut(kid) || (kid.tagName.startsWith(OWN) && NAMES.has(kid.tagName))) continue;
+    if (!keepsWhole(own, toHtml(withoutEnscribeWords(kid)))) {
+      say(reader, `<${kid.tagName}> cannot stand inside <${whole}>, which holds what a <${own}> holds: end the <${own}> before it. It is kept as written.`, null, kid, 'block-in-whole-name');
     }
   }
-  const holdsBlock = (node) => node.type === 'enscribeTag' && Array.isArray(node.content)
-    && (node.content.length > 1 || node.content.some((c) => c.type !== 'paragraph'));
-  const anyNoteHoldsBlock = (nodes) => nodes.some((n) => holdsBlock(n) || anyNoteHoldsBlock(n.children ?? []));
-  if (reader.strict && !anyNoteHoldsBlock(paragraph.children)) {
-    say(reader, `An <${el.tagName}> whose words hold no block is written <${VOCABULARY.p.html_name}>.`, paragraph, el, 'whole-name-not-needed');
+  if (reader.strict && keepsWhole(own, toHtml({ type: 'root', children: el.children ?? [] }))) {
+    say(reader, `<${whole}> is not needed here: a <${own}> keeps all it holds, so it is written <${own}>.`, null, el, 'whole-name-not-needed');
   }
 }
 
+/** A message on the run's file, naming the tree node it is about and its place in the file. */
 function say(reader, reason, node, from, rule) {
   reader.file?.message(reason, { place: from?.position, ancestors: node ? [node] : undefined, ruleId: rule, source: 'ehtml' });
 }

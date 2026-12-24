@@ -130,7 +130,7 @@ A table's rows are HTML's own table, inside <`<emd-table>`>, after its caption.
 
 <# A paragraph that holds a block #>
 
-A note's words can hold paragraphs or a list. A browser, though, ends a <`<p>`> where a block starts inside it, even inside a note: the note loses its words, and they stand in the text. So a paragraph whose note holds a block is written <`<emd-p>`>, Enscribe's name for the same paragraph:
+A note's words can hold paragraphs or a list. A browser, though, ends a <`<p>`> where a paragraph, a list, a quote or a table starts inside it, even inside a note: the note loses its words, and they stand in the text. So a paragraph whose note holds a block is written <`<emd-p>`>, Enscribe's name for the same paragraph:
 
 <``` html |
 <emd-p>We waited.<emd-note><p>Ten minutes is enough.</p><p>Less for green tea.</p></emd-note> Then we poured.</emd-p>

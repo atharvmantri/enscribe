@@ -141,8 +141,9 @@ A tag written with this name is the HTML element under another name. Enscribe re
 to it, gives it no compartment, and its stylesheet styles it as the element. In the strict mode, the name is flagged
 where HTML's own name would keep the content whole, so each tag has one spelling.
 
-Today `p` is the only element that declares it. The engine's `test/html-name-whole.test.js` holds this from the
-parser itself. For each element written with HTML's own name that holds content, it writes the element holding a note
+Today `p` is the only element that declares it. One function asks the parser whether an element keeps some content
+whole (`packages/enscribe/src/elements/keeps-whole.js`); the reader asks it too. The engine's
+`test/html-name-whole.test.js` holds the field from the parser itself. For each element written with HTML's own name that holds content, it writes the element holding a note
 that holds paragraphs, a list, a quote or a table, reads it with an HTML parser, and holds that the parser ends the
 element early exactly where the element declares `html_name_whole`. Of these elements, only `<p>` is ended
 early. `<a>` is ended early by a link inside the note, which HTML forbids inside a link in any case, so `a` declares

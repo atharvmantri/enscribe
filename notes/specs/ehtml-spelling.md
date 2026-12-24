@@ -147,8 +147,8 @@ what is inside it stays ordinary HTML:
 A tag that holds one paragraph of words writes them with no `<p>`: `<p>We waited.<emd-note>Ten minutes
 is enough.</emd-note></p>`. Enscribe reads those words as the note's one paragraph, as it reads the same
 words in the shorthand (`recursive-content-spec.md`, "Single-paragraph unwrap"). Enscribe writes
-`<emd-p>` only for a paragraph that holds a block; in the strict mode an `<emd-p>` that holds none is
-flagged, so each paragraph has one spelling.
+`<emd-p>` only for a paragraph that holds a block; in the strict mode an `<emd-p>` that a `<p>` would keep
+whole is flagged, so each paragraph has one spelling.
 
 `<emd-p>` is the paragraph's second name in the vocabulary (`html_name_whole` in `p.md`; `packages/ehtml/SPEC.md`
 says when an element has one). It is a `<p>` under another name: Enscribe reads it into the same paragraph, adds
@@ -156,18 +156,25 @@ nothing to it, and gives it no compartment. Enscribe's stylesheet styles it as a
 a quote too, before the library runs, with JavaScript turned off, and in a built file.
 
 An `<emd-p>` holds what a `<p>` holds: words and the tags of a line, whose own words may hold blocks. A block
-written directly inside it (`<emd-p>We used <ul><li>green</li></ul> and waited.</emd-p>`) is not a paragraph the
-shorthand can write. Enscribe says so at its line ("a list stands between paragraphs, not inside one") and keeps the
-block as written.
+written directly inside it, or inside an HTML tag in it (`<emd-p>We used <ul><li>green</li></ul> and
+waited.</emd-p>`), is not a paragraph the shorthand can write. Enscribe says so at its line ("`<ul>` cannot stand
+inside `<emd-p>`, which holds what a `<p>` holds: end the `<p>` before it") and keeps the block as written. A note's
+blocks are not such a block, wherever the note stands in the paragraph.
+
+Whether a `<p>` would keep some content whole is a fact about HTML's parser, and one function asks the parser
+(`packages/enscribe/src/elements/keeps-whole.js`): the vocabulary's test asks it of every element written with
+HTML's own name, and the reader asks it of each `<emd-p>`, for the strict mode and for a block written in it.
 
 **When a `<p>` was cut short.** Every element is closed with its closing tag (see "What a tag carries"). An HTML
 parser that ends a paragraph early also closes the Enscribe tag it was in, and that tag then has no closing tag of
 its own. The reader of the command line finds each Enscribe tag the parser closed for the author, from the
-parser's record of the closing tags it read, and says so at the tag's line:
+parser's record of the closing tags it read, and says so at the tag's line, once for the outermost tag closed at a
+place:
 
-- inside a `<p>`: "the paragraph ended inside `<emd-note>`, where a block starts; a paragraph whose note holds a
-  block is written `<emd-p>`";
-- anywhere else: "`<emd-note>` has no closing tag", for a closing tag the author forgot.
+- where the `<p>` around it was closed at the same place, for an element whose entry has a whole name: "The `<p>`
+  ended inside `<emd-note>`, where a block starts: a `<p>` that holds it is written `<emd-p>`";
+- anywhere else: "`<emd-note>` has no closing tag", for a closing tag the author forgot, also where an `<li>` or a
+  `<td>` closed it.
 
 This is the rule the HTML-validity gate keeps for Enscribe's own pages, that an element is closed by its own
 closing tag, applied to the author's file. In a browser the library sees only the page the parser repaired, and
