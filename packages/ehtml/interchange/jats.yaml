@@ -1773,7 +1773,6 @@ export:
     to: list[list-type=bullet]
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: list-md
     from: list
     variant: written as Markdown `-` bullets
@@ -1784,7 +1783,18 @@ export:
     to: list[list-type=bullet]
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
+  - id: li
+    from: li
+    example: |-
+      <list>
+      <li> alpha
+      <li | bravo>
+      </list>
+    disposition: maps
+    to: list-item
+    back: li
+    round-trip: maps
+    note: An item of its list, begun by a marker or written with a bar.
   - id: list-ordered
     from: list[ordered=true]
     example: |-
@@ -1794,7 +1804,6 @@ export:
     to: list[list-type=order]
     back: list[ordered=true]
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: list-start
     from: list[ordered=true]
     variant: starting at 3
@@ -1807,7 +1816,6 @@ export:
     message: The start number of a list is not written.
     back: list
     round-trip: degrades
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: list-marker
     from: list
     variant: with `marker=square`
@@ -1821,7 +1829,6 @@ export:
     message: The marker of a list is not written.
     back: list
     round-trip: degrades
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: list-reversed
     from: list[ordered=true]
     variant: reversed
@@ -1835,7 +1842,6 @@ export:
     message: "`reversed` is not written: the list counts up."
     back: list
     round-trip: degrades
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: list-nested
     from: list
     variant: holding a list
@@ -1852,19 +1858,6 @@ export:
     to: list
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
-  - id: list-task
-    from: list
-    variant: a task list
-    example: |-
-      - [ ] alpha open
-      - [x] bravo done
-    disposition: degrades
-    to: list[list-type=bullet]
-    message: The boxes of a task list are not written.
-    back: list
-    round-trip: degrades
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: list-item-paragraphs
     from: list
     variant: an item holding two paragraphs
@@ -1879,7 +1872,6 @@ export:
     to: list-item
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
   - id: list-item-holding-display-math
     from: list
     variant: an item holding display math
@@ -1894,7 +1886,6 @@ export:
     to: list-item
     back: list
     round-trip: maps
-    vocabulary: "#484: `<list>` and `<li>` get a vocabulary page"
     note: "JATS holds a block in a list item, other than a list, inside a `<p>` (#591)."
   - id: dl
     from: dl

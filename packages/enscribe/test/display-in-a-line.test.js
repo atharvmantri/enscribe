@@ -49,6 +49,10 @@ const MORE = [
     holds: (p) => /<p> ?Words before <display-math>K<\/display-math> ?and after\. ?<\/p>/.test(p) },
   { what: 'a cases tag in the middle of a paragraph', src: 'Words <cases>x & y</cases> more.\n',
     holds: (p) => /<p>Words <display-math>K<\/display-math> more\. ?<\/p>/.test(p) },
+  // A display alone in an item is a paragraph of no words: the item still shows its one paragraph of words bare
+  // (showsParagraphBare counts no paragraph shown as its tags; #484).
+  { what: 'an item of words and a display alone', src: '<list>\n<li> Item words.\n\n<$$ x^2 $$>\n<li> Second item.\n</list>\n',
+    holds: (p) => /<li> ?Item words\. <display-math>K<\/display-math> ?<\/li> <li>Second item\.<\/li>/.test(p) },
   { what: 'a heading of depth 4 that holds a display', src: '#### <$$ a = b $$>\n',
     holds: (p) => /<h4[^>]*> ?<display-math>K<\/display-math> ?<\/h4>/.test(p) },
 ];

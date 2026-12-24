@@ -1,4 +1,89 @@
-The running-text unit — the paragraph.
+The running text: the paragraph and the list.
+
+<# #sec:sh-li | <`<li>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | list-item>. Compiles to eHTML <`<li>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<li>`>
+</list>
+
+<``` #code:sh-li-1 enscribe |
+<list>
+<li> green
+<li | black>
+</list>
+```>
+
+<minipage #mp:sh-li-1 -numbered>
+<list>
+<li> green
+<li | black>
+</list>
+</minipage>
+
+<i | Two items: one begun by its marker, one written with its words after a bar. Markdown's
+<`- green`> makes the same item.>
+
+<# #sec:sh-list | <`<list>`> #>
+
+<## General Usage ##>
+
+Semantic role: <i | list>. Compiles to eHTML <`<ul>`>.
+
+Registers:
+
+<list>
+<li> Canonical: <`<list>`>
+<li> Markdown: <`- one`>, <`* one`> or <`+ one`>, an item on each line
+</list>
+
+<``` #code:sh-list-1 enscribe |
+<list>
+<li> green
+<li> black
+</list>
+```>
+
+<minipage #mp:sh-list-1 -numbered>
+<list>
+<li> green
+<li> black
+</list>
+</minipage>
+
+<i | A list of two items. Markdown's <`- green`> and <`- black`> make the same list.>
+
+<``` #code:sh-list-2 enscribe |
+<list ordered start=3>
+<li> first
+<li> second
+</list>
+```>
+
+<minipage #mp:sh-list-2 -numbered>
+<list ordered start=3>
+<li> first
+<li> second
+</list>
+</minipage>
+
+<i | An ordered list whose first item is numbered 3.>
+
+<## Arguments ##>
+
+<table md>
+| attribute | kind | values / default | notes |
+|---|---|---|---|
+| `start` | kwarg |  | The number of an ordered list's first item. |
+| `marker` | kwarg | `none` `disc` `circle` `square` `decimal` `decimal-leading-zero` `lower-alpha` `lower-latin` `upper-alpha` `upper-latin` `lower-roman` `upper-roman` `lower-greek` | The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on any list, written as the list's style="list-style-type: |
+| `+ordered` / `-ordered` | flag | default off | An ordered list: |
+| `+reversed` / `-reversed` | flag | default off | An ordered list numbered downward. |
+</table>
 
 <# #sec:sh-p | <`<p>`> #>
 

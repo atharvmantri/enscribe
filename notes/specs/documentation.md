@@ -461,8 +461,10 @@ rule that a hand-written chapter holds no raw HTML apply to the page's own prose
     or a tag's words hold in HTML"; `ehtml-spelling.md`, "A document" and "What a tag carries"; #933), one fact a
     sentence. An element with no HTML name is one Enscribe makes and no author writes, and says so. Any other gives its
     tag, `html_name` (`<emd-fig>`), and says: its second name, `html_name_whole`, and where it is written; that Enscribe
-    makes what it holds, for an element an author places and Enscribe fills (`authoring: generated`); that its flags and
-    settings are attributes of the same names, and how a flag that is off is written (`numbered="false"`); that the
+    makes what it holds, for an element an author places and Enscribe fills (`authoring: generated`); the name it is
+    written with when a flag that declares its own `html_name` is on (a list's `ordered`, `<ol>`; `SPEC.md`, "The name
+    an author writes in HTML"); that its other flags and its settings are attributes of the same names, and how a flag
+    that is off is written (`numbered="false"`); that the
     document's root tag says `<meta>`'s `type`, naming the roots the reader knows; that each setting the engine calls
     content (`role: content` with `lifts_to_child`: a caption, a title, a name) is a child tag, naming it; the attribute
     the shorthand's bare word is, the `name` of its entry in `positional`; the attribute a reference's key is,

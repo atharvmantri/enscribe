@@ -67,12 +67,12 @@ export function run() {
   }
 
   // ── ul/ol/li authored as raw HTML are not vocabulary ──────────────────────
-  // The canonical list is `<list>` (it lowers to a mdast list/listItem); `<ul>` /
+  // The canonical list is `<list>` (the gate's one shape, holding `<li>` tags); `<ul>` /
   // `<ol>` are its render OUTPUT, not authoring vocabulary, so authored directly
   // they escape to literal text — they must NOT render as real list elements.
-  // `<li>` IS the canonical item marker, but only as an open marker at flow
-  // position inside a `<list>` (notes/specs/lists.md §"Recognition"); a pipe-form
-  // `<li | …>` or an inline `<li>…</li>` is not a marker and likewise escapes.
+  // `<li>` IS the canonical item, but it stands only in a `<list>` (notes/specs/lists.md
+  // §"Recognition"): outside one, a pipe-form `<li | …>` or an inline `<li>…</li>` is
+  // said and shown as it was written, as an unknown tag is.
   {
     const html = render('<ul>\n<li | First item>\n<li | Second item>\n</ul>');
     assert.ok(

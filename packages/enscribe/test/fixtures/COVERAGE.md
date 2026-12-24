@@ -7,10 +7,10 @@
 
 ## Summary
 
-- **Behavior cells:** 377  ·  **fixtures:** 113  ·  **annexed (generated) elements:** 19
-- **Covered:** 72 (19%)
-- **By status:** `deferred` 18 · `gap` 285 · `needs-review` 2 · `pass` 72
-- **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 328
+- **Behavior cells:** 384  ·  **fixtures:** 113  ·  **annexed (generated) elements:** 19
+- **Covered:** 74 (19%)
+- **By status:** `deferred` 18 · `gap` 290 · `needs-review` 2 · `pass` 74
+- **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 335
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
 
@@ -132,10 +132,17 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `hr` | class | specified | — | 🔴 gap |
 | `hr` | kwarg:type | specified | — | 🔴 gap |
 | `hr` | form:slash | specified | `sweep/swp-block.emd` | 🟢 pass |
+| `li` | base | specified | `document-56-lists.emd` | 🟢 pass |
+| `li` | id | specified | — | 🔴 gap |
+| `li` | class | specified | — | 🔴 gap |
+| `li` | form:pipe | specified | — | 🔴 gap |
 | `list` | base | specified | — | 🔴 gap |
 | `list` | id | specified | — | 🔴 gap |
 | `list` | class | specified | — | 🔴 gap |
+| `list` | kwarg:start | specified | — | 🔴 gap |
+| `list` | kwarg:marker | specified | — | 🔴 gap |
 | `list` | form:long | specified | `sweep/swp-block.emd` | 🟢 pass |
+| `list` | register:markdown | specified | `document-56-lists.emd` | 🟢 pass |
 | `p` | blanket | generic-implicit | `sweep/swp-block.emd` | 🟢 pass |
 | `quote` | alias | alias | `sweep/swp-block.emd` | 🟢 pass |
 | `summary` | blanket | generic-implicit | `sweep/swp-block.emd` | 🟢 pass |

@@ -54,6 +54,21 @@ export const FLOW_TAGNAMES = new Set(
 const namesOf = ([tagname, spec]) => [tagname, ...(spec?.shorthand_expansions ?? []).map((entry) => entry.shorthand)];
 
 /**
+ * Tagnames whose content model is tight/loose: `content.shape.contains` holds both `inline` and `block` (a list's
+ * item, `li`). Derived like FLOW_TAGNAMES, never listed; showsParagraphBare reads it.
+ *
+ * @type {Set<string>}
+ */
+export const TIGHT_LOOSE_TAGNAMES = new Set(
+  Object.entries(VOCABULARY)
+    .filter(([, spec]) => {
+      const contains = spec?.content?.shape?.contains;
+      return Array.isArray(contains) && contains.includes('block') && contains.includes('inline');
+    })
+    .map(([tagname]) => tagname),
+);
+
+/**
  * Tagnames that sit in a line of text — every entry that declares `source_position: inline`
  * (notes/specs/shape-tokens.md, "Where an element sits"). The one reading of that field (#483):
  * the parser is handed this set and never makes such a tag a whole-line block, so a line that
@@ -86,28 +101,6 @@ export const BLOCK_SHOWING_TAGNAMES = new Set(
     .flatMap(namesOf),
 );
 
-/** Space between the tags of a paragraph: blank words, or a line break. */
-const isSpaceBetween = (node) => (node?.type === 'text' && node.value.trim() === '') || node?.type === 'break';
-
-/**
- * The tags a paragraph is shown as, when it is shown without its `<p>`: it holds nothing but tags that show as a block
- * (one or more, with spaces or line breaks between), so a display between two blank lines shows as a display, and two
- * displays on lines one under the other as two displays (shape-tokens.md, "How an element shows"). Otherwise null. A
- * paragraph shown as another element (a heading of depth 4 to 6, `data.hName`) is never shown bare. The one statement
- * of the rule: the page, the writer of lift and lower, and the exports ask it.
- *
- * @param {object} node - an mdast node
- * @returns {object[]|null}
- */
-export function tagsShownBare(node) {
-  if (node?.type !== 'paragraph' || node.data?.hName) return null;
-  const held = (node.children ?? []).filter((child) => !isSpaceBetween(child));
-  return held.length > 0 && held.every((child) => child?.type === 'enscribeTag' && BLOCK_SHOWING_TAGNAMES.has(child.tagname))
-    ? held : null;
-}
-
-/** Whether a paragraph is shown without its `<p>` (tagsShownBare). */
-export const paragraphShowsBare = (node) => tagsShownBare(node) !== null;
 
 /**
  * The attributes that are content, by tagname: `[attribute, child]` pairs, each an attribute whose entry declares
@@ -182,5 +175,55 @@ const OUTLINE_LADDER = new Set(NAV_ITEM_TAGNAMES);
  * @returns {'inline'|'block'|'section'|null}
  */
 export function tagKind(tagname) {
-  return OUTLINE_LADDER.has(tagname) ? 'section' : null;
+  if (OUTLINE_LADDER.has(tagname)) return 'section';
+  // LIFESPAN: a list was Markdown's list until the gate made every list the `<list>` tag (#484), and the check counted
+  // it a block, by Markdown's own answer; it still does. When each tag's kind comes from its entry (#597, #483), this
+  // line goes.
+  if (tagname === 'list') return 'block';
+  return null;
 }
+
+// ─── When a paragraph is shown without its <p> ─────────────────────────────────────────────────
+//
+// Two rules, side by side, each the one statement of its case, and each asked wherever a paragraph is shown or
+// written: a list's item shows its one paragraph of words bare (showsParagraphBare, asked of the item; #484), and a
+// paragraph that holds nothing but tags that show as a block is shown as those tags (tagsShownBare, asked of the
+// paragraph; #482). The second is a paragraph of no words, so the first does not count it.
+
+/**
+ * Whether a tag shows its one paragraph bare: its content model is tight/loose (TIGHT_LOOSE_TAGNAMES, a list's item)
+ * and it holds exactly one paragraph of words, beside any other block it holds (notes/specs/shape-tokens.md, "The
+ * tight/loose state, for a list's item"; #484). A paragraph shown as its tags (a display alone, tagsShownBare) holds no
+ * words, and is not counted: it shows as a block (#482). The tree keeps the paragraph, as the author wrote it; the page (handlers/list.js)
+ * and the Pandoc export ask this one function, and nothing reads blank lines or Markdown's `spread`.
+ *
+ * @param {object} node - a tag
+ * @returns {boolean}
+ */
+export function showsParagraphBare(node) {
+  if (!TIGHT_LOOSE_TAGNAMES.has(node?.tagname)) return false;
+  return (Array.isArray(node.content) ? node.content : []).filter((child) => child?.type === 'paragraph' && !tagsShownBare(child)).length === 1;
+}
+
+/** Space between the tags of a paragraph: blank words, or a line break. */
+const isSpaceBetween = (node) => (node?.type === 'text' && node.value.trim() === '') || node?.type === 'break';
+
+/**
+ * The tags a paragraph is shown as, when it is shown without its `<p>`: it holds nothing but tags that show as a block
+ * (one or more, with spaces or line breaks between), so a display between two blank lines shows as a display, and two
+ * displays on lines one under the other as two displays (shape-tokens.md, "How an element shows"). Otherwise null. A
+ * paragraph shown as another element (a heading of depth 4 to 6, `data.hName`) is never shown bare. The one statement
+ * of the rule: the page, the writer of lift and lower, and the exports ask it.
+ *
+ * @param {object} node - an mdast node
+ * @returns {object[]|null}
+ */
+export function tagsShownBare(node) {
+  if (node?.type !== 'paragraph' || node.data?.hName) return null;
+  const held = (node.children ?? []).filter((child) => !isSpaceBetween(child));
+  return held.length > 0 && held.every((child) => child?.type === 'enscribeTag' && BLOCK_SHOWING_TAGNAMES.has(child.tagname))
+    ? held : null;
+}
+
+/** Whether a paragraph is shown without its `<p>` (tagsShownBare). */
+export const paragraphShowsBare = (node) => tagsShownBare(node) !== null;

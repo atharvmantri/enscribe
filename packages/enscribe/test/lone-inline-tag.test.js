@@ -199,9 +199,9 @@ check('a lazy line after a block quote continues the quote\'s paragraph', () => 
   equal(lifted(L('> A quotation.', '<b | Warning.>')), 'blockquote[p["A quotation.\\n" <b>["Warning."]]]', 'the tree');
 });
 check('in a list item, and as a lazy line after one', () => {
-  equal(lifted(L('- <b | Warning.>')), 'list[listItem[p[<b>["Warning."]]]]', 'the item');
+  equal(lifted(L('- <b | Warning.>')), '<list>[<li>[p[<b>["Warning."]]]]', 'the item');
   equal(body(L('- <b | Warning.>')), '<ul> <li><b>Warning.</b></li> </ul>', 'a one-paragraph item stays tight on the page');
-  equal(lifted(L('- An item.', '<b | Warning.>')), 'list[listItem[p["An item.\\n" <b>["Warning."]]]]', 'the lazy line');
+  equal(lifted(L('- An item.', '<b | Warning.>')), '<list>[<li>[p["An item.\\n" <b>["Warning."]]]]', 'the lazy line');
 });
 check('in a tag\'s content, pipe and long form', () => {
   equal(lifted(L('<aside | <b | Warning.>>')), '<aside>[p[<b>["Warning."]]]', 'pipe');

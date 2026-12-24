@@ -100,9 +100,13 @@ function check(label, cond) {
 //   and kin). Net: 107 → 103 primary. (The aliases are three: `quote`, `figure` and `math`.)
 // #187 (pandoc-mapper): `<lost>`, the loss mark an import writes where it could not bring something
 //   across (elements/lost.md). Net: 103 → 104 primary.
+// #873 (list-entry): `<list>`, which authors write and the list step turns into Markdown's list (elements/list.md).
+//   Net: 104 → 105 primary.
+// #484 (lists-one-shape): `<li>`, a list's item; the gate makes every list a `<list>` holding `<li>` tags
+//   (elements/li.md). Net: 105 → 106 primary.
 check(
-  `VOCABULARY has 107 entries (104 primary + the 'quote', 'figure' and 'math' aliases)`,
-  Object.keys(VOCABULARY).length === 107,
+  `VOCABULARY has 109 entries (106 primary + the 'quote', 'figure' and 'math' aliases)`,
+  Object.keys(VOCABULARY).length === 109,
 );
 
 // Build-time loader has nothing to report in normal state.
@@ -196,6 +200,13 @@ const SEMANTIC_FAMILIES = new Set([
   check(`every html_name is emd- and the entry's own name, or a name with no hyphen (bad: ${badForm.join(', ') || 'none'})`, badForm.length === 0);
   check(`no entry an author never writes has an html_name (named: ${outputOnlyNamed.join(', ') || 'none'})`, outputOnlyNamed.length === 0);
   check(`no two entries share an html_name (shared: ${shared.join('; ') || 'none'})`, shared.length === 0);
+  // A flag may name the element (SPEC.md, the html_name field): `list` is <ul>, and <ol> when it is ordered.
+  // Such a name is HTML's own, and no other entry's.
+  const flagNamed = primaries.flatMap(([key, e]) => Object.entries(e.enscribe_attributes?.booleans ?? {}).filter(([, f]) => f?.html_name !== undefined).map(([name, f]) => [key, name, f.html_name]));
+  const flagBad = flagNamed.filter(([, , n]) => !/^[a-z][a-z0-9]*$/.test(n) || byName.has(n)).map(([key, name, n]) => `${key} ${name}=${n}`);
+  check(`every flag's html_name is HTML's own name and no entry's (bad: ${flagBad.join(', ') || 'none'})`, flagBad.length === 0);
+  check('the list is written <ul>, and <ol> when it is ordered', VOCABULARY.list?.html_name === 'ul'
+    && VOCABULARY.list?.enscribe_attributes?.booleans?.ordered?.html_name === 'ol');
   check('the two list tags an author may place have an html_name',
     VOCABULARY.endnotes?.html_name === 'emd-endnotes' && VOCABULARY.bibliography?.html_name === 'emd-bibliography');
 
@@ -253,6 +264,26 @@ const SEMANTIC_FAMILIES = new Set([
   check(`every html_key names a setting of its entry (bad: ${badKey.join(', ') || 'none'})`, badKey.length === 0);
   check(`html_words is one of ${[...HTML_WORDS].join(', ')} (bad: ${badWords.join(', ') || 'none'})`, badWords.length === 0);
   check('the reference names its key in HTML, and the citation its words', VOCABULARY.xref?.html_key !== undefined && VOCABULARY.cite?.html_words !== undefined);
+}
+
+// A name is read from HTML whatever its capitals (SPEC.md, "What an attribute or a tag's words hold in HTML"; #949): an
+// HTML parser gives every attribute's name in lower case. So no two settings, flags or bare words of one element may
+// differ only in their capitals, or the reader could not tell which one an attribute sets.
+{
+  const clash = [];
+  for (const [key, entry] of Object.entries(VOCABULARY)) {
+    if (entry._sourceFile !== `${key}.md`) continue;
+    const attrs = entry.enscribe_attributes ?? {};
+    const names = new Set([...Object.keys(attrs.kwargs ?? {}), ...Object.keys(attrs.booleans ?? {}),
+      ...(attrs.positional ?? []).map((p) => p.name)]);
+    const byLower = new Map();
+    for (const name of names) {
+      const other = byLower.get(name.toLowerCase());
+      if (other) clash.push(`${key}: ${other} and ${name}`);
+      else byLower.set(name.toLowerCase(), name);
+    }
+  }
+  check(`no two settings, flags or bare words of one element differ only in their capitals (bad: ${clash.join('; ') || 'none'})`, clash.length === 0);
 }
 
 // list_element (SPEC.md, "Where a list tag's list stands on today's page"): the two list tags name an element of

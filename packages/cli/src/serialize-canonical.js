@@ -182,8 +182,7 @@ function serializeBlock(node, previousSibling, where = PROSE) {
     // A native blockquote is written by the tag writer, as the `<blockquote>` tag it reads
     // back as: one rule for both, so lift is idempotent by construction.
     case 'blockquote':    return serializeTag({ tagname: 'blockquote', content: node.children ?? [] }, /* block */ true, where);
-    case 'list':          return serializeList(node, previousSibling, where);
-    case 'enscribeTag':   return serializeTag(node, /* block */ true, where);
+    case 'enscribeTag':   return isListTag(node) ? serializeList(node, previousSibling, where) : serializeTag(node, /* block */ true, where);
     default:              return serializeAnywhere(node);
   }
 }
@@ -338,6 +337,8 @@ const ON_ITS_OWN_LINE = Object.freeze({ before: '\n', after: '\n' });
  */
 function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, beginsALine = false) {
   const tag = node.tagname;
+  // An item's marker outside a list (lists.md, "Recognition"): written as its sign, as it was typed.
+  if (tag === 'li' && node.form === 'item-marker') return `<${node.marker ?? 'li'}>`;
   if (tag === 'a' && CALL.asked !== 'canonical') node = linkAddressFirst(node);
 
   // The 'markdown' target: the inline elements that have a markdown idiom — exactly the tags
@@ -665,14 +666,16 @@ function genericAttrs(node) {
  * (inBody, bodyChildSource); an importer gives a caption one paragraph (`table-caption-blocks`). Should another come, it
  * is the marker of a node with no source form (noSourceForm).
  */
-const PART_BLOCKS = new Set(['paragraph', 'heading', 'list', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
+const PART_BLOCKS = new Set(['paragraph', 'heading', 'blockquote', 'code', 'math', 'table', 'thematicBreak']);
+/** A block of a part's content: a Markdown block, or a list, which is the `<list>` tag from the gate on (#484). */
+const isPartBlock = (c) => PART_BLOCKS.has(c?.type) || isListTag(c);
 const fitsAnAttribute = (part) => {
   const content = Array.isArray(part.content) ? part.content : [];
-  return !content.some((c) => PART_BLOCKS.has(c?.type)) || (content.length === 1 && content[0].type === 'paragraph');
+  return !content.some(isPartBlock) || (content.length === 1 && content[0].type === 'paragraph');
 };
 function partSource(part) {
   const content = Array.isArray(part.content) ? part.content : [];
-  if (!content.some((c) => PART_BLOCKS.has(c?.type))) return serializeInline(content, PROSE);
+  if (!content.some(isPartBlock)) return serializeInline(content, PROSE);
   if (content.length === 1 && content[0].type === 'paragraph') return serializeInline(content[0].children ?? [], PROSE);
   return noSourceForm(part);
 }
@@ -715,44 +718,52 @@ function sigilForm(node, content, needsSeparator = false) {
   return a || needsSeparator ? `<${sigil}${a} |${content}${sigil}>` : `<${sigil}${content}${sigil}>`;
 }
 
-// ─── native mdast block helpers ──────────────────────────────────────────────
+// ─── the list, written from its tag ──────────────────────────────────────────
 
+/** The `<list>` tag: from the gate on, every list in any spelling (lists.md, "One shape"; #484). */
+const isListTag = (node) => node?.type === 'enscribeTag' && node.tagname === 'list';
+
+/**
+ * A list. The `markdown` target keeps the bare `- item` / `1. item` idiom when the idiom holds this list (round-trip
+ * law 6: a shorter form only if it reads back as the same node). The idiom holds a list's items and an ordered list's
+ * start, and nothing else: not `marker=`, `reversed`, an id or a class. And it cannot hold a list right after a list
+ * of the same kind: Markdown has no way to end one list and begin another, so the two would read back as one. Such a
+ * list, and every list in the canonical and shorthand targets, is written as the `<list>` construct, its items begun
+ * by markers (notes/specs/lists.md).
+ */
 function serializeList(node, previousSibling, where = PROSE) {
-  const args = listArgs(node);
-  // The `markdown` target keeps the bare `- item` / `1. item` idiom — when the idiom can
-  // hold this list (round-trip law 6: a shorter form only if it reads back as the same
-  // node). Two things it cannot hold:
-  //   - `marker=` and `reversed`: the idiom has no place for them;
-  //   - a list right after a list of the same kind: markdown has no way to end one list
-  //     and begin another, so the two would read back as one.
-  // Such a list — and every list in the canonical and shorthand targets — is written as
-  // the canonical `<list>` / `<li>` open-marker construct (notes/specs/lists.md).
-  const idiomHoldsIt = args.marker === null && !args.reversed;
-  const followsItsOwnKind = previousSibling?.type === 'list' && (previousSibling.ordered === true) === args.ordered;
-  if (CALL.target === 'markdown' && idiomHoldsIt && !followsItsOwnKind) return serializeMarkdownList(node, where);
+  const ordered = node.booleans?.ordered === true;
+  const followsItsOwnKind = isListTag(previousSibling) && (previousSibling.booleans?.ordered === true) === ordered;
+  if (CALL.target === 'markdown' && idiomHolds(node) && !followsItsOwnKind) return serializeMarkdownList(node, where);
   return listConstruct(node, where);
 }
 
-/** The canonical `<list …>` / `<li>` construct, standing in `where`. */
-function listConstruct(node, where = PROSE) {
-  const args = listArgs(node);
-  const written = [
-    args.ordered && 'ordered',
-    args.marker !== null && `marker=${args.marker}`,
-    args.start !== null && `start=${args.start}`,
-    args.reversed && 'reversed',
-  ].filter(Boolean).map((arg) => ' ' + arg).join('');
-  const items = (node.children ?? []).map((item) => serializeListItem(item, where)).join('\n');
-  return `<list${written}>\n${items}\n</list>`;
+/**
+ * Whether Markdown's idiom holds the list's attributes: at most its flag `ordered`, and an ordered list's start; and
+ * no item's (an id or a class written on `<li | …>`).
+ */
+function idiomHolds(node) {
+  const ordered = node.booleans?.ordered === true;
+  const { start, ...otherSettings } = node.kwargs ?? {};
+  const otherFlags = Object.entries(node.booleans ?? {}).filter(([name, on]) => name !== 'ordered' && on !== false);
+  return !node.id && !(node.classes?.length) && !(node.positional?.length) && !Object.keys(otherSettings).length
+    && !otherFlags.length && (start == null || (ordered && /^\d+$/.test(String(start))))
+    && (node.content ?? []).every((item) => !genericAttrs(item));
 }
 
-/** Bare markdown list (`- item` / `N. item`) — the 'markdown' target — standing in `where`. */
+/** The `<list …>` construct, its attributes written as every tag's are, standing in `where`. */
+function listConstruct(node, where = PROSE) {
+  const items = (node.content ?? []).filter((item) => item?.tagname === 'li').map((item) => serializeListItem(item, where));
+  return `<list${genericAttrs(node)}>\n${items.join('\n')}\n</list>`;
+}
+
+/** Markdown's list (`- item` / `N. item`), the `markdown` target, standing in `where`. */
 function serializeMarkdownList(node, where = PROSE) {
-  const ordered = node.ordered === true;
-  let start = ordered ? (node.start ?? 1) : 0;
-  const items = (node.children ?? []).map((item) => {
-    const marker = ordered ? `${start++}. ` : '- ';
-    const body = serializeBlocks(item.children ?? [], where);
+  const ordered = node.booleans?.ordered === true;
+  let number = ordered ? Number.parseInt(String(node.kwargs?.start ?? 1), 10) : 0;
+  const items = (node.content ?? []).filter((item) => item?.tagname === 'li').map((item) => {
+    const marker = ordered ? `${number++}. ` : '- ';
+    const body = serializeBlocks(item.content ?? [], where);
     // A further line belongs to the item only when it is indented to where the item's
     // text starts, which is the width of its marker (two for `- `, three for `1. `).
     const indent = ' '.repeat(marker.length);
@@ -761,43 +772,30 @@ function serializeMarkdownList(node, where = PROSE) {
   return items.join('\n');
 }
 
-/** A list node's `<list …>` arguments: ordered, marker=, start=, reversed (null / false when absent). */
-function listArgs(node) {
-  const ordered = node.ordered === true;
-  const style = node.data?.hProperties?.style;
-  const m = typeof style === 'string' && /list-style-type:\s*([\w-]+)/.exec(style);
-  return {
-    ordered,
-    marker: m ? m[1] : null,
-    start: ordered && node.start != null && node.start !== 1 ? node.start : null,
-    reversed: ordered && Boolean(node.data?.hProperties?.reversed),
-  };
-}
-
 /**
- * Serialize one `listItem` as an open-marker item: the first paragraph rides the
- * `<li>` marker line; any further blocks (more paragraphs, a nested `<list>`)
- * follow on their own lines (peer-closed by the next marker / `</list>`). The item's texts
- * stand where its list does (`where`).
+ * One item, begun by its marker: its first paragraph rides the `<li>` marker line; any further block follows on lines
+ * of its own, after a blank line, and a nested list on the next line (an item runs to the next item's start). An item
+ * with attributes (an id, a class) is begun `<li #id | words>`, its first paragraph after the bar, the one form of an
+ * item that holds them; its further blocks follow as any item's do. Its texts stand where its list does (`where`).
  */
 function serializeListItem(item, where = PROSE) {
-  const children = item.children ?? [];
-  if (children.length === 0) return '<li>';
-
+  const blocks = item.content ?? [];
+  const attributes = genericAttrs(item);
   const out = [];
-  let tail = children.slice(1);
-  if (children[0].type === 'paragraph') {
-    out.push(`<li> ${serializeInline(children[0].children ?? [], where)}`);
+  let rest = blocks;
+  if (blocks[0]?.type === 'paragraph') {
+    // After a bar the words stand in a tag's content, where `>` ends it (TAG_CONTENT, as a title's pipe form has it).
+    out.push(attributes ? `<li${attributes} | ${serializeInline(blocks[0].children ?? [], TAG_CONTENT)}>`
+      : `<li> ${serializeInline(blocks[0].children ?? [], where)}`);
+    rest = blocks.slice(1);
   } else {
-    out.push('<li>'); // first block is not a paragraph (e.g. a nested list) → bare marker
-    tail = children;
+    out.push(attributes ? `<li${attributes} | >` : '<li>'); // the item opens with a block (a nested list, a code block)
   }
-  for (const block of tail) {
-    // A nested list, on its own lines — as the construct in every target. Inside a
-    // `<list>` a markdown item marker (`- x`) authors an item of that same list
-    // (lists.md: the three item markers are interchangeable), so the idiom cannot nest.
-    if (block.type === 'list') out.push(listConstruct(block, where));
-    else out.push('', serializeBlock(block, undefined, where)); // blank line → a further block of the same item
+  for (const block of rest) {
+    // A nested list, on its own lines: inside a `<list>` a Markdown marker (`- x`) begins an item of that same list
+    // (lists.md, the three item markers are one), so the idiom cannot nest here.
+    if (isListTag(block)) out.push(listConstruct(block, where));
+    else out.push('', serializeBlock(block, undefined, where));
   }
   return out.join('\n');
 }
@@ -946,7 +944,7 @@ function isPipeContent(content, atBlockPosition, tag) {
 
 /** Content that holds no block and holds phrasing: a run of words, which one paragraph holds. */
 function holdsPhrasing(content, tag) {
-  if (content.some((n) => BLOCK_TYPES.has(n?.type))) return false;
+  if (content.some((n) => BLOCK_TYPES.has(n?.type) || isListTag(n))) return false;
   return content.some((n) => PHRASING_TYPES.has(n?.type) || sitsInALine(n));
 }
 
@@ -965,11 +963,11 @@ function holdsVerbatim(nodes) {
 const sitsInALine = (node) => node?.type === 'enscribeTag' && INLINE_TAGNAMES.has(node.tagname);
 
 // The node types that stand only between paragraphs (blocks), and only inside one
-// (phrasing). A parse error is phrasing: the grammar raises it while it scans pipe
+// (phrasing); and a list, the `<list>` tag from the gate on (isListTag), which stands only between paragraphs. A parse error is phrasing: the grammar raises it while it scans pipe
 // content, and its source is an error only there. A tag that sits in a line of text is
 // phrasing too (sitsInALine). Any other tag, raw HTML and a tag error can stand in either
 // place, so they are in neither set.
-const BLOCK_TYPES = new Set(['paragraph', 'blockquote', 'list', 'thematicBreak']);
+const BLOCK_TYPES = new Set(['paragraph', 'blockquote', 'thematicBreak']);
 const PHRASING_TYPES = new Set(['text', 'strong', 'emphasis', 'inlineCode', 'break', 'enscribeParseError']);
 
 /**
