@@ -929,6 +929,25 @@ function stepTwoB() {
     assert.ok(/does not keep/.test(latexMessage('xref-words')), latexMessage('xref-words'));
   });
 
+  check('a style given as a CSL file is one biblatex has none of: LaTeX\'s export says so, following the style the page shows (#923)', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'enscribe-export-style-'));
+    // A numbered style of this test's own.
+    writeFileSync(join(folder, 'square.csl'), '<?xml version="1.0" encoding="utf-8"?>\n<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0"><info><title>square</title><id>http://example.org/styles/square</id><updated>2026-12-23T00:00:00+00:00</updated></info><citation><layout prefix="[" suffix="]"><text variable="citation-number"/></layout></citation><bibliography><layout><text variable="title"/></layout></bibliography></style>');
+    const LIBRARY = '<data>\n<library bibtex>\n@article{g24, author = {Goodall, Jane}, title = {Chimps}, journal = {Primates}, year = {2024}}\n</library>\n</data>\n';
+    const choice = INTERCHANGE.latex.choices?.['citation-style'];
+    const exported = (config) => {
+      const { tree, reports } = exportOf(ARTICLE(`${config}Cite <cite @g24>.\n\n${LIBRARY}`), join(folder, 'probe.emd'), 'latex');
+      return { value: tree.meta['biblio-style'], reports: reports.filter((r) => /biblatex/.test(r)) };
+    };
+    const file = exported('<config citation-style=square.csl />\n\n');
+    assert.deepEqual(file.value, { t: 'MetaString', c: 'authoryear' }, JSON.stringify(file.value));
+    assert.deepEqual(file.reports, [choice.message], 'said once');
+    // A file the page could not read: the page shows the default, and so does the export, which says nothing.
+    const none = exported('<config citation-style=missing.csl />\n\n');
+    assert.deepEqual(none.value, { t: 'MetaString', c: 'apa' }, JSON.stringify(none.value));
+    assert.deepEqual(none.reports, []);
+  });
+
   check('the citation style in LaTeX is biblatex\'s, as the choice of LaTeX\'s table maps the document\'s; a style with none is said', () => {
     const LIBRARY = '<data>\n<library bibtex>\n@article{g24, author = {Goodall, Jane}, title = {Chimps}, journal = {Primates}, year = {2024}}\n</library>\n</data>\n';
     const doc = (config, cite = 'Cite <cite @g24>.') => ARTICLE(`${config}${cite}\n\n${LIBRARY}`);

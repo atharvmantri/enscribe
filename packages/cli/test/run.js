@@ -65,6 +65,7 @@ import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
 import { run_tests as runSignsCheckTests } from './signs-check.test.js';
 import { run_tests as runCodeLanguagesCheckTests } from './code-languages-check.test.js';
 import { run_tests as runRegistersMarkdownTests } from './registers-markdown.test.js';
+import { run_tests as runEhtmlBookNamesTests } from './ehtml-book-names.test.js';
 import { run_tests as runNoStackTests } from './no-stack.test.js';
 import { run_tests as runFaultLineTests } from './fault-line.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
@@ -73,6 +74,7 @@ import { run_tests as runContentsBesideNotesTests } from './contents-beside-note
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
+import { run_tests as runMenuHoverTests } from './menu-hover.test.js';
 import { run_tests as runSiteHeadTests } from './site-head.test.js';
 import { run_tests as runPictureWidthTests } from './picture-width.test.js';
 import { run_tests as runPictureWidthImportTests } from './picture-width-import.test.js';
@@ -148,6 +150,7 @@ try {
   await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
   await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
+  await runMenuHoverTests(); // reply 46: a group's menu in the top bar opens on hover, keyboard and tap still open it (Tier 2)
   await runSiteHeadTests(); // #727: a built page names only the icons the site has, and a shared picture only at the address it was told
   await runPictureWidthTests(); // #832: a picture's width is a share of the column, and align places it (Tier 2)
   await runPictureWidthImportTests(); // #748: an imported width written as LaTeX's share of the line is read as that share
@@ -170,6 +173,7 @@ try {
   runXrefNameTests(); // #355: an import writes <xref> and xref-prefix-<kind>; the JATS export reads <xref>
   runCodeLanguagesCheckTests(); // every code box on a docs page names its language (documentation.md)
   runRegistersMarkdownTests(); // the vocabulary's "Markdown:" lines come from the rows of Markdown forms (idioms.md)
+  runEhtmlBookNamesTests(); // #933: each element's section in the eHTML Vocabulary says how it is written in HTML
   process.exit(0);
 } catch (err) {
   console.error('FAIL:', err?.message ?? err);
