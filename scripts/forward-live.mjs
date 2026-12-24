@@ -2,9 +2,9 @@
 // pages could be edited. Each page now has its own editor, so /live/ is one small page that sends a reader on:
 //
 //   /live/                              → /
-//   /live/?page=design                  → /design/
+//   /live/?page=design                  → /about/design/
 //   /live/?page=try-it&edit             → /try-it/?edit
-//   /live/?page=ehtml&chapter=aside#x   → /reference/ehtml/aside.html#x
+//   /live/?page=ehtml&chapter=aside#x   → /usage/ehtml/aside.html#x
 //   a page the site does not have       → /
 //
 // Run after the site is built (`npm run build:site-all`): the addresses are the ones the build wrote for its editors.

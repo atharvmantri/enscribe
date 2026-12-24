@@ -6,6 +6,13 @@
 
 <nav>
 	<item src="home" +homepage | Home>
+	<nav-group +dropdown title="Usage">
+		<item src="authoring_guide" | Authoring Guide>
+		<item src="html-documents" | Writing in HTML>
+		<item src="theming" | Theming>
+		<item src="enscribe_vocabulary" | Enscribe Shorthand Vocabulary>
+		<item src="ehtml" | eHTML Vocabulary>
+		</nav-group>
 	<nav-group +dropdown title="Import and Export">
 		<item src="bring-your-document" | Bring Your Own Document>
 		<item src="import-export" | How Import and Export Work>
@@ -13,18 +20,11 @@
 		<item src="jats" | JATS Import and Export>
 		<item src="sample-longevity" | A Real Paper, Imported>
 		</nav-group>
-	<item src="design" | Design>
-	<item src="authoring_guide" | Authoring Guide>
-	<item src="html-documents" | Writing in HTML>
-	<nav-group +dropdown title="Reference">
-		<item src="enscribe_vocabulary" | Enscribe Shorthand Vocabulary>
-		<item src="ehtml" | eHTML Vocabulary>
-		</nav-group>
-	<item src="theming" | Theming>
 	<item src="try-it" | Try It!>
 	<nav-group +dropdown title="About">
 		<item src="compare" | Why Not Just Use X?>
 		<item src="what-works" | What Works Today>
+		<item src="design" | Design>
 		<item src="contributors" | For Contributors>
 		</nav-group>
 </nav>
