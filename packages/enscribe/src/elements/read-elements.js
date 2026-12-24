@@ -28,7 +28,6 @@ import { ejectsFromParagraph } from '../interpreter/lib/split-block-paragraphs.j
 import { keepsWhole } from './keeps-whole.js';
 import { APPARATUS_TAGS } from '../interpreter/lib/apparatus-allowlists.js';
 import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
-import { LIST_TAGNAME } from '../interpreter/plugins/list-structuring.js';
 import { shorthandExpandsIn } from '../interpreter/plugins/normalize-to-canonical.js';
 
 // Rule 3 (ehtml-spelling.md, "Names"): a tag Enscribe acts on is written with this prefix.
@@ -56,9 +55,9 @@ const NAMES = (() => {
   for (const [key, entry] of Object.entries(VOCABULARY)) {
     if (entry._sourceFile !== `${key}.md`) continue;   // a shorthand alias has no name of its own
     // LIFESPAN: until a list written in HTML is read as the shorthand's list (#886, item 2), it stays HTML's own <ul>
-    // or <ol>, as before `list.md` was written. That change reads it into the shorthand's list, once the shorthand's
-    // lists have one shape (#484), and this line goes.
-    if (key === LIST_TAGNAME) continue;
+    // or <ol>, with its <li>s, as before `list.md` and `li.md` were written. The lists' third branch reads them into
+    // the one shape the gate makes (#484), and this line goes.
+    if (key === 'list' || key === 'li') continue;
     if (entry.html_name) names.set(entry.html_name, { key, kwargs: {} });
     // A name that keeps the element's content whole (packages/ehtml/SPEC.md, `html_name_whole`): the element under
     // another name, written only where HTML's own name would be cut short.

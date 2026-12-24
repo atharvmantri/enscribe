@@ -1,7 +1,7 @@
 // GENERATED — do not edit.
 // Regenerated from `packages/ehtml/elements/*.md` by
 // `packages/ehtml/build/generate-data-module.js`.
-// Source files: 105 vocabulary entries.
+// Source files: 106 vocabulary entries.
 //
 // The generator is build-time-only (it uses `fs` / `js-yaml`); the
 // emitted module below is pure data — no `fs`, no dependencies,
@@ -4277,6 +4277,54 @@ const _lemma = Object.freeze({
     "_sourceFile": "lemma.md",
   });
 
+const _li = Object.freeze({
+    "semantic_role": "list-item",
+    "html_name": "li",
+    "category": "block-prose",
+    "semantic_family": "primary-prose",
+    "html_output": {
+      "element": "li",
+      "is_html_native": true,
+      "default_attributes": {},
+    },
+    "enscribe_attributes": {
+      "id": {
+        "maps_to": {
+          "html": "id",
+        },
+      },
+      "classes": {
+        "maps_to": {
+          "html": "class",
+        },
+      },
+    },
+    "content": {
+      "shape": {
+        "contains": [
+          "inline",
+          "block",
+        ],
+      },
+      "becomes": "children",
+      "notes": "What follows the item's marker, up to the next marker, a nested <list>, or </list>: its\nwords, and any block after them. An item of exactly one paragraph shows it bare, beside any\nother block it holds; an item of more shows each paragraph in <p> (the tight/loose state,\nnotes/specs/shape-tokens.md). It holds no heading: one written in it is shown as a line.\n",
+    },
+    "interpreter_strategy": "handler",
+    "handler_module": "./handlers/li.js",
+    "jats_counterpart": {
+      "element": "list-item",
+      "notes": "JATS <list-item>, inside the <list> its <list> becomes. JATS writes each paragraph of an\nitem in <p>.\n",
+    },
+    "shorthand_examples": [
+      {
+        "source": "<list>\n<li> green\n<li | black>\n</list>\n",
+        "ehtml": "<ul>\n  <li>green</li>\n  <li>black</li>\n</ul>\n",
+        "notes": "Two items: one begun by its marker, one written with its words after a bar. Markdown's\n`- green` makes the same item.\n",
+      },
+    ],
+    "_sourceFile": "li.md",
+  });
+
 const _library = Object.freeze({
     "semantic_role": "library",
     "html_name": "emd-library",
@@ -4474,7 +4522,22 @@ const _list = Object.freeze({
           "maps_to": {
             "html": "style",
           },
-          "notes": "The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on\nany list, written as the list's style=\"list-style-type: …\". A marker HTML's type can say (1, a, A, i, I) is written type\nin a document written in HTML (notes/specs/ehtml-spelling.md).\n",
+          "values": [
+            "none",
+            "disc",
+            "circle",
+            "square",
+            "decimal",
+            "decimal-leading-zero",
+            "lower-alpha",
+            "lower-latin",
+            "upper-alpha",
+            "upper-latin",
+            "lower-roman",
+            "upper-roman",
+            "lower-greek",
+          ],
+          "notes": "The marker's style, a CSS list-style-type (decimal, lower-roman, upper-alpha, disc, …), on\nany list, written as the list's style=\"list-style-type: …\". A value outside these is said, and\nthe list keeps the browser's own marker. A marker HTML's type can say (1, a, A, i, I) is written\ntype in a document written in HTML (notes/specs/ehtml-spelling.md).\n",
         },
       },
     },
@@ -4485,8 +4548,10 @@ const _list = Object.freeze({
         ],
       },
       "becomes": "children",
-      "notes": "The list's items, each begun by a marker: `<li>`, the `<->` and `<*>` signs, or Markdown's\n`-` and `*`. An item holds what follows its marker, up to the next marker, a nested <list>,\nor </list> (notes/specs/lists.md). The marker is a sign the parser reads, not a tag.\n",
+      "notes": "The list's items, each an <li>, begun by a marker: `<li>`, the `<->` and `<*>` signs, or\nMarkdown's `-` and `*`, or written `<li | …>`. An item holds what follows its marker, up to\nthe next marker, a nested <list>, or </list> (notes/specs/lists.md). The gate makes every\nspelling one shape: the <list> holds only <li> tags.\n",
     },
+    "interpreter_strategy": "handler",
+    "handler_module": "./handlers/list.js",
     "html_counterparts": {
       "ul": {
         "what": "a list",
@@ -7428,6 +7493,7 @@ export const VOCABULARY = Object.freeze({
   "keywords": _keywords,
   "lang": _lang,
   "lemma": _lemma,
+  "li": _li,
   "library": _library,
   "license": _license,
   "list": _list,

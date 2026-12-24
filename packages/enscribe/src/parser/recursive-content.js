@@ -76,7 +76,7 @@ import { placeIn, placesFrom, withoutPlaces } from '../core/content-places.js'
 const MAX_DEPTH = 10
 
 export default function remarkRecursiveContent(options = {}) {
-  const { processor, processorSigil, processorCanonical, flowTagnames, inlineTags, recover, contentAttributesOf, leadingChildOf } = options
+  const { processor, processorSigil, processorCanonical, flowTagnames, tightLooseTagnames, inlineTags, recover, contentAttributesOf, leadingChildOf } = options
   if (!processor) {
     throw new Error(
       'remarkRecursiveContent requires a { processor } option — ' +
@@ -97,7 +97,7 @@ export default function remarkRecursiveContent(options = {}) {
     const parser = recover
       ? { parse: (source) => { const parsed = proc.parse(source); recover(parsed, proc); return parsed } }
       : proc
-    processNodes(tree, parser, 0, flowTagnames, inlineTags, { attributesOf: contentAttributesOf, leadingChildOf })
+    processNodes(tree, parser, 0, flowTagnames, inlineTags, { attributesOf: contentAttributesOf, leadingChildOf, tightLooseTagnames })
   }
 }
 
@@ -160,7 +160,7 @@ function processNodes(subtree, processor, depth, flowTagnames, inlineTags, given
     // KEEPS its <p> (wrap); phrasing (and everything else) unwraps to inline
     // children. This parse-time central unwrap is the single seam — the
     // per-handler unwrap calls downstream do not re-decide it.
-    const keepParagraph = flowTagnames ? flowTagnames.has(node.tagname) : false
+    const keepParagraph = contentModelOf(node.tagname, flowTagnames, given)
     const { content, paragraphUnwrapped } = parseContent(node.content, processor, keepParagraph, inlineTags, node.contentPlaces)
     node.content = content
     // The record said where the words stand; what was read from them stands in the file now. A tree read again (a
@@ -227,7 +227,7 @@ function readContentAttributes(node, processor, depth, flowTagnames, inlineTags,
  * has no place ("What is not placed").
  */
 function readAsChild(child, source, processor, depth, flowTagnames, inlineTags, given, places) {
-  const keepParagraph = flowTagnames ? flowTagnames.has(child) : false
+  const keepParagraph = contentModelOf(child, flowTagnames, given)
   const { content, paragraphUnwrapped } = parseContent(source, processor, keepParagraph, inlineTags, places)
   const tag = makeTag(child, content)
   if (paragraphUnwrapped) tag.paragraphUnwrapped = true
@@ -506,20 +506,43 @@ function extractFromRoot(root, keepParagraph) {
  * `<p>` is invalid inside a phrasing element, so this is a correctness
  * requirement. FLOW (`keepParagraph` true) keeps the `<p>` wrapper so a
  * single paragraph matches the multi-paragraph case. Multi-block content is
- * returned unchanged. The all-string and mixed-array paths share this single
+ * returned unchanged. TIGHT/LOOSE (`keepParagraph` is `TIGHT_LOOSE`, a list's
+ * item) counts paragraphs: exactly one is unwrapped where it stands, beside any
+ * other block; more are kept (#484). The gate asks the same function for an item
+ * it assembles. The all-string and mixed-array paths share this single
  * decision, so an inline run wraps (or unwraps) identically however the outer
  * parse fragmented it. It also reports whether it unwrapped, which the caller
  * records on the tag (`paragraphUnwrapped`, #506).
  *
  * @param {import('mdast').Content[]} blocks
- * @param {boolean} keepParagraph - flow keeps the single `<p>`.
+ * @param {boolean|'tight-loose'} keepParagraph - flow keeps the single `<p>`; tight/loose counts paragraphs.
  * @returns {{ content: import('mdast').Content[], paragraphUnwrapped: boolean }}
  */
-function applyContentModel(blocks, keepParagraph) {
+export function applyContentModel(blocks, keepParagraph) {
+  if (keepParagraph === TIGHT_LOOSE) {
+    const paragraphs = blocks.filter((block) => block.type === 'paragraph')
+    if (paragraphs.length !== 1) return { content: blocks, paragraphUnwrapped: false }
+    return { content: blocks.flatMap((block) => (block === paragraphs[0] ? block.children : [block])), paragraphUnwrapped: true }
+  }
   if (!keepParagraph && blocks.length === 1 && blocks[0].type === 'paragraph') {
     return { content: blocks[0].children, paragraphUnwrapped: true }
   }
   return { content: blocks, paragraphUnwrapped: false }
+}
+
+/**
+ * The third content-model state, tight/loose (notes/specs/shape-tokens.md, "The tight/loose state, for a list's
+ * item"; #484): a tag that holds exactly one paragraph shows it bare, beside any other block it holds; one that holds
+ * more keeps each paragraph. Passed where `keepParagraph` goes, in place of a boolean.
+ */
+export const TIGHT_LOOSE = 'tight-loose'
+
+/** A tag's content model, for `applyContentModel`: flow keeps its paragraph, tight/loose counts them, phrasing
+ *  unwraps one. */
+function contentModelOf(tagname, flowTagnames, given = {}) {
+  if (flowTagnames?.has(tagname)) return true
+  if (given.tightLooseTagnames?.has(tagname)) return TIGHT_LOOSE
+  return false
 }
 
 /**

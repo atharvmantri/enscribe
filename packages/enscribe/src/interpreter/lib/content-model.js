@@ -51,6 +51,23 @@ export const FLOW_TAGNAMES = new Set(
 );
 
 /**
+ * Tagnames whose content model is tight/loose: `content.shape.contains` holds both `inline` and `block` (a list's
+ * item, `li`, and a website's `<item>`). Such a tag that holds exactly one paragraph shows it bare, beside any other
+ * block it holds; one that holds more shows each in `<p>` (notes/specs/shape-tokens.md, "The tight/loose state, for a
+ * list's item"; #484). Derived like FLOW_TAGNAMES, never listed.
+ *
+ * @type {Set<string>}
+ */
+export const TIGHT_LOOSE_TAGNAMES = new Set(
+  Object.entries(VOCABULARY)
+    .filter(([, spec]) => {
+      const contains = spec?.content?.shape?.contains;
+      return Array.isArray(contains) && contains.includes('block') && contains.includes('inline');
+    })
+    .map(([tagname]) => tagname),
+);
+
+/**
  * Tagnames that sit in a line of text — every entry that declares `source_position: inline`
  * (notes/specs/shape-tokens.md, "Where an element sits"). The one reading of that field (#483):
  * the parser is handed this set and never makes such a tag a whole-line block, so a line that
@@ -140,5 +157,10 @@ const OUTLINE_LADDER = new Set(NAV_ITEM_TAGNAMES);
  * @returns {'inline'|'block'|'section'|null}
  */
 export function tagKind(tagname) {
-  return OUTLINE_LADDER.has(tagname) ? 'section' : null;
+  if (OUTLINE_LADDER.has(tagname)) return 'section';
+  // LIFESPAN: a list was Markdown's list until the gate made every list the `<list>` tag (#484), and the check counted
+  // it a block, by Markdown's own answer; it still does. When each tag's kind comes from its entry (#597, #483), this
+  // line goes.
+  if (tagname === 'list') return 'block';
+  return null;
 }

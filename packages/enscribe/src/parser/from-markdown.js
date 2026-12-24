@@ -530,11 +530,11 @@ function buildShortcutNode(node, source) {
  *
  * The marker is one of `<li>` (named), `<->`, or `<*>` (sigils). The marker is only
  * the marker (#484): the node's `content` is the empty string, and the item's
- * content is the blocks that follow it, which enscribeListStructuring attaches to
- * it per the open-marker / peer-close model and lowers to a markdown `listItem`.
- * (`content` stays a string, not null: the write-back of a marker outside a list
- * reads it.) The transient `tagname` (`list-item`) never reaches a renderer inside
- * a list; it is consumed by that lowering pass.
+ * content is the blocks that follow it, which the gate (normalize-to-canonical.js)
+ * groups into an `<li>` per the open-marker / peer-close model (lists.md, "One
+ * shape"). (`content` stays a string, not null.) The transient `tagname`
+ * (`list-item`) never passes the gate: in a list it becomes an `<li>`, and outside
+ * one it is said and shown as it was written.
  *
  * @param {object} node   - The enscribeTag stub to modify in-place.
  * @param {string} source - Serialized token text: the marker, e.g. "<li>".
@@ -568,7 +568,7 @@ function buildItemMarkerNode(node, source) {
 // ─── List item container (#484) ────────────────────────────────────────────
 //
 // syntax.js reads an item marker as a container that holds the item's lines. The tree keeps the
-// shape the list stage reads (plugins/list-structuring.js): the marker as an empty `list-item`
+// shape the gate groups (normalize-to-canonical.js, "Lists in one shape"): the marker as an empty `list-item`
 // node, then the item's blocks as its siblings. The container node lives only between its enter
 // and its exit.
 

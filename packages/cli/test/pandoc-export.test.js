@@ -273,10 +273,10 @@ function theReviewsCases() {
     assert.ok(words.includes('Jane') && words.includes('Zulu') && words.includes('xray'), words);
     assert.ok(reports.includes(message('email')), 'the email is reported');
   });
-  check('a task list keeps its boxes', () => {
+  check('a task list\'s box is the item\'s own words, as typed (#481)', () => {
     const { tree } = exportOf(ARTICLE('- [x] kilo done\n- [ ] lima open'), 'probe.emd');
     const list = nodesNamed(tree, 'BulletList')[0];
-    assert.deepEqual(list.c.map((item) => item[0].c[0].c), ['☒', '☐'], JSON.stringify(list.c));
+    assert.deepEqual(list.c.map((item) => textOf(item[0]).slice(0, 8)), ['[x] kilo', '[ ] lima'], JSON.stringify(list.c));
   });
   check('an id in the metadata is reported; a term\'s and a definition\'s id and classes are kept', () => {
     const { reports } = exportOf('<meta type=article>\n<title #doc-title | Probe>\n</meta>\n\nAlpha.\n', 'probe.emd');

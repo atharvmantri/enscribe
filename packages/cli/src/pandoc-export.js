@@ -39,10 +39,10 @@ import { runArticleFile } from './render-document.js';
 // `from` (and an import row's `to`) in the canonical tree by it. The importer states Pandoc's side
 // (`pandocView`).
 
-// How the canonical tree writes four constructs as Markdown nodes, by design: a paragraph is a
-// <p> (elements/p.md), a list and its items are <list> and <li> (notes/specs/lists.md: <list>
-// lowers to a Markdown list at the gate), and a comment is an `html` node. Permanent.
-const CANONICAL_MDAST = { paragraph: 'p', list: 'list', listItem: 'li', html: 'comment' };
+// How the canonical tree writes two constructs as Markdown nodes, by design: a paragraph is a
+// <p> (elements/p.md), and a comment is an `html` node. Permanent. (A list is the <list> tag holding
+// <li> tags from the gate on, notes/specs/lists.md, "One shape"; #484.)
+const CANONICAL_MDAST = { paragraph: 'p', html: 'comment' };
 
 // TEMPORARY: Markdown nodes the gate does not yet make into the element they stand for. Each
 // entry names the issue that removes it, and a probe; the guard fails when the gate rewrites the
@@ -81,9 +81,6 @@ export function enscribeView(node) {
   if (!name) return null;
   const attrs = new Map();
   for (const [k, v] of Object.entries(node)) if (['string', 'number', 'boolean'].includes(typeof v) && k !== 'type' && k !== 'value') attrs.set(k, String(v));
-  // A list's `marker=` is kept as its style (notes/specs/lists.md): read it back as the attribute.
-  const marker = /list-style-type:\s*([\w-]+)/.exec(node.data?.hProperties?.style ?? '');
-  if (node.type === 'list' && marker) attrs.set('marker', marker[1]);
   return { name, classes: [], attrs };
 }
 
@@ -97,9 +94,8 @@ export function enscribeView(node) {
 const CASES = {
   // A title outside `<meta>` is a box's (`<aside title=…>` lifts it to a child).
   'title-in-box': (n, at) => !at.inMeta,
-  // A bullet list whose items have a marker of their own (`marker=square`): lists.md keeps it as the
-  // list's style.
-  'list-marker': (n) => n.ordered !== true && /list-style-type:/.test(n.data?.hProperties?.style ?? ''),
+  // A bullet list whose items have a marker of their own (`marker=square`, lists.md).
+  'list-marker': (n) => n.booleans?.ordered !== true && n.kwargs?.marker != null,
   'comment-inline': (n, at) => at.inline,
   'xref-unresolved': (n, at) => at.doc.xrefWords(n) === null,
   // A reference whose target's form in LaTeX carries no number of LaTeX's, the render's (latexNumbers).
@@ -152,8 +148,6 @@ const CASES = {
   // A display whose word is no display of LaTeX's: an environment LaTeX does not number (cases, a matrix).
   'display-math-inner': (n) => !MATH_ENVIRONMENTS.get(valueOf(n, 'environment'))?.latexNumbers,
   'title-id': (n, at) => at.inMeta && Boolean(n.id),
-  // A list whose items carry a box (`- [x]`): the parser keeps it as the item's `checked`.
-  'list-task': (n) => (n.children ?? []).some((item) => typeof item.checked === 'boolean'),
   // Whether the render numbered a figure, a drawing or a table (its run), and whether it has a caption
   // or a title (what it holds, or its attributes, as the render reads them: frameParts). One with no
   // number and no caption loses nothing: the format's tool numbers only a captioned one (#836).
@@ -445,8 +439,8 @@ const PANDOC_STYLE = { decimal: 'Decimal', 'lower-alpha': 'LowerAlpha', 'upper-a
  */
 const VALUE_OF = {
   target: (n) => (n.tagname === 'xref' ? `#${n.atRefs?.[0] ?? n.kwargs?.target ?? ''}` : enscribeView(n)?.attrs.get('href') ?? null),
-  start: (n) => (n.type === 'list' && n.ordered ? String(n.start ?? 1) : null),
-  style: (n) => PANDOC_STYLE[/list-style-type:\s*([\w-]+)/.exec(n.data?.hProperties?.style ?? '')?.[1]] ?? null,
+  start: (n) => (isTagNamed(n, 'list') && n.booleans?.ordered === true ? String(n.kwargs?.start ?? 1) : null),
+  style: (n) => (isTagNamed(n, 'list') ? PANDOC_STYLE[n.kwargs?.marker] ?? null : null),
 };
 const valueOf = (n, name) => (VALUE_OF[name] ? VALUE_OF[name](n) : enscribeView(n)?.attrs.get(name) ?? null);
 
@@ -701,7 +695,7 @@ function inPageOrder(children) {
 
 /** The regions of a book, each a node of the export's own made as the render makes it, which its row writes. */
 const BOOK_REGION_TAGS = new Set(['book-front', 'book-body', 'book-back']);
-const BLOCK_TYPES = new Set(['paragraph', 'list', 'blockquote', 'table', 'thematicBreak']);
+const BLOCK_TYPES = new Set(['paragraph', 'blockquote', 'table', 'thematicBreak']);
 
 /**
  * A book's top-level content in the order and the regions the page sets (the render's book structuring,
@@ -1592,15 +1586,15 @@ function pictureAddress(src, n, at) {
   return isAbsolute(src) ? src : relative(at.doc.outDir, file).split(sep).join('/');
 }
 
+/**
+ * A list's items, each the blocks it holds. Its paragraphs follow the page's rule (the tight/loose state,
+ * notes/specs/shape-tokens.md; #484): an item that kept its paragraphs holds more than one, each a Para; any other
+ * item's run of words is its one paragraph, a Plain.
+ */
 function itemsOf(n, at) {
-  const tight = n.spread !== true;
-  return children(n).map((item) => {
-    const blocks = blocksOf(item, at, tight);
-    if (typeof item.checked !== 'boolean') return blocks;
-    // A task list's box, as Pandoc's readers give it: ☐ or ☒ at the head of the item.
-    const box = [{ t: 'Str', c: item.checked ? '\u2612' : '\u2610' }, { t: 'Space' }];
-    if (blocks[0] && (blocks[0].t === 'Plain' || blocks[0].t === 'Para')) return [{ ...blocks[0], c: [...box, ...blocks[0].c] }, ...blocks.slice(1)];
-    return [{ t: 'Plain', c: box.slice(0, 1) }, ...blocks];
+  return children(n).filter((item) => isTagNamed(item, 'li')).map((item) => {
+    const loose = children(item).some((c) => c?.type === 'paragraph');
+    return blocksOf(item, at, !loose);
   });
 }
 
@@ -1691,7 +1685,7 @@ function mapNode(n, at) {
     }
   }
   if (n.type === 'enscribeTag' && n.tagname === 'book-part' && !at.nested) {
-    if (children(n).some((c) => c && typeof c === 'object' && BLOCK_TYPES.has(c.type))) {
+    if (children(n).some((c) => c && typeof c === 'object' && (BLOCK_TYPES.has(c.type) || isTagNamed(c, 'list')))) {
       throw new ExportRefusal(`export: a <${n.kwargs?.type ?? 'book-part'}> written round its body is not exported yet: its heading is the words its tag holds.`);
     }
     at.doc.partOpen = n;

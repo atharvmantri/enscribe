@@ -117,7 +117,7 @@ import { enscribeParser } from '../parser/index.js';
 // its package exports field; we access it directly within the workspace.
 import remarkRecursiveContent from '../parser/recursive-content.js';
 import remarkRecoverUnclosedTags, { recoverUnclosed } from './plugins/recover-unclosed-tags.js';
-import { FLOW_TAGNAMES, INLINE_TAGNAMES, languageParser } from './lib/content-model.js';
+import { FLOW_TAGNAMES, TIGHT_LOOSE_TAGNAMES, INLINE_TAGNAMES, languageParser } from './lib/content-model.js';
 import { toHast, defaultHandlers } from 'mdast-util-to-hast';
 import { marking, linkOf } from '../core/emd-from.js';
 import { toHtml } from 'hast-util-to-html';
@@ -138,11 +138,10 @@ import { enscribeArticleStructuring } from './plugins/article-structuring.js';
 import { enscribeBookStructuring } from './plugins/book-structuring.js';
 import { enscribeWebsiteStructuring } from './plugins/website-structuring.js';
 import { enscribeSectionNesting } from './plugins/section-nesting.js';
-import { enscribeHeadingLevelsAndLists } from './plugins/heading-levels.js';
+import { enscribeHeadingLevels } from './plugins/heading-levels.js';
 import { enscribeSrcRebase } from './plugins/src-rebase.js';
 // #137: lower the `<list>` construct (+ `<-`/`<*` markers, `-`/`*` idiom) to a
 // markdown list node, reusing the existing list render + JATS mapping.
-import { enscribeListStructuring } from './plugins/list-structuring.js';
 // #21: opt-in Enscribe inline markup in data-format table cells. Runs in the
 // mdast phase so cell <xref>/<cite> become tree-resident before resolution.
 import { enscribeTableCellParse } from './plugins/table-cell-parse.js';
@@ -261,7 +260,7 @@ export { readLinkTarget, contentAttributesOf, languageOf } from './plugins/norma
 export { leadingChildOf } from './plugins/normalize-to-canonical.js';   // the child a body may open with (an exhibit's <caption>); the writer asks it too
 export { libraryErrorText } from './handlers/cite.js';   // the one sentence for a library that cannot be loaded: `enscribe import --emd` says it too   // #483: the tags that sit in a line of text, the parser handed them, and the tags that keep their one paragraph
 export { enscribeDocTypeResolve } from './plugins/doc-type.js';
-export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeListStructuring, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, csvField, parseTsv, isMarkdownTableFormat, formatScopedNumber };
+export { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, enscribeConfigDiscovery, enscribeArticleStructuring, enscribeBookStructuring, enscribeWebsiteStructuring, enscribeSectionNesting, enscribeNotes, enscribeNotePlacement, enscribeLibraryLoad, buildCitationIndex, enscribeNumbering, fillNumbering, numberSections, enscribeXrefResolution, enscribeCiteResolution, enscribeBibliography, enscribeTagHandler, createEnscribeTagHandler, parseCsv, csvField, parseTsv, isMarkdownTableFormat, formatScopedNumber };
 
 // ─── KaTeX CSS ────────────────────────────────────────────────────────────────
 
@@ -697,7 +696,7 @@ export function enscribeReading(options = {}) {
   //    inside pipe bodies too); recursive-content selects it via the file.data mode.
   //    Each content it parses is recovered as the document was (step 0.5): an unclosed tag inside
   //    a tag's content flags at its opener and the rest of that content renders (#562).
-  this.use(remarkRecursiveContent, { processor: innerProcessor, processorSigil: sigilProcessor, processorCanonical: canonicalProcessor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, recover: recoverUnclosed, contentAttributesOf, leadingChildOf });
+  this.use(remarkRecursiveContent, { processor: innerProcessor, processorSigil: sigilProcessor, processorCanonical: canonicalProcessor, flowTagnames: FLOW_TAGNAMES, tightLooseTagnames: TIGHT_LOOSE_TAGNAMES, inlineTags: INLINE_TAGNAMES, recover: recoverUnclosed, contentAttributesOf, leadingChildOf });
 }
 
 /**
@@ -775,16 +774,11 @@ export function enscribeRendering(options = {}) {
   this.use(enscribeBookStructuring);
   this.use(enscribeArticleStructuring);
   this.use(enscribeSectionNesting);
-  // #397 + #137, ONE walk (wave-1 merge): stamp computedHeadingLevel on outline
-  // title nodes (a structural fact — 1 + enclosing outline containers; the render
-  // stage materializes the native heading wrap from the stamp) AND lower `<list>`
-  // to a markdown list node, in a single traversal. Runs after the structurers so
-  // nesting is physical and a `<list>` is lowered wherever it landed; before the
-  // semantic plugins, which see plain lists. The heading-tags gate (default on)
-  // applies to stamping only — lists lower regardless. Per-node order matters
-  // once: titles resident in a list body are stamp-descended BEFORE the list is
-  // lowered (see enscribeHeadingLevelsAndLists' header).
-  this.use(enscribeHeadingLevelsAndLists);
+  // #397: stamp computedHeadingLevel on outline title nodes (a structural fact — 1 + enclosing outline
+  // containers; the render stage materializes the native heading wrap from the stamp). Runs after the structurers
+  // so nesting is physical. It lowers no list: from the gate on, a list is the `<list>` tag holding `<li>` tags
+  // (lists.md, "One shape"; #484).
+  this.use(enscribeHeadingLevels);
 
 
   // 4.9 (#115): minipage no-external guard. A NO-OP on every normal document;
@@ -1555,7 +1549,7 @@ export function liftToCanonicalMdast(source, { recover = false, file } = {}) {
   // source back, so it keeps the tag as typed; the Pandoc export (#536) writes what the page shows.
   if (recover) recoverUnclosed(outerTree, inner);
   unified()
-    .use(remarkRecursiveContent, { processor: inner, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, contentAttributesOf, leadingChildOf, ...(recover ? { recover: recoverUnclosed } : {}) })
+    .use(remarkRecursiveContent, { processor: inner, flowTagnames: FLOW_TAGNAMES, tightLooseTagnames: TIGHT_LOOSE_TAGNAMES, inlineTags: INLINE_TAGNAMES, contentAttributesOf, leadingChildOf, ...(recover ? { recover: recoverUnclosed } : {}) })
     .runSync(outerTree);
   // Recursive content reads nothing from its file but a strict mode this path never flags, so the
   // gate's steps run as a run of their own (#187: they are stated once, in canonicalizeTree). What the
@@ -1585,10 +1579,6 @@ export function canonicalizeTree(tree, file) {
     // render pipeline's gate reads them with its inner processor, which also turns indented code
     // off: the two differ only on an indented line in such a table's rows, which no importer writes.
     .use(enscribeNormalizeToCanonical, { processor: registersOnParser(), contentAttributesOf })
-    // Lower `<list>` (and its open markers) to a mdast list so the serializer sees
-    // the canonical list shape — and so lift is idempotent (re-parsing the emitted
-    // `<list>` / `<li>` lowers to the same list).
-    .use(enscribeListStructuring)
     .runSync(tree, file);
   return tree;
 }

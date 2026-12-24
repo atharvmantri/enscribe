@@ -38,7 +38,7 @@ One row for each construct both sides have. A cell says what the plain case does
 <table md>
 | Construct | JATS to Enscribe | Enscribe to JATS | Enscribe, to JATS, and back | JATS, to Enscribe, and back |
 |---|---|---|---|---|
-| <xref @sec:sh-list> | maps; of its 5 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 10 cases, 4 degrade | maps; of its 10 cases, 4 degrade | not measured yet |
+| <xref @sec:sh-list> | maps; of its 5 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 9 cases, 3 degrade | maps; of its 9 cases, 3 degrade | not measured yet |
 | <xref @sec:sh-p> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-abbr> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
@@ -97,6 +97,7 @@ One row for each construct both sides have. A cell says what the plain case does
 | `p` |  | `p` | `p` (maps) |
 | `list` |  | `list[list-type=bullet]` | `list` (maps) |
 | `list` | written as Markdown `-` bullets | `list[list-type=bullet]` | `list` (maps) |
+| `li` |  | `list-item` | `li` (maps) |
 | `list[ordered=true]` |  | `list[list-type=order]` | `list[ordered=true]` (maps) |
 | `list` | holding a list | `list` | `list` (maps) |
 | `list` | an item holding two paragraphs | `list-item` | `list` (maps) |
@@ -112,7 +113,6 @@ One row for each construct both sides have. A cell says what the plain case does
 | `list[ordered=true]` | starting at 3 | `list[list-type=order]` |  | The start number of a list is not written. | `list` (degrades) |
 | `list` | with `marker=square` | `list[list-type=bullet]` |  | The marker of a list is not written. | `list` (degrades) |
 | `list[ordered=true]` | reversed | `list[list-type=order]` |  | `reversed` is not written: the list counts up. | `list` (degrades) |
-| `list` | a task list | `list[list-type=bullet]` |  | The boxes of a task list are not written. | `list` (degrades) |
 </table>
 
 <### Emphasis & marking ###>
@@ -785,7 +785,7 @@ One row for each construct both sides have. A cell says what the plain case does
 <table md>
 | Construct | Pandoc's tree to Enscribe | Enscribe to Pandoc's tree | Enscribe, to Pandoc's tree, and back | Pandoc's tree, to Enscribe, and back |
 |---|---|---|---|---|
-| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -830,12 +830,12 @@ One row for each construct both sides have. A cell says what the plain case does
 <b | Comes across whole (maps)>
 
 <table md>
-| Enscribe | Case | Pandoc's tree | After a round trip |
-|---|---|---|---|
-| `p` |  | `Para` | `p` (maps) |
-| `list` |  | `BulletList` | `list` (maps) |
-| `list[ordered=true]` |  | `OrderedList[start][style]` | `list` (maps) |
-| `list` | a task list | `BulletList` | `list` (degrades) |
+| Enscribe | Pandoc's tree | After a round trip |
+|---|---|---|
+| `p` | `Para` | `p` (maps) |
+| `list` | `BulletList` | `list` (maps) |
+| `li` | `BulletList` | `li` (maps) |
+| `list[ordered=true]` | `OrderedList[start][style]` | `list` (maps) |
 </table>
 
 <b | Comes across changed (degrades)>
@@ -1472,7 +1472,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 <table md>
 | Construct | LaTeX to Enscribe | Enscribe to LaTeX | Enscribe, to LaTeX, and back | LaTeX, to Enscribe, and back |
 |---|---|---|---|---|
-| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -1837,7 +1837,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 <table md>
 | Construct | Quarto to Enscribe | Enscribe to Quarto | Enscribe, to Quarto, and back | Quarto, to Enscribe, and back |
 |---|---|---|---|---|
-| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 4 cases, 1 degrades | maps; of its 4 cases, 2 degrade | not measured yet |
+| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |

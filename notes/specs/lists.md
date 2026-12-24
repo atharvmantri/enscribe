@@ -57,8 +57,8 @@ Markers are recognized only at flow position — a marker begins a line. An inli
 `<-` / `->` in prose (R's `x <- y`, an arrow) is never claimed. A marker is read as
 Markdown's `-` is: as a container that opens at the start of a line (after at most three
 spaces) and holds the item's lines, so it is claimed ahead of every block construct and
-the HTML tag name `li` is no collision here. An item outside a `<list>` has no list to stand in: it is said, and its words are
-shown as they stand.
+the HTML tag name `li` is no collision here. An item outside a `<list>` has no list to stand in: it is said, and shown as it was
+written (a marker as its sign, `<li | …>` as typed), as a tag that cannot stand where it is written is shown.
 
 ## `<list {args}>` container
 - Explicit `</list>` close.

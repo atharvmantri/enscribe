@@ -1,22 +1,22 @@
 {
   "generatedFrom": "test/coverage/build-coverage.mjs (live VOCABULARY + sigil map + spec-data.mjs)",
   "totals": {
-    "cells": 379,
+    "cells": 381,
     "fixtures": 113,
     "annexed": 19
   },
   "byStatus": {
-    "gap": 288,
+    "gap": 289,
     "pass": 71,
     "deferred": 18,
-    "needs-review": 2
+    "needs-review": 3
   },
   "byDisposition": {
-    "specified": 330,
+    "specified": 331,
     "generic-implicit": 19,
     "deferred-presentation": 18,
     "no-output": 8,
-    "needs-review": 2,
+    "needs-review": 3,
     "alias": 2
   },
   "cells": [
@@ -4546,6 +4546,16 @@
       "status": "gap"
     },
     {
+      "key": "li/base",
+      "element": "li",
+      "behavior": "base",
+      "area": "?",
+      "disposition": "needs-review",
+      "predicates": [],
+      "coveredBy": [],
+      "status": "needs-review"
+    },
+    {
       "key": "library/no-output",
       "element": "library",
       "behavior": "no-output",
@@ -4670,6 +4680,21 @@
         "sweep/swp-block.emd"
       ],
       "status": "pass"
+    },
+    {
+      "key": "list/register:markdown",
+      "element": "list",
+      "behavior": "register:markdown",
+      "area": "RQ-BLK",
+      "disposition": "specified",
+      "predicates": [
+        "RQ-BLK-M1",
+        "RQ-BLK-S1",
+        "RQ-BLK-S2",
+        "RQ-BLK-M2"
+      ],
+      "coveredBy": [],
+      "status": "gap"
     },
     {
       "key": "lost/base",

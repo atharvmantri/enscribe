@@ -58,6 +58,7 @@
 import { pictureWidth } from '../lib/picture-width.js';
 import { getContentHandler } from '../../core/dsl-registry.js';
 import { makeTag, makeOpaqueTag, isEnscribeTag } from '../../core/tag.js';
+import { applyContentModel, TIGHT_LOOSE } from '../../parser/recursive-content.js';
 import { ENSCRIBE_DOC_TYPE } from '../../core/file-data-keys.js';
 import { walkNormalize } from '../../core/walkers/walk-normalize.js';
 import { discover } from '../../core/walkers/discover.js';
@@ -75,7 +76,7 @@ import {
   CONFIG_KWARGS, isConfigKwarg, isBooleanConfigKwarg,
 } from '../lib/apparatus-allowlists.js';
 import { createShorthandRegistry } from '../lib/shorthand-expansions.js';
-import { FLOW_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../lib/content-model.js';
+import { FLOW_TAGNAMES, TIGHT_LOOSE_TAGNAMES, INLINE_TAGNAMES, CONTENT_ATTRIBUTES } from '../lib/content-model.js';
 import { hostAcceptsLanguage, HOST_ACCEPT_SETS } from '../lib/host-accept-sets.js';
 import { DEFAULT_MATH_ENVIRONMENT, MATH_ENVIRONMENT_TAGS, starredMathEnvironment } from '../../core/math-environments.js';
 import { isMarkdownTableFormat, MARKDOWN_TABLE_FORMAT, MARKDOWN_TABLE_SRC } from '../handlers/table.js';
@@ -1201,6 +1202,88 @@ function canonicalEnvironmentWord(node, file) {
 // `<csv caption=…>` must alias FIRST, then lift (#448). The order otherwise
 // follows the reading order in the file header.
 
+// ─── Lists in one shape (#484, part 2) ────────────────────────────────────────
+//
+// Every spelling of a list is, after the gate, a `<list>` tag that holds only `<li>` tags (lists.md, "One shape"):
+// Markdown's `-`, `*`, `+` and `1.`; the markers `<li>`, `<->` and `<*>`, which the parser reads as an empty
+// `list-item` node with the item's blocks after it; `<li | …>`; a `-` item inside a `<list>`; an importer's tree. An
+// item runs from its start to the next item's start, whatever starts it. Its paragraphs are decided by the one
+// content-model function, in its tight/loose state (shape-tokens.md): exactly one is shown bare, more keep `<p>`.
+
+/** The items the gate placed in a list, which the rule for an item outside a list passes by; and those it said. */
+const ITEMS_IN_A_LIST = new WeakSet();
+const ITEMS_OUTSIDE_A_LIST = new WeakSet();
+
+/** An item: `<li>` holding `blocks`, its paragraphs decided by the tight/loose state. */
+function listItemTag(blocks, from, attributes = {}) {
+  const li = makeTag('li', applyContentModel(blocks, TIGHT_LOOSE).content, attributes);
+  if (from?.position) li.position = from.position;
+  ITEMS_IN_A_LIST.add(li);
+  return li;
+}
+
+/** Markdown's list → the `<list>` tag: `ordered` is its flag, and a start other than 1 its setting. */
+function markdownListToTag(node) {
+  const items = (node.children ?? []).filter((item) => item.type === 'listItem')
+    .map((item) => listItemTag(item.children ?? [], item));
+  const booleans = node.ordered ? { ordered: true } : {};
+  const kwargs = node.ordered && typeof node.start === 'number' && node.start !== 1 ? { start: String(node.start) } : {};
+  return standingWhere(node, makeTag('list', items, { booleans, kwargs }));
+}
+
+/**
+ * A `<list>`'s content, grouped into its items. A marker opens an item; `<li | …>` is an item, and a Markdown list's
+ * items are items; every other block extends the item open before it. Words before the first item are said, and
+ * stand before the list. A list already grouped is grouped the same.
+ */
+function groupListItems(node, file) {
+  const items = [];
+  const before = [];
+  let open = null;
+  const close = () => {
+    if (open) items.push(listItemTag(open.blocks, open.from, open.attributes));
+    open = null;
+  };
+  for (const child of Array.isArray(node.content) ? node.content : []) {
+    if (isEnscribeTag(child, 'list-item')) {
+      close();
+      open = { from: child, blocks: [] };
+    } else if (isEnscribeTag(child, 'li')) {
+      close();
+      // Its words were read when the tag was, by the same state: a bare run of words is its one paragraph.
+      const content = Array.isArray(child.content) ? child.content : [];
+      const blocks = child.paragraphUnwrapped ? [{ type: 'paragraph', children: content }] : content;
+      open = { from: child, blocks, attributes: { id: child.id ?? null, classes: child.classes ?? [] } };
+    } else if (child?.type === 'list') {
+      for (const item of child.children ?? []) {
+        if (item.type !== 'listItem') continue;
+        close();
+        open = { from: item, blocks: [...(item.children ?? [])] };
+      }
+    } else if (open) {
+      open.blocks.push(child);
+    } else {
+      before.push(child);
+    }
+  }
+  close();
+  node.content = items;
+  if (!before.length) return node;
+  file?.message?.('<list> holds words before its first item: they are shown before the list.', before[0], 'list:words-before-item');
+  return [...before, node];
+}
+
+/**
+ * An item outside a list: said, and left an `<li>`, which the page shows as it was written (handlers/li.js), as a tag
+ * that cannot stand where it is written is shown. A marker the parser read becomes an `<li>` that keeps its sign.
+ */
+function itemOutsideAList(node, file) {
+  file?.message?.('<li> stands only in a list: it is shown as it was written.', node, 'list:item-outside-a-list');
+  if (isEnscribeTag(node, 'list-item')) node.tagname = 'li';
+  ITEMS_OUTSIDE_A_LIST.add(node);
+  return node;
+}
+
 const NORMALIZATIONS = [
   // ─── Delegated-parser nodes (the historical "normalize-markdown" job) ───
   //
@@ -1243,6 +1326,22 @@ const NORMALIZATIONS = [
     predicate: (node) => node.type === 'table',
     // Where it stands, as every block the gate makes: the export asks the render about it by its place (#836).
     normalize: (node, file, run) => standingWhere(node, gfmTableToParsedCellsTag(node, file, run)),
+  },
+
+  // A list, in one shape (#484, part 2; lists.md, "One shape"): Markdown's list becomes the `<list>` tag; a `<list>`
+  // groups its items; an item outside a list is said.
+  {
+    predicate: (node) => node.type === 'list',
+    normalize: (node) => markdownListToTag(node),
+  },
+  {
+    predicate: (node) => isEnscribeTag(node, 'list'),
+    normalize: (node, file) => groupListItems(node, file),
+  },
+  {
+    predicate: (node) => isEnscribeTag(node, 'list-item')
+      || (isEnscribeTag(node, 'li') && !ITEMS_IN_A_LIST.has(node) && !ITEMS_OUTSIDE_A_LIST.has(node)),
+    normalize: (node, file) => itemOutsideAList(node, file),
   },
 
   // ─── Group A: sigil tagname rewrite (the tagname↔sigil cipher, lift) ───
@@ -1825,7 +1924,7 @@ export function enscribeNormalizeToCanonical(options = {}) {
   // remarkRecursiveContent itself, on the same parser and with the document's content model.
   const run = {
     processor,
-    parseTagContent: processor ? remarkRecursiveContent({ processor, flowTagnames: FLOW_TAGNAMES, inlineTags: INLINE_TAGNAMES, contentAttributesOf: options.contentAttributesOf ?? null }) : null,
+    parseTagContent: processor ? remarkRecursiveContent({ processor, flowTagnames: FLOW_TAGNAMES, tightLooseTagnames: TIGHT_LOOSE_TAGNAMES, inlineTags: INLINE_TAGNAMES, contentAttributesOf: options.contentAttributesOf ?? null }) : null,
   };
   return function normalizeToCanonical(tree, file) {
     // Phase 4 slice 4a (2026-05-29): set per-document book-context flag

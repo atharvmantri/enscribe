@@ -7,10 +7,10 @@
 
 ## Summary
 
-- **Behavior cells:** 379  ·  **fixtures:** 113  ·  **annexed (generated) elements:** 19
+- **Behavior cells:** 381  ·  **fixtures:** 113  ·  **annexed (generated) elements:** 19
 - **Covered:** 71 (19%)
-- **By status:** `deferred` 18 · `gap` 288 · `needs-review` 2 · `pass` 71
-- **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 2 · `no-output` 8 · `specified` 330
+- **By status:** `deferred` 18 · `gap` 289 · `needs-review` 3 · `pass` 71
+- **By disposition:** `alias` 2 · `deferred-presentation` 18 · `generic-implicit` 19 · `needs-review` 3 · `no-output` 8 · `specified` 331
 
 An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` cell links a filed render-quality bug. A `deferred` cell is a marked boundary, not a hole.
 
@@ -138,6 +138,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | `list` | kwarg:start | specified | — | 🔴 gap |
 | `list` | kwarg:marker | specified | — | 🔴 gap |
 | `list` | form:long | specified | `sweep/swp-block.emd` | 🟢 pass |
+| `list` | register:markdown | specified | — | 🔴 gap |
 | `p` | blanket | generic-implicit | `sweep/swp-block.emd` | 🟢 pass |
 | `quote` | alias | alias | `sweep/swp-block.emd` | 🟢 pass |
 | `summary` | blanket | generic-implicit | `sweep/swp-block.emd` | 🟢 pass |
@@ -487,6 +488,7 @@ An empty **covered-by** / a `gap` status is a *visible hole*. A `divergent:#NN` 
 | element | cell | status |
 |---|---|---|
 | `dataset` | base | 🔵 needs-review |
+| `li` | base | 🔵 needs-review |
 | `lost` | base | 🔵 needs-review |
 
 ## Annex — generated / not-authored-directly elements

@@ -110,10 +110,24 @@ export function readmeWords({ homeSource, pages, siteUrl }) {
 
   function block(n) {
     if (n.type === 'paragraph') return [{ type: 'paragraph', children: inline(n.children) }];
-    if (n.type === 'list') {
+    // A list: the `<list>` tag holding `<li>` tags, in every spelling (lists.md, "One shape"; #484), written as
+    // GitHub's list. An item's run of words is its one paragraph; an item of more keeps its paragraphs.
+    if (n.type === 'enscribeTag' && n.tagname === 'list') {
+      const ordered = n.booleans?.ordered === true;
+      bare({ ...n, booleans: {} }, ordered ? ['start'] : []);
       return [{
-        type: 'list', ordered: n.ordered, start: n.start, spread: n.spread,
-        children: n.children.map((li) => ({ type: 'listItem', spread: li.spread, checked: li.checked ?? null, children: li.children.flatMap(block) })),
+        type: 'list', ordered, start: ordered ? Number(n.kwargs?.start ?? 1) : null, spread: false,
+        children: (n.content ?? []).filter((li) => li.tagname === 'li').map((li) => {
+          bare(li);
+          const blocks = [];
+          for (const c of li.content ?? []) {
+            const words = c.type !== 'paragraph' && !(c.type === 'enscribeTag' && c.tagname === 'list');
+            if (words && blocks.at(-1)?.words) blocks.at(-1).children.push(c);
+            else blocks.push(words ? { type: 'paragraph', words: true, children: [c] } : c);
+          }
+          const children = blocks.flatMap((b) => (b.words ? [{ type: 'paragraph', children: inline(b.children) }] : block(b)));
+          return { type: 'listItem', spread: children.filter((c) => c.type === 'paragraph').length > 1, checked: null, children };
+        }),
       }];
     }
     if (n.type === 'enscribeTag') {
@@ -140,7 +154,7 @@ export function readmeWords({ homeSource, pages, siteUrl }) {
   inNote = true;
   const footnotes = notes.map((n, i) => ({
     type: 'footnoteDefinition', identifier: String(i + 1), label: String(i + 1),
-    children: (n.content ?? []).flatMap((c) => (c.type === 'paragraph' || c.type === 'list' ? block(c) : [{ type: 'paragraph', children: inline([c]) }])),
+    children: (n.content ?? []).flatMap((c) => (c.type === 'paragraph' || (c.type === 'enscribeTag' && c.tagname === 'list') ? block(c) : [{ type: 'paragraph', children: inline([c]) }])),
   }));
   const definitions = [...addressOf].map(([slug, url]) => ({ type: 'definition', identifier: slug, label: slug, url, title: null }));
   const root = { type: 'root', children: [...body, ...footnotes, { type: 'html', value: PAGES_NOTE }, ...definitions] };
