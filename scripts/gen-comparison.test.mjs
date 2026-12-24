@@ -93,9 +93,9 @@ test('the main table is CSV in a minipage: a mark in each cell, linked to its ne
   const region = regionOf(readComparison(GOOD));
   const box = region.slice(region.indexOf('<minipage'), region.indexOf('</minipage>') + '</minipage>'.length);
   assert.match(box, /^<minipage #mp:comparison -numbered -border>\n<table csv \+parse-text>\nWhat you need,Enscribe,Alpha,Beta\n/, box);
-  // Each mark carries its title (review E5): whose mark it is, and what it means. A cell that holds a quote or a comma is
+  // Each mark carries its title (review E5): whose mark it is; the word says the grade. A cell that holds a quote or a comma is
   // quoted, its quotes doubled, as in any CSV file.
-  assert.match(box, /\n<a href=#cmp-plain-text \| Plain text>,"<a href=#cmp-plain-text title=""Enscribe: yes"" \| Yes>","<a href=#cmp-plain-text title=""Alpha: yes"" \| Yes>","<a href=#cmp-plain-text title=""Beta: partly"" \| Partly>"\n/, box);
+  assert.match(box, /\n<a href=#cmp-plain-text \| Plain text>,"<a href=#cmp-plain-text title=""Enscribe"" \| Yes>","<a href=#cmp-plain-text title=""Alpha"" \| Yes>","<a href=#cmp-plain-text title=""Beta"" \| Partly>"\n/, box);
   assert.match(box, /\nNumber of Yes,1,1,1\n<\/table>\n<\/minipage>$/, 'counted, not typed');
   assert.doesNotMatch(region, /^\| What you need/m, 'no Markdown table');
 });
@@ -103,7 +103,7 @@ test('the main table is CSV in a minipage: a mark in each cell, linked to its ne
 test('each Enscribe cell graded partly or no carries a note, Planned with its issues and Not planned with its words, and its reason says the same', () => {
   // Reply 19: "Not planned." alone, beside the mark for import, read as "import is not planned"; the note says what.
   const none = regionOf(readComparison(GOOD), ADDRESSES);
-  assert.match(none, /title=""Enscribe: partly"" \| Partly><note \| Not planned: making a PDF without LaTeX\.>"/, 'what is not planned');
+  assert.match(none, /title=""Enscribe"" \| Partly><note \| Not planned: making a PDF without LaTeX\.>"/, 'what is not planned');
   assert.match(none, /\nEnscribe,Partly,"You export to LaTeX, and LaTeX makes the PDF\. Not planned: making a PDF without LaTeX\. See <a what-works#ww-pdf /);
   assert.equal((none.match(/<note\b/g) ?? []).length, 1, 'no other cell carries a note: a yes cell, or another tool\'s');
   const ISSUE = (n) => `<a https:\\/\\/github\\.com\\/enscribejs\\/enscribe\\/issues\\/${n} \\| #${n}>`;
@@ -126,7 +126,7 @@ test('the tables of reasons take each grade\'s word from the marks, so each grad
 
 test('the marks come from the data file', () => {
   const region = regionOf(readComparison(GOOD.replace('partly: "Partly"', 'partly: "~"')));
-  assert.match(region, /title=""Beta: partly"" \| ~>/);
+  assert.match(region, /title=""Beta"" \| ~>/);
 });
 
 test('the dates the documentation was read: the earliest and the latest of the cells', () => {
@@ -284,8 +284,8 @@ test('the addresses are those of the rows the page shows: none from a row in a c
   assert.equal(whatWorksAddresses(page).has('ww-ghost'), false, 'a row inside a comment is no row');
 });
 
-test('each mark says whose mark it is, for a reader who hears the page (review E5)', () => {
-  assert.match(regionOf(readComparison(GOOD)), /"<a href=#cmp-pdf title=""Beta: yes"" \| Yes>"/);
+test('each mark says whose mark it is, for a reader who hears the page, and its word alone says the grade (review E5; review of comparison-words)', () => {
+  assert.match(regionOf(readComparison(GOOD)), /"<a href=#cmp-pdf title=""Beta"" \| Yes>"/);
 });
 
 test('a stale page is told with its first difference (review A11)', () => {
