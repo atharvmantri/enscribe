@@ -392,7 +392,9 @@ the construct, never an inner element nested in an outer one:
 - **Figure-wrapped members** (`<fig>`, `<svg>`, `<frame>` and `<diagram>`) use
   `<figure>`, with the title as `<figcaption class="title">` (top) and the caption
   as `<figcaption>` (bottom, with the number-label folded in). Table-family members
-  (`<table>` / `<csv>` / `<tsv>`) use `<table>` with `<caption>`. A diagram's
+  (`<table>` / `<csv>` / `<tsv>`) use `<table>` with one `<caption>`; when a table
+  has a title, its `<p class="title">` is the first child of that caption, before
+  the caption text. A diagram's
   `<pre>`, which its library draws into, keeps the id and the source alone, as a
   drawing's `<svg>` keeps the id. Enscribe puts a drawing or a diagram that has a
   caption, a title or a number inside a `<figure>`; one with none of them is its

@@ -292,8 +292,8 @@ function buildCaptionEl(captionEl, labelSpan, captionHast, captionClass = null) 
  * Build a hast title element when titleHast is present. Always
  * <figcaption class="title"> for the figure-family layout (the inside-
  * figure idiom uses figcaption for both title and caption, distinguished
- * by the `title` class); a class-less <caption class="title"> for the
- * table layout. Returns null when titleHast is empty/null.
+ * by the `title` class); a <p class="title"> inside the table's one
+ * <caption> for the table layout. Returns null when titleHast is empty/null.
  */
 function buildTitleEl(captionEl, titleHast) {
   if (!titleHast || titleHast.length === 0) return null;
@@ -481,13 +481,23 @@ export function renderFrameable(opts) {
   // The caption and title elements are made from the exhibit's caption and title, and carry their links (core/emd-from.js).
   const { caption, title } = captionAndTitleOf(node);
   const captionEl = markMadeFrom(buildCaptionEl(meta.captionEl, labelSpan, captionHast, captionClass), caption);
-  const titleEl = markMadeFrom(buildTitleEl(meta.captionEl, titleHast), title);
+  const titleEl = markMadeFrom(buildTitleEl(meta.layout === 'inside-table' ? 'p' : meta.captionEl, titleHast), title);
 
   if (meta.layout === 'inside-table') {
-    // <table> [<caption class="title">title</caption>] [<caption>label + caption</caption>] body
+    // A table has one native caption. Keep its title as a first paragraph inside it.
     const children = [];
-    if (titleEl) children.push(titleEl);
-    if (captionEl) children.push(captionEl);
+    if (titleEl || captionEl) {
+      const tableCaption = markMadeFrom(captionEl ? {
+        ...captionEl,
+        children: [...(titleEl ? [titleEl] : []), ...captionEl.children],
+      } : {
+        type: 'element',
+        tagName: 'caption',
+        properties: {},
+        children: [titleEl],
+      }, caption ?? title);
+      children.push(tableCaption);
+    }
     children.push(...bodyHast);
     return {
       type: 'element',

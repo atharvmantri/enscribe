@@ -286,6 +286,13 @@ test('a <code> that shows the same dataset shows the line as it is, and says not
 
 // ── A table written in HTML is as it was ─────────────────────────────────────────────────────────────
 
+test('a table title and caption share one HTML caption', () => {
+  const r = render('<csv #tab:t title="Table title" caption="Table caption" |\na,b\n1,2\n>\n');
+  const table = r.html.match(/<table[^>]*>([\s\S]*?)<thead>/)?.[1] ?? '';
+  assert.equal([...table.matchAll(/<caption\b/g)].length, 1, 'the table has exactly one caption');
+  assert.match(table.replace(/\s+/g, ' ').trim(), /^<caption> <p class="title">Table title<\/p><table-label>Table 1\.<\/table-label> Table caption <\/caption>$/);
+});
+
 test('a table written in HTML: the caption that opens it is the caption; with caption= it is not shown and is said once', () => {
   const one = render('<table #tab:a>\n<caption | HTML rows>\n<tr><td>1</td></tr>\n</table>\n');
   assert.equal(one.tables[0].caption, 'Table 1. HTML rows');
