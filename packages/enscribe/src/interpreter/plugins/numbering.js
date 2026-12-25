@@ -4,7 +4,7 @@
 // Hosts note registration too (wave-1 walk merge M6+M7): the notes visitors ride
 // this plugin's discover walk on the unscoped branch — one traversal, two
 // register-only visitor sets with disjoint keys; the scoped branch keeps notes'
-// own discover walk (walkWithScope lacks cell descent and stamps `_scope`).
+// own discover walk (walkWithScope stamps `_scope`).
 // Per-type registry sequences make interleaving moot: each type numbers in its
 // own insertion order, which is document order under either shape. Uses the
 // shared discover() walk to visit the full mdast tree in document order and register:
@@ -43,6 +43,7 @@
 import { plainWords } from '../lib/plain-words.js';
 import { ensureRegistry } from '../../core/registry.js';
 import { discover } from '../../core/walkers/discover.js';
+import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_NUMBERING_PENDING, ENSCRIBE_COUNTER_RESET_SCOPE } from '../../core/file-data-keys.js';
 import { readBoolKwarg } from '../lib/bool-kwarg.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
@@ -277,10 +278,9 @@ export function enscribeNumbering() {
     // (asserted below: a silent Map-spread collision would drop a visitor),
     // both are register-only, and nothing between the old step 6 and step 7
     // consumed either registry. The merge is DISCOVER-BRANCH ONLY, and that is
-    // the honest shape: walkWithScope has no cell descent (a cell note in a
-    // scoped book would silently not register) and wraps every visitor with a
-    // `_scope` stamp notes must not acquire — so a scoped document keeps notes'
-    // own discover walk, exactly as before the merge.
+    // the honest shape: walkWithScope wraps every visitor with a `_scope` stamp
+    // notes must not acquire — so a scoped document keeps notes' own discover
+    // walk, exactly as before the merge. (Both walks reach a table's cells, #475.)
     const notes = buildNoteRegistration(file);
     const scope = resolveCounterResetScope(tree.children, config);
     if (scope === 'none') {
@@ -316,12 +316,9 @@ export function enscribeNumbering() {
  *                   on each chapter change. Only consulted when
  *                   scope === 'section'.
  *
- * Visitors are called with the node only (matching discover()'s contract);
- * the scope information is attached to the registered entry via the
- * shared `currentScope` closure variable that the visitor closes over.
- * We expose it on `walkWithScope.current` (a module-level reference)
- * before each visitor call so visitors can grab it without changing
- * their signature.
+ * Visitors are called with the node only (matching discover()'s contract). Each is wrapped so that, once it has run,
+ * the node it visited carries the scope it stands in (`node._scope = { chapter, section }`), which the post-pass copies
+ * to its registry entry. Like discover(), the walk reaches a table's cells by the shared descent (#475).
  *
  * @param {Array} nodes
  * @param {Map<string, function>} visitors
@@ -402,6 +399,9 @@ function walkWithScope(nodes, visitors, scope, partNumbers) {
     if (Array.isArray(node.children)) {
       for (const child of node.children) visit(child);
     }
+    // A table's cells, and what a tag carries beside its content (`parts`), by the shared descent, in discover()'s
+    // order (#475): a float in a cell is numbered under a scoped counter as under none.
+    descendCarried(node, (nodes) => { for (const child of nodes) visit(child); });
 
     if (enteredBookPart) insideBookPart = false;
     if (enteredSection) insideSection = false;
