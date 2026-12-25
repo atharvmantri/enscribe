@@ -6881,7 +6881,7 @@ const _table = Object.freeze({
         "parse-text": {
           "handled_by": "plugin",
           "default": false,
-          "notes": "#21: whether ALL cells of a DATA-format table parse as Enscribe inline\nmarkup. Default false (data-format cells are literal — the safe baseline).\n+parse-text parses every cell; -parse-text forces literal, overriding a\ndocument-wide <config parse-data-tables=true /> default. A Markdown table\n(a bare pipe table, or <table md>) always parses its cells and ignores\nthis, +parse-text and -parse-text alike. Resolved by the one read of a\ndata table (precedence: this attribute > config default > literal\nbaseline), whether its rows are written in the table, loaded from a file\nor taken from a dataset (#517).\n",
+          "notes": "#21: whether ALL cells of a DATA-format table parse as Enscribe inline\nmarkup. Default false (data-format cells are literal — the safe baseline).\n+parse-text parses every cell, the header row's too (#516);\n-parse-text forces literal, overriding a\ndocument-wide <config parse-data-tables=true /> default. A Markdown table\n(a bare pipe table, or <table md>) always parses its cells and ignores\nthis, +parse-text and -parse-text alike. Resolved by the one read of a\ndata table (precedence: this attribute > config default > literal\nbaseline), whether its rows are written in the table, loaded from a file\nor taken from a dataset (#517).\n",
         },
       },
       "kwargs": {

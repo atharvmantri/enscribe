@@ -52,7 +52,8 @@ enscribe_attributes:
       notes: |
         #21: whether ALL cells of a DATA-format table parse as Enscribe inline
         markup. Default false (data-format cells are literal — the safe baseline).
-        +parse-text parses every cell; -parse-text forces literal, overriding a
+        +parse-text parses every cell, the header row's too (#516);
+        -parse-text forces literal, overriding a
         document-wide <config parse-data-tables=true /> default. A Markdown table
         (a bare pipe table, or <table md>) always parses its cells and ignores
         this, +parse-text and -parse-text alike. Resolved by the one read of a
@@ -406,9 +407,10 @@ with explicit opt-in to override:
 - **Data-format tables** (`<table csv>`, `<table json>`, …) — cells are
   **literal by default**, because data-format tables usually hold data that
   markup interpretation would mangle. Parsing is opt-in:
-  - `+parse-text` — parse every cell.
+  - `+parse-text` — parse every cell, the header row's too (#516).
   - `parse-columns="notes, summary"` — parse only the named columns (by header),
-    leaving the data columns literal. The common mixed case.
+    leaving the data columns literal. The common mixed case. The header row stays
+    as typed: its words are the names that pick the columns.
   - `-parse-text` — force all cells literal (overrides a document-wide default).
 - **Document-wide default** — `<config parse-data-tables=true />` makes data-format
   tables parse by default for a document with many similar tables. Baseline
