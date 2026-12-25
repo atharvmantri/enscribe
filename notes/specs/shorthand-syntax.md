@@ -63,7 +63,11 @@ sigil_tag       ::= "<" sigil [ws+ attributes] ["|" content] sigil ">"
                     (* A math sign, "$" or "$$", takes no attributes and no "|": its whole
                        body is content, and a bar is a character of the formula. A label, a
                        class, a flag or an environment word is written on the named tag
-                       (<display-math #eq:x> … </display-math>). Ruled 2026-12-24 (#482). *)
+                       (<display-math #eq:x> … </display-math>). Ruled 2026-12-24 (#482).
+                       An inline code sign, "`", takes attributes only right after its
+                       back-tick, with no ws: "<`python | f(n) `>". With ws after the back-tick
+                       it takes none, and its whole body is content, a bar included. One
+                       space at each side of its content is the sign's own. Ruled 2026-12-24. *)
 sigil           ::= "#" | "##" | "###" | "$" | "$$" | "`" | "```"
                     (* currently registered levels; extensible, but only these
                        lengths are accepted — the `+` form is not open-ended *)
@@ -281,7 +285,7 @@ A short-form construct ends at the first `>` that closes no nested construct. It
 
 Everything else is as in a named tag's content, the nested construct included. A `<` followed by a letter, `/`, `#` or `^`, or a `<$` or `` <` `` with no closer of its own, opens one, which a `>` closes; so `<# Why a<b holds #>` and `<# Price <$5 #>` do not close at their `#>`. The title runs on, across blank lines, to the next closer outside a nested construct or to the end of the document, as `<section | Why a<b holds>` does. Such a `<` is written `\<`, or with a space after it; `lower` writes `\<`.
 
-The words before a heading sign's `|` are its settings where they read as settings (§"Sigil tags without `|`"), as a code sign's are; a math sign has none, and a bar in it is a character of the formula (#482, ruled 2026-12-24: "sigil math doesn't take arguments so "|" means "|""). The grammar decides by reading them as `Attributes`. The finder, which must know where a heading's title begins, reads them as it reads a named tag's settings: a quoted value is one unit, as is an escaped `|` or `\`; and it takes them for settings only if no `<` or `>` stands before the bar outside a quoted value, as none stands in `Attributes`. Otherwise the body begins at the sign. The two readings part only where a quote mark the grammar does not read as a value, an apostrophe, is closed by another on the same line before a bar, with the closer between them (`<# Bob's #> and Al's | notes #>`): a sign with words after it on its line, which is an error either way, here a tag error over both.
+The words before a heading sign's `|` are its settings where they read as settings (§"Sigil tags without `|`"), as a code block's sign's are (an inline code sign's only where they stand right after its back-tick, below); a math sign has none, and a bar in it is a character of the formula (#482, ruled 2026-12-24: "sigil math doesn't take arguments so "|" means "|""). The grammar decides by reading them as `Attributes`. The finder, which must know where a heading's title begins, reads them as it reads a named tag's settings: a quoted value is one unit, as is an escaped `|` or `\`; and it takes them for settings only if no `<` or `>` stands before the bar outside a quoted value, as none stands in `Attributes`. Otherwise the body begins at the sign. The two readings part only where a quote mark the grammar does not read as a value, an apostrophe, is closed by another on the same line before a bar, with the closer between them (`<# Bob's #> and Al's | notes #>`): a sign with words after it on its line, which is an error either way, here a tag error over both.
 
 **Opaque content with a bare `>` must use the long form.** Because the short form ends at the first depth-0 `>` (above), it cannot carry an *opaque-content* tag — a DSL/host tag whose body is preserved verbatim (`<diagram>`, `<math>`, `<mermaid>`, `<csv>`, …) — when that body contains an unbalanced (bare) `>`: a mermaid arrow `-->`, a math comparison `a > b`. In `<diagram mermaid | graph TD; A-->B>` the `>` in `-->` sits at depth 0 (no preceding tag-like `<` opened a pair), so it closes the construct early and the body truncates to `graph TD; A--`. Such content uses the **long form** `<diagram mermaid>…</diagram>` instead — its `</tagname>` closer is a distinct token that cannot be mistaken for a content `>`. The **sigil forms** (`<$ … $>` and `` <` … `> ``) are unambiguous for the same reason: their mirrored closer is a distinct sequence, not a bare `>`. This is a permanent boundary of the short form — an opaque body cannot distinguish a content `>` from the closer, and redefining the closer would only trade one breakage for another (#269). Inside pipe content the long form of such a tag is read whole when its closer is on its opener's line (§"Closing rules — Short form", #812): `<note | see <code>a > b</code> here>` is one footnote. Over more than one line it is not: there the code is written in its sigil, which is read whole anywhere, or the outer tag takes the long form too: `<note>see <code>a > b</code> here</note>`.
 
@@ -303,7 +307,7 @@ The closing sigil must match the opening sigil exactly (same character, same cou
 
 Sigil tag content is **opaque** — no nested-tag parsing happens inside. The whole content from after `|` to before the closing sigil is a literal string. The heading signs are the exception: their body is prose, read by the short form's rule (§"Closing rules — Short form"; §"Hash sigils are not opaque"). This is what makes sigil tags suitable for math (which contains `<`, `>`, `\`, etc.) and code (which contains anything).
 
-A math sign has no `|` separator: the entire body is opaque content, a bar included. `<$ \frac{x}{2} $>` produces `content: " \\frac{x}{2} "` with `isOpaqueContent: true`, and `<$ |x| < 1 $>` is the formula `|x| < 1`. A label or another setting is written on the named tag: `<inline-math #myeq>\frac{x}{2}</inline-math>` (#482). In a code sign the `|` is optional, and exists only to attach attributes: `` <` js | let x `> ``.
+A math sign has no `|` separator: the entire body is opaque content, a bar included. `<$ \frac{x}{2} $>` produces `content: " \\frac{x}{2} "` with `isOpaqueContent: true`, and `<$ |x| < 1 $>` is the formula `|x| < 1`. A label or another setting is written on the named tag: `<inline-math #myeq>\frac{x}{2}</inline-math>` (#482). **A code sign in a line of text takes settings only where they stand right after its back-tick** (Ariel, 2026-12-24: "Follow markdown in that the languaage name has no space after back-tic"): `` <`python | factorial(n) `> `` is Python, and `` <`python #code:fact .wide | factorial(n) `> `` has an id and a class too. With a space after the back-tick it takes none: everything up to its closer is code, and a bar in it is a character, as in a Markdown code span: `` <` ls | wc `> `` is the code `ls | wc`. At least one setting stands right after the back-tick, so `` <`|x|`> `` is the code `|x|`; and a `{` there is no setting (`` <`{js} 1 + 1`> `` is code, shown as written), since `` <`{js} `` is kept for code that runs (#353). The words before the bar are settings only where they read as settings, as before, so tight code that begins with `<` keeps its bar (`` <`<b | bold>`> `` is the code `<b | bold>`). **One space at each side of the code is the sign's own**, as Markdown reads a code span: where the code both begins and ends with a space and is not all spaces, one is dropped from each side, so `` <` ls | wc `> `` shows `ls | wc`, and code that begins or ends with a space is written with two. The rule lives in the grammar's rule for the sign (`SigilTagBt1`). A code block's sign is as before: its settings may follow a space (`` <``` #code:x enscribe | ``), as a Markdown fence's info string may, and its code begins on the next line.
 
 When a math or code sigil appears nested inside the content of a named tag, it is read to its mirrored closer and its content is opaque (§"Short form" above). In `<figure | nested <$ x $>>` the inner `$>` does not close `figure`, and in `<aside | Let <$p > 0$> be prime.>` neither does the `>` inside the math (#482). A nested hash sigil (`<# … #>`) or footnote sigil (`<^ … >`) opens a nested construct that a `>` closes, like a named tag.
 
@@ -825,14 +829,29 @@ The cite resolver handles both forms.
 ### Example 13: Inline code
 
 ```
-<` | const x = 1 `>
+<` const x = 1 `>
 ```
 
 ```
 {
   tagname: "`",
   isOpaqueContent: true,
-  content: " const x = 1 "
+  content: "const x = 1"
+}
+```
+
+With its language right after the back-tick:
+
+```
+<`js | const x = 1 `>
+```
+
+```
+{
+  tagname: "`",
+  positional: ["js"],
+  isOpaqueContent: true,
+  content: "const x = 1"
 }
 ```
 
@@ -1071,7 +1090,7 @@ These were open questions that were settled during implementation.
 
 - **Content shape: homogeneous `Node[]` with text as a node type.** Named-tag content is always an array of child nodes after the recursive-content pass, never a bare string. Plain text in content becomes `{ type: 'text', value: '...' }`. This matches mdast and hast conventions and means downstream consumers (interpreter, JATS exporter, any future plugin) treat content uniformly without type-checking. (At the @enscribejs/enscribe/parser parser layer, `content` is still a raw string; the homogeneous array shape is produced by the recursive-content plugin, which runs in the interpreter pipeline.)
 
-- **`|` in short-form content: subsequent `|` characters are literal.** The "exactly one `|` per construct" rule means only the first `|` separates attributes from content. Any further `|` characters in the content section are stored as literal content; no escaping is needed. Example: `<aside | first | second>` produces `content: " first | second"`.
+- **`|` in short-form content: subsequent `|` characters are literal.** The "exactly one `|` per construct" rule means only the first `|` separates attributes from content. Any further `|` characters in the content section are stored as literal content; no escaping is needed. Example: `<aside | first | second>` produces `content: " first | second"`. A sign whose body is all content has no separating `|`: in a math sign, and in an inline code sign with a space after its back-tick, every `|` is literal (§"Short form").
 
 ## Open questions
 

@@ -175,7 +175,7 @@ In HTML: <`<emd-display-math>`>. Its flags are attributes of the same names. A f
 </minipage>
 
 <i | The <`$$`> sigil. Display-mode LaTeX rendered by KaTeX on its own line.
-Everything between the two signs is the formula, a <` ||`> included: the
+Everything between the two signs is the formula, a <`|`> included: the
 sigil takes no settings. A display with no label has no number.>
 
 <code #code:eh-display-math-2 language=enscribe>
@@ -350,31 +350,43 @@ Assign with <` x = 1 `> at the top of the function.
 Assign with <` x = 1 `> at the top of the function.
 </minipage>
 
-<i | The single-backtick sigil. With no pipe, the whole body is opaque
-code content rendered as \<code\> (the same output as a markdown
-backtick span). Whitespace in code is significant and preserved, so
-the pipe-form padding stays INSIDE the \<code\>. (#327) Code that holds
+<i | The single-backtick sigil. With a space after the back-tick it takes no
+settings: the whole body is code, rendered as \<code\> (the same output as
+a Markdown backtick span). One space at each side of the code is the
+sign's own and is dropped, as Markdown drops it from a code span; code
+that begins or ends with a space is written with two. Code that holds
 the sigil's own closer, or begins with a backtick, goes in the long form,
 \<inline-code\> … \</inline-code\>. (#488)>
 
 <code #code:eh-inline-code-2 language=enscribe>
-Call <` python | factorial(n) `> to recurse.
+Count the lines with <` ls | wc -l `> in a shell.
 </code>
 
 <minipage #mp:eh-inline-code-2 -numbered>
-Call <` python | factorial(n) `> to recurse.
+Count the lines with <` ls | wc -l `> in a shell.
 </minipage>
 
-<i | The first positional token before the pipe is the language, emitted
-as a <`language-X`> class on the \<code\> (discoverable by highlighters).
-The interpreter colours one language itself: Enscribe's own, <`enscribe`>
-or <`emd`>, in the colours the editor gives it (#17).>
+<i | With a space after the back-tick a bar is a character of the code.>
 
 <code #code:eh-inline-code-3 language=enscribe>
-The code sign is <inline-code><` … `></inline-code>.
+Call <`python | factorial(n) `> to recurse.
 </code>
 
 <minipage #mp:eh-inline-code-3 -numbered>
+Call <`python | factorial(n) `> to recurse.
+</minipage>
+
+<i | Settings stand right after the back-tick, with no space, as a language
+stands right after a Markdown fence: the first word is the language,
+emitted as a <`language-X`> class on the \<code\> (discoverable by
+highlighters). The interpreter colours one language itself: Enscribe's
+own, <`enscribe`> or <`emd`>, in the colours the editor gives it (#17).>
+
+<code #code:eh-inline-code-4 language=enscribe>
+The code sign is <inline-code><` … `></inline-code>.
+</code>
+
+<minipage #mp:eh-inline-code-4 -numbered>
 The code sign is <inline-code><` … `></inline-code>.
 </minipage>
 

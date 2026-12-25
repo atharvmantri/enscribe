@@ -277,13 +277,14 @@ function rawContentWithPipeSurvives() {
 
 // A sign's separator is written only where the reader needs it: it is asked whether it reads the sign without one as
 // the same content and no attributes (escape-rules-spec.md, "Writing text back"). Code whose words before a `|` are no
-// attributes is written as it reads; code whose words could be (`a | b`: `a` would be a language) keeps the separator.
+// attributes is written as it reads; code whose words could be (`a | b`: `a` would be a language) is set off by a space,
+// as a code sign takes no settings after a space (shorthand-syntax.md).
 function aSignsSeparatorOnlyWhereNeeded() {
   const CASES = [
     // [source, the sign as lower writes it]
     ['Words <`<note | x >`> here.\n', '<`<note | x >`>'],
-    ['Words <` |<# #sec:a | A #>`> here.\n', '<`<# #sec:a | A #>`>'],
-    ['Words <` |a | b`> here.\n', '<` |a | b`>'],
+    ['Words <`<# #sec:a | A #>`> here.\n', '<`<# #sec:a | A #>`>'],
+    ['Words <` a | b `> here.\n', '<` a | b `>'],
     ['<``` |\n<title | T>\n```>\n', '<```\n<title | T>\n```>'],
   ];
   for (const [source, sign] of CASES) {
@@ -610,14 +611,14 @@ function codeReadsBackWhateverItHolds() {
 function codeIsWrittenInTheRuledForm() {
   const cases = [
     [codeTag('x'), '<`x`>'],                                                   // plain: the sigil, as before
-    [codeTag('a | b'), '<` |a | b`>'],
+    [codeTag('a | b'), '<` a | b `>'],                                         // `a` would be a language: set off by a space
     [codeTag('tail`'), '<`tail``>'],
     [codeTag('<`x`>'), '<inline-code><`x`></inline-code>'],                     // holds the sigil's closer
     [codeTag('`lead'), '<inline-code>`lead</inline-code>'],                     // begins with a backtick (ruled)
     [codeTag('`'), '<inline-code>`</inline-code>'],
     [codeTag(''), '<inline-code></inline-code>'],
     [codeTag('`lead', { positional: ['r'], id: 'k' }), '<inline-code #k r>`lead</inline-code>'],
-    [codeTag('`a</inline-code>'), '<` |`a</inline-code>`>'],                    // the long form does not hold it, the bar does
+    [codeTag('`a</inline-code>'), '<` `a</inline-code> `>'],                    // the long form does not hold it, the sign does
     [makeOpaqueTag('inline-math', 'a $> b', { contentHandler: 'math' }), '<inline-math>a $> b</inline-math>'],
     [makeOpaqueTag('inline-math', '$', { contentHandler: 'math' }), '<inline-math>$</inline-math>'],
   ];
@@ -633,7 +634,7 @@ function codeIsWrittenInTheRuledForm() {
 function rawTextAsAuthorsWriteItReadsBack() {
   const sources = [
     'Words `` <`x`> `` after.\n', 'Words <inline-code><`x`></inline-code> after.\n', 'Words <code><`x`></code> after.\n',
-    'Words `` `lead `` after.\n', 'Words <` |`lead`> after.\n', 'Words <inline-code>`lead</inline-code> after.\n',
+    'Words `` `lead `` after.\n', 'Words <` `lead `> after.\n', 'Words <inline-code>`lead</inline-code> after.\n',
     'Words <inline-code | hello> after.\n', 'Words <inline-code>hello</inline-code> and <inline-math>a</inline-math>.\n',
     '<display-math #eqn:e>\na = b\n</display-math>\n',
     'Words<note | see `` <`x`> `` here> after.\n', '# Use `` <`x`> `` now\n\nText.\n', '**see `` <`x`> ``**\n', '- see `` <`x`> `` here\n',

@@ -84,6 +84,9 @@ const SERVED = {
   'article.emd': ARTICLE,
   'article-multi.emd': ARTICLE_MULTI,
   'part.emd': PART,
+  'tide-tables.emd': '<meta type=article title="Tide Tables" />\n\nWords about the tide tables.\n',
+  'neap-tides.emd': 'Words about neap tides, from a file of their own.\n',
+  'gauges.csv': 'Station,Height\nPier head,2.4\n',
   ...Object.fromEntries(
     ['master-book.emd', 'preface.emd', 'chapter-1.emd', 'chapter-2.emd', 'appendix.emd'].map((n) => [n, readBook(n)]),
   ),
@@ -212,6 +215,37 @@ export async function run() {
         'editing the master re-assembles + re-renders; the child content is preserved from memory');
       console.log('PASS: #216 — a multi-file article edits via the assemble branch; cross-file cross-references resolve');
     } finally { restoreDom(orig); }
+  }
+
+  // ── #629: a file the author names while typing is fetched, and its text shown ────────────────────
+  // An article of one file, into which the author types an include of a file the page has not read, then a table that
+  // reads a data file. After each pause the page fetches the file, as it read its files when it was loaded, and shows
+  // what it holds, with no flagged box on the way (master-document.md, "The files assembly reads").
+  {
+    const { dom, orig } = installDom();
+    const fetched = [];
+    const serve = global.fetch;
+    global.fetch = async (url) => { fetched.push(String(url).split('/').pop()); return serve(url); };
+    const { factory, s } = makeFactory();
+    const until = async (seen, what, root) => {
+      for (let i = 0; i < 500 && !seen(); i++) await new Promise((r) => setTimeout(r, 10));
+      assert.ok(seen(), `${what}: ${previewHtml(root)}`);
+    };
+    const shown = [];
+    const watch = new dom.window.MutationObserver(() => { const pane = global.document.querySelector('[data-edit-pane="preview"]'); if (pane) shown.push(pane.innerHTML); });
+    try {
+      const root = await mountLiveShell('#root', 'tide-tables.emd', { editorFactory: factory, edit: true, editDebounceMs: 0 });
+      const typed = `${s.lastValue}\n<include src=neap-tides.emd />\n`;
+      watch.observe(global.document.body, { childList: true, subtree: true, characterData: true });
+      s.lastOnChange(typed);
+      await until(() => previewHtml(root).includes('Words about neap tides, from a file of their own.'), "the page shows the included file's text", root);
+      s.lastOnChange(`${typed}\n<table src=gauges.csv />\n`);
+      await until(() => previewHtml(root).includes('Pier head'), "the page shows the table's data", root);
+      watch.disconnect();
+      assert.deepEqual(shown.filter((html) => /not preloaded|not fetched yet|enscribe-include-error/.test(html)), [], 'no flagged box is shown on the way');
+      assert.ok(fetched.includes('neap-tides.emd') && fetched.includes('gauges.csv'), `the page fetched both files: ${fetched.join(', ')}`);
+      console.log("PASS: #629 — a file named while typing in the article editor, included or a table's data, is fetched, and shown with no flagged box on the way");
+    } finally { watch.disconnect(); restoreDom(orig); }
   }
 
   // ── ONE shell, BOTH types: the SAME entry dispatches a BOOK master to the unchanged book path ────

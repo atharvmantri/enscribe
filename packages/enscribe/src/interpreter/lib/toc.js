@@ -28,6 +28,7 @@
 import { NAV_ITEM_TAGNAMES } from './section-kinds.js';
 import { BOOK_REGIONS } from './book-regions.js';
 import { readConfigBool } from './config-helpers.js';
+import { placeOfHref, spellingsOf } from './places.js';
 import { resolveBookPlacement } from '../assets/book-nav-asset.js';   // #459 — the shared nav-placement rule (pure module, no cycle)
 
 // Section-like elements that become ToC entries. `book-part` (a chapter/part) is
@@ -781,22 +782,30 @@ export function applyConfigToc(hast, cfg) {
 // ─── With the signs off (#643; toc-and-numbering.md, "The sign that shows it") ────────
 
 /**
- * `<config heading-links=false />`: a heading keeps its computed address only where a list links to it. The page's own
- * lists stand in `hast`; a book cut into pages has its lists elsewhere, and says which of its headings they name. A
- * chapter of a book that is read chapter by chapter counts as listed: its page's script knows it by its address.
+ * `<config heading-links=false />`: a heading keeps its computed address only where a list or a link the author wrote
+ * names it (#915). The page's own lists and links stand in `hast`; what stands elsewhere comes in `listed`: on a website,
+ * the places the other pages' links name on this page (compose-site.js), and in a book read chapter by chapter, its
+ * lists and the links of its other chapters. A chapter of such a book counts as listed: its page's script knows it by
+ * its address.
  *
  * @param {import('hast').Root} hast - the page, its lists in it
- * @param {Set<string>} [listed] - the addresses the book's lists link to (book-scaffold.js tellListedAddresses)
+ * @param {Set<string>} [listed] - the addresses something outside the page names: the website's other pages' links
+ *   (compose-site.js linkedOn), and a book's lists and its other chapters' links (book-scaffold.js tellListedAddresses)
  * @param {boolean} [byChapter] - the page holds a whole book, read chapter by chapter (applyBookToc)
  */
 export function dropUnlistedAddresses(hast, listed, byChapter = false) {
   const linked = new Set(listed);
   const computed = [];
-  (function walk(node, inList) {
+  // Every link on the page that names a place keeps it, in every spelling a browser tries: a list's, and one the author
+  // wrote (#915), also written as a link to this page of a website (`data-page-place`, which the website's last step
+  // makes an address). With the signs off there is no heading sign, whose link would name every heading.
+  (function walk(node) {
     if (node.data?.computedAddress && !(byChapter && node.tagName === 'book-part')) computed.push(node);
-    const list = inList || node.tagName === 'nav';
-    if (list && node.tagName === 'a' && String(node.properties?.href ?? '').startsWith('#')) linked.add(node.properties.href.slice(1));
-    for (const c of node.children ?? []) walk(c, list);
-  })(hast, false);
+    if (node.tagName === 'a') {
+      const place = placeOfHref(node.properties?.href) ?? node.properties?.['data-page-place'];
+      if (place != null) for (const spelling of spellingsOf(String(place))) linked.add(spelling);
+    }
+    for (const c of node.children ?? []) walk(c);
+  })(hast);
   for (const heading of computed) if (!linked.has(heading.properties.id)) delete heading.properties.id;
 }

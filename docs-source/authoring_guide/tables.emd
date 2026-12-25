@@ -32,8 +32,8 @@ each row.
 
 You can use formatting in any cell, such as italics, bold, code or a link.
 
-To put a <` | |`> inside a cell, write <`\|`>. In an Enscribe tag, you write the text after a
-<` | |`>, as in <`<b | bold>`>. In a cell, write that <` | |`> as <`\|`> too:
+To put a <`|`> inside a cell, write <`\|`>. In an Enscribe tag, you write the text after a
+<`|`>, as in <`<b | bold>`>. In a cell, write that <`|`> as <`\|`> too:
 <`<a https://example.org \| a site>`>. The link still works.
 
 A colon in the line under the first row aligns a column. Write <`:---`> for the left,

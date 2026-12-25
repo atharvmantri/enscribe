@@ -111,6 +111,17 @@
     return parts
   }
   /**
+   * An inline code sign's code, as Markdown reads a code span: where it both begins and ends with a space and is not
+   * all spaces, one space at each side is the sign's own and is dropped, and the code's place moves past it.
+   */
+  function codeOfSign(content, at) {
+    if (content.length > 1 && content.startsWith(' ') && content.endsWith(' ') && /[^ ]/.test(content)) {
+      return { content: content.slice(1, -1), at: along(at, 1) }
+    }
+    return { content, at }
+  }
+
+  /**
    * The parts of a tag the grammar read at `loc`: its opening (`open` characters: a `<` and a name, or a sign), its
    * arguments, its bar (the character before `at`, where its words begin), and its closer (`close` characters at its
    * end). `name` is a named tag's name, which follows its `<`.
@@ -313,17 +324,23 @@ SigilTagBt3
       return makeNode("```", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<```", close: "```>" }) })
     }
 
+// The inline code sign takes settings only where they stand right after its back-tick, at least one of them, and not
+// a `{` (kept for code that runs, #353): with a space there everything up to its closer is code, a bar included
+// (shorthand-syntax.md, the sentence on the code sign; Ariel, 2026-12-24: "Follow markdown"). Its code is read as
+// Markdown reads a code span (codeOfSign). The bar's place stays where the bar is; the code's moves with its code.
 SigilTagBt1
-  = "<" "`" attrs:Attributes "|" at:Here content:$SigilBodyBt1 "`>" {
+  = "<" "`" ![ \t\r\n{|] attrs:Attributes "|" at:Here content:$SigilBodyBt1 "`>" {
       const node = makeNode("`", { isOpaqueContent: true })
       Object.assign(node, attrs)
-      node.content = content
-      node.contentAt = at
+      const code = codeOfSign(content, at)
+      node.content = code.content
+      node.contentAt = code.at
       node.constructs = tagConstructs(location(), { sign: "<`", attrs, at, close: "`>" })
       return node
     }
   / "<" "`" at:Here content:$SigilBodyBt1 "`>" {
-      return makeNode("`", { isOpaqueContent: true, content, contentAt: at, constructs: tagConstructs(location(), { sign: "<`", close: "`>" }) })
+      const code = codeOfSign(content, at)
+      return makeNode("`", { isOpaqueContent: true, content: code.content, contentAt: code.at, constructs: tagConstructs(location(), { sign: "<`", close: "`>" }) })
     }
 
 SigilBodyBt3 = (!("```>") ("\n" / "\r" / .))*

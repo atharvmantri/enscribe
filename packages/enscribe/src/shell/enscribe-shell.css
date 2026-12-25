@@ -37,6 +37,37 @@
 .enscribe-edit-pane--source { max-width: var(--enscribe-content-width); margin-inline: auto; }
 .enscribe-edit-pane--source .cm-editor { border: 1px solid var(--enscribe-border, #e1e1e1); border-radius: var(--enscribe-radius-sm, 2px); min-height: 65vh; font-size: 0.9rem; }
 .enscribe-edit-pane--source .cm-scroller { font-family: var(--enscribe-font-mono, 'Source Code Pro', ui-monospace, monospace); }
+/* The editor's own parts take the page's colours (#775; delivery-modes.md, "One control"): CodeMirror's colours for
+ * them are made for a light page, so on a dark page its strip of line numbers was white, its cursor black. With the
+ * page's colours they are dark with the page, and nothing tells the editor which the page is. Each rule names
+ * `.cm-editor`, so that it outweighs CodeMirror's own (its theme's class, then `.cm-gutters`) wherever CodeMirror puts
+ * its stylesheet: at the start of the page's head, or in a shadow root. The tints are color-mix() of the page's
+ * colours; a highlight is a tint of the link colour, lighter or stronger by what it marks. */
+.enscribe-edit-pane--source .cm-editor .cm-gutters { background-color: var(--enscribe-bg-subtle, #f7f7f7); color: var(--enscribe-text-secondary, #555); border-color: var(--enscribe-border, #e1e1e1); }
+.enscribe-edit-pane--source .cm-editor .cm-activeLineGutter { background-color: transparent; color: var(--enscribe-text-primary, #1a1a1a); }
+/* A tint, so that the grey behind a tag shows through the current line. */
+.enscribe-edit-pane--source .cm-editor .cm-activeLine { background-color: color-mix(in srgb, var(--enscribe-text-primary, #1a1a1a) 4%, transparent); }
+.enscribe-edit-pane--source .cm-editor .cm-selectionBackground { background: color-mix(in srgb, var(--enscribe-text-primary, #1a1a1a) 15%, var(--enscribe-bg, #fff)); }
+.enscribe-edit-pane--source .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: color-mix(in srgb, var(--enscribe-link, #0052cc) 25%, var(--enscribe-bg, #fff)); }
+/* The other copies of the selected words, and the search's matches. The match the search is at is the selection, and
+ * takes the link colour's outline, not one more tint over it. */
+.enscribe-edit-pane--source .cm-editor .cm-selectionMatch { background-color: color-mix(in srgb, var(--enscribe-link, #0052cc) 12%, transparent); }
+.enscribe-edit-pane--source .cm-editor .cm-searchMatch .cm-selectionMatch { background-color: transparent; }
+.enscribe-edit-pane--source .cm-editor .cm-searchMatch { background-color: color-mix(in srgb, var(--enscribe-link, #0052cc) 20%, transparent); }
+.enscribe-edit-pane--source .cm-editor .cm-searchMatch-selected { background-color: transparent; outline: 1px solid var(--enscribe-link, #0052cc); }
+.enscribe-edit-pane--source .cm-editor.cm-focused { outline-color: var(--enscribe-text-secondary, #555); }
+.enscribe-edit-pane--source .cm-editor .cm-cursor, .enscribe-edit-pane--source .cm-editor .cm-dropCursor { border-left-color: var(--enscribe-text-primary, #1a1a1a); }
+.enscribe-edit-pane--source .cm-editor .cm-tooltip { background-color: var(--enscribe-bg, #fff); color: var(--enscribe-text-primary, #1a1a1a); border-color: var(--enscribe-border-strong, #ccc); }
+.enscribe-edit-pane--source .cm-editor .cm-tooltip-section:not(:first-child) { border-top-color: var(--enscribe-border-strong, #ccc); }
+.enscribe-edit-pane--source .cm-editor .cm-tooltip-autocomplete ul li[aria-selected] { background: var(--enscribe-link, #0052cc); color: var(--enscribe-bg, #fff); }
+.enscribe-edit-pane--source .cm-editor .cm-tooltip-autocomplete-disabled ul li[aria-selected] { background: var(--enscribe-text-secondary, #555); }
+.enscribe-edit-pane--source .cm-editor .cm-panels { background-color: var(--enscribe-bg-subtle, #f7f7f7); color: var(--enscribe-text-primary, #1a1a1a); }
+.enscribe-edit-pane--source .cm-editor .cm-panels-top { border-bottom-color: var(--enscribe-border, #e1e1e1); }
+.enscribe-edit-pane--source .cm-editor .cm-panels-bottom { border-top-color: var(--enscribe-border, #e1e1e1); }
+/* A field's and a button's edge in the muted text colour, so that each can be seen on the panel (3:1). */
+.enscribe-edit-pane--source .cm-editor .cm-textfield { background-color: var(--enscribe-bg, #fff); color: inherit; border-color: var(--enscribe-text-muted, #888); }
+.enscribe-edit-pane--source .cm-editor .cm-button { background-image: none; background-color: var(--enscribe-bg-code, #f5f5f5); color: inherit; border-color: var(--enscribe-text-muted, #888); }
+.enscribe-edit-pane--source .cm-editor .cm-button:active { background-image: none; background-color: var(--enscribe-border, #e1e1e1); }
 .enscribe-edit-error { color: #b00020; font-style: italic; }
 /* Side by side: two columns. The source fills its half; the page keeps its own framing, in the narrower cell. Two
  * columns are for a screen: paper shows the page of View. */

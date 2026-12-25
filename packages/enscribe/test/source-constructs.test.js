@@ -279,6 +279,26 @@ export async function run() {
       assert.ok(got.some((p) => p.startsWith('md-code:') && p.includes('<b | bold>')), `${what}: its code is code (${got.join(' / ')})`);
       assert.ok(!got.includes('tag-name:b'), `${what}: nothing in it is read (${got.join(' / ')})`);
     }
+    // A fence's code is its body: from its first line after the opening fence to where its closing fence begins, or to
+    // its end. The word after the opening fence names the language and is no code; the body's line endings and blank
+    // lines are, so the editor's help that closes a tag stays out of all of it (#881, and its review).
+    for (const [what, text, code] of [
+      ['a language word', '```python\nx = 1\ny = 2\n```\n', 'x = 1\ny = 2\n'],
+      ['no word', '```\nx = 1\n```\n', 'x = 1\n'],
+      ['a blank last line', '```html\n<p>hi</p>\n\n```\n', '<p>hi</p>\n\n'],
+      ['a body that is one blank line', '```html\n\n```\n', '\n'],
+      ['in a quotation', '> ```python\n> x = 1\n> ```\n', 'x = 1\n> '],
+      ['in a list item', '- An item:\n\n  ```py\n  x\n  ```\n', 'x\n  '],
+      ['with no closer yet', 'Before.\n\n```js\nlet a = 1\n', 'let a = 1\n'],
+      ['tildes and settings', '~~~ ruby startline=3\nputs 1\n~~~\n', 'puts 1\n'],
+    ]) {
+      const got = parts(text, kinds).filter((p) => p.startsWith('md-code:'));
+      assert.deepEqual(got, [`md-code:${code}`], `${what}: the code is the fence's body (${got.join(' / ')})`);
+    }
+    for (const text of ['```python\n```\n', 'Before.\n\n```js\n']) {
+      assert.deepEqual(parts(text, kinds).filter((p) => p.startsWith('md-code:')), [], `a fence with no line after its opening holds no code: ${JSON.stringify(text)}`);
+    }
+    console.log('PASS: source-constructs — a fence\'s code is its body, without the word that names its language (#881)');
     console.log('PASS: source-constructs — an example in a fence marked enscribe is read where its lines stand; a fence with no word, or another language\'s, holds code');
   }
 

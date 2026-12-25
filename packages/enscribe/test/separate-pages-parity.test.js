@@ -24,13 +24,13 @@ import {
 import { HEAD_ASSET_LINKS, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../src/interpreter/assets/font-loader.js';
 import { escapeHtml } from '../src/core/escape-html.js';
 import { addressOf } from '../src/interpreter/lib/section-kinds.js';
+import { BOOK_PAGES_CSS } from './render-fixtures.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(__dirname, 'fixtures');
 const BOOK_DIR = join(FIXTURES_DIR, 'master-book');
-// default.css inlined into each page shell — the SAME source render-fixtures.js uses
-// to write the committed page goldens, so this suite can byte-compare against them.
-const DEFAULT_CSS = readFileSync(join(__dirname, '..', 'src', 'interpreter', 'assets', 'default.css'), 'utf8');
+// The default.css each page shell is given is BOOK_PAGES_CSS: the SAME string render-fixtures.js writes the committed
+// page goldens with, one @import of the file, so this suite can byte-compare against them.
 
 // Revert a cross-page cross-reference href (`owner-slug.html#anchor`) back to its in-page form
 // (`#anchor`); the chapter content's only `.html#` hrefs are the cross-page rewrites,
@@ -59,7 +59,7 @@ export async function run() {
 
   // The SUT — also mutates the mdast (book-part + sub-section ids), so renderChapter
   // below sees the same id-assigned tree the publisher rendered from.
-  const pages = publishBookPages({ numbered, file, proc, defaultCss: DEFAULT_CSS });
+  const pages = publishBookPages({ numbered, file, proc, defaultCss: BOOK_PAGES_CSS });
   const registry = harvestXrefRegistry(numbered, file);
   const parts = collectBookParts(numbered);
 

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONFIG_KWARGS } from '../../src/interpreter/lib/apparatus-allowlists.js';
+import { CONFIG_KWARGS, validateConfigValue } from '../../src/interpreter/lib/apparatus-allowlists.js';
 import { buildDocumentTier } from '../../src/interpreter/assets/settings-panel.js';
 import * as numberingModule from '../../src/interpreter/plugins/numbering.js';
 import {
@@ -119,4 +119,18 @@ export function run() {
     assert.ok(numberingKeys.every((key) => optionsOf(key) != null), 'gear: every numbering key has a row');
   }
   console.log(`PASS: config-options-doc (#836) — a boolean key is true | false on the docs page and in the gear (${numberingKeys.length} numbering keys; labeled named nowhere)`);
+
+  // #978: every word the page documents for a setting of a fixed set of words, its documented default, and each word
+  // the gear offers for it, is one the check of <config> takes. `theme`'s documented default, `default`, was refused.
+  {
+    const refused = [];
+    for (const e of CONFIG_OPTIONS_DOC) {
+      if (e.type !== 'valued' || !CONFIG_KWARGS.get(e.key)?.accepts?.enum) continue;
+      const words = [...String(e.values ?? '').split(' | '), String(e.default ?? ''), ...(e.gear?.options ?? [])]
+        .map((w) => w.trim()).filter((w) => /^[a-z][a-z0-9-]*$/.test(w));
+      for (const w of new Set(words)) if (validateConfigValue(e.key, w)) refused.push(`${e.key}=${w}`);
+    }
+    assert.deepEqual(refused, [], 'every documented word of a setting is one <config> takes');
+    console.log('PASS: config-options-doc (#978) — every documented word of a setting of fixed words is one <config> takes');
+  }
 }

@@ -1972,7 +1972,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Benson, 2007)"
+                          "value": "(Benson, 2007)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },
@@ -3787,7 +3790,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Sethares, 1993)"
+                          "value": "(Sethares, 1993)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },
@@ -4051,7 +4057,9 @@
                   }
                 },
                 {
-                  "type": "root",
+                  "type": "element",
+                  "tagName": "figure",
+                  "properties": {},
                   "children": [
                     {
                       "type": "element",
@@ -4146,7 +4154,9 @@
                   }
                 },
                 {
-                  "type": "root",
+                  "type": "element",
+                  "tagName": "figure",
+                  "properties": {},
                   "children": [
                     {
                       "type": "element",

@@ -212,6 +212,12 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
+- With the heading signs turned off (`heading-links=false`), a link the author writes to a heading lands on it: on the
+  same page, from another chapter of a book cut into pages, and from another page of a website, built or live. Before,
+  the heading had no address and the browser did not move.
+- In `@enscribejs/ehtml`, three examples of `<note>` hold only the example's HTML. Before, each held the whole page,
+  with the hover preview's stylesheet and script: about 60,000 characters. `data.js` is about a third smaller: 541 KB
+  before, 353 KB now.
 - A list of references written between two sections (`<bibliography />`) stands there, as a section of its own at their
   level. Before, it was moved after the last section. A list written after the last section stays at the end. An import of
   a Pandoc Markdown, Quarto, R Markdown or LaTeX file says the list is moved only when it stands after an appendix.
@@ -297,6 +303,13 @@ and the date. The commit log is the record of every change.
   named in the run, and the code still shows. A code block written `` <``` python | `` with its code on the next line
   no longer begins with an empty line. A `caption=` or `title=` on a code block is named in the run, which says how
   to caption a listing.
+- An inline code sign takes its language and other settings only right after its back-tick, with no space, as a
+  Markdown fence takes its language: `` <`python | factorial(n) `> ``. With a space after the back-tick, everything up
+  to the closer is code, a bar included: `` <` ls | wc -l `> `` shows `ls | wc -l`. One space at each side of the code
+  is the sign's own, as in a Markdown code span. Before, `` <` ls | wc -l `> `` showed `wc -l` in the language `ls`,
+  and the space before the closer showed in the code. A code block's sign is as before. An earlier `enscribe lift`
+  or `lower` wrote code that holds a bar as `` <` |a | b`> ``, which now shows the code ` |a | b`, its bar and space
+  included: write it `` <` a | b `> ``.
 - A table that loads a file takes its format from the file's ending (`.csv`, `.tsv`, `.json`, `.yaml`). Before,
   `<table src=yields.csv />` drew an empty table and said nothing. A value in quotes can hold a comma, a line break or
   a doubled quote; before, a line break started a new row. A row with more or fewer values than the header row is
@@ -305,11 +318,16 @@ and the date. The commit log is the record of every change.
 - A data table with `+parse-text` shows formatting in its header row too, and so does every data table in a document
   with `<config parse-data-tables />`. A header `*Crop*` shows *Crop* in italics, in a CSV table and in a JSON key.
   Before, the header row showed what was typed. Under `parse-columns` alone, it still does.
+- In a data table that shows formatting, and in a table written in HTML, a cell that begins like a heading, a list item
+  or a quotation shows as typed, as in a Markdown table: `# of plots`, `- none`, `>65 years`. Before, `# of plots` showed
+  a section holding "of plots", `- none` a list and `>65 years` a quotation.
 - A table written in HTML says what it does not show, and a table with `src=` and words after the bar says that the
   words are not shown and how to write a caption.
 - Every warning about a missing picture, dataset or file is printed in the terminal too. Before, some were marked on
   the page only. A warning about something inside a tag, a setting, a table row or a library entry names its own line
   and column in the file. Before, it named the tag's line, or counted from the tag.
+- `<config theme=default />` is the default theme, as the list of settings says, and gives no warning. Before, it was
+  warned about as a theme Enscribe does not know, though the page showed the default theme all the same.
 - On a website, a heading opened by its address stands below the top bar in a window 900 pixels wide or more, and in
   a narrower window the bar scrolls away. Before, the bar could cover the heading. The settings button is a gear that
   reads clearly at its size. A long heading can break one word earlier, to leave room for its `#`.
@@ -326,6 +344,17 @@ and the date. The commit log is the record of every change.
 - In the editor, a diagram drawn while the source stands alone is whole in View: when Edit is pressed at once after
   View, in a chapter reached by a link while editing, and on a page that opens in Edit. Before, it could be an empty
   square until the next change.
+- In the editor on a dark page, the strip of line numbers, the current line, the selection, the cursor, the list of
+  completions and the search panel take the page's dark colours. Before, the strip and the list were light, the
+  cursor was black, and selected words and the list's words could hardly be read. On a light page the current line
+  and the highlights are now tints of the page's colours, and the search panel's buttons are flat.
+- Enscribe puts a diagram that has a caption, a title or a number inside a `<figure>` with them, as it does for a
+  drawing. Before, the caption came after the diagram with no `<figure>` around the two, which HTML does not allow, so
+  a screen reader could not tell which diagram it belongs to. A captioned diagram now has a figure's space above and
+  below it, and a tune drawn at build time shrinks to fit a narrow column.
+- In the live editor, a file you name while typing, in an `<include>` or a `<section src>`, is fetched after the pause,
+  and the page shows its text: in a book, an article and a page of a live website. Before, the page showed "child
+  source not preloaded" in its place until it was loaded again.
 - `enscribe render` copies a picture whose name has a space in it, and an import into another folder takes its
   pictures with it. A picture path that climbs out of the page's folder (`../../up.png`) is named and not copied.
   Before, `render` could overwrite a file outside the folder.
@@ -413,8 +442,9 @@ and the date. The commit log is the record of every change.
   numbers and in the list; before, the box's works came first in the list. In an author-date style such as `apa`,
   two works of one author and one year read 2020a and 2020b in the citations, as the list already shows them;
   before, both citations read 2020.
-- Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of each folder's
-  `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
+- Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of the
+  `_metadata.yml` of each folder down to the document's (the project folder's own only for a document in it), merged as
+  Quarto merges them: its title, authors and bibliography, where the project's file holds
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
   and every citation showed the missing-work mark. The import names the project's files it does not read, such as a
   profile's `_quarto-<name>.yml`. A passage shown or hidden for a value of the metadata (`when-meta="draft"`) follows
@@ -495,6 +525,12 @@ and the date. The commit log is the record of every change.
   em dash, `...` as an ellipsis, and a straight quote curls as it does in the text. `<cite @smith2023, p. 4, and
   7--9 there>` shows "and 7–9 there", and `suffix=", and 'passim'"` shows ‘passim’. Before, the dashes and dots
   showed as typed, and 'passim' showed “passim”.
+- In a citation style that numbers its citations, such as vancouver, `<cite style=narrative @reed2019>` shows the
+  authors and then the number, "Reed & Vale (1)". The authors are written as the apa style writes them, because a
+  numbered style prints no names in a citation. Before, it showed "[NO_PRINTED_FORM] (1)".
+- A quote or an apostrophe typed right after a citation curls as it does after a word: `<cite style=narrative
+  @lark2019>'s view` shows "Lark (2019)’s view", and in `"<cite @lark2019>"` the second `"` shows as ”. Before, each
+  curled as an opening mark: "Lark (2019)‘s", and “.
 - `enscribe build` of a website fetches a library or a citation style that a page names by a web address, once for
   all the pages that name it, and says once that it fetched it. Before, each such page showed its citations as
   missing and said the library "needs an async render". A page built as one file (`--single-file`, or a website's

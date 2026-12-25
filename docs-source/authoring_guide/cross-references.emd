@@ -92,7 +92,7 @@ To change the word for the whole document, add a setting such as
 <`<config xref-prefix-fig="Fig." />`>. Enscribe then writes "Fig. 1" in every reference to a figure.
 The name of the setting ends with the kind: for tables, it is <`xref-prefix-tab`>.
 
-You can write words of your own in place of these. Put them after a <` | |`>, as in
+You can write words of your own in place of these. Put them after a <`|`>, as in
 <`<xref @fig:cost | this plot>`>. Enscribe then writes "this plot", linked to the figure.
 
 <# Referring to a heading #>
@@ -119,7 +119,7 @@ As <xref @sec:method> describes, we measured every field.
 
 <list>
 <li> <`<# … #>`> is a heading, like a line that starts with <`#`> in Markdown.
-<li> <` | #sec:method |`> before the title adds the label <`sec:method`> to the heading. To add a
+<li> <` #sec:method | `> before the title adds the label <`sec:method`> to the heading. To add a
 label to a heading, write it this way.
 <li> Enscribe does not number headings unless you ask it to, so a reference to a heading shows its
 title, here "Method".

@@ -1197,7 +1197,9 @@ the table arrives as an opaque string with **no** `_htmlTable` stamp (the
 importer's in-memory stamp does not survive serialization), so the handler's raw
 branch would emit literal source. This plugin re-parses the grid, decodes each
 cell's source, parses it to canonical inline mdast (the same
-`parseInlineCellToMdast` as §3.5.5), and stamps `_htmlTable` — so the shared
+`parseInlineCellToMdast` as §3.5.5, which reads a cell as the words of one
+line, so a cell that begins like a heading, a list item or a quotation shows
+as typed, #990), and stamps `_htmlTable` — so the shared
 walkers descend it and both render channels emit it, with no handler changes. It
 also makes a hand-authored raw-HTML `<table>` whose cells carry Enscribe inline
 first-class (`<td>see <cite @k></td>` resolves).
@@ -1791,10 +1793,21 @@ work's place in a list cannot disagree.
   group takes its words from it. A list never walks the tree for its order.
 - **Formatting.** Citation-js's own engine formats a group: `plugins.config.get('@csl').engine(data, style, 'en-US',
   'html')`, from `lib/citation-js.js`, the engine its `citation` output uses, over the data `Cite#format` gives every
-  output, `plugins.input.util.clean(cite.data)`. One `rebuildProcessorState` formats a group, and each marker takes
+  output, `plugins.input.util.clean(cite.data)`. One `rebuildProcessorState` formats a group (and a second, for a style
+  that prints no names: the next item), and each marker takes
   its words (the narrative form's two, joined by a space). So a numbered style numbers each work where it is first
   cited, an author-date style tells two works of one author and year apart (2020a, 2020b) as the list does, and
   Enscribe keeps no counter beside citeproc's.
+- **The narrative form's authors in a style with none (#863).** A numbered style prints no names in a citation,
+  so citeproc prints `[NO_PRINTED_FORM]` for the narrative form's author part. The bibliography step asks citeproc
+  once for each style whether the style prints the authors alone: citeproc formats a made-up work's authors with
+  it, and the words must hold the made-up author's name (`printsAuthorsAlone`, `lib/citation-styles.js`). A style
+  file is asked in the same way whether it prints a citation at all. For a style that does not print the authors,
+  the default style, `apa`, formats the whole group in a second run, and the author parts take their words from
+  it. So the names are those `apa`'s own narrative form prints in the same document, told apart as `apa` tells
+  them apart ("J. Smith"). Every other citation, the narrative form's number part included, takes its words from
+  the document style's run, which leaves the author parts out. So the number is the one a plain citation in that
+  place takes: "Goodall (1)".
 - **A format error.** If citeproc throws for a group, each citation of the group shows `??cite-error: …??`, and one
   message (`cite:format-error`) names the group's first citation. The step does not format each citation alone
   again: with the data cleaned as above, no citation is known that fails in a group and not in the list, and such a
@@ -2313,7 +2326,10 @@ handed them: the resolver (`cite-resolution.js`, where it builds each citeproc i
 applies the same rule to each, as one run of prose (`educateProse`), unless the
 pipeline's `smartTypography` is `false` (`cite.md`, "A prefix and a suffix are words
 of the sentence"; #492). The style engine keeps the curled quotes it is handed. The
-reader (`cite-items.js`) keeps the prefix and the suffix as typed.
+reader (`cite-items.js`) keeps the prefix and the suffix as typed. `citeMarkerHandler`
+marks the citation's raw node verbatim (`data.verbatim`), as an inline literal's text is
+marked. To the typography step a marked node is a word of its line: a mark typed right
+after the citation (`'s`, a closing quote) curls as it does after a word (#964).
 
 **`citeErrorHandler`** (`__cite-error` → missing citation key):
 ```html
@@ -2421,7 +2437,7 @@ does not use its feature, so a default document stays byte-identical.
    `tocType` or a #218 config sidebar).
 5. **`injectFonts`** — document fonts (§10.0), every document unless `'skip'`.
 6. **`injectTheme`** — theme `:root` overrides, injected after the fonts so they
-   win the cascade; an unknown theme warns and falls back to default (no injection).
+   win the cascade; `default` injects nothing; an unknown theme warns and falls back to default (no injection).
 7. **`injectKaTeX`** — KaTeX CSS (§10.1), when the document uses math.
 8. **`injectHoverPreview`** — hover-preview JS+CSS (§10.2), when the document has
    note / cross-reference / cite markers.
@@ -2656,7 +2672,7 @@ and no gap remains open.
 | `dslMode` | `'skip' \| 'live-inline' \| 'live-link' \| 'static'` | `'skip'` | External-DSL (mermaid/abc) render mode for all DSLs (see `render-quality.md` §9) |
 | `mermaidMode` / `abcMode` | same value space (`mermaidMode` excludes `'static'`) | falls back to `dslMode` | Per-DSL override of `dslMode` |
 | `toc` | `boolean \| 'auto'` | `false` | Table-of-contents sidebar: `true` always, `'auto'` past three top-level sections, `false` none. Layout CSS in `default.css` (`.enscribe-layout--toc`) |
-| `theme` | `'default' \| 'modern' \| 'compact'` | `'default'` | Inject a theme's `:root` token overrides inline; also settable via `<config theme=…>` (the option wins) |
+| `theme` | `'default' \| 'modern' \| 'compact' \| 'tufte'` | `'default'` | Inject a theme's `:root` token overrides inline; also settable via `<config theme=…>` (the option wins). `default`, which injects nothing, is a theme like the others, in the option and in `<config theme=default>` alike, so a later `<config theme=default />` puts back the default theme; the words `<config theme>` takes are `default` and the shipped themes, read from the one list (`KNOWN_THEMES`, `assets/theme-css.js`; #978) |
 | `chapterNav` | `boolean` | off (opt-in) | Opt-in single-chapter PAGING view for a book with a ToC. The default book + ToC renders as one scrolling document with chapter-navigation chrome (the reading interface, `RQ-BOOK-M7`); `chapterNav: true` swaps in the paging script (one chapter at a time). Ignored for articles and books without a ToC |
 
 `'inline'` modes produce self-contained HTML; `'link'` modes are leaner but

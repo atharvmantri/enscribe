@@ -34,21 +34,27 @@ content:
     constructs are interpreted inside inline code.
 shorthand_examples:
   - source: 'Assign with <` x = 1 `> at the top of the function.'
-    ehtml: '<p>Assign with <code>x = 1 </code>at the top of the function.</p>'
+    ehtml: '<p>Assign with <code>x = 1</code> at the top of the function.</p>'
     notes: |
-      The single-backtick sigil. With no pipe, the whole body is opaque
-      code content rendered as <code> (the same output as a markdown
-      backtick span). Whitespace in code is significant and preserved, so
-      the pipe-form padding stays INSIDE the <code>. (#327) Code that holds
+      The single-backtick sigil. With a space after the back-tick it takes no
+      settings: the whole body is code, rendered as <code> (the same output as
+      a Markdown backtick span). One space at each side of the code is the
+      sign's own and is dropped, as Markdown drops it from a code span; code
+      that begins or ends with a space is written with two. Code that holds
       the sigil's own closer, or begins with a backtick, goes in the long form,
       <inline-code> … </inline-code>. (#488)
-  - source: 'Call <` python | factorial(n) `> to recurse.'
-    ehtml: '<p>Call <code class="language-python">factorial(n) </code>to recurse.</p>'
+  - source: 'Count the lines with <` ls | wc -l `> in a shell.'
+    ehtml: '<p>Count the lines with <code>ls | wc -l</code> in a shell.</p>'
     notes: |
-      The first positional token before the pipe is the language, emitted
-      as a `language-X` class on the <code> (discoverable by highlighters).
-      The interpreter colours one language itself: Enscribe's own, `enscribe`
-      or `emd`, in the colours the editor gives it (#17).
+      With a space after the back-tick a bar is a character of the code.
+  - source: 'Call <`python | factorial(n) `> to recurse.'
+    ehtml: '<p>Call <code class="language-python">factorial(n)</code> to recurse.</p>'
+    notes: |
+      Settings stand right after the back-tick, with no space, as a language
+      stands right after a Markdown fence: the first word is the language,
+      emitted as a `language-X` class on the <code> (discoverable by
+      highlighters). The interpreter colours one language itself: Enscribe's
+      own, `enscribe` or `emd`, in the colours the editor gives it (#17).
   - source: 'The code sign is <inline-code><` … `></inline-code>.'
     ehtml: '<p>The code sign is <code>&#x3C;` … `></code>.</p>'
     notes: |
@@ -73,16 +79,20 @@ The content is verbatim code rendered as `<code>`.
 
 ```
 <` x = 1 `>
-<` #my-snippet | x = 1 `>
-<` python | factorial(n) `>
-<` python #my-snippet .highlighted | factorial(n) `>
+<` ls | wc -l `>
+<`#my-snippet | x = 1 `>
+<`python | factorial(n) `>
+<`python #my-snippet .highlighted | factorial(n) `>
 <inline-code python><`x`></inline-code>
 ```
 
-The first positional token is the optional language (produces `language-X` class).
-The `#id` and `.class` tokens follow. The `|` pipe separates attributes from
-content. If no pipe is present, the entire sigil body is treated as opaque
-content with no language extraction.
+Settings stand right after the back-tick, with no space between, and end at the `|`. The first
+positional token is the optional language (produces `language-X` class); the `#id` and `.class`
+tokens follow. With a space after the back-tick the sign takes no settings: its whole body is code,
+a `|` included (`<` ls | wc -l `>`). One space at each side of the code is the sign's own, as in a
+Markdown code span. A `{` right after the back-tick is kept for code that runs: until that is
+built, such a sign is code, shown as written. A code block's sign is as before: its settings may
+follow a space.
 
 The last line is the long form. Use it for code the sigil cannot hold: code that
 holds the sigil's own closer, a backtick and then `>`, or that begins with a
