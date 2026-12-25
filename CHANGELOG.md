@@ -323,6 +323,9 @@ and the date. The commit log is the record of every change.
 - In the editor, a diagram drawn while the source stands alone is whole in View: when Edit is pressed at once after
   View, in a chapter reached by a link while editing, and on a page that opens in Edit. Before, it could be an empty
   square until the next change.
+- In the live editor, a file you name while typing, in an `<include>` or a `<section src>`, is fetched after the pause,
+  and the page shows its text: in a book, an article and a page of a live website. Before, the page showed "child
+  source not preloaded" in its place until it was loaded again.
 - `enscribe render` copies a picture whose name has a space in it, and an import into another folder takes its
   pictures with it. A picture path that climbs out of the page's folder (`../../up.png`) is named and not copied.
   Before, `render` could overwrite a file outside the folder.

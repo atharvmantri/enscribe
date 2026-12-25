@@ -533,7 +533,7 @@ export async function renderAsync(source, options = {}) {
   return (await readDocument(source, options)).html;
 }
 
-/** renderAsync, and the files it read: what an editor opened on the page renders from. */
+/** renderAsync, and the files it read and how it read them: what an editor opened on the page renders from. */
 async function readDocument(source, options) {
   const { loadSource, data = {}, ...pipelineOptions } = options;
   const proc = getPipeline(pipelineOptions);
@@ -547,7 +547,7 @@ async function readDocument(source, options) {
     const missed = missedReads(file).filter((src) => !(src in loaded));
     if (missed.length === 0) {
       file.value = String(proc.stringify(numbered, file));
-      return { html: String(routeMessagesToConsole(file)), loaded };
+      return { html: String(routeMessagesToConsole(file)), loaded, load };
     }
     Object.assign(loaded, await preloadSources(missed, load));
   }
@@ -592,6 +592,36 @@ function readPreloadedChild(loaded, src) {
 }
 
 /**
+ * Draw what an editor's page shows by the browser's rule, after a pause as when the page was loaded (master-document.md,
+ * "The files assembly reads"; #629). `draw(reader)` draws from the files fetched so far, `loaded`. Its reader records
+ * each file the draw asks for and has not fetched yet: in assembly (`readFile`, a section's or an included file), and in
+ * the run (`ran(file)`: a library, a table's data). If it asked for none, `show` shows what it drew, at once. If it did,
+ * those files are fetched with `load`, the page's own reader, and the draw runs again, until nothing is missing. Each
+ * file is fetched once: one that cannot be read keeps its reason, which the next draw shows, as the published page would.
+ * A page with no reader (a built page: its files are the ones published with it) draws from the files in hand, and a
+ * file it lacks is an error at once.
+ *
+ * @param {{ loaded: object, load?: ((src: string) => Promise<string>)|null, draw: (reader: object) => *, show: (drawn: *) => * }} o
+ * @returns {*} what `show` returns, or a promise of it where a file was fetched first
+ */
+function drawReading({ loaded, load, draw, show }) {
+  const missing = new Set();
+  const reader = {
+    readFile: (src) => {
+      if (load && !(src in loaded)) { missing.add(src); throw new Error(`not fetched yet: ${src}`); }
+      return readPreloadedChild(loaded, src);
+    },
+    ran: (file) => { if (load) for (const src of missedReads(file)) if (!(src in loaded)) missing.add(src); },
+  };
+  const drawn = draw(reader);
+  if (missing.size === 0) return show(drawn);
+  return preloadSources([...missing], load).then((got) => {
+    Object.assign(loaded, got);
+    return drawReading({ loaded, load, draw, show });
+  });
+}
+
+/**
  * Fetch every file a master's assembly reads, and assemble it (#633; master-document.md §"The files
  * assembly reads"). The loader is the discovery: assemble with the files fetched so far; a file
  * assembly asks for that is not there yet is recorded as missing; fetch the missing files and
@@ -612,10 +642,11 @@ function readPreloadedChild(loaded, src) {
  *   relative to `document.baseURI`) — the source-provider seam (single-file / #288).
  * @param {string} [selfSrc] - the master's own name (heads the include chain, #630).
  * @param {object} [masterTree] - the master already parsed by the caller (its gate); used once.
- * @returns {Promise<{ numbered: object, file: { data: object }, loaded: object, assemble: () => object }>}
+ * @returns {Promise<{ numbered: object, file: { data: object }, loaded: object, assemble: () => object, load: Function }>}
  *   the assembled tree after the global pass and the run file it ran on (its file.data carries every file
- *   read, for the compile); the map of every file read; and `assemble()`, a fresh, not-yet-run tree over
- *   those files, for a caller that runs its own pass.
+ *   read, for the compile); the map of every file read; `assemble()`, a fresh, not-yet-run tree over
+ *   those files, for a caller that runs its own pass; and `load`, the reader that fetched them, which an
+ *   editor on the page reads a file named while typing with (#629).
  */
 async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', masterTree = null) {
   const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
@@ -663,7 +694,7 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
     const file = { data: { ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded } };
     const numbered = proc.runSync(next, file);
     const missed = missedReads(file).filter((src) => !(src in loaded));
-    if (missed.length === 0) return { numbered, file, loaded, assemble };
+    if (missed.length === 0) return { numbered, file, loaded, assemble, load };
     Object.assign(loaded, await preloadSources(missed, load));
   }
 }
@@ -701,7 +732,7 @@ async function readMaster(source, options) {
   // plain article it is. The parsed master is the first pass's master (no second parse).
   const masterTree = proc.parse(source);
   if (!hasMasterSrcEntries(masterTree)) return readDocument(source, { ...pipelineOptions, loadSource, data });
-  const { numbered, file, loaded } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
+  const { numbered, file, loaded, load } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
   Object.assign(file.data, data);
   // The run file carries the files read through BOTH the global pass (library-load resolves the
   // bibliographies; numbering and cross-reference/cite resolution) AND stringify (the table handler reads the data
@@ -709,7 +740,7 @@ async function readMaster(source, options) {
   // consistent at stringify too. Mirrors the CLI build path, fetched instead of read from disk.
   const html = String(proc.stringify(numbered, file));
   routeMessagesToConsole(file); // #402: the assembled master's diagnostics → console
-  return { html, loaded };
+  return { html, loaded, load };
 }
 
 /**
@@ -821,14 +852,14 @@ export async function mountLiveBook(target, source, options = {}) {
     throw new Error('mountLiveBook: source is not a multi-file master (no `<… src>` chapter children)');
   }
   // #633: the editor's chapter files are the files the master names itself, as assembly read them.
-  const { numbered, file: loadedFile } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
+  const { numbered, file: loadedFile, load } = await loadAndAssembleMaster(proc, source, loadSource, masterName, masterTree);
   const links = linksOfCopy(site);
   Object.assign(loadedFile.data, links.data);
   // (loadAndAssembleMaster ran the global pass once, over the whole book, reading every file it names before any
   // chapter compiles: it numbers every target and resolves every cross-reference without rendering.)
   const book = liveBook({
     region: root, proc, source, masterName, numbered, file: loadedFile,
-    loaded: loadedFile.data[ENSCRIBE_LOADED_SOURCES] || {},
+    loaded: loadedFile.data[ENSCRIBE_LOADED_SOURCES] || {}, load,
     control: standaloneControl({ editor, editorFactory, edit }),
     debounceMs: editDebounceMs, assets: { files, site }, fileData: () => links.data, finish: links.finish,
   });
@@ -1029,7 +1060,10 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
  * @param {string} o.file - the article's main file, and
  * @param {object} o.changes - the reader's of it (pageChanges)
  * @param {boolean} [o.undrawn] - they have one that the page does not show yet
- * @param {(source: string) => string} o.render - the reading render of a source
+ * @param {(source: string, reader?: object) => string} o.render - the reading render of a source; with drawReading's
+ *   reader where the page can fetch a file named while typing
+ * @param {{ loaded: object, load: Function }|null} [o.reading] - the files the page read and its reader (#629), so
+ *   that a file named since the last pause is fetched before the page is drawn; none on a built page
  * @param {object} o.assets - how the page's files are shown (swapLiveContent)
  * @param {object} o.editor - the editor adapter
  * @param {number} o.debounceMs
@@ -1038,7 +1072,7 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
  * @param {object} o.documentTier - what wireDocumentTier needs besides the source
  * @returns {object} editInPlace's
  */
-function editArticle({ region, file, changes, undrawn, render, assets, editor, debounceMs, control, pristineHtml = null, documentTier, strictMode }) {
+function editArticle({ region, file, changes, undrawn, render, reading = null, assets, editor, debounceMs, control, pristineHtml = null, documentTier, strictMode }) {
   const getSource = () => changes.textOf(file);
   const say = pristineHtml == null ? control.say : wireSave(control.corner, { getSource, pristineHtml });
   say();
@@ -1046,9 +1080,9 @@ function editArticle({ region, file, changes, undrawn, render, assets, editor, d
     region, source: getSource(), undrawn, editor, debounceMs, strictMode,
     onChange: (next) => { changes.set(file, next); say(); },
     draw: (pane) => {
-      const html = htmlOf(render, getSource());
-      swapLiveContent(pane, html, assets);
-      changes.drawn(file, html);
+      const show = (html) => { swapLiveContent(pane, html, assets); changes.drawn(file, html); };
+      if (!reading) return show(htmlOf(render, getSource()));
+      return drawReading({ ...reading, draw: (reader) => htmlOf((source) => render(source, reader), getSource()), show });
     },
   });
   // #430: the document tier (theme picker + variant) rewrites the <config> and pushes it into the source pane
@@ -1082,6 +1116,8 @@ function editArticle({ region, file, changes, undrawn, render, assets, editor, d
  * @param {object} [o.file] - the run file it was numbered with. Without them the book is put together when it is
  *   first needed: after a change of the page that stands (`standing`)
  * @param {object} o.loaded - every file the book reads, as fetched
+ * @param {(src: string) => Promise<string>} [o.load] - the page's reader, which fetches a file named while typing
+ *   (#629); none on a built page
  * @param {object} [o.changes] - the reader's of those files (pageChanges), where they outlast this book
  * @param {object|null} o.control - the one control, where the book can be edited
  * @param {number} [o.debounceMs]
@@ -1097,7 +1133,7 @@ function editArticle({ region, file, changes, undrawn, render, assets, editor, d
  *   show what the address says; `edit`: show the standing chapter to the control
  */
 function liveBook({
-  region, proc, source, masterName, numbered = null, file = null, loaded, changes = pageChanges(textsIn(loaded)), control, debounceMs = 250,
+  region, proc, source, masterName, numbered = null, file = null, loaded, load = null, changes = pageChanges(textsIn(loaded)), control, debounceMs = 250,
   assets, pageSlug = null, fileData = () => ({}), trailing, finish = (html) => html, addresses = new Map(), standing = null, undrawn = false,
 }) {
   // `addresses`, the chapters' addresses, stay while the book is edited.
@@ -1115,20 +1151,26 @@ function liveBook({
   let rebuilder = null;
   let stale = !model || changes.any();   // a source changed since the model was built
   let failed = null;              // why the last build failed; the model before it stays
-  const refresh = () => {
+  // The files the book is put together from, as reading reads them (#620): through the reader of the draw that builds
+  // it, which records a file named since the last pause and not fetched yet (drawReading, #629).
+  const inHand = { readFile: (src) => readPreloadedChild(loaded, src), ran: () => {} };
+  let reader = inHand;
+  const refresh = (by = inHand) => {
     if (!stale) return;
     stale = false;
     failed = null;
     rebuilder ??= createIncrementalRebuilder({
       masterSource: source, sources: changes.texts, proc, loadedSources: loaded, pageSlug, masterName, fileData, trailing, addresses,
-      readFallback: (src) => readPreloadedChild(loaded, src),   // #620: as reading reads it
+      readFallback: (src) => reader.readFile(src),
     });
+    reader = by;
     try {
       const next = rebuilder.rebuild();
+      by.ran(next.file);
       model = next.model;
       ctx = { proc, file: next.file };
       views.clear();
-    } catch (err) { failed = err; }
+    } catch (err) { failed = err; } finally { reader = inHand; }
   };
 
   let current = standing;         // COVER_STEM | a chapter's stem | 'not found'
@@ -1155,33 +1197,36 @@ function liveBook({
       strictMode: detectStrictMode(proc.parse(source)),
       onChange: (next) => { changes.set(src, next); stale = true; control.say(); },
       // The chapter's reading view again, around the editor: its text into the page's pane, and the lists beside
-      // it in their places when they changed (a list keeps its place and what the reader opened in it).
-      draw: () => {
-        refresh();
-        if (!failed && !model.stemToIndex.has(current)) failed = new Error('the book has no such chapter any more');
-        if (failed) { own.innerHTML = editError(failed); return; }
-        const view = parsed(viewOf(current));
-        const fresh = textOf(view);
-        const lists = besideOf(fresh);
-        if (asHtml(lists) !== beside) {
-          beside = asHtml(lists);
-          for (const el of besideOf(text)) el.remove();
-          const after = lists.filter((el) => fresh.compareDocumentPosition(el) & 4 /* Node.DOCUMENT_POSITION_FOLLOWING */);
-          text.parentNode.className = fresh.parentNode.className;   // the book's layout, as the view writes it
-          text.before(...lists.filter((el) => !after.includes(el)));
-          text.after(...after);
-        }
-        own.replaceChildren(...fresh.childNodes);
-        showFiles(own, assets);
-        // The lists' scripts are the view's own: they come with it, and run for all of it.
-        const scripts = (el) => [...el.children].filter((child) => child.tagName === 'SCRIPT');
-        for (const script of scripts(region)) script.remove();
-        region.append(...scripts(view));
-        executeAssets(region).catch(() => {});
-        if (model.bookNav.backToTop) bindBackToTop();
-        changes.drawn(src, viewOf(current));
-      },
+      // it in their places when they changed (a list keeps its place and what the reader opened in it). A file the
+      // change names that the page has not fetched yet is fetched first, where the page has a reader (#629): the book
+      // is built again after it, as after the change.
+      draw: () => drawReading({ loaded, load, draw: (by) => { stale = true; refresh(by); }, show }),
     });
+    // What the draw shows, from the book as it was last built.
+    function show() {
+      if (!failed && !model.stemToIndex.has(current)) failed = new Error('the book has no such chapter any more');
+      if (failed) { own.innerHTML = editError(failed); return; }
+      const view = parsed(viewOf(current));
+      const fresh = textOf(view);
+      const lists = besideOf(fresh);
+      if (asHtml(lists) !== beside) {
+        beside = asHtml(lists);
+        for (const el of besideOf(text)) el.remove();
+        const after = lists.filter((el) => fresh.compareDocumentPosition(el) & 4 /* Node.DOCUMENT_POSITION_FOLLOWING */);
+        text.parentNode.className = fresh.parentNode.className;   // the book's layout, as the view writes it
+        text.before(...lists.filter((el) => !after.includes(el)));
+        text.after(...after);
+      }
+      own.replaceChildren(...fresh.childNodes);
+      showFiles(own, assets);
+      // The lists' scripts are the view's own: they come with it, and run for all of it.
+      const scripts = (el) => [...el.children].filter((child) => child.tagName === 'SCRIPT');
+      for (const script of scripts(region)) script.remove();
+      region.append(...scripts(view));
+      executeAssets(region).catch(() => {});
+      if (model.bookNav.backToTop) bindBackToTop();
+      changes.drawn(src, viewOf(current));
+    }
   };
 
   const route = () => {
@@ -1254,7 +1299,7 @@ export async function mountLiveArticle(target, source, options = {}) {
     throw new Error(`mountLiveArticle: target not found: ${String(target)}`);
   }
   const links = linksOfCopy(site);
-  const { html, loaded } = await readMaster(source, { ...pipelineOptions, masterName, loadSource, data: links.data });
+  const { html, loaded, load } = await readMaster(source, { ...pipelineOptions, masterName, loadSource, data: links.data });
   // #462: swap AND activate — read mode formerly assigned innerHTML and returned, leaving
   // every injected script (hover previews, mermaid) dead.
   swapLiveContent(root, links.finish(html), { files, site });
@@ -1262,12 +1307,12 @@ export async function mountLiveArticle(target, source, options = {}) {
   const control = standaloneControl({ editor, editorFactory, edit });
   if (!control) return root;
   const proc = getPipeline(pipelineOptions);
-  const render = (edited) => links.finish(renderLoaded({ proc, source: edited, masterName, loaded, data: links.data }));
+  const render = (edited, reader) => links.finish(renderLoaded({ proc, source: edited, masterName, loaded, data: links.data, reader }));
   const changes = pageChanges(() => source);
   await control.show({
     region: root, changes,
     begin: (adapter) => editArticle({
-      region: root, file: masterName, changes, render, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files, site },
+      region: root, file: masterName, changes, render, reading: { loaded, load }, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files, site },
       control, pristineHtml, documentTier: { proc }, strictMode: pipelineOptions.strictMode,
     }),
   });
@@ -1388,7 +1433,7 @@ function siteLinks({ seedRegistry, idToOwner, places, pageOf }) {
  * fetched.
  * @returns {{ tree: object, data: object }} the tree, and what its run file must hold: the strict mode it was read in
  */
-function assembleLoaded(proc, source, loaded, masterName, masterTree = proc.parse(source)) {
+function assembleLoaded(proc, source, loaded, masterName, masterTree = proc.parse(source), reader = null) {
   const data = {};
   const { mode, parse } = resolveAssemblyStrict(proc, masterTree, undefined, data);
   let own = mode === 'off' ? masterTree : null;   // the parse in hand serves as the master's, once
@@ -1396,7 +1441,7 @@ function assembleLoaded(proc, source, loaded, masterName, masterTree = proc.pars
     source,
     parse: (text) => { if (own && text === source) { const given = own; own = null; return given; } return parse(text); },
     resolve: (rel) => rel,
-    readFile: (src) => readPreloadedChild(loaded, src),
+    readFile: reader ? reader.readFile : (src) => readPreloadedChild(loaded, src),   // #629: an editor's draw records what it lacks
     warn: () => {},
     selfSrc: masterName,   // #630
   });
@@ -1413,32 +1458,35 @@ function assembleLoaded(proc, source, loaded, masterName, masterTree = proc.pars
  * @param {object[]} [o.trailing] - content a website's main file ends the page with
  * @param {object} [o.data] - what the run file starts with: on a website, the site's numbers and links
  */
-function renderLoaded({ proc, source, masterName, loaded, trailing, data = {} }) {
+function renderLoaded({ proc, source, masterName, loaded, trailing, data = {}, reader = null }) {
   const parsed = proc.parse(source);
   const several = hasMasterSrcEntries(parsed);
-  const { tree, data: strict } = several ? assembleLoaded(proc, source, loaded, masterName, parsed) : { tree: parsed, data: {} };
+  const { tree, data: strict } = several ? assembleLoaded(proc, source, loaded, masterName, parsed, reader) : { tree: parsed, data: {} };
   if (trailing) tree.children.push(...structuredClone(trailing));
   // A single file's strict mode reads it again, from the run file's own text (#36): only where that is all of the page.
   // A fresh run file each render: the numbering registry must not carry over.
   const value = several || trailing ? '' : source;
-  return renderTree(proc, tree, { ...data, ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded }, value);
+  return renderTree(proc, tree, { ...data, ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded }, value, reader);
 }
 
-function renderTree(proc, tree, data, value = '') {
+/** A tree's render, in a fresh run file; `reader` (drawReading's) is told what the run asked for and did not have. */
+function renderTree(proc, tree, data, value = '', reader = null) {
   const file = new VFile({ value, data });
-  return String(proc.stringify(proc.runSync(tree, file), file));
+  const numbered = proc.runSync(tree, file);
+  reader?.ran(file);
+  return String(proc.stringify(numbered, file));
 }
 
 /**
  * Show an article page of a website to the control. `render` is its reading render (#718). `siteVariant` is the site's
  * light or dark, which the page goes back to when the reader leaves it.
  */
-function showSiteArticle({ control, region, proc, file, changes, undrawn, render, siteVariant, showOwnVariant, debounceMs, assets, strictMode }) {
+function showSiteArticle({ control, region, proc, file, changes, undrawn, render, reading = null, siteVariant, showOwnVariant, debounceMs, assets, strictMode }) {
   return control.show({
     region, changes, undrawn,
     begin: (editor) => {
       const open = editArticle({
-        region, file, changes, undrawn, render, editor, debounceMs, assets, control, documentTier: { proc, siteVariant, showOwnVariant }, strictMode,
+        region, file, changes, undrawn, render, reading, editor, debounceMs, assets, control, documentTier: { proc, siteVariant, showOwnVariant }, strictMode,
       });
       return { ...open, teardown() { open.teardown(); showVariant(siteVariant); } };
     },
@@ -1767,6 +1815,12 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // `<chapter src>` children too (loadAndAssembleMaster — the new fetch level, the #314 substance). For a
   // large site this is the eager-fetch cost: a later progressive/lazy-fill follow-up (noted, not solved here).
   const baseUrl = (typeof document !== 'undefined' && document.baseURI) || undefined;
+  // A page's reader: a file its main file names is read next to it (#331, below), when the page is loaded and when a
+  // file is named in its editor (#629).
+  const pageReader = (pageSrc) => {
+    const masterUrl = baseUrl ? new URL(`${pageSrc}/${PAGE_MASTER_FILE}`, baseUrl) : undefined;
+    return (childSrc) => fetchSourceText(childSrc, masterUrl);
+  };
   // #405 (always-renders at website scale): each page settles INDEPENDENTLY — one bad page
   // must never take down the whole mount. A failed fetch/parse records {p, error}; the model
   // marks the slug as an error page, the router renders the shared failed-page view for it,
@@ -1782,7 +1836,6 @@ export async function mountLiveWebsite(target, source, options = {}) {
     // page's `<src>/` (build-live.js), and `resolveWebsitePageAssets` resolves a page's `<img src>` against
     // that dir at inject time — so the two books' distinct same-named assets stay distinct, #352.)
     const masterPath = `${p.src}/${PAGE_MASTER_FILE}`;
-    const masterUrl = baseUrl ? new URL(masterPath, baseUrl) : undefined;
     const src = await fetchSourceText(masterPath, baseUrl);
     const isBook = classifyDocType(proc.parse(src)).type === 'book';
     // A book page's chapter children are fetched up front; we cache the LOADED child sources (not an
@@ -1801,8 +1854,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     if (hasMasterSrcEntries(srcTree)) {
       // #630: the page master's own name in its own folder heads the include chain (its children
       // are named relative to that folder), as the static build's `basename(sourcePath)` does.
-      const r = await loadAndAssembleMaster(proc, src,
-        (childSrc) => fetchSourceText(childSrc, masterUrl), pageMasterName(p.src), srcTree);
+      const r = await loadAndAssembleMaster(proc, src, pageReader(p.src), pageMasterName(p.src), srcTree);
       loaded = r.loaded;
       if (!isBook) assembled = r.assemble();   // a fresh tree: the site's own pass runs it
     }
@@ -1819,7 +1871,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // Remap the nav model's page.slug to the resolved identity (so the chrome links AND the router key on the
   // same slug), exactly as the static build does; collisions always-render (allocatePageSlug).
   const dirOfSrc = (s) => { const i = String(s).lastIndexOf('/'); return i < 0 ? '' : String(s).slice(0, i); };
-  const loadedBySrc = new Map();               // a book page's src → its cached (pre-fetched) child sources
+  const loadedBySrc = new Map();               // a page's src → the files it read, and those its editor fetched since (#629)
   const usedSlugs = new Set();
   const pageData = fetched.map(({ p, src, isBook, loaded, assembled, error, inline }) => {
     // #405: a page that failed to fetch/parse becomes an ERROR PAGE in the model — its nav
@@ -1971,14 +2023,19 @@ export async function mountLiveWebsite(target, source, options = {}) {
 
   const renderArticleInto = (pd) => {
     const src = pd.resolved.sourcePath;
+    // The page's files: kept, so that a file its editor fetches stays read (#629).
+    if (src != null && !loadedBySrc.has(src)) loadedBySrc.set(src, {});
     const loaded = loadedBySrc.get(src) ?? {};
     // A page written inside the main file is its tree; it has no source.
-    const draw = (source) => links.finish(pd.inline ? renderTree(proc, pd.tree, links.data(pd.slug)) : renderLoaded({
-      proc, source, masterName: pageMasterName(src), loaded, trailing: pd.trailing, data: links.data(pd.slug),   // #404 marker 7: `trailing`
+    const draw = (source, reader) => links.finish(pd.inline ? renderTree(proc, pd.tree, links.data(pd.slug)) : renderLoaded({
+      proc, source, masterName: pageMasterName(src), loaded, trailing: pd.trailing, data: links.data(pd.slug), reader,   // #404 marker 7: `trailing`
     }), pd.slug);
-    // Read and edited alike, so the page a reader comes back to is the page they left.
-    const render = (source) => {
-      if (!articleCache.has(pd.slug) || articleCache.get(pd.slug).source !== source) articleCache.set(pd.slug, { source, html: draw(source) });
+    // Read and edited alike, so the page a reader comes back to is the page they left. A render is of its source and
+    // of the files in hand: one fetched since (#629) makes it again.
+    const render = (source, reader) => {
+      const files = Object.keys(loaded).length;
+      const kept = articleCache.get(pd.slug);
+      if (!kept || kept.source !== source || kept.files !== files) articleCache.set(pd.slug, { source, files, html: draw(source, reader) });
       return articleCache.get(pd.slug).html;
     };
     const file = pageMasterName(src);
@@ -1997,7 +2054,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     if (pd.inline) return control.show({});
     const siteVariant = masterConfigMap?.get?.('theme-variant');
     return showSiteArticle({
-      control, region: contentRegion, proc, file, changes, render, siteVariant, showOwnVariant: siteVariant !== undefined,
+      control, region: contentRegion, proc, file, changes, render, reading: { loaded, load: pageReader(src) }, siteVariant, showOwnVariant: siteVariant !== undefined,
       debounceMs, assets: { pageSrcDir: src },   // #352: figures resolve page-relative here too
       strictMode: pipelineOptions.strictMode,
     });
@@ -2018,7 +2075,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     tree.children = spliceBookInterstitial(tree.children, pd.bookTrailing);   // the same splice Phase 1 harvested
     currentBook = liveBook({
       region: contentRegion, proc, source: pd.source, masterName: pageMasterName(src),
-      numbered: proc.runSync(tree, file), file, loaded, changes: changesFor(pd.slug, textsIn(loaded)),
+      numbered: proc.runSync(tree, file), file, loaded, load: pageReader(src), changes: changesFor(pd.slug, textsIn(loaded)),
       control, debounceMs, assets: { pageSrcDir: src },
       pageSlug: pd.slug, fileData, trailing: pd.bookTrailing, finish: (html) => links.finish(html, pd.slug),
     });
