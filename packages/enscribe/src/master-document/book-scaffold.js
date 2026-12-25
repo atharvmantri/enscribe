@@ -165,11 +165,13 @@ export function tellListedAddresses(file, parts, bookNav) {
     chapterListDepth(bookNav) - 1,
     contents ? contents.depth - 1 : 0,
   );
-  const listed = new Set();
+  // What the website's builder gave the page (the places other pages' links name on it, compose-site.js; #915), and the
+  // book's own lists.
+  const listed = new Set(file.data[ENSCRIBE_LISTED_ADDRESSES] ?? []);
   const add = (sections, level) => { for (const s of level <= depth ? sections : []) { listed.add(s.id); add(s.children, level + 1); } };
   for (const p of parts) { listed.add(p.id); add(p.sections, 1); }
   // A link the author wrote in any part of the book names its place too (#915), as the address pass found it.
-  for (const place of file.data[ENSCRIBE_LINKED_PLACES] ?? []) listed.add(place);
+  for (const place of file.data[ENSCRIBE_LINKED_PLACES]?.get(null) ?? []) listed.add(place);
   file.data[ENSCRIBE_LISTED_ADDRESSES] = listed;
 }
 

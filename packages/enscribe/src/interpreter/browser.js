@@ -61,7 +61,7 @@ import { missedReads } from './lib/named-files.js';
 import { VFile } from 'vfile';
 // The library of HTML documents (ehtml-spelling.md, "Where Enscribe's added parts go"): `enscribe.defineElements()`.
 export { defineElements } from '../elements/library.js';
-import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES } from '../core/file-data-keys.js';
+import { ENSCRIBE_LOADED_SOURCES, ENSCRIBE_NAV_MODEL, ENSCRIBE_CONFIG, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES, ENSCRIBE_LISTED_ADDRESSES } from '../core/file-data-keys.js';
 import { sitePlacesOf, siteOwnerOf, ownerOfPlace, pageOfOwner } from '../master-document/cross-page-links.js';
 import { readConfigBool } from './lib/config-helpers.js';
 import { classifyDocType } from './lib/classify-doc-type.js';
@@ -1348,7 +1348,7 @@ function masterType(proc, source) {
  * @returns {{ data: (slug: string) => object, finish: (html: string, slug: string) => string }} `data`: what a run file
  *   of the page `slug` starts with; `finish`: its rendered HTML with the references to other pages resolved
  */
-function siteLinks({ seedRegistry, idToOwner, places, pageOf }) {
+function siteLinks({ seedRegistry, idToOwner, places, linkedPlaces, pageOf }) {
   // A `<xref>` (or an `<a href=#place>`) whose owner is ANOTHER page becomes `?page=slug[&chapter=stem]#anchor`; an
   // intra-page or same-book-chapter one stays a bare `#anchor` (live-book's own cross-chapter rewrite handles same-book
   // chapter switches). Reuses rewriteCrossPageHrefs, the browser-safe string rewriter the static build uses, and
@@ -1374,7 +1374,10 @@ function siteLinks({ seedRegistry, idToOwner, places, pageOf }) {
     return { href: `?page=${slug}${owner != null ? chapterQueryOfOwner(owner) : ''}${place != null ? `#${place}` : ''}`, label: empty ? page.title : undefined };
   };
   return {
-    data: (slug) => ({ ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: linkFrom(slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug) }),
+    // The places the site's links name on the page (compose-site.js; #915): kept there with the heading signs off. A
+    // built site's references hold none, so a page read from them keeps only what its own links name.
+    data: (slug) => ({ ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: linkFrom(slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug),
+      [ENSCRIBE_LISTED_ADDRESSES]: new Set(linkedPlaces?.get(slug)) }),
     // The rendered page's own places are what Phase 1 learned of it here: these paths keep only its HTML (#920).
     finish: (html, slug) => rewriteCrossPageHrefs(html, null, {
       ownerOf: siteOwnerOf({ idToOwner, site: sitePlacesOf(places, slug) }),
@@ -1879,7 +1882,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // and MERGE one site cross-reference registry + the read-through seed: the SAME browser-pure composition core the
   // static build calls (master-document/compose-site.js, #324 step 1). The book branch's assembleAndNumber
   // re-assembles a fresh tree from the cached children (the fetch-based reader where the static caller fs-reads).
-  const { idToOwner, places, seedRegistry } = composeSiteRegistry({
+  const { idToOwner, places, linkedPlaces, seedRegistry } = composeSiteRegistry({
     pages: pageData.filter((pd) => !pd.isError),
     destPrefixOf: () => '',                    // the live owner→URL is the owner KEY (?page=slug), not a path prefix
     buildPipeline: (opts) => getPipeline({ ...pipelineOptions, ...opts }),
@@ -1895,7 +1898,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const firstSlug = pageData[0]?.slug ?? null;
   const pageBySlug = new Map(pageData.map((pd) => [pd.slug, pd]));
 
-  const links = siteLinks({ seedRegistry, idToOwner, places, pageOf: (slug) => pageBySlug.get(slug) });
+  const links = siteLinks({ seedRegistry, idToOwner, places, linkedPlaces, pageOf: (slug) => pageBySlug.get(slug) });
   // Resolve `?page=` → a page (empty → the first page; unknown → not-found).
   const resolvePage = (search) => {
     const requested = new URLSearchParams(search || '').get('page');

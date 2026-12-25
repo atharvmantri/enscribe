@@ -62,7 +62,7 @@ import {
   hasMasterSrcEntries,
 } from '@enscribejs/enscribe';
 import { TAGS } from '@enscribejs/enscribe/core/html-tag';
-import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES, ENSCRIBE_PLACES, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ, ENSCRIBE_LOADED_SOURCES } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_NAV_MODEL, ENSCRIBE_REGISTRY, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_SITE_PLACES, ENSCRIBE_PLACES, ENSCRIBE_CONFIG, ENSCRIBE_STRICT_ASSEMBLED, ENSCRIBE_FILES_READ, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_LISTED_ADDRESSES } from '@enscribejs/enscribe/core/file-data-keys';
 import { readFailureReason, FILE_NOT_FOUND } from '@enscribejs/enscribe/core/read-failure';
 import { classifyDocType } from '@enscribejs/enscribe/interpreter/lib/classify-doc-type';
 import { readConfigBool } from '@enscribejs/enscribe/interpreter/lib/config-helpers';
@@ -725,7 +725,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // + document pipeline (the live side will inject fetch-based ones) and keeps the static URL scheme via
   // destPrefixOf. Returned maps: idToOwner + ownerToUrl resolve a cross-page href; bookFnameOwner is the
   // per-chapter-page "current owner" in Phase 2; seedRegistry() seeds each render's read-through over the merge.
-  const { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places, seedRegistry } = composeSiteRegistry({
+  const { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places, linkedPlaces, seedRegistry } = composeSiteRegistry({
     pages: pageData,
     destPrefixOf,
     buildPipeline: buildDocumentPipeline,
@@ -784,7 +784,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           // like every other producer (#402). Phase 1 collected the site-scoped copies; these
           // carry the per-book provenance the seam's summary and recap group by.
           pipeOpts: { assetsDir: resolved.pageDir },
-          fileData: { ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(`${destPrefix}index.html`, slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug), ...givenFiles },
+          fileData: { ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(`${destPrefix}index.html`, slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug), [ENSCRIBE_LISTED_ADDRESSES]: new Set(linkedPlaces.get(slug)), ...givenFiles },
           trailingBody: bookTrailing,   // #433: splice the trailing interstitial into the last chapter (same as Phase 1)
         });
         // #405 (#403's unowned-anchor row for website books): routing diagnostics reach the stream.
@@ -844,6 +844,7 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
           ...givenFiles,
           [ENSCRIBE_PAGE_LINK_RESOLVER]: makePageLinkResolver(outPath, slug),
           [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug),   // every page's places: a link to a place is checked against them (a.js)
+          [ENSCRIBE_LISTED_ADDRESSES]: new Set(linkedPlaces.get(slug)),   // the places the site's links name here (#915)
           // #626: the run's record of what it read begins with what its assembly read.
           [ENSCRIBE_FILES_READ]: new Map(reads.map((name) => [name, { document: true }])),
           // #460: a strict multi-file article page was off-parsed at assembly (above) — record the mode so
