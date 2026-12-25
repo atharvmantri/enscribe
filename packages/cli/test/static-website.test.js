@@ -431,6 +431,18 @@ export async function run_tests() {
     console.log('PASS: static-website — nav diagnostics surfaced (a website-structuring warning reaches the build, not swallowed)');
   }
 
+  // #969: chapter paths are relative to the page, whether or not the menu names its extension.
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-nested-'));
+    const pageDir = join(dir, 'a-book');
+    mkdirSync(pageDir);
+    const sourcePath = join(pageDir, 'master.emd');
+    writeFileSync(sourcePath, '<chapter src=ch1.emd />');
+    for (const src of ['a-book/master', 'a-book/master.emd']) {
+      assert.deepEqual(resolvePageSource(dir, src), { sourcePath, pageDir });
+    }
+  }
+
   // ── resolvePageSource: a directory without index.emd does NOT shadow a sibling <src>.emd ────────
   {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-shadow-'));

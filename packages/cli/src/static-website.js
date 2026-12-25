@@ -205,7 +205,7 @@ export function resolvePageSource(masterDir, src) {
     // A directory without index.emd is not itself a page body — fall through to a sibling
     // `<src>.emd` rather than failing here (so a `mybook/` chapter dir does not shadow a `mybook.emd`).
   }
-  if (existsSync(`${direct}.emd`)) return { sourcePath: `${direct}.emd`, pageDir: masterDir };
+  if (existsSync(`${direct}.emd`)) return { sourcePath: `${direct}.emd`, pageDir: dirname(direct) };
   if (existsSync(direct) && statSync(direct).isFile()) return { sourcePath: direct, pageDir: dirname(direct) };
   return null;
 }

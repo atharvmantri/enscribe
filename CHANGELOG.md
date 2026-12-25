@@ -12,6 +12,8 @@ and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- Resolve chapter paths from the page folder even when the website menu omits .emd (#969).
+
 - `<$ … $>` and `<$$ … $$>` take no settings: everything between the two signs is the formula, a `|` included, so
   `<$ |x| $>` shows |x|. A label, a class, a flag or an environment word is written in the tag:
   `<display-math #eq:mass>` … `</display-math>`, `<math align>` … `</math>`, `<inline-math .key>` … `</inline-math>`.
