@@ -40,6 +40,7 @@ import { INTERCHANGE, isMainRow, labelRules } from '@enscribejs/ehtml/interchang
 // allow, and the registry says where Enscribe does not do it yet. The page marks those rows, so a
 // reader can tell the two apart; docs:check fails when the registry changes and the page does not.
 import { CHECKS, ROUND_TRIP_CHECKS, CLASSES as KNOWN_CLASSES, KNOWN_FAILURES } from '../packages/cli/test/interchange-rows.known-failures.js';
+import { KNOWN_PROBLEM } from '../packages/cli/test/known-problem.js';
 // The <config> options reference is generated FROM the config-doc source (like the element pages
 // generate from the vocabulary) — so it can't drift. config-options-doc.js is held in lockstep with
 // CONFIG_KWARGS by config-options-doc.test.js; this consumes it and check-docs-fresh guards the page.
@@ -376,9 +377,14 @@ function notYet(format, list, row, checks) {
   const entry = KNOWN_FAILURES[`${format} ${list} ${row.id}`];
   const classes = [...new Set(checks.flatMap((c) => entry?.[c] ?? []))];
   if (classes.length === 0) return null;
-  const issues = [...new Set(classes.flatMap((k) => KNOWN_CLASSES[k]?.owner.match(/#\d+/g) ?? []))].sort();
-  return `not working yet (${issues.join(', ')})`;
+  const owners = classes.map((k) => KNOWN_CLASSES[k]?.owner ?? '');
+  // An owner that is a known problem, not an issue (packages/cli/test/known-problem.js): its line is on this page.
+  const issues = [...new Set(owners.flatMap((o) => (o.startsWith(KNOWN_PROBLEM) ? [] : o.match(/#\d+/g) ?? [])))].sort();
+  const known = owners.some((o) => o.startsWith(KNOWN_PROBLEM)) ? ['a known problem'] : [];
+  return `not working yet (${[...issues, ...known].join(', ')})`;
 }
+/** What a mark of notYet names, in its order: its issues, then "a known problem" where one owns the row; none for no mark. */
+const ownersOfMark = (mark) => (mark ? mark.replace(/^not working yet \((.*)\)$/, '$1').split(', ') : []);
 const marked = (text, mark) => (mark ? `${text}; **${mark}**` : text);
 
 /** An element's JATS target, from its main export row of the JATS table. */
@@ -497,7 +503,8 @@ function glanceCell(rows, value, words, notYetOf) {
   let text = words[best];
   const parts = [degrade ? `${degrade} ${degrade === 1 ? 'degrades' : 'degrade'}` : '', lostCases ? `${lostCases} ${lostCases === 1 ? 'is' : 'are'} lost` : ''].filter(Boolean);
   if (parts.length) text += `; of its ${cases.length} cases, ${parts.join(' and ')}`;
-  const issues = [...new Set(cases.flatMap((r) => notYetOf(r)?.match(/#\d+/g) ?? []))].sort();
+  const owners = [...new Set(cases.flatMap((r) => ownersOfMark(notYetOf(r))))];
+  const issues = [...owners.filter((o) => o.startsWith('#')).sort(), ...owners.filter((o) => !o.startsWith('#'))];
   return issues.length ? `${text}; **not working yet** in some cases (${issues.join(', ')})` : text;
 }
 function glanceTable(format, compiled) {
@@ -603,18 +610,39 @@ function partTables(headers, rows) {
 
 // The known problems of each format's import and export (reply 29-86; notes/specs/documentation.md, "What translates"):
 // hand-written in docs-gen/known-problems.json, one plain line each, in a reader's words and with no issue number. Each
-// format's list closes its section; the list `all` stands in a section of its own after the formats.
+// format's list closes its section; the list `all` stands in a section of its own after the formats. Each list stands
+// as two short lists, by each line's group, in this order (reply 29-100). A line's `upstream`, the outside program at
+// fault (replies 29-103 and 29-104), is for the people who keep the file: the page does not print it.
 const KNOWN_PROBLEMS = JSON.parse(readFileSync(new URL('./known-problems.json', import.meta.url), 'utf8'));
-/** A list of known problems, with its opening words where the file gives some, or nothing. */
-function knownProblemsList(key) {
+const PROBLEM_GROUPS = [['basic', 'Basic things that do not work'], ['rare', 'Rare cases']];
+for (const [key, lines] of Object.entries(KNOWN_PROBLEMS)) {
+  if (!Array.isArray(lines)) continue;
+  for (const p of lines) {
+    if (!PROBLEM_GROUPS.some(([group]) => group === p.group)) throw new Error(`[docs-gen] known-problems.json: the line of #${p.issue} in "${key}" has the group ${JSON.stringify(p.group)}, not "basic" or "rare"`);
+    if (p.upstream !== undefined && !/^[a-z][a-z0-9-]*$/.test(p.upstream)) throw new Error(`[docs-gen] known-problems.json: the line of #${p.issue} in "${key}" names the program ${JSON.stringify(p.upstream)}, not a plain lower-case name`);
+  }
+}
+// A line's `key`, which a registry of known failures names as an owner (packages/cli/test/known-problem.js; reply
+// 29-106): a plain name, held by one line only.
+const PROBLEM_KEYS = Object.values(KNOWN_PROBLEMS).filter(Array.isArray).flat().map((p) => p.key).filter((k) => k !== undefined);
+for (const k of PROBLEM_KEYS) {
+  if (!/^[a-z][a-z0-9-]*$/.test(k)) throw new Error(`[docs-gen] known-problems.json: the key ${JSON.stringify(k)} is not a plain lower-case name`);
+  if (PROBLEM_KEYS.indexOf(k) !== PROBLEM_KEYS.lastIndexOf(k)) throw new Error(`[docs-gen] known-problems.json: two lines have the key "${k}"`);
+}
+/** A list of known problems, with its opening words where the file gives some, as a short list for each group under a
+ *  heading of the tag given (`sub-sub-section` in a format's section), or nothing. */
+function knownProblemsList(key, heading) {
   const lines = KNOWN_PROBLEMS[key] ?? [];
   if (!lines.length) return '';
   const intro = KNOWN_PROBLEMS.intro?.[key];
-  return (intro ? `${intro}\n\n` : '') + lines.map((p) => `- ${p.line}`).join('\n') + '\n\n';
+  return (intro ? `${intro}\n\n` : '') + PROBLEM_GROUPS.map(([group, title]) => {
+    const these = lines.filter((p) => p.group === group);
+    return these.length ? `<${heading} | ${title}>\n\n` + these.map((p) => `- ${p.line}`).join('\n') + '\n\n' : '';
+  }).join('');
 }
 
-/** The issues that will make a row work, where the registry marks it (notYet), else nothing. */
-const issuesOf = (mark) => (mark ? (mark.match(/#\d+/g) ?? []).join(', ') : '');
+/** The issues that will make a row work, or "a known problem", where the registry marks it (notYet), else nothing. */
+const issuesOf = (mark) => ownersOfMark(mark).join(', ');
 
 function buildInterchangeEmd() {
   // Messages, variants and option descriptions are written for the page: every tag name in them is in
@@ -633,6 +661,8 @@ function buildInterchangeEmd() {
   out += '<author | Generated from the disposition tables (docs-gen/generate-docs.mjs)>\n</meta>\n\n';
   out += '<config toc toc-location=right number-tables=false />\n\n';
   out += 'Import and export do not aim at complete fidelity. They aim at a practical level of function, and an honest list of what does not translate. This page is that list. It is generated from the disposition tables, one per format, and a test runs every row of them through its converter.\n\n';
+  // Why something did not come in or go out (replies 29-101 and 29-103; notes/specs/documentation.md, "What translates").
+  out += 'If something in your file did not come in, or did not go out: Enscribe reads LaTeX, Markdown, Quarto and Word through Pandoc, and writes LaTeX and Quarto through it, so it goes as far as Pandoc goes. What Pandoc does not read or write is not planned. The problems known today are listed at the end of each format\'s section, the basic ones first. JATS is different: Enscribe reads and writes it with its own code.\n\n';
   out += 'A row says what the two formats allow. Where Enscribe does not do that yet, the row names the issue that will make it work, in the column "Not working yet"; on an export, the mark **not working yet** beside "After a round trip" is about what comes back.\n\n';
   out += 'In each part, the rows stand in a table for each disposition, in this order, each under its label:\n\n';
   out += mdTable(['Label', 'What it means'], DISPOSITIONS.map((d) => [labelOf(d.key), d.means])) + '\n';
@@ -740,10 +770,10 @@ function buildInterchangeEmd() {
         [c.follows ? 'any other the page takes' : 'any other', cell(`${c.options[c.unmatched].description}, and the run says: ${c.message}`)],
       ]) + '\n';
     }
-    const problems = knownProblemsList(format);
+    const problems = knownProblemsList(format, 'sub-sub-section');
     if (problems) out += `<sub-section | Known problems>\n\n${problems}`;
   }
-  const everywhere = knownProblemsList('all');
+  const everywhere = knownProblemsList('all', 'sub-section');
   if (everywhere) out += `<section | Known problems in every format>\n\n${everywhere}`;
   return out;
 }

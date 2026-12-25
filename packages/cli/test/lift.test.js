@@ -195,6 +195,22 @@ export function run_tests() {
     console.log('PASS: lift / lower / lower --markdown write a heading sign\'s bare flag as the flag, once (#554)');
   }
 
+  // #977: a <config> flag written with its sign is the setting, so every writer writes it as the setting with `=`,
+  // and once; a signed name that is not one of <config>'s flags is kept as it was written.
+  {
+    for (const [signed, valued] of [
+      ['<config +toc -number-sections />\n\nText.\n', '<config toc=true number-sections=false />\n\nText.\n'],
+      ['<config +flooble />\n\nText.\n', '<config +flooble />\n\nText.\n'],
+    ]) {
+      for (const [command, target] of Object.entries(COMMAND_TARGETS)) {
+        const out = serializeCanonical(liftToCanonicalMdast(signed), { target });
+        assert.equal(out, serializeCanonical(liftToCanonicalMdast(valued), { target }), `${command} ${JSON.stringify(signed)} is written as ${JSON.stringify(valued)} is`);
+        assert.equal(serializeCanonical(liftToCanonicalMdast(out), { target }), out, `${command} ${JSON.stringify(signed)}: a fixed point`);
+      }
+    }
+    console.log('PASS: lift / lower / lower --markdown write a <config> flag\'s sign as the setting, once (#977)');
+  }
+
   // #543: a display's environment word, which the gate puts in canonical form: the default `equation` is not written,
   // a starred word is the word with -numbered. A math sign takes no settings (#482, ruled 2026-12-24), so a display
   // with a word, a label or a flag is written as the named tag, and one with none as the sign; a bar in a sign is the

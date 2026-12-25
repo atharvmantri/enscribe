@@ -27,19 +27,24 @@ function collectConfigNodes(tree) {
   return out;
 }
 
-const kwargRe = (key) => new RegExp(`\\s*\\b${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}=(?:${QUOTED_VALUE}|[^\\s/>]+)`);
+// Every form a setting is written in within a `<config …>` span: `key=value`, and for a flag the bare `key` and the
+// signed `+key` and `-key` (#977). A flag in either form wins over `key=value` (shorthand-syntax.md, "Boolean argument
+// naming"), so the rewrite replaces whichever forms the span holds, not only `key=value`.
+const settingRe = (key, flags = '') => new RegExp(`\\s+[+-]?${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:=(?:${QUOTED_VALUE}|[^\\s/>]+))?(?=[\\s/>]|$)`, flags);
 
-/** Set/replace `key=value` within a single `<config …>` source span; insert before the close if absent. */
+/** Set `key=value` within a single `<config …>` source span, in place of the setting's first form there (and with its
+ *  other forms removed); insert it before the close if the span has none. */
 function setKwargInSpan(span, key, value) {
-  const re = kwargRe(key);
-  if (re.test(span)) return span.replace(re, ` ${key}=${value}`);
+  let first = true;
+  const replaced = span.replace(settingRe(key, 'g'), () => (first ? ((first = false), ` ${key}=${value}`) : ''));
+  if (!first) return replaced;
   // The slash form may hold spaces or tabs between the `/` and the `>` (#482).
   return span.replace(/\s*(?:\/[ \t]*)?>\s*$/, ` ${key}=${value} />`);
 }
 
-/** Remove `key=…` from a single `<config …>` source span (leaves `<config />` if it was the only kwarg). */
+/** Remove every form of `key` from a single `<config …>` source span (leaves `<config />` if it was the only one). */
 function removeKwargInSpan(span, key) {
-  return span.replace(kwargRe(key), '');
+  return span.replace(settingRe(key, 'g'), '');
 }
 
 /** Where to drop a fresh `<config>` when the document has none: on its own line after the `</meta>` region
@@ -71,7 +76,7 @@ export function editConfigKwarg(proc, source, key, value) {
   const configs = collectConfigNodes(proc.parse(source));
   if (configs.length === 0) return remove ? source : insertFreshConfig(source, key, value);
 
-  const has = (node) => kwargRe(key).test(source.slice(node.position.start.offset, node.position.end.offset));
+  const has = (node) => settingRe(key).test(source.slice(node.position.start.offset, node.position.end.offset));
   // Prefer the LAST config carrying the key (config-discovery's last-wins semantics); else, to SET, the
   // last config; to REMOVE, nothing to do if none carries it.
   const carriers = configs.filter(has);

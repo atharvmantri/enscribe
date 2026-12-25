@@ -30,8 +30,9 @@ const FIXTURES = join(__dirname, 'fixtures');
 // `glossary-file`), which main stored as the empty <article> it wrote, is the <book-part-wrapper> it
 // exports now. #496 GAP-J2: every JATS root declares xmlns:xlink. A fourth since: #643, on the pages alone, each
 // heading's address and its sign. A fifth: #878, on the pages alone, the title block is <title-block> where it was
-// <meta>, and an empty one, which main wrote as HTML's <meta> with no closing tag, gains </title-block>. Every other
-// byte is as stored.
+// <meta>, and an empty one, which main wrote as HTML's <meta> with no closing tag, gains </title-block>. A sixth: #960,
+// on the pages alone, a book's cover carries the "next" link and arrow to its first part, and the first part a
+// "previous" link and arrow back to the cover. Every other byte is as stored.
 const TITLED_GOLDEN = join(FIXTURES, 'untitled-book-part', 'titled-surfaces.json');
 const GLOSSARY_GOLDEN = join(FIXTURES, 'untitled-book-part', 'glossary-main-surfaces.json');
 const WRITTEN_GOLDEN = join(FIXTURES, 'untitled-book-part', 'written-titles-main-surfaces.json');

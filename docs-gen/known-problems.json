@@ -1,5 +1,5 @@
 {
- "_about": "The known problems of each format's import and export (reply 29-86; notes/specs/documentation.md, \"What translates\"). Hand-written: one plain line for each, in a reader's words, with no issue number. The page generator (docs-gen/generate-docs.mjs) writes each format's list at the end of its section of What translates, and the list \"all\" in a section of its own. The number beside each line is the issue it comes from, for the people who keep this file; the page does not print it.",
+ "_about": "The known problems of each format's import and export (reply 29-86; notes/specs/documentation.md, \"What translates\"). Hand-written: one plain line for each, in a reader's words, with no issue number. The page generator (docs-gen/generate-docs.mjs) writes each format's list at the end of its section of What translates, and the list \"all\" in a section of its own. The number beside each line is the issue it comes from, for the people who keep this file; the page does not print it. Each line's `group` puts it in one of the two short lists of its format, `basic` (\"Basic things that do not work\") or `rare` (\"Rare cases\"), reply 29-100; `upstream`, where there is one, names the outside program that misreads, drops or cannot write the thing, so the lines of one program can be listed from this file (replies 29-103 and 29-104). A line that a registry of known failures names as an owner carries a `key`, which the registry gives `knownProblem()` (packages/cli/test/known-problem.js; reply 29-106). The page prints none of these.",
  "intro": {
   "latex": "Enscribe reads a LaTeX paper through Pandoc. Pandoc carries out the commands and environments the paper defines itself, with `\\newcommand`, `\\def` or `\\newenvironment`, so what they print comes in. A command that comes from the paper's document class, or from a package Enscribe does not read, is left out where the paper uses it, and the import prints its name and its line. The import also prints the name of each package the paper loads that it does not read.",
   "quarto": "These hold for R Markdown too, which the import reads as it reads Quarto."
@@ -7,315 +7,538 @@
  "jats": [
   {
    "issue": 119,
-   "line": "A JATS article's author notes, such as competing interests or contributions, are left out on import when no footnote mark points to them, and no warning is shown."
+   "line": "A JATS article's author notes, such as competing interests or contributions, are left out on import when no footnote mark points to them, and no warning is shown.",
+   "group": "basic"
   },
   {
    "issue": 120,
-   "line": "Enscribe cannot download a JATS article and its figures from PubMed Central, so you download the files yourself before the import."
+   "line": "Enscribe cannot download a JATS article and its figures from PubMed Central, so you download the files yourself before the import.",
+   "group": "rare"
   },
   {
    "issue": 142,
-   "line": "A complex JATS table imported into an Enscribe file can change the spacing inside its cells on a round trip, though the cells' words, spans and ids are kept."
+   "line": "A complex JATS table imported into an Enscribe file can change the spacing inside its cells on a round trip, though the cells' words, spans and ids are kept.",
+   "group": "rare"
   },
   {
    "issue": 496,
-   "line": "The JATS export writes a citation as its bare key and a code block as a plain paragraph, and some settings, such as the language, make a file that is not valid."
+   "line": "The JATS export writes a citation as its bare key and a code block as a plain paragraph, and some settings, such as the language, make a file that is not valid.",
+   "group": "basic"
   },
   {
    "issue": 513,
-   "line": "A JATS article loses or changes several parts on import with no warning, among them a second abstract, a table's footnotes, keywords and lettered lists, which become bullets."
+   "line": "A JATS article loses or changes several parts on import with no warning, among them a second abstract, a table's footnotes, keywords and lettered lists, which become bullets.",
+   "group": "basic"
   },
   {
    "issue": 580,
-   "line": "A book exported to JATS, or a chapter exported alone, cannot be imported back: the import stops with an error and writes nothing."
+   "key": "jats-book-import",
+   "line": "A book exported to JATS, or a chapter exported alone, cannot be imported back: the import stops with an error and writes nothing.",
+   "group": "rare"
   },
   {
    "issue": 615,
-   "line": "Exported to JATS, a misspelled or unknown tag is written as plain words, and unlike the page, the export shows no warning about it."
+   "line": "Exported to JATS, a misspelled or unknown tag is written as plain words, and unlike the page, the export shows no warning about it.",
+   "group": "rare"
   },
   {
-   "issue": 616,
-   "line": "A heading inside a list item becomes a section, and the JATS export puts it where the format forbids one, so the file is not valid, and no warning is shown."
+   "issue": 648,
+   "line": "A reference to a proof in a JATS article shows a missing-reference mark on the page, and the import says nothing.",
+   "group": "rare"
   },
   {
    "issue": 667,
-   "line": "Exported to JATS, a figure with a picture loses the words beside its caption, and a figure whose only words are its caption gets no caption, with no warning."
+   "line": "Exported to JATS, a figure with a picture loses the words beside its caption, and a figure whose only words are its caption gets no caption, with no warning.",
+   "group": "basic"
   },
   {
    "issue": 762,
-   "line": "A quotation written the Markdown way, with `>`, is missing from the JATS export, and no warning is shown."
+   "line": "A quotation written the Markdown way, with `>`, is missing from the JATS export, and no warning is shown.",
+   "group": "basic"
   },
   {
    "issue": 847,
-   "line": "A JATS figure or table whose label starts with a lower-case word, such as \"Supplementary figure 1\", comes in with no number, and no warning is shown."
+   "line": "A JATS figure or table whose label starts with a lower-case word, such as \"Supplementary figure 1\", comes in with no number, and no warning is shown.",
+   "group": "rare"
+  },
+  {
+   "issue": 876,
+   "line": "An empty row in a one-column JATS table is lost on import, and no warning is shown.",
+   "group": "rare"
   }
  ],
  "quarto": [
   {
    "issue": 187,
-   "line": "Code cells in a Quarto or R Markdown file come in as listings of their code, and Enscribe runs none of them, so their printed results and plots are not on the page."
+   "line": "Code cells in a Quarto or R Markdown file come in as listings of their code, and Enscribe runs none of them, so their printed results and plots are not on the page.",
+   "group": "basic"
+  },
+  {
+   "issue": 638,
+   "line": "Straight quotation marks around words in a Quarto file stay as typed on import, while in a plain Markdown file they become a quotation.",
+   "group": "rare"
+  },
+  {
+   "issue": 642,
+   "line": "In a Quarto file, a code cell shown as an example, with `{{python}}` in its first line, comes in as one line of code with its line breaks gone, and nothing is said.",
+   "group": "rare"
+  },
+  {
+   "issue": 642,
+   "line": "In a Quarto file, a shortcode in a link's address or inside mathematics stays as typed, and nothing is said.",
+   "group": "rare"
+  },
+  {
+   "issue": 642,
+   "line": "In a Quarto file, a shortcode written over two lines comes in as typed, joined into one line, and nothing is said.",
+   "group": "rare"
   },
   {
    "issue": 662,
-   "line": "Exported to Quarto, a paragraph that is only a capital letter and a full stop, such as `P.`, becomes a numbered list, and no warning is shown."
+   "line": "Exported to Quarto, a paragraph that is only a capital letter and a full stop, such as `P.`, becomes a numbered list, and no warning is shown.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 664,
-   "line": "A book exported to Quarto becomes one long Quarto document, not a Quarto book project with a file for each chapter."
+   "line": "A book exported to Quarto becomes one long Quarto document, not a Quarto book project with a file for each chapter.",
+   "group": "basic"
   },
   {
    "issue": 673,
-   "line": "A Quarto document split into several files comes in as one Enscribe file, and an Enscribe document of several files goes out as one Quarto file."
+   "line": "A Quarto document split into several files comes in as one Enscribe file, and an Enscribe document of several files goes out as one Quarto file.",
+   "group": "basic"
   },
   {
    "issue": 675,
-   "line": "When a Quarto document includes a file that is missing, Enscribe's own warning about it is labelled as a warning from Pandoc."
+   "line": "When a Quarto document includes a file that is missing, Enscribe's own warning about it is labelled as a warning from Pandoc.",
+   "group": "rare"
   },
   {
    "issue": 680,
-   "line": "Exported to Quarto, a heading that ends in words inside curly braces, such as `Model {#sec:model}`, loses those words, and no warning is shown."
+   "line": "Exported to Quarto, a heading that ends in words inside curly braces, such as `Model {#sec:model}`, loses those words, and no warning is shown.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 681,
-   "line": "Exported to Quarto, a table with an id but no caption loses its id, so links to it lead nowhere, and the export warns only that its number is dropped."
+   "line": "Exported to Quarto, a table with an id but no caption loses its id, so links to it lead nowhere, and the export warns only that its number is dropped.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 687,
-   "line": "Exported to Quarto, a document's request for a table of contents is left out, though Quarto has the same setting."
+   "line": "Exported to Quarto, a document's request for a table of contents is left out, though Quarto has the same setting.",
+   "group": "basic"
   },
   {
    "issue": 693,
-   "line": "A Quarto figure's text for screen readers, written with `fig-alt`, is not read on import, and the picture gets the caption's words instead."
+   "line": "A Quarto figure's text for screen readers, written with `fig-alt`, is not read on import, and the picture gets the caption's words instead.",
+   "group": "basic"
   },
   {
    "issue": 700,
-   "line": "In an R Markdown file, an aligned display with a label on each row is numbered as one display, not row by row as bookdown numbers it."
+   "line": "In an R Markdown file, an aligned display with a label on each row is numbered as one display, not row by row as bookdown numbers it.",
+   "group": "rare"
   },
   {
    "issue": 702,
-   "line": "When an R Markdown file names several output formats, the import reads the one that comes first in alphabetical order, not the one written first, so section numbering can differ."
+   "line": "When an R Markdown file names several output formats, the import reads the one that comes first in alphabetical order, not the one written first, so section numbering can differ.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 742,
-   "line": "HTML written inside a Quarto or R Markdown document, such as a table or a line break, comes in as a red error mark for each tag."
+   "line": "HTML written inside a Quarto or R Markdown document, such as a table or a line break, comes in as a red error mark for each tag.",
+   "group": "basic"
   },
   {
    "issue": 757,
-   "line": "A Mermaid diagram in a Quarto or R Markdown document comes in as a box of its code, not as a drawing, and references to it show an error mark."
+   "line": "A Mermaid diagram in a Quarto or R Markdown document comes in as a box of its code, not as a drawing, and references to it show an error mark.",
+   "group": "basic"
+  },
+  {
+   "issue": 759,
+   "line": "A Quarto or R Markdown file's `date: today` comes in as the word \"today\", which the page prints instead of a date.",
+   "group": "basic"
   },
   {
    "issue": 760,
-   "line": "Code that an author hid from readers in a Quarto or R Markdown file, such as a setup cell, is shown on the page after import."
+   "line": "Code that an author hid from readers in a Quarto or R Markdown file, such as a setup cell, is shown on the page after import.",
+   "group": "basic"
   },
   {
    "issue": 781,
-   "line": "A heading without an id of its own gets a new web address after a trip to Quarto and back, so old links to it open the page at its top."
+   "line": "A heading without an id of its own gets a new web address after a trip to Quarto and back, so old links to it open the page at its top.",
+   "group": "rare"
   },
   {
    "issue": 840,
-   "line": "When a Quarto document gives two figures the same label by mistake, the import sends references to the second, and its warning reads as if two different labels collided."
+   "line": "When a Quarto document gives two figures the same label by mistake, the import sends references to the second, and its warning reads as if two different labels collided.",
+   "group": "rare"
   },
   {
    "issue": 841,
-   "line": "An imported Quarto figure drawn by a code cell, exported back to Quarto, comes out as fixed web-page code, not as a cell that Quarto can run and number."
+   "line": "An imported Quarto figure drawn by a code cell, exported back to Quarto, comes out as fixed web-page code, not as a cell that Quarto can run and number.",
+   "group": "rare"
+  },
+  {
+   "issue": 845,
+   "line": "A Quarto figure's place, set with `fig-align`, is not kept on import, and an Enscribe figure's alignment is not written on export to Quarto, though Quarto has the setting.",
+   "group": "rare"
   },
   {
    "issue": 887,
-   "line": "In an R Markdown file, a Quarto-style reference to a chunk that makes no figure shows a missing-reference mark, and the import does not say why."
+   "line": "In an R Markdown file, a Quarto-style reference to a chunk that makes no figure shows a missing-reference mark, and the import does not say why.",
+   "group": "rare"
   },
   {
    "issue": 900,
-   "line": "A Quarto code cell labelled as a listing, with `lst-`, loses its label on import, so references to it show a missing-reference mark."
+   "key": "quarto-listing-label",
+   "line": "A Quarto code cell labelled as a listing, with `lst-`, loses its label on import, so references to it show a missing-reference mark.",
+   "group": "rare"
   },
   {
    "issue": 901,
-   "line": "A reference to one panel of a figure that a Quarto code cell draws, such as `@fig-scatter-1`, shows a missing-reference mark, and the import does not say why."
+   "key": "quarto-panel-reference",
+   "line": "A reference to one panel of a figure that a Quarto code cell draws, such as `@fig-scatter-1`, shows a missing-reference mark, and the import does not say why.",
+   "group": "rare"
   },
   {
    "issue": 911,
-   "line": "When a document that shows an R Markdown code chunk as text is exported to Quarto, Quarto runs that chunk."
+   "key": "quarto-shown-chunk-runs",
+   "line": "When a document that shows an R Markdown code chunk as text is exported to Quarto, Quarto runs that chunk.",
+   "group": "rare"
   },
   {
    "issue": 942,
-   "line": "A CSL citation style named in a Quarto or R Markdown file is left out on import, with a warning, and the export to Quarto writes no citation style."
+   "line": "A CSL citation style named in a Quarto or R Markdown file is left out on import, with a warning, and the export to Quarto writes no citation style.",
+   "group": "basic"
   },
   {
    "issue": 950,
-   "line": "In a Quarto or R Markdown file, the import takes a `\\newtheorem` line shown in code as a real declaration, and misses one kept in a separate header file."
+   "line": "In a Quarto or R Markdown file, the import takes a `\\newtheorem` line shown in code as a real declaration, and misses one kept in a separate header file.",
+   "group": "rare"
   },
   {
    "issue": 954,
-   "line": "An empty `_metadata.yml` in a Quarto project makes the import warn that the file was not read, though it holds nothing."
+   "line": "An empty `_metadata.yml` in a Quarto project makes the import warn that the file was not read, though it holds nothing.",
+   "group": "rare"
   },
   {
    "issue": 955,
-   "line": "In a Quarto project, the import gives the settings of a `_metadata.yml` in the root folder to documents in subfolders, which Quarto does not do."
+   "line": "In a Quarto project, the import gives the settings of a `_metadata.yml` in the root folder to documents in subfolders, which Quarto does not do.",
+   "group": "rare"
   }
  ],
  "latex": [
   {
    "issue": 188,
-   "line": "A LaTeX paper comes in only as far as Pandoc can read it: commands from packages Pandoc does not know are left out with a warning, and fine typesetting is lost."
+   "line": "A LaTeX paper comes in only as far as Pandoc can read it: commands from packages Pandoc does not know are left out with a warning, and fine typesetting is lost.",
+   "group": "basic",
+   "upstream": "pandoc"
   },
   {
    "issue": 541,
-   "line": "LaTeX numbers each row of an aligned display, but Enscribe gives the whole display one number, so later equation numbers differ from the author's PDF."
+   "line": "LaTeX numbers each row of an aligned display, but Enscribe gives the whole display one number, so later equation numbers differ from the author's PDF.",
+   "group": "basic"
   },
   {
    "issue": 575,
-   "line": "A LaTeX file written to make Pandoc warn many thousands of times can make the import list every warning and use gigabytes of memory, though no real paper is known to."
+   "line": "A LaTeX file written to make Pandoc warn many thousands of times can make the import list every warning and use gigabytes of memory, though no real paper is known to.",
+   "group": "rare"
+  },
+  {
+   "issue": 637,
+   "line": "Exported to LaTeX, a display whose environment Enscribe does not know, such as `matrix*`, is written without its environment, so LaTeX stops at its first `&`.",
+   "group": "rare"
+  },
+  {
+   "issue": 637,
+   "line": "Exported to LaTeX, a strikeout inside another strikeout stops LaTeX: Pandoc writes one `\\st` inside another, which the `soul` package cannot set.",
+   "group": "rare",
+   "upstream": "pandoc"
+  },
+  {
+   "issue": 637,
+   "line": "Exported to LaTeX, Chicago's author-date citation style goes out as biblatex's own author-year style, because biblatex-chicago's style does not work with Pandoc's LaTeX template.",
+   "group": "rare",
+   "upstream": "biblatex"
+  },
+  {
+   "issue": 648,
+   "line": "A LaTeX equation numbered inside `subequations` or `flalign` comes in with no number, so a reference to it prints its label, such as \"(fl)\", and the import says nothing.",
+   "group": "basic"
+  },
+  {
+   "issue": 648,
+   "line": "A `\\label` inside an unnumbered LaTeX display, such as `equation*`, makes a reference to it print the label's words, and the import says nothing.",
+   "group": "rare"
   },
   {
    "issue": 663,
-   "line": "Exported to LaTeX, some symbols, such as a two-headed arrow, the sign for identical or the box that ends a proof, stop pdfLaTeX, and XeLaTeX or LuaLaTeX print a blank in their place."
+   "key": "latex-missing-symbols",
+   "line": "Exported to LaTeX, some symbols, such as a two-headed arrow, the sign for identical or the box that ends a proof, stop pdfLaTeX, and XeLaTeX or LuaLaTeX print a blank in their place.",
+   "group": "rare",
+   "upstream": "latex"
   },
   {
    "issue": 678,
-   "line": "A LaTeX paper's citation style, named with `\\bibliographystyle`, is not read, so its citations take Enscribe's default style, and the import warns that the line was left out."
+   "line": "A LaTeX paper's citation style, named with `\\bibliographystyle`, is not read, so its citations take Enscribe's default style, and the import warns that the line was left out.",
+   "group": "basic",
+   "upstream": "pandoc"
   },
   {
    "issue": 682,
-   "line": "A list of references with its own heading, such as \"Works cited\", comes back headed \"References\" after it is exported to LaTeX and imported again."
+   "line": "A list of references with its own heading, such as \"Works cited\", comes back headed \"References\" after it is exported to LaTeX and imported again.",
+   "group": "rare"
   },
   {
    "issue": 691,
-   "line": "A code listing in a LaTeX file that Enscribe or Pandoc wrote comes in as one line of italic text, with its line breaks gone."
+   "line": "A code listing in a LaTeX file that Enscribe or Pandoc wrote comes in as one line of italic text, with its line breaks gone.",
+   "group": "basic",
+   "upstream": "pandoc"
   },
   {
    "issue": 750,
-   "line": "A reference list typed into a LaTeX paper with `thebibliography` comes in as one paragraph, and each citation of it shows an error mark."
+   "line": "A reference list typed into a LaTeX paper with `thebibliography` comes in as one paragraph, and each citation of it shows an error mark.",
+   "group": "basic",
+   "upstream": "pandoc"
   },
   {
    "issue": 751,
-   "line": "An abbreviation defined with LaTeX's glossaries package shows its key in the text, such as `nws`, not its words."
+   "line": "An abbreviation defined with LaTeX's glossaries package shows its key in the text, such as `nws`, not its words.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 752,
-   "line": "An algorithm in a LaTeX paper comes in as a few loose words: its steps and caption are lost, and references to it show error marks."
+   "line": "An algorithm in a LaTeX paper comes in as a few loose words: its steps and caption are lost, and references to it show error marks.",
+   "group": "basic",
+   "upstream": "pandoc"
+  },
+  {
+   "issue": 759,
+   "line": "An author's `\\thanks` note in a LaTeX paper comes in inside the author's name, where the page takes no note, and the run warns about it.",
+   "group": "basic"
+  },
+  {
+   "issue": 759,
+   "line": "Keywords separated by `\\sep`, as Elsevier's `elsarticle` class writes them, come in as a paragraph of the text, \"thermometers ,calibration ,drift\", not as keywords.",
+   "group": "basic"
   },
   {
    "issue": 766,
-   "line": "When two LaTeX note marks both come before their words, as under a table, only the last note comes in, and a note with no mark is lost, with a warning for each."
+   "line": "When two LaTeX note marks both come before their words, as under a table, only the last note comes in, and a note with no mark is lost, with a warning for each.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 770,
-   "line": "When the import leaves out a LaTeX command that runs over several lines, its warning names the line where the command ends, not the line where it begins."
+   "line": "When the import leaves out a LaTeX command that runs over several lines, its warning names the line where the command ends, not the line where it begins.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 779,
-   "line": "A `%` that ends a LaTeX line only to join it to the next is counted as a comment, so the import warns of comments that are not there."
+   "line": "A `%` that ends a LaTeX line only to join it to the next is counted as a comment, so the import warns of comments that are not there.",
+   "group": "rare"
   },
   {
    "issue": 780,
-   "line": "A LaTeX table that holds a picture or a list loses its caption on import, and two tables in one get the same caption, with no warning."
+   "line": "A LaTeX table that holds a picture or a list loses its caption on import, and two tables in one get the same caption, with no warning.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 784,
-   "line": "A long LaTeX thesis or book is slow to import, and a single very long file of about a megabyte can need about 2 GB of memory."
+   "line": "A long LaTeX thesis or book is slow to import, and a single very long file of about a megabyte can need about 2 GB of memory.",
+   "group": "rare",
+   "upstream": "unified-latex"
   },
   {
    "issue": 785,
-   "line": "Importing a LaTeX paper split into several files has not been tried on Windows."
+   "line": "Importing a LaTeX paper split into several files has not been tried on Windows.",
+   "group": "rare"
   },
   {
    "issue": 786,
-   "line": "A picture imported from LaTeX that sits in a box, in braces or in a paragraph gets the word \"image\" as its text for screen readers."
+   "line": "A picture imported from LaTeX that sits in a box, in braces or in a paragraph gets the word \"image\" as its text for screen readers.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 801,
-   "line": "A number right after some LaTeX commands, such as the year in `\\noindent 2019 was dry`, is lost on import, and the warning names the command, not the lost number."
+   "line": "A number right after some LaTeX commands, such as the year in `\\noindent 2019 was dry`, is lost on import, and the warning names the command, not the lost number.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 804,
-   "line": "A LaTeX link with settings in square brackets, such as `\\href[pdfnewwindow]{…}{…}`, stops the import, and in a table its cell comes in empty with no warning."
+   "line": "A LaTeX link with settings in square brackets, such as `\\href[pdfnewwindow]{…}{…}`, stops the import, and in a table its cell comes in empty with no warning.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 805,
-   "line": "A scaled LaTeX table that reads in a file that is missing, or is not a `.tex` file, is left out whole, and the warning does not name that file."
+   "line": "A scaled LaTeX table that reads in a file that is missing, or is not a `.tex` file, is left out whole, and the warning does not name that file.",
+   "group": "rare"
   },
   {
    "issue": 821,
-   "line": "A warning about a left-out LaTeX command can quote the command as Enscribe rewrote it for Pandoc, not as the author wrote it, though the line number is right."
+   "line": "A warning about a left-out LaTeX command can quote the command as Enscribe rewrote it for Pandoc, not as the author wrote it, though the line number is right.",
+   "group": "rare"
   },
   {
    "issue": 823,
-   "line": "A LaTeX table whose `\\label` comes after its `tabular`, or a heading with a `\\label`, comes in correctly but with a false warning that a span was lost."
+   "line": "A LaTeX table whose `\\label` comes after its `tabular`, or a heading with a `\\label`, comes in correctly but with a false warning that a span was lost.",
+   "group": "rare"
   },
   {
    "issue": 902,
-   "line": "A label on a LaTeX list item is lost on import, so references to the item show a missing-reference mark, and no warning is shown."
+   "key": "latex-list-item-label",
+   "line": "A label on a LaTeX list item is lost on import, so references to the item show a missing-reference mark, and no warning is shown.",
+   "group": "rare"
   },
   {
    "issue": 903,
-   "line": "A LaTeX code listing's caption is lost on import, and the warning mentions only the listing's settings, not its caption."
+   "key": "latex-listing-caption",
+   "line": "A LaTeX code listing's caption is lost on import, and the warning mentions only the listing's settings, not its caption.",
+   "group": "rare"
   },
   {
    "issue": 904,
-   "line": "The LaTeX export does not load packages that its mathematics needs, such as `bm` for `\\bm`, so LaTeX stops, and the export gives no warning."
+   "line": "The LaTeX export does not load packages that its mathematics needs, such as `bm` for `\\bm`, so LaTeX stops, and the export gives no warning.",
+   "group": "basic",
+   "upstream": "pandoc"
   },
   {
    "issue": 922,
-   "line": "A theorem environment declared in the author's own package file beside a LaTeX paper is not read: its theorems come in as plain words, and references to them fail."
+   "line": "A theorem environment declared in the author's own package file beside a LaTeX paper is not read: its theorems come in as plain words, and references to them fail.",
+   "group": "rare"
   }
  ],
  "word": [
   {
    "issue": 189,
-   "line": "In a Word file made by Quarto, each table's or figure's caption comes in as an ordinary paragraph above it, not as its caption."
+   "line": "In a Word file made by Quarto, each table's or figure's caption comes in as an ordinary paragraph above it, not as its caption.",
+   "group": "basic",
+   "upstream": "pandoc"
   },
   {
    "issue": 677,
-   "line": "Pictures inside a Word, OpenDocument or EPUB file are written to a folder beside the page, but the import's help still calls that page self-contained."
+   "line": "Pictures inside a Word, OpenDocument or EPUB file are written to a folder beside the page, but the import's help still calls that page self-contained.",
+   "group": "rare"
+  },
+  {
+   "issue": 707,
+   "line": "In a Word file made with Mendeley's older plugin, a citation whose one number stands for two works comes in as its words, not as a citation, and the import says how many.",
+   "group": "rare"
+  },
+  {
+   "issue": 707,
+   "line": "In a Word file made with EndNote, the pages of each work are kept in the file, but no citation style prints them, because Pandoc gives them under a name the styles do not read.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 724,
-   "line": "A Word file's charts, SmartArt diagrams and the words of some text boxes, such as one in a table cell, are left out on import, with a warning for each."
+   "line": "A Word file's charts, SmartArt diagrams and the words of some text boxes, such as one in a table cell, are left out on import, with a warning for each.",
+   "group": "basic",
+   "upstream": "pandoc"
   },
   {
    "issue": 736,
-   "line": "A footnote in a Word paragraph that also holds a text box, inside a table cell or a note, is lost on import, and no warning names it."
+   "line": "A footnote in a Word paragraph that also holds a text box, inside a table cell or a note, is lost on import, and no warning names it.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 754,
-   "line": "A Word document's automatic heading numbers, such as 1 and 1.1, are lost on import, and the import warns that they are not brought over."
+   "line": "A Word document's automatic heading numbers, such as 1 and 1.1, are lost on import, and the import warns that they are not brought over.",
+   "group": "basic",
+   "upstream": "pandoc"
   },
   {
    "issue": 755,
-   "line": "A contents list made by Word comes in as an ordinary section titled \"Contents\", and each of its lines ends in a page number from the printed document."
+   "line": "A contents list made by Word comes in as an ordinary section titled \"Contents\", and each of its lines ends in a page number from the printed document.",
+   "group": "basic",
+   "upstream": "pandoc"
+  },
+  {
+   "issue": 759,
+   "line": "A raised number after an author's name in a Word file, which points to an affiliation, comes in inside the name, and the run warns that the author does not take it.",
+   "group": "basic"
+  },
+  {
+   "issue": 759,
+   "line": "Columns that a Word file lines up with tabs run together on import, with nothing between them.",
+   "group": "rare"
+  },
+  {
+   "issue": 759,
+   "line": "Lines in an author's own style for code in a Word file come in as ordinary paragraphs.",
+   "group": "rare"
   }
  ],
  "all": [
   {
+   "issue": 514,
+   "line": "The alignment of a table's columns, such as numbers set to the right, is lost on import from every format read through Pandoc, though Pandoc reads it.",
+   "group": "basic"
+  },
+  {
    "issue": 536,
-   "line": "An export to Quarto or LaTeX keeps whether sections are numbered, but not how many levels of headings get numbers."
+   "line": "An export to Quarto or LaTeX keeps whether sections are numbered, but not how many levels of headings get numbers.",
+   "group": "basic"
   },
   {
    "issue": 546,
-   "line": "When Pandoc skips something it cannot read, such as a missing `\\input` file, the imported document shows no mark where it stood, and only the import's warning names it."
+   "line": "When Pandoc skips something it cannot read, such as a missing `\\input` file, the imported document shows no mark where it stood, and only the import's warning names it.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 574,
-   "line": "A web page Enscribe writes keeps the warnings of its run inside it, and these can name folders on the author's computer, including their user name."
+   "line": "A web page Enscribe writes keeps the warnings of its run inside it, and these can name folders on the author's computer, including their user name.",
+   "group": "basic"
   },
   {
    "issue": 670,
-   "line": "A document that holds a minipage, a sealed box with its own numbering and notes, cannot be exported to LaTeX or Quarto: the export stops and writes nothing."
+   "line": "A document that holds a minipage, a sealed box with its own numbering and notes, cannot be exported to LaTeX or Quarto: the export stops and writes nothing.",
+   "group": "basic"
+  },
+  {
+   "issue": 707,
+   "line": "A picture that an EPUB book links by a web address is said to be missing on import, under a wrong name that Pandoc's EPUB reader gives it.",
+   "group": "rare",
+   "upstream": "pandoc"
   },
   {
    "issue": 737,
-   "line": "When you name the format by hand with a name that is no format, such as `tex`, the import stops and wrongly advises changing the file or updating Pandoc."
+   "line": "When you name the format by hand with a name that is no format, such as `tex`, the import stops and wrongly advises changing the file or updating Pandoc.",
+   "group": "rare"
+  },
+  {
+   "issue": 837,
+   "key": "dataset-code-line-break",
+   "line": "A code block that shows code from a dataset comes back from a round trip through Quarto or LaTeX with one more line break at its end, though the page looks the same.",
+   "group": "rare"
   },
   {
    "issue": 846,
-   "line": "A figure or table in a Typst, Org or AsciiDoc file that has a caption but no label comes in without the number those tools give it."
+   "line": "A figure or table in a Typst, Org or AsciiDoc file that has a caption but no label comes in without the number those tools give it.",
+   "group": "rare"
   },
   {
    "issue": 899,
-   "line": "A labelled sub-figure in a Quarto or LaTeX paper gets a figure number of its own, so later figure numbers differ from the author's, and no warning is shown."
+   "line": "A labelled sub-figure in a Quarto or LaTeX paper gets a figure number of its own, so later figure numbers differ from the author's, and no warning is shown.",
+   "group": "basic"
   },
   {
    "issue": 983,
-   "line": "An export to Quarto or LaTeX writes the list of references after the last section, even where the author placed it between two sections, and prints no warning."
+   "line": "An export to Quarto or LaTeX writes the list of references after the last section, even where the author placed it between two sections, and prints no warning.",
+   "group": "rare"
   }
  ]
 }

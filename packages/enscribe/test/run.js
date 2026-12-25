@@ -104,6 +104,7 @@ import { run as runLibraryBadEntry } from './library-bad-entry.test.js';
 import { run as runBibliographyCitedWorks } from './bibliography-cited-works.test.js';
 import { run as runBibliographyInPlace } from './bibliography-in-place.test.js';
 import { run as runChapterNav } from './lib/chapter-nav.test.js';
+import { run as runCoverReadingOrder } from './cover-reading-order.test.js';
 import { run as runConfigOptions } from './config-options.test.js';
 import { run as runMapAttributes } from './map-attributes.test.js';
 import { run as runDslRegistry } from './dsl-registry.test.js';
@@ -303,6 +304,7 @@ const suites = [
   ['note-free-space',              runNoteFreeSpace],
   ['glossary-xref',                runGlossaryXref],
   ['lib/chapter-nav',              runChapterNav],
+  ['cover-reading-order',          runCoverReadingOrder],
   ['config-options',               runConfigOptions],
   ['plugins/html-table-cells',     runHtmlTableCells],
   ['smart-typography',             runSmartTypography],

@@ -27,7 +27,7 @@
 // One mount, one hash space: the router IS the cross-page link.
 
 import { toHtml } from 'hast-util-to-html';
-import { buildChapterRail, buildCombinedNav, buildOnThisPage, buildContentsListing, chapterNavBar, chapterNavArrows } from '../interpreter/lib/toc.js';
+import { buildChapterRail, buildCombinedNav, buildOnThisPage, buildContentsListing, bookPageLinks } from '../interpreter/lib/toc.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
 import { rewriteCrossPageHrefs, bookChapterOf } from './cross-page-links.js';
@@ -258,6 +258,15 @@ function rewriteCrossChapterXrefs(html, currentOwnerId, model) {
   });
 }
 
+/** The "previous" and "next" links and arrows of one view of the live book, the cover (`page` null) or a part, by the
+ *  book's reading order (bookPageLinks, toc.js; #960), the one helper the static build asks too (publish-pages.js
+ *  pageLinks), so static≡live: a part's address is its route, the cover's is the cover route. */
+function livePageLinks({ parts, bookTitle, bookNav, pageSlug }, page) {
+  const { navBar, arrows } = bookPageLinks(parts, page, { cover: bookNav.cover, title: bookTitle, pageNavigation: bookNav.pageNavigation },
+    (p) => (p.cover ? coverHref(pageSlug) : chapterHref(p, pageSlug)));
+  return { prevNext: navBar ? toHtml(navBar) : '', arrows: arrows ? toHtml(arrows) : '' };
+}
+
 export function renderLiveChapterView(model, idx, ctx) {
   const { parts, bookTitle, bookNav, pageSlug } = model;
   const part = parts[idx];
@@ -268,12 +277,7 @@ export function renderLiveChapterView(model, idx, ctx) {
   const rail = liveRail(parts, part.id, home, bookNav, pageSlug);
   const onThisPageNav = (!bookNav.combined && bookNav.onThisPage) ? buildOnThisPage([part]) : null; // #248 (#459 part 2: absorbed when combined)
   const onThisPage = onThisPageNav ? toHtml(onThisPageNav) : '';
-  const navBar = chapterNavBar(parts, idx, (p) => chapterHref(p, pageSlug));
-  const prevNext = (bookNav.pageNavigation && navBar) ? toHtml(navBar) : '';
-  // #293 — persistent edge arrows, symmetric with the static build (publish-pages.js): the SAME
-  // prevNext targets + the same page-navigation gate, so static≡live and the arrows can't drift.
-  const arrowsNav = chapterNavArrows(parts, idx, (p) => chapterHref(p, pageSlug));
-  const arrows = (bookNav.pageNavigation && arrowsNav) ? toHtml(arrowsNav) : '';
+  const { prevNext, arrows } = livePageLinks(model, part);
 
   return composeBookBody({
     rail, content, prevNext, onThisPage, arrows,
@@ -326,8 +330,10 @@ export function renderLiveCoverView(model, ctx) {
       }))
     : '';
   const front = renderLiveFrontLoose(model, ctx);
+  const { prevNext, arrows } = livePageLinks(model, null);
   return composeBookBody({
-    rail, content: coverBodyHtml(bookTitle, contentsHtml, front, { chapters: parts.length > 0 }),
+    rail, content: coverBodyHtml(bookTitle, contentsHtml, front, { chapters: parts.length > 0, listed: Boolean(rail || contentsHtml) }),
+    prevNext, arrows,
     backToTop: bookNav.backToTop ? BACK_TO_TOP_HTML : '',
     bookNav,   // #459 — the cover's chapter rail stands in its side's box too (static≡live, #952)
   }) + liveRailScripts(bookNav) + diagramScripts(front);

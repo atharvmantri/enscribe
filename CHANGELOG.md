@@ -69,6 +69,12 @@ and the date. The commit log is the record of every change.
 - A `<config>` setting given a word it does not take keeps its default, as its warning says. Before, a yes-or-no
   setting such as `toc=yes` acted as on, `toc-location=Left` was read as `left`, and a wrong word for `strict-mode`
   kept an earlier mode.
+- A `<config>` flag written with its sign is the setting: `<config +toc />` turns the contents list on, as
+  `<config toc />` does, and `<config -toc />` is `toc=false`; `enscribe lift` writes them `toc=true` and `toc=false`.
+  A flag in any form now wins over the same setting written with `=`, as it does on every other tag, so
+  `<config toc toc=false />` has its contents list; and the settings panel's Default takes a flag out in any form.
+  Before, a signed flag in `<config>` did nothing and said nothing, `lift` kept it as written, `toc=false` won over a
+  bare `toc`, and Default left a bare or signed flag in place.
 - A live document kept in several files follows the strict mode its main file sets. Before, only the built page did,
   so a live page could show what the built page refused.
 - `enscribe lift` and `enscribe lower` write some things another way. A code block is `` <``` python | `` with its code
@@ -254,6 +260,10 @@ and the date. The commit log is the record of every change.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.
+- A book's cover is the first page of its reading order: it carries the "next" link and arrow to the book's first
+  part, and the first part's "previous" leads back to it, on the separate pages, in the live book and on a website,
+  whether or not the list of chapters is shown. The cover says "Select a chapter to begin reading." only when it shows a
+  list of chapters. Before, a cover with its list of chapters off held no link at all, and still said "Select a chapter".
 - In a book with its cover off and a preface or an appendix but no chapter yet, the words written before that part
   stand at its head, under its title: on the page the book opens on, on one page, and in an export to LaTeX or Quarto.
   Before, they showed on none of its separate pages, nor in the live book; on one page they stood after the part, and
@@ -312,6 +322,9 @@ and the date. The commit log is the record of every change.
 - In the editor, printing prints the page with your last change, without the buttons. A book with a missing chapter
   file can be edited; before, the editor showed only an error. A book opened live draws its diagrams and its music;
   before, it showed their source. The editor no longer closes a typed `<$>` with `</$>`.
+- In the editor, a diagram drawn while the source stands alone is whole in View: when Edit is pressed at once after
+  View, in a chapter reached by a link while editing, and on a page that opens in Edit. Before, it could be an empty
+  square until the next change.
 - `enscribe render` copies a picture whose name has a space in it, and an import into another folder takes its
   pictures with it. A picture path that climbs out of the page's folder (`../../up.png`) is named and not copied.
   Before, `render` could overwrite a file outside the folder.
