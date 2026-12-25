@@ -1195,7 +1195,9 @@ the table arrives as an opaque string with **no** `_htmlTable` stamp (the
 importer's in-memory stamp does not survive serialization), so the handler's raw
 branch would emit literal source. This plugin re-parses the grid, decodes each
 cell's source, parses it to canonical inline mdast (the same
-`parseInlineCellToMdast` as §3.5.5), and stamps `_htmlTable` — so the shared
+`parseInlineCellToMdast` as §3.5.5, which reads a cell as the words of one
+line, so a cell that begins like a heading, a list item or a quotation shows
+as typed, #990), and stamps `_htmlTable` — so the shared
 walkers descend it and both render channels emit it, with no handler changes. It
 also makes a hand-authored raw-HTML `<table>` whose cells carry Enscribe inline
 first-class (`<td>see <cite @k></td>` resolves).
