@@ -254,6 +254,8 @@ and the date. The commit log is the record of every change.
   drawn in a book with its notes in the margin or a list moved.
 - After a note in the margin (`<note position=margin | …>`, or every note with `note-position=margin`), the space
   before the next word stays: "three seasons.¹ Each count". Before, the words ran into the note's number.
+- On a website, a page with margin notes keeps its text within the reading width in a narrow window. Before, it ran
+  from edge to edge.
 - A box (`<aside>`, of any type, with or without its border) has space above and below it, as a figure has. Before,
   the text after it touched the box.
 - A `<ul>` or an `<ol>` written in a `.emd` file gets the tip toward `<list>` in its message, as `<img>` and `<h1>`

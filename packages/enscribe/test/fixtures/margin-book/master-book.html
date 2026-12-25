@@ -197,6 +197,17 @@ sidenote { display: none; }
    margin is as wide as it (book-navigation.md, "The columns"). */
 .enscribe-layout--margin { --enscribe-margin-notes-width: 18rem; }
 
+/* A website resets the body's reading width. Keep a margin-note page within the usual text measure
+   there too; a standalone page already inherits that limit from body. */
+@media (max-width: 899.98px) {
+  .enscribe-site .enscribe-layout--margin {
+    max-width: var(--enscribe-content-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 var(--enscribe-content-padding);
+  }
+}
+
 @media (min-width: 900px) {
   /* Relax the body cap so body + margin gutter can be wider (mirrors the ToC
      layout); only when a margin layout is present. */

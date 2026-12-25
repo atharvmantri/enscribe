@@ -98,6 +98,17 @@ export async function run_tests() {
         const seen = await p.eval(look); seen.forEach(([kind]) => met.add(kind));
         compare(`${name}, ${where}`, seen, want);
       }
+      if (name.startsWith('site/')) {
+        await p.setViewport({ width: 800, height: 900 }); await p.emulatePrint(false);
+        const bounds = await p.eval(() => {
+          const el = document.querySelector('.enscribe-site .enscribe-layout--margin');
+          if (!el) return null;
+          const rect = el.getBoundingClientRect();
+          return { left: rect.left, right: rect.right };
+        });
+        if (!bounds) failures.push(`${name}, website at 800 px: no margin layout`);
+        else if (bounds.left < 1 || bounds.right > 799) failures.push(`${name}, website at 800 px: margin layout runs to ${Math.round(bounds.left)}–${Math.round(bounds.right)} px`);
+      }
       await p.emulatePrint(false);
     }
     assert.deepEqual([...met].sort(), [...KINDS].sort(), 'each kind of note was there to be seen');
