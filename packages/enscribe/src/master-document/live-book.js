@@ -27,7 +27,7 @@
 // One mount, one hash space: the router IS the cross-page link.
 
 import { toHtml } from 'hast-util-to-html';
-import { buildChapterRail, buildCombinedNav, buildOnThisPage, buildContentsListing, chapterNavBar, chapterNavArrows, readingOrder } from '../interpreter/lib/toc.js';
+import { buildChapterRail, buildCombinedNav, buildOnThisPage, buildContentsListing, bookPageLinks } from '../interpreter/lib/toc.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { renderChapter, isMarginBook, withItsNotes } from './render-chapter.js';
 import { rewriteCrossPageHrefs, bookChapterOf } from './cross-page-links.js';
@@ -259,16 +259,12 @@ function rewriteCrossChapterXrefs(html, currentOwnerId, model) {
 }
 
 /** The "previous" and "next" links and arrows of one view of the live book, the cover (`page` null) or a part, by the
- *  book's reading order (#960, readingOrder), symmetric with the static build (publish-pages.js pageLinks): the cover
- *  leads to the first part and the first part back to the cover. #293 — the edge arrows read the SAME targets and share
- *  the page-navigation gate, so static≡live and the arrows can't drift. */
+ *  book's reading order (bookPageLinks, toc.js; #960), the one helper the static build asks too (publish-pages.js
+ *  pageLinks), so static≡live: a part's address is its route, the cover's is the cover route. */
 function livePageLinks({ parts, bookTitle, bookNav, pageSlug }, page) {
-  const order = readingOrder(parts, { cover: bookNav.cover, title: bookTitle });
-  const at = page ? order.indexOf(page) : 0;
-  const href = (p) => (p.cover ? coverHref(pageSlug) : chapterHref(p, pageSlug));
-  const navBar = bookNav.pageNavigation ? chapterNavBar(order, at, href) : null;
-  const arrowsNav = bookNav.pageNavigation ? chapterNavArrows(order, at, href) : null;
-  return { prevNext: navBar ? toHtml(navBar) : '', arrows: arrowsNav ? toHtml(arrowsNav) : '' };
+  const { navBar, arrows } = bookPageLinks(parts, page, { cover: bookNav.cover, title: bookTitle, pageNavigation: bookNav.pageNavigation },
+    (p) => (p.cover ? coverHref(pageSlug) : chapterHref(p, pageSlug)));
+  return { prevNext: navBar ? toHtml(navBar) : '', arrows: arrows ? toHtml(arrows) : '' };
 }
 
 export function renderLiveChapterView(model, idx, ctx) {

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline, publishBookPages, buildLiveBook, renderLiveCoverView, renderLiveChapterView } from '../src/interpreter/index.js';
+import { buildEnscribePipeline, publishBookPages, publishBookPageBodies, buildLiveBook, renderLiveCoverView, renderLiveChapterView } from '../src/interpreter/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_CSS = readFileSync(join(__dirname, '..', 'src', 'interpreter', 'assets', 'default.css'), 'utf8');
@@ -21,10 +21,12 @@ const LEDE = 'Select a chapter to begin reading.';
 
 const BOOK = (config) => `<meta type=book title="Tea Notes" />\n\n${config ? `<config ${config} />\n\n` : ''}`
   + '<chapter | Leaves>\n\nAbout leaves.\n\n<chapter | Water>\n\nAbout water.\n';
+const WITH_PREFACE = '<meta type=book title="Tea Notes" />\n\n<config chapter-nav=false />\n\n<preface | Before tea>\n\nA word first.\n\n'
+  + '<chapter | Leaves>\n\nAbout leaves.\n';
 
-function run1(config) {
+function run1(config, source = BOOK(config)) {
   const proc = buildEnscribePipeline({});
-  const file = new VFile({ value: BOOK(config), path: 'tea.emd' });
+  const file = new VFile({ value: source, path: 'tea.emd' });
   return { proc, file, numbered: proc.runSync(proc.parse(file), file) };
 }
 
@@ -32,9 +34,9 @@ const pagesOf = (config) => {
   const s = run1(config);
   return publishBookPages({ numbered: s.numbered, file: s.file, proc: s.proc, defaultCss: DEFAULT_CSS });
 };
-const liveOf = (config) => {
+const liveOf = (config, pageSlug = null) => {
   const s = run1(config);
-  const model = buildLiveBook({ numbered: s.numbered, file: s.file });
+  const model = buildLiveBook({ numbered: s.numbered, file: s.file, pageSlug });
   return { cover: renderLiveCoverView(model, { proc: s.proc, file: s.file }), first: renderLiveChapterView(model, 0, { proc: s.proc, file: s.file }) };
 };
 // The page's "next" or "previous" foot link and arrow, and where each leads.
@@ -90,12 +92,28 @@ export async function run() {
   check('the live book: the cover leads to the first chapter, and the first chapter back to the cover', () => {
     for (const config of ['chapter-nav=false', null]) {
       const { cover, first } = liveOf(config);
-      const next = hrefOf(cover, 'next');
-      assert.ok(next.link && next.link === next.arrow && /leaves/.test(next.link), `${config}: the live cover leads to the first chapter (${next.link})`);
-      const prev = hrefOf(first, 'prev');
-      assert.ok(prev.link && prev.link === prev.arrow && !/leaves|water/.test(prev.link), `${config}: the live first chapter leads back to the cover (${prev.link})`);
+      assert.deepEqual(hrefOf(cover, 'next'), { link: '?chapter=leaves', arrow: '?chapter=leaves' }, `${config}: the live cover's next`);
+      assert.deepEqual(hrefOf(first, 'prev'), { link: '?', arrow: '?' }, `${config}: the live first chapter's previous is the cover route`);
     }
     assert.ok(!liveOf('chapter-nav=false').cover.includes(LEDE), 'the live cover with no list has no "Select a chapter"');
+  });
+
+  check('a website\'s book page: the built pages and the live page read the same order', () => {
+    const s = run1('chapter-nav=false');
+    const bodies = publishBookPageBodies({ numbered: s.numbered, file: s.file, proc: s.proc });
+    assert.deepEqual(hrefOf(bodies.get('index.html').body, 'next'), { link: 'leaves.html', arrow: 'leaves.html' }, 'the built website cover\'s next');
+    assert.deepEqual(hrefOf(bodies.get('leaves.html').body, 'prev'), { link: 'index.html', arrow: 'index.html' }, 'the built website first chapter\'s previous');
+    const { cover, first } = liveOf('chapter-nav=false', 'tea');
+    assert.deepEqual(hrefOf(cover, 'next'), { link: '?page=tea&#x26;chapter=leaves', arrow: '?page=tea&#x26;chapter=leaves' }, 'the live website cover\'s next');
+    assert.deepEqual(hrefOf(first, 'prev'), { link: '?page=tea', arrow: '?page=tea' }, 'the live website first chapter\'s previous');
+  });
+
+  check('a book that opens with a preface: the cover leads to the preface, and the preface back to the cover', () => {
+    const s = run1(null, WITH_PREFACE);
+    const pages = publishBookPages({ numbered: s.numbered, file: s.file, proc: s.proc, defaultCss: DEFAULT_CSS });
+    assert.deepEqual(hrefOf(pages.get('index.html'), 'next'), { link: 'before-tea.html', arrow: 'before-tea.html' }, 'the cover\'s next is the preface');
+    assert.deepEqual(hrefOf(pages.get('before-tea.html'), 'prev'), { link: 'index.html', arrow: 'index.html' }, 'the preface\'s previous is the cover');
+    assert.deepEqual(hrefOf(pages.get('before-tea.html'), 'next'), { link: 'leaves.html', arrow: 'leaves.html' }, 'the preface\'s next is the chapter');
   });
 
   if (failed) throw new Error(`cover-reading-order: ${failed} check(s) failed`);

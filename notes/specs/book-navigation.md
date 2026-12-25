@@ -59,7 +59,8 @@ identically across all three shapes — no silently-dead keys. Per key on this s
 - `chapter-nav`, `chapter-nav-depth`, `page-navigation`, `on-this-page` — **honored**, identically to
   the other two shapes: the persistent chapter rail (in-page jump links), its depth, the prev/next foot
   bar (in-page anchors), and the on-this-page rail. (Before #454 the single-scroll interface honored
-  only `on-this-page` and silently ignored the other three.)
+  only `on-this-page` and silently ignored the other three.) One scroll has no cover page, so its order of
+  parts begins with the first part, which has no "previous"; on the separate pages it leads to the cover (#960).
 - `cover` — **N/A**: `cover` selects the landing view among a book's addressable pages/routes, which do
   not exist on one scroll (the whole book is a single document; its title page is the top of the scroll).
 - `back-to-top` — **N/A**: the scroll-to-top control is separate-pages/live chrome, not part of the

@@ -408,6 +408,25 @@ export function readingOrder(parts, { cover, title }) {
   return cover ? [{ cover: true, clean: title }, ...parts] : parts;
 }
 
+/**
+ * The "previous" and "next" foot links and edge arrows of one page of a book, its cover (`page` null) or one of its
+ * parts, by the book's reading order (#960), or none where `page-navigation` is off. Every surface asks this one
+ * helper, with its own address function, which gives the cover's entry the cover's address; the bar and the arrows
+ * read the same targets (prevNextParts, #293), so they cannot disagree.
+ *
+ * @param {object[]} parts - the book's parts, in order
+ * @param {object|null} page - the part the page shows, or null for the cover
+ * @param {{ cover: boolean, title: string, pageNavigation: boolean }} book
+ * @param {(entry: object) => string} href - an entry's address; a `cover` entry is the cover
+ * @returns {{ navBar: object|null, arrows: object|null }} hast nodes
+ */
+export function bookPageLinks(parts, page, { cover, title, pageNavigation }, href) {
+  if (!pageNavigation) return { navBar: null, arrows: null };
+  const order = readingOrder(parts, { cover, title });
+  const at = page ? order.indexOf(page) : 0;
+  return { navBar: chapterNavBar(order, at, href), arrows: chapterNavArrows(order, at, href) };
+}
+
 /** The prev/next chapter parts for index `i` (prev = i-1, next = i+1; null at the ends).
  *  THE single source of prev/next targets — both the bottom nav bar (`chapterNavBar`) and the
  *  persistent edge arrows (`chapterNavArrows`, #293) read it, so the two can never point to
