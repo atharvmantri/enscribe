@@ -258,6 +258,10 @@ and the date. The commit log is the record of every change.
 - A book with no part of any kind yet (no chapter, preface or appendix), built as separate pages, is built as its
   cover, `index.html`, and the build warns once that the book has no chapters. Before, the build stopped and made nothing. A website's page that
   is such a book is built too; before, its address showed the page that says it failed.
+- A book's cover is the first page of its reading order: it carries the "next" link and arrow to the book's first
+  part, and the first part's "previous" leads back to it, on the separate pages, in the live book and on a website,
+  whether or not the list of chapters is shown. The cover says "Select a chapter to begin reading." only when it shows a
+  list of chapters. Before, a cover with its list of chapters off held no link at all, and still said "Select a chapter".
 - In a book with its cover off and a preface or an appendix but no chapter yet, the words written before that part
   stand at its head, under its title: on the page the book opens on, on one page, and in an export to LaTeX or Quarto.
   Before, they showed on none of its separate pages, nor in the live book; on one page they stood after the part, and

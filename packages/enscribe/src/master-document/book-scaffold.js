@@ -183,12 +183,14 @@ export { escapeHtml };
  *  the published cover and the previewed cover are the same artifact. Each consumer wraps
  *  this in its own `<main class="enscribe-body">` + rail + layout. A book with no part yet
  *  says so in place of the lede (#931). */
-export function coverBodyHtml(bookTitle, contentsHtml = '', frontHtml = '', { chapters = true } = {}) {
+export function coverBodyHtml(bookTitle, contentsHtml = '', frontHtml = '', { chapters = true, listed = true } = {}) {
   // #404/#406: `frontHtml` is the rendered pre-first-part front-region content — it renders on the
   // cover (the front region's landing page) after the lede, before the contents. '' (the default)
   // keeps the cover byte-identical for a book with no pre-first-part content.
-  const lede = chapters ? 'Select a chapter to begin reading.' : 'This book has no chapters yet.';
-  return `<book-title>${escapeHtml(bookTitle)}</book-title><p class="enscribe-book-index-lede">${lede}</p>${frontHtml}${contentsHtml}`;
+  // #960: "Select a chapter" stands only where the cover shows a list of chapters (`listed`: the chapter list, or the
+  // cover's contents); a cover with neither leads on by its "next" link (readingOrder, toc.js).
+  const lede = !chapters ? 'This book has no chapters yet.' : (listed ? 'Select a chapter to begin reading.' : '');
+  return `<book-title>${escapeHtml(bookTitle)}</book-title>${lede ? `<p class="enscribe-book-index-lede">${lede}</p>` : ''}${frontHtml}${contentsHtml}`;
 }
 
 /**

@@ -1266,15 +1266,16 @@ cross-references, and edited-volume (per-chapter) authorship.
   address", on the separate pages and the single scroll alike. Each
   page carries the same `RQ-BOOK-M7` chrome, but the chapter rail links to each
   chapter's PAGE (the current chapter statically marked active) and the per-chapter
-  prev/next links to the adjacent chapters' pages; the on-this-page rail stays
+  prev/next links to the adjacent pages in the book's reading order, which begins with the cover
+  (`book-navigation.md`, `page-navigation`; #960); the on-this-page rail stays
   in-page. A cross-CHAPTER reference resolves to the owning chapter's page + anchor
   (`counting-elephants.html#fig:transect`); an in-chapter reference stays an
   in-page anchor. The page's chapter content is the per-chapter render of `RQ-BOOK-M7`
   / the lazy engine (byte-identical to the single-page slice apart from this cross-
   page href rewrite), so single-page (`--single-page`) stays the reference render.
-  Each page also carries a return-to-cover masthead — the book title, linking to
+  Where the chapter rail is shown, each page also carries a return-to-cover masthead — the book title, linking to
   `index.html` — so the cover is reachable from every page (a round-trip destination,
-  not a dead-end entry point), while the front-matter parts stay ordinary rail items
+  not a dead-end entry point); with the rail off, the first part's "previous" link leads to the cover. The front-matter parts stay ordinary rail items
   (a front-matter chapter is not the home). On the cover page itself the masthead is a
   self-link, marked the current page. The masthead is separate-pages-only chrome (a
   single-scroll book has no separate cover to return to), so the single-page render
