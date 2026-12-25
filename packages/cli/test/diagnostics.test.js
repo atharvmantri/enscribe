@@ -213,6 +213,26 @@ export async function run_tests() {
     }
   }
 
+  // #1002: page writing can add diagnostics after the initial report. Single-page builds must
+  // print those messages and include them once in the summary, as render and separate-page builds do.
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-1002-'));
+    try {
+      const article = join(dir, 'article.emd');
+      writeFileSync(article, 'Herons <heronish | wade> in the shallows <cite @nokey>.\n');
+      const built = invoke(['build', article, '-o', join(dir, 'article.html')]);
+      assert.equal(built.code, 0, 'article build exits 0 (always-renders)');
+      assert.ok(built.err.includes('unknown tag <heronish>'), 'article build prints the warning made while writing');
+      assert.ok(built.err.includes('diagnostics summary — 2 messages in 1 file'),
+        'the summary counts the early and late messages once each');
+      assert.ok(readFileSync(join(dir, 'article.html'), 'utf8').includes('data-enscribe-diagnostics'),
+        'the page record includes the late message');
+      console.log('PASS: diagnostics (#1002) — single-page article build reports messages made while writing');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
   // ── #619: a message about a chapter's file names that file, on every channel. The terminal lists each file's
   //    messages under its name, the summary counts each file on its own line, and each page's record names the file.
   //    The name is the chapter's path joined to the folder of the main file, as the command was given it. ──

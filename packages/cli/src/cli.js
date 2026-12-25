@@ -1212,7 +1212,9 @@ function doBuild(opts, diag) {
     // is dropped here (the separate-pages branch above still uses `script`).
     // An assembled-source (--emd) emit is deferred (#190): section titles live in `.content`, which
     // serializeCanonical does not round-trip.
+    const beforeStringify = file.messages.length;
     const fragment = String(proc.stringify(numbered, file));
+    diag?.reportLate?.(file, beforeStringify);
     // An article written in HTML builds to its built file: the author's file with each compartment written in, which a
     // browser shows with no JavaScript (ehtml-spelling.md, "A built file"; reply 7, answer 1). It links Enscribe's
     // stylesheet, which the build writes beside it. A book written in HTML is not built so yet (STATUS.md).
