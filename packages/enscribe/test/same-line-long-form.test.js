@@ -146,29 +146,30 @@ export function run() {
   }
 
   // ── Indented nested <list> still balances (#276 regression guard) ──────────
-  // The nestable <list> depth-counts inner <list>/<\/list> to find its balanced close. Making the
-  // CLOSER indent-tolerant without the symmetric OPENER skip would let an indented inner </list>
-  // close the OUTER list prematurely, leaving a stray list-item. Guard: no error and no stray
-  // list-item (the premature-close signature), matching the flush form's balance.
+  // An indented inner </list> must not close the OUTER list prematurely. Checked on the page: one list holding
+  // "a", whose item holds the nested list of "x", and then "b"; nothing flagged; the words after it are no list's.
+  // The lines are indented by spaces or tabs, the inner list stands first or after a blank line, and the whole body
+  // may be indented: each reads as the flush form does.
   {
     const proc = buildEnscribePipeline({ embedResources: false, dslMode: 'skip' });
-    const counts = (src) => {
-      const root = proc.parse(src);
-      let listItem = 0, err = 0;
-      const walk = (n) => {
-        if (n.type === 'enscribeTagError') err++;
-        if (n.type === 'enscribeTag' && n.tagname === 'list-item') listItem++;
-        (n.children || []).forEach(walk);
-      };
-      walk(root);
-      return { listItem, err };
+    const listOf = (src) => {
+      const html = String(proc.processSync(src));
+      const body = html.slice(html.indexOf('<article-body>'), html.indexOf('</article-body>')).replace(/>\s+</g, '><').replace(/>\s+/g, '>').replace(/\s+</g, '<');
+      return { body, flagged: /<tag-error>/.test(html) };
     };
-    const flush = counts('<list>\n<li> a\n<list>\n<li> x\n</list>\n<li> b\n</list>');
-    const indented = counts('<list>\n<li> a\n\t<list>\n\t<li> x\n\t</list>\n<li> b\n</list>');
-    assert.equal(indented.err, 0, 'indented nested <list>: no parse error');
-    assert.equal(indented.listItem, flush.listItem,
-      'indented nested <list>: no stray list-item — outer list not closed prematurely');
-    console.log('PASS: indented nested <list> balancing preserved (#276 regression guard)');
+    const want = '<ul><li>a<ul><li>x</li></ul></li><li>b</li></ul><p>After.</p>';
+    for (const src of [
+      '<list>\n<li> a\n<list>\n<li> x\n</list>\n<li> b\n</list>\n\nAfter.\n',
+      '<list>\n<li> a\n\t<list>\n\t<li> x\n\t</list>\n<li> b\n</list>\n\nAfter.\n',
+      '<list>\n<li> a\n    <list>\n    <li> x\n    </list>\n<li> b\n</list>\n\nAfter.\n',
+      '<list>\n<li> a\n\n    <list>\n    <li> x\n    </list>\n<li> b\n</list>\n\nAfter.\n',
+      '<list>\n\t<li> a\n\t<list>\n\t\t<li> x\n\t</list>\n\t<li> b\n</list>\n\nAfter.\n',
+    ]) {
+      const { body, flagged } = listOf(src);
+      assert.ok(!flagged, `nested <list>: nothing flagged in ${JSON.stringify(src)}`);
+      assert.ok(body.includes(want), `nested <list>: the list holds a, a nested list of x, and b, in ${JSON.stringify(src)}; got ${body}`);
+    }
+    console.log('PASS: indented nested <list> balancing preserved, checked on the page (#276 regression guard)');
   }
 
   console.log('All same-line long-form tests passed.');
