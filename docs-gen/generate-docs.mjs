@@ -603,14 +603,28 @@ function partTables(headers, rows) {
 
 // The known problems of each format's import and export (reply 29-86; notes/specs/documentation.md, "What translates"):
 // hand-written in docs-gen/known-problems.json, one plain line each, in a reader's words and with no issue number. Each
-// format's list closes its section; the list `all` stands in a section of its own after the formats.
+// format's list closes its section; the list `all` stands in a section of its own after the formats. Each list stands
+// as two short lists, by each line's group, in this order (reply 29-100). A line's `upstream`, the outside program at
+// fault (replies 29-103 and 29-104), is for the people who keep the file: the page does not print it.
 const KNOWN_PROBLEMS = JSON.parse(readFileSync(new URL('./known-problems.json', import.meta.url), 'utf8'));
-/** A list of known problems, with its opening words where the file gives some, or nothing. */
-function knownProblemsList(key) {
+const PROBLEM_GROUPS = [['basic', 'Basic things that do not work'], ['rare', 'Rare cases']];
+for (const [key, lines] of Object.entries(KNOWN_PROBLEMS)) {
+  if (!Array.isArray(lines)) continue;
+  for (const p of lines) {
+    if (!PROBLEM_GROUPS.some(([group]) => group === p.group)) throw new Error(`[docs-gen] known-problems.json: the line of #${p.issue} in "${key}" has the group ${JSON.stringify(p.group)}, not "basic" or "rare"`);
+    if (p.upstream !== undefined && !/^[a-z][a-z0-9-]*$/.test(p.upstream)) throw new Error(`[docs-gen] known-problems.json: the line of #${p.issue} in "${key}" names the program ${JSON.stringify(p.upstream)}, not a plain lower-case name`);
+  }
+}
+/** A list of known problems, with its opening words where the file gives some, as a short list for each group under a
+ *  heading of the tag given (`sub-sub-section` in a format's section), or nothing. */
+function knownProblemsList(key, heading) {
   const lines = KNOWN_PROBLEMS[key] ?? [];
   if (!lines.length) return '';
   const intro = KNOWN_PROBLEMS.intro?.[key];
-  return (intro ? `${intro}\n\n` : '') + lines.map((p) => `- ${p.line}`).join('\n') + '\n\n';
+  return (intro ? `${intro}\n\n` : '') + PROBLEM_GROUPS.map(([group, title]) => {
+    const these = lines.filter((p) => p.group === group);
+    return these.length ? `<${heading} | ${title}>\n\n` + these.map((p) => `- ${p.line}`).join('\n') + '\n\n' : '';
+  }).join('');
 }
 
 /** The issues that will make a row work, where the registry marks it (notYet), else nothing. */
@@ -633,6 +647,8 @@ function buildInterchangeEmd() {
   out += '<author | Generated from the disposition tables (docs-gen/generate-docs.mjs)>\n</meta>\n\n';
   out += '<config toc toc-location=right number-tables=false />\n\n';
   out += 'Import and export do not aim at complete fidelity. They aim at a practical level of function, and an honest list of what does not translate. This page is that list. It is generated from the disposition tables, one per format, and a test runs every row of them through its converter.\n\n';
+  // Why something did not come in or go out (replies 29-101 and 29-103; notes/specs/documentation.md, "What translates").
+  out += 'If something in your file did not come in, or did not go out: Enscribe reads LaTeX, Markdown, Quarto and Word through Pandoc, and writes LaTeX and Quarto through it, so it goes as far as Pandoc goes. What Pandoc does not read or write is not planned. The problems known today are listed at the end of each format\'s section, the basic ones first. JATS is different: Enscribe reads and writes it with its own code.\n\n';
   out += 'A row says what the two formats allow. Where Enscribe does not do that yet, the row names the issue that will make it work, in the column "Not working yet"; on an export, the mark **not working yet** beside "After a round trip" is about what comes back.\n\n';
   out += 'In each part, the rows stand in a table for each disposition, in this order, each under its label:\n\n';
   out += mdTable(['Label', 'What it means'], DISPOSITIONS.map((d) => [labelOf(d.key), d.means])) + '\n';
@@ -740,10 +756,10 @@ function buildInterchangeEmd() {
         [c.follows ? 'any other the page takes' : 'any other', cell(`${c.options[c.unmatched].description}, and the run says: ${c.message}`)],
       ]) + '\n';
     }
-    const problems = knownProblemsList(format);
+    const problems = knownProblemsList(format, 'sub-sub-section');
     if (problems) out += `<sub-section | Known problems>\n\n${problems}`;
   }
-  const everywhere = knownProblemsList('all');
+  const everywhere = knownProblemsList('all', 'sub-section');
   if (everywhere) out += `<section | Known problems in every format>\n\n${everywhere}`;
   return out;
 }
