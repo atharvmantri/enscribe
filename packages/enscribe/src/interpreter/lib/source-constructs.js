@@ -148,6 +148,13 @@ export function sourceConstructs(tree, { read, example, fenceLanguage } = {}) {
    * closer yet has one mark, and its code or mathematics runs to the node's end, the end of what holds it.
    */
   function markdownWords(node, kind) {
+    // A fence's code is its lines, where the parse records them: not the word after the opening fence, which names the
+    // code's language (#881). A fence with no code holds none.
+    if (node.type === 'code' && !node.value) return;
+    if (node.type === 'code' && Array.isArray(node.contentPlaces) && node.contentPlaces.length) {
+      span(kind, placeAt(node.contentPlaces, 0), endAt(node.contentPlaces, node.value.length));
+      return;
+    }
     const marks = (node.constructs ?? []).filter((p) => p.kind === 'md-mark').sort((a, b) => a.start.offset - b.start.offset);
     const kids = (node.children ?? []).filter((c) => c.position);
     if (kids.length) span(kind, kids[0].position.start, kids[kids.length - 1].position.end);
