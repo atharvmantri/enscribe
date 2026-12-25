@@ -386,8 +386,20 @@ can (emphasis, code, math, a tag, a link, a cross-reference, a footnote) and is
 carried on the same test: `{ text }` when it holds only text, `{ inline }` when
 it holds markup. Nothing is flattened and there is no warning. A footnote in a
 header cell is numbered before one in the body, the order of the document.
-Column alignment is not carried
-([#514](https://github.com/enscribejs/enscribe/issues/514)).
+
+**A column's alignment is each of its cells' (#514).** The alignment row gives
+each column an alignment: `:---` left, `:---:` center, `---:` right, and
+`---` none. The Markdown library reads it (`align` on the table node), and the
+gate gives each cell of an aligned column, the header cell too, the field
+`align` (`left`, `center` or `right`). That is the field a cell of a table
+written in HTML carries (§3.5.6, `align`). A column with no colon gives its
+cells none. A cell beyond the header row's columns has no column, so it has no
+alignment. A cell written in HTML gives its `align` in lowercase, since HTML
+reads the value in any case (`align="Right"` is `right`). Every writer of a
+table writes a cell's `align`: the page and the JATS export as the cell's
+`align` attribute, the Pandoc export as Pandoc's alignment (`interchange.md`,
+"A table"). The page shows it wherever the table stands, in a reference's
+hover preview too.
 
 **Fenced code: one node in three spellings (#480).** A code block is written
 as a Markdown fence (```` ```python ```` … ```` ``` ````, or the same with
@@ -566,7 +578,7 @@ is emitted; the pipe-supplied title is discarded.
 | Bucket | Which nodes | Wrapping element |
 |--------|-------------|-----------------|
 | front | `<meta>` | `<article-front>` |
-| back | `<bibliography>`, `<note-list>` | `<article-back>` |
+| back | `<note-list>`; a `<bibliography>` after the body (one written before the body's end stands in the body, `lib/back-matter.js` `listStandsInBody`, #521) | `<article-back>` |
 | root siblings | `<data>`, `<config>` | (no wrapping; stay at root) |
 | body | everything else | `<article-body>` |
 
@@ -1195,7 +1207,9 @@ passthrough; a data-format table is left to §3.5.5; a table already carrying
 is untouched.
 
 **Output:** `node._htmlTable = { rows: [{ section: 'head' | 'body', cells:
-[{ header, inline: Node[], colspan?, rowspan?, align? }] }] }`.
+[{ header, inline: Node[], colspan?, rowspan?, align? }] }] }`. `align` is the
+cell's attribute in lowercase (§3.1.5, "A column's alignment is each of its
+cells'").
 
 **What it does not show, it says** (#865, #869; ruled 2026-12-21 as the step before Enscribe's own
 reader of these tables, which is a design of its own and removes these messages). The grid reader
@@ -1293,9 +1307,11 @@ to claim a numbered slot. Sequential numbers are assigned when
 `registry.numberRegistry()` runs in `enscribeApplyNumbers` (step 8). The
 registry is shared across plugins via `file.data.enscribeRegistry`.
 
-**Tree walk:** Uses `discover()` from `core/walkers/discover.js` — a read-only pre-order
-DFS that recurses into `enscribeTag.content` arrays (skipping opaque-content
-nodes) and mdast `.children` arrays.
+**Tree walk:** Uses `discover()` from `core/walkers/discover.js` — a pre-order DFS
+that recurses into `enscribeTag.content` arrays (skipping opaque-content nodes), mdast
+`.children` arrays, and what a node carries beside its body: its `parts` and a table's
+cells (`descendCarried`). The walk itself changes nothing; a visitor may change the
+node it is given, in place.
 
 ---
 
@@ -1460,9 +1476,9 @@ element's label decides, as the warning says.
 A `<minipage>`'s contents are numbered by the box's own numbering settings, not
 the document's (`minipage.md`, "The seal policy").
 
-**One limit**, open work that the setting does not change: in a scoped book
-(chapter-prefixed numbers), an element inside a table cell is not registered at
-all (#475), so no setting reaches it.
+An element inside a table cell is registered under every scope, a scoped book's
+chapter-prefixed numbers included: both of numbering's walks reach a table's cells
+(`pipeline.md`, numbering; #475).
 
 **Side effects per numbered element node:**
 
@@ -1746,7 +1762,7 @@ in a paragraph, so it is the free one.
 
 **Source:** `packages/enscribe/src/interpreter/plugins/bibliography.js`
 
-**Purpose:** Render the bibliography HTML and inject it into the back-matter
+**Purpose:** Render the bibliography HTML where the list stands (in an article's body, #521) or inject it into the back-matter
 region — `<article-back>` for an article, `<book-back>` for a book.
 
 **When it runs:** After `enscribeCiteResolution` (`citations.order` and the record of citations are written) and after
@@ -1793,9 +1809,16 @@ when the libraries are: it needs no citation in the text.
 
 **Placement:**
 
-- If the author placed an explicit `<bibliography>` tag in the document
-  (which structuring puts in the back-matter region), it is found and replaced
-  in-place with a `__bibliography` internal node.
+- **Where the author wrote it** (#521; ruled by Ariel, 2026-12-24: "if they choose it,
+  that's where it goes"). A `<bibliography>` written before the end of the body stays in
+  the body: article structuring keeps it there, and section nesting gives it a section
+  of its own where it stands, at the level of the section it is written in: that
+  section ends, the list stands beside it, and its heading is a heading of that level
+  ("References" between two sections, as at the end). Text written after it, up to the
+  next heading, goes on in the section around it. One written after the body (the usual
+  place, after the last section, or among the back matter) is back matter, as before,
+  and JATS keeps its `<ref-list>` in `<back>`. Either is found where it stands and
+  replaced in place with a `__bibliography` internal node.
 - Otherwise: the back-matter region is found or created — `<article-back>` for
   an article, `<book-back>` for a book — and `__bibliography` is appended
   (`push`) to its content, after notes (which used `unshift`).
@@ -1817,7 +1840,8 @@ attribute. This gives the hover-preview JavaScript something to look up via
 `document.getElementById('ref-KEY')`.
 
 **`__bibliography` kwargs:** `{ headingHtml, bibBodyHtml }`. The heading is
-`<h2>{text}</h2>`, where `{text}` is the `bibliography-heading` config value when
+`<h2>{text}</h2>`, or, for an article's list in the body, a heading of the level it stands at, which the
+heading-level step stamps on the marker (`listHeadingLevel`, #521), where `{text}` is the `bibliography-heading` config value when
 set, else `References`. The author-supplied text is HTML-escaped (the heading is
 emitted as a raw hast node).
 
@@ -2739,7 +2763,7 @@ packages/enscribe/src/interpreter/
 packages/enscribe/src/core/                     (shared inward dependency; reached by the interpreter)
   registry.js                   createRegistry(); ensureRegistry()
   walkers/
-    discover.js                 discover() — shared read-only pre-order DFS walker
+    discover.js                 discover() — shared pre-order DFS walker (the walk changes nothing; a visitor may change its node)
     walk-replace.js             walkReplace() — shared in-place node replacement walker
     walk-normalize.js           walkNormalize() — pre-order DFS used by the gate
 

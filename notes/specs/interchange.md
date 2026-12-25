@@ -322,7 +322,12 @@ paper.emd
 - **A table** becomes Pandoc's table: its id, its caption, its header row and its
   rows, the cells as the render reads them (a cell the author opted into markup keeps
   it; a table written as HTML rows is read as the render reads its grid, spans and
-  markup included). A table the render cannot read is said in the render's words, and
+  markup included). A cell's alignment (`align`, which a Markdown table's alignment
+  row gives each cell of its column and a cell written in HTML gives itself;
+  `interpreter.md`, "A column's alignment is each of its cells'") is the cell's
+  alignment in Pandoc's table. A column whose cells all carry one alignment has it as
+  the column's too, which is the one a writer of a pipe table or of LaTeX reads (#514).
+  A table the render cannot read is said in the render's words, and
   its caption is written. A table written in HTML (no format word) is written as HTML, which only a
   writer of HTML keeps: LaTeX's table says so. A table or a figure the render numbers
   and that has no caption is written with none, and LaTeX numbers only a captioned
@@ -1627,8 +1632,8 @@ are kept.
   `div-refs` maps the block to Enscribe's marker, `<bibliography />`, where it stands; what
   the block holds (a note of the author's) stands before the marker, and its classes and
   attributes are not kept (`div-refs-attributes`). Enscribe's list brings its own heading
-  (`bibliography-heading`, "References" by default), and a marker in the body is placed
-  after the last section (#521). So where the author wrote the list's heading, the import
+  (`bibliography-heading`, "References" by default), and a marker in the body stands where
+  it is written, a section of its own (#521), except after the back matter has begun. So where the author wrote the list's heading, the import
   carries it to the list. Once the whole document is mapped, where `labels: target` runs,
   one step takes in **the heading of the section that holds only the list**: the block is
   one of the document's own blocks (not inside a fenced block, a quotation, a list or a
@@ -1659,11 +1664,12 @@ are kept.
     with a heading and has the field keeps that heading as a section, and the field
     heads the list.
   - **What the step does not cover is reported**, by rows of `div-refs` with cases, each
-    saying what the author will see (#521): `div-refs-moved`, a block after which comes
-    anything but the end, or `\appendix` and what follows it (and, after `\appendix`,
-    anything at all; a paragraph that builds nothing, as `[]{#x}` or a `\label` alone, is
-    not anything), or a block inside another block, whose list is placed elsewhere
-    than where the block stands; and `div-refs-own-heading`, a block that is not the
+    saying what the author will see: `div-refs-moved`, a block after `\appendix` with
+    anything after it (a paragraph that builds nothing, as `[]{#x}` or a `\label` alone, is
+    not anything), whose list is placed at the end of the document: the page places a list
+    where it is written, except after the back matter has begun (#521; the LaTeX rows
+    `latex-printbibliography-moved` and `latex-bibliography-moved` read the same rule); and
+    `div-refs-own-heading`, a block that is not the
     whole of a section of its own (a block of the author's between it and the heading
     before it, in it or after it, no heading before it, a heading whose title is more
     than words, or a block inside another block), whose heading stays a section, while

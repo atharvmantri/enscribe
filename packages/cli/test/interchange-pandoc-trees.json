@@ -5831,7 +5831,7 @@
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "da5214bcbababdc2fcae74bc70a1a127a3352df3544198b88773d1b37e6b9fc1",
+  "source-sha256": "0104788bd183fa719230afadf4ccda13d1003e3734d42a9d3c8a637d7a4c2f87",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -5855,6 +5855,44 @@
        "t": "Str",
        "c": "bravo."
       }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Span",
+       "c": [
+        [
+         "enscribe:appendix",
+         [],
+         [
+          [
+           "label",
+           "enscribe:appendix"
+          ]
+         ]
+        ],
+        []
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Data"
+       }
+      ]
      ]
     },
     {
@@ -6056,7 +6094,7 @@
   "pandoc": "3.10",
   "from": "latex-auto_identifiers",
   "macros-sha256": "c90230256b22b9a15a91f287a04c23f744d2676bdf6cfec3b912e5fd8143809b",
-  "source-sha256": "b3fb37fd6d5a1c72c148576b6ac90ed90bfdf8fbe52e990de1daa3c83c1164d8",
+  "source-sha256": "806bd103d080a0006b7bee38b64222f4c882c9e2b99934771308e4e51cdd9829",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -6095,6 +6133,44 @@
        "t": "Str",
        "c": "bravo."
       }
+     ]
+    },
+    {
+     "t": "Para",
+     "c": [
+      {
+       "t": "Span",
+       "c": [
+        [
+         "enscribe:appendix",
+         [],
+         [
+          [
+           "label",
+           "enscribe:appendix"
+          ]
+         ]
+        ],
+        []
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Header",
+     "c": [
+      1,
+      [
+       "",
+       [],
+       []
+      ],
+      [
+       {
+        "t": "Str",
+        "c": "Data"
+       }
+      ]
      ]
     },
     {
@@ -16596,7 +16672,8 @@
  "row div-refs-moved": {
   "pandoc": "3.10",
   "from": "markdown",
-  "source-sha256": "bd1fec7d95ae7d709a6f2ef1a9f14cdaff80a5db159d90c39866c09db431fb83",
+  "source-sha256": "4d481a8eb27620f13e7ee4345427b4f54caf61bba5e31da3317a9246531448fa",
+  "pieces-sha256": "3a9fd54e35b00d33c4b5a49ea6aab0e5a57c0203f9a13c7baeea00a946c772fb",
   "tree": {
    "pandoc-api-version": [
     1,
@@ -16626,11 +16703,35 @@
      "t": "Div",
      "c": [
       [
-       "refs",
-       [],
+       "",
+       [
+        "enscribe-latex"
+       ],
        []
       ],
-      []
+      [
+       {
+        "t": "Para",
+        "c": [
+         {
+          "t": "Span",
+          "c": [
+           [
+            "enscribe:appendix",
+            [],
+            [
+             [
+              "label",
+              "enscribe:appendix"
+             ]
+            ]
+           ],
+           []
+          ]
+         }
+        ]
+       }
+      ]
      ]
     },
     {
@@ -16638,16 +16739,27 @@
      "c": [
       1,
       [
-       "afterword",
+       "data",
        [],
        []
       ],
       [
        {
         "t": "Str",
-        "c": "Afterword"
+        "c": "Data"
        }
       ]
+     ]
+    },
+    {
+     "t": "Div",
+     "c": [
+      [
+       "refs",
+       [],
+       []
+      ],
+      []
      ]
     },
     {

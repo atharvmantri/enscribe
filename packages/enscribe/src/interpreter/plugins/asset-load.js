@@ -57,6 +57,7 @@
 
 import { ENSCRIBE_ASSETS } from '../../core/file-data-keys.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
+import { discover } from '../../core/walkers/discover.js';
 import { makeErrorNode, injectBodyErrors } from '../lib/error-injection.js';
 import { collectDataNodes } from './library-load.js';
 import { assetWarningWords } from '../handlers/asset.js';
@@ -563,21 +564,16 @@ export function enscribeAssetResolution() {
     const assets = file?.data?.[ENSCRIBE_ASSETS] ?? null;
     const adopted = new Set();   // #190 slice 3: ids already adopted by a placement (re-placement is legitimate)
 
-    const walk = (nodes) => {
-      for (const node of nodes ?? []) {
-        if (!node || typeof node !== 'object') continue;
-        if (isEnscribeTag(node, 'fig')) resolveFig(node, assets, adopted, file);
-        else if (isEnscribeTag(node, 'diagram')) resolveDiagramSrc(node, assets, file);
-        else if (isEnscribeTag(node, 'code')) resolveCodeSrc(node, assets, file);
-        else if (isEnscribeTag(node, 'code-block')) resolveCodeBlockSrc(node, assets, file);
-        // Authoring lint (Option A): warn on a multi-line bare <code> (inline code is reflowed, so its
-        // indentation is lost). Runs AFTER resolveCodeSrc so a <code src="@id"> that just pulled a
-        // multi-line dataset is nudged too. Non-destructive — a located build warning, no in-tree rewrite.
-        lintInlineCodeWhitespace(node, file);
-        if (isEnscribeTag(node) && Array.isArray(node.content)) walk(node.content);
-        if (Array.isArray(node.children)) walk(node.children);
-      }
-    };
-    walk(tree.children ?? []);
+    // The shared walker (#476): it reaches a table's cells, which a walk of the step's own did not, so a reference
+    // in a cell is resolved, or shown as an error, as one in a paragraph is. Each resolver changes its node in place.
+    discover(tree, new Map([
+      ['fig', (node) => resolveFig(node, assets, adopted, file)],
+      ['diagram', (node) => resolveDiagramSrc(node, assets, file)],
+      // Authoring lint (Option A): warn on a multi-line bare <code> (inline code is reflowed, so its
+      // indentation is lost). Runs AFTER resolveCodeSrc so a <code src="@id"> that just pulled a
+      // multi-line dataset is nudged too. Non-destructive — a located build warning, no in-tree rewrite.
+      ['code', (node) => { resolveCodeSrc(node, assets, file); lintInlineCodeWhitespace(node, file); }],
+      ['code-block', (node) => resolveCodeBlockSrc(node, assets, file)],
+    ]));
   };
 }

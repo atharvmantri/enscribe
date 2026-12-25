@@ -142,7 +142,8 @@ Thanks to colleagues.
 ```
 
 Writing an empty `<bibliography>` where you want the list places the rendered
-output there instead of at the document end.
+output there instead of at the document end. In an article, a list written after
+an appendix stays at the end, in the back matter (#521).
 
 **Every work, cited or not.**
 

@@ -42,6 +42,7 @@ import { run as runFileNotFound } from './file-not-found.test.js';
 import { run as runEmptyBook } from './empty-book.test.js';
 import { run as runAssetLoad } from './plugins/asset-load.test.js';
 import { run as runAssetWarnings } from './plugins/asset-warnings.test.js';
+import { run as runAssetCells } from './asset-cells.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
 import { run as runHtmlReaderReadings } from './html-reader-readings.test.js';
 import { run as runDataTableRead } from './data-table-read.test.js';
@@ -101,6 +102,7 @@ import { run as runSidenoteParserSafety } from './sidenote-parser-safety.test.js
 import { run as runLibrarySrc } from './library-src.test.js';
 import { run as runLibraryBadEntry } from './library-bad-entry.test.js';
 import { run as runBibliographyCitedWorks } from './bibliography-cited-works.test.js';
+import { run as runBibliographyInPlace } from './bibliography-in-place.test.js';
 import { run as runChapterNav } from './lib/chapter-nav.test.js';
 import { run as runConfigOptions } from './config-options.test.js';
 import { run as runMapAttributes } from './map-attributes.test.js';
@@ -148,10 +150,12 @@ import { run as runRawTextNames } from './raw-text-names.test.js';
 import { run as runConfigNumbering } from './config-numbering.test.js';
 import { run as runNumberingRule } from './numbering-rule.test.js';
 import { run as runFigureChapterNumber } from './figure-chapter-number.test.js';
+import { run as runScopedCellNumbering } from './scoped-cell-numbering.test.js';
 import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
 import { run as runTableCellPipe } from './table-cell-pipe.test.js';
 import { run as runTableHeaderCells } from './table-header-cells.test.js';
+import { run as runTableAlignment } from './table-alignment.test.js';
 import { run as runFormatNeutrality } from './format-neutrality.test.js';
 import { run as runShellAssets } from './shell-assets.test.js';
 import { run as runContentPlaces } from './content-places.test.js';
@@ -232,6 +236,7 @@ const suites = [
   ['empty-book',                   runEmptyBook],        // #931: a book with no chapters yet, on every surface
   ['plugins/asset-load',           runAssetLoad],
   ['plugins/asset-warnings',       runAssetWarnings],
+  ['asset-cells',                  runAssetCells],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
   ['data-table-caption',           runDataTableCaption], // #676: a table's caption written first in its body
   ['citation-style-names',         runCitationStyleNames], // #492: a citation style is one citation-js has; the default is apa
@@ -292,6 +297,7 @@ const suites = [
   ['library-src',                  runLibrarySrc],
   ['library-bad-entry',            runLibraryBadEntry],
   ['bibliography-cited-works',     runBibliographyCitedWorks],
+  ['bibliography-in-place',        runBibliographyInPlace],
   ['strict-mode',                  runStrictMode],
   ['caret-footnote-sigil',         runCaretFootnoteSigil],
   ['note-free-space',              runNoteFreeSpace],
@@ -333,10 +339,12 @@ const suites = [
   ['config-numbering',             runConfigNumbering],
   ['numbering-rule',               runNumberingRule],
   ['figure-chapter-number',        runFigureChapterNumber],
+  ['scoped-cell-numbering',        runScopedCellNumbering],
   ['bare-booleans',                runBareBooleans],
   ['void-elements',                runVoidElements],
   ['table-cell-pipe',              runTableCellPipe],
   ['table-header-cells',           runTableHeaderCells],
+  ['table-alignment',              runTableAlignment],
   ['format-neutrality',            runFormatNeutrality],
   ['shell-assets',                 runShellAssets],
   ['content-places',               runContentPlaces],

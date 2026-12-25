@@ -60,6 +60,7 @@ import { run_tests as runDiagnosticsTests } from './diagnostics.test.js';
 import { run_tests as runDarkVariantTests } from './dark-variant.test.js';
 import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js';
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
+import { run_tests as runTableAlignmentTests } from './table-alignment.test.js';
 import { run_tests as runLongCodeBreaksTests } from './long-code-breaks.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
 import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
@@ -164,6 +165,7 @@ try {
   await runHeadingBelowBarTests(); // #782: a heading opened by its address stands below a website's top bar, in a wide window
   await runChangeStaysTests(); // #469: a reader's change stays in the browser tab, and the page says so (Tier 2)
   await runWideTablesTests(); // #703: a wide table keeps to the reading column; still a table; keyboard reaches it (Tier 2)
+  await runTableAlignmentTests(); // #514: a column's alignment reaches the JATS export, the Pandoc export and the page (Tier 2)
   await runLongCodeBreaksTests(); // #705: long code in a sentence breaks at the column's edge on a phone (Tier 2)
   runWebsiteAssetLinksTests(); // #296: a website article links each head asset (KaTeX + fonts) exactly once
   await runLibrarySrcTests(); // #133: async (mocked URL fetch via the render command)

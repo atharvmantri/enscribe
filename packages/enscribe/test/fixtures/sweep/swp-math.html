@@ -1015,6 +1015,14 @@ td {
   vertical-align: top;
 }
 
+/* A cell's alignment, its `align` attribute: a Markdown table's column's (the colons of its alignment row) or
+ * a cell's written in HTML (#514). A browser reads the attribute as a style below every rule of the page, so the
+ * rule above would beat it: these rules, more specific, show it. */
+:is(th, td)[align="left" i] { text-align: left; }
+:is(th, td)[align="center" i] { text-align: center; }
+:is(th, td)[align="right" i] { text-align: right; }
+:is(th, td)[align="justify" i] { text-align: justify; }
+
 th {
   background: var(--enscribe-bg-subtle);
   font-weight: 700;
@@ -1112,7 +1120,8 @@ bibliography {
   margin-top: var(--enscribe-space-6);
 }
 
-bibliography h2 {
+/* The list's heading, at the level it stands at (#521): an h3 among subsections looks as the h2 at the end does. */
+bibliography > :is(h2, h3, h4, h5, h6) {
   font-family: var(--enscribe-font-heading);
   font-size: var(--enscribe-h3-size);
   font-weight: var(--enscribe-weight-heading);
@@ -1674,11 +1683,11 @@ note-list > ol > li {
   margin: 0;
 }
 
+/* The cells are aligned as on the page: default.css puts every cell on the left, and a cell with `align` where it says (#514). */
 .tippy-box table th,
 .tippy-box table td {
   border: 1px solid var(--enscribe-border);   /* #438: dark-aware (was hardcoded #ccc) */
   padding: 0.3em 0.6em;
-  text-align: left;
 }
 
 .tippy-box table caption {

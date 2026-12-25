@@ -663,13 +663,26 @@ is given to no heading) and `enscribeContentModel`. Render pipeline only.
 
 **Source:** `packages/enscribe/src/interpreter/plugins/asset-load.js`.
 
-**What it does:** Rewrites a body `<fig src="@id" />` reference to the asset the
-4.4 index stored — a `data:` URI (embedded) or the (assembly-rebased) path
-(external) — inheriting the figure's caption, numbering, and cross-reference
-behavior (#190).
+**What it does:** Resolves each reference to a stored asset, `src="@id"`, against
+the asset the 4.4 index stored, and gives it to the tag that names it (#190, #313):
+- a `<fig>` gets the picture, a `data:` URI (embedded) or the (assembly-rebased)
+  path (external), and keeps the figure's caption, numbering and cross-reference
+  behavior;
+- a `<diagram>` gets the dataset's text as its source;
+- a `<code>` gets the dataset's text as its code, and a `<code-block>` gets it as a
+  block of code that keeps its lines.
+
+A reference it cannot resolve becomes an error box (`__asset-error`) and a message.
+A `<table src="@id">` is not read here: the table's own step reads it (4.4.5).
+
+It walks the tree with the shared walker (`discover`, `core/walkers/discover.js`), so a
+reference written in a table's cell, or in a caption a table carries (a `<code src="@id">`
+in a pipe table's cell, say), is resolved, or shown as an error, as one in a paragraph
+is (#476). It writes no descent of its own.
 
 **Dependencies:** runs after the asset index (in `enscribeDataIndexes`, 4.4) and
-the table-cell walk; must precede numbering, so a resolved asset numbers as a
+after `enscribeTableCellParse` (4.4.5), because a data table's cells exist only once
+that step has read them; must precede numbering, so a resolved asset numbers as a
 figure.
 
 #### 4.5 note registration (rides 4.6's walk — the merged step)
@@ -686,8 +699,10 @@ pipeline: the note visitors (built by `buildNoteRegistration`, notes.js) ride
 `enscribeNumbering`'s ONE discover walk — disjoint visitor keys, both
 register-only, per-type registry sequences. DISCOVER-BRANCH ONLY: a scoped
 document (`counter-reset-scope` chapter/section) keeps notes' own discover walk
-beside `walkWithScope`, which lacks cell descent and stamps `_scope` on visited
-nodes — two properties note registration must not acquire. `enscribeNotes`
+beside `walkWithScope`, which stamps `_scope` on the nodes it visits, and note
+registration must not acquire that stamp. Both of numbering's walks reach a table's cells by
+the shared descent (`descendCarried`, `core/walkers/cell-descent.js`): a float in a
+cell is numbered under a scoped counter as under none (#475). `enscribeNotes`
 remains a standalone public plugin composing the same visitor builder.
 
 **Output:** `file.data.enscribeNotesPending` (array of `{ node, entry }` pairs);

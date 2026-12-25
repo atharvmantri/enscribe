@@ -1727,6 +1727,10 @@
       "tagname": "table"
     },
     {
+      "bare": "table-alignment",
+      "tagname": "table"
+    },
+    {
       "bare": "strikethrough",
       "tagname": "s"
     },

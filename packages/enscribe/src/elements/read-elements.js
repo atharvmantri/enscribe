@@ -27,7 +27,7 @@ import { parseCiteInterior } from '../interpreter/lib/cite-items.js';
 import { ejectsFromParagraph } from '../interpreter/lib/split-block-paragraphs.js';
 import { keepsWhole } from './keeps-whole.js';
 import { APPARATUS_TAGS } from '../interpreter/lib/apparatus-allowlists.js';
-import { BACK_MATTER_TAGS } from '../interpreter/lib/back-matter.js';
+import { BACK_MATTER_TAGS, listStandsInBody } from '../interpreter/lib/back-matter.js';
 import { shorthandExpandsIn } from '../interpreter/plugins/normalize-to-canonical.js';
 
 // Rule 3 (ehtml-spelling.md, "Names"): a tag Enscribe acts on is written with this prefix.
@@ -212,8 +212,11 @@ function readBlocks(kids, reader) {
     if (words.length) out.push({ type: 'paragraph', children: words });
     run = [];
   };
-  for (const kid of kids ?? []) {
+  for (const [i, kid] of (kids ?? []).entries()) {
     if (isLeftOut(kid)) continue;
+    // A list of references that stands in the body (#521; lib/back-matter.js listStandsInBody, the one statement)
+    // ends the section before it, so what follows the list does not join that section.
+    if (after && NAMES.get(kid.tagName)?.key === 'bibliography' && listStandsInBody(kids.map(asTreeNode), i, (n) => n.tagname === 'appendix')) after = null;
     if (after && !isBlankText(kid) && !isOutline(kid) && !standsApart(kid)) {
       say(reader, `What follows </${after.tagName}> joins that section in Enscribe's tree, which ends a section only where the next one starts: write it inside the section, or begin a section for it.`, null, kid, 'after-section');
       after = null;
@@ -226,6 +229,10 @@ function readBlocks(kids, reader) {
   close();
   return out;
 }
+
+/** A read child as the one statement of where a list stands reads a node: an element by its vocabulary name. */
+const asTreeNode = (kid) => (kid.type === 'element' ? { type: 'enscribeTag', tagname: NAMES.get(kid.tagName)?.key ?? kid.tagName }
+  : kid.type === 'comment' ? { type: 'html', value: '<!---->' } : kid);
 
 /** Whether a tag stands apart from the sections: the apparatus and the back matter, which structuring sets aside. */
 const standsApart = (el) => el.type === 'element' && (APPARATUS_TAGS.has(NAMES.get(el.tagName)?.key) || BACK_MATTER_TAGS.has(NAMES.get(el.tagName)?.key));
