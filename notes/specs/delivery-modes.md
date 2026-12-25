@@ -338,6 +338,13 @@ nav for page fetches, and composes exactly as the static build does (`website.md
 `render-parity.md`); a live *document* is the single-master case. **Same mode, same shell; "website"
 is the multi-page profile of Live, not a separate mode.**
 
+**A live page opens at the place its address names**, as a built page does. The browser looks for that
+place when the page loads, before the live page has put the document in. So once a live article stands,
+it goes there itself, or to its top where the address names nothing on it, by the one function the live
+routers use when they show a page or a chapter (`goToAddress`; `website.md`, "The routing invariant",
+point 4; #734). A page being edited keeps the place until it comes into sight, as the control does for
+every page.
+
 **The server requirement is intrinsic.** Live fetches its content (and, unless inlined, its assets)
 over HTTP relative to the shell's location. It therefore needs to be *served*, not opened from
 `file://`. Removing the server requirement is not an option on Live — it is the boundary that
