@@ -386,8 +386,20 @@ can (emphasis, code, math, a tag, a link, a cross-reference, a footnote) and is
 carried on the same test: `{ text }` when it holds only text, `{ inline }` when
 it holds markup. Nothing is flattened and there is no warning. A footnote in a
 header cell is numbered before one in the body, the order of the document.
-Column alignment is not carried
-([#514](https://github.com/enscribejs/enscribe/issues/514)).
+
+**A column's alignment is each of its cells' (#514).** The alignment row gives
+each column an alignment: `:---` left, `:---:` center, `---:` right, and
+`---` none. The Markdown library reads it (`align` on the table node), and the
+gate gives each cell of an aligned column, the header cell too, the field
+`align` (`left`, `center` or `right`). That is the field a cell of a table
+written in HTML carries (§3.5.6, `align`). A column with no colon gives its
+cells none. A cell beyond the header row's columns has no column, so it has no
+alignment. A cell written in HTML gives its `align` in lowercase, since HTML
+reads the value in any case (`align="Right"` is `right`). Every writer of a
+table writes a cell's `align`: the page and the JATS export as the cell's
+`align` attribute, the Pandoc export as Pandoc's alignment (`interchange.md`,
+"A table"). The page shows it wherever the table stands, in a reference's
+hover preview too.
 
 **Fenced code: one node in three spellings (#480).** A code block is written
 as a Markdown fence (```` ```python ```` … ```` ``` ````, or the same with
@@ -1195,7 +1207,9 @@ passthrough; a data-format table is left to §3.5.5; a table already carrying
 is untouched.
 
 **Output:** `node._htmlTable = { rows: [{ section: 'head' | 'body', cells:
-[{ header, inline: Node[], colspan?, rowspan?, align? }] }] }`.
+[{ header, inline: Node[], colspan?, rowspan?, align? }] }] }`. `align` is the
+cell's attribute in lowercase (§3.1.5, "A column's alignment is each of its
+cells'").
 
 **What it does not show, it says** (#865, #869; ruled 2026-12-21 as the step before Enscribe's own
 reader of these tables, which is a design of its own and removes these messages). The grid reader

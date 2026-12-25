@@ -1434,12 +1434,12 @@ const BUILDERS = {
     const cellOf = (c) => (Array.isArray(c?.inline) ? markup(c) : textInlines(c?.text == null ? '' : String(c.text)));
     let rows;
     if (cells.grid) {
-      rows = cells.grid.rows.map((r) => ({ head: r.section === 'head', cells: r.cells.map((c) => ({ inlines: cellOf(c), rowspan: c.rowspan ?? 1, colspan: c.colspan ?? 1 })) }));
+      rows = cells.grid.rows.map((r) => ({ head: r.section === 'head', cells: r.cells.map((c) => ({ inlines: cellOf(c), rowspan: c.rowspan ?? 1, colspan: c.colspan ?? 1, align: c.align })) }));
     } else {
       // The cells the one read carries (table.md, "Reading a data table"); a table it did not take (a word the
       // table host does not take) has none.
       const read = cells.carried ?? { headers: null, rows: [] };
-      const one = (c) => ({ inlines: cellOf(c), rowspan: 1, colspan: 1 });
+      const one = (c) => ({ inlines: cellOf(c), rowspan: 1, colspan: 1, align: c.align });
       rows = [...(read.headers ? [{ head: true, cells: read.headers.map(one) }] : []), ...read.rows.map((r) => ({ head: false, cells: r.map(one) }))];
     }
     return [...before, pandocTable(attr(a), captionBlocks, rows)];
@@ -1539,28 +1539,39 @@ function tableCells(n, rendered, at) {
   return { carried: copy._parsedCells ?? null, grid: copy._htmlTable ?? null };
 }
 
+/** A cell's alignment (`align`, #514) as Pandoc's: HTML's `justify` and `char` have none in Pandoc, so they are its default. */
+const PANDOC_ALIGN = { left: 'AlignLeft', center: 'AlignCenter', right: 'AlignRight' };
+const pandocAlign = (align) => ({ t: PANDOC_ALIGN[align] ?? 'AlignDefault' });
+
 /**
- * Pandoc's table: its head rows and body rows, each cell with its spans; its width, the columns its
- * widest row covers, a cell spanning rows covering the rows below.
+ * Pandoc's table: its head rows and body rows, each cell with its spans and its alignment; its width, the columns its
+ * widest row covers, a cell spanning rows covering the rows below. A column whose cells all carry one alignment has it
+ * as the column's too (interchange.md, "A table"): a writer of a pipe table or of LaTeX reads the column's alone.
  */
 function pandocTable(attribute, captionBlocks, rows) {
   const noAttr = ['', [], []];
   const covered = [];
+  const columns = [];   // each column's cells: those that start in it and cover it alone
   let width = 1;
   rows.forEach((row, r) => {
     let col = 0;
     for (const c of row.cells) {
       while (covered[r]?.[col]) col++;
       for (let i = 0; i < c.rowspan; i++) for (let j = 0; j < c.colspan; j++) ((covered[r + i] ??= [])[col + j] = true);
+      if (c.colspan === 1) (columns[col] ??= []).push(c);
       col += c.colspan;
     }
     width = Math.max(width, covered[r]?.length ?? 0);
   });
-  const cellOf = (c) => [noAttr, { t: 'AlignDefault' }, c.rowspan, c.colspan, c.inlines.length ? [{ t: 'Plain', c: c.inlines }] : []];
+  const columnAlign = (cells = []) => {
+    const aligns = new Set(cells.map((c) => pandocAlign(c.align).t));
+    return aligns.size === 1 ? { t: [...aligns][0] } : pandocAlign(null);
+  };
+  const cellOf = (c) => [noAttr, pandocAlign(c.align), c.rowspan, c.colspan, c.inlines.length ? [{ t: 'Plain', c: c.inlines }] : []];
   const rowOf = (row) => [noAttr, row.cells.map(cellOf)];
   return { t: 'Table', c: [
     attribute, [null, captionBlocks],
-    Array.from({ length: width }, () => [{ t: 'AlignDefault' }, { t: 'ColWidthDefault' }]),
+    Array.from({ length: width }, (_, col) => [columnAlign(columns[col]), { t: 'ColWidthDefault' }]),
     [noAttr, rows.filter((r) => r.head).map(rowOf)],
     [[noAttr, 0, [], rows.filter((r) => !r.head).map(rowOf)]],
     [noAttr, []],

@@ -153,6 +153,7 @@ import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
 import { run as runTableCellPipe } from './table-cell-pipe.test.js';
 import { run as runTableHeaderCells } from './table-header-cells.test.js';
+import { run as runTableAlignment } from './table-alignment.test.js';
 import { run as runFormatNeutrality } from './format-neutrality.test.js';
 import { run as runShellAssets } from './shell-assets.test.js';
 import { run as runContentPlaces } from './content-places.test.js';
@@ -339,6 +340,7 @@ const suites = [
   ['void-elements',                runVoidElements],
   ['table-cell-pipe',              runTableCellPipe],
   ['table-header-cells',           runTableHeaderCells],
+  ['table-alignment',              runTableAlignment],
   ['format-neutrality',            runFormatNeutrality],
   ['shell-assets',                 runShellAssets],
   ['content-places',               runContentPlaces],
