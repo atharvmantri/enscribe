@@ -393,6 +393,21 @@ function chapterLink(dir, part, chapterHref = (p) => `#${p.id}`) {
   }, dir === 'prev' ? [arrowSpan, ...label] : [...label, arrowSpan]);
 }
 
+/**
+ * A book's pages in reading order (#960; book-navigation.md, `page-navigation`): its cover first, where the book has
+ * one, then its parts. Every surface builds the order with this, and reads the pages beside a page with
+ * prevNextParts, so the cover leads to the first part and the first part back to the cover whether or not the chapter
+ * list is shown. The cover's entry is named by the book's title (entryLabel); each surface's address function gives
+ * `cover` entries the cover's own address.
+ *
+ * @param {object[]} parts - the book's parts, in order
+ * @param {{ cover: boolean, title: string }} book - whether the book has a cover, and its title
+ * @returns {object[]}
+ */
+export function readingOrder(parts, { cover, title }) {
+  return cover ? [{ cover: true, clean: title }, ...parts] : parts;
+}
+
 /** The prev/next chapter parts for index `i` (prev = i-1, next = i+1; null at the ends).
  *  THE single source of prev/next targets — both the bottom nav bar (`chapterNavBar`) and the
  *  persistent edge arrows (`chapterNavArrows`, #293) read it, so the two can never point to
@@ -428,7 +443,7 @@ function chapterArrow(dir, part, chapterHref) {
   const glyph = dir === 'prev' ? '‹' : '›';
   const { number, title } = entryLabel(part);
   const dest = [number, title].filter(Boolean).join(' ');
-  const label = `${dir === 'prev' ? 'Previous' : 'Next'} chapter: ${dest}`;
+  const label = `${dir === 'prev' ? 'Previous' : 'Next'} ${part.cover ? 'page' : 'chapter'}: ${dest}`;
   const glyphSpan = el('span', { className: ['enscribe-chapter-arrow-glyph'], ariaHidden: 'true' }, [text(glyph)]);
   const labelSpan = el('span', { className: ['enscribe-chapter-arrow-label'] }, [text(dest)]);
   return el('a', {

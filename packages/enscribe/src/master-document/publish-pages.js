@@ -32,6 +32,7 @@ import {
   buildContentsListing,
   chapterNavBar,
   chapterNavArrows,
+  readingOrder,
   entryLabel,
 } from '../interpreter/lib/toc.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
@@ -249,12 +250,7 @@ function renderPageBody(part, parts, idx, registry, idToUrl, opts) {
     const onThisPageNav = bookNav.onThisPage ? buildOnThisPage([part]) : null; // #248
     onThisPage = onThisPageNav ? toHtml(onThisPageNav) : '';
   }
-  const navBar = chapterNavBar(parts, idx, chapterHref);
-  const prevNext = (bookNav.pageNavigation && navBar) ? toHtml(navBar) : '';
-  // #293 — the persistent edge arrows read the SAME prevNext targets (chapterNavArrows → prevNextParts)
-  // and share the page-navigation gate, so they cannot point to a different chapter than the bottom bar.
-  const arrowsNav = chapterNavArrows(parts, idx, chapterHref);
-  const arrows = (bookNav.pageNavigation && arrowsNav) ? toHtml(arrowsNav) : '';
+  const { prevNext, arrows } = pageLinks(parts, part, opts);
 
   const body = bookBodyHtml(rail, content, prevNext, onThisPage, bookNav, arrows);
   // The page <title> names the chapter by the one label rule (toc.js entryLabel, #506): "1 · Title",
@@ -262,6 +258,18 @@ function renderPageBody(part, parts, idx, registry, idToUrl, opts) {
   const { number, title: name } = entryLabel(part);
   const title = `${[number, name].filter(Boolean).join(' · ')} — ${bookTitle}`;
   return { body, title };
+}
+
+/** The "previous" and "next" links and arrows of one page of the book, the cover (`page` null) or a part, by the book's
+ *  reading order (#960, readingOrder): the cover leads to the first part and the first part back to the cover. #293 —
+ *  the persistent edge arrows read the SAME targets (prevNextParts) and share the page-navigation gate. */
+function pageLinks(parts, page, { bookNav, bookTitle, homeHref }) {
+  const order = readingOrder(parts, { cover: bookNav.cover, title: bookTitle });
+  const at = page ? order.indexOf(page) : 0;
+  const href = (p) => (p.cover ? homeHref : p.slug);
+  const navBar = bookNav.pageNavigation ? chapterNavBar(order, at, href) : null;
+  const arrowsNav = bookNav.pageNavigation ? chapterNavArrows(order, at, href) : null;
+  return { prevNext: navBar ? toHtml(navBar) : '', arrows: arrowsNav ? toHtml(arrowsNav) : '' };
 }
 
 /** Render one chapter page: its body fragment wrapped in the standalone page shell
@@ -331,7 +339,9 @@ function renderIndexBody(parts, opts) {
         depth: contentsCfg.depth,
       }))
     : '';
-  const body = bookBodyHtml(rail, coverBodyHtml(bookTitle, contentsHtml, frontHtml, { chapters: parts.length > 0 }), '', '', bookNav);
+  const { prevNext, arrows } = pageLinks(parts, null, opts);
+  const cover = coverBodyHtml(bookTitle, contentsHtml, frontHtml, { chapters: parts.length > 0, listed: Boolean(rail || contentsHtml) });
+  const body = bookBodyHtml(rail, cover, prevNext, '', bookNav, arrows);
   return { body, title: bookTitle };
 }
 
