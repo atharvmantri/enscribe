@@ -311,7 +311,13 @@ export async function run_tests() {
           });
           await settle();
           const look = (parts) => pg.eval((parts) => {
-            const rgba = (s) => { const n = (s.match(/[\d.]+/g) ?? [0, 0, 0, 0]).map(Number); return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1]; };
+            // A colour as the browser gives it: `rgb(…)`, `rgba(…)`, or `color(srgb r g b / a)` with r, g, b from 0 to 1
+            // (a color-mix() is given so).
+            const rgba = (s) => {
+              const n = (s.match(/[\d.]+/g) ?? [0, 0, 0, 0]).map(Number);
+              const scale = s.startsWith('color(srgb') ? 255 : 1;
+              return [n[0] * scale, n[1] * scale, n[2] * scale, n.length > 3 ? n[3] : 1];
+            };
             const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
             const lum = (c) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
               .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);

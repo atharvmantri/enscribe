@@ -739,7 +739,7 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   for a light page, and none of them is used. Each part takes the page's colours (`--enscribe-*`) in
   `enscribe-shell.css`, as the editor's border and font do, so on a dark page each is dark with it, and nothing tells
   the editor which the page is.
-  - The strip and the search panel stand on the page's light grey (`--enscribe-bg-subtle`), and the list of
+  - The strip and the search panel stand on the page's second background (`--enscribe-bg-subtle`), and the list of
     completions on the page's background, each with the page's border. Their words are in the page's text colours: the
     line numbers in the second text colour (`--enscribe-text-secondary`), the current line's number in the text colour.
     The chosen completion is in the link colour.
