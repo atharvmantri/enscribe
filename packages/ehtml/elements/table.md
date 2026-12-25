@@ -436,7 +436,8 @@ code, inline math — not a block container (no headings, lists, or nested table
 the same as GFM). A cell is read as the words of one line, as a Markdown table's
 cell is: one that begins like a heading (`# of plots`), a list item (`- none`,
 `1. first`) or a quotation (`>65 years`) shows as typed (#990). This holds for a
-data table's cells and for a cell of a table written in HTML; the reader of a
+data table's cells, its header row included when it is read (#516), and for a cell
+of a table written in HTML; the reader of a
 tag's own words in a cell (a note's) stays whole, so a note keeps its paragraphs.
 Opted-in cells route through the *same* inline pipeline the rest
 of the document uses; a cross-reference, citation, or footnote in a cell resolves
