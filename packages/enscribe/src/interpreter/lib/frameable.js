@@ -16,15 +16,12 @@
 //       → <caption> as INSIDE child of the rendered <table> wrapper
 //         (HTML-native: <table> contains <caption> as a child).
 //
-//   - kind ∈ { fig, svg, frame }
+//   - kind ∈ { fig, svg, frame, mermaid, abc }
 //       → <figcaption> as INSIDE child of the rendered <figure> wrapper
-//         (HTML5 figure/figcaption convention).
-//
-//   - kind ∈ { mermaid, abc }
-//       → <figcaption> as SIBLING of the content wrapper (preserves
-//         slice 2c's external-DSL markup convention — Mermaid's <pre>
-//         and abcjs's <div> need their content slot left clean for
-//         external rendering libraries to overwrite).
+//         (HTML5 figure/figcaption convention). A diagram's <pre> is the
+//         figure's body, as a drawing's <svg> is: its content slot stays
+//         clean for the library that draws into it, and it keeps the id
+//         (#894).
 //
 // The helper:
 //   - Takes the per-handler "body" (already-rendered hast children) and
@@ -32,10 +29,7 @@
 //     pre-converted caption hast and title hast).
 //   - Builds the wrapper element with border class, id, and per-kind
 //     caption placement.
-//   - Returns a single hast element: the wrapper, which holds the caption;
-//     or, for a DSL (mermaid/abc), its own element, inside a <figure> with
-//     its title and caption when it has either (#894). A DSL with only its
-//     "See source" disclosure is a hast root-list of the two.
+//   - Returns a single hast element: the wrapper, which holds the caption.
 //
 // CAPTION INPUT SHAPE
 //
@@ -98,9 +92,8 @@ export const labelElementOf = (prefix) => `${prefix.toLowerCase()}-label`;
 // Map from kind (the frameable element's canonical tagname) to:
 //   prefix    — display word for the label ("Figure", "Table")
 //   captionEl — the inside-wrapper caption element tagname
-//               ("caption" for tables; "figcaption" for figure/svg/frame;
-//                unused for sibling-figcaption kinds — mermaid/abc set it
-//                to "figcaption" but the wrapper output is a root list)
+//               ("caption" for tables; "figcaption" for the figure family:
+//                figure, svg, frame and the diagrams)
 //   wrapperEl — the inside-wrapper element tagname (the handler typically
 //               builds the wrapper itself; this is informational and
 //               unused by the helper)
@@ -113,9 +106,9 @@ const KIND_META = new Map([
   ['fig',     { prefix: 'Figure', captionEl: 'figcaption', layout: 'inside-figure' }],
   ['svg',     { prefix: 'Figure', captionEl: 'figcaption', layout: 'inside-figure' }],
   ['frame',   { prefix: 'Figure', captionEl: 'figcaption', layout: 'inside-figure' }],
-  // external DSL — its own element, and its <figcaption> beside it, inside a <figure> (#894)
-  ['mermaid', { prefix: 'Figure', captionEl: 'figcaption', layout: 'sibling' }],
-  ['abc',     { prefix: 'Figure', captionEl: 'figcaption', layout: 'sibling' }],
+  // external DSL — the <pre> its library draws into, inside a <figure> with its caption, as a drawing (#894)
+  ['mermaid', { prefix: 'Figure', captionEl: 'figcaption', layout: 'inside-figure' }],
+  ['abc',     { prefix: 'Figure', captionEl: 'figcaption', layout: 'inside-figure' }],
   // boxed prose (#31) — <p class="title"> / <p class="caption"> inside the
   // element's own wrapper (<aside>). NOT <figcaption> (invalid outside <figure>);
   // the .title / .caption classes are the same styling hooks the figure family
@@ -412,16 +405,14 @@ export function buildSourceDisclosure(source) {
  *                                     'csv', 'tsv', 'mermaid', 'abc', 'svg',
  *                                     'frame'.
  * @param {object[]} opts.bodyHast   - the per-handler body (already-rendered
- *                                     hast children). For inside-* layouts
- *                                     these become the wrapper's children
- *                                     (alongside caption / title); for
- *                                     sibling layout they are the wrapper's
- *                                     children, and the wrapper stands in a
- *                                     <figure> with its caption and title.
+ *                                     hast children). They become the
+ *                                     wrapper's children, alongside its
+ *                                     caption and title (a diagram's <pre>,
+ *                                     a drawing's <svg>, a figure's picture).
  * @param {string} opts.wrapperEl    - the wrapper element to emit
  *                                     ('table' for table family;
  *                                     'figure' for figure family;
- *                                     'pre' / 'div' / etc. for sibling).
+ *                                     'aside' for boxed prose).
  * @param {object} [opts.wrapperProps]   - hast properties for the wrapper
  *                                     (id, className, plus per-handler
  *                                     custom attributes like data-enscribe-dsl).
@@ -440,11 +431,7 @@ export function buildSourceDisclosure(source) {
  *                                     number, current behavior.
  * @param {boolean} [opts.border]    - whether to add the frameable-border
  *                                     class to the wrapper.
- * @param {object|null} [opts.sourceDisclosureHast] - #19 "See source" <details>
- *                                     hast (from buildSourceDisclosure), or null.
- *                                     Placed as the final sibling in the sibling
- *                                     (DSL) layout; ignored by the other layouts.
- * @returns {import('hast').Element|{type:'root', children:object[]}}
+ * @returns {import('hast').Element}
  */
 export function renderFrameable(opts) {
   const {
@@ -459,7 +446,6 @@ export function renderFrameable(opts) {
     scope = null,
     border = false,
     borderLook = null,
-    sourceDisclosureHast = null,
   } = opts;
   // Every exhibit gives its node, so that its caption and title carry their links: an exhibit cannot leave them out.
   if (!node) throw new Error(`renderFrameable(${kind}): opts.node, the exhibit, is required`);
@@ -542,23 +528,6 @@ export function renderFrameable(opts) {
     };
   }
 
-  // sibling layout — the element the DSL's library draws into stays as it is (its id, its classes, its content slot
-  // clean), with the title above it and the caption below. A title and a caption are <figcaption>s, which HTML allows
-  // only inside a <figure>, so a diagram that has either stands in a <figure> with them, as a drawing does (#894).
-  const wrapper = {
-    type: 'element',
-    tagName: wrapperEl,
-    properties: finalWrapperProps,
-    children: bodyHast,
-  };
-  const siblings = [];
-  if (titleEl) siblings.push(titleEl);
-  siblings.push(wrapper);
-  if (captionEl) siblings.push(captionEl);
-  // #19: the "See source" disclosure sits at the bottom of the block, after the
-  // rendered output and its caption. Only the DSL (sibling-layout) kinds pass it.
-  if (sourceDisclosureHast) siblings.push(sourceDisclosureHast);
-  if (titleEl || captionEl) return { type: 'element', tagName: 'figure', properties: {}, children: siblings };
-  if (siblings.length === 1) return wrapper; // no title, caption, or disclosure; bare wrapper
-  return { type: 'root', children: siblings }; // the disclosure alone beside the wrapper: toHast inlines a root's children
+  // Every kind has one of the three layouts above (KIND_META), so this is not reached.
+  return { type: 'element', tagName: wrapperEl ?? 'div', properties: finalWrapperProps, children: bodyHast };
 }

@@ -323,9 +323,10 @@ and the date. The commit log is the record of every change.
 - In the editor, a diagram drawn while the source stands alone is whole in View: when Edit is pressed at once after
   View, in a chapter reached by a link while editing, and on a page that opens in Edit. Before, it could be an empty
   square until the next change.
-- A diagram with a caption or a title stands in a `<figure>` with them, as a drawing does, so the page is valid HTML
-  and a screen reader ties the caption to the diagram. Before, the caption stood beside the diagram with nothing around
-  the two. On the page, a captioned diagram now has a figure's space above and below it.
+- Enscribe puts a diagram that has a caption, a title or a number inside a `<figure>` with them, as it does for a
+  drawing. Before, the caption came after the diagram with no `<figure>` around the two, which HTML does not allow, so
+  a screen reader could not tell which diagram it belongs to. A captioned diagram now has a figure's space above and
+  below it, and a tune drawn at build time shrinks to fit a narrow column.
 - `enscribe render` copies a picture whose name has a space in it, and an import into another folder takes its
   pictures with it. A picture path that climbs out of the page's folder (`../../up.png`) is named and not copied.
   Before, `render` could overwrite a file outside the folder.
