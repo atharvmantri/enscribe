@@ -215,6 +215,9 @@ and the date. The commit log is the record of every change.
 - With the heading signs turned off (`heading-links=false`), a link the author writes to a heading lands on it: on the
   same page, from another chapter of a book cut into pages, and from another page of a website, built or live. Before,
   the heading had no address and the browser did not move.
+- In `@enscribejs/ehtml`, three examples of `<note>` hold only the example's HTML. Before, each held the whole page,
+  with the hover preview's stylesheet and script: about 60,000 characters. `data.js` is about a third smaller: 541 KB
+  before, 353 KB now.
 - A list of references written between two sections (`<bibliography />`) stands there, as a section of its own at their
   level. Before, it was moved after the last section. A list written after the last section stays at the end. An import of
   a Pandoc Markdown, Quarto, R Markdown or LaTeX file says the list is moved only when it stands after an appendix.
