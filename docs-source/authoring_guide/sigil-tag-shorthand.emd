@@ -45,10 +45,11 @@ Assign with <` x = 1 `> at the top of the function.
 Assign with <` x = 1 `> at the top of the function.
 </minipage>
 
-<i | The single-backtick sigil. With no pipe, the whole body is opaque
-code content rendered as \<code\> (the same output as a markdown
-backtick span). Whitespace in code is significant and preserved, so
-the pipe-form padding stays INSIDE the \<code\>. (#327) Code that holds
+<i | The single-backtick sigil. With a space after the back-tick it takes no
+settings: the whole body is code, rendered as \<code\> (the same output as
+a Markdown backtick span). One space at each side of the code is the
+sign's own and is dropped, as Markdown drops it from a code span; code
+that begins or ends with a space is written with two. Code that holds
 the sigil's own closer, or begins with a backtick, goes in the long form,
 \<inline-code\> … \</inline-code\>. (#488)>
 

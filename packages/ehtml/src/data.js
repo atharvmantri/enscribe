@@ -3944,13 +3944,18 @@ const _inline_code = Object.freeze({
     "shorthand_examples": [
       {
         "source": "Assign with <` x = 1 `> at the top of the function.",
-        "ehtml": "<p>Assign with <code>x = 1 </code>at the top of the function.</p>",
-        "notes": "The single-backtick sigil. With no pipe, the whole body is opaque\ncode content rendered as <code> (the same output as a markdown\nbacktick span). Whitespace in code is significant and preserved, so\nthe pipe-form padding stays INSIDE the <code>. (#327) Code that holds\nthe sigil's own closer, or begins with a backtick, goes in the long form,\n<inline-code> … </inline-code>. (#488)\n",
+        "ehtml": "<p>Assign with <code>x = 1</code> at the top of the function.</p>",
+        "notes": "The single-backtick sigil. With a space after the back-tick it takes no\nsettings: the whole body is code, rendered as <code> (the same output as\na Markdown backtick span). One space at each side of the code is the\nsign's own and is dropped, as Markdown drops it from a code span; code\nthat begins or ends with a space is written with two. Code that holds\nthe sigil's own closer, or begins with a backtick, goes in the long form,\n<inline-code> … </inline-code>. (#488)\n",
       },
       {
-        "source": "Call <` python | factorial(n) `> to recurse.",
-        "ehtml": "<p>Call <code class=\"language-python\">factorial(n) </code>to recurse.</p>",
-        "notes": "The first positional token before the pipe is the language, emitted\nas a `language-X` class on the <code> (discoverable by highlighters).\nThe interpreter colours one language itself: Enscribe's own, `enscribe`\nor `emd`, in the colours the editor gives it (#17).\n",
+        "source": "Count the lines with <` ls | wc -l `> in a shell.",
+        "ehtml": "<p>Count the lines with <code>ls | wc -l</code> in a shell.</p>",
+        "notes": "With a space after the back-tick a bar is a character of the code.\n",
+      },
+      {
+        "source": "Call <`python | factorial(n) `> to recurse.",
+        "ehtml": "<p>Call <code class=\"language-python\">factorial(n)</code> to recurse.</p>",
+        "notes": "Settings stand right after the back-tick, with no space, as a language\nstands right after a Markdown fence: the first word is the language,\nemitted as a `language-X` class on the <code> (discoverable by\nhighlighters). The interpreter colours one language itself: Enscribe's\nown, `enscribe` or `emd`, in the colours the editor gives it (#17).\n",
       },
       {
         "source": "The code sign is <inline-code><` … `></inline-code>.",
