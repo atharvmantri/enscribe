@@ -22,8 +22,8 @@ const build = (dir, master) => {
   assert.equal(r.status, 0, r.stderr);
 };
 
-/** A server of a built folder's files. */
-async function serve(folder) {
+/** A server of a built folder's files; the file named `slow`, if any, is sent two seconds late. */
+async function serve(folder, slow = null) {
   const server = createServer((req, res) => {
     const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
     const file = join(folder, rel);
@@ -32,8 +32,11 @@ async function serve(folder) {
       res.end();
       return;
     }
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
-    res.end(readFileSync(file));
+    const send = () => {
+      res.writeHead(200, { 'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream' });
+      res.end(readFileSync(file));
+    };
+    if (slow && file.endsWith(slow)) setTimeout(send, 2000); else send();
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   return { server, url: `http://127.0.0.1:${server.address().port}/` };
@@ -61,6 +64,12 @@ export async function run_tests() {
       `<meta title="one" />\n\n${words('first page', 600)}\n<a two | To the second page>\n`);
     writeFileSync(join(site, 'two.emd'), `<meta title="two" />\n\n${words('second page', 600)}`);
     build(site, 'site.emd');
+    // A live article, opened at the address of a section far down (#734).
+    const article = join(dir, 'article');
+    mkdirSync(article);
+    writeFileSync(join(article, 'article.emd'), '<meta type=article>\n<title | An article>\n</meta>\n\n'
+      + `${words('opening', 300)}\n<# #sec:far | A section far down #>\n\n${words('far section', 400)}`);
+    build(article, 'article.emd');
 
     const use = await browserToUse();
     if (!use) {
@@ -130,9 +139,32 @@ export async function run_tests() {
         if (gone !== 0) faults.push(`${what}: a link to ${third.href} opens it at ${gone} px, not at its top`);
       }
     }
+    // A live article opened at a section's address stands at that section, as a built page does (#734).
+    {
+      const { server, url } = await serve(join(article, 'live'));
+      servers.push(server);
+      await p.goto(`${url}#sec:far`);
+      const at = await shown('Words of the far section');
+      const top = await go(() => Math.round(document.getElementById('sec:far')?.getBoundingClientRect().top ?? NaN));
+      if (!(at > 0 && top >= -2 && top <= 40)) faults.push(`a live article opened at #sec:far stands at ${at} px, the section ${top} px from the window's top`);
+    }
+    // Opened to be edited, with the editor slow to come: the article goes to its place at once, and a reader who reads
+    // on while the editor comes is not taken back to the top when it has come (#734).
+    {
+      const { server, url } = await serve(join(article, 'live'), 'editor-codemirror.js');
+      servers.push(server);
+      await p.goto(`${url}?edit`);
+      await shown('Words of the far section');
+      await go(() => window.scrollTo(0, 900));
+      await new Promise((done) => setTimeout(done, 2600));   // the editor has come
+      const editing = await go(() => !!document.querySelector('.cm-editor'));
+      const after = await go(() => Math.round(window.scrollY));
+      if (!editing) faults.push('a live article opened to be edited has no editor after the editor came');
+      if (after < 100) faults.push(`a live article opened to be edited takes the reader back to ${after} px when its editor comes`);
+    }
     assert.deepEqual(faults, [], `where a live page opens:\n  ${faults.join('\n  ')}`);
     console.log('PASS: live-chapter-top — in a live book and a live website, a link opens the next page at its top, '
-      + 'and Back and Forward come back to where the reader was (Tier 2)');
+      + 'and Back and Forward come back to where the reader was; a live article opened at a section\'s address stands at the section (Tier 2)');
   } finally {
     if (browser) await browser.close();
     for (const server of servers) server.close();
