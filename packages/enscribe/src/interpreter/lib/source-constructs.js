@@ -51,9 +51,10 @@ const MARKDOWN_WORDS = {
  * @param {(text: string) => Array<{ kind: string, from: number, to: number }>} [o.example] - the parts of an example of
  *   Enscribe as the page has them (readExampleConstructs), counted in the example; without it, an example is words
  * @param {(node: object) => string|null} [o.fenceLanguage] - a fence's language as the gate reads it (fenceLanguage)
+ * @param {boolean} [o.isBook] - the source is read as part of a book: a book part's name is then a tag (#875)
  * @returns {Array<{ kind: string, from: number, to: number }>}
  */
-export function sourceConstructs(tree, { read, example, fenceLanguage } = {}) {
+export function sourceConstructs(tree, { read, example, fenceLanguage, isBook = false } = {}) {
   const out = [];
   const add = (kind, from, to) => { if (to > from) out.push({ kind, from, to }); };
   const span = (kind, start, end) => add(kind, start.offset, end.offset);
@@ -121,7 +122,7 @@ export function sourceConstructs(tree, { read, example, fenceLanguage } = {}) {
         if (part.kind === 'setting-value' && isContent(node, part.name)) { contentSetting(node, part); continue; }
         const kind = part.kind === 'words' ? words(node) : part.kind === 'positional' ? positional(node, part) : part.kind;
         span(kind, part.start, part.end);
-        if (part.kind === 'tag-name' && !isKnownTag(node.tagname) && !node.constructs.some((p) => p.kind === 'sign')) {
+        if (part.kind === 'tag-name' && !isKnownTag(node.tagname, { isBook }) && !node.constructs.some((p) => p.kind === 'sign')) {
           span('warning', part.start, part.end);
         }
       }

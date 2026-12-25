@@ -132,7 +132,8 @@ import { enscribeContentModel } from './plugins/content-model.js';
 import { enscribeHeadingAddresses } from './plugins/heading-addresses.js';
 import { smartTypography } from './smart-typography.js';
 
-import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf, fenceLanguage, leadingChildOf } from './plugins/normalize-to-canonical.js';
+import { enscribeNormalizeToCanonical, enscribeNormalizeMarkdown, contentAttributesOf, fenceLanguage, leadingChildOf, isBookDocType } from './plugins/normalize-to-canonical.js';
+import { classifyDocType } from './lib/classify-doc-type.js';
 import { sourceConstructs } from './lib/source-constructs.js';
 import { enscribeDocTypeResolve } from './plugins/doc-type.js';
 import { enscribeConfigDiscovery } from './plugins/config-discovery.js';
@@ -1442,7 +1443,8 @@ export function buildRenderingPipeline(options = {}) {
  * stage. Nothing is fetched.
  *
  * @param {string} source
- * @param {object} [options] - enscribeInterpreter's; the reading reads `strictMode`
+ * @param {object} [options] - enscribeInterpreter's; the reading reads `strictMode`; `documentType`, the kind of
+ *   document the page reads the file in, where it is not the file's own (`book` for a book's chapter)
  * @param {import('unified').Processor} [processor] - a reading pipeline already built (buildReadingPipeline)
  * @returns {Array<{ kind: string, from: number, to: number }>} offsets in `source`, in its order
  */
@@ -1459,7 +1461,11 @@ export function readSourceConstructs(source, options = {}, processor = buildRead
   };
   // A fence's language is read as the gate reads its first line, with the same inner reader.
   const fence = (node) => fenceLanguage(node, processor.data('enscribeInnerReader'));
-  return sourceConstructs(readSource(source, options, processor).tree, { read, example: readExampleConstructs, fenceLanguage: fence });
+  // The kind of document the file is read in (#875): the page's, where it gives one (a book's chapter is read as part of
+  // the book), or the file's own <meta type>, read as the gate reads it.
+  const { tree } = readSource(source, options, processor);
+  const isBook = isBookDocType(options.documentType ?? classifyDocType(tree).type);
+  return sourceConstructs(tree, { read, example: readExampleConstructs, fenceLanguage: fence, isBook });
 }
 
 /** The reading stage for examples, built once: every example is read with the reading's defaults. */

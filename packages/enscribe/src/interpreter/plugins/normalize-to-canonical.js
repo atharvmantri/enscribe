@@ -125,7 +125,7 @@ const _bookContextFlag = { isBook: false };
 // Book context covers both book and book-part documents. The document class is
 // resolved once upstream (enscribeDocTypeResolve → file.data[ENSCRIBE_DOC_TYPE]), so
 // this no longer re-reads <meta type> from the tree.
-function isBookDocType(docType) {
+export function isBookDocType(docType) {
   return docType === 'book' || docType === 'book-part';
 }
 
@@ -197,6 +197,20 @@ export function canonicalTagname(tagname) {
 export function shorthandExpandsIn(shorthand, ctx) {
   const entry = shorthandRegistry.map.get(shorthand);
   return Boolean(entry) && (!entry.condition || entry.condition(ctx));
+}
+
+/**
+ * The name the gate gives a tag as written, in a document of this kind (`ctx.isBook`): canonicalTagname's, except that
+ * a shorthand that does not expand here (shorthandExpandsIn: a book part's kind outside a book) keeps its own name, as
+ * the gate leaves it (#875). The editor's colours ask it, to say whether a tag is known (lib/known-tags.js).
+ *
+ * @param {string} tagname - as written
+ * @param {{ isBook: boolean }} ctx
+ * @returns {string}
+ */
+export function canonicalTagnameIn(tagname, ctx) {
+  if (shorthandRegistry.map.has(tagname) && !shorthandExpandsIn(tagname, ctx)) return tagname;
+  return canonicalTagname(tagname);
 }
 
 shorthandRegistry.register('appendix', {
