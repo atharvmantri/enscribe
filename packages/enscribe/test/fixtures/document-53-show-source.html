@@ -47,11 +47,13 @@
         a build-time static render never touches it — the source survives verbatim.
       </p>
       
-        <pre class="mermaid" data-enscribe-dsl="mermaid" id="diagram:flow">graph LR
+        <figure>
+          <pre class="mermaid" data-enscribe-dsl="mermaid" id="diagram:flow">graph LR
   A[Start] --> B{Decision}
   B -->|yes| C[OK]
   B -->|no| D[Stop]</pre>
-        <figcaption><figure-label>Figure 1.</figure-label></figcaption>
+          <figcaption><figure-label>Figure 1.</figure-label></figcaption>
+        </figure>
         <details class="enscribe-source">
           <summary>See source</summary>
           <pre>graph LR
@@ -71,13 +73,15 @@
         the rendered output and its caption.
       </p>
       
-        <pre class="abc" data-enscribe-dsl="abc" id="music:twinkle">X:1
+        <figure>
+          <pre class="abc" data-enscribe-dsl="abc" id="music:twinkle">X:1
 T:Twinkle, Twinkle, Little Star
 M:4/4
 L:1/4
 K:C
 C C G G | A A G2 |</pre>
-        <figcaption><figure-label>Figure 2.</figure-label> A familiar tune.</figcaption>
+          <figcaption><figure-label>Figure 2.</figure-label> A familiar tune.</figcaption>
+        </figure>
         <details class="enscribe-source">
           <summary>See source</summary>
           <pre>X:1

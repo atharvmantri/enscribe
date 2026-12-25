@@ -342,6 +342,10 @@ and the date. The commit log is the record of every change.
   completions and the search panel take the page's dark colours. Before, the strip and the list were light, the
   cursor was black, and selected words and the list's words could hardly be read. On a light page the current line
   and the highlights are now tints of the page's colours, and the search panel's buttons are flat.
+- Enscribe puts a diagram that has a caption, a title or a number inside a `<figure>` with them, as it does for a
+  drawing. Before, the caption came after the diagram with no `<figure>` around the two, which HTML does not allow, so
+  a screen reader could not tell which diagram it belongs to. A captioned diagram now has a figure's space above and
+  below it, and a tune drawn at build time shrinks to fit a narrow column.
 - `enscribe render` copies a picture whose name has a space in it, and an import into another folder takes its
   pictures with it. A picture path that climbs out of the page's folder (`../../up.png`) is named and not copied.
   Before, `render` could overwrite a file outside the folder.

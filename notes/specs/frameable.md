@@ -389,13 +389,18 @@ element), per "Callouts and admonitions" above.
 The helper emits each member through **its own wrapper element** — the wrapper is
 the construct, never an inner element nested in an outer one:
 
-- **Figure-wrapped members** (`<fig>`, `<svg>`, and `<frame>`) use `<figure>`,
-  with the title as `<figcaption class="title">` (top) and the caption as
-  `<figcaption>` (bottom, with the number-label folded in). Table-family members
-  (`<table>` / `<csv>` / `<tsv>`) use `<table>` with `<caption>`; external DSLs
-  (`<diagram>`) place a sibling `<figcaption>`. A caption of one paragraph stands
-  on its label's line, "Figure 3. Compilation flow", "Table 1. Its caption", for a
-  figure, a table, a drawing, a diagram and a minipage alike, and whichever
+- **Figure-wrapped members** (`<fig>`, `<svg>`, `<frame>` and `<diagram>`) use
+  `<figure>`, with the title as `<figcaption class="title">` (top) and the caption
+  as `<figcaption>` (bottom, with the number-label folded in). Table-family members
+  (`<table>` / `<csv>` / `<tsv>`) use `<table>` with `<caption>`. A diagram's
+  `<pre>`, which its library draws into, keeps the id and the source alone, as a
+  drawing's `<svg>` keeps the id. Enscribe puts a drawing or a diagram that has a
+  caption, a title or a number inside a `<figure>`; one with none of them is its
+  `<pre>` or `<svg>` alone (#894). A diagram's "See source" disclosure (#19) comes
+  after the diagram, and after its figure when it has one, so that the caption is
+  the figure's last child. A
+  caption of one paragraph stands on its label's line, "Figure 3. Compilation flow",
+  "Table 1. Its caption", for a figure, a table, a drawing, a diagram and a minipage alike, and whichever
   spelling gave it (`caption=`, a `<caption>` child, a figure's words after `|`):
   its words follow the label, with no `<p>` of their own. A caption of several
   paragraphs keeps them (#859; ruled for every exhibit on 2026-12-18, reply 55).

@@ -4057,7 +4057,9 @@
                   }
                 },
                 {
-                  "type": "root",
+                  "type": "element",
+                  "tagName": "figure",
+                  "properties": {},
                   "children": [
                     {
                       "type": "element",
@@ -4152,7 +4154,9 @@
                   }
                 },
                 {
-                  "type": "root",
+                  "type": "element",
+                  "tagName": "figure",
+                  "properties": {},
                   "children": [
                     {
                       "type": "element",
