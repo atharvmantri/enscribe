@@ -40,6 +40,8 @@ import { detectFormat, tableFor, runPandoc, convertPandoc, pandocNodes, pandocSa
 import { readInFiles } from './latex-source.js';
 import { exportPandocTree, exportTableFor, writerOptions, LIBRARY_MARK } from './pandoc-export.js';
 
+const pandocMessage = (said) => `${said.program ? `${said.program}: ` : ''}${pandocSaid(said)}`;
+
 const require = createRequire(import.meta.url);
 const PKG = require('../package.json');
 
@@ -870,7 +872,7 @@ function doExport(opts, diag) {
         cwd: outDir,
         label: opts.output ?? `the export of ${opts.input}`,
         limits,
-        onMessage: (said) => file.message(`pandoc-export: Pandoc: ${pandocSaid(said)}`, undefined, 'pandoc-export:pandoc-warning'),
+        onMessage: (said) => file.message(`pandoc-export: ${pandocMessage(said)}`, undefined, 'pandoc-export:pandoc-warning'),
       });
       if (libraryPath) writeFileGuarded(libraryPath, library);
       for (const picture of media) {
@@ -903,7 +905,7 @@ function doImport(opts, diag) {
     ast = runPandoc(opts.input, detectFormat(opts.input, opts.from), {
       table,
       limits,
-      onMessage: (said) => file.message(`pandoc-import: Pandoc: ${pandocSaid(said)}`, undefined, 'pandoc-import:pandoc-warning'),
+      onMessage: (said) => file.message(`pandoc-import: ${pandocMessage(said)}`, undefined, 'pandoc-import:pandoc-warning'),
     });
   } catch (e) {
     // What Pandoc said before it stopped is reported first, as writeSource reports its file when

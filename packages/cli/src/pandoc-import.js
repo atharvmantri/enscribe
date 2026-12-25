@@ -195,17 +195,17 @@ function readStderr(stderr, end) {
   for (const line of lines) {
     if (error.length > 0) { error.push(line.trim()); continue; } // Pandoc's error has started: the rest is it
     const m = MESSAGE_LINE.exec(line);
-    if (m) { keep(); said = { level: m[1], text: m[2] }; }
+    if (m) { keep(); said = { level: m[1], text: m[2], program: 'Pandoc' }; }
     else if (line.trim() === '') continue;
     else if (said && (!end || /^\s/.test(line))) said.text += ` ${line.trim()}`;
     else if (end) error.push(line.trim());
-    else said = { level: 'WARNING', text: line.trim() };
+    else said = { level: 'WARNING', text: line.trim(), program: 'Pandoc' };
   }
   keep();
   const unlisted = end ? messages.length - UNFINISHED_MESSAGES_LISTED : 0;
   if (unlisted > 0) {
     messages.length = UNFINISHED_MESSAGES_LISTED;
-    messages.push({ level: 'WARNING', text: `${unlisted.toLocaleString('en-US')} more different warning${unlisted === 1 ? '' : 's'}, not listed`, count: 1 });
+    messages.push({ level: 'WARNING', text: `${unlisted.toLocaleString('en-US')} more different warning${unlisted === 1 ? '' : 's'}, not listed`, count: 1, program: 'Pandoc' });
   }
   while (error.length > 0 && error[error.length - 1] === '') error.pop();
   if (error.length >= 2 && error[error.length - 1] === '^') error.splice(-2);

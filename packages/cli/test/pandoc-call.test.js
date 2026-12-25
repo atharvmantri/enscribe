@@ -1256,6 +1256,21 @@ export function run_tests() {
     twoKinds(finished);
   });
 
+  check('a Quarto project warning is not attributed to Pandoc', true, () => {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-project-warning-'));
+    try {
+      writeFileSync(join(dir, '_quarto.yml'), 'project:\n  type: default\n');
+      writeFileSync(join(dir, '_quarto-pdf.yml'), 'format: pdf\n');
+      writeFileSync(join(dir, 'doc.qmd'), '# A\n');
+      const r = invoke(['import', join(dir, 'doc.qmd'), '--emd']);
+      assert.equal(r.code, 0, `the import exits 0:\n${r.err}`);
+      assert.match(r.err, /A file of the Quarto project is not read/);
+      assert.doesNotMatch(r.err, /Pandoc: A file of the Quarto project is not read/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   for (const name of passed) console.log(`PASS: pandoc-call — ${name}`);
   for (const name of skipped) console.log(`SKIP: pandoc-call — ${name} (no Pandoc on PATH)`);
   for (const name of skippedOnWindows) console.log(`SKIP: pandoc-call — ${name} (needs a POSIX shell)`);
