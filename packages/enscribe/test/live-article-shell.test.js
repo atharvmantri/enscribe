@@ -84,6 +84,8 @@ const SERVED = {
   'article.emd': ARTICLE,
   'article-multi.emd': ARTICLE_MULTI,
   'part.emd': PART,
+  'tide-tables.emd': '<meta type=article title="Tide Tables" />\n\nWords about the tide tables.\n',
+  'neap-tides.emd': 'Words about neap tides, from a file of their own.\n',
   ...Object.fromEntries(
     ['master-book.emd', 'preface.emd', 'chapter-1.emd', 'chapter-2.emd', 'appendix.emd'].map((n) => [n, readBook(n)]),
   ),
@@ -211,6 +213,28 @@ export async function run() {
       assert.ok(previewHtml(root).includes('Results and discussion') && /id="eqn:child"/.test(previewHtml(root)),
         'editing the master re-assembles + re-renders; the child content is preserved from memory');
       console.log('PASS: #216 — a multi-file article edits via the assemble branch; cross-file cross-references resolve');
+    } finally { restoreDom(orig); }
+  }
+
+  // ── #629: a file the author names while typing is fetched, and its text shown ────────────────────
+  // An article of one file, into which the author types an include of a file the page has not read. After the pause
+  // the page fetches it, as it read its files when it was loaded, and shows its text, with no flagged box
+  // (master-document.md, "The files assembly reads").
+  {
+    const { orig } = installDom();
+    const fetched = [];
+    const serve = global.fetch;
+    global.fetch = async (url) => { fetched.push(String(url).split('/').pop()); return serve(url); };
+    const { factory, s } = makeFactory();
+    try {
+      const root = await mountLiveShell('#root', 'tide-tables.emd', { editorFactory: factory, edit: true, editDebounceMs: 0 });
+      s.lastOnChange(`${s.lastValue}\n<include src=neap-tides.emd />\n`);
+      for (let i = 0; i < 100 && !previewHtml(root).includes('neap tides'); i++) await new Promise((r) => setTimeout(r, 10));
+      const page = previewHtml(root);
+      assert.ok(page.includes('Words about neap tides, from a file of their own.'), `the page shows the included file's text: ${page}`);
+      assert.ok(!/not preloaded|not fetched yet|enscribe-include-error/.test(page), `no flagged box: ${page}`);
+      assert.ok(fetched.includes('neap-tides.emd'), `the page fetched the file: ${fetched.join(', ')}`);
+      console.log('PASS: #629 — a file named while typing in the article editor is fetched, and its text shown');
     } finally { restoreDom(orig); }
   }
 

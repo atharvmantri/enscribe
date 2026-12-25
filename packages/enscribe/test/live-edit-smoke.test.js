@@ -192,5 +192,60 @@ export async function run() {
     console.log('PASS: #620 — the book editor previews a chapter\'s section file and included file, on opening and after typing');
   }
 
+  // ── #629: a file named while typing is fetched, and its text shown ───────────────────────────────
+  // The author names files the book has not read yet: an included file and a section's file. After the pause the
+  // page fetches them, as it fetched the book's files when it was loaded, and shows their text, with no flagged box
+  // (master-document.md, "The files assembly reads"). A pause that names no new file fetches nothing. A file that
+  // cannot be read shows the reason, as the published page would.
+  {
+    const FILES = {
+      'tides.emd': '<meta type=book title="A Book of Tides" />\n\n<chapter src=ch/spring.emd />\n',
+      'ch/spring.emd': '<meta title="Spring Tides" />\n\nWords about the spring tides.\n',
+      'ch/neap.emd': 'Words about neap tides, from a file of their own.\n',
+      'ch/slack.emd': 'Words about slack water, from a section file.\n',
+    };
+    const { dom, orig: o3 } = installDom();
+    const fetched = [];
+    global.fetch = async (url) => {
+      const u = new URL(String(url), dom.window.location.href);
+      const key = u.href.startsWith('https://example.com/book/') ? u.href.slice('https://example.com/book/'.length).replace(/[?#].*$/, '') : null;
+      fetched.push(key);
+      return key != null && Object.prototype.hasOwnProperty.call(FILES, key)
+        ? { ok: true, status: 200, statusText: 'OK', text: async () => FILES[key] }
+        : { ok: false, status: 404, statusText: 'Not Found', text: async () => '' };
+    };
+    const { editor, state } = makeFakeEditor();
+    const preview = () => document.querySelector('[data-edit-pane="preview"]').innerHTML;
+    // The page is drawn after the pause, and after any file it fetched then.
+    const shows = async (words) => {
+      for (let i = 0; i < 100 && !preview().includes(words); i++) await new Promise((r) => setTimeout(r, 10));
+      return preview();
+    };
+    const FLAGGED = /not preloaded|not fetched yet|no in-memory source|enscribe-master-src-error|enscribe-include-error/;
+    try {
+      await mountLiveBook('#root', FILES['tides.emd'], { editor, editDebounceMs: 0 });
+      gotoChapter(dom, 'spring-tides');
+      const typed = `${state.value}\n<include src=neap.emd />\n\n<section src=slack.emd | Slack Water>\n`;
+      state.onChange(typed);
+      press('view');   // the page is drawn; from here each pause draws it
+      const page = await shows('slack water, from a section file');
+      assert.match(page, /neap tides, from a file of their own\.[\s\S]*?<h3>Slack Water<\/h3>[\s\S]*?slack water, from a section file\./,
+        `the page shows the text of the files named while typing: ${page}`);
+      assert.ok(!FLAGGED.test(page), `no flagged box: ${page}`);
+      assert.ok(fetched.includes('ch/neap.emd') && fetched.includes('ch/slack.emd'), `the page fetched both files: ${fetched.join(', ')}`);
+      const before = fetched.length;
+      state.onChange(`${typed}\nMore words, naming no file.\n`);
+      await shows('More words, naming no file.');
+      assert.equal(fetched.length, before, `a pause that names no new file fetches nothing: ${fetched.slice(before).join(', ')}`);
+      state.onChange(`${typed}\n<include src=absent.emd />\n`);
+      for (let i = 0; i < 100 && !/could not load/.test(preview()); i++) await new Promise((r) => setTimeout(r, 10));
+      assert.match(preview(), /could not load &lt;include src=absent\.emd&gt;/, `a file that cannot be read is named: ${preview()}`);
+      assert.ok(!/not preloaded|not fetched yet|no in-memory source/.test(preview()), `with the reason the published page gives: ${preview()}`);
+    } finally {
+      restoreDom(o3);
+    }
+    console.log('PASS: #629 — a file named while typing in the book editor is fetched, and its text shown; a pause that names no new file fetches nothing');
+  }
+
   console.log('All live book edit-loop (#203) browser-entry smoke checks passed.');
 }
