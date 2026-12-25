@@ -28,7 +28,7 @@ import { ejectsFromParagraph } from '../interpreter/lib/split-block-paragraphs.j
 import { keepsWhole } from './keeps-whole.js';
 import { APPARATUS_TAGS } from '../interpreter/lib/apparatus-allowlists.js';
 import { BACK_MATTER_TAGS, listStandsInBody } from '../interpreter/lib/back-matter.js';
-import { shorthandExpandsIn } from '../interpreter/plugins/normalize-to-canonical.js';
+import { isKnownBoolean, shorthandExpandsIn } from '../interpreter/plugins/normalize-to-canonical.js';
 
 // Rule 3 (ehtml-spelling.md, "Names"): a tag Enscribe acts on is written with this prefix.
 const OWN = 'emd-';
@@ -471,6 +471,7 @@ function settingsOf(el, named, reader) {
     else if (name === 'class') out.classes = text.split(/\s+/).filter(Boolean);
     else if (Object.hasOwn(flags, name)) out.booleans[name] = text !== 'false';
     else if (words.includes(name)) out.positional[words.indexOf(name)] = text;
+    else if (named.key === 'config' && text === '' && isKnownBoolean(named.key, name)) out.kwargs[name] = 'true';
     else out.kwargs[name] = text;
   }
   return out;

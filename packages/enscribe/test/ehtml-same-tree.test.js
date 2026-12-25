@@ -35,4 +35,8 @@ export function run() {
   const code = tags.find((t) => typeof t.content === 'string' && t.isOpaqueContent && t.contentHandler === 'code-block');
   assert.equal(code?.content, 'if (a < b) {\n  run("tea");\n}\n', 'the code block keeps its text exactly');
   console.log('PASS: a quoted setting and a code block read from HTML keep their words exactly');
+
+  const config = readHtmlFixture('config-toc.html').tree.children.find((n) => n.type === 'enscribeTag' && n.tagname === 'config');
+  assert.equal(config?.kwargs?.toc, 'true', 'a bare boolean config attribute is read as enabled');
+  console.log('PASS: a bare boolean config attribute is read as enabled');
 }
