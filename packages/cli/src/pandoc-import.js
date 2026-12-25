@@ -3584,6 +3584,43 @@ function mapMeta(meta) {
   return { head: [...head, ...front], tail };
 }
 
+/** Elsevier's `keyword` environment becomes a `Div.keyword` whose `\\sep` markers Pandoc writes as commas. */
+function takeLatexKeywords({ blocks: input = [], meta = {}, log = [] }) {
+  if (_table !== 'latex') return { blocks: input, meta, log };
+  let consumed = 0;
+  const blocks = [];
+  const values = [];
+  for (const block of input) {
+    const view = block?.t === 'Div' ? pandocView(block, 'latex') : null;
+    if (!view?.classes.includes('keyword')) {
+      blocks.push(block);
+      continue;
+    }
+    const content = block.c?.[1] ?? [];
+    const supported = content.length > 0 && content.every((part) =>
+      (part?.t === 'Para' || part?.t === 'Plain')
+      && part.c.every((inline) => ['Str', 'Space', 'SoftBreak', 'LineBreak'].includes(inline?.t)));
+    if (!supported) {
+      blocks.push(block);
+      continue;
+    }
+    const extracted = content.flatMap((part) => line(wordsOf(part.c)).split(',').map((value) => value.trim()).filter(Boolean));
+    if (!extracted.length) {
+      blocks.push(block);
+      continue;
+    }
+    consumed++;
+    values.push(...extracted);
+  }
+  if (!consumed) return { blocks, meta, log };
+  // Pandoc logs the opening even when we read its Div. Keep the warnings
+  // if another keyword environment could not be matched to a consumed block.
+  const opener = (e) => e?.type === 'SkippedContent' && /^\\begin\{keyword\}\s*$/.test(e.contents);
+  if (log.filter(opener).length === consumed) log = log.filter((e) => !opener(e));
+  const items = [...metaItems(meta.keywords), ...values.map((c) => ({ t: 'MetaString', c }))];
+  return { blocks, meta: { ...meta, keywords: { t: 'MetaList', c: items } }, log };
+}
+
 /** The paths a `bibliography` entry of the metadata names, as the document wrote them (a string, a line, or a list of them). */
 export function bibliographyPaths(meta) {
   return metaItems(meta?.bibliography).map((v) => line(wordsOf(metaLine(v)))).filter(Boolean);
@@ -4021,7 +4058,8 @@ export function convertPandoc(ast, opts = {}) {
   _displayLabels = null;
   _unnamedChunks = null;
   try {
-    const { head, tail } = mapMeta(ast.meta);
+    const { blocks: bodyBlocks, meta, log } = takeLatexKeywords({ ...ast, log: Array.isArray(ast.log) ? ast.log : [] });
+    const { head, tail } = mapMeta(meta);
     if (_metaFieldsRow) say(_metaFieldsRow.id, fieldsLine(_metaFieldsRow.message, _metaFields));
     // The document itself is a node, `Pandoc` ("Selectors"): a table with a row for it sets what every
     // document of its format sets. A table with none sets nothing (it is no block, inline or entry).
@@ -4029,12 +4067,11 @@ export function convertPandoc(ast, opts = {}) {
     const docTaken = _rows.take(doc, FLOW);
     const docBuilt = docTaken ? [buildByRows(doc, FLOW, docTaken, 'Pandoc') ?? []].flat() : [];
     if (docTaken) _onTaken?.(doc, docTaken);
-    const body = mapBlocks(ast.blocks ?? [], DOCUMENT);
+    const body = mapBlocks(bodyBlocks, DOCUMENT);
     // What the reader left out: Pandoc's log beside the tree, and the source's comments (`source`: the
     // main file's name, as Pandoc names it in its log, its text, and the files it reads in, where they are known).
     // Its rows may give a setting.
     // A piece's entries are read by the table that read the piece ("LaTeX written in Markdown").
-    const log = Array.isArray(ast.log) ? ast.log : [];
     const outside = [...mapOutside(log.filter((e) => !e?.table), opts.source),
       ...[...new Set(log.map((e) => e?.table).filter(Boolean))].flatMap((name) => withTable(name, () => mapOutside(log.filter((e) => e?.table === name), { name: opts.source?.name })))];
     // The line names each as the output does, and says what helps (#749; ruled 2026-12-22, reply 58).

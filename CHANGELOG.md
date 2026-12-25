@@ -212,6 +212,8 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
+- An Elsevier LaTeX `keyword` environment imports as document keyword metadata, with each `\sep`-separated item
+  kept as a keyword. Before, Pandoc's `Div.keyword` became a paragraph in the article body.
 - With the heading signs turned off (`heading-links=false`), a link the author writes to a heading lands on it: on the
   same page, from another chapter of a book cut into pages, and from another page of a website, built or live. Before,
   the heading had no address and the browser did not move.

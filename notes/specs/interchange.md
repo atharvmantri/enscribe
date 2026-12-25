@@ -89,6 +89,10 @@ import commands then run the gate's steps over the tree and write it with the
 serializer, in one place (`writeImported`); the read-back law holds the two paths
 together (`notes/specs/lift-lower-round-trip.md`, "Imported trees: the read-back law").
 
+The LaTeX reader's `Div.keyword` block is Elsevier's `keyword` environment. The importer
+collects plain paragraphs of comma-separated words as `<keywords>` metadata and removes the block from the
+article body (`\sep` is a comma in Pandoc's tree). Blocks with other content stay in the body.
+
 ## Export through Pandoc's tree
 
 `enscribe export <file> --to <format>` turns an Enscribe document into Pandoc's tree,

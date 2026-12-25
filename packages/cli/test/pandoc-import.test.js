@@ -1296,6 +1296,29 @@ export function run_tests() {
     console.log('PASS: pandoc-import — LaTeX, a statement read by the word its \\newtheorem line gives it, starred where the line is, a box in bold no statement; the counter line, and where it is silent');
   }
 
+  {
+    const warnings = [];
+    const keywords = convertPandoc({ log: [{ type: 'SkippedContent', contents: '\\begin{keyword}' }], meta: { keywords: { t: 'MetaList', c: [{ t: 'MetaString', c: 'existing' }] } }, blocks: [
+      { t: 'Div', c: [['', ['keyword'], []], [
+        { t: 'Para', c: [S('thermometers'), SP, S(',calibration'), SP, S(',drift')] },
+        { t: 'Para', c: [S('temperature')] },
+      ]] },
+      { t: 'Para', c: [S('The paper begins here.')] },
+    ] }, { table: 'latex', onDropped: (m) => warnings.push(m) });
+    assert.deepEqual(warnings, [], 'a consumed keyword environment is not reported as skipped');
+    const keywordText = tagged(keywords, 'keywords')[0]?.content?.map((part) => part.value).join('');
+    assert.equal(keywordText, 'existing, thermometers, calibration, drift, temperature', `Elsevier's keyword block becomes metadata, preserving existing metadata and separating paragraphs: ${JSON.stringify(keywordText)}`);
+    assert.equal(keywords.children.filter((child) => child.type === 'paragraph').length, 1, 'the keyword block is not left in the article body');
+    const mixed = convertPandoc({ meta: {}, blocks: [
+      { t: 'Div', c: [['', ['keyword'], []], [{ t: 'Para', c: [S('first')] }, { t: 'CodeBlock', c: [A(), 'second'] }]] },
+    ] }, { table: 'latex' });
+    assert.equal(tagged(mixed, 'keywords').length, 0, 'a keyword block with unsupported mixed content is not partially consumed');
+    assert.ok(JSON.stringify(mixed).includes('first') && JSON.stringify(mixed).includes('second'), 'unsupported mixed content remains in the article body');
+    const otherFormat = convertPandoc({ meta: {}, blocks: [{ t: 'Div', c: [['', ['keyword'], []], [{ t: 'Para', c: [S('ordinary')] }]] }] }, { table: 'pandoc' });
+    assert.equal(tagged(otherFormat, 'keywords').length, 0, 'the Elsevier special case applies only to LaTeX imports');
+    console.log('PASS: pandoc-import — Elsevier LaTeX keyword blocks become keyword metadata');
+  }
+
   // ── The review of L4's settled items: a command taken with nothing said only when it stands alone (Pandoc logs
   //    an unknown command with the brace groups after it); a proof's title unwrapped only after "Proof"; an
   //    entry, or an item, with no words makes nothing.
