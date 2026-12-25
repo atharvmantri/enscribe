@@ -208,7 +208,7 @@ function serializeAnywhere(node) {
  */
 function errorSource(node) {
   if (typeof node.source === 'string') return node.source;
-  return `${opener(node)}>${node.content}`;
+  return `${longOpener(node)}>${node.content}`;
 }
 
 /**
@@ -408,13 +408,13 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
 
   // Apparatus / structural containers → multi-line long form holding blocks.
   if (BLOCK_CONTAINER_TAGS.has(tag) && Array.isArray(node.content)) {
-    return `${opener(node)}>\n${serializeBlocks(node.content, where)}\n</${tag}>`;
+    return `${longOpener(node)}>\n${serializeBlocks(node.content, where)}\n</${tag}>`;
   }
 
   // Section tags: the title is in `content` (a paragraph).
   if (SECTION_TAGS.has(tag)) {
     const titleContent = unwrapParagraph(node.content);
-    const sectionLongForm = () => `${opener(node)}>${serializeInline(titleContent, TAG_CONTENT, '>', '<')}</${tag}>`;
+    const sectionLongForm = () => `${longOpener(node)}>${serializeInline(titleContent, TAG_CONTENT, '>', '<')}</${tag}>`;
     // A section has a shorter form only if the cipher map gives it a sigil.
     if (CALL.target !== 'canonical' && Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
       // markdown heading only when there are no attributes to carry; otherwise the
@@ -444,7 +444,7 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
   // lift/lower output. So a self-closing node that HAS gained content yields to the
   // content-bearing path below; a genuinely empty self-closing tag still self-closes.
   if (node.selfClosing && !hasNonEmptyContent(node)) return `${opener(node)} />`;
-  if (node.content == null) return `${opener(node)}>`;
+  if (node.content == null) return `${longOpener(node)}>`;
 
   // Content-bearing tag. Pipe form for phrasing content, long form for blocks.
   const content = node.content;
@@ -482,9 +482,9 @@ function pipeForm(node) {
  */
 function longForm(node, block, where) {
   const { content, tagname } = node;
-  if (!block) return `${opener(node)}>${holdsBlocks(content) ? `${serializeBlocks(content, TAG_CONTENT)}\n` : serializeInline(unwrapParagraph(content), TAG_CONTENT, '>', '<')}</${tagname}>`;
+  if (!block) return `${longOpener(node)}>${holdsBlocks(content) ? `${serializeBlocks(content, TAG_CONTENT)}\n` : serializeInline(unwrapParagraph(content), TAG_CONTENT, '>', '<')}</${tagname}>`;
   const blocks = holdsPhrasing(content, tagname) ? [{ type: 'paragraph', children: content }] : content;
-  return `${opener(node)}>\n${serializeBlocks(blocks, where)}\n</${tagname}>`;
+  return `${longOpener(node)}>\n${serializeBlocks(blocks, where)}\n</${tagname}>`;
 }
 
 /**
@@ -609,12 +609,16 @@ const codeOnItsLines = (node, raw) => node.contentHandler === 'code-block' && ra
  */
 function rawLongForm(node, block) {
   const raw = node.content;
-  if (!codeOnItsLines(node, raw) && (!block || !raw.includes('\n'))) return `${opener(node)}>${raw}</${node.tagname}>`;
+  if (!codeOnItsLines(node, raw) && (!block || !raw.includes('\n'))) return `${longOpener(node)}>${raw}</${node.tagname}>`;
   const before = codeOnItsLines(node, raw) || !raw.startsWith('\n') ? '\n' : '';
-  return `${opener(node)}>${before}${raw}${raw.endsWith('\n') ? '' : '\n'}</${node.tagname}>`;
+  return `${longOpener(node)}>${before}${raw}${raw.endsWith('\n') ? '' : '\n'}</${node.tagname}>`;
 }
 
 /** Reconstruct the opening `<tagname …attrs` (no closing `>`). */
+function longOpener(node) {
+  return '<' + node.tagname + attrs(node, true);
+}
+
 function opener(node) {
   return '<' + node.tagname + attrs(node);
 }
@@ -629,9 +633,10 @@ function opener(node) {
  * (A native mdast `list` is not a tag node and has no attribute block: listConstruct
  * writes its arguments from the list node's own fields.)
  */
-function attrs(node) {
+function attrs(node, beforeClose = false) {
   const interior = ARGUMENT_INTERIORS.get(node.tagname);
-  return interior ? interior(node, genericAttrs) : genericAttrs(node);
+  const write = (tag) => genericAttrs(tag, beforeClose);
+  return interior ? interior(node, write) : write(node);
 }
 
 // A tag whose arguments region is its own language (shorthand-syntax.md §"Per-tag argument
@@ -660,7 +665,13 @@ function linkAddressFirst(node) {
 }
 
 /** The attributes every tag shares, each field written by its generic rule. */
-function genericAttrs(node) {
+function genericAttrs(node, beforeClose = false) {
+  // A final bare slash would turn the opener into a self-closing tag (#962).
+  let lastValue;
+  const setting = (value) => {
+    lastValue = oneLine(value);
+    return kwargValue(lastValue);
+  };
   let s = '';
   if (node.id) s += ' #' + node.id;
   for (const c of node.classes ?? []) s += ' .' + c;
@@ -672,16 +683,19 @@ function genericAttrs(node) {
     // (a structured child's `+corresponding`). Written back as the flag it was — the inverse
     // of the gate's move, not a repair of it. TRACKED in #490 (finding F4): the gate has two
     // homes for a flag; this line goes when it has one.
-    s += typeof v === 'boolean' ? flag(k, v) : ` ${k}=${kwargValue(oneLine(v))}`;
+    s += typeof v === 'boolean' ? flag(k, v) : ` ${k}=${setting(v)}`;
   }
   // What an element carries beside a body kept as written (a caption, a title read from an attribute: `parts`) is
   // written back as the attribute of its name, its content as text (lift-lower-round-trip.md, "Captions, titles and
   // names"), so that it reads back through both readings of such an attribute (escape-rules-spec.md).
   for (const part of node.parts ?? []) {
     const attribute = contentAttributesOf(node.tagname).find(([, child]) => child === part?.tagname)?.[0];
-    if (attribute && !inBody(node, part)) s += ` ${attribute}=${kwargValue(oneLine(partSource(part)))}`;
+    if (attribute && !inBody(node, part)) s += ` ${attribute}=${setting(partSource(part))}`;
   }
   for (const [k, v] of Object.entries(node.booleans ?? {})) s += flag(k, v);
+  if (beforeClose && s.endsWith('/') && lastValue) {
+    return s.slice(0, -lastValue.length) + bareOrQuoted(lastValue, () => false);
+  }
   return s;
 }
 
