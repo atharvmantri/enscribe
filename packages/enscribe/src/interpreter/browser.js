@@ -129,6 +129,8 @@ function createModeControl({ corner, editorFactory, up, mode, editor = null }) {
     if (now !== 'edit') {
       open?.settle();
       if (now !== was) returnTo(place);
+    } else {
+      open?.leave();   // out of sight: a drawing whose diagrams are not drawn yet does not count (#777)
     }
     // An editor laid out while hidden, or in another width, measures itself again on a resize.
     if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') window.dispatchEvent(new window.Event('resize'));
@@ -962,11 +964,13 @@ const htmlOf = (render, source) => { try { return render(source); } catch (err) 
  * @param {boolean} [o.undrawn] - the page that stands is not drawn from that source
  * @param {object} o.editor - the editor adapter
  * @param {(source: string) => void} o.onChange - keeps the edited source
- * @param {(pane: Element) => void} o.draw - draws the page into its pane, from the source kept
+ * @param {(pane: Element) => (Promise<unknown>|void)} o.draw - draws the page into its pane, from the source kept; it
+ *   gives the promise of its diagrams and scripts, which are drawn after the page is written
  * @param {number} o.debounceMs
  * @param {string} [o.strictMode] - the strict mode the page reads this file in, where the page decides it (its
  *   `strictMode` option, or a book's main file); otherwise the file's own
- * @returns {{ frame: Element, handle: object|undefined, settle: () => void, teardown: () => void }}
+ * @returns {{ frame: Element, handle: object|undefined, settle: () => void, leave: () => void, teardown: () => void }}
+ *   `leave`: the page has gone out of sight; a drawing not ended then is drawn again when it comes back (#777)
  */
 function editInPlace({ region, source, undrawn = false, editor, onChange, draw, debounceMs, strictMode }) {
   const page = [...region.childNodes];
@@ -975,11 +979,22 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
   const pane = paneOf(frame, 'preview');
   pane.append(...page);
   let drawn = !undrawn;
+  // A page is drawn in sight (#777; delivery-modes.md, "One control"): its diagrams are measured as they are drawn,
+  // after the page is written (executeAssets), and a page out of sight measures nothing. `drawing` is the drawing
+  // whose diagrams are not all drawn yet; one that the page leaves (`leave`) does not count.
+  let drawing = null;
   const settle = () => {
     if (drawn) return;
     drawn = true;
     later.cancel();
-    draw(pane);
+    const now = Promise.resolve(draw(pane));
+    drawing = now;
+    now.finally(() => { if (drawing === now) drawing = null; });
+  };
+  const leave = () => {
+    if (!drawing) return;
+    drawing = null;
+    drawn = false;
   };
   // The colours of the source (#815; delivery-modes.md, "One control"): the parts the reading stage finds in the text of
   // the file being edited, alone, in the strict mode the page reads it in, when the editor opens and after each pause,
@@ -998,7 +1013,7 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
   });
   colour();
   return {
-    frame, handle, settle,
+    frame, handle, settle, leave,
     teardown() {
       later.cancel();
       colourLater.cancel();
@@ -1034,8 +1049,9 @@ function editArticle({ region, file, changes, undrawn, render, assets, editor, d
     onChange: (next) => { changes.set(file, next); say(); },
     draw: (pane) => {
       const html = htmlOf(render, getSource());
-      swapLiveContent(pane, html, assets);
+      const drawing = swapLiveContent(pane, html, assets);
       changes.drawn(file, html);
+      return drawing;
     },
   });
   // #430: the document tier (theme picker + variant) rewrites the <config> and pushes it into the source pane
@@ -1164,9 +1180,10 @@ function liveBook({
         const scripts = (el) => [...el.children].filter((child) => child.tagName === 'SCRIPT');
         for (const script of scripts(region)) script.remove();
         region.append(...scripts(view));
-        executeAssets(region).catch(() => {});
+        const drawing = executeAssets(region).catch(() => {});
         if (model.bookNav.backToTop) bindBackToTop();
         changes.drawn(src, viewOf(current));
+        return drawing;
       },
     });
   };
@@ -1533,7 +1550,7 @@ function resolveWebsitePageAssets(container, pageSrcDir) {
 function swapLiveContent(region, html, assets = {}) {
   region.innerHTML = html;
   showFiles(region, assets);
-  executeAssets(region).catch(() => {});
+  return executeAssets(region).catch(() => {});
 }
 
 /**
