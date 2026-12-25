@@ -90,6 +90,7 @@ and the date. The commit log is the record of every change.
 - In the HTML Enscribe writes, the title block of a document or a book part is `<title-block>`. Before, it was
   `<meta>`, which a browser ends at once, so the title stood outside it. A stylesheet that names
   `meta[data-document-type]` needs `title-block` instead.
+- `enscribe export-jats` keeps words and notes before the first chapter in an untitled BITS preface.
 - For code that uses the library:
   - `renderLiveArticleEditView`, `renderLiveChapterEditView` and `renderLiveChapterPreviewBody` are gone from
     `@enscribejs/enscribe`;

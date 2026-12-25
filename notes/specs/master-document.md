@@ -494,6 +494,10 @@ Output targets are type-dependent:
   `<book-part-wrapper>` export (`pipeline.md`, Stage 4′, "the root"; #496).
 - website → HTML render only; no JATS/BITS (a site isn't a scholarly document).
 
+In BITS, a run of text and notes in the book front outside a named part goes in an untitled
+`<preface>`. The text goes in its `<named-book-part-body>` and the notes in its `<back>`,
+so chapter references to those notes still have targets.
+
 Every output reads the document by one route: the export assembles a master's children exactly as
 the render does (`runArticleFile`, `packages/cli/src/render-document.js`), so a multi-file book or
 article exports with its children's titles and text (#576).

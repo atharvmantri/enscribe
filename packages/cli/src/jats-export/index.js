@@ -522,10 +522,23 @@ function emitBook(bookNode, bookType, lang) {
 function emitBookFrontRegion(bookFront) {
   const content = Array.isArray(bookFront.content) ? bookFront.content : [];
   const meta = content.find(c => isEnscribeTag(c, 'meta'));
-  const frontParts = content.filter(c =>
-    isEnscribeTag(c, 'book-part') &&
-    BOOK_FRONT_PART_TYPES.has(c.kwargs?.type ?? 'other'),
-  );
+  // BITS admits named front parts, not loose paragraphs. Keep each run of
+  // introductory text and its notes together in an untitled preface (#1015).
+  const frontParts = [];
+  let preface = null;
+  for (const child of content) {
+    if (child === meta || isEnscribeTag(child, 'data') || isEnscribeTag(child, 'config')) continue;
+    if (isEnscribeTag(child, 'book-part')) {
+      if (BOOK_FRONT_PART_TYPES.has(child.kwargs?.type)) frontParts.push(child);
+      preface = null;
+    } else {
+      if (!preface) {
+        preface = { kwargs: { type: 'preface' }, content: [] };
+        frontParts.push(preface);
+      }
+      preface.content.push(child);
+    }
+  }
 
   let out = '';
   if (meta) {

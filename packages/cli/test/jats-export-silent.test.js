@@ -171,6 +171,31 @@ export function run_tests() {
       assert.equal(d, null, `${name}: the export is valid:\n${d}`);
     };
 
+    block('#1015: front prose and document notes survive BITS export', () => {
+      const p = write('front-notes.emd', `<meta type=book>
+<title | Field book>
+</meta>
+
+<config note-scope=document />
+
+A word before the chapters.<note | A front note.>
+
+<endnotes />
+
+<chapter | Wells>
+
+The wells rise in spring.<note | Measured at dawn.>
+
+<chapter | Rain>
+
+Rain falls in autumn.<note | Counted by hand.> It stops in winter.<note | Mostly.>`);
+      const j = invoke(['export-jats', p]);
+      assert.equal(j.code, 0, j.err);
+      assert.match(j.out, /A word before the chapters/);
+      assert.equal(j.out.match(/<fn /g)?.length, 4);
+      validXml('front-notes', j.out);
+    });
+
     block('#578: a book whose only back matter is a settings block exports valid BITS, with no back region', () => {
       const p = write('settings-book.emd', '<meta type=book title="Settings Book" />\n\n<config number-sections />\n\n<chapter | Otters>\n\nOtters swim.\n');
       const r = invoke(['render', p, '--fragment', '--no-embed', '--quiet']);
