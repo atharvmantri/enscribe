@@ -41,12 +41,21 @@ export async function run() {
     eq(META + '<config toc />\n\n<config -toc />' + SX, META + '<config toc />\n\n<config toc=false />' + SX,
       'a later <config -toc> ≡ a later <config toc=false>');
     assert.ok(!/enscribe-contents/.test(R(META + '<config toc />\n\n<config -toc />' + SX)), 'a later -toc turns the contents list off');
-    eq(META + '<config +toc toc=false />' + SX, META + '<config toc=false />' + SX, 'a setting written with = wins over its flag');
-    assert.ok(messagesOf(META + '<config +flooble />' + SX).some((m) => m.includes('flooble')),
-      'a signed name no <config> setting has is warned about');
-    assert.ok(messagesOf(META + '<config toc +toc-depth />' + SX).some((m) => m.includes('toc-depth')),
-      'a sign on a setting that takes a value is warned about');
-    console.log('PASS: #977 — a <config> flag written with its sign is the setting');
+    // One reading on every tag: a flag in either form wins over the same name written with `=` (readBoolKwarg), and a
+    // signed flag wins over the bare one.
+    eq(META + '<config +toc toc=false />' + SX, META + '<config toc />' + SX, 'a signed flag wins over the same setting written with =');
+    eq(META + '<config toc toc=false />' + SX, META + '<config toc />' + SX, 'a bare flag wins over the same setting written with =');
+    eq(META + '<config -toc toc />' + SX, META + '<config toc=false />' + SX, 'a signed flag wins over the bare one');
+    eq('<details +open open=false | S\n\nBody.>', '<details +open | S\n\nBody.>', 'on an element too, the flag wins over =');
+    // A signed name that is not one of <config>'s flags stays as written and sets nothing, as a bare such word does.
+    eq(META + '<config +flooble />' + SX, META + '<config />' + SX, 'a signed unknown name sets nothing');
+    const titled = R(META + '<config toc +toc-title />' + SX);
+    assert.ok(!/>true</.test(titled) && titled.includes('Contents'), 'a sign on a setting that takes words sets no words ("true")');
+    const prefixed = R(META + '<config +xref-prefix-eqn />\n\n<$$ #eqn:x | a = b $$>\n\nSee <xref @eqn:x>.');
+    assert.ok(!/See true/.test(prefixed), 'a sign on an xref prefix sets no prefix ("true")');
+    assert.ok(!messagesOf(META + '<config toc +toc-depth />' + SX).some((m) => /toc-depth="true"/.test(m)),
+      'a sign on a setting that takes a number is no value of it');
+    console.log('PASS: #977 — a <config> flag written with its sign is the setting, read as on every tag');
   }
 
   // ── Gate: bare ≡ the +flag form — element booleans ────────────────────────────────────────────

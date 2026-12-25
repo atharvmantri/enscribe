@@ -71,8 +71,10 @@ and the date. The commit log is the record of every change.
   kept an earlier mode.
 - A `<config>` flag written with its sign is the setting: `<config +toc />` turns the contents list on, as
   `<config toc />` does, and `<config -toc />` is `toc=false`; `enscribe lift` writes them `toc=true` and `toc=false`.
-  A signed name `<config>` does not know is warned about. Before, a signed flag in `<config>` did nothing and said
-  nothing, and `lift` kept it as written.
+  A flag in any form now wins over the same setting written with `=`, as it does on every other tag, so
+  `<config toc toc=false />` has its contents list; and the settings panel's Default takes a flag out in any form.
+  Before, a signed flag in `<config>` did nothing and said nothing, `lift` kept it as written, `toc=false` won over a
+  bare `toc`, and Default left a bare or signed flag in place.
 - A live document kept in several files follows the strict mode its main file sets. Before, only the built page did,
   so a live page could show what the built page refused.
 - `enscribe lift` and `enscribe lower` write some things another way. A code block is `` <``` python | `` with its code
