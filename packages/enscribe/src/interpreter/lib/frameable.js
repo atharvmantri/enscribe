@@ -32,9 +32,10 @@
 //     pre-converted caption hast and title hast).
 //   - Builds the wrapper element with border class, id, and per-kind
 //     caption placement.
-//   - Returns either a single hast element (for kinds whose caption
-//     lives inside a wrapper) or a hast root-list (for the sibling-
-//     figcaption idioms — mermaid/abc).
+//   - Returns a single hast element: the wrapper, which holds the caption;
+//     or, for a DSL (mermaid/abc), its own element, inside a <figure> with
+//     its title and caption when it has either (#894). A DSL with only its
+//     "See source" disclosure is a hast root-list of the two.
 //
 // CAPTION INPUT SHAPE
 //
@@ -112,7 +113,7 @@ const KIND_META = new Map([
   ['fig',     { prefix: 'Figure', captionEl: 'figcaption', layout: 'inside-figure' }],
   ['svg',     { prefix: 'Figure', captionEl: 'figcaption', layout: 'inside-figure' }],
   ['frame',   { prefix: 'Figure', captionEl: 'figcaption', layout: 'inside-figure' }],
-  // external DSL — <figcaption> sibling of the content wrapper
+  // external DSL — its own element, and its <figcaption> beside it, inside a <figure> (#894)
   ['mermaid', { prefix: 'Figure', captionEl: 'figcaption', layout: 'sibling' }],
   ['abc',     { prefix: 'Figure', captionEl: 'figcaption', layout: 'sibling' }],
   // boxed prose (#31) — <p class="title"> / <p class="caption"> inside the
@@ -414,8 +415,9 @@ export function buildSourceDisclosure(source) {
  *                                     hast children). For inside-* layouts
  *                                     these become the wrapper's children
  *                                     (alongside caption / title); for
- *                                     sibling layout they become the wrapper
- *                                     itself + the figcaption follows.
+ *                                     sibling layout they are the wrapper's
+ *                                     children, and the wrapper stands in a
+ *                                     <figure> with its caption and title.
  * @param {string} opts.wrapperEl    - the wrapper element to emit
  *                                     ('table' for table family;
  *                                     'figure' for figure family;
@@ -540,8 +542,9 @@ export function renderFrameable(opts) {
     };
   }
 
-  // sibling layout — title above the wrapper, caption below.
-  // Returns a root-list. toHast inlines a root's children at the call site.
+  // sibling layout — the element the DSL's library draws into stays as it is (its id, its classes, its content slot
+  // clean), with the title above it and the caption below. A title and a caption are <figcaption>s, which HTML allows
+  // only inside a <figure>, so a diagram that has either stands in a <figure> with them, as a drawing does (#894).
   const wrapper = {
     type: 'element',
     tagName: wrapperEl,
@@ -555,6 +558,7 @@ export function renderFrameable(opts) {
   // #19: the "See source" disclosure sits at the bottom of the block, after the
   // rendered output and its caption. Only the DSL (sibling-layout) kinds pass it.
   if (sourceDisclosureHast) siblings.push(sourceDisclosureHast);
+  if (titleEl || captionEl) return { type: 'element', tagName: 'figure', properties: {}, children: siblings };
   if (siblings.length === 1) return wrapper; // no title, caption, or disclosure; bare wrapper
-  return { type: 'root', children: siblings };
+  return { type: 'root', children: siblings }; // the disclosure alone beside the wrapper: toHast inlines a root's children
 }

@@ -396,8 +396,8 @@ the construct, never an inner element nested in an outer one:
   (`<diagram>`) keeps the element its library draws into (a `<pre>` or a `<div>`,
   holding the id), and a diagram with a title or a caption stands in a `<figure>`
   with them, as a drawing does; a bare diagram is that element alone (#894). A
-  caption of one paragraph stands on its label's line, "Figure 3. Compilation flow", "Table 1. Its caption", for a
-  figure, a table, a drawing, a diagram and a minipage alike, and whichever
+  caption of one paragraph stands on its label's line, "Figure 3. Compilation flow",
+  "Table 1. Its caption", for a figure, a table, a drawing, a diagram and a minipage alike, and whichever
   spelling gave it (`caption=`, a `<caption>` child, a figure's words after `|`):
   its words follow the label, with no `<p>` of their own. A caption of several
   paragraphs keeps them (#859; ruled for every exhibit on 2026-12-18, reply 55).

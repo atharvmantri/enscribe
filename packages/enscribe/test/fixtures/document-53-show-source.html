@@ -1677,7 +1677,7 @@ pre:has(> code.language-enscribe), code.language-enscribe { background: var(--en
         plain (no <code>mermaid</code> class, no <code>data-enscribe-dsl</code>), so a live in-browser scan or
         a build-time static render never touches it — the source survives verbatim.
       </p>
-      
+      <figure>
         <pre class="mermaid" data-enscribe-dsl="mermaid" id="diagram:flow">graph LR
   A[Start] --> B{Decision}
   B -->|yes| C[OK]
@@ -1690,7 +1690,7 @@ pre:has(> code.language-enscribe), code.language-enscribe { background: var(--en
   B -->|yes| C[OK]
   B -->|no| D[Stop]</pre>
         </details>
-      
+      </figure>
     </section>
     <section id="sec:abc-with-its-source-disclosed">
       <section-title>
@@ -1701,7 +1701,7 @@ pre:has(> code.language-enscribe), code.language-enscribe { background: var(--en
         existing frameable emission — it is the last sibling of the figure block, after
         the rendered output and its caption.
       </p>
-      
+      <figure>
         <pre class="abc" data-enscribe-dsl="abc" id="music:twinkle">X:1
 T:Twinkle, Twinkle, Little Star
 M:4/4
@@ -1718,7 +1718,7 @@ L:1/4
 K:C
 C C G G | A A G2 |</pre>
         </details>
-      
+      </figure>
       <p>
         The control’s look is a theme concern: the document says <i>what</i> (source is
         available, via the <code>enscribe-source</code> class hook); the theme says <i>how</i> (it can

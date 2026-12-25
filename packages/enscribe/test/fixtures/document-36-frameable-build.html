@@ -2054,13 +2054,13 @@ note-list > ol > li {
           </tbody>
         </table>
         <p>A mermaid diagram on the figure counter:</p>
-        
+        <figure>
           <pre class="mermaid" data-enscribe-dsl="mermaid" id="fig:flow">graph LR
   A[Source] --> B[Parser]
   B --> C[AST]
   C --> D[HTML]</pre>
           <figcaption><figure-label>Figure 3.</figure-label> Compilation flow</figcaption>
-        
+        </figure>
         <p>
           Cross-references resolve with the right prefixes — <a href="#tab:salaries" class="xref">table 1</a>
           resolves to “table 3” (1: the <code>&#x3C;fig src=elephant.jpg></code> aliased above
