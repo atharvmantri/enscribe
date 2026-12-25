@@ -18,6 +18,7 @@ import { writeFileSync, readFileSync, readdirSync, mkdtempSync, rmSync } from 'n
 import { tmpdir } from 'node:os';
 import { run } from '../src/cli.js';
 import { buildStaticWebsite } from '../src/static-website.js';
+import { buildSingleFile } from '../src/build-live.js';
 import { findChromium, detectDriver, openBrowser } from './delivery-browser.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -280,6 +281,89 @@ export async function run_tests() {
       assert.ok(await bodyRed(pinDark, 'light') < 60, 'acceptance (c): theme-variant=dark → DARK even under a light OS');
       assert.ok(await bodyRed(pinLight, 'dark') > 200, 'the light pin defeats a dark OS preference (:not() escape)');
       console.log('PASS: dark-variant browser tier — 4 themes derive correctly; #430 acceptance triple (auto→light on light OS, auto→dark on dark OS, pin dark→dark regardless) + light-pin escape');
+
+      // ── #775: the editor's own parts take the page's colours, light or dark ─────────────────────────
+      // CodeMirror colours its strip of line numbers, its current line, its selection, its cursor, its list of
+      // completions and its search panel itself, for a light page (delivery-modes.md, "One control"). On a light
+      // and on a dark page: no part stands out from the page (contrast under 1.5:1 with it), every part's words can
+      // be read on it (4.5:1, WCAG AA), and the cursor can be seen (3:1).
+      {
+        const src = join(dir, 'editor-colours.emd');
+        writeFileSync(src, '<meta type=article title="Editor colours" />\n\n<# A heading #>\n\nA line with <b | bold> words.\n\nAnother line.\n', 'utf8');
+        const file = join(dir, 'editor-colours.html');
+        writeFileSync(file, buildSingleFile({ master: src, delivery: 'inlined', warn: () => {} }).html, 'utf8');
+        const faults = [];
+        for (const scheme of ['light', 'dark']) {
+          const pg = await browser.page(true);
+          await pg.emulateColorScheme(scheme);
+          await pg.goto(pathToFileURL(file).href);
+          await pg.waitFor('article', 8000);
+          await pg.click('button[data-enscribe-mode="edit"]');
+          await pg.waitFor('.cm-content', 8000);
+          const settle = () => pg.eval(() => new Promise((r) => setTimeout(r, 200)));
+          // A line's words selected, as a reader's drag selects them: the selection, the current line and the cursor.
+          await pg.eval(() => {
+            document.querySelector('.cm-content').focus();
+            const range = document.createRange();
+            range.selectNodeContents(document.querySelectorAll('.cm-line')[4]);
+            getSelection().removeAllRanges();
+            getSelection().addRange(range);
+          });
+          await settle();
+          const look = (parts) => pg.eval((parts) => {
+            const rgba = (s) => { const n = (s.match(/[\d.]+/g) ?? [0, 0, 0, 0]).map(Number); return [n[0], n[1], n[2], n.length > 3 ? n[3] : 1]; };
+            const over = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
+            const lum = (c) => c.slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+              .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+            const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+            const pageBg = rgba(getComputedStyle(document.body).backgroundColor);
+            return parts.map(({ what, sel, under, words, line, near }) => {
+              const el = document.querySelector(sel);
+              if (!el) return { what, missing: sel };
+              const cs = getComputedStyle(el);
+              const base = under ? over(rgba(getComputedStyle(document.querySelector(under)).backgroundColor), pageBg) : pageBg;
+              const bg = over(rgba(cs.backgroundColor), base);
+              const ink = rgba(words ? getComputedStyle(document.querySelector(words)).color : line ? cs.borderLeftColor : cs.color);
+              return { what, ink: ratio(ink, bg), page: near ? ratio(bg, pageBg) : null, line: !!line };
+            });
+          }, parts);
+          const judge = (seen) => {
+            for (const s of seen) {
+              if (s.missing) { faults.push(`${scheme}: ${s.what}: nothing drawn (${s.missing})`); continue; }
+              const need = s.line ? 3 : 4.5;
+              if (s.ink < need) faults.push(`${scheme}: ${s.what}: ${s.line ? 'against the page' : 'its words on its background'} ${s.ink.toFixed(2)}:1, under ${need}:1`);
+              if (s.page !== null && s.page >= 1.5) faults.push(`${scheme}: ${s.what}: it stands out from the page, ${s.page.toFixed(2)}:1`);
+            }
+          };
+          judge(await look([
+            { what: 'the strip of line numbers', sel: '.cm-gutters', words: '.cm-gutterElement:not(.cm-activeLineGutter)', near: true },
+            { what: "the current line's number", sel: '.cm-activeLineGutter', under: '.cm-gutters' },
+            { what: 'the current line', sel: '.cm-activeLine', near: true },
+            { what: 'the selection', sel: '.cm-selectionBackground', words: '.cm-line' },
+            { what: 'the cursor', sel: '.cm-cursor', line: true },
+          ]));
+          // The list of completions, by typing a tag's first letters.
+          await pg.type('.cm-content', '<fi');
+          await pg.waitFor('.cm-tooltip-autocomplete li', 5000).catch(() => {});
+          await settle();
+          judge(await look([
+            { what: 'the list of completions', sel: '.cm-tooltip-autocomplete', words: '.cm-tooltip-autocomplete li:not([aria-selected])', near: true },
+            { what: 'the chosen completion', sel: '.cm-tooltip-autocomplete li[aria-selected]', under: '.cm-tooltip-autocomplete' },
+          ]));
+          // The search panel, by the editor's key for it.
+          await pg.press('Escape');
+          await pg.eval(() => document.querySelector('.cm-content').dispatchEvent(new KeyboardEvent('keydown', { key: 'f', code: 'KeyF', ctrlKey: true, bubbles: true, cancelable: true })));
+          await pg.waitFor('.cm-panels', 5000).catch(() => {});
+          await settle();
+          judge(await look([
+            { what: 'the search panel', sel: '.cm-panels', near: true },
+            { what: "the search panel's field", sel: '.cm-panels .cm-textfield', under: '.cm-panels' },
+            { what: "the search panel's button", sel: '.cm-panels .cm-button', under: '.cm-panels' },
+          ]));
+        }
+        assert.deepEqual(faults, [], `#775: the editor's own parts on a light and a dark page:\n  ${faults.join('\n  ')}`);
+        console.log("PASS: #775 — on a light and a dark page the editor's strip, current line, selection, cursor, list of completions and search panel take the page's colours: none stands out, every word can be read (Tier 2)");
+      }
     } finally {
       if (browser) await browser.close();
       rmSync(dir, { recursive: true, force: true });
