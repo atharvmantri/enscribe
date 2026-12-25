@@ -68,6 +68,8 @@ supplies that element's <b | initial> content. In an article, sections:
 In a book, chapters — and prefaces, appendices, and parts — source the same way:
 
 <``` #code:mf-chapter enscribe |
+<meta type=book />
+
 <chapter src=origins.emd | Origins>
 <chapter src=populations.emd | Modern populations>
 ```>
@@ -133,6 +135,8 @@ sits on disk, so a moved subtree keeps working. In a master beside a <`chapters/
 folder:
 
 <``` #code:mf-path-1 enscribe |
+<meta type=book />
+
 <chapter src=chapters/origins.emd | Origins>
 ```>
 
