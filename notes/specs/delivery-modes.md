@@ -734,6 +734,19 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   first theme a grey stands behind each tag, its brackets are darker than the text, its signs, name, settings and bar
   are one colour, and Markdown's marks are that colour too, inside a tag or not. Code has no look of its own in the
   source, and no background: it is a tag's words, or Markdown's, like any other (the background of #776 is gone).
+- **The editor's own parts take the page's colours too (#775)**: the strip with the line numbers, the current line,
+  the selection, the cursor, the list of completions and the search panel. CodeMirror's own colours for them are made
+  for a light page, and none of them is used. Each part takes the page's colours (`--enscribe-*`) in
+  `enscribe-shell.css`, as the editor's border and font do, so on a dark page each is dark with it, and nothing tells
+  the editor which the page is.
+  - The strip and the search panel stand on the page's light grey (`--enscribe-bg-subtle`), and the list of
+    completions on the page's background, each with the page's border. Their words are in the page's text colours: the
+    line numbers in the second text colour (`--enscribe-text-secondary`), the current line's number in the text colour.
+    The chosen completion is in the link colour.
+  - The current line and the selection are tints made from the page's colours (`color-mix`). The current line's tint
+    lets the grey behind a tag show through it. The selection is tinted with the link colour, and with the text colour
+    while the editor is not in use. The cursor is in the text colour.
+  - Every part's words can be read on it, and no part stands out from the page as a light strip on a dark page.
 - **The colours come from the parse.** When the editor opens, and after each pause in every state, the page runs the
   reading stage (`pipeline.md`, "Stages 1 and 2: the reading") on the text of the file being edited, and gives the
   editor the parts it finds (`sourceConstructs`). It reads that text and nothing else: no other file, nothing fetched.
