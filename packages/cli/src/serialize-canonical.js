@@ -549,7 +549,24 @@ function signOf(node) {
   const raw = node.content;
   if (typeof raw !== 'string' || !sigilHolds(node.tagname, raw)) return undefined;
   const text = codeOnItsLines(node, raw) ? `\n${raw}` : raw;
-  return [false, true].map((separator) => sigilForm(node, text, separator)).find((sign) => signReadsAs(node, sign, text));
+  return sigilForms(node, text).find((sign) => signReadsAs(node, sign, text));
+}
+
+/**
+ * Each way of writing a tag in its sign, the plainest first: with no separator, or with one; its settings after a space
+ * or right after the sign; its content as it is, or with one more space at each side. Which of them reads back is the
+ * grammar's (signReadsAs): an inline code sign takes settings only right after its back-tick, and reads one space at each
+ * side of its code as its own, as Markdown reads a code span (shorthand-syntax.md, the sentence on the code sign).
+ */
+function sigilForms(node, content) {
+  const spaced = ` ${content} `;
+  return [
+    sigilForm(node, content), sigilForm(node, spaced),
+    sigilForm(node, content, true), sigilForm(node, spaced, true),
+    // Settings right after the sign, a space after the bar as after any tag's: the code as it is where it begins with a
+    // space, else set off by a space at each side, which the reader takes as the sign's own.
+    ...(attrs(node) ? (content.startsWith(' ') ? [content, spaced] : [spaced, content]).map((body) => sigilForm(node, body, true, true)) : []),
+  ];
 }
 
 /**
@@ -710,11 +727,12 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
  * and where it is asked for (needsSeparator: signOf asks for it where the reader would read the content's
  * words before a `|` as attributes) — with no attributes that leaves an empty attribute region
  * (`` <` | |S| `> ``), which the sigil grammar reads as none. In a math sign every `|` is the formula's
- * (#482): signOf asks signReadsAs, which refuses a math sign written with attributes or a separator.
+ * (#482): signOf asks signReadsAs, which refuses a math sign written with attributes or a separator. `tight` writes the
+ * attributes right after the sign, with no space, as an inline code sign takes them.
  */
-function sigilForm(node, content, needsSeparator = false) {
+function sigilForm(node, content, needsSeparator = false, tight = false) {
   const sigil = TAGNAME_TO_SIGIL[node.tagname];
-  const a = attrs(node);
+  const a = tight ? attrs(node).trimStart() : attrs(node);
   return a || needsSeparator ? `<${sigil}${a} |${content}${sigil}>` : `<${sigil}${content}${sigil}>`;
 }
 
