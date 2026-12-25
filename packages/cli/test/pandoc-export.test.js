@@ -1154,6 +1154,13 @@ function quartoForms() {
     assert.deepEqual(exportOf(ARTICLE(body), 'probe.emd', 'latex').tree.meta.numbersections, { t: 'MetaBool', c: true });
     assert.deepEqual(quarto('# Intro\n\nText.').tree.meta['number-sections'], { t: 'MetaBool', c: false }, 'the render\'s default');
   });
+  check('section numbering depth: Quarto and LaTeX keep the page\'s cutoff', () => {
+    const body = '<config number-sections=true number-depth=2 />\n\n<section | Alpha>\n\nText.';
+    assert.deepEqual(quarto(body).tree.meta['number-depth'], { t: 'MetaString', c: '2' });
+    assert.deepEqual(exportOf(ARTICLE(body), 'probe.emd', 'latex').tree.meta.secnumdepth, { t: 'MetaString', c: '2' });
+    assert.equal(exportOf(ARTICLE(body), 'probe.emd', 'pandoc').tree.meta['number-depth'], undefined, 'the generic Pandoc format keeps its own default');
+    assert.equal(quarto('<config number-sections=true />\n\n<section | Alpha>').tree.meta['number-depth'], undefined, 'the unset default stays the format default');
+  });
   check('labels: ids, link targets and references renamed by `labels`, the other way', () => {
     const { tree } = quarto('<section #sec:intro | Intro>\n\nSee <xref @sec:intro> and <a href=#sec:intro | there>.\n\n<table #tab:otters csv caption="Otters">\nx,y\n1,2\n</table>');
     assert.ok(nodesNamed(tree, 'Header').some((h) => h.c[1][0] === 'sec-intro'), JSON.stringify(nodesNamed(tree, 'Header').map((h) => h.c[1][0])));

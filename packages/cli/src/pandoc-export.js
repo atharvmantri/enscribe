@@ -2103,6 +2103,12 @@ export function exportPandocTree(source, path, { table = 'pandoc', outDir, name,
   }
   // What the choices that rows named write (LaTeX's citation style).
   writeChoices(tree, INTERCHANGE[table], doc);
+  // Preserve the page's heading-number cutoff in the formats' native settings.
+  const numberDepth = doc.config?.get('number-depth');
+  const key = table === 'latex' ? 'secnumdepth' : table === 'quarto' ? 'number-depth' : null;
+  if (key && numberDepth !== undefined && numberDepth !== null) {
+    tree.meta[key] = { t: 'MetaString', c: String(numberDepth) };
+  }
   // What the forms of the table's format used, declared in the file's preamble (LaTeX's theorems).
   const format = INTERCHANGE[table].format;
   if (doc.preamble.size && RENDER_SETTINGS['book-numbering'].of(doc) === 'true') doc.preamble.add('within:chapter');

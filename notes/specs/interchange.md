@@ -455,11 +455,10 @@ paper.emd
   that a document whose headings are all of one lower level writes it too: Quarto's
   `number-sections` and Pandoc's `numbersections` for LaTeX, in the metadata, so the
   format numbers the sections the page numbers, and a LaTeX appendix is lettered. The
-  import reads Quarto's back as the setting. How deep the page numbers
-  (`number-depth`) is not written: the run says so with Enscribe's other settings. Each
-  format numbers every heading of a document that numbers its sections, inside another
-  block too (LaTeX to the depth Pandoc's template sets, 5, below every level the page
-  has), so a heading the page does not number (inside another construct, below
+  import reads Quarto's back as the setting. How deep the page numbers (`number-depth`) is
+  written too: as `number-depth` in Quarto and `secnumdepth` in LaTeX, so each format numbers
+  only the levels the page numbers. Each format can number headings inside another
+  block too, so a heading the page does not number (inside another construct, below
   `number-depth`, or inside a section the page does not number) is written unnumbered
   (`.unnumbered`, a row `<kind>-not-numbered` of Pandoc's table, which both extend), and
   each format numbers exactly the headings the page numbers, in the page's order, with
