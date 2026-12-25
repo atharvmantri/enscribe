@@ -1,13 +1,18 @@
 // Shared document-order discovery walk.
 //
-// discover(tree, visitors) performs a read-only, pre-order DFS over the mdast
-// tree, calling registered visitor callbacks for each matched enscribeTag node.
+// discover(tree, visitors) performs a pre-order DFS over the mdast tree,
+// calling registered visitor callbacks for each matched enscribeTag node.
 //
 // visitors — Map<string, (node: object) => void>
 //   Keyed by tagname. When a matching enscribeTag is encountered, its visitor
 //   is called with the node. Visitors do any recording they need (e.g.
 //   registry.assign(), pushing to a pending array); the walk itself never
 //   mutates the tree and never writes to the registry.
+//   A visitor may change the node it is given, in place: table-cell-parse
+//   stamps a table's cells on it, and asset resolution gives a reference its
+//   asset. The walk then descends what the node holds after the visitor. A
+//   visitor never replaces a node in its parent's array: that is walkReplace's
+//   job.
 //
 // Descent rules:
 //   - Recurse into enscribeTag .content arrays, guarded by !node.isOpaqueContent
@@ -55,7 +60,8 @@ function walkDiscover(nodes, visitors) {
  * Walk the document tree in pre-order DFS, calling registered visitor
  * callbacks for each matching enscribeTag node.
  *
- * Read-only. Does not mutate the tree or write to the registry.
+ * The walk itself does not mutate the tree or write to the registry; a visitor
+ * may change the node it is given, in place (see the header).
  *
  * @param {{ children: Array }} tree - mdast root node
  * @param {Map<string, (node: object) => void>} visitors - keyed by tagname

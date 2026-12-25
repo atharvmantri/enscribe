@@ -1307,9 +1307,11 @@ to claim a numbered slot. Sequential numbers are assigned when
 `registry.numberRegistry()` runs in `enscribeApplyNumbers` (step 8). The
 registry is shared across plugins via `file.data.enscribeRegistry`.
 
-**Tree walk:** Uses `discover()` from `core/walkers/discover.js` — a read-only pre-order
-DFS that recurses into `enscribeTag.content` arrays (skipping opaque-content
-nodes) and mdast `.children` arrays.
+**Tree walk:** Uses `discover()` from `core/walkers/discover.js` — a pre-order DFS
+that recurses into `enscribeTag.content` arrays (skipping opaque-content nodes), mdast
+`.children` arrays, and what a node carries beside its body: its `parts` and a table's
+cells (`descendCarried`). The walk itself changes nothing; a visitor may change the
+node it is given, in place.
 
 ---
 
@@ -2761,7 +2763,7 @@ packages/enscribe/src/interpreter/
 packages/enscribe/src/core/                     (shared inward dependency; reached by the interpreter)
   registry.js                   createRegistry(); ensureRegistry()
   walkers/
-    discover.js                 discover() — shared read-only pre-order DFS walker
+    discover.js                 discover() — shared pre-order DFS walker (the walk changes nothing; a visitor may change its node)
     walk-replace.js             walkReplace() — shared in-place node replacement walker
     walk-normalize.js           walkNormalize() — pre-order DFS used by the gate
 
