@@ -30,9 +30,13 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync, mkdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { dirname, join, basename, resolve, relative } from 'node:path';
+import { dirname, join, basename, resolve, relative, sep } from 'node:path';
 import { VFile } from 'vfile';
-import { buildEnscribePipeline, assembleMasterDocument, publishBookPages, emitLiveShell } from '../src/interpreter/index.js';
+import {
+  buildEnscribePipeline, assembleMasterDocument, publishBookPages, emitLiveShell,
+  TIPPY_CDN_CSS_URL, TIPPY_CDN_LIGHT_BORDER_URL, POPPER_CDN_JS_URL, TIPPY_CDN_JS_URL,
+} from '../src/interpreter/index.js';
+import { getHoverPreviewCss, getHoverPreviewJs } from '../src/interpreter/assets/hover-preview-assets.js';
 import { isMasterSource, consumedChildren } from './fixture-masters.mjs';
 import { MASTER_BOOK_SHELL_PARAMS } from './fixtures/master-book/shell-params.mjs';
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -48,6 +52,39 @@ const FIXTURES_DIR = join(__dirname, 'fixtures');
  */
 const DEFAULT_CSS_PATH = resolve(__dirname, '..', 'src', 'interpreter', 'assets', 'default.css');
 const SHELL_CSS = readFileSync(DEFAULT_CSS_PATH, 'utf8');
+
+// The files a page links, and does not hold (the header). The hover preview's own stylesheet is its file in
+// src/interpreter/assets; its script is filled with the exhibits' label names when it is read, so the filled script is
+// written once, to PREVIEW_JS_PATH, and each page links that.
+const HOVER_CSS_PATH = resolve(__dirname, '..', 'src', 'interpreter', 'assets', 'hover-preview.css');
+const PREVIEW_JS_PATH = join(FIXTURES_DIR, 'page-files', 'hover-preview.js');
+const installed = (name) => fileURLToPath(import.meta.resolve(name));
+// The pipeline's link mode writes these addresses on the web; a fixture page links the installed file instead.
+const INSTALLED = new Map([
+  [TIPPY_CDN_CSS_URL, installed('tippy.js/dist/tippy.css')],
+  [TIPPY_CDN_LIGHT_BORDER_URL, installed('tippy.js/themes/light-border.css')],
+  [POPPER_CDN_JS_URL, installed('@popperjs/core/dist/umd/popper.min.js')],
+  [TIPPY_CDN_JS_URL, installed('tippy.js/dist/tippy.umd.min.js')],
+]);
+
+/** A path from the folder a page stands in to a file, written with forward slashes. */
+const linkFrom = (pageDir, file) => relative(pageDir, file).split(sep).join('/');
+
+/**
+ * Link the page's files: each address on the web of an installed file becomes the file's path, and the hover
+ * preview's stylesheet and script, which the link mode writes into the page, become links to their files. A page
+ * that still holds the text of default.css or of the preview's files is an error: the page would change with them.
+ */
+function linkPageFiles(html, pageDir) {
+  let out = html;
+  for (const [address, file] of INSTALLED) out = out.split(`"${address}"`).join(`"${linkFrom(pageDir, file)}"`);
+  out = out.split(`<style>${getHoverPreviewCss()}</style>`).join(`<link rel="stylesheet" href="${linkFrom(pageDir, HOVER_CSS_PATH)}">`);
+  out = out.split(`<script>${getHoverPreviewJs()}</script>`).join(`<script src="${linkFrom(pageDir, PREVIEW_JS_PATH)}"></script>`);
+  for (const [name, text] of [['default.css', SHELL_CSS], ["the hover preview's stylesheet", getHoverPreviewCss()], ["the hover preview's script", getHoverPreviewJs()]]) {
+    if (out.includes(text.trim())) throw new Error(`render-fixtures: a page in ${pageDir} still holds ${name}'s text, which it should link`);
+  }
+  return out;
+}
 
 /**
  * DSL render mode per fixture (DSL Slice 1).
@@ -111,18 +148,17 @@ const TOC_FIXTURES = new Set([
  *
  * @param {string} fragment - Raw HTML fragment from the interpreter.
  * @param {string} title    - Document title (derived from fixture filename).
+ * @param {string} pageDir  - The folder the page is written to, which its links start from.
  * @returns {string} Complete HTML document.
  */
-function wrapInHtmlShell(fragment, title) {
+function wrapInHtmlShell(fragment, title, pageDir) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-<style>
-${SHELL_CSS}
-</style>
+<link rel="stylesheet" href="${linkFrom(pageDir, DEFAULT_CSS_PATH)}">
 </head>
 <body>
 ${fragment}
@@ -150,7 +186,7 @@ export function renderFixtureHtml(emdPath, build = buildEnscribePipeline) {
   // pinned CDN (small, deterministic), mirroring the CDN-default posture; the
   // demonstrative LIVE_INLINE_FIXTURES below override to the self-contained
   // bundle. Non-DSL fixtures are unaffected (assets are gated on DSL presence).
-  const interpreterOptions = { assetsDir: join(FIXTURES_DIR, 'assets'), dslMode: 'live-link' };
+  const interpreterOptions = { assetsDir: join(FIXTURES_DIR, 'assets'), dslMode: 'live-link', hoverPreviewMode: 'link' };
   if (LIVE_INLINE_FIXTURES.has(name)) {
     interpreterOptions.dslMode = 'live-inline';
   }
@@ -182,7 +218,8 @@ export function renderFixtureHtml(emdPath, build = buildEnscribePipeline) {
   } else {
     fragment = String(processor.processSync(src));
   }
-  return wrapInHtmlShell(fragment, name);
+  const pageDir = dirname(emdPath);
+  return linkPageFiles(wrapInHtmlShell(fragment, name, pageDir), pageDir);
 }
 
 // Find all source fixtures, recursing into subdirectories (#5 organises the
@@ -224,7 +261,7 @@ export function renderAllFixtures(build = buildEnscribePipeline) {
   // P1 (#205): the static separate-pages book — the same publishBookPages the CLI `build`
   // (book default) uses. Each page is a standalone rendered document.
   const bookDir = join(FIXTURES_DIR, 'master-book');
-  const proc = build({ assetsDir: join(FIXTURES_DIR, 'assets') });
+  const proc = build({ assetsDir: join(FIXTURES_DIR, 'assets'), hoverPreviewMode: 'link' });
   const file = new VFile({ path: 'master-book.emd' });
   const tree = assembleMasterDocument({
     source: readFileSync(join(bookDir, 'master-book.emd'), 'utf8'),
@@ -233,8 +270,11 @@ export function renderAllFixtures(build = buildEnscribePipeline) {
     parse: (s) => proc.parse(s),
   });
   const numbered = proc.runSync(tree, file);
-  for (const [name, html] of publishBookPages({ numbered, file, proc, defaultCss: SHELL_CSS })) {
-    out.push({ relPath: join('master-book', 'pages', name), html });
+  // A book page's shell takes the stylesheet's text, so it is given one @import of the file.
+  const pagesDir = join(bookDir, 'pages');
+  const defaultCss = `@import url("${linkFrom(pagesDir, DEFAULT_CSS_PATH)}");`;
+  for (const [name, html] of publishBookPages({ numbered, file, proc, defaultCss })) {
+    out.push({ relPath: join('master-book', 'pages', name), html: linkPageFiles(html, pagesDir) });
   }
   return out;
 }
@@ -244,6 +284,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const results = renderAllFixtures();
   const pagesDir = join(FIXTURES_DIR, 'master-book', 'pages');
   mkdirSync(pagesDir, { recursive: true });
+  mkdirSync(dirname(PREVIEW_JS_PATH), { recursive: true });
+  writeFileSync(PREVIEW_JS_PATH, getHoverPreviewJs(), 'utf8');   // the preview's script, filled, which the pages link
   for (const { relPath, html } of results) {
     writeFileSync(join(FIXTURES_DIR, relPath), html, 'utf8');
   }
