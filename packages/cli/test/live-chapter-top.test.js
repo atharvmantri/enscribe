@@ -61,6 +61,12 @@ export async function run_tests() {
       `<meta title="one" />\n\n${words('first page', 600)}\n<a two | To the second page>\n`);
     writeFileSync(join(site, 'two.emd'), `<meta title="two" />\n\n${words('second page', 600)}`);
     build(site, 'site.emd');
+    // A live article, opened at the address of a section far down (#734).
+    const article = join(dir, 'article');
+    mkdirSync(article);
+    writeFileSync(join(article, 'article.emd'), '<meta type=article>\n<title | An article>\n</meta>\n\n'
+      + `${words('opening', 300)}\n<# #sec:far | A section far down #>\n\n${words('far section', 400)}`);
+    build(article, 'article.emd');
 
     const use = await browserToUse();
     if (!use) {
@@ -130,9 +136,18 @@ export async function run_tests() {
         if (gone !== 0) faults.push(`${what}: a link to ${third.href} opens it at ${gone} px, not at its top`);
       }
     }
+    // A live article opened at a section's address stands at that section, as a built page does (#734).
+    {
+      const { server, url } = await serve(join(article, 'live'));
+      servers.push(server);
+      await p.goto(`${url}#sec:far`);
+      const at = await shown('Words of the far section');
+      const top = await go(() => Math.round(document.getElementById('sec:far')?.getBoundingClientRect().top ?? NaN));
+      if (!(at > 0 && top >= -2 && top <= 40)) faults.push(`a live article opened at #sec:far stands at ${at} px, the section ${top} px from the window's top`);
+    }
     assert.deepEqual(faults, [], `where a live page opens:\n  ${faults.join('\n  ')}`);
     console.log('PASS: live-chapter-top — in a live book and a live website, a link opens the next page at its top, '
-      + 'and Back and Forward come back to where the reader was (Tier 2)');
+      + 'and Back and Forward come back to where the reader was; a live article opened at a section\'s address stands at the section (Tier 2)');
   } finally {
     if (browser) await browser.close();
     for (const server of servers) server.close();
