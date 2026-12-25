@@ -279,6 +279,18 @@ export async function run() {
       assert.ok(got.some((p) => p.startsWith('md-code:') && p.includes('<b | bold>')), `${what}: its code is code (${got.join(' / ')})`);
       assert.ok(!got.includes('tag-name:b'), `${what}: nothing in it is read (${got.join(' / ')})`);
     }
+    // A fence's code is its lines: the word after the opening fence names the language and is no code (#881).
+    for (const [what, text, code] of [
+      ['a language word', '```python\nx = 1\ny = 2\n```\n', 'x = 1\ny = 2'],
+      ['no word', '```\nx = 1\n```\n', 'x = 1'],
+      ['in a quotation', '> ```python\n> x = 1\n> ```\n', 'x = 1'],
+      ['with no closer yet', 'Before.\n\n```js\nlet a = 1\n', 'let a = 1'],
+      ['tildes and settings', '~~~ ruby startline=3\nputs 1\n~~~\n', 'puts 1'],
+    ]) {
+      const got = parts(text, kinds).filter((p) => p.startsWith('md-code:'));
+      assert.deepEqual(got, [`md-code:${code}`], `${what}: the code is its lines alone (${got.join(' / ')})`);
+    }
+    assert.deepEqual(parts('```python\n```\n', kinds).filter((p) => p.startsWith('md-code:')), [], 'an empty fence holds no code');
     console.log('PASS: source-constructs — an example in a fence marked enscribe is read where its lines stand; a fence with no word, or another language\'s, holds code');
   }
 
