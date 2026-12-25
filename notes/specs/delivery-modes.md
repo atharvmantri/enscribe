@@ -340,10 +340,11 @@ is the multi-page profile of Live, not a separate mode.**
 
 **A live page opens at the place its address names**, as a built page does. The browser looks for that
 place when the page loads, before the live page has put the document in. So once a live article stands,
-it goes there itself, or to its top where the address names nothing on it, by the one function the live
-routers use when they show a page or a chapter (`goToAddress`; `website.md`, "The routing invariant",
-point 4; #734). A page being edited keeps the place until it comes into sight, as the control does for
-every page.
+it goes there itself, at once, or to its top where the address names nothing on it, by the one function
+the live routers use when they show a page or a chapter (`goToAddress`; `website.md`, "The routing
+invariant", point 4; #734). It does not wait for the editor of a page opened to be edited: the reader may
+be reading by the time it has come. A page being edited keeps the place until it comes into sight, as the
+control does for every page.
 
 **The server requirement is intrinsic.** Live fetches its content (and, unless inlined, its assets)
 over HTTP relative to the shell's location. It therefore needs to be *served*, not opened from

@@ -1298,7 +1298,7 @@ function liveBook({
       region.innerHTML = notFoundViewHtml(`chapter "${String(chapter)}"`, coverHref(pageSlug));
       current = 'not found';
       shown = control?.show({});
-      (control?.goTo ?? goToId)(null);   // another view: it starts at its top (website.md, "The routing invariant", 4)
+      goToAddress(control);   // another view: it starts at its top (website.md, "The routing invariant", 4)
       return shown;
     }
     const stem = dest.cover ? COVER_STEM : model.parts[dest.index].stem;
@@ -1316,7 +1316,7 @@ function liveBook({
     // back: the browser restores the place after this handler, so everything up to here must stay synchronous (an
     // await before the swap would let the browser restore first, and Back would land at the top).
     const there = dest.anchor && typeof document !== 'undefined' && document.getElementById(dest.anchor);
-    if (there || another) (control?.goTo ?? goToId)(there ? dest.anchor : null);
+    if (there || another) goToAddress(control);
     return shown;
   };
   return { route, edit: () => control.show({ changes, undrawn, region, begin }), bookNav: model?.bookNav };
@@ -1368,14 +1368,16 @@ export async function mountLiveArticle(target, source, options = {}) {
   const proc = getPipeline(pipelineOptions);
   const render = (edited, reader) => links.finish(renderLoaded({ proc, source: edited, masterName, loaded, data: links.data, reader }));
   const changes = pageChanges(() => source);
-  await control.show({
+  const shown = control.show({
     region: root, changes,
     begin: (adapter) => editArticle({
       region: root, file: masterName, changes, render, reading: { loaded, load }, editor: adapter, debounceMs: editDebounceMs ?? 250, assets: { files, site },
       control, pristineHtml, documentTier: { proc }, strictMode: pipelineOptions.strictMode,
     }),
   });
+  // At once, as the routers do, not when the editor has come: the reader may be reading by then.
   goToAddress(control);
+  await shown;
   return root;
 }
 
