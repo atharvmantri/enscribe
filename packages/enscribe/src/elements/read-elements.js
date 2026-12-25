@@ -467,6 +467,10 @@ function settingsOf(el, named, reader) {
     const name = declared.get(written.toLowerCase()) ?? written;
     const text = Array.isArray(value) ? value.join(' ') : value === true ? '' : String(value);
     if (name === 'slot' && reader.placed.has(el)) continue;   // a built file's, placing the tag in its host's slot
+    if (name === 'data-emd-note-id' && named.key === 'note' && el.children?.some((child) => child.tagName === 'template' && Object.hasOwn(child.properties ?? {}, 'dataEmdAdded'))) {
+      out.id = text;
+      continue;
+    }
     if (name === 'id') out.id = text;
     else if (name === 'class') out.classes = text.split(/\s+/).filter(Boolean);
     else if (Object.hasOwn(flags, name)) out.booleans[name] = text !== 'false';

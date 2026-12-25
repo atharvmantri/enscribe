@@ -98,6 +98,18 @@ export function run() {
   assert.equal(build(withOwn, join(EHTML, 'tea.html')).built, withOwn, 'and the built file built again keeps it, with the same bytes');
   console.log('PASS: an author\'s own slot attribute, outside Enscribe\'s tags, stays in the built file, built again too');
 
+  // A note's authored id belongs on the list entry it names, not on the zero-box note host. The reader recovers the
+  // authored id from Enscribe's marked metadata so building the file does not change its tree.
+  const noteIdSource = readFixture('tea.html').replace('<emd-note>', '<emd-note id="probe">');
+  const { built: noteIdBuilt } = build(noteIdSource, join(EHTML, 'tea.html'));
+  const noteIdTree = fromHtml(noteIdBuilt);
+  const probeIds = all(noteIdTree, (n) => n.type === 'element' && n.properties?.id === 'probe');
+  assert.equal(probeIds.length, 1, 'an authored note id occurs once in the built file');
+  assert.equal(probeIds[0].tagName, 'li', 'the authored note id is on the note list entry');
+  assert.ok(all(noteIdTree, (n) => n.type === 'element' && n.tagName === 'a' && n.properties?.href === '#probe').length > 0, 'the note number links to the list entry id');
+  assert.deepEqual(treeOf(noteIdBuilt), treeOf(noteIdSource), 'the built file reads back to the author\'s note id');
+  console.log('PASS: an authored note id appears once on its list entry, and the built file reads it back');
+
   // A compartment a parser would not keep as it stands: written, and said.
   const file = new VFile({ path: join(EHTML, 'tea.html'), value: readFixture('tea.html') });
   const { tree, nodes, hast } = readHtmlDocument(String(file.value), { file });

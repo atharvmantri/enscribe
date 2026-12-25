@@ -90,6 +90,8 @@ and the date. The commit log is the record of every change.
 - In the HTML Enscribe writes, the title block of a document or a book part is `<title-block>`. Before, it was
   `<meta>`, which a browser ends at once, so the title stood outside it. A stylesheet that names
   `meta[data-document-type]` needs `title-block` instead.
+- In a document written in HTML, an author's id on a note is written on its entry in the list of notes, where the
+  note's number leads. Before, the id was also on the zero-box note tag, and the number did not move the page.
 - For code that uses the library:
   - `renderLiveArticleEditView`, `renderLiveChapterEditView` and `renderLiveChapterPreviewBody` are gone from
     `@enscribejs/enscribe`;

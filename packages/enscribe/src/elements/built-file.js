@@ -22,6 +22,7 @@ import { enscribeNames } from './read-elements.js';
 const MODE = find(htmlSchema, 'shadowrootmode').property;
 const ADDED = find(htmlSchema, 'data-emd-added').property;
 const SLOT = find(htmlSchema, 'slot').property;
+const NOTE_ID = find(htmlSchema, 'data-emd-note-id').property;
 
 /** A stylesheet link, as a compartment and the head of a built file carry it. */
 const stylesheetLink = (href) => ({ type: 'element', tagName: 'link', properties: { rel: ['stylesheet'], href }, children: [] });
@@ -51,6 +52,12 @@ export function writeBuiltFile({ hast, nodes, page }, links, { unwritable } = {}
     const made = { ...node };
     if (node.properties) {
       made.properties = { ...node.properties };
+      // An authored note id belongs to its list entry, where the note's number leads. Keep it on the host as
+      // Enscribe metadata so reading the built file still recovers the author's note id.
+      if (node.tagName === 'emd-note' && made.properties.id) {
+        made.properties[NOTE_ID] = made.properties.id;
+        delete made.properties.id;
+      }
       // A slot attribute on a child of an Enscribe tag is an earlier build's; one elsewhere is the author's, and stays.
       if (parent && enscribe.has(parent.tagName)) delete made.properties[SLOT];
     }
