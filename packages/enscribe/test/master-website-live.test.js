@@ -28,8 +28,8 @@ const FILES = {
   // #246 per-page numbering: a two-page site (Alpha / Beta), each multi-section with a figure + a
   // cross-page cross-reference, exercising restart-per-page + cross-page resolution against per-page labels.
   'numbering-site.emd': read('numbering-site.emd'),
-  'num-alpha.emd': read('num-alpha.emd'),
-  'num-beta.emd': read('num-beta.emd'),
+  'num-alpha.emd': read('num-alpha.emd') + '\n| Picture | Words |\n|---|---|\n| <fig #fig:cell src="pond.svg" /> | A pond. |\n',
+  'num-beta.emd': read('num-beta.emd') + '\nSee <xref @fig:cell>.\n',
   // #314/#318: a website with a BOOK page (bookp, 2 chapters) + 2nd book (atlasp) + an article (artp), with
   // cross-page <xref>s in all four directions — the parity-effect proof that the live path now composes like
   // the static build (book-pages render AS books; cross-page cross-references read the target's NATIVE number).
@@ -340,6 +340,7 @@ export async function run() {
       // shows its TITLE ("Alpha One"); the figure is still numbered → "figure 1".
       const xrefTo = (href) => [...content().querySelectorAll('a')].find((a) => a.getAttribute('href') === href);
       const secXref = xrefTo('?page=alpha#sec:a1');
+      assert.equal(xrefTo('?page=alpha#fig:cell')?.textContent, 'figure 2', 'a figure in a table cell resolves across pages');
       const figXref = xrefTo('?page=alpha#fig:alpha');
       assert.ok(secXref && /Alpha One/i.test(secXref.textContent),
         'a cross-page <xref> to an UNnumbered section resolves to ?page=owner#anchor with the section TITLE ("Alpha One")');

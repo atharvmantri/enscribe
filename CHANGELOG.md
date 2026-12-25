@@ -30,6 +30,7 @@ and the date. The commit log is the record of every change.
   that file. The message about a duplicate id names the first one's file when it is another file (`first declared at
   book/ch1.emd:7:1`), and the tip for a Markdown form or an HTML tag is given once in each file, not once in the whole
   document.
+- On a website, a reference to a figure in a table cell on another page now shows its number instead of `??xref: …??`. (#966)
 - On a website, a link or a cross-reference to an id that its own page's author wrote stays on that page, also when
   the author of a later page wrote the same id (the build warns of that id as a duplicate anchor). Before, it went to
   the later page. A link from a third page still goes to the later page.
