@@ -20,9 +20,37 @@
 // section does (interpreter.md §3.3, "Region classification").
 import { findTag } from './ast-helpers.js';
 import { makeTag, isEnscribeTag } from '../../core/tag.js';
+import { APPARATUS_TAGS } from './apparatus-allowlists.js';
 import { tagnamesInCategory } from './vocab-categories.js';
 
 export const BACK_MATTER_TAGS = new Set(['bibliography', 'note-list']);
+
+/** A comment the author wrote (`<!-- … -->`): no part of what the page shows. */
+export const isComment = (node) => node?.type === 'html' && /^\s*<!--/.test(node.value ?? '');
+
+/**
+ * Where an article's list of references stands (#521; interpreter.md, enscribeBibliography, "Placement"; Ariel,
+ * 2026-12-24: "if they choose it, that's where it goes"): in the body when it stands before the back matter begins and
+ * something the body shows follows it; otherwise it is back matter, as it always was. What the body never shows does not count: a
+ * comment, an apparatus tag (APPARATUS_TAGS: <meta>, <config>, <data>, <library>) and back matter itself. The back
+ * matter begins at `startsBack(node)` (an appendix). Every reader of an article's list asks here; a book's lists keep
+ * their own rules (a chapter's list stands in its chapter).
+ *
+ * @param {Array} siblings - the article's sequence of nodes
+ * @param {number} index - the list's place in it
+ * @param {(node: object) => boolean} [startsBack] - whether a node begins the back matter
+ */
+export function listStandsInBody(siblings, index, startsBack = () => false) {
+  // After the back matter has begun (an appendix before it), the list is back matter, in its place there.
+  if (siblings.slice(0, index).some(startsBack)) return false;
+  for (const node of siblings.slice(index + 1)) {
+    if (startsBack(node)) return false;
+    if (isComment(node) || (node?.type === 'text' && !String(node.value ?? '').trim())) continue;
+    if (isEnscribeTag(node) && (APPARATUS_TAGS.has(node.tagname) || BACK_MATTER_TAGS.has(node.tagname))) continue;
+    return true;
+  }
+  return false;
+}
 
 // The configuration tags, from the vocabulary's `configuration` category (#251: today exactly {config}).
 const CONFIGURATION_TAGS = new Set(tagnamesInCategory('configuration'));
