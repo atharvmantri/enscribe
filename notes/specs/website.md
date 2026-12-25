@@ -169,6 +169,9 @@ there is the follow-on (#319).
 Side by side. What is published for it, and how such a page behaves, is `delivery-modes.md`, "An editor on a built
 page".
 
+The main file's `<config theme>` is the site's theme default on both live and static surfaces. The live website
+keeps its theme tokens in the document head so they survive page changes inside the persistent site shell.
+
 ## Page head metadata (static surface)
 
 Each static page's `<head>` carries, beyond the shared document-asset links (fonts + KaTeX), a block

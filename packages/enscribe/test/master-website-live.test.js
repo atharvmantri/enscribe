@@ -15,6 +15,7 @@ import { dirname, join } from 'node:path';
 import { JSDOM, VirtualConsole } from 'jsdom';
 import { mountLiveWebsite, mountLiveShell } from '../src/interpreter/browser.js';
 import { gearControlSpecs } from '../src/interpreter/assets/settings-panel.js';
+import { getThemeCss } from '../src/interpreter/assets/theme-css.js';
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'master-website');
 const read = (n) => readFileSync(join(DIR, n), 'utf8');
@@ -147,6 +148,20 @@ async function openGear() {
 }
 
 export async function run() {
+  // A website master's theme is site-wide on the live surface, matching static builds.
+  {
+    const { dom, orig } = installDom();
+    try {
+      const themedMaster = MASTER.replace('<config sidebar />', '<config sidebar theme=compact />');
+      const root = await mountLiveWebsite('#root', themedMaster);
+      const theme = dom.window.document.getElementById('enscribe-doc-theme');
+      assert.ok(theme, 'a live website applies the master document theme in the persistent head');
+      assert.strictEqual(theme.textContent, getThemeCss('compact'), 'the live site uses the master theme tokens');
+      assert.ok(root.querySelector('[data-enscribe-content]'), 'the themed site still mounts its first page');
+      console.log('PASS: live website — master <config theme> is applied site-wide');
+    } finally { restoreDom(orig); dom.window.close(); }
+  }
+
   // (Removed with the maintainer's nav-only decision: the shell's `buildOnThisPage` rail builder and its
   // frame/aside-skip unit test. The website shell no longer manufactures an on-this-page rail — it
   // renders the nav bar; the PAGE owns its layout, including whether it has a ToC. A page's rail comes

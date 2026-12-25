@@ -10,6 +10,10 @@ and the date. The commit log is the record of every change.
 
 ## Unreleased
 
+### Changed
+
+- A live website now applies the theme set in its main file, matching the built site's appearance.
+
 ### Breaking changes
 
 - `<$ … $>` and `<$$ … $$>` take no settings: everything between the two signs is the formula, a `|` included, so

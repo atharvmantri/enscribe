@@ -1874,6 +1874,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
   // switch is the visitor's local override on top).
   const masterConfigMap = navFile.data[ENSCRIBE_CONFIG];
   applyDocumentThemeVariant(masterConfigMap);
+  applyDocumentTheme(masterConfigMap);
   const allPages = flattenNavPages(navModel.entries);
   // #419: an inline `<item | Title>` page is the zero-length-splice case (master-document.md §"Scope note:
   // websites") — a legal page whose BODY is its content, in-hand, with no `src` to fetch. It renders through
