@@ -2322,7 +2322,10 @@ handed them: the resolver (`cite-resolution.js`, where it builds each citeproc i
 applies the same rule to each, as one run of prose (`educateProse`), unless the
 pipeline's `smartTypography` is `false` (`cite.md`, "A prefix and a suffix are words
 of the sentence"; #492). The style engine keeps the curled quotes it is handed. The
-reader (`cite-items.js`) keeps the prefix and the suffix as typed.
+reader (`cite-items.js`) keeps the prefix and the suffix as typed. `citeMarkerHandler`
+marks the citation's raw node verbatim (`data.verbatim`), as an inline literal's text is
+marked. To the typography step a marked node is a word of its line: a mark typed right
+after the citation (`'s`, a closing quote) curls as it does after a word (#964).
 
 **`citeErrorHandler`** (`__cite-error` → missing citation key):
 ```html

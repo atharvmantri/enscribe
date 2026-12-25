@@ -508,6 +508,9 @@ and the date. The commit log is the record of every change.
 - In a citation style that numbers its citations, such as vancouver, `<cite style=narrative @reed2019>` shows the
   authors and then the number, "Reed & Vale (1)". The authors are written as the apa style writes them, because a
   numbered style prints no names in a citation. Before, it showed "[NO_PRINTED_FORM] (1)".
+- A quote or an apostrophe typed right after a citation curls as it does after a word: `<cite style=narrative
+  @lark2019>'s view` shows "Lark (2019)’s view", and in `"<cite @lark2019>"` the second `"` shows as ”. Before, each
+  curled as an opening mark: "Lark (2019)‘s", and “.
 - `enscribe build` of a website fetches a library or a citation style that a page names by a web address, once for
   all the pages that name it, and says once that it fetched it. Before, each such page showed its citations as
   missing and said the library "needs an async render". A page built as one file (`--single-file`, or a website's
