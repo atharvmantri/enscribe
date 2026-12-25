@@ -212,6 +212,9 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
+- With the heading signs turned off (`heading-links=false`), a link the author writes to a heading lands on it: on the
+  same page, and in a book cut into pages, from another chapter. Before, the heading had no address and the browser
+  did not move. A link from another page of a website does not land yet.
 - A list of references written between two sections (`<bibliography />`) stands there, as a section of its own at their
   level. Before, it was moved after the last section. A list written after the last section stays at the end. An import of
   a Pandoc Markdown, Quarto, R Markdown or LaTeX file says the list is moved only when it stands after an appendix.
