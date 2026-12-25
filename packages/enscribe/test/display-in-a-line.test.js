@@ -58,6 +58,8 @@ const MORE = [
 ];
 
 export function run() {
+  const flow = page('Words before.\n$$\nx^2\n$$\nWords after.\n');
+  assert.match(flow, /<p>\s*Words before\. \s*<display-math>K<\/display-math> \s*Words after\.\s*<\/p>/, `flow math stays in one paragraph: ${flow}`);
   for (const { what, src, holds } of MORE) assert.ok(holds(page(src)), `${what}: ${page(src)}`);
   for (const { place, src, spellings, holds } of PLACES) {
     const pages = spellings.map((dm) => page(src.replace('DM', () => dm)));   // a function: in a string, `$$` means one `$`

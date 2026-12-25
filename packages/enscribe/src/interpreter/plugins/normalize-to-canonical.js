@@ -1951,6 +1951,27 @@ function promoteThenNormalize(node, file, run) {
  *   on). The gate reads a tagged Markdown table's rows with it (#478). Every assembly of the
  *   pipeline passes it; a gate built without it throws when it meets a `<table md>`.
  */
+// A flow-math block between two paragraphs remains part of the same authored
+// paragraph when there are no blank lines around it. remark-math exposes that
+// spelling as a root-level `math` node, so join the three nodes before the
+// canonical walk (issue #1011).
+function joinUnspacedFlowMath(tree) {
+  const children = tree.children ?? [];
+  for (let i = 0; i + 2 < children.length; i += 1) {
+    const before = children[i];
+    const math = children[i + 1];
+    const after = children[i + 2];
+    if (before?.type !== 'paragraph' || math?.type !== 'math' || after?.type !== 'paragraph') continue;
+    const contiguous = (left, right) => left?.position && right?.position
+      && right.position.start.offset === left.position.end.offset + 1;
+    if (!contiguous(before, math) || !contiguous(math, after)) continue;
+    before.children.push({ type: 'text', value: '\n' }, math, { type: 'text', value: '\n' }, ...after.children);
+    before.position.end = after.position.end;
+    children.splice(i + 1, 2);
+    i -= 1;
+  }
+}
+
 export function enscribeNormalizeToCanonical(options = {}) {
   const processor = options.processor ?? null;
   // What the rules are handed besides the node and the file. `parseTagContent` is
@@ -1966,6 +1987,7 @@ export function enscribeNormalizeToCanonical(options = {}) {
     // so a thrown error doesn't leak the flag across documents.
     _bookContextFlag.isBook = isBookDocType(file?.data?.[ENSCRIBE_DOC_TYPE] ?? 'article');
     try {
+      joinUnspacedFlowMath(tree);
       // #219 + the rule walk, ONE traversal (see the merge header above).
       walkNormalize(tree.children ?? [], needsGateVisit, (node) => promoteThenNormalize(node, file, run));
       // #85: validate host format words against their accept-sets. Runs AFTER
