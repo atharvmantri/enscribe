@@ -248,6 +248,8 @@ Registers:
 </list>
 
 <``` #code:sh-book-part-1 enscribe |
+<meta type=book />
+
 <chapter | Origins>
 Content of the chapter.
 ```>
@@ -255,6 +257,8 @@ Content of the chapter.
 <i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
 <``` #code:sh-book-part-2 enscribe |
+<meta type=book />
+
 <part | Part I: Foundations>
 <chapter | First Chapter>
 Content.
@@ -266,6 +270,8 @@ Content.
 <i | (Rendered preview omitted — a book (<`<meta type=book>`> / <`<chapter>`>) is a whole-document structure, which a sealed preview box cannot host.)>
 
 <``` #code:sh-book-part-3 enscribe |
+<meta type=book />
+
 <preface | A Note from the Author>
 I wrote this book because...
 
@@ -282,6 +288,8 @@ Notation conventions used in this book.
 in book-body, and the appendix in book-back based on book-part-type.>
 
 <``` #code:sh-book-part-4 enscribe |
+<meta type=book />
+
 <chapter #ch:start />
 The chapter content begins here.
 ```>

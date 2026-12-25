@@ -153,6 +153,44 @@ export async function run() {
     console.log('PASS: page-owns — the edit preview holds the page layout (content-framed; no competing --edit wrapper)');
   }
 
+  // ── #875: a book's chapter is coloured as part of the book ───────────────────────────────────────
+  // A chapter's file has no <meta type> of its own; the page reads it as part of the book, so the editor's colours do
+  // too: <chapter> in it is a book's part, and its name has no warning (source-constructs.md, "The vocabulary decides
+  // three things"). The editor is given its parts through the adapter's setPlaces.
+  {
+    const FILES = {
+      'book.emd': '<meta type=book title="B" />\n\n<chapter src=ch/one.emd />\n',
+      'ch/one.emd': '<meta title="One" />\n\nWords.\n\n<chapter | A chapter inside>\n\nMore words.\n',
+    };
+    const { dom, orig: o4 } = installDom();
+    global.fetch = async (url) => {
+      const u = new URL(String(url), dom.window.location.href);
+      const key = u.href.startsWith('https://example.com/book/') ? u.href.slice('https://example.com/book/'.length).replace(/[?#].*$/, '') : null;
+      return key != null && Object.prototype.hasOwnProperty.call(FILES, key)
+        ? { ok: true, status: 200, statusText: 'OK', text: async () => FILES[key] }
+        : { ok: false, status: 404, statusText: 'Not Found', text: async () => '' };
+    };
+    const given = { text: null, places: null };
+    const editor = {
+      mount(el, { value }) {
+        given.text = value;
+        return { text: () => given.text, setPlaces: (places) => { given.places = places; }, destroy() {} };
+      },
+    };
+    try {
+      await mountLiveBook('#root', FILES['book.emd'], { editor, editDebounceMs: 0 });
+      gotoChapter(dom, 'one');
+      assert.ok(given.text?.includes('<chapter | A chapter inside>'), `the editor holds the chapter's file: ${given.text}`);
+      assert.ok(Array.isArray(given.places) && given.places.length > 0, 'the editor is given its parts');
+      const name = given.text.indexOf('chapter | A chapter');
+      assert.ok(given.places.some((p) => p.kind === 'tag-name' && p.from === name), 'the name is a tag\'s name');
+      assert.deepEqual(given.places.filter((p) => p.kind === 'warning'), [], 'and no warning: in a book <chapter> is a book\'s part');
+    } finally {
+      restoreDom(o4);
+    }
+    console.log('PASS: #875 — a book\'s chapter is coloured as part of the book: <chapter> in it has no warning');
+  }
+
   // ── #620: the book editor holds every file the book names, at any depth ──────────────────────────
   // A chapter whose section is in a file of its own (and which includes another file) previews with
   // that text, on opening and after typing — as read mode shows it. Before, the editor's in-memory map

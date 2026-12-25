@@ -131,16 +131,29 @@ shorthand_expansions:
     notes: 'Back-matter note on how the book was made. Typically in book-back.'
 shorthand_examples:
   - source: |
+      <meta type=book />
+
       <chapter | Origins>
       Content of the chapter.
     ehtml: |
-      <book-part book-part-type="chapter">
-        <title-block>
-          <book-part-title><h2>Origins</h2></book-part-title>
-        </title-block>
-        <p>Content of the chapter.</p>
-      </book-part>
+      <book>
+        <book-front>
+          <title-block data-document-type="book"></title-block>
+        </book-front>
+        <book-body>
+          <book-part book-part-type="chapter">
+            <title-block>
+              <book-part-title>
+                <h2>Origins</h2>
+              </book-part-title>
+            </title-block>
+            <p>Content of the chapter.</p>
+          </book-part>
+        </book-body>
+      </book>
   - source: |
+      <meta type=book />
+
       <part | Part I: Foundations>
       <chapter | First Chapter>
       Content.
@@ -148,24 +161,39 @@ shorthand_examples:
       <chapter | Second Chapter>
       Content.
     ehtml: |
-      <book-part book-part-type="part">
-        <title-block>
-          <book-part-title><h2>Part I: Foundations</h2></book-part-title>
-        </title-block>
-        <book-part book-part-type="chapter">
-          <title-block>
-            <book-part-title>First Chapter</book-part-title>
-          </title-block>
-          <p>Content.</p>
-        </book-part>
-        <book-part book-part-type="chapter">
-          <title-block>
-            <book-part-title>Second Chapter</book-part-title>
-          </title-block>
-          <p>Content.</p>
-        </book-part>
-      </book-part>
+      <book>
+        <book-front>
+          <title-block data-document-type="book"></title-block>
+        </book-front>
+        <book-body>
+          <book-part book-part-type="part">
+            <title-block>
+              <book-part-title>
+                <h2>Part I: Foundations</h2>
+              </book-part-title>
+            </title-block>
+          </book-part>
+          <book-part book-part-type="chapter">
+            <title-block>
+              <book-part-title>
+                <h2>First Chapter</h2>
+              </book-part-title>
+            </title-block>
+            <p>Content.</p>
+          </book-part>
+          <book-part book-part-type="chapter">
+            <title-block>
+              <book-part-title>
+                <h2>Second Chapter</h2>
+              </book-part-title>
+            </title-block>
+            <p>Content.</p>
+          </book-part>
+        </book-body>
+      </book>
   - source: |
+      <meta type=book />
+
       <preface | A Note from the Author>
       I wrote this book because...
 
@@ -175,39 +203,63 @@ shorthand_examples:
       <appendix | Notation>
       Notation conventions used in this book.
     ehtml: |
-      <book-part book-part-type="preface">
-        <title-block>
-          <book-part-title>A Note from the Author</book-part-title>
-        </title-block>
-        <p>I wrote this book because...</p>
-      </book-part>
-
-      <book-part book-part-type="chapter">
-        <title-block>
-          <book-part-title>Chapter One</book-part-title>
-        </title-block>
-        <p>Body content.</p>
-      </book-part>
-
-      <book-part book-part-type="appendix">
-        <title-block>
-          <book-part-title>Notation</book-part-title>
-        </title-block>
-        <p>Notation conventions used in this book.</p>
-      </book-part>
+      <book>
+        <book-front>
+          <title-block data-document-type="book"></title-block>
+          <book-part book-part-type="preface">
+            <title-block>
+              <book-part-title>
+                <h2>A Note from the Author</h2>
+              </book-part-title>
+            </title-block>
+            <p>I wrote this book because…</p>
+          </book-part>
+        </book-front>
+        <book-body>
+          <book-part book-part-type="chapter">
+            <title-block>
+              <book-part-title>
+                <h2>Chapter One</h2>
+              </book-part-title>
+            </title-block>
+            <p>Body content.</p>
+          </book-part>
+        </book-body>
+        <book-back>
+          <book-part book-part-type="appendix">
+            <title-block>
+              <book-part-title>
+                <h2>Notation</h2>
+              </book-part-title>
+            </title-block>
+            <p>Notation conventions used in this book.</p>
+          </book-part>
+        </book-back>
+      </book>
     notes: |
       The structural plugin places the preface in book-front, the chapter
       in book-body, and the appendix in book-back based on book-part-type.
   - source: |
+      <meta type=book />
+
       <chapter #ch:start />
       The chapter content begins here.
     ehtml: |
-      <book-part id="ch:start" book-part-type="chapter">
-        <title-block>
-          <book-part-title><h2></h2></book-part-title>
-        </title-block>
-        <p>The chapter content begins here.</p>
-      </book-part>
+      <book>
+        <book-front>
+          <title-block data-document-type="book"></title-block>
+        </book-front>
+        <book-body>
+          <book-part id="ch:start" book-part-type="chapter">
+            <title-block>
+              <book-part-title>
+                <h2></h2>
+              </book-part-title>
+            </title-block>
+            <p>The chapter content begins here.</p>
+          </book-part>
+        </book-body>
+      </book>
     notes: |
       A chapter with no title. The tag holds nothing; the chapter's text
       follows it, because a chapter tag never encloses the chapter (its long

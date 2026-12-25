@@ -6,19 +6,20 @@
 // the list step's did once `list.md` was written (#873).
 
 import { VOCABULARY } from '@enscribejs/ehtml';
-import { canonicalTagname } from '../plugins/normalize-to-canonical.js';
+import { canonicalTagnameIn } from '../plugins/normalize-to-canonical.js';
 import { INCLUDE_TAGNAME } from '../../master-document/assemble.js';
 
 /** The tags a step reads before the vocabulary is asked, each named by its step. */
 const READ_BEFORE_THE_VOCABULARY = new Set([INCLUDE_TAGNAME]);
 
 /**
- * Whether Enscribe knows a tag, by the name the gate gives it.
+ * Whether Enscribe knows a tag, by the name the gate gives it in a document of this kind (canonicalTagnameIn, #875).
  *
  * @param {string} tagname - as written
+ * @param {{ isBook: boolean }} [ctx] - the kind of document the tag stands in; with none, an article
  * @returns {boolean}
  */
-export function isKnownTag(tagname) {
-  const name = canonicalTagname(tagname);
+export function isKnownTag(tagname, ctx) {
+  const name = canonicalTagnameIn(tagname, ctx);
   return !!VOCABULARY[name] || READ_BEFORE_THE_VOCABULARY.has(name);
 }

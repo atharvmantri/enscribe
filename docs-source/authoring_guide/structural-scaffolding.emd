@@ -93,6 +93,8 @@ Compiles to eHTML <`<book-front>`>.
 Compiles to eHTML <`<book-part>`>.
 
 <``` #code:ag-book-part-1 enscribe |
+<meta type=book />
+
 <chapter | Origins>
 Content of the chapter.
 ```>

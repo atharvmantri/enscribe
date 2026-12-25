@@ -1034,9 +1034,11 @@ const htmlOf = (render, source) => { try { return render(source); } catch (err) 
  * @param {number} o.debounceMs
  * @param {string} [o.strictMode] - the strict mode the page reads this file in, where the page decides it (its
  *   `strictMode` option, or a book's main file); otherwise the file's own
+ * @param {string} [o.documentType] - the kind of document the page reads this file in, where it is not the file's own:
+ *   `book` for a book's chapter (#875)
  * @returns {{ frame: Element, handle: object|undefined, settle: () => void, teardown: () => void }}
  */
-function editInPlace({ region, source, undrawn = false, editor, onChange, draw, debounceMs, strictMode }) {
+function editInPlace({ region, source, undrawn = false, editor, onChange, draw, debounceMs, strictMode, documentType }) {
   const page = [...region.childNodes];
   region.insertAdjacentHTML('beforeend', buildEditFrame());
   const frame = region.lastElementChild;
@@ -1064,7 +1066,7 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
   // editor that cannot show them (no setPlaces, no text) is given none.
   const reading = buildReadingPipeline({ strictMode });
   const colour = () => {
-    if (typeof handle?.setPlaces === 'function' && typeof handle.text === 'function') handle.setPlaces(readSourceConstructs(handle.text(), {}, reading));
+    if (typeof handle?.setPlaces === 'function' && typeof handle.text === 'function') handle.setPlaces(readSourceConstructs(handle.text(), { documentType }, reading));
   };
   const colourLater = debounce(colour, debounceMs);
   const later = debounce(() => { if (frame.getAttribute('data-enscribe-mode') !== 'edit') settle(); }, debounceMs);
@@ -1234,8 +1236,10 @@ function liveBook({
     text.append(own);
     return editInPlace({
       region: text, source: textIn(src), undrawn, editor, debounceMs,
-      // A chapter is read in the strict mode of the book's main file, as assembly reads it (resolveAssemblyStrict).
+      // A chapter is read in the strict mode of the book's main file, as assembly reads it (resolveAssemblyStrict), and
+      // as part of a book (#875).
       strictMode: detectStrictMode(proc.parse(source)),
+      documentType: 'book',
       onChange: (next) => { changes.set(src, next); stale = true; control.say(); },
       // The chapter's reading view again, around the editor: its text into the page's pane, and the lists beside
       // it in their places when they changed (a list keeps its place and what the reader opened in it). A file the

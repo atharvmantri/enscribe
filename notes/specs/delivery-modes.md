@@ -763,6 +763,9 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
     endings (one character each), whatever the file's are, so a file whose lines end in CR LF is placed right.
   - It is read in the strict mode the page reads it in: the file's own, or the page's `strictMode` option, or, for a
     book's chapter, the book's main file's, as assembly reads every chapter (`resolveAssemblyStrict`).
+  - It is read as part of the kind of document the page reads it in: the file's own (`<meta type>`), or, for a book's
+    chapter, a book. So a tag is known, or not, as the page's run knows it: `<chapter>` is a book's part in a book, and
+    a tag Enscribe does not know in an article (#875).
   - The colours have a pause of their own. The page, drawn after the same pause in Side by side or View, is drawn as
     before, so there the file's text is read twice after a pause: once for the page, once for the colours. A switch of
     mode within the pause draws the page at once, and the colours still come at the pause's end.
