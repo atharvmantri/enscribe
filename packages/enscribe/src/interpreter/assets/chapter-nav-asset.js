@@ -48,7 +48,17 @@ export const CHAPTER_NAV_JS = `(function () {
   }
   function chapterTitle(i) {
     var t = parts[i].querySelector('book-part-title');
-    return t ? t.textContent.replace(/\\s+/g, ' ').trim() : 'Chapter ' + (i + 1);
+    if (!t) return 'Chapter ' + (i + 1);
+    // Match the book ToC label: separate the leading number and leave note
+    // markers out of the chapter name (toc-and-numbering.md, "Scope and links").
+    var title = t.cloneNode(true);
+    var number = title.querySelector('section-number');
+    var numberText = number ? number.textContent.replace(/\\s+/g, ' ').trim() : '';
+    if (number) number.remove();
+    var notes = title.querySelectorAll('sup[data-note-id]');
+    for (var j = notes.length - 1; j >= 0; j--) notes[j].remove();
+    var titleText = title.textContent.replace(/\\s+/g, ' ').trim();
+    return [numberText, titleText].filter(Boolean).join(' ') || 'Chapter ' + (i + 1);
   }
   function makeLink(cls, id, text) {
     var a = document.createElement('a');

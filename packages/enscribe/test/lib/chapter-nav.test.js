@@ -10,6 +10,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { JSDOM } from 'jsdom';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
 import { CHAPTER_NAV_JS } from '../../src/interpreter/assets/chapter-nav-asset.js';
 
@@ -51,6 +52,24 @@ export async function run() {
     // is the sole highlighter) — the competing `.active` write is gone.
     assert.ok(!/classList\.toggle\('active'/.test(CHAPTER_NAV_JS), 'paging script no longer competes for the ToC active class (scroll-spy is sole)');
     console.log('PASS: opt-in paging script is valid, DOM-ready-guarded, and no longer competes for the highlight');
+  }
+
+  // ── paging labels follow the book ToC's number/title and note rules ────────
+  {
+    const { window } = new JSDOM(`<!doctype html><body>
+      <div class="enscribe-toc"></div>
+      <book-part id="one"><book-part-title><section-number>1</section-number>Wells<sup data-note-id="note-1">1</sup></book-part-title></book-part>
+      <book-part id="two"><book-part-title><section-number>2</section-number>Rain</book-part-title></book-part>
+    </body>`, { runScripts: 'outside-only', url: 'https://example.com/#one' });
+    window.eval(CHAPTER_NAV_JS);
+    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+    const next = window.document.querySelector('.enscribe-chapter-next');
+    assert.equal(next.textContent, '2 Rain →', 'number and chapter title are separated, and note markers are omitted');
+    next.click();
+    const prev = window.document.querySelector('.enscribe-chapter-prev');
+    assert.equal(prev.textContent, '← 1 Wells', 'the previous chapter uses the same clean label');
+    window.close();
+    console.log('PASS: paging labels separate chapter numbers and omit note markers');
   }
 
   console.log('All chapter-nav (opt-in paging) tests passed.');
