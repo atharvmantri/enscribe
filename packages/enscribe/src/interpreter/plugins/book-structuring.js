@@ -53,7 +53,7 @@ import { readConfigBool } from '../lib/config-helpers.js';   // #439: read the `
 // the back-matter tag set are single sources of truth in lib/. numbering.js
 // derives its chapter-counter gate from the same book-regions sets (F4).
 import { BOOK_PART_FRONT_TYPES, BOOK_PART_BACK_TYPES, COVER_OFF_LEAD_REGIONS } from '../lib/book-regions.js';
-import { BACK_MATTER_TAGS, takeOutConfiguration } from '../lib/back-matter.js';
+import { BACK_MATTER_TAGS, isComment, takeOutConfiguration } from '../lib/back-matter.js';
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { markMadeFrom } from '../../core/emd-from.js';
 
@@ -168,7 +168,7 @@ function takeOwnTitle(bookPart) {
 const ASCII_SPACE_START = /^[ \t\n\r\f]+/;
 const ASCII_SPACE_END = /[ \t\n\r\f]+$/;
 const isText = (node) => node?.type === 'text';
-const isComment = (node) => node?.type === 'html' && /^\s*<!--/.test(node.value ?? '');
+// A comment the author wrote: the one test, in lib/back-matter.js (imported above).
 
 /**
  * What is left of a book part's own content once the metadata written in it is set aside (the
@@ -482,8 +482,8 @@ export function enscribeBookStructuring() {
 
     // #439: cover=off — flow the held pre-first-part loose content into the FIRST body book-part
     // (chapter 1) as LEAD content, right after its <meta>. Because this runs at structuring (before the
-    // numbering pass), the numbering walker enters this book-part, increments the chapter counter, and
-    // stamps the moved nodes with chapter scope — so a figure there renders "Figure 1.1", and it renders
+    // numbering pass), the numbering walker enters this book-part and stamps the moved nodes with its
+    // number (bookPartNumbers, #560) — so a figure there renders "Figure 1.1" when that chapter is numbered, and it renders
     // on the first chapter's page (which always exists) across static, website, and live paths at once.
     // #946: a book with a preface or an appendix but no chapter yet has no chapter 1, so the first part of
     // its front, else of its back, leads with the content. The order is COVER_OFF_LEAD_REGIONS, which the

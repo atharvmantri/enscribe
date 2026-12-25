@@ -42,7 +42,7 @@ import {
 } from './book-structuring.js';
 // Tags that belong in <article-back> — the single source of truth shared with
 // book-structuring (which routes the same set into <book-back>).
-import { BACK_MATTER_TAGS, takeOutConfiguration } from '../lib/back-matter.js';
+import { BACK_MATTER_TAGS, listStandsInBody, takeOutConfiguration } from '../lib/back-matter.js';
 // Apparatus tags (the single source — F13). The suppressed subset is derived there.
 import { APPARATUS_TAGS } from '../lib/apparatus-allowlists.js';
 import { tagnamesInCategory } from '../lib/vocab-categories.js';
@@ -269,7 +269,10 @@ export function enscribeArticleStructuring() {
     );
     const items = hasAppendix ? assembleBookPartContents(content, metaNode) : content;
 
-    for (const node of items) {
+    // A list of references stands where its author wrote it (#521): the one statement (lib/back-matter.js
+    // listStandsInBody) says whether it is in the body, where section nesting gives it a section of its own.
+    const isAppendix = (node) => isBookPartTag(node) && bookPartType(node) === 'appendix';
+    for (const [i, node] of items.entries()) {
       if (node === metaNode) continue; // goes to front
       if (node === explicitArticleTag) continue; // structural tag, not body
       if (isEnscribeTag(node, 'data')) {
@@ -277,6 +280,8 @@ export function enscribeArticleStructuring() {
       } else if (isBookPartTag(node) && bookPartType(node) === 'appendix') {
         restructureBookPart(node); // promote the pipe title → <book-part-title>
         backContent.push(node); // article appendices live in <article-back>
+      } else if (isEnscribeTag(node, 'bibliography') && listStandsInBody(items, i, isAppendix)) {
+        bodyContent.push(node);
       } else if (isBackMatter(node)) {
         backContent.push(node);
       } else {

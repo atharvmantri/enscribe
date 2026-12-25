@@ -2916,12 +2916,12 @@
                         "start": {
                           "line": 23,
                           "column": 1,
-                          "offset": 435
+                          "offset": 492
                         },
                         "end": {
                           "line": 23,
                           "column": 5,
-                          "offset": 439
+                          "offset": 496
                         }
                       }
                     },
@@ -2948,12 +2948,12 @@
                         "start": {
                           "line": 23,
                           "column": 19,
-                          "offset": 453
+                          "offset": 510
                         },
                         "end": {
                           "line": 23,
                           "column": 21,
-                          "offset": 455
+                          "offset": 512
                         }
                       }
                     },
@@ -2980,12 +2980,12 @@
                         "start": {
                           "line": 23,
                           "column": 35,
-                          "offset": 469
+                          "offset": 526
                         },
                         "end": {
                           "line": 23,
                           "column": 40,
-                          "offset": 474
+                          "offset": 531
                         }
                       }
                     },
@@ -3012,12 +3012,12 @@
                         "start": {
                           "line": 23,
                           "column": 54,
-                          "offset": 488
+                          "offset": 545
                         },
                         "end": {
                           "line": 23,
                           "column": 55,
-                          "offset": 489
+                          "offset": 546
                         }
                       }
                     }
@@ -3026,12 +3026,12 @@
                     "start": {
                       "line": 23,
                       "column": 1,
-                      "offset": 435
+                      "offset": 492
                     },
                     "end": {
                       "line": 23,
                       "column": 55,
-                      "offset": 489
+                      "offset": 546
                     }
                   }
                 }
@@ -3064,12 +3064,12 @@
                             "start": {
                               "line": 25,
                               "column": 12,
-                              "offset": 502
+                              "offset": 559
                             },
                             "end": {
                               "line": 25,
                               "column": 41,
-                              "offset": 531
+                              "offset": 588
                             }
                           }
                         }
@@ -9157,12 +9157,12 @@
                             "start": {
                               "line": 47,
                               "column": 12,
-                              "offset": 944
+                              "offset": 1191
                             },
                             "end": {
                               "line": 47,
                               "column": 36,
-                              "offset": 968
+                              "offset": 1215
                             }
                           }
                         }
@@ -10434,12 +10434,12 @@
                         "start": {
                           "line": 55,
                           "column": 1,
-                          "offset": 1076
+                          "offset": 1380
                         },
                         "end": {
                           "line": 55,
                           "column": 5,
-                          "offset": 1080
+                          "offset": 1384
                         }
                       }
                     },
@@ -10466,12 +10466,12 @@
                         "start": {
                           "line": 55,
                           "column": 19,
-                          "offset": 1094
+                          "offset": 1398
                         },
                         "end": {
                           "line": 55,
                           "column": 20,
-                          "offset": 1095
+                          "offset": 1399
                         }
                       }
                     }
@@ -10480,12 +10480,12 @@
                     "start": {
                       "line": 55,
                       "column": 1,
-                      "offset": 1076
+                      "offset": 1380
                     },
                     "end": {
                       "line": 55,
                       "column": 20,
-                      "offset": 1095
+                      "offset": 1399
                     }
                   }
                 }
@@ -10518,12 +10518,12 @@
                             "start": {
                               "line": 57,
                               "column": 12,
-                              "offset": 1108
+                              "offset": 1412
                             },
                             "end": {
                               "line": 57,
                               "column": 34,
-                              "offset": 1130
+                              "offset": 1434
                             }
                           }
                         }
@@ -10562,7 +10562,7 @@
                       "children": [
                         {
                           "type": "text",
-                          "value": "⚠ \"bogus\" was read as this display's environment, and it is not one — expected one of: equation, align, gather, alignat, eqnarray, cases, dcases, rcases, matrix, pmatrix, bmatrix, Bmatrix, vmatrix, Vmatrix, smallmatrix. In <$$ … $$>, what stands before the first | is the display's attributes, and its first word is read as the environment. To write mathematics that holds a |, begin with one, <$$ | … $$>, or use the long form, <math> … </math>. The display's content:"
+                          "value": "⚠ \"bogus\" was read as this display's environment, and it is not one — expected one of: equation, align, gather, alignat, eqnarray, cases, dcases, rcases, matrix, pmatrix, bmatrix, Bmatrix, vmatrix, Vmatrix, smallmatrix. The display's content:"
                         },
                         {
                           "type": "element",
@@ -10602,12 +10602,12 @@
                         "start": {
                           "line": 61,
                           "column": 1,
-                          "offset": 1167
+                          "offset": 1490
                         },
                         "end": {
                           "line": 61,
                           "column": 5,
-                          "offset": 1171
+                          "offset": 1494
                         }
                       }
                     },
@@ -10634,12 +10634,12 @@
                         "start": {
                           "line": 61,
                           "column": 22,
-                          "offset": 1188
+                          "offset": 1511
                         },
                         "end": {
                           "line": 61,
                           "column": 23,
-                          "offset": 1189
+                          "offset": 1512
                         }
                       }
                     }
@@ -10648,12 +10648,12 @@
                     "start": {
                       "line": 61,
                       "column": 1,
-                      "offset": 1167
+                      "offset": 1490
                     },
                     "end": {
                       "line": 61,
                       "column": 23,
-                      "offset": 1189
+                      "offset": 1512
                     }
                   }
                 }
@@ -10686,12 +10686,12 @@
                             "start": {
                               "line": 63,
                               "column": 12,
-                              "offset": 1202
+                              "offset": 1525
                             },
                             "end": {
                               "line": 63,
                               "column": 40,
-                              "offset": 1230
+                              "offset": 1553
                             }
                           }
                         }
@@ -10718,26 +10718,224 @@
                   "children": [
                     {
                       "type": "element",
-                      "tagName": "div",
+                      "tagName": "span",
                       "properties": {
                         "className": [
-                          "enscribe-math-error"
-                        ],
-                        "role": "alert"
+                          "katex-display"
+                        ]
                       },
                       "children": [
                         {
-                          "type": "text",
-                          "value": "⚠ \"P(A\" was read as this display's environment, and it is not one — expected one of: equation, align, gather, alignat, eqnarray, cases, dcases, rcases, matrix, pmatrix, bmatrix, Bmatrix, vmatrix, Vmatrix, smallmatrix. In <$$ … $$>, what stands before the first | is the display's attributes, and its first word is read as the environment. To write mathematics that holds a |, begin with one, <$$ | … $$>, or use the long form, <math> … </math>. The display's content:"
-                        },
-                        {
                           "type": "element",
-                          "tagName": "pre",
-                          "properties": {},
+                          "tagName": "span",
+                          "properties": {
+                            "className": [
+                              "katex"
+                            ]
+                          },
                           "children": [
                             {
-                              "type": "text",
-                              "value": "B) = 1"
+                              "type": "element",
+                              "tagName": "span",
+                              "properties": {
+                                "className": [
+                                  "katex-html"
+                                ],
+                                "ariaHidden": "true"
+                              },
+                              "children": [
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "base"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "strut"
+                                        ],
+                                        "style": "height:1em;vertical-align:-0.25em;"
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mord",
+                                          "mathnormal"
+                                        ],
+                                        "style": "margin-right:0.1389em;"
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "P"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mopen"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "("
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mord",
+                                          "mathnormal"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "A"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mord"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "∣"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mord",
+                                          "mathnormal"
+                                        ],
+                                        "style": "margin-right:0.0502em;"
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "B"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mclose"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": ")"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mspace"
+                                        ],
+                                        "style": "margin-right:0.2778em;"
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mrel"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "="
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mspace"
+                                        ],
+                                        "style": "margin-right:0.2778em;"
+                                      },
+                                      "children": []
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "element",
+                                  "tagName": "span",
+                                  "properties": {
+                                    "className": [
+                                      "base"
+                                    ]
+                                  },
+                                  "children": [
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "strut"
+                                        ],
+                                        "style": "height:0.6444em;"
+                                      },
+                                      "children": []
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mord"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "1"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ]
                         }
@@ -10808,6 +11006,21 @@
                                         "style": "height:1em;vertical-align:-0.25em;"
                                       },
                                       "children": []
+                                    },
+                                    {
+                                      "type": "element",
+                                      "tagName": "span",
+                                      "properties": {
+                                        "className": [
+                                          "mord"
+                                        ]
+                                      },
+                                      "children": [
+                                        {
+                                          "type": "text",
+                                          "value": "∣"
+                                        }
+                                      ]
                                     },
                                     {
                                       "type": "element",
@@ -12295,7 +12508,7 @@
     "end": {
       "line": 78,
       "column": 1,
-      "offset": 1383
+      "offset": 1723
     }
   }
 }

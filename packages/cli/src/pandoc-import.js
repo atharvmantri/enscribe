@@ -1200,9 +1200,9 @@ function listHeadingOf(h) {
  * notes/specs/interchange.md), read from the structure alone, never from a heading's words: `heading`, the
  * heading of the section it is the whole of (it is one of the document's own blocks and holds nothing, the
  * heading stands right before it with a title of words, and after it comes a heading of its level or
- * above, `\appendix`, or the end), or null; and `moved`, whether the list, which the pipeline places after
- * the last section, will not stand where the block does: anything but the end or `\appendix` comes after it
- * (after `\appendix`, anything at all), or it stands inside another block (#521).
+ * above, `\appendix`, or the end), or null; and `moved`, whether the list will not stand where the block does:
+ * the page places it where it is written, except after the back matter has begun, so it moves only when it stands
+ * after `\appendix` and anything comes after it (#521).
  */
 function listPlace(n, at) {
   const sib = at.siblings ?? [];
@@ -1216,7 +1216,9 @@ function listPlace(n, at) {
   if (own && before?.t === 'Header' && blocksOf(n).length === 0 && listHeadingOf(before)) {
     if (next === undefined || (next.t === 'Header' && next.c[0] <= before.c[0]) || appendixBlock(next, at)) heading = before;
   }
-  const moved = !own || (next !== undefined && !(at.afterAppendix !== true && appendixBlock(next, at)));
+  // The page places a list where it is written, except after the back matter has begun (lib/back-matter.js
+  // listStandsInBody, #521): so a list after `\appendix` with anything after it moves, and only that.
+  const moved = at.afterAppendix === true && next !== undefined;
   return { heading, moved };
 }
 /**
@@ -2799,24 +2801,17 @@ const BUILDERS = {
     return { type: 'paragraph', children };
   },
   blockquote: (n) => ({ type: 'blockquote', children: mapBlocks(blocksOf(n), { ...FLOW, container: 'quote' }) }),
-  // A list: built from its items. An item wraps its paragraphs when it holds more than one block, as
-  // list-structuring makes the `<list>` construct the writer writes (lists.md says a second paragraph:
-  // #484 settles it, and the read-back guard holds the two together); a number style is its marker.
-  // LIFESPAN: the marker as a style, until #484 gives `<list>` its marker after the gate.
+  // A list: the `<list>` tag, an `<li>` for each item, as every list is from the gate on (lists.md, "One shape";
+  // #484). `ordered` is its flag, and a start other than 1 and a number style (its marker) its settings. Each item
+  // holds its blocks; the gate decides its paragraphs, as for every list (shape-tokens.md, the tight/loose state).
   list(n, at, taken, attrs) {
     const items = n.t === 'BulletList' ? n.c : n.c[1];
-    const node = {
-      type: 'list',
-      ordered: attrs.ordered === 'true',
-      start: attrs.ordered === 'true' ? Number(attrs.start ?? 1) : null,
-      spread: false,
-      children: items.map((blocks) => {
-        const children = mapBlocks(blocks, { ...FLOW, container: 'list' });
-        return { type: 'listItem', spread: children.length > 1, children };
-      }),
-    };
-    if (attrs.marker) node.data = { hProperties: { style: `list-style-type: ${attrs.marker}` } };
-    return node;
+    const ordered = attrs.ordered === 'true';
+    const kwargs = {};
+    if (ordered && attrs.start != null && Number(attrs.start) !== 1) kwargs.start = String(attrs.start);
+    if (attrs.marker) kwargs.marker = attrs.marker;
+    return makeTag('list', items.map((blocks) => makeTag('li', mapBlocks(blocks, { ...FLOW, container: 'list' }))),
+      { booleans: ordered ? { ordered: true } : {}, kwargs });
   },
   // A definition list: built from its terms and definitions, as `<dt>` and `<dd>`.
   dl: (n) => makeTag('dl', n.c.flatMap(([term, defs]) => [

@@ -50,6 +50,7 @@ import { run_tests as runBuildLiveTests } from './build-live.test.js';
 import { run_tests as runDeliveryModesTests } from './delivery-modes.test.js';
 import { run_tests as runStaticWebsiteTests } from './static-website.test.js';
 import { run_tests as runPlaceLinkTests } from './place-links.test.js';
+import { run_tests as runLiveChapterTopTests } from './live-chapter-top.test.js';
 import { run_tests as runWebsiteXrefTests } from './website-xref.test.js';
 import { run_tests as runLiveFolderReadsTests } from './live-folder-reads.test.js';
 import { run_tests as runFilesTravelTests } from './files-travel.test.js';
@@ -60,6 +61,7 @@ import { run_tests as runDiagnosticsTests } from './diagnostics.test.js';
 import { run_tests as runDarkVariantTests } from './dark-variant.test.js';
 import { run_tests as runArrowsClearanceTests } from './arrows-clearance.test.js';
 import { run_tests as runWideTablesTests } from './wide-tables.test.js';
+import { run_tests as runTableAlignmentTests } from './table-alignment.test.js';
 import { run_tests as runLongCodeBreaksTests } from './long-code-breaks.test.js';
 import { run_tests as runDocsCleanGuardTests } from './docs-clean-guard.test.js';
 import { run_tests as runExamplePairsTests } from './example-pairs.test.js';
@@ -73,7 +75,9 @@ import { run_tests as runEmptyBookTests } from './empty-book.test.js';
 import { run_tests as runQuietTests } from './quiet.test.js';
 import { run_tests as runNotesInSightTests } from './notes-in-sight.test.js';
 import { run_tests as runContentsBesideNotesTests } from './contents-beside-notes.test.js';
+import { run_tests as runTocNumGapTests } from './toc-num-gap.test.js';
 import { run_tests as runContentsColumnsTests } from './contents-columns.test.js';
+import { run_tests as runBookColumnsTests } from './book-columns.test.js';
 import { run_tests as runNotesInOneRunTests } from './notes-in-one-run.test.js';
 import { run_tests as runOneFileSitePageTests } from './one-file-site-page.test.js';
 import { run_tests as runFrontDoorTests } from './front-door.test.js';
@@ -136,6 +140,7 @@ try {
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
   await runPlaceLinkTests(); // a link to a place on a website and in a book cut into pages (reply 16)
+  await runLiveChapterTopTests(); // #774: a page a link opens starts at its top, live as built; Back and Forward keep the place (Tier 2)
   await runEditableWebsiteTests(); // #719: an editor on every page of a built website
   await runEditorColoursTests(); // #815: in the editor, the source is coloured by the parse's parts (Tier 2)
   await runCodeBoxColoursTests(); // #17: an Enscribe example on a page takes the editor's colours; exports unchanged (Tier 2)
@@ -151,7 +156,9 @@ try {
   await runArrowsClearanceTests(); // #420 follow-up: gutter chevrons clear ALL neighbors across the width sweep (Tier 2)
   await runNotesInSightTests(); // #773: every note a page marks is on it, and in sight once (Tier 2)
   await runContentsBesideNotesTests(); // #705: contents beside the text and notes in the margin, each in its own column (Tier 2)
+  await runTocNumGapTests(); // #509: a space stands after a list entry's number, whatever its width (Tier 2)
   await runContentsColumnsTests(); // every contents sidebar's parts take their columns by name, not by their place in the page (Tier 2)
+  await runBookColumnsTests(); // #952: a book's text keeps one width and one place in every combination of its lists (Tier 2)
   await runNotesInOneRunTests(); // #816: a note's number in the margin, its words at one edge (Tier 2)
   await runOneFileSitePageTests(); // #824: a page of a website as one file, which leads to the published site (Tier 2)
   await runFrontDoorTests(); // #829: the home page's words are the README's; the head, hidden title and one-colour mark rules (Tier 2)
@@ -162,6 +169,7 @@ try {
   await runHeadingBelowBarTests(); // #782: a heading opened by its address stands below a website's top bar, in a wide window
   await runChangeStaysTests(); // #469: a reader's change stays in the browser tab, and the page says so (Tier 2)
   await runWideTablesTests(); // #703: a wide table keeps to the reading column; still a table; keyboard reaches it (Tier 2)
+  await runTableAlignmentTests(); // #514: a column's alignment reaches the JATS export, the Pandoc export and the page (Tier 2)
   await runLongCodeBreaksTests(); // #705: long code in a sentence breaks at the column's edge on a phone (Tier 2)
   runWebsiteAssetLinksTests(); // #296: a website article links each head asset (KaTeX + fonts) exactly once
   await runLibrarySrcTests(); // #133: async (mocked URL fetch via the render command)

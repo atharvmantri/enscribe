@@ -340,8 +340,8 @@ The point recurs <cite @goodall2024, pp. 85, 110, 120--125>.
 
 <i | A locator value may be a list, and may hold ranges (#492 — Pandoc's
 reading): every number after the term belongs to the locator, and
-<`--`> is read as an en dash. Text after the value is the suffix,
-printed as typed.>
+<`--`> is read as an en dash. Text after the value is the suffix: it
+keeps its own comma or space, and gets the page's typography.>
 
 <# #eh-doi | <`<doi>`> #>
 
@@ -476,17 +476,17 @@ the author writes the word. The number is the one the figure's own
 label prints.>
 
 <``` #code:eh-xref-3 enscribe |
-<$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
+<display-math #eqn:model>y = \beta_0 + \beta_1 x</display-math>
 As shown in <xref @eqn:model>.
 ```>
 
 <minipage #mp:eh-xref-3 -numbered>
-<$$ #eqn:model | y = \beta_0 + \beta_1 x $$>
+<display-math #eqn:model>y = \beta_0 + \beta_1 x</display-math>
 As shown in <xref @eqn:model>.
 </minipage>
 
 <i | Equation references use the "equation" prefix word by default; the
-display equation \<<$#eqn:model …$>\> supplies the in-scope target.
+display equation \<display-math #eqn:model\> supplies the in-scope target.
 Config override: \<config xref-prefix-eqn="Eq."\> changes this to "Eq.".>
 
 <code #code:eh-xref-4 language=enscribe>

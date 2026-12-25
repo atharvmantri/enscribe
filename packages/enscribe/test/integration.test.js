@@ -20,6 +20,7 @@ import { toHast } from 'mdast-util-to-hast';
 
 import { buildEnscribePipeline, createEnscribeTagHandler, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL } from '../src/interpreter/index.js';
 import { parseErrorHandler, tagErrorHandler } from '../src/interpreter/handlers/parser-errors.js';
+import { paragraphHandler } from '../src/interpreter/handlers/paragraph.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(__dirname, 'fixtures');
@@ -82,6 +83,7 @@ function runPipeline(source, opts = {}) {
       enscribeTag: createEnscribeTagHandler(opts),
       enscribeParseError: parseErrorHandler,
       enscribeTagError: tagErrorHandler,
+      paragraph: paragraphHandler,   // the page's paragraph (#482): a display alone is shown as the display
     },
     allowDangerousHtml: true,
   });
@@ -359,8 +361,8 @@ export function run() {
 
   // ── Document 10: Inline TeX shortcuts fixture ────────────────────────────────
   // Exercises ^{...} → <sup> and _{...} → <sub> end-to-end in both top-level
-  // prose (G1b tokenizer surface) and inside named-tag content (G1a grammar
-  // surface). G1 is output-additive: the snapshot contains <sup> and <sub>
+  // prose and inside named-tag content, both read by the prose tokenizer (the
+  // grammar keeps a shortcut in pipe content as typed, #799). G1 is output-additive: the snapshot contains <sup> and <sub>
   // elements that did not exist before G1. The diff is the intended new output.
   {
     const src = readFileSync(join(FIXTURES_DIR, 'document-10-shortcuts.emd'), 'utf8');
@@ -374,7 +376,7 @@ export function run() {
     assert.ok(html.includes('<sup>nd</sup>'), 'doc10: 2^{nd} → <sup>nd</sup>');
     // Chemistry subscripts.
     assert.ok(html.includes('<sub>2</sub>'), 'doc10: H_{2}O → <sub>2</sub>');
-    // Superscript in tag content (G1a surface).
+    // Superscript in tag content (read where the content is read as prose, #799).
     assert.ok(html.includes('<sup>56</sup>'), 'doc10: ^{56}Fe has <sup>56</sup>');
     // No unexpected changes to structure.
     assert.ok(html.includes('<article>'), 'doc10: article structure present');
@@ -553,9 +555,10 @@ export function run() {
     ]) {
       assert.ok(html.includes(`<a href="#${id}" class="xref">${text}</a>`), `doc76: <xref @${id}> reads "${text}"`);
     }
-    assert.equal(all(/class="enscribe-math-error"/g).length, 2, 'doc76: two words outside the set, two blocks');
+    assert.equal(all(/class="enscribe-math-error"/g).length, 1, 'doc76: one word outside the set, one block');
     assert.ok(html.includes('⚠ "bogus" was read as this display\'s environment, and it is not one'), 'doc76: the bogus block');
-    assert.ok(html.includes('⚠ "P(A" was read as this display\'s environment, and it is not one'), 'doc76: the P(A block');
+    // A math sign takes no settings (#482, ruled 2026-12-24): `<$$ P(A | B) = 1 $$>` is a formula, not a word and a body.
+    assert.ok(!html.includes('"P(A" was read'), 'doc76: a bar in a math sign is the formula\'s');
     assert.ok(/id="eqn:bogus"[^]*?enscribe-math-error[^]*?<equation-number>\(17\)/.test(html),
       'doc76: the block sits inside its display, which keeps its id and number');
 

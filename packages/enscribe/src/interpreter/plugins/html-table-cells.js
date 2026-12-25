@@ -141,8 +141,9 @@ function pushRow(tr, section, W, rows, say) {
     const rs = parseInt(el.properties?.rowSpan ?? el.properties?.rowspan, 10);
     if (Number.isFinite(cs) && cs > 1) cell.colspan = cs;
     if (Number.isFinite(rs) && rs > 1) cell.rowspan = rs;
+    // HTML reads the value in any case: the grid carries it in lowercase, the form every writer of a table writes (#514).
     const align = el.properties?.align;
-    if (align) cell.align = String(align);
+    if (align) cell.align = String(align).toLowerCase();
     cells.push(cell);
   }
   if (!cells.length) return;            // no cells

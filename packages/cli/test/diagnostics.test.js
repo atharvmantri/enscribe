@@ -213,6 +213,63 @@ export async function run_tests() {
     }
   }
 
+  // ── #619: a message about a chapter's file names that file, on every channel. The terminal lists each file's
+  //    messages under its name, the summary counts each file on its own line, and each page's record names the file.
+  //    The name is the chapter's path joined to the folder of the main file, as the command was given it. ──
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-619-'));
+    const cwd = process.cwd();
+    try {
+      mkdirSync(join(dir, 'book', 'parts'), { recursive: true });
+      writeFileSync(join(dir, 'book', 'master.emd'), '<meta type=book>\n<title | Files>\n</meta>\n\n<chapter src=ch1.emd />\n\n<chapter src=parts/ch2.emd />\n');
+      writeFileSync(join(dir, 'book', 'ch1.emd'), '<meta title="One" />\n\nA missing reference <xref @fig:nowhere>.\n');
+      writeFileSync(join(dir, 'book', 'parts', 'ch2.emd'), '<meta title="Two" />\n\nWords.\n\nAnother <xref @eq:missing>.\n');
+      const given = join(dir, 'book', 'master.emd');
+      const one = join(dir, 'book', 'ch1.emd');
+      const two = join(dir, 'book', 'parts', 'ch2.emd');
+      const outDir = join(dir, 'out');
+      const { code, err } = invoke(['build', given, '-o', outDir]);
+      assert.equal(code, 0, '#619: the build exits 0');
+      const lines = err.split('\n');
+      const under = (name) => lines[lines.indexOf(name) + 1] ?? '';
+      assert.ok(lines.includes(one) && under(one).startsWith('3:21'), `#619: the terminal lists the first chapter's message under its file:\n${err}`);
+      assert.ok(lines.includes(two) && under(two).startsWith('5:9'), `#619: the terminal lists the second chapter's message under its file:\n${err}`);
+      assert.ok(!lines.includes(given), `#619: no message is listed under the main file:\n${err}`);
+      assert.ok(err.includes('2 messages in 2 files') && lines.includes(`  ${one}: 1`) && lines.includes(`  ${two}: 1`),
+        `#619: the summary counts each file on its own line:\n${err}`);
+      for (const page of readdirSync(outDir).filter((f) => f.endsWith('.html'))) {
+        const html = readFileSync(join(outDir, page), 'utf8');
+        assert.ok(html.includes(`"file":${JSON.stringify(one)},"line":3`) && html.includes(`"file":${JSON.stringify(two)},"line":5`),
+          `#619: the page's record names each chapter's file (${page})`);
+      }
+      // The name follows the path as the command was given it.
+      process.chdir(dir);
+      const typed = invoke(['build', 'book/master.emd', '-o', 'out-typed']);
+      assert.ok(typed.err.split('\n').includes('book/ch1.emd') && typed.err.split('\n').includes('book/parts/ch2.emd'),
+        `#619: a path given from the folder above names book/ch1.emd and book/parts/ch2.emd:\n${typed.err}`);
+      // A website: a page put together from its file and a file it includes runs on the page's own file, and the
+      // summary counts on one line a file that two pages include.
+      const site = join(dir, 'site');
+      mkdirSync(join(site, 'pages'), { recursive: true });
+      writeFileSync(join(site, 'index.emd'), '<meta type=website>\n<title|S>\n</meta>\n\n<nav>\n<item src="pages/one.emd" +homepage | One>\n<item src="pages/two.emd" | Two>\n</nav>\n');
+      writeFileSync(join(site, 'pages', 'one.emd'), '<meta type=article>\n<title|One>\n</meta>\n\nOwn <xref @fig:own>.\n\n<include src=shared.emd />\n');
+      writeFileSync(join(site, 'pages', 'two.emd'), '<meta type=article>\n<title|Two>\n</meta>\n\n<include src=shared.emd />\n');
+      writeFileSync(join(site, 'pages', 'shared.emd'), 'Shared <xref @fig:shared>.\n');
+      const built = invoke(['build', join(site, 'index.emd'), '-o', join(dir, 'site-out')]);
+      const siteLines = built.err.split('\n');
+      const pageOne = join(site, 'pages', 'one.emd');
+      const shared = join(site, 'pages', 'shared.emd');
+      assert.ok(siteLines.includes(pageOne) && siteLines.includes(shared) && !siteLines.includes('<stdin>'),
+        `#619: a website page's own message names the page, and an included file's names that file:\n${built.err}`);
+      assert.ok(built.err.includes('3 messages in 2 files') && siteLines.includes(`  ${shared}: 2`),
+        `#619: the summary counts on one line a file two pages include:\n${built.err}`);
+      console.log('PASS: diagnostics (#619) — a message about a chapter names its file: terminal, summary and record');
+    } finally {
+      process.chdir(cwd);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
   // ── #465: a LATE producer (publishBookPages → resolveBookNavConfig split-by warning) reaches ALL
   //    THREE channels. Before the seam fix it reached NONE — the warning is produced after diag.report
   //    + diagnosticsScript already ran. Uses split-by=none as the SOLE diagnostic (unlike the block
@@ -243,17 +300,18 @@ export async function run_tests() {
   // emitted, so channels 1 + 2 are the whole of it. What is written — to standard output or
   // to -o — is the serializer's bytes, the same with and without --quiet.
   //
-  // Event 1 — a node the serializer has no case for where it stands. A list in a section's title is
+  // Event 1 — a node the serializer has no case for where it stands. A rule in a section's title is
   // one (a block where only inline content is written). (A reference-style link was the example until
   // Markdown's link syntax stopped being read: shorthand-syntax.md, "Markdown links and images are
-  // not read".)
+  // not read"; then a list, until every list became the `<list>` tag, which is written there and reads
+  // back, #484.)
   {
     const dir = mkdtempSync(join(tmpdir(), 'enscribe-rewrite-'));
     try {
-      const listTitle = join(dir, 'list-title.emd');
-      writeFileSync(listTitle, 'Alpha.\n\n<section | - one\n- two>\n', 'utf8');
+      const listTitle = join(dir, 'rule-title.emd');
+      writeFileSync(listTitle, 'Alpha.\n\n<section | ---\n>\n', 'utf8');
       // The section is written in each command's register; the marker stands in its title.
-      const MARKER = '??serializer: no source form for a "list" node??';
+      const MARKER = '??serializer: no source form for a "thematicBreak" node??';
       const WRITTEN = {
         'lift': `Alpha.\n\n<section | ${MARKER}>\n`,
         'lower': `Alpha.\n\n<# ${MARKER} #>\n`,
@@ -263,11 +321,11 @@ export async function run_tests() {
         const name = argv.join(' ');
         const { out, err } = runBothWays(argv, listTitle, dir);
         assert.equal(out, WRITTEN[name], `${name}: standard output is what the serializer writes, marker included`);
-        const named = err.indexOf('list-title.emd');
+        const named = err.indexOf('rule-title.emd');
         assert.ok(named !== -1 && named < err.indexOf('no source form'), `${name}: channel 1 names the file, ahead of its messages: ${err}`);
-        assert.ok(err.includes('no source form for a "list" node'), `${name}: channel 1 names the node type: ${err}`);
-        // The node's own position, in the file: the list in the section's words begins at 3:12 (#524).
-        assert.ok(/3:12-4:6 warning no source form for a "list" node/.test(err), `${name}: channel 1 carries the node's own position: ${err}`);
+        assert.ok(err.includes('no source form for a "thematicBreak" node'), `${name}: channel 1 names the node type: ${err}`);
+        // The node's own position, in the file: the rule in the section's words begins at 3:12 (#524).
+        assert.ok(/3:12-3:15 warning no source form for a "thematicBreak" node/.test(err), `${name}: channel 1 carries the node's own position: ${err}`);
         assert.ok(err.includes('diagnostics summary — 1 message in 1 file') && err.includes('1 × serializer:no-source-form'),
           `${name}: channel 2 counts the one message under its rule: ${err}`);
         assert.equal(invoke([...argv, CLEAN]).err, '', `${name}: a run with nothing to report is silent`);

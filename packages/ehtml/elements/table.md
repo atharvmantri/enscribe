@@ -247,6 +247,15 @@ The element is HTML-native and matches HTML5's semantic intent. Most authors wil
 
 Simple, readable in source, handles most tables in academic writing. The pipe-and-dash syntax produces a complete table including header row.
 
+**Aligning a column.** A colon in the line under the header row aligns that column's cells, its header cell too. `:---` aligns them to the left, `:---:` centers them, and `---:` aligns them to the right. A column with no colon is aligned as every other table cell is.
+
+```
+| Item  | Origin | Price |
+|:------|:------:|------:|
+| pear  | Oregon |  2.50 |
+| fig   | Smyrna | 11.00 |
+```
+
 **A Markdown table with an id or a caption.** A bare table cannot carry attributes. Put the same rows inside `<table md>…</table>`:
 
 ```
@@ -514,7 +523,7 @@ table keeps its caption, its label and its number. The words:
 - JSON or YAML of another shape: "Table: the JSON is not a list of rows."
 - a file that cannot be read: "Table: could not load data/yields.csv: " and the reason, then ".". For a file that is not there (not on the disk; a fetch answered "not found"; a one-file page does not carry it), the reason is "file not found" (`principles.md`, #919).
 - a file the run was given no copy of and has no folder to read from (a render in the browser that does not fetch; an editor's rebuild after a new file is named): "Table: Enscribe was given no copy of the file data/yields.csv, and has no folder to read it from."
-- a web address the run does not fetch (a synchronous run, such as `enscribe export-jats`): "Table: Enscribe did not fetch https://example.org/yields.csv: a web address is read by `enscribe render` and by a live page."
+- a web address the run does not fetch (a run that fetches nothing, such as `enscribe import` or the engine's own `render()`): "Table: Enscribe did not fetch https://example.org/yields.csv: this run does not fetch a web address (every enscribe command but import and import-jats fetches it, and so do a live page and the engine's renderAsync)."
 - data that holds nothing at all, no header and no rows (JSON's `[[]]` and `[{}]` too): "Table: the file data/yields.csv holds no rows." (or "the dataset harvest", or "the table"). A header with no rows shows the header and is not flagged: nothing is lost.
 - no format: the words under "Its format" above.
 - a `src=` and words of the table's own: the words above.
@@ -554,6 +563,7 @@ JATS uses `<table-wrap>` as the container with `<table>` nested inside, plus opt
 | `<table>` | `<table-wrap><table>...</table></table-wrap>` |
 | `<caption>` | `<caption>` (inside `<table-wrap>`, not inside `<table>`) |
 | `<tr>`, `<th>`, `<td>` | `<tr>`, `<th>`, `<td>` (preserved exactly) |
+| a cell's alignment (a column's colon in a Markdown table; `align` on a cell written in HTML) | the cell's `align` attribute |
 | `type` kwarg | `<table-wrap>` content-type attribute |
 
 The exporter handles the wrapping mechanically.

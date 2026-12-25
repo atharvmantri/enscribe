@@ -9,54 +9,54 @@
 A display names its LaTeX environment as its leading word (#543). The word is
 read in the sigil and in the long form.
 
-<$$ #eqn:al align | x &= a + b \\ &= c $$>
+<display-math #eqn:al align>x &= a + b \\ &= c</display-math>
 
 <math #eqn:ga gather>
 a + b = c \\
 d = e
 </math>
 
-<$$ #eqn:at alignat | {2} a &= b & c &= d \\ e &= f & g &= h $$>
+<display-math #eqn:at alignat>{2} a &= b & c &= d \\ e &= f & g &= h</display-math>
 
-<$$ eqnarray | f &=& g \\ h &=& k $$>
+<display-math eqnarray>f &=& g \\ h &=& k</display-math>
 
 See <xref @eqn:al>, <xref @eqn:ga> and <xref @eqn:at>.
 
 <section | The cases and matrix families>
 
-<$$ cases | x & x > 0 \\ -x & \text{otherwise} $$>
+<display-math cases>x & x > 0 \\ -x & \text{otherwise}</display-math>
 
-<$$ dcases | x & x > 0 \\ -x & \text{otherwise} $$>
+<display-math dcases>x & x > 0 \\ -x & \text{otherwise}</display-math>
 
-<$$ rcases | x & x > 0 \\ -x & \text{otherwise} $$>
+<display-math rcases>x & x > 0 \\ -x & \text{otherwise}</display-math>
 
-<$$ matrix | 1 & 2 \\ 3 & 4 $$>
+<display-math matrix>1 & 2 \\ 3 & 4</display-math>
 
-<$$ pmatrix | 1 & 2 \\ 3 & 4 $$>
+<display-math pmatrix>1 & 2 \\ 3 & 4</display-math>
 
-<$$ bmatrix | 1 & 2 \\ 3 & 4 $$>
+<display-math bmatrix>1 & 2 \\ 3 & 4</display-math>
 
-<$$ Bmatrix | 1 & 2 \\ 3 & 4 $$>
+<display-math Bmatrix>1 & 2 \\ 3 & 4</display-math>
 
-<$$ vmatrix | 1 & 2 \\ 3 & 4 $$>
+<display-math vmatrix>1 & 2 \\ 3 & 4</display-math>
 
-<$$ Vmatrix | 1 & 2 \\ 3 & 4 $$>
+<display-math Vmatrix>1 & 2 \\ 3 & 4</display-math>
 
-<$$ smallmatrix | 1 & 2 \\ 3 & 4 $$>
+<display-math smallmatrix>1 & 2 \\ 3 & 4</display-math>
 
 <section | The default and the star>
 
-<$$ equation | E = mc^2 $$>
+<display-math equation>E = mc^2</display-math>
 
-<$$ align* | u &= v \\ &= w $$>
+<display-math align*>u &= v \\ &= w</display-math>
 
-<$$ #eqn:st align* +numbered | p &= q $$>
+<display-math #eqn:st align* +numbered>p &= q</display-math>
 
 See <xref @eqn:st>.
 
 <section | A word outside the set>
 
-<$$ #eqn:bogus bogus | x = y $$>
+<display-math #eqn:bogus bogus>x = y</display-math>
 
 See <xref @eqn:bogus>.
 
@@ -68,10 +68,10 @@ See <xref @eqn:bogus>.
 
 <$$ x = |y| $$>
 
-<$$ | P(A | B) = 1 $$>
+<$$ P(A | B) = 1 $$>
 
 <math>
 P(A | B) = 1
 </math>
 
-<$$ cases | x & |x| > 0 \\ 0 & x = 0 $$>
+<display-math cases>x & |x| > 0 \\ 0 & x = 0</display-math>

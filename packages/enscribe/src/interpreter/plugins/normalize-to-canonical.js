@@ -185,6 +185,20 @@ export function canonicalTagname(tagname) {
   return shorthandRegistry.map.get(tagname)?.tagname ?? tagname;
 }
 
+/**
+ * Whether a shorthand name expands in a document of this kind (`ctx.isBook`): a book part's kind expands only in a
+ * book, except `appendix` (#100). The reader of a document written in HTML asks the same of a book part's short HTML
+ * name (`<emd-chapter>`), so the two forms agree (ehtml-spelling.md, "A document").
+ *
+ * @param {string} shorthand - a shorthand name, such as `chapter`
+ * @param {{ isBook: boolean }} ctx
+ * @returns {boolean}
+ */
+export function shorthandExpandsIn(shorthand, ctx) {
+  const entry = shorthandRegistry.map.get(shorthand);
+  return Boolean(entry) && (!entry.condition || entry.condition(ctx));
+}
+
 shorthandRegistry.register('appendix', {
   tagname: 'book-part',
   kwargs: { type: 'appendix' },
@@ -431,10 +445,10 @@ function signOpener(line, run) {
 // So what a row means does not depend on the spelling. In particular every `|` in a row is a
 // column boundary unless escaped, a tag's own pipe included (interpreter.md §3.1.5).
 //
-// Residual limitation (named, not silent):
-//   - Column alignment (`node.align`) is not rendered or carried as a field. (The delimiter
-//     row itself is in `content`, so `lift` keeps it.) Rendering it is a separate,
-//     output-adding follow-up (#514).
+// A column's alignment (`node.align`, which the library reads from the alignment row) is each
+// of its cells' `align` (#514; interpreter.md, "A column's alignment is each of its cells'"): the
+// field a cell of a table written in HTML carries, so the writers of a table read one field. The
+// alignment row itself is in `content`, so `lift` keeps it as typed.
 
 /**
  * The text of a table cell that holds only text, or `null` for a cell that holds markup.
@@ -466,7 +480,9 @@ function plainCellText(children) {
  *   - markup  → `{ inline }`   (the cell's inline children, normalized in place to canonical
  *                               inline mdast by the in-module gate — so cross-references/cites/math then
  *                               resolve in the mdast phase via the `_parsedCells`-descending walkers)
- * So a header cell holds whatever a body cell can. Alignment is not carried.
+ * So a header cell holds whatever a body cell can. A cell of an aligned column carries its
+ * column's alignment as `align` (`left`, `center` or `right`), the header cell too; a cell of a
+ * column with no colon, or past the last column, carries none (#514).
  *
  * @param {object} table - remark-gfm table node
  * @param {object} file - unified VFile (may be a plain object with .message)
@@ -474,7 +490,7 @@ function plainCellText(children) {
  * @param {object} [options]
  * @param {boolean} [options.hasHeaders=true] - false (`-headers`, a tagged-only attribute):
  *   the first row is a body row like the others, and there is no header row
- * @returns {{ headers: Array<{text: string}|{inline: object[]}>|null, rows: Array<Array<{text: string}|{inline: object[]}>>, flags?: string[] }}
+ * @returns {{ headers: Array<{text: string, align?: string}|{inline: object[], align?: string}>|null, rows: Array<Array<{text: string, align?: string}|{inline: object[], align?: string}>>, flags?: string[] }}
  *   `flags` (present only when there is one) are the table's in-document diagnostics: the
  *   handler renders each as a flag row. See rowCellCountFlags.
  */
@@ -486,16 +502,17 @@ function markdownTableCells(table, file, run, { hasHeaders = true } = {}) {
   const flags = rowCellCountFlags(tableRows, file, { hasHeaders });
 
   // A plain cell stays `{ text }`; a cell that holds markup normalizes its inline children
-  // in place and carries them as `{ inline }`.
-  const readCell = (cell) => {
+  // in place and carries them as `{ inline }`. Either takes its column's alignment, if it has one.
+  const aligned = (cell, column) => (table.align?.[column] ? { ...cell, align: table.align[column] } : cell);
+  const readCell = (cell, column) => {
     const children = cell.children ?? [];
     const text = plainCellText(children);
-    if (text !== null) return { text };
+    if (text !== null) return aligned({ text }, column);
     // Same merged pair as the main walk (wave-1): pre-merge, the standalone promotion
     // walk reached these cell interiors through the raw mdast table's children BEFORE
     // this lift ran; with promotion riding the rule walk, the sub-walk must carry it.
     walkNormalize(children, needsGateVisit, (n) => promoteThenNormalize(n, file, run));
-    return { inline: children };
+    return aligned({ inline: children }, column);
   };
   // Rows in the order of the document: the header row (always the first row of a GFM
   // table), then the body rows.
@@ -1187,6 +1204,78 @@ function canonicalEnvironmentWord(node, file) {
 // `<csv caption=…>` must alias FIRST, then lift (#448). The order otherwise
 // follows the reading order in the file header.
 
+// ─── Lists in one shape (#484, part 2) ────────────────────────────────────────
+//
+// Every spelling of a list is, after the gate, a `<list>` tag that holds only `<li>` tags (lists.md, "One shape"):
+// Markdown's `-`, `*`, `+` and `1.`; the markers `<li>`, `<->` and `<*>`, which the parser reads as an empty `<li>` of
+// the form `item-marker`, the item's blocks after it; `<li | …>`; a `-` item inside a `<list>`; an importer's tree. An
+// item runs from its start to the next item's start, whatever starts it. The tree keeps each item's paragraphs as
+// written; whether an item shows its one paragraph bare is decided where it is shown (showsParagraphBare,
+// lib/content-model.js). An `<li>` outside a list is left as it is: the page shows it as written, and says so
+// (handlers/li.js).
+
+/** A marker the parser read (`<li>`, `<->`, `<*>`): an `<li>` with nothing in it, which the blocks after it fill. */
+const isItemMarker = (node) => isEnscribeTag(node, 'li') && node.form === 'item-marker';
+
+/** A list already in its one shape: it holds only items, none a bare marker, each holding its blocks. */
+const isGrouped = (node) => (Array.isArray(node.content) ? node.content : [])
+  .every((child) => isEnscribeTag(child, 'li') && !isItemMarker(child) && !child.paragraphUnwrapped);
+
+/** Markdown's list → the `<list>` tag: `ordered` is its flag, and a start other than 1 its setting. */
+function markdownListToTag(node) {
+  const items = (node.children ?? []).filter((item) => item.type === 'listItem').map((item) => {
+    const li = makeTag('li', [...(item.children ?? [])]);
+    if (item.position) li.position = item.position;
+    return li;
+  });
+  const booleans = node.ordered ? { ordered: true } : {};
+  const kwargs = node.ordered && typeof node.start === 'number' && node.start !== 1 ? { start: String(node.start) } : {};
+  return standingWhere(node, makeTag('list', items, { booleans, kwargs }));
+}
+
+/**
+ * A `<list>`'s content, grouped into its items. A marker opens an item; `<li | …>` is an item, which keeps its
+ * attributes; a Markdown list's items are items. Every other block extends the item open before it. What stands before
+ * the first item is said, and stands before the list.
+ */
+function groupListItems(node, file) {
+  const items = [];
+  const before = [];
+  let open = null;
+  for (const child of Array.isArray(node.content) ? node.content : []) {
+    if (isItemMarker(child)) {
+      open = makeTag('li', []);
+      if (child.position) open.position = child.position;
+      items.push(open);
+    } else if (isEnscribeTag(child, 'li')) {
+      // Its words were read when the tag was: a pipe body of one paragraph is read bare (shape-tokens.md, the
+      // single-paragraph pipe body). In a list's item the tree keeps that paragraph, as it keeps every item's.
+      if (child.paragraphUnwrapped) {
+        child.content = [{ type: 'paragraph', children: Array.isArray(child.content) ? child.content : [] }];
+        delete child.paragraphUnwrapped;
+      }
+      if (!Array.isArray(child.content)) child.content = [];
+      open = child;
+      items.push(open);
+    } else if (child?.type === 'list') {
+      for (const item of child.children ?? []) {
+        if (item.type !== 'listItem') continue;
+        open = makeTag('li', [...(item.children ?? [])]);
+        if (item.position) open.position = item.position;
+        items.push(open);
+      }
+    } else if (open) {
+      open.content.push(child);
+    } else {
+      before.push(child);
+    }
+  }
+  node.content = items;
+  if (!before.length) return node;
+  file?.message?.('<list> holds something before its first item: it is shown before the list.', before[0], 'list:before-first-item');
+  return [...before, node];
+}
+
 const NORMALIZATIONS = [
   // ─── Delegated-parser nodes (the historical "normalize-markdown" job) ───
   //
@@ -1229,6 +1318,17 @@ const NORMALIZATIONS = [
     predicate: (node) => node.type === 'table',
     // Where it stands, as every block the gate makes: the export asks the render about it by its place (#836).
     normalize: (node, file, run) => standingWhere(node, gfmTableToParsedCellsTag(node, file, run)),
+  },
+
+  // A list, in one shape (#484, part 2; lists.md, "One shape"): Markdown's list becomes the `<list>` tag, and a
+  // `<list>` groups its items.
+  {
+    predicate: (node) => node.type === 'list',
+    normalize: (node) => markdownListToTag(node),
+  },
+  {
+    predicate: (node) => isEnscribeTag(node, 'list') && !isGrouped(node),
+    normalize: (node, file) => groupListItems(node, file),
   },
 
   // ─── Group A: sigil tagname rewrite (the tagname↔sigil cipher, lift) ───
@@ -1328,14 +1428,15 @@ const NORMALIZATIONS = [
 
   // ─── Group A1.8: display math's environment word in canonical form (#543) ───
   //
-  // A display names its LaTeX environment as its leading word (`<$$ align | … $$>`). What
+  // A display names its LaTeX environment as its leading word, on the named tag (`<math align>`; a math sign takes no
+  // word, #482). What
   // each word means is stated once, in core/math-environments.js; here the word is put in
   // the one form every reader then sees (format-words.md, "The math environments"):
   //   - a starred word whose LaTeX form numbers is the word with -numbered (`align*` →
   //     `align -numbered`). With +numbered (or numbered=true) also written, a warning, and
   //     the flag decides. A mathtools star (`matrix*`) is not read: it stays a word, and the
   //     validation below warns about it;
-  //   - the default, `equation`, written out, is dropped, so `<$$ equation | … $$>` and
+  //   - the default, `equation`, written out, is dropped, so `<math equation>` … `</math>` and
   //     `<$$ … $$>` are one node — only when it is the one positional, so that no other
   //     word moves into its place.
   // Reached after the sigil/alias rules re-dispatch (`$$` and `math` → `display-math`).
@@ -1516,12 +1617,12 @@ export function hostFormatWord(node) {
 
 // #817 (idioms.md, "What the run says where a form is not read"): a `\label{…}` in a formula's words is LaTeX's, and
 // Enscribe does not read it: in Enscribe a label goes on the tag. The formula is drawn as before; the tip names the
-// label and the form to write, with the formula's own sign, once in a file with the count of the others.
+// label and the form to write, with the formula's own tag (a math sign takes no label), once in a file with the
+// count of the others.
 function sayLabelInMath(node, file) {
   if (typeof file?.message !== 'function' || typeof node.content !== 'string') return;
   for (const [, label] of node.content.matchAll(/\\label\{([^}\n]*)\}/g)) {
-    const sign = node.tagname === 'display-math' ? '$$' : '$';
-    sayTipOnce(file, 'math-label', tipText('math-label', { label, sign }, { plain: false }),
+    sayTipOnce(file, 'math-label', tipText('math-label', { label, tag: node.tagname }, { plain: false }),
       { node, origin: 'math:label-inside', seen: [node, `math-label:${label}`] });
   }
 }
@@ -1619,10 +1720,18 @@ function booleanHome(tagname) {
   return CONFIGURATION_TAGS.has(tagname) ? 'config' : 'element';
 }
 
-/** Is `name` a known boolean ON `tagname`? Config: a boolean config kwarg; else: a vocab boolean. */
+/**
+ * The name the vocabulary is asked about for a tag as written, when its words are read before the gate runs: a sign's
+ * element (`##` is `sub-section`), as an alias is a key of its own target's entry (#554); every other name as written.
+ * A shorthand is not looked through (rule 1 of the walk below: it injects words of its own).
+ */
+const elementAsWritten = (tagname) => (isSigilTagname(tagname) ? SIGIL_TO_TAGNAME[tagname] : tagname);
+
+/** Is `name` a known boolean ON `tagname`, as written? Config: a boolean config kwarg; else: a vocab boolean. */
 export function isKnownBoolean(tagname, name) {
-  if (booleanHome(tagname) === 'config') return isBooleanConfigKwarg(name);
-  const attrs = VOCABULARY?.[tagname]?.enscribe_attributes;
+  const element = elementAsWritten(tagname);
+  if (booleanHome(element) === 'config') return isBooleanConfigKwarg(name);
+  const attrs = VOCABULARY?.[element]?.enscribe_attributes;
   if (attrs?.booleans?.[name]) return true;
   // #270: a boolean-VALUED kwarg — `values: ['true','false']`, e.g. <details>'s `open` — is also a
   // known boolean. Its bare form (`<details open>`) promotes to node.booleans like a `booleans:` entry,
@@ -1659,8 +1768,8 @@ export function readLinkTarget(node) {
 /** Promote a single node's bare known-boolean positionals (see header). */
 /**
  * Whether the bare word `word`, one of `node`'s positionals, is one of its flags (#219): the tag lists it as a flag,
- * by the tag's name as written, before a shorthand becomes its host (a `<csv …>` has no entry, so its words stay
- * words). A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
+ * by the tag's name as written (a sign's by its element's, elementAsWritten), before a shorthand becomes its host (a
+ * `<csv …>` has no entry, so its words stay words). A link's first word is where it leads (linkTarget), never a flag: `<a download>` is a link to the page named
  * download, and the flag is written `+download` (#824). The gate's promotion asks it; so does the walk of the
  * source's parts (lib/source-constructs.js), which reads a tag before the gate does.
  *
@@ -1709,7 +1818,7 @@ export function writtenFormatWord(node) {
 function promoteNodeBareBooleans(node) {
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
-  const isConfig = booleanHome(node.tagname) === 'config'; // the one home rule (#235)
+  const isConfig = booleanHome(elementAsWritten(node.tagname)) === 'config'; // the one home rule (#235), asked as isKnownBoolean asks
   const remaining = [];
   for (const p of positional) {
     if (isBareFlag(node, p)) {
@@ -1736,7 +1845,8 @@ function promoteNodeBareBooleans(node) {
 // is byte-identical. Two order rules the pair encodes, both load-bearing:
 //   1. Promote BEFORE dispatch, per node — isKnownBoolean keys off the PRE-alias tagname
 //      (alias entries share the vocab target object, so `<figure …>` promotes like
-//      `<fig …>`; but `<csv …>`-class shorthands have no vocab entry, and promoting
+//      `<fig …>`, and a sign is asked as its element, so `<## listed | … ##>` promotes like
+//      `<sub-section listed | …>`, #554; but `<csv …>`-class shorthands have no vocab entry, and promoting
 //      after their expansion to `<table csv …>` would eat positionals against table's
 //      booleans — the eHTML attribute surface would change).
 //   2. Replacement nodes are never re-processed (walkNormalize's 1-to-1 path advances

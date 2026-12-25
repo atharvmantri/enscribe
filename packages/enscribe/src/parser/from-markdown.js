@@ -182,8 +182,9 @@ function exitEnscribeTag(token) {
 
   // Inline TeX shortcut: ^{...} → sup, _{...} → sub.
   // Source starts with ^ or _ (not <). Handled directly without Peggy — no
-  // grammar step needed. buildShortcutNode matches the node shape emitted by
-  // G1a's SuperscriptShortcut / SubscriptShortcut grammar rules field-for-field.
+  // grammar step needed. This is the one place a shortcut becomes a node: in a
+  // tag's pipe content or a sign's title the grammar keeps it as typed, and the
+  // prose reading of that content comes here (#799).
   if (source[0] === '^' || source[0] === '_') {
     buildShortcutNode(node, source)
     // With no closing brace, its opening is the error, as a tag's with no closer is (#815).
@@ -391,7 +392,7 @@ function recordOf(pieces, inTable) {
       continue
     }
     const spaces = text.length - (end.offset - start.offset)
-    for (let k = 0; k < spaces; k++) places.push({ at: at + k, line: start.line, column: start.column - 1, offset: start.offset - 1 })
+    for (let k = 0; k < spaces; k++) places.push({ at: at + k, ...point(start), column: start.column - 1, offset: start.offset - 1 })
     at += spaces
     places.push({ at, ...point(start) })
     const own = text.slice(spaces)
@@ -401,7 +402,7 @@ function recordOf(pieces, inTable) {
         if (match[1] !== '|') continue
         taken += 1
         const kept = match.index + 1
-        places.push({ at: at + kept - taken, line: start.line, column: start.column + kept, offset: start.offset + kept })
+        places.push({ at: at + kept - taken, ...point(start), column: start.column + kept, offset: start.offset + kept })
       }
     }
     at += own.length - taken
@@ -421,7 +422,7 @@ function partsInFile(parts, record, shift, inTable) {
     if (shift && part.start.offset < shift + 2) continue
     let start = placeAt(record, part.start.offset - shift)
     const end = endAt(record, part.end.offset - shift)
-    if (inTable && part.kind === 'bar') start = { line: start.line, column: start.column - 1, offset: start.offset - 1 }
+    if (inTable && part.kind === 'bar') start = { ...start, column: start.column - 1, offset: start.offset - 1 }
     placed.push({ ...part, start, end })
   }
   return placed
@@ -474,7 +475,9 @@ function indexAt(places, filePoint) {
   return entry.at + (filePoint.offset - entry.offset)
 }
 
-/** A token's point, as a node's place has it. */
+/** A token's point, as a node's place has it: its line, column and offset, without the tokenizer's own fields. A point
+ *  made from one keeps the rest of it (#619; recursive-content-spec.md, "A point made from another keeps everything
+ *  the first says about where it is"). */
 function point(p) {
   return { line: p.line, column: p.column, offset: p.offset }
 }
@@ -489,9 +492,9 @@ function keepTextAfterOpener(node) {
 /**
  * Build a shortcut enscribeTag node in-place from the serialized token source.
  *
- * Matches the node shape emitted by G1a's SuperscriptShortcut / SubscriptShortcut
- * grammar rules exactly — field for field — so top-level prose shortcuts and
- * in-tag shortcuts produce identical nodes downstream.
+ * The one place a shortcut becomes a node, in prose and, when a tag's pipe content
+ * or a sign's title is read as prose, there too: the grammar keeps a shortcut as
+ * typed (#799).
  *
  * @param {object} node  - The enscribeTag stub to modify in-place.
  * @param {string} source - Serialized token text, e.g. "^{st}" or "_{2}".
@@ -530,11 +533,11 @@ function buildShortcutNode(node, source) {
  *
  * The marker is one of `<li>` (named), `<->`, or `<*>` (sigils). The marker is only
  * the marker (#484): the node's `content` is the empty string, and the item's
- * content is the blocks that follow it, which enscribeListStructuring attaches to
- * it per the open-marker / peer-close model and lowers to a markdown `listItem`.
- * (`content` stays a string, not null: the write-back of a marker outside a list
- * reads it.) The transient `tagname` (`list-item`) never reaches a renderer inside
- * a list; it is consumed by that lowering pass.
+ * content is the blocks that follow it, which the gate (normalize-to-canonical.js)
+ * groups into an `<li>` per the open-marker / peer-close model (lists.md, "One
+ * shape"). The node is an `<li>` whose form, `item-marker`, says that the parser
+ * read it as a marker; `marker` keeps its sign. Outside a list it stays so, and the
+ * page shows it as its sign (handlers/li.js).
  *
  * @param {object} node   - The enscribeTag stub to modify in-place.
  * @param {string} source - Serialized token text: the marker, e.g. "<li>".
@@ -556,7 +559,7 @@ function buildItemMarkerNode(node, source) {
   Object.assign(node, {
     type: 'enscribeTag',
     form: 'item-marker',
-    tagname: 'list-item',
+    tagname: 'li',
     marker,
     content: '',
     isOpaqueContent: false,
@@ -568,7 +571,7 @@ function buildItemMarkerNode(node, source) {
 // ─── List item container (#484) ────────────────────────────────────────────
 //
 // syntax.js reads an item marker as a container that holds the item's lines. The tree keeps the
-// shape the list stage reads (plugins/list-structuring.js): the marker as an empty `list-item`
+// shape the gate groups (normalize-to-canonical.js, "Lists in one shape"): the marker as an empty `li`
 // node, then the item's blocks as its siblings. The container node lives only between its enter
 // and its exit.
 
@@ -736,7 +739,7 @@ function exitEnscribeLongFormClose(token) {
   const open = text.indexOf('</')
   const close = text.indexOf('>', open)
   if (node.constructs && open !== -1 && close !== -1) {
-    const at = (i) => ({ line: token.start.line, column: token.start.column + i, offset: token.start.offset + i })
+    const at = (i) => ({ ...point(token.start), column: token.start.column + i, offset: token.start.offset + i })
     if (node.contentPlaces?.length && node.content) node.constructs.push({ kind: 'words', start: placeAt(node.contentPlaces, 0), end: at(open) })
     node.constructs.push(
       { kind: 'bracket', start: at(open), end: at(open + 2) },

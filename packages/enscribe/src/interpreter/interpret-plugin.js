@@ -127,7 +127,7 @@ export function createEnscribeTagHandler(opts = {}) {
       // #817: an HTML tag Enscribe has a tag of its own for ends its warning with the tip (the vocabulary's
       // `html_counterparts`); any other keeps today's words.
       // With the run's file, a tag's first warning in the file carries the tip; a later one keeps today's words.
-      const counterpart = opts.file?.message && firstTip(opts.file, `html-tag:${node.tagname}`)
+      const counterpart = opts.file?.message && firstTip(opts.file, `html-tag:${node.tagname}`, node)
         ? counterpartTip({ tagname: node.tagname, kwargs: node.kwargs, words: wordsOf(node) }, { plain: false }) : null;
       if (counterpart) {
         sayTip(opts.file, 'html-tag', tipText('html-tag', { tag: node.tagname, counterpart }, { plain: false }), node, 'enscribe:unknown-tag');
@@ -354,7 +354,7 @@ export function unknownTagEcho(node) {
   return { open: opener + ' | ', close: '>' };
 }
 
-function makeUnknownElement(state, node) {
+export function makeUnknownElement(state, node) {
   const echo = unknownTagEcho(node);
   if (echo.whole !== undefined) return lit(echo.whole);
   // Render re-parsed array content (so a recognized tag nested inside an

@@ -606,7 +606,7 @@ table.table-parse-error {
  * the full width and the equation is centered by KaTeX's text-align: center.
  *
  * RQ-MATH-S3: no environment has a rule of its own. Every display renders as
- * display-math whatever its environment word (#543: `<$$ align | … $$>`, and the
+ * display-math whatever its environment word (#543: `<math align>`, and the
  * shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>`), as authored
  * `<math>` does (#466), so these rules cover them all. (Numbering the rows of an
  * aligned display is #541; a display has one number.)
@@ -729,7 +729,10 @@ code-block pre {
 
 /* ─── Figures and tables ─────────────────────────────────────────────────────── */
 
-figure {
+/* A figure, a frame, a minipage and an aside are set off by one space from the blocks before and after them
+ * (RQ-FRM-S2): the first three lower to <figure>, and an aside's boxed prose keeps its own element (#916). */
+figure,
+aside {
   display: block;
   margin: var(--enscribe-space-8) 0;
 }
@@ -1012,6 +1015,14 @@ td {
   vertical-align: top;
 }
 
+/* A cell's alignment, its `align` attribute: a Markdown table's column's (the colons of its alignment row) or
+ * a cell's written in HTML (#514). A browser reads the attribute as a style below every rule of the page, so the
+ * rule above would beat it: these rules, more specific, show it. */
+:is(th, td)[align="left" i] { text-align: left; }
+:is(th, td)[align="center" i] { text-align: center; }
+:is(th, td)[align="right" i] { text-align: right; }
+:is(th, td)[align="justify" i] { text-align: justify; }
+
 th {
   background: var(--enscribe-bg-subtle);
   font-weight: 700;
@@ -1109,7 +1120,8 @@ bibliography {
   margin-top: var(--enscribe-space-6);
 }
 
-bibliography h2 {
+/* The list's heading, at the level it stands at (#521): an h3 among subsections looks as the h2 at the end does. */
+bibliography > :is(h2, h3, h4, h5, h6) {
   font-family: var(--enscribe-font-heading);
   font-size: var(--enscribe-h3-size);
   font-weight: var(--enscribe-weight-heading);
@@ -1208,14 +1220,14 @@ body:has(.enscribe-layout--toc) {
 }
 
 /* Each part takes its column by its name, never by its place in the page's HTML: one rule places every part, and
- * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"). Below the breakpoint the
- * layout is no grid, and the names do nothing. */
+ * each layout only orders the names (notes/specs/toc-and-numbering.md, "The columns"; a book's boxes below). Below the
+ * breakpoint the layout is no grid, and the names do nothing. */
 .enscribe-layout--toc > .enscribe-toc { grid-area: contents; }
 .enscribe-layout--toc > .enscribe-body { grid-area: text; }
-.enscribe-layout--toc > .enscribe-onthispage { grid-area: this-page; }
 
 /* Desktop: a two-column grid with the ToC as a sticky left sidebar; the
- * disclosure is forced open (its <summary> toggle hidden). */
+ * disclosure is forced open (its <summary> toggle hidden). A sidebar is a part of the
+ * layout itself; a book's lists stand in a box that stays in place for them (below). */
 @media (min-width: 900px) {
   .enscribe-layout--toc {
     display: grid;
@@ -1225,7 +1237,7 @@ body:has(.enscribe-layout--toc) {
     max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width));
   }
 
-  .enscribe-toc {
+  .enscribe-layout--toc > .enscribe-toc {
     position: sticky;
     top: var(--enscribe-space-8);
     align-self: start;
@@ -1315,29 +1327,37 @@ chapter-arrow {
 
 /* ─── Book reading interface (Slice C) ──────────────────────────────────────────
  *
- * A book + ToC renders as ONE scrolling document with chapter-navigation chrome:
- * a left chapter rail (`nav.enscribe-toc.enscribe-chapter-rail`), the reading
- * column, and a right "on this page" rail (`nav.enscribe-onthispage`). Every rule
- * here is gated on `.enscribe-layout--book`, which lib/toc.js emits ONLY for a book
- * — so an ARTICLE ToC (`.enscribe-layout--toc` without `--book`) is visually
- * untouched. Highlight hooks (`.enscribe-toc-active`) are set at runtime by
+ * A book's page has chapter-navigation chrome: the chapter rail
+ * (`nav.enscribe-toc.enscribe-chapter-rail`) and the "on this page" rail
+ * (`nav.enscribe-onthispage`), each in the box of the side the author chose
+ * (`.enscribe-book-dock`), around the reading column (book-navigation.md, "The
+ * columns"). These elements and the `.enscribe-layout--book` wrapper appear ONLY in
+ * a book (lib/toc.js, book-nav-asset.js) — so an ARTICLE ToC (`.enscribe-layout--toc`
+ * without `--book`) is visually untouched. Highlight hooks (`.enscribe-toc-active`) are set at runtime by
  * scroll-spy (left) and the on-this-page script (right); JS off → no highlight.
  */
 
-/* Number + title in a rail link: a fixed number gutter so titles align ("1" / "2.1"
- * / "A" all start the title at the same x). These <toc-num> elements are emitted by
- * the BOOK path only (lib/toc.js bookLink); the article ToC keeps its glued link text,
- * so an article ToC — numbered or not — is byte-identical to pre-Slice-C. */
+/* Number + title in a list link: a fixed number gutter so titles align ("1" / "2.1"
+ * / "A" all start the title at the same x). These <toc-num> elements are written by
+ * lib/toc.js bookLink, for a book's lists and an article's <config toc> list, and by
+ * chapterLink for the foot links; the older --toc list of an article keeps its glued
+ * link text (#965). A space stands
+ * after the number whatever its width (toc-and-numbering.md, "Scope and links"; #509): the
+ * padding is inside the gutter, so a short number's title keeps its place, and a number
+ * that fills the gutter widens it by the padding. */
 toc-num {
   display: inline-block;
   min-width: 1.6em;
+  padding-inline-end: var(--enscribe-space-1);
   color: var(--enscribe-text-muted);
   font-variant-numeric: tabular-nums;
 }
 
+/* The chapter list's separator stands midway: the number's space (padding, above) follows it, so its own margin
+ * before it is the same space, and the list keeps its width (#509). */
 .enscribe-chapter-rail .enscribe-rail-item toc-num::after {
   content: "·";
-  margin-left: var(--enscribe-space-2);
+  margin-inline-start: var(--enscribe-space-1);
   color: var(--enscribe-border-strong);
 }
 
@@ -1410,22 +1430,45 @@ toc-num {
   display: block;
 }
 
-/* Desktop: the book becomes a THREE-column grid (chapter rail | reading column |
- * on-this-page rail) when the right rail is present; both rails are sticky. A book
- * with no sections (no right rail) keeps the article two-column grid. */
+/* The book's columns (notes/specs/book-navigation.md, "The columns"; #952). Every page of a book, on every surface, is
+ * one grid of three columns named for their place: a margin each side of the text. The text column has one width and
+ * one place, the text width's (as an article's text: the grid's padding comes out of it). Each margin is as wide as
+ * what stands in it: a list's width here, and margin-css.js widens the right one for margin notes. Each side's lists
+ * stand in one box (`.enscribe-book-dock`), which takes its side's column; a margin with no list stays empty, at its
+ * width, so a list turned off or moved changes nothing else. The chapter arrows are placed from these values too
+ * (CHAPTER_ARROWS_CSS in book-nav-asset.js). Below the breakpoint there is no grid: the left box stands above the
+ * text, the right one below it. */
+.enscribe-layout--book {
+  --enscribe-book-margin-left: 14rem;
+  --enscribe-book-margin-right: 14rem;
+  --enscribe-book-width: calc(var(--enscribe-book-margin-left) + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + var(--enscribe-book-margin-right));
+}
+
+.enscribe-layout--book > .enscribe-book-dock--left { grid-area: left-margin; }
+.enscribe-layout--book > .enscribe-book-dock--right { grid-area: right-margin; }
+
 @media (min-width: 900px) {
-  .enscribe-layout--book.enscribe-layout--book-3col {
-    grid-template-columns: 14rem minmax(0, var(--enscribe-content-width)) 13rem;
-    grid-template-areas: "contents text this-page";
-    max-width: calc(14rem + var(--enscribe-space-12) + var(--enscribe-content-width) + var(--enscribe-space-12) + 13rem);
+  .enscribe-layout--toc.enscribe-layout--book {
+    grid-template-columns: var(--enscribe-book-margin-left) minmax(0, var(--enscribe-content-width)) var(--enscribe-book-margin-right);
+    grid-template-areas: "left-margin text right-margin";
+    max-width: var(--enscribe-book-width);
   }
 
-  .enscribe-onthispage {
+  /* A side's box stays in place while the text scrolls, above anything that passes through its margin (margin notes:
+   * book-navigation.md, "The stacking rule"), as an opaque panel of the page's colour. Its lists stand one above the
+   * other in it, and scroll with it. */
+  .enscribe-book-dock {
     position: sticky;
     top: var(--enscribe-space-8);
     align-self: start;
     max-height: calc(100vh - 2 * var(--enscribe-space-8));
     overflow-y: auto;
+    z-index: 30;
+    background: var(--enscribe-bg);
+  }
+
+  .enscribe-book-dock > * + * {
+    margin-top: var(--enscribe-space-8);
   }
 
   .enscribe-onthispage .enscribe-toc-summary {
@@ -1437,10 +1480,10 @@ toc-num {
  * Each Enscribe tag's compartment links this stylesheet. In a compartment, :host is the tag that holds it; outside a
  * compartment, :host matches nothing. The tag's own box steps aside, so what its compartment holds stands in the
  * page's flow. A tag a link can point to (one with an id) keeps a block box, because a browser scrolls to no element
- * without one; a tag that stands in a line of text needs none. */
+ * without one; a tag that stands in a line of text needs none, unless it shows as a block (shows_as: block). */
 :host { display: contents; }
 :host([id]:not(
-/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES). ── */
+/* ── BEGIN generated: tags in a line of text (scripts/gen-compartment-rules.mjs) — do not edit; made from the vocabulary (content-model.js INLINE_TAGNAMES, less BLOCK_SHOWING_TAGNAMES). ── */
 emd-cite,
 emd-inline-math,
 emd-lost,
@@ -1616,8 +1659,10 @@ note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
-/* Figure tooltips: constrain image and caption within the tooltip box. */
-.tippy-box figure {
+/* Figure tooltips: constrain image and caption within the tooltip box. A box (an aside) shown whole in a tooltip
+ * drops the page's space around it too (default.css gives both one margin; #916). */
+.tippy-box figure,
+.tippy-box aside {
   margin: 0;
 }
 
@@ -1645,11 +1690,11 @@ note-list > ol > li {
   margin: 0;
 }
 
+/* The cells are aligned as on the page: default.css puts every cell on the left, and a cell with `align` where it says (#514). */
 .tippy-box table th,
 .tippy-box table td {
   border: 1px solid var(--enscribe-border);   /* #438: dark-aware (was hardcoded #ccc) */
   padding: 0.3em 0.6em;
-  text-align: left;
 }
 
 .tippy-box table caption {
@@ -1939,9 +1984,11 @@ note-list > ol > li {
       </section-title>
       <p>Inline math such as</p>
       <p>
-        <inline-math><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.908em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8247em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">iπ</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></inline-math> flows within the line and is never numbered. A numbered
-        display equation:
+        <inline-math><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.908em;vertical-align:-0.0833em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8247em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0359em;">iπ</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0</span></span></span></span></inline-math> flows within the line and is never numbered. A display
+        equation with no label is not numbered:
       </p>
+      <display-math><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.9291em;vertical-align:-1.2777em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.6514em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">X</span></span></span></span></span></display-math>
+      <p>A display equation with a label is numbered:</p>
       <display-math id="eq:gauss"><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.3846em;vertical-align:-0.9703em;"></span><span class="mop"><span class="mop op-symbol large-op" style="margin-right:0.4445em;position:relative;top:-0.0011em;">∫</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4143em;"><span style="top:-1.7881em;margin-left:-0.4445em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">∞</span></span></span></span><span style="top:-3.8129em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∞</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9703em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.0369em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight"><span class="mord mathnormal mtight">x</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.931em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.04em;vertical-align:-0.1908em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8492em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord" style="padding-left:0.833em;"><span class="mord mathnormal" style="margin-right:0.0359em;">π</span></span></span><span style="top:-2.8092em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice">
                               <path d="M95,702
 c-2.7,0,-7.17,-2.7,-13.5,-8c-5.8,-5.3,-9.5,-10,-9.5,-14

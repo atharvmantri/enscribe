@@ -62,8 +62,8 @@ const L = (...lines) => lines.join('\n') + '\n';
   assert.equal(body(L('<list ordered>', '<li> First: <b | alpha', 'bravo> here.', '<li> Second.', '</list>')),
     '<ol> <li>First: <b>alpha bravo</b> here.</li> <li>Second.</li> </ol>', 'a tag opened on the marker\'s line is held open');
   assert.equal(body(L('<list>', '<li> one <note | a note', 'across lines> end', '<li> two', '</list>')),
-    '<ul> <li>one <sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup> end</li> <li>two</li> </ul>',
-    'a note opened on the marker\'s line is held open');
+    '<ul> <li>one<sup id="noteref-1" data-note-id="note-1"><a href="#note-1">1</a></sup> end</li> <li>two</li> </ul>',
+    'a note opened on the marker\'s line is held open (its one space before it not shown, #613)');
 
   assert.equal(body(L('<list>', '<li> ```', 'code line', '```', '<li> b', '</list>')),
     '<ul> <li> <pre><code>code line </code></pre> </li> <li>b</li> </ul>', 'a code fence opened on the marker\'s line is in the item');
@@ -73,7 +73,8 @@ const L = (...lines) => lines.join('\n') + '\n';
     '<ul> <li></li> <li>inner</li> <li>b</li> </ul>', '`- inner` after a marker is what it is on a line of its own: an item of the same list');
 
   // The shape an import saves (#187): an item that opens a labelled display equation.
-  const eq = body(L('<list ordered>', '<li> Kilo: <$$ #eqn:kilo |', ' x = y + z', ' $$>', '', 'where lima is mike.', '<li> November', '</list>', '', 'See <xref @eqn:kilo>.'));
+  // A label is written in the tag (a math sign takes no settings, #482).
+  const eq = body(L('<list ordered>', '<li> Kilo: <display-math #eqn:kilo>', ' x = y + z', ' </display-math>', '', 'where lima is mike.', '<li> November', '</list>', '', 'See <xref @eqn:kilo>.'));
   noErrors(eq, 'an equation opened on the marker\'s line');
   assert.equal((eq.match(/<display-math id="eqn:kilo">/g) ?? []).length, 1, `one labelled equation — ${eq}`);
   assert.match(eq, /<equation-number>\(1\)<\/equation-number>/, 'numbered');

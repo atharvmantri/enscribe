@@ -38,6 +38,7 @@ One row for each construct both sides have. A cell says what the plain case does
 <table md>
 | Construct | JATS to Enscribe | Enscribe to JATS | Enscribe, to JATS, and back | JATS, to Enscribe, and back |
 |---|---|---|---|---|
+| <xref @sec:sh-list> | maps; of its 5 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 9 cases, 3 degrade | maps; of its 9 cases, 3 degrade | not measured yet |
 | <xref @sec:sh-p> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; of its 2 cases, 1 degrades; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-abbr> | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>) | maps; **not working yet** in some cases (<a href="https://github.com/enscribejs/enscribe/issues/496" \| #496>, <a href="https://github.com/enscribejs/enscribe/issues/513" \| #513>) | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
@@ -91,17 +92,27 @@ One row for each construct both sides have. A cell says what the plain case does
 <b | Comes across whole (maps)>
 
 <table md>
-| Enscribe | JATS | After a round trip |
-|---|---|---|
-| `p` | `p` | `p` (maps) |
+| Enscribe | Case | JATS | After a round trip |
+|---|---|---|---|
+| `p` |  | `p` | `p` (maps) |
+| `list` |  | `list[list-type=bullet]` | `list` (maps) |
+| `list` | written as Markdown `-` bullets | `list[list-type=bullet]` | `list` (maps) |
+| `li` |  | `list-item` | `li` (maps) |
+| `list[ordered=true]` |  | `list[list-type=order]` | `list[ordered=true]` (maps) |
+| `list` | holding a list | `list` | `list` (maps) |
+| `list` | an item holding two paragraphs | `list-item` | `list` (maps) |
+| `list` | an item holding display math | `list-item` | `list` (maps) |
 </table>
 
 <b | Comes across changed (degrades)>
 
 <table md>
-| Enscribe | JATS | Not working yet | What is lost | After a round trip |
-|---|---|---|---|---|
-| `p.lead[id]` | `p[id]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | The class of a paragraph is not written: JATS has no class. (a limit of JATS) | `p` (degrades) |
+| Enscribe | Case | JATS | Not working yet | What is lost | After a round trip |
+|---|---|---|---|---|---|
+| `p.lead[id]` |  | `p[id]` | <a href="https://github.com/enscribejs/enscribe/issues/496" \| #496> | The class of a paragraph is not written: JATS has no class. (a limit of JATS) | `p` (degrades) |
+| `list[ordered=true]` | starting at 3 | `list[list-type=order]` |  | The start number of a list is not written. | `list` (degrades) |
+| `list` | with `marker=square` | `list[list-type=bullet]` |  | The marker of a list is not written. | `list` (degrades) |
+| `list[ordered=true]` | reversed | `list[list-type=order]` |  | `reversed` is not written: the list counts up. | `list` (degrades) |
 </table>
 
 <### Emphasis & marking ###>
@@ -510,28 +521,11 @@ One row for each construct both sides have. A cell says what the plain case does
 
 <### Constructs with no vocabulary file ###>
 
-<b | Comes across whole (maps)>
-
-<table md>
-| Enscribe | Case | JATS | After a round trip |
-|---|---|---|---|
-| `list` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=bullet]` | `list` (maps) |
-| `list` | written as Markdown `-` bullets; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=bullet]` | `list` (maps) |
-| `list[ordered=true]` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=order]` | `list[ordered=true]` (maps) |
-| `list` | holding a list; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list` | `list` (maps) |
-| `list` | an item holding two paragraphs; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list-item` | `list` (maps) |
-| `list` | an item holding display math; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list-item` | `list` (maps) |
-</table>
-
 <b | Comes across changed (degrades)>
 
 <table md>
 | Enscribe | Case | JATS | What is lost | After a round trip |
 |---|---|---|---|---|
-| `list[ordered=true]` | starting at 3; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=order]` | The start number of a list is not written. | `list` (degrades) |
-| `list` | with `marker=square`; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=bullet]` | The marker of a list is not written. | `list` (degrades) |
-| `list[ordered=true]` | reversed; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=order]` | `reversed` is not written: the list counts up. | `list` (degrades) |
-| `list` | a task list; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `list[list-type=bullet]` | The boxes of a task list are not written. | `list` (degrades) |
 | `unknown-tag` | no vocabulary file: not an element: any tag the vocabulary does not hold (`<span>` left it in <a href="https://github.com/enscribejs/enscribe/issues/334" \| #334>) | its words only | A tag the vocabulary does not hold is written as its words. | its words only (degrades) |
 </table>
 
@@ -778,6 +772,22 @@ Where several targets are reasonable, the table names a choice. Each is shown he
 | `diagram` | the picture and the source |
 </table>
 
+<## Known problems ##>
+
+<list>
+<li> A JATS article's author notes, such as competing interests or contributions, are left out on import when no footnote mark points to them, and no warning is shown.
+<li> Enscribe cannot download a JATS article and its figures from PubMed Central, so you download the files yourself before the import.
+<li> A complex JATS table imported into an Enscribe file can change the spacing inside its cells on a round trip, though the cells' words, spans and ids are kept.
+<li> The JATS export writes a citation as its bare key and a code block as a plain paragraph, and some settings, such as the language, make a file that is not valid.
+<li> A JATS article loses or changes several parts on import with no warning, among them a second abstract, a table's footnotes, keywords and lettered lists, which become bullets.
+<li> A book exported to JATS, or a chapter exported alone, cannot be imported back: the import stops with an error and writes nothing.
+<li> Exported to JATS, a misspelled or unknown tag is written as plain words, and unlike the page, the export shows no warning about it.
+<li> A heading inside a list item becomes a section, and the JATS export puts it where the format forbids one, so the file is not valid, and no warning is shown.
+<li> Exported to JATS, a figure with a picture loses the words beside its caption, and a figure whose only words are its caption gets no caption, with no warning.
+<li> A quotation written the Markdown way, with <`>`>, is missing from the JATS export, and no warning is shown.
+<li> A JATS figure or table whose label starts with a lower-case word, such as "Supplementary figure 1", comes in with no number, and no warning is shown.
+</list>
+
 <# Pandoc's tree (every format Pandoc reads and writes) #>
 
 <`enscribe import`> reads a file by this table when its name ends in <`.md`>, <`.markdown`>, <`.odt`>, <`.epub`>, <`.rst`>, <`.adoc`>, <`.asciidoc`>, <`.org`>, <`.textile`>, <`.html`>, <`.htm`>, <`.ipynb`>, <`.typ`> or <`.rtf`>, in capitals or not, and any file given a format with <`--from`> that has no table of its own here.
@@ -791,6 +801,7 @@ One row for each construct both sides have. A cell says what the plain case does
 <table md>
 | Construct | Pandoc's tree to Enscribe | Enscribe to Pandoc's tree | Enscribe, to Pandoc's tree, and back | Pandoc's tree, to Enscribe, and back |
 |---|---|---|---|---|
+| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -838,14 +849,18 @@ One row for each construct both sides have. A cell says what the plain case does
 | Enscribe | Pandoc's tree | After a round trip |
 |---|---|---|
 | `p` | `Para` | `p` (maps) |
+| `list` | `BulletList` | `list` (maps) |
+| `li` | `BulletList` | `li` (maps) |
+| `list[ordered=true]` | `OrderedList[start][style]` | `list` (maps) |
 </table>
 
 <b | Comes across changed (degrades)>
 
 <table md>
-| Enscribe | Pandoc's tree | What is lost | After a round trip |
-|---|---|---|---|
-| `p[type]` | `Para` | A paragraph's type is not written. (a limit of Pandoc's tree) | `p` (degrades) |
+| Enscribe | Case | Pandoc's tree | What is lost | After a round trip |
+|---|---|---|---|---|
+| `p[type]` |  | `Para` | A paragraph's type is not written. (a limit of Pandoc's tree) | `p` (degrades) |
+| `list[marker]` | a bullet list with a `marker=` | `BulletList` | A bullet list's marker is not written: Pandoc's tree has one bullet. (a limit of Pandoc's tree) | `list` (degrades) |
 </table>
 
 <### Emphasis & marking ###>
@@ -1253,9 +1268,6 @@ One row for each construct both sides have. A cell says what the plain case does
 <table md>
 | Enscribe | Case | Pandoc's tree | After a round trip |
 |---|---|---|---|
-| `list` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `BulletList` | `list` (maps) |
-| `list[ordered=true]` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `OrderedList[start][style]` | `list` (maps) |
-| `list` | a task list; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `BulletList` | `list` (degrades) |
 | `br` | no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/481" \| #481>: a hard break has no vocabulary file; `<br />` becomes one | `LineBreak` | nothing (does not translate) |
 | `comment` | no vocabulary file: not an element: an HTML comment, kept in the source and hidden on render | `RawBlock[format=html]` | `comment` (maps) |
 | `comment` | inside a line; no vocabulary file: not an element: an HTML comment, kept in the source and hidden on render | `RawInline[format=html]` | `comment` (maps) |
@@ -1269,7 +1281,6 @@ One row for each construct both sides have. A cell says what the plain case does
 | `unknown-tag` | no vocabulary file: not an element: any tag the vocabulary does not hold (`<span>` left it in <a href="https://github.com/enscribejs/enscribe/issues/334" \| #334>) | its words only | A tag the vocabulary does not hold is written as typed, as the page shows it: its opener, what it holds, its closer. (a limit of Enscribe) | its words only (degrades) |
 | `parse-error` | no vocabulary file: not an element: what the parser could not read | its words only | What the parser could not read in a tag is written as typed; the page shows it in a mark (`??parse: …??`). (a limit of Enscribe) | its words only (degrades) |
 | `tag-error` | no vocabulary file: not an element: a tag that is never closed | its words only | A tag that is never closed is written as typed, its opener (the page shows it in a mark); what follows it is read as the page reads it. (a limit of Enscribe) | its words only (degrades) |
-| `list` | a bullet list with a `marker=`; no vocabulary file: <a href="https://github.com/enscribejs/enscribe/issues/484" \| #484>: `<list>` and `<li>` get a vocabulary page | `BulletList` | A bullet list's marker is not written: Pandoc's tree has one bullet. (a limit of Pandoc's tree) | `list` (degrades) |
 </table>
 
 <## From Pandoc's tree to Enscribe ##>
@@ -1413,7 +1424,7 @@ In a Markdown file, or a file of another format than LaTeX, LaTeX written in the
 | `Figure` | whose image's `width` is none (not a share, a length, nor a share of the line as LaTeX writes it) | `fig[id]` | A picture's width that is not a share of the column, a length or a share of the line is not kept. (a limit of Enscribe) | each time |
 | `Figure` | holding more than one image | `fig` | A figure's pictures are shown one under the other; Enscribe does not set pictures side by side in one figure. (a limit of Enscribe) | each time |
 | `Div` |  | its words only | A block that groups other blocks is not kept, nor its id, classes and attributes; what it holds is imported as it stands. (a limit of Enscribe) | each time |
-| `Div[id=refs]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), or inside another block | `bibliography` | The list of references is placed after the document's last section, not where the `refs` block stands. (a limit of Enscribe) | each time |
+| `Div[id=refs]` | after `\appendix`, with anything after it | `bibliography` | The list of references is placed at the end of the document, not where the `refs` block stands. (a limit of Enscribe) | each time |
 | `Div[id=refs]` | not the whole of a section of its own (a block of the author's between it and the heading before it, in it or after it; no heading before it; a heading whose title is more than words; or inside another block) | `bibliography` | The list of references has a heading of its own; a heading of the author's before it stays a section, with what that section holds. (a limit of Enscribe) | each time |
 | `Div[id=refs]` | with classes or attributes | `bibliography` | The `refs` block's classes and attributes are not kept. (a limit of Enscribe) | each time |
 | `SmallCaps` |  | its words only | Small capitals are not kept; the words are. (a limit of Enscribe) | each time |
@@ -1477,6 +1488,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 <table md>
 | Construct | LaTeX to Enscribe | Enscribe to LaTeX | Enscribe, to LaTeX, and back | LaTeX, to Enscribe, and back |
 |---|---|---|---|---|
+| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -1807,8 +1819,8 @@ A few of LaTeX's forms that Pandoc misreads are read by Enscribe first, and come
 | `Link[reference-type=ref+Label][reference]` |  | `xref` | The capital of `\Cref` is not kept; the reference prints Enscribe's word in small letters. (a limit of Enscribe) | each time |
 | `Div` | a theorem-like environment of a name no row knows, headed by no statement's word (Pandoc prints a name and a number in bold at its head) | its words only | A statement of a kind Enscribe has no element for is kept as plain content, and its label is not kept, so a reference to it shows as missing. (a limit of Enscribe) | each time |
 | `Span[id=enscribe:printbibliography]` | with options (`[title=…]`, `[heading=none]`) | `bibliography` | The options given to the list of references are not read. (a limit of Enscribe) | each time |
-| `Span[id=enscribe:printbibliography]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title | `bibliography` | The list of references is placed after the document's last section, not where it stands in the file. (a limit of Enscribe) | each time |
-| `Span[id=enscribe:bibliography]` | with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title | `bibliography` | The list of references is placed after the document's last section, not where it stands in the file. (a limit of Enscribe) | each time |
+| `Span[id=enscribe:printbibliography]` | after `\appendix`, with anything after it, or inside an inline or a heading's title | `bibliography` | The list of references is placed at the end of the document, not where it stands in the file. (a limit of Enscribe) | each time |
+| `Span[id=enscribe:bibliography]` | after `\appendix`, with anything after it, or inside an inline or a heading's title | `bibliography` | The list of references is placed at the end of the document, not where it stands in the file. (a limit of Enscribe) | each time |
 </table>
 
 <b | Not brought over (does not translate)>
@@ -1850,6 +1862,39 @@ The choice <`section-numbering`> (for <`section`>, <`sub-section`>, <`sub-sub-se
 | any other the page takes | the sections unnumbered (`numbersections: false`), and the run says: The document's section numbering is a value the render does not take: the sections are written unnumbered. |
 </table>
 
+<## Known problems ##>
+
+Enscribe reads a LaTeX paper through Pandoc. Pandoc carries out the commands and environments the paper defines itself, with <`\newcommand`>, <`\def`> or <`\newenvironment`>, so what they print comes in. A command that comes from the paper's document class, or from a package Enscribe does not read, is left out where the paper uses it, and the import prints its name and its line. The import also prints the name of each package the paper loads that it does not read.
+
+<list>
+<li> A LaTeX paper comes in only as far as Pandoc can read it: commands from packages Pandoc does not know are left out with a warning, and fine typesetting is lost.
+<li> LaTeX numbers each row of an aligned display, but Enscribe gives the whole display one number, so later equation numbers differ from the author's PDF.
+<li> A LaTeX file written to make Pandoc warn many thousands of times can make the import list every warning and use gigabytes of memory, though no real paper is known to.
+<li> Exported to LaTeX, some symbols, such as a two-headed arrow, the sign for identical or the box that ends a proof, stop pdfLaTeX, and XeLaTeX or LuaLaTeX print a blank in their place.
+<li> A LaTeX paper's citation style, named with <`\bibliographystyle`>, is not read, so its citations take Enscribe's default style, and the import warns that the line was left out.
+<li> A list of references with its own heading, such as "Works cited", comes back headed "References" after it is exported to LaTeX and imported again.
+<li> A code listing in a LaTeX file that Enscribe or Pandoc wrote comes in as one line of italic text, with its line breaks gone.
+<li> A reference list typed into a LaTeX paper with <`thebibliography`> comes in as one paragraph, and each citation of it shows an error mark.
+<li> An abbreviation defined with LaTeX's glossaries package shows its key in the text, such as <`nws`>, not its words.
+<li> An algorithm in a LaTeX paper comes in as a few loose words: its steps and caption are lost, and references to it show error marks.
+<li> When two LaTeX note marks both come before their words, as under a table, only the last note comes in, and a note with no mark is lost, with a warning for each.
+<li> When the import leaves out a LaTeX command that runs over several lines, its warning names the line where the command ends, not the line where it begins.
+<li> A <`%`> that ends a LaTeX line only to join it to the next is counted as a comment, so the import warns of comments that are not there.
+<li> A LaTeX table that holds a picture or a list loses its caption on import, and two tables in one get the same caption, with no warning.
+<li> A long LaTeX thesis or book is slow to import, and a single very long file of about a megabyte can need about 2 GB of memory.
+<li> Importing a LaTeX paper split into several files has not been tried on Windows.
+<li> A picture imported from LaTeX that sits in a box, in braces or in a paragraph gets the word "image" as its text for screen readers.
+<li> A number right after some LaTeX commands, such as the year in <`\noindent 2019 was dry`>, is lost on import, and the warning names the command, not the lost number.
+<li> A LaTeX link with settings in square brackets, such as <`\href[pdfnewwindow]{…}{…}`>, stops the import, and in a table its cell comes in empty with no warning.
+<li> A scaled LaTeX table that reads in a file that is missing, or is not a <`.tex`> file, is left out whole, and the warning does not name that file.
+<li> A warning about a left-out LaTeX command can quote the command as Enscribe rewrote it for Pandoc, not as the author wrote it, though the line number is right.
+<li> A LaTeX table whose <`\label`> comes after its <`tabular`>, or a heading with a <`\label`>, comes in correctly but with a false warning that a span was lost.
+<li> A label on a LaTeX list item is lost on import, so references to the item show a missing-reference mark, and no warning is shown.
+<li> A LaTeX code listing's caption is lost on import, and the warning mentions only the listing's settings, not its caption.
+<li> The LaTeX export does not load packages that its mathematics needs, such as <`bm`> for <`\bm`>, so LaTeX stops, and the export gives no warning.
+<li> A theorem environment declared in the author's own package file beside a LaTeX paper is not read: its theorems come in as plain words, and references to them fail.
+</list>
+
 <# Quarto #>
 
 <`enscribe import`> reads a file by this table when its name ends in <`.qmd`>, in capitals or not, and any file given with <`--from quarto`>.
@@ -1865,6 +1910,7 @@ One row for each construct both sides have, the rows of Pandoc's tree included. 
 <table md>
 | Construct | Quarto to Enscribe | Enscribe to Quarto | Enscribe, to Quarto, and back | Quarto, to Enscribe, and back |
 |---|---|---|---|---|
+| <xref @sec:sh-list> | maps; of its 8 cases, 5 degrade | maps; of its 3 cases, 1 degrades | maps; of its 3 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-p> | maps; of its 4 cases, 2 degrade | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-b> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
 | <xref @sec:sh-i> | maps | maps; of its 2 cases, 1 degrades | maps; of its 2 cases, 1 degrades | not measured yet |
@@ -2217,6 +2263,38 @@ The choice <`chapter-numbers`> (for <`book-body`>) follows the document's <`book
 | any other the page takes | numbered on through the document (`crossref: chapters: false`), and the run says: Whether a book numbers within its chapters is a value the render does not take: figures are numbered on through the book. |
 </table>
 
+<## Known problems ##>
+
+These hold for R Markdown too, which the import reads as it reads Quarto.
+
+<list>
+<li> Code cells in a Quarto or R Markdown file come in as listings of their code, and Enscribe runs none of them, so their printed results and plots are not on the page.
+<li> Exported to Quarto, a paragraph that is only a capital letter and a full stop, such as <`P.`>, becomes a numbered list, and no warning is shown.
+<li> A book exported to Quarto becomes one long Quarto document, not a Quarto book project with a file for each chapter.
+<li> A Quarto document split into several files comes in as one Enscribe file, and an Enscribe document of several files goes out as one Quarto file.
+<li> When a Quarto document includes a file that is missing, Enscribe's own warning about it is labelled as a warning from Pandoc.
+<li> Exported to Quarto, a heading that ends in words inside curly braces, such as <`Model {#sec:model}`>, loses those words, and no warning is shown.
+<li> Exported to Quarto, a table with an id but no caption loses its id, so links to it lead nowhere, and the export warns only that its number is dropped.
+<li> Exported to Quarto, a document's request for a table of contents is left out, though Quarto has the same setting.
+<li> A Quarto figure's text for screen readers, written with <`fig-alt`>, is not read on import, and the picture gets the caption's words instead.
+<li> In an R Markdown file, an aligned display with a label on each row is numbered as one display, not row by row as bookdown numbers it.
+<li> When an R Markdown file names several output formats, the import reads the one that comes first in alphabetical order, not the one written first, so section numbering can differ.
+<li> HTML written inside a Quarto or R Markdown document, such as a table or a line break, comes in as a red error mark for each tag.
+<li> A Mermaid diagram in a Quarto or R Markdown document comes in as a box of its code, not as a drawing, and references to it show an error mark.
+<li> Code that an author hid from readers in a Quarto or R Markdown file, such as a setup cell, is shown on the page after import.
+<li> A heading without an id of its own gets a new web address after a trip to Quarto and back, so old links to it open the page at its top.
+<li> When a Quarto document gives two figures the same label by mistake, the import sends references to the second, and its warning reads as if two different labels collided.
+<li> An imported Quarto figure drawn by a code cell, exported back to Quarto, comes out as fixed web-page code, not as a cell that Quarto can run and number.
+<li> In an R Markdown file, a Quarto-style reference to a chunk that makes no figure shows a missing-reference mark, and the import does not say why.
+<li> A Quarto code cell labelled as a listing, with <`lst-`>, loses its label on import, so references to it show a missing-reference mark.
+<li> A reference to one panel of a figure that a Quarto code cell draws, such as <`@fig-scatter-1`>, shows a missing-reference mark, and the import does not say why.
+<li> When a document that shows an R Markdown code chunk as text is exported to Quarto, Quarto runs that chunk.
+<li> A CSL citation style named in a Quarto or R Markdown file is left out on import, with a warning, and the export to Quarto writes no citation style.
+<li> In a Quarto or R Markdown file, the import takes a <`\newtheorem`> line shown in code as a real declaration, and misses one kept in a separate header file.
+<li> An empty <`_metadata.yml`> in a Quarto project makes the import warn that the file was not read, though it holds nothing.
+<li> In a Quarto project, the import gives the settings of a <`_metadata.yml`> in the root folder to documents in subfolders, which Quarto does not do.
+</list>
+
 <# R Markdown #>
 
 <`enscribe import`> reads a file by this table when its name ends in <`.rmd`>, in capitals or not, and any file given with <`--from rmarkdown`>.
@@ -2345,3 +2423,27 @@ Word is read through Pandoc's tree (every format Pandoc reads and writes): every
 | `w:rPr` | — | A font, a size or a colour set by hand is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
 | `w:sectPr` | — | How the pages are laid out (the paper, the margins, the columns, the page numbers) is typesetting, and is not brought over. (a limit of Enscribe) | on this page alone: the file's reader hands over no trace of it |
 </table>
+
+<## Known problems ##>
+
+<list>
+<li> In a Word file made by Quarto, each table's or figure's caption comes in as an ordinary paragraph above it, not as its caption.
+<li> Pictures inside a Word, OpenDocument or EPUB file are written to a folder beside the page, but the import's help still calls that page self-contained.
+<li> A Word file's charts, SmartArt diagrams and the words of some text boxes, such as one in a table cell, are left out on import, with a warning for each.
+<li> A footnote in a Word paragraph that also holds a text box, inside a table cell or a note, is lost on import, and no warning names it.
+<li> A Word document's automatic heading numbers, such as 1 and 1.1, are lost on import, and the import warns that they are not brought over.
+<li> A contents list made by Word comes in as an ordinary section titled "Contents", and each of its lines ends in a page number from the printed document.
+</list>
+
+<# Known problems in every format #>
+
+<list>
+<li> An export to Quarto or LaTeX keeps whether sections are numbered, but not how many levels of headings get numbers.
+<li> When Pandoc skips something it cannot read, such as a missing <`\input`> file, the imported document shows no mark where it stood, and only the import's warning names it.
+<li> A web page Enscribe writes keeps the warnings of its run inside it, and these can name folders on the author's computer, including their user name.
+<li> A document that holds a minipage, a sealed box with its own numbering and notes, cannot be exported to LaTeX or Quarto: the export stops and writes nothing.
+<li> When you name the format by hand with a name that is no format, such as <`tex`>, the import stops and wrongly advises changing the file or updating Pandoc.
+<li> A figure or table in a Typst, Org or AsciiDoc file that has a caption but no label comes in without the number those tools give it.
+<li> A labelled sub-figure in a Quarto or LaTeX paper gets a figure number of its own, so later figure numbers differ from the author's, and no warning is shown.
+<li> An export to Quarto or LaTeX writes the list of references after the last section, even where the author placed it between two sections, and prints no warning.
+</list>

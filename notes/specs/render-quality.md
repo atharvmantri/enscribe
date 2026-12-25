@@ -117,6 +117,29 @@ parser knows which it repairs, and the pages show what Enscribe writes (#909).
 The pages the command line builds around a document (a website's, a book's
 chapters) are not read by it.
 
+**A link inside a link (#502; Ariel, 2026-12-24: "Try to follow the author's
+instructions").** HTML's parser also ends a link where another link starts, so a
+link's words that hold a link (a plain link, a cross-reference, a note's mark, an
+email address) would come apart in a browser. (A citation is no link on the page: a
+link may hold one as it is.) Enscribe writes what the author
+asked for instead: the outer link is written in pieces around each link inside it.
+Each piece is a link to the outer address with the same attributes (an `id` only on
+the first piece), the words before and after an inner link both lead there, and an
+element that holds an inner link (emphasis across the whole) holds a piece on each
+side of it. The inner link is kept as it is. A run of only white space between two
+links is written without a link. One rule, for every kind of link, run last on the
+page's HTML, just before it is written (`lib/split-nested-links.js`): no tag's own
+code splits a link, and no tag declines to make its link because its words hold one.
+The tree the library keeps for a document written in HTML is not split: there each
+tag's link stands in its own shadow root, which keeps links apart.
+
+Each piece is a link of its own to a screen reader, named by its own words, so a
+reader hears "the" and "site" as two links to one address. That is the cost of a
+page that holds no link inside a link. A link whose words are only links has no words
+of its own to stand on: the page shows the links inside it, and the outer link stays,
+empty, where it began (with its `id`), as a browser makes of it. That is a limit, not
+an error, and nothing is said.
+
 ---
 
 ## 1. The predicate model
@@ -177,7 +200,7 @@ accounted for as one of three dispositions.
 |---|---|---|
 | Specified — document structure | `article`, `article-front/body/back`, `article-title`, `article-subtitle`, `section`/`sub-section`/`sub-sub-section` (+ `-title`/`-subtitle`), `title`, `subtitle` | §3 |
 | Specified — author & meta | `author`, `name` | §4 |
-| Specified — block prose | `blockquote`, `hr`, `list` | §6 |
+| Specified — block prose | `blockquote`, `hr`, `list`, `li` (a list's item) | §6 |
 | Specified — inline prose | `em`, `strong` | §7 |
 | Specified — frameables | `fig`(`figure`), `img`, `table`, `csv`, `tsv`, `svg`, `frame`, `aside` (boxed prose), `caption` (frameable caption surface), `minipage` (sealed boxed frameable) | §8 |
 | Specified — external DSLs | `mermaid`, `abc` | §9 |
@@ -637,16 +660,19 @@ styling), and the external DSLs (§9, which share the figure counter).
   names) renders `font-weight: 700`, with a small space after (the number/label is
   prominent within the caption), by one rule whose selector is made from the code's
   words (`frameable.md`, "Every exhibit's label has one look").
-- **`RQ-FRM-S2`** — `figure` renders `display: block` with vertical margin. Its
-  text content (prose, lists, code, tables — common in a `<frame>` / `<minipage>`,
-  which also lower to `<figure>`) flows **left-aligned** like ordinary HTML — the
-  lean-on-conventions default (none of HTML / markdown / Quarto / LaTeX / bookdown
-  centre lists / code / prose / tables; #274). Only the figure MEDIA is centred —
-  `figure img` and a figure's direct-child `figure > svg` centre via `margin: 0 auto`
-  (the academic convention for a figure's image); display equations centre via
-  KaTeX's own `.katex-display`, independent of the `figure` rule. `figcaption` and
-  `caption` render at small size, secondary colour, left-aligned (caption text reads
-  as caption, not body).
+- **`RQ-FRM-S2`** — `figure` and `aside` render `display: block` with one vertical
+  margin, in one rule: a figure, a `<frame>` and a `<minipage>` (which lower to
+  `<figure>`) and the boxed prose of an `<aside>` (`RQ-FRM-M10`) are set off by
+  the same space from the blocks before and after them (#916). A figure's text
+  content (prose, lists, code, tables — common in a `<frame>` / `<minipage>`)
+  flows **left-aligned** like ordinary HTML — the lean-on-conventions default
+  (none of HTML / markdown / Quarto / LaTeX / bookdown centre lists / code / prose
+  / tables; #274). Only the figure MEDIA is centred — `figure img` and a figure's
+  direct-child `figure > svg` centre via `margin: 0 auto` (the academic convention
+  for a figure's image); display equations centre via KaTeX's own
+  `.katex-display`, independent of the `figure` rule. `figcaption` and `caption`
+  render at small size, secondary colour, left-aligned (caption text reads as
+  caption, not body).
 - **`RQ-FRM-S3`** (#703) — **a table is its own box** (`display: block`), and
   keeps to the reading column (`RQ-DOC-S6`). A table no wider than the column is
   as wide as its contents, as in LaTeX, Pandoc and GitHub, not stretched across
@@ -883,7 +909,7 @@ abcjs (keys on `data-enscribe-dsl="abc"`) themselves.
 
 **What it is.** Math is KaTeX-rendered. Inline math (`<$ … $>` / bare `$x$`)
 renders in inline mode; display math (`<$$ … $$>` / bare `$$x$$` / `<math>`,
-with or without an environment word such as `<$$ align | … $$>`, and the
+with or without an environment word such as `<math align>`, and the
 environment shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>`) renders
 in display mode, as `<display-math>` (`format-words.md`, "The math
 environments").
@@ -908,7 +934,7 @@ environments").
   `<equation-number>(N)</equation-number>` is appended (parenthesised number,
   no period). Numbering is conditional on the document/element numbering config.
 - **`RQ-MATH-M3`** — a display renders `<display-math>` whatever its
-  environment word or authored form: `<$$ align | … $$>`, `<math gather>`, and
+  environment word or authored form: `<math align>`, `<display-math gather>`, and
   the shorthands `<align>`, `<cases>`, `<matrix>`, `<eqnarray>` render no element
   of their own. The word changes only how the content is set.
 - **`RQ-MATH-M4`** — rendered output contains KaTeX HTML (a `.katex` /
@@ -1010,7 +1036,8 @@ required to).
   `listing 1` for code), the bare number for an unknown prefix, and the id's
   label-tail for an unnumbered target. The prefix word is config-overridable per
   document (`xref-prefix-eqn=Eq.` yields `Eq. 3`). In a book the number is
-  chapter-prefixed (§15).
+  chapter-prefixed (§15). A ref with words of its own (`<xref @id | the first
+  part>`) has those words as its text, their markup kept, whatever `format` says.
 - **`RQ-XREF-M3`** — an unresolved ref renders
   `<a href="#id" class="xref-error">??xref: id??</a>` — visible in output, so
   authors see broken references immediately.
@@ -1028,8 +1055,7 @@ required to).
 
 **Out of spec.** Sentence-position capitalisation of the cross-reference prefix word (the
 resolver emits the configured word verbatim — "figure 3", not "Figure 3" at a
-sentence start); author-supplied custom cross-reference link text; per-`format`/`type`
-variation of the resolved text.
+sentence start); per-`format`/`type` variation of the resolved text.
 
 ---
 
@@ -1188,8 +1214,8 @@ cross-references, and edited-volume (per-chapter) authorship.
   book-part is absorbed into that book-part's synthesised `<title-block>`, distinct
   from the book-level author — so a chapter can carry its own author.
 - **`RQ-BOOK-M4`** (scoped numbering) — with the book default
-  `counter-reset-scope=chapter`, figures/tables/equations/theorems renumber per
-  chapter, and a resolved cross-reference renders chapter-prefixed:
+  `counter-reset-scope=chapter`, every counted kind (figures, tables, equations,
+  statements, boxes, minipages) renumbers per chapter, and a resolved cross-reference renders chapter-prefixed:
   `figure 1.3` (chapter.figure) or `figure 1.2.3` (chapter.section.figure). The
   caption label on the target carries the *same* chapter-prefixed number as the
   cross-reference resolving to it — a caption reading `Figure 1.3.` is referred
@@ -1265,8 +1291,9 @@ cross-references, and edited-volume (per-chapter) authorship.
   block `book-title` / `book-part-title` styling.)*
 - **`RQ-BOOK-S2`** (reading-interface chrome) — the default theme styles the book
   reading interface (`RQ-BOOK-M7`), book-gated on `.enscribe-layout--book` so an
-  article ToC is untouched: a desktop three-column grid (chapter rail | reading
-  column | on-this-page rail) when the right rail is present, the active chapter in
+  article ToC is untouched: on every page a desktop three-column grid (left margin |
+  text | right margin), each list in its side's margin and a margin with no list
+  empty at its width (`book-navigation.md`, "The columns"), the active chapter in
   the left rail a tinted block with a left accent (driven by the scroll-spy
   `.enscribe-toc-active` hook, from the `--enscribe-toc-active-bg` /
   `--enscribe-toc-active-accent` tokens), and the on-this-page rail showing only the

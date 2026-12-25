@@ -195,6 +195,23 @@ at one seam (`packages/cli/src/diagnostics.js`); no pipeline plugin knows channe
    separate-pages book, every page carries the document's stream (any page is an entry point);
    a website page carries its own page-scoped stream.
 
+**A message names its own file (#619).** A book or an article may be written over several files, and
+each place in the tree says the file it stands in (`recursive-content-spec.md`, "Where a node stands").
+One function (`core/message-file.js`) says which file a message is about, and every channel asks it:
+the terminal, the summary, the page's record and the browser's console. A message whose place says a
+file names that file, by its one name joined to the folder of the file the run was given, as the
+command spelled it: for `enscribe build book/master.emd`, a warning about a place in `ch1.emd` names
+`book/ch1.emd`. A website's page runs on a file of its own, given the page's file, whether the page is
+read straight from its file or put together from it and the files it names. Text of the website's
+main file that a page shows (written after its `<item src>`) says no file of its own yet, so a message
+about it names the page's file (#974). A message whose place says no file, a place in the master's own
+text, names the file the run was given. So does a message with no place, and a message about a piece the engine makes
+itself (a list of notes, a contents list, a number): such a piece stands in no file, and the message
+gives no line. The terminal lists each file's messages under that file's name, and the summary counts
+each file on its own line, with the messages of every run about it. In the browser, a file the page was
+given with no name is named by the place's one name alone (the live page of a document written over
+several files prints no messages today, #973).
+
 **A message names no issue** (ruled 2026-12-13, replies 32-13 and 32-15). An author reading a run,
 a build or the browser's console does not know one; an issue number goes in a comment beside the
 code that makes the message. This holds for every message the engine and the builders print,
@@ -236,8 +253,8 @@ reading the terminal sees: before, the two events were bare `enscribe export-jat
 outside the seam (`--quiet` silenced them then too); now they print in the seam's format, with their
 rule, and are counted in the summary. A website has no JATS projection (`master-document.md`
 §Outputs): the export refuses it in one line, exits 1 and writes nothing, and the messages of the run
-that found it to be a website are not reported. A library named by a URL is not fetched by the
-export (`render` fetches it before its run); the export reports `library:load-failed` for it (#611).
+that found it to be a website are not reported. A library named by a URL is fetched before the export's
+run, as every command fetches it ("Every command reads a file named by a web address"; #611).
 A table's `src`, a file or a URL, is read only by the page's table handler, after the run, so the
 export writes no data for it (#496).
 
@@ -417,7 +434,7 @@ instead of fetch) and forecloses the server.
   id="enscribe-files">`; each file's bytes in base64 with a MIME type from its extension; every `<`
   written `\u003c`, as in the diagnostics recap). The list is the build's record of what its render read
   and what the rendered page shows (§What travels with a document); `buildSingleFile` renders the document
-  once to make it. At mount the live page's reader reads the carried files instead of fetching, and a
+  once to make it, twice when the document names a file on the web, which the command fetches between the two. At mount the live page's reader reads the carried files instead of fetching, and a
   carried picture is shown from its bytes by the content's display pass — the website's page-asset pass
   (`resolveWebsitePageAssets`, #352) with the carried files as its base: a content `src` that names a
   carried file gets a `data:` URL. The produced HTML is the same as the served page's; only the shown
@@ -425,7 +442,8 @@ instead of fetch) and forecloses the server.
   is, and Save keeps it so. A file the document only **links to** is not carried (a linked PDF could weigh
   many megabytes in every Save); the run names it, and the link works where that file sits beside the
   page. Embedded assets (`<fig #id fmt>base64</fig>`) and `<dataset>`s travel inside the source, as ever;
-  an `@id`, `data:` or URL `src` names no file.
+  an `@id`, `data:` or URL `src` names no file, except a web address whose text the command fetched, which is
+  carried under that address ("What a page carries").
 - **A page of a website, as one file (#824).** A website's build can make a one-file copy of one of its pages, from the
   same source as the page and each time the site is built, so the two cannot drift apart: `enscribe build <site.emd>
   --site-url <address> --one-file <slug>` writes it beside the page, named after it (`<slug>.html`). The build command
@@ -602,15 +620,26 @@ it missed, once each, with Node's `fetch`, and runs the read step again with the
 (`enscribeLoadedSources`). A read step writes nothing; the command writes what the last run made. A document that names no web address
 is read once, as before. Design: `design-build-fetch-1.md`, accepted in reply 27 to session 41.
 
-- **Which commands.** `render`; `build` of an article and of a book, on one page or cut into pages, and of a document
-  written in HTML; `export`; and `export-jats`, with `--package` too. The second part of this work: a website's build
-  (#761), which fetches nothing yet, not even for its main file; `import` and `import-jats`, whose page fetches
-  nothing yet; and a one-file page and a live folder carrying the fetched text. `lift` and `lower` write the
-  document's source, which needs no file's text.
+- **Which commands.** `render`; `build` of an article and of a book, on one page or cut into pages, of a document
+  written in HTML, and of a website (#761); `export`; and `export-jats`, with `--package` too. A website's read
+  step is the whole site's build: every page's run is given the texts fetched for the site, each address fetched
+  once for all its pages, and the build's messages are held until its last read, which the command then says.
+  `lift` and `lower` write the document's source, which needs no file's text.
+- **What a page carries.** A one-file page (`build --single-file`, and each of a website's `--one-file` copies)
+  carries each fetched text inside it, in its block of carried files, under the address the document names: its
+  reader reads a name from that block first (§Mode: Single-file), so the page shows the text with no network. An
+  editable website publishes the text with each page's other files, from the run's record. Not yet: a live folder,
+  whose page fetches the address itself when it is opened (where the server allows it), and `import` and
+  `import-jats`, whose page fetches nothing yet (import and export are on hold, 2026-12-23).
 - **The run says it reached out.** For each address it fetched, the run says so once, as a note, not a warning:
   "fetched from the web: https://…" (`read:fetched`, a message with no `fatal`). So an author can see that a build
   used the network. It is a note on every channel: the terminal prints it as `info`, and the page's own list shows
   it with `console.info` (channel 3). It follows the document's `<config quiet>`, as the run's other messages do.
+  A website's build says it once for the whole site, on the first file whose run read the address and does not
+  keep quiet: a page's, or the site's main file's. So that page's own list shows it too. Each run the site's build
+  makes is given the fetched texts, the run that reads the site's menu included. A one-file page's build, which says
+  none of its run's other messages (the page shows them when it is opened), says this note, and each address it
+  could not fetch, in the reader's words: the page does not carry that file, and fetches it when it is opened.
 - **With no network,** or an address that answers with an error, the file is said in the reader's words, once ("the
   file could not be read: fetch failed"), the page is written without it, and the command ends with exit 0, as a
   warning does. A library's citations show as missing, and a style falls back to the default. Pandoc stops instead
@@ -687,7 +716,8 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   press: a page that the document embeds in a frame, such as a video. A browser does so when it is moved.)
 - **The page stays where the reader sees it.** Going between View and Side by side, the paragraph at the top of
   the window stays there. Edit shows no page; after it, the page comes back where it was, or at the section whose
-  link was followed meanwhile.
+  link was followed meanwhile, or at the top of another page or chapter opened meanwhile (`website.md`, "The
+  routing invariant", point 4).
 - **View after a change is the reading render of the changed source**: the same numbers, references, links,
   arrows and lists at the sides, and the same included files. While the source stands alone nothing is
   rendered; the page is when it comes into sight. (One exception: on a live website with a light or dark

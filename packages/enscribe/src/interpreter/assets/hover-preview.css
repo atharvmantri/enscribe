@@ -16,8 +16,10 @@ note-list > ol > li {
   margin-bottom: 0.5em;
 }
 
-/* Figure tooltips: constrain image and caption within the tooltip box. */
-.tippy-box figure {
+/* Figure tooltips: constrain image and caption within the tooltip box. A box (an aside) shown whole in a tooltip
+ * drops the page's space around it too (default.css gives both one margin; #916). */
+.tippy-box figure,
+.tippy-box aside {
   margin: 0;
 }
 
@@ -45,11 +47,11 @@ note-list > ol > li {
   margin: 0;
 }
 
+/* The cells are aligned as on the page: default.css puts every cell on the left, and a cell with `align` where it says (#514). */
 .tippy-box table th,
 .tippy-box table td {
   border: 1px solid var(--enscribe-border);   /* #438: dark-aware (was hardcoded #ccc) */
   padding: 0.3em 0.6em;
-  text-align: left;
 }
 
 .tippy-box table caption {

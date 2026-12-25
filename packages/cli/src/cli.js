@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync, existsSync, copyFileSync, cpSync, statSync
 import { dirname, resolve, join, basename, extname, isAbsolute, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import { buildEnscribePipeline, liftToCanonicalMdast, canonicalizeTree, missedReads, readNamedFile, preloadSources, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_PAGE_TREE, KATEX_CDN_URL, DOCUMENT_FONTS_CDN_URL, writeBuiltFile, publishBookPages, extractDocumentTitle, extractTitleFromTree, suppressMessagesIfQuiet, libraryErrorText } from '@enscribejs/enscribe';
-import { ENSCRIBE_CONFIG } from '@enscribejs/enscribe/core/file-data-keys';
+import { ENSCRIBE_CONFIG, ENSCRIBE_FILES_READ } from '@enscribejs/enscribe/core/file-data-keys';
 import { emitDocumentShell } from '@enscribejs/enscribe/shell/document-shell.js';
 import { escapeHtmlAttr } from '@enscribejs/enscribe/core/escape-html';
 import { VFile } from 'vfile';
@@ -84,8 +84,9 @@ Options:
 
 Notes:
   - Markdown math and inline code, and the math and code sigils, come out in
-    their sigil forms (<$ … $>, <\$\$ … \$\$>, <\` … \`>, <\`\`\` … \`\`\`>) — the
-    only forms that preserve verbatim content.
+    their sigil forms (<$ … $>, <\$\$ … \$\$>, <\` … \`>, <\`\`\` … \`\`\`>). A math
+    sign takes no settings, so mathematics with a label, a class, a flag or an
+    environment word comes out as its named tag (<display-math #eq:x> …).
   - A Markdown fenced code block and a thematic break (---) are written back
     as Markdown.
   - Lists are written as <list> with <li> items.
@@ -257,8 +258,9 @@ the reading-interface chrome and cross-chapter references linking across pages. 
 -o <dir> to choose the output directory. --single-page builds the whole book as one
 complete, styled, standalone HTML file instead. Articles are always single-page.
 
-A document written in HTML (an .html file, its root <emd-article> or <emd-book>) is read
-into the same tree; a message about it names its line. An article written in HTML builds
+A document written in HTML (an .html file, its root <emd-article> or <emd-book>, or a page
+with no root tag, read as an article) is read into the same tree; a message about it names
+its line. An article written in HTML builds
 to its built file: the file as written, with Enscribe's parts written into its tags, which
 a browser shows with no JavaScript, and Enscribe's stylesheet, default.css, beside it.
 With --fragment it gives the page an .emd file gives. A book written in HTML builds as a
@@ -615,25 +617,55 @@ function librarySources(tree) {
  * names web addresses nobody could read, they are fetched, once each, the step runs again with their text given, and the
  * run notes each address it fetched, so an author can see that the command reached the network. A document that names
  * no web address is read once, and what it read comes back as it is, not as a Promise.
- * @template {{ file: import('vfile').VFile }} T
- * @param {(given: Record<string, { content: string } | { error: string }> | null) => T} read
+ *
+ * A read step can hold the runs of several documents: a website's build reads every page (#761). `filesOf` gives
+ * them; what they missed is fetched once for all of them. The note of each address goes on the first run file whose
+ * record read it and that keeps the note, past a quiet document (`<config quiet>`): `note(file)`, which the read step
+ * may call itself on each file it reports before it says it (a website's pages list their messages in the page), and
+ * which is called on each of the result's files after the read.
+ * @template T
+ * @param {(given: Record<string, { content: string } | { error: string }> | null, note: ((file: import('vfile').VFile) => void) | null) => T} read
  * @param {object} [o]
- * @param {(first: T) => boolean} [o.fetches] - whether to fetch for what the first read found (a website's build: no)
+ * @param {(first: T) => boolean} [o.fetches] - whether to fetch for what the first read found: no for a website's
+ *   main file, read only to tell its kind (its pages are read by the site's own read step, which fetches)
+ * @param {(result: T) => import('vfile').VFile[]} [o.filesOf] - the run files a read step's result holds (default: its `file`)
  * @returns {T | Promise<T>}
  */
-function readFetching(read, { fetches = () => true } = {}) {
-  const first = read(null);
-  const urls = fetches(first) ? [...new Set(missedReads(first.file).filter((s) => URL_SCHEME.test(s)))] : [];
+function readFetching(read, { fetches = () => true, filesOf = (r) => [r.file] } = {}) {
+  const first = read(null, null);
+  const urls = fetches(first) ? [...new Set(filesOf(first).flatMap((file) => missedReads(file)).filter((s) => URL_SCHEME.test(s)))] : [];
   if (urls.length === 0) return first;
   return preloadSources(urls, fetchSourceText).then((given) => {
-    const result = read(given);
-    for (const url of urls) {
-      if (typeof given[url]?.content === 'string') result.file.info(`fetched from the web: ${url}`, undefined, 'read:fetched');
-    }
-    // The note follows the document's <config quiet>, as the run's other messages do: the run cleared them already.
-    suppressMessagesIfQuiet(result.file);
+    const said = new Set();
+    const note = (file) => {
+      const notes = [];
+      for (const [name, got] of file.data?.[ENSCRIBE_FILES_READ] ?? []) {
+        if (!urls.includes(name) || said.has(name) || typeof got.content !== 'string') continue;
+        notes.push([name, file.info(`fetched from the web: ${name}`, undefined, 'read:fetched')]);
+      }
+      // The note follows the document's <config quiet>, as the run's other messages do: the run cleared them already.
+      suppressMessagesIfQuiet(file);
+      for (const [name, message] of notes) if (file.messages.includes(message)) said.add(name);
+    };
+    const result = read(given, note);
+    for (const file of filesOf(result)) note(file);
     return result;
   });
+}
+
+/**
+ * A diagnostics seam that holds the files it is given (`report`), to say them later: a read step writes nothing
+ * (#944), and a website's build reports each page as it reads it. `files` are the files it was given, in order;
+ * `replay(diag)` says each through the command's own seam, with what it holds then. (The site's builder reports with
+ * `report` alone.)
+ */
+function holdReports() {
+  const files = [];
+  return {
+    report: (file) => { if (!files.includes(file)) files.push(file); },
+    get files() { return [...files]; },
+    replay: (diag) => { for (const file of files) diag.report(file); },
+  };
 }
 
 /** What a command does next with what it read: at once, or once its fetch is done. */
@@ -1028,7 +1060,7 @@ export function siteAddress(given) {
  * site is published, so its links lead there from a downloaded copy.
  * @returns {Map<string, string>} outputPath → HTML
  */
-function oneFileCopies(opts, { references, sourceOf, look }, pages) {
+function oneFileCopies(opts, { references, sourceOf, look }, pages, given = null) {
   const copies = new Map();
   // What the copies say of their pictures in PDF is said once, with the site's own (#907): the build reads it from here.
   copies.pdfSaid = pdfSayings();
@@ -1044,6 +1076,8 @@ function oneFileCopies(opts, { references, sourceOf, look }, pages) {
     const res = buildSingleFile({
       master: source, delivery: 'inlined', site: { slug, base: opts.siteUrl, references, ...look },
       warn: (m) => console.warn(`enscribe build (website): ${m}`), pdfSaid: copies.pdfSaid,
+      // The files the site's build fetched (#944): the copy carries each one its page read, fetched once for both.
+      given,
     });
     copies.set(path, res);
   }
@@ -1100,15 +1134,28 @@ function doBuild(opts, diag) {
       // #402: the website builder reports each page's diagnostics through the seam as it
       // renders (channel 1 per page) and injects each page's own recap script (channel 3);
       // its warnings[] account (assembler/nav-level, site-scoped) keeps its console print.
-      const { pages, files, editable, assets, siteAssets, warnings, site } = buildStaticWebsite({
-        masterSource: source,
-        masterDir,
-        defaultCss: readDefaultCss(),
-        diagnostics: diag,
-        siteBaseUrl: opts.siteUrl ?? null,
+      // #761: the site's read step is its whole build. It writes nothing: the builder's reports are held, and said
+      // through the command's seam once the last read is done, which is the second when a page names a file on the
+      // web (readFetching: fetched once for every page).
+      const readSite = (given, note) => withQuiet(opts.quiet, () => {
+        const held = holdReports();
+        const built = buildStaticWebsite({
+          masterSource: source,
+          masterDir,
+          defaultCss: readDefaultCss(),
+          diagnostics: held,
+          siteBaseUrl: opts.siteUrl ?? null,
+          given,
+          onRun: note,
+        });
+        return { ...built, held, given };
       });
-      for (const w of warnings) console.warn(`enscribe build (website): ${w}`);
-      return { mode: 'website', pages, files, editable, assets, siteAssets, copies: oneFileCopies(opts, site, pages) };
+      return thenOrNow(readFetching(readSite, { filesOf: (r) => r.held.files }), (built) => withQuiet(opts.quiet, () => {
+        const { pages, files, editable, assets, siteAssets, warnings, site, held, given } = built;
+        held.replay(diag);
+        for (const w of warnings) console.warn(`enscribe build (website): ${w}`);
+        return { mode: 'website', pages, files, editable, assets, siteAssets, copies: oneFileCopies(opts, site, pages, given) };
+      }));
     }
     if (opts.siteUrl || opts.oneFile) throw new CliError('--site-url and --one-file apply to the build of a website');
     diag?.report(file);
@@ -1191,8 +1238,8 @@ function doBuild(opts, diag) {
       html: wrapStandalone(fragment, opts, () => (html ? html.title : extractDocumentTitle(source)), file.messages, configThemeVariant(file)),
     };
     };
-    // LIFESPAN: until a website's build fetches for its pages (#761, the second part of #944). Its main file's read
-    // serves to tell its kind here, and each page is read again by buildStaticWebsite, which is given nothing.
+    // A website's main file is read here only to tell its kind: its pages are read by the site's own read step
+    // (readSite, above), which fetches for them (#761).
     const fetches = (first) => first.file.data?.enscribeDocType !== 'website';
     return thenOrNow(readFetching(read, { fetches }), (r) => withQuiet(opts.quiet, () => buildFrom(r)));
   });
@@ -1492,13 +1539,33 @@ export function run(argv, io = {}) {
         // ordinary single build. Its words say what it wrote (singleFileWords); each file not there, or
         // linked and not carried, is a warning, said once.
         if (opts.singleFile) {
-          const res = withQuiet(opts.quiet, () =>
-            buildSingleFile({ master: opts.input, title: opts.title, edit: opts.edit, delivery: opts.assetDelivery }));
-          emit(res.html, opts, out);
-          if (!opts.quiet && opts.output) {
-            for (const line of singleFileWords(opts.output, res)) out.write(`${line}\n`);
-          }
-          return 0;
+          // #944: the page carries what the build fetched. The read step holds its warnings, said once the last read
+          // is done (a read step writes nothing); the page shows its run's other messages when it is opened, so the
+          // build says, of them, only the note of each address it fetched.
+          const read = (given) => withQuiet(opts.quiet, () => {
+            const said = [];
+            const res = buildSingleFile({ master: opts.input, title: opts.title, edit: opts.edit, delivery: opts.assetDelivery, warn: (m) => said.push(m), given });
+            return { ...res, said };
+          });
+          const written = (res) => {
+            if (!opts.quiet) for (const m of res.said) console.warn(m);
+            const notes = res.file?.messages.filter((m) => m.source === 'read' && m.ruleId === 'fetched') ?? [];
+            if (notes.length) {
+              const noted = new VFile({ path: res.file.path });
+              noted.messages.push(...notes);
+              const diag = createDiagnostics({ quiet: opts.quiet, err });
+              diag.report(noted);
+              diag.summary();
+            }
+            emit(res.html, opts, out);
+            if (!opts.quiet && opts.output) {
+              for (const line of singleFileWords(opts.output, res)) out.write(`${line}\n`);
+            }
+            return 0;
+          };
+          const built = readFetching(read, { filesOf: (r) => (r.file ? [r.file] : []) });
+          if (typeof built?.then === 'function') return built.then(written).catch((e) => sayStopped(e, err, env));
+          return written(built);
         }
         // --live (#215): generate a self-standing LIVE FOLDER (the engine renders the document client-
         // side; ?edit mounts the live edit loop). Copies the master + children + shell assets +

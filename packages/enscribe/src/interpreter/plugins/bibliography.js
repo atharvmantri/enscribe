@@ -37,6 +37,7 @@ import { escapeHtmlAttr } from '../../core/escape-html.js';
 import { findOrCreateBackMatter } from '../lib/back-matter.js'; // #264: shared home
 import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { markMadeFrom } from '../../core/emd-from.js';
+import { isFrameable } from '../../core/frameable-elements.js';
 
 // The bibliography heading override (#23) is emitted as a raw hast node
 // (cite.js bibliographyHandler), so author-supplied text is HTML-escaped to avoid
@@ -136,11 +137,34 @@ function formatBibliography(cite, style, entry) {
  * back-matter region (<article-back> for an article, <book-back> for a
  * book). Returns { backNode, index } or null.
  */
+// The first `<bibliography>` in a node's content, in document order, not inside a box (a figure, an aside, a
+// minipage): what stands in a box is an example, as its headings are (heading-addresses.js), and a marker there is not
+// filled (#521).
+function findOutsideBoxes(node) {
+  for (const arr of [node.content, node.children]) {
+    if (!Array.isArray(arr)) continue;
+    for (const [index, child] of arr.entries()) {
+      if (isEnscribeTag(child, 'bibliography')) return { parent: arr, index };
+      if (!child || typeof child !== 'object' || isFrameable(child.tagname)) continue;
+      const found = findOutsideBoxes(child);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
 function findAuthorPlacedBibliography(treeChildren) {
   const article = findDeep(treeChildren, 'article');
   const root = article ?? findDeep(treeChildren, 'book');
   if (!root) return null;
 
+  // An article's list stands where its author wrote it (#521): in the body, where section nesting placed it, or in the
+  // back matter.
+  if (article) {
+    const body = findDeep(root.content ?? [], 'article-body');
+    const inBody = body ? findOutsideBoxes(body) : null;
+    if (inBody) return inBody;
+  }
   const backName = article ? 'article-back' : 'book-back';
   const back = findDeep(root.content ?? [], backName);
   if (!back || !Array.isArray(back.content)) return null;
@@ -148,7 +172,7 @@ function findAuthorPlacedBibliography(treeChildren) {
   const idx = back.content.findIndex(n => isEnscribeTag(n, 'bibliography'));
   if (idx === -1) return null;
 
-  return { backNode: back, index: idx };
+  return { parent: back.content, index: idx };
 }
 
 // ─── Per-chapter (split_bib) helpers (#190) ────────────────────────────────────
@@ -284,7 +308,7 @@ export function enscribeBibliography() {
       const boxAuthorPlaced = findAuthorPlacedBibliography(tree.children);
       const boxChapterPlaced = findChapterPlacedBibliographies(tree.children);
       if (boxAuthorPlaced) {
-        boxAuthorPlaced.backNode.content.splice(boxAuthorPlaced.index, 1);
+        boxAuthorPlaced.parent.splice(boxAuthorPlaced.index, 1);
         file?.message?.('bibliography: a <bibliography> inside a minipage is removed — one document, one References');
       }
       for (const { parent, index } of boxChapterPlaced.reverse()) {
@@ -302,7 +326,9 @@ export function enscribeBibliography() {
     // emitted raw, so the author-supplied text is HTML-escaped before the wrapper.
     const headingText =
       file?.data?.[ENSCRIBE_CONFIG]?.get('bibliography-heading') ?? 'References';
-    const headingHtml = `<h2>${escapeHtmlAttr(headingText)}</h2>`;
+    // The list's heading is a heading of the level it stands at: a section of level L heads with h(L+1), so a list at the
+    // end or between two sections has an h2, and one among subsections an h3 (#521).
+    const headingAt = (level = 1) => `<h${level + 1}>${escapeHtmlAttr(headingText)}</h${level + 1}>`;
 
     const { cite, style } = citations ?? {};
     const registry = { cite, style, cslById: new Map((cite?.data ?? []).map((e) => [e.id, e])) };
@@ -320,7 +346,7 @@ export function enscribeBibliography() {
 
     // The works a list holds (#155): those cited where it stands; where its author asks for every work
     // (`type=full`), the rest of the registry after them.
-    const listFor = (marker, citedHere, { chapterScoped = false, authored = true } = {}) => {
+    const listFor = (marker, citedHere, { chapterScoped = false, authored = true, level } = {}) => {
       const type = marker?.kwargs?.type ?? 'cited-only';
       const full = type === 'full';
       if (!full && type !== 'cited-only') {
@@ -332,7 +358,7 @@ export function enscribeBibliography() {
       if (authored && works.length === 0) {
         file?.message?.(`bibliography: ${chapterScoped ? 'a chapter' : 'an authored'} <bibliography> resolved no citations — rendering an empty-References placeholder`);
       }
-      return makeBibliographyNode(headingHtml, registry, works, { chapterScoped, full });
+      return makeBibliographyNode(headingAt(level), registry, works, { chapterScoped, full });
     };
 
     // #190 split_bib: a <bibliography> authored inside a chapter holds that chapter's works (drawn from the one
@@ -345,8 +371,9 @@ export function enscribeBibliography() {
     if (authorPlaced) {
       // An explicit back-matter <bibliography> → the document's list, in place. It coexists with any
       // per-chapter lists.
-      const { backNode, index } = authorPlaced;
-      replaceMarker(backNode.content, index, listFor(backNode.content[index], cited));
+      // The article's list where its author wrote it, headed at the level it stands at (heading-levels.js, #521).
+      const { parent, index } = authorPlaced;
+      replaceMarker(parent, index, listFor(parent[index], cited, { level: parent[index].listHeadingLevel }));
     } else if (chapterPlaced.length === 0 && cited.length > 0) {
       // Default (no list placed, and a work cited): auto-place the document's list at
       // back-matter (after notes, which used unshift). It holds what a marker the page does not fill (one

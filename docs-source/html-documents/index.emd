@@ -54,7 +54,7 @@ This file is a short article. Every tag that starts with <`emd-`> is one of Ensc
 </html>
 ```>
 
-The document stands inside one root tag, <`emd-article`>. A book stands inside <`emd-book`>. Enscribe reads only what stands inside the root.
+The document stands inside one root tag, <`emd-article`>. A book stands inside <`emd-book`>. Enscribe reads only what stands inside the root; a page with no root tag is read whole, as an article (see "Plain HTML, loose and strict").
 
 <# Seeing it in a browser #>
 
@@ -144,7 +144,7 @@ A section is <`<emd-section>`>, with its title first. A part of a section is <`<
 
 <# Plain HTML, loose and strict #>
 
-A document is loose unless its root says otherwise. In a loose document, HTML's own tags stand anywhere, and Enscribe keeps them as written. A <`<div>`> with its own class, holding a reference, stays a <`<div>`>, and the reference still reads "figure 1".
+A document is loose unless its root says otherwise. In a loose document, HTML's own tags stand anywhere, and Enscribe keeps them as written. A page of ordinary HTML with no <`<emd-article>`> is a loose article too: Enscribe reads each of its Enscribe tags, such as a code block or a formula, and keeps the rest of the page as written. A <`<div>`> with its own class, holding a reference, stays a <`<div>`>, and the reference still reads "figure 1".
 
 A strict document is written <`<emd-article strict>`>. It holds only the tags of Enscribe's vocabulary: its <`emd-`> tags, and the HTML tags the vocabulary holds, such as <`<p>`> and <`<i>`>. Enscribe names each other tag where it stands.
 

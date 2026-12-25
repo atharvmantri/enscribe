@@ -13,6 +13,9 @@
 //      remark/rehype tooling).
 //   2. End-of-run summary — grouped by file, then by kind, with counts; SILENT when there
 //      is nothing to say (zero messages ⇒ zero output).
+//   Each message names the file it is about (#619): a chapter's or an included file's own, by
+//   core/message-file.js, which every channel asks. Channel 1 lists each file's messages under
+//   its name, and channel 2 counts each file on its own line.
 //   3. Carried into the rendered document (#415) — diagnosticsScript() serializes the same
 //      stream into the emitted page as a <script data-enscribe-diagnostics> block that
 //      recapitulates each message to the browser console when the document is viewed, with
@@ -32,6 +35,35 @@
 //     ignored, the artifact travels.
 
 import { reporter } from 'vfile-reporter';
+import { VFile } from 'vfile';
+import { messageFile } from '@enscribejs/enscribe/core/message-file';
+
+/**
+ * A run's messages by the file each is about (#619; delivery-modes.md, "A message names its own file"): one file
+ * object for each, which vfile-reporter lists under the file's name. A run whose messages are all about the file it
+ * was given is that file itself, so its lines are what they were.
+ *
+ * @param {import('vfile').VFile} file - the run's file
+ * @param {Array} [messages] - the messages to print (the run's own by default)
+ * @returns {import('vfile').VFile[]}
+ */
+function byFile(file, messages = file.messages) {
+  const groups = new Map();
+  for (const m of messages) {
+    const name = messageFile(m) ?? file.path;
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(m);
+  }
+  if (messages === file.messages && groups.size === 1 && groups.has(file.path)) return [file];
+  return [...groups].map(([name, list]) => {
+    const named = new VFile(name ? { path: name } : {});
+    named.messages = list;
+    return named;
+  });
+}
+
+/** vfile-reporter's lines for a run's files: one file as one, as it always printed it. */
+const linesFor = (files) => reporter(files.length === 1 ? files[0] : files);
 
 /**
  * The grouping key for the summary (channel 2): the producer's `source[:ruleId]` when set;
@@ -59,7 +91,7 @@ export function createDiagnostics({ quiet = false, err = process.stderr } = {}) 
     report(file) {
       if (!file || !Array.isArray(file.messages) || file.messages.length === 0) return;
       files.push(file);
-      if (!quiet) err.write(reporter(file) + '\n');
+      if (!quiet) err.write(linesFor(byFile(file)) + '\n');
     },
     /** #465: deliver messages a LATE producer appended AFTER report() already ran (e.g.
      *  publishBookPages → resolveBookNavConfig's split-by warning, or the unowned-anchor routing
@@ -72,10 +104,7 @@ export function createDiagnostics({ quiet = false, err = process.stderr } = {}) 
       const late = file.messages.slice(sinceIndex);
       if (late.length === 0) return;
       if (!quiet) {
-        const saved = file.messages;
-        file.messages = late;                 // print just the newly-produced messages
-        err.write(reporter(file) + '\n');
-        file.messages = saved;
+        err.write(linesFor(byFile(file, late)) + '\n');   // just the newly-produced messages
       }
       if (!files.includes(file)) files.push(file);   // summary counts the file's full stream once
     },
@@ -83,13 +112,18 @@ export function createDiagnostics({ quiet = false, err = process.stderr } = {}) 
     summary() {
       if (quiet || files.length === 0) return;
       const total = files.reduce((n, f) => n + f.messages.length, 0);
-      const fileWord = files.length === 1 ? 'file' : 'files';
-      const lines = [`enscribe: diagnostics summary — ${total} message${total === 1 ? '' : 's'} in ${files.length} ${fileWord}`];
-      for (const f of files) {
+      // Each file once, with the messages of every run about it (#619): two pages of a website can include one file.
+      const named = new Map();
+      for (const f of files.flatMap((run) => byFile(run))) {
         const name = f.path || f.history?.[0] || '(input)';
+        named.set(name, [...(named.get(name) ?? []), ...f.messages]);
+      }
+      const fileWord = named.size === 1 ? 'file' : 'files';
+      const lines = [`enscribe: diagnostics summary — ${total} message${total === 1 ? '' : 's'} in ${named.size} ${fileWord}`];
+      for (const [name, messages] of named) {
         const counts = new Map();
-        for (const m of f.messages) counts.set(messageKind(m), (counts.get(messageKind(m)) ?? 0) + 1);
-        lines.push(`  ${name}: ${f.messages.length}`);
+        for (const m of messages) counts.set(messageKind(m), (counts.get(messageKind(m)) ?? 0) + 1);
+        lines.push(`  ${name}: ${messages.length}`);
         for (const [kind, n] of counts) lines.push(`    ${n} × ${kind}`);
       }
       err.write(lines.join('\n') + '\n');
@@ -112,7 +146,7 @@ export function createDiagnostics({ quiet = false, err = process.stderr } = {}) 
 export function diagnosticsScript(messages) {
   const list = (messages ?? []).map((m) => {
     const o = { message: String(m.reason ?? m.message ?? m) };
-    const file = m.file || m.path;
+    const file = messageFile(m);
     if (file) o.file = String(file);
     if (m.line != null) o.line = m.line;
     if (m.column != null) o.column = m.column;

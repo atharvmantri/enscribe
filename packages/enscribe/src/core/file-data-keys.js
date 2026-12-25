@@ -108,7 +108,8 @@ export const ENSCRIBE_PLACES             = 'enscribePlaces';
 export const ENSCRIBE_LINKED_PLACES      = 'enscribeLinkedPlaces';
 export const ENSCRIBE_SITE_PLACES        = 'enscribeSitePlaces';
 
-// #817: the tips the run has said in this file (core/markdown-forms.js, sayTipOnce): each kind's first message and
-// its count, and the forms already counted, so that a tip is said once for each kind in a file and a form the gate
-// reads twice is counted once (notes/specs/idioms.md, "What the run says where a form is not read").
+// #817: the tips the run has said in each file (core/markdown-forms.js, sayTipOnce): a Map from the file a tip's place
+// stands in ('' for the file the run was given; #619) to each kind's first message and its count, and the forms already
+// counted, so that a tip is said once for each kind in a file and a form the gate reads twice is counted once
+// (notes/specs/idioms.md, "What the run says where a form is not read").
 export const ENSCRIBE_TIPS_SAID = 'enscribeTipsSaid';

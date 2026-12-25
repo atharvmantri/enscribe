@@ -2,8 +2,12 @@
 //
 // walkReplace(nodes, tagname, process) walks `nodes` in pre-order DFS, and for
 // each enscribeTag whose tagname matches (a name, or one of a list of names, as
-// isEnscribeTag reads it), calls process(node) and splices the
-// returned replacement array in place of the original node. A matching node is
+// isEnscribeTag reads it), calls process(node, siblings, index) and splices the
+// returned replacement array in place of the original node. `siblings` is the
+// array the node stands in and `index` its place there, for a process that reads
+// or changes the node before it (note placement's one free space, #613). A process
+// may change a sibling's fields; it must not add or remove siblings, since the walk
+// counts its place in that array. A matching node is
 // not descended into: process returns [node] to keep it. Handles 1-to-N
 // replacement (process may return 1, 2, or more nodes — as cite-resolution
 // does for a <cite> with mixed found/missing keys).
@@ -33,8 +37,9 @@ import { markMadeFrom } from '../emd-from.js';
  *
  * @param {Array}    nodes    - node array to walk and mutate
  * @param {string|string[]} tagname - the enscribeTag tagname to match, or a list of them
- * @param {Function} process  - (node: object) => Array<object>
- *                              Called for each matching node. Must return an
+ * @param {Function} process  - (node: object, siblings: Array, index: number) => Array<object>
+ *                              Called for each matching node, with the array it
+ *                              stands in and its index there. Must return an
  *                              array of replacement nodes (may be empty, 1, or
  *                              multiple). The splice advances by the returned
  *                              array's length.
@@ -50,7 +55,7 @@ function walkReplaceNodes(nodes, tagname, process) {
     const node = nodes[i];
     if (isEnscribeTag(node, tagname)) {
       // What stands in a node's place carries its link (ehtml-spelling.md, "The link"): a reference's link, a note's marker.
-      const replacements = markMadeFrom(process(node), node);
+      const replacements = markMadeFrom(process(node, nodes, i), node);
       nodes.splice(i, 1, ...replacements);
       i += replacements.length;
     } else {

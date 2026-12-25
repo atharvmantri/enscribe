@@ -46,10 +46,10 @@ does not restate it.
 
 The format word is the binding between the host and language axes: `<table csv>`
 is "the table host, parsed by the csv language"; `<diagram mermaid>` is "the
-diagram host, rendered by the mermaid language"; `<$$ align | … $$>` is "the
+diagram host, rendered by the mermaid language"; `<math align>` … `</math>` is "the
 display-math host, its content read as the body of LaTeX's `align`". A form of one
 language counts because it changes how the same text is read: the body of
-`<$$ align | x &= a \\ &= c $$>` is two aligned rows, and the same text with no
+`<math align>x &= a \\ &= c</math>` is two aligned rows, and the same text with no
 word is not valid mathematics (`&` is an error outside an environment). The
 widening and the display-math member are #543, which supersedes #79. Two
 corollaries:
@@ -69,8 +69,10 @@ Why:
   language axis, not a new vocabulary element; the registry grows, the host axis
   does not.
 - **Sigils keep their niche.** Inline/display math and code are single-language
-  and read best as terse sigils; the rule leaves them be. A sigil carries a format
-  word like any opener: `<$$ align | … $$>`.
+  and read best as terse sigils; the rule leaves them be. A code sign carries a
+  format word like any opener (`` <` js | … `> ``). A math sign carries none: its
+  whole body is the formula, and an environment word is written on the named tag,
+  `<math align>` (#482, ruled 2026-12-24).
 
 ## Admission: a host owns the set of languages it admits
 
@@ -285,15 +287,15 @@ Display math is a host whose words are LaTeX's environment names (#543). This
 supersedes #79, which kept `<matrix>`, `<cases>`, `<align>` and `<eqnarray>` as
 standalone tags outside the convention.
 
-**What a word means.** `<$$ align | … $$>` and `<math align>` … `</math>` are one
-display whose content is the body of LaTeX's `align`: `&` aligns, `\\` ends a row.
+**What a word means.** `<math align>` … `</math>` is a display whose content is the
+body of LaTeX's `align` (a math sign takes no word, #482): `&` aligns, `\\` ends a row.
 The display has one number, Enscribe's, on the equation counter, decided by
 `number-equations` and the flag on the element; the word plays no part in it. So
 each word is handed to KaTeX, and written into JATS's `<tex-math>`, in the
 math-mode form that prints no number of its own: `align` as `aligned`, `gather` as
 `gathered`, `alignat` as `alignedat`, and every other word under its own name.
 Numbering the rows of a display as LaTeX does is #541. An environment's arguments
-open the body, as they follow `\begin{…}` in LaTeX: `<$$ alignat | {2} … $$>`.
+open the body, as they follow `\begin{…}` in LaTeX: `<math alignat>{2} … </math>`.
 
 **The words, stated once.** One table states every word and what it means:
 `packages/enscribe/src/core/math-environments.js`. Each row holds the word, the
@@ -312,7 +314,7 @@ no `eqnarray` either; that word keeps the substitute the `<eqnarray>` tag has
 always had, `aligned` (#549). A new word is one row of the table and its test.
 
 **The default.** No word means `equation`. The gate drops an explicit `equation`,
-so `<$$ equation | … $$>` and `<$$ … $$>` are one node, and `lift` writes the second
+so `<math equation>` … `</math>` and `<$$ … $$>` are one node, and `lift` writes the second
 (`ehtml-naming.md` Rule 4: an attribute appears only when it deviates from the
 element's default). It is dropped only when it is the display's one positional, so
 that no other word moves into its place.
@@ -325,9 +327,10 @@ mathtools star (`matrix*`, which takes a column alignment) is not read this way:
 it is a word outside the set. A star together with `+numbered` warns
 (`normalize-to-canonical:starred-environment-numbered`), and the flag decides.
 
-**The forms.** The sigil `<$$ align | … $$>`, on one line or several, and the long
-form `<math align>` … `</math>`. Both hold the body exactly as typed, `\\` and `>`
-included, and they are the forms `lift` and `lower` write. The pipe form of
+**The forms.** The long form `<math align>` … `</math>` (or `<display-math align>`), on
+one line or several: a math sign takes no word (#482, ruled 2026-12-24). It holds the
+body exactly as typed, `\\` and `>` included, and it is the form `lift` and `lower`
+write for a display with a word; one with no setting they write as the sign `<$$ … $$>`. The pipe form of
 `<math>` is not a form for TeX (`tag-forms-reference.md`): its content is
 named-tag content, escaped (`escape-rules-spec.md`). Its failures are #482's.
 
@@ -335,12 +338,8 @@ named-tag content, escaped (`escape-rules-spec.md`). Its failures are #482's.
 and the document renders. Inside the `<display-math>`, which keeps its id and its
 number, the handler renders the house error block (`enscribe-math-error`,
 `role="alert"`): it names the word that was read as the environment and the
-accepted words, says that in `<$$ … $$>` what stands before the first `|` is read
-as the display's attributes and its first word as the environment, says how to
-write mathematics that holds a `|` (begin with one, `<$$ | P(A | B) = 1 $$>`, or use
-the long form), and shows the display's content. That covers mathematics whose
-own bar stands before the separator: `<$$ P(A | B) = 1 $$>` reads `P(A` as the
-environment. Which bar is the separator is #482's.
+accepted words, and shows the display's content. (A math sign has no word: its bar is
+a character of the formula, #482.)
 
 **The shorthands.** `<align>`, `<cases>`, `<matrix>` and `<eqnarray>` are loadable
 shorthands of display math (`<align>` → `<display-math align>`), kept permanently

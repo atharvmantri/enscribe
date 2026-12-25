@@ -29,6 +29,7 @@
 
 import { VOCABULARY } from '@enscribejs/ehtml';
 import { ENSCRIBE_TIPS_SAID } from './file-data-keys.js';
+import { placeFile } from './message-file.js';
 
 const row = (fields) => Object.freeze({ ...fields, type: Object.freeze([].concat(fields.type)) });
 
@@ -63,7 +64,7 @@ export const MARKDOWN_FORMS = Object.freeze([
   row({ id: 'list-nested', from: 'CommonMark', type: '- one\n  - inner\n- two', shown: '`  - inner`, indented under an item',
     happens: 'works', becomes: ['list'], html: ['<ul> <li>inner</li> </ul>'], says: 'a list inside the item' }),
   row({ id: 'list-loose', from: 'CommonMark', type: '- one\n\n- two', shown: 'a blank line between items',
-    happens: 'works', html: ['<p>one</p>'], says: 'a list whose items are paragraphs' }),
+    happens: 'works', html: ['<li>one</li>'], says: 'the same list: a blank line between items changes nothing (#484)' }),
   row({ id: 'fence', from: 'CommonMark', type: ['```python\nx = 1\n```', '~~~python\nx = 1\n~~~', '```\nx = 1\n```'],
     shown: '```` ``` ```` or `~~~` on lines of their own, with or without a language', happens: 'works',
     becomes: ['code-block'], says: 'a code block' }),
@@ -92,6 +93,9 @@ export const MARKDOWN_FORMS = Object.freeze([
     shown: '`**bold**`, `` `code` ``, or a bar written with a backslash before it, in a cell', happens: 'works', becomes: ['table'],
     html: ['<td><b>bold</b></td>', '<td><code>code</code></td>', '<td>x | y</td>'],
     says: 'a table whose cells hold bold, code, or a bar' }),
+  row({ id: 'table-alignment', from: 'GitHub', type: '| a | b |\n|:--|--:|\n| 1 | 2 |',
+    shown: 'colons in the line under the first row: `:--`, `--:`', happens: 'works', becomes: ['table'],
+    html: ['<td align="left">1</td>', '<td align="right">2</td>'], says: 'a table whose columns are aligned as the colons say' }),
   row({ id: 'strikethrough', from: 'GitHub', type: 'Some ~~struck~~ words.', shown: '`~~struck~~`', happens: 'works',
     becomes: ['s'], says: 'struck through' }),
   row({ id: 'address', from: 'GitHub', type: ['See https://example.com today.', 'See www.example.com today.', 'Write to me@example.com today.'],
@@ -116,16 +120,13 @@ export const MARKDOWN_FORMS = Object.freeze([
     happens: 'works', becomes: ['code-block'], says: 'a code block', ruled: 480 }),
   row({ id: 'hard-break', from: 'CommonMark', type: ['One line  \nand the next line.', 'One line\\\nand the next line.'],
     shown: 'two spaces, or `\\`, at a line\'s end', happens: 'works', becomes: ['br'], says: 'a line break', ruled: 481 }),
-  row({ id: 'tasks', from: 'GitHub', type: '- [ ] to do\n- [x] done', shown: '`- [ ] to do`, `- [x] done`',
-    happens: 'works', becomes: ['list'], html: ['type="checkbox"'], says: 'a list of boxes, the second ticked', ruled: 481 }),
   row({ id: 'heading-4', from: 'CommonMark', type: ['#### A fourth heading', '##### A fifth heading', '###### A sixth heading'],
     shown: '`####` to `######`', happens: 'works', becomes: ['h4', 'h5', 'h6'], warns: ['heading-depth-out-of-range'],
     says: 'a plain heading, below the three levels of sections, with a warning', ruled: 481 }),
 
   // ── Works differently ────────────────────────────────────────────────────────────────────────────────
-  row({ id: 'table-alignment', from: 'GitHub', type: '| a | b |\n|:--|--:|\n| 1 | 2 |',
-    shown: 'colons in the line under the first row: `:--`, `--:`', happens: 'differs', becomes: ['table'],
-    html: ['<td>2</td>'], says: 'a table, but its columns are not aligned (#514)' }),
+  row({ id: 'tasks', from: 'GitHub', type: '- [ ] to do\n- [x] done', shown: '`- [ ] to do`, `- [x] done`',
+    happens: 'differs', becomes: ['list'], html: ['<li>[ ] to do</li>'], says: 'a list, each box shown as typed (#481)' }),
   row({ id: 'single-tilde', from: 'Pandoc', type: ['Some ~struck~ words.', 'Water is H~2~O.'],
     shown: '`~struck~`, and Pandoc\'s subscript `H~2~O`', happens: 'differs', becomes: ['s'], html: ['<s>2</s>'],
     says: 'struck through, as GitHub reads one tilde, so a subscript is struck through too (#896). Enscribe\'s subscript is `H_{2}O`.' }),
@@ -154,8 +155,8 @@ export const MARKDOWN_FORMS = Object.freeze([
   row({ id: 'email-in-brackets', from: 'CommonMark', type: 'Write to <me@example.com>.', shown: '`<me@example.com>`',
     happens: 'differs', warns: ['unknown-tag'], html: ['&#x3C;me>'], says: '`<me>`: the rest of the address is lost (#896)' }),
   row({ id: 'html-list', from: 'HTML', type: '<ul>\n<li>one</li>\n</ul>', shown: '`<ul>` and `<li>`', happens: 'differs',
-    warns: ['raw-html-passthrough', 'unknown-tag', 'unknown-tag'], html: ['list-item'],
-    says: 'the tags as text, with `<li>` shown under another name (#896)' }),
+    warns: ['item-outside-a-list', 'raw-html-passthrough', 'unknown-tag'], html: ['&#x3C;li>'], tip: 'html-tag',
+    says: 'the tags as text: `<li>` stands only in a list, and is said, and `</li>` passes through as HTML; the message for `<ul>` ends with the tip toward `<list>`' }),
   row({ id: 'html-picture-alone', from: 'HTML', type: '<img src="cup.png" alt="A cup">', shown: '`<img src="cup.png" alt="A cup">` alone on a line',
     happens: 'differs', html: ['<tag-error>', 'Enscribe\'s tag for a picture is'],
     says: 'an error on the page: the tag has no closing tag, and the error ends with the tip for `<img>`' }),
@@ -207,7 +208,8 @@ export const isIdiomRow = (row) => row.happens === 'works' && row.from !== 'HTML
 
 /**
  * The tags of the vocabulary the gate makes of a row's examples, each read as a file holds it (ending with a line
- * end). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and
+ * end): the outermost ones, each with what it holds, so a list's items are the list's, and the list's Markdown form is
+ * its items' too (#484). The gate's lift is handed in, so this module needs no reading of its own: the coverage generator and
  * markdownFormOf ask it with the engine's.
  *
  * @param {object} row - a row of MARKDOWN_FORMS
@@ -218,7 +220,11 @@ export function tagsOfRow(row, lift) {
   const tags = new Set();
   for (const example of row.type) {
     (function walk(node) {
-      if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) tags.add(node.tagname);
+      // A tag the row makes is its outermost one, with what it holds: a list's items are the list's (#484).
+      if (node.type === 'enscribeTag' && VOCABULARY[node.tagname]) {
+        tags.add(node.tagname);
+        return;
+      }
       for (const child of node.children ?? []) walk(child);
       if (Array.isArray(node.content)) for (const child of node.content) walk(child);
     })(lift(example.endsWith('\n') ? example : `${example}\n`));
@@ -266,7 +272,7 @@ export const MARKDOWN_TIPS = Object.freeze({
   // A footnote whose line is not in sight (a strict mark on the reference alone): the same words, without the line.
   'footnote-alone': 'Enscribe does not read Markdown footnotes, so `%typed%` shows as typed. Write the note where it belongs: `<^ …>`.',
   'named-link': 'Enscribe does not read Markdown\'s named links, so the line `%typed%` shows as typed. Write the address where the link stands: `<a %address% | …>`.',
-  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%sign% #%label% | … %sign%>`.',
+  'math-label': 'In Enscribe a label goes on the tag, not inside the mathematics, so `\\label{%label%}` is not a label. Write `<%tag% #%label%>` … `</%tag%>`.',
   'html-tag': 'unknown tag `<%tag%>`. %counterpart%.',
   'html-counterpart': 'Enscribe\'s tag for %what% is `<%element%>`: `%write%`',
   braces: 'Enscribe does not read Pandoc\'s braces on a code block\'s first line, so ```` %typed% ```` gives the code the language `%language%`. Write ```` %write% ````.',
@@ -348,10 +354,17 @@ export function sayTip(file, kind, markdown, place, origin, node) {
   return message;
 }
 
-/** What the run has said in a file (ENSCRIBE_TIPS_SAID), made when first asked for; none where the file has no data. */
-function said(file) {
+/**
+ * What the run has said in the file a place stands in (ENSCRIBE_TIPS_SAID), made when first asked for; none where the
+ * run's file has no data. A document written over several files keeps a record for each: a chapter's or an included
+ * file's tips are counted on their own (#619; idioms.md, "What the run says where a form is not read").
+ */
+function said(file, place) {
   if (!file?.data) return null;
-  return (file.data[ENSCRIBE_TIPS_SAID] ??= { kinds: new Map(), keys: new Set(), forms: new WeakMap() });
+  const records = (file.data[ENSCRIBE_TIPS_SAID] ??= new Map());
+  const where = placeFile(place) ?? '';
+  if (!records.has(where)) records.set(where, { kinds: new Map(), keys: new Set(), forms: new WeakMap() });
+  return records.get(where);
 }
 
 /**
@@ -365,7 +378,7 @@ function said(file) {
  * @param {{ node?: object, point?: object, origin: string, seen?: [object, string] }} o
  */
 export function sayTipOnce(file, kind, markdown, { node, point, origin, seen }) {
-  const record = said(file);
+  const record = said(file, point ?? node?.position);
   if (record && seen) {
     const [owner, key] = seen;
     const keys = record.forms.get(owner) ?? new Set();
@@ -387,9 +400,16 @@ export function sayTipOnce(file, kind, markdown, { node, point, origin, seen }) 
   record?.kinds.set(kind, { message, markdown, count: 1 });
 }
 
-/** Whether a key (an HTML tag's tip, by its name) is said for the first time in a file; true where the file keeps none. */
-export function firstTip(file, key) {
-  const record = said(file);
+/**
+ * Whether a key (an HTML tag's tip, by its name) is said for the first time in the file `node` stands in; true where
+ * the run's file keeps none.
+ *
+ * @param {import('vfile').VFile} file
+ * @param {string} key
+ * @param {object} [node] - the node the tip is about
+ */
+export function firstTip(file, key, node) {
+  const record = said(file, node?.position);
   if (!record) return true;
   if (record.keys.has(key)) return false;
   record.keys.add(key);
