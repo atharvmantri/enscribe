@@ -716,7 +716,8 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   press: a page that the document embeds in a frame, such as a video. A browser does so when it is moved.)
 - **The page stays where the reader sees it.** Going between View and Side by side, the paragraph at the top of
   the window stays there. Edit shows no page; after it, the page comes back where it was, or at the section whose
-  link was followed meanwhile.
+  link was followed meanwhile, or at the top of another page or chapter opened meanwhile (`website.md`, "The
+  routing invariant", point 4).
 - **View after a change is the reading render of the changed source**: the same numbers, references, links,
   arrows and lists at the sides, and the same included files. While the source stands alone nothing is
   rendered; the page is when it comes into sight. (One exception: on a live website with a light or dark

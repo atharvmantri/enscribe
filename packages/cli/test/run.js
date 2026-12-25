@@ -50,6 +50,7 @@ import { run_tests as runBuildLiveTests } from './build-live.test.js';
 import { run_tests as runDeliveryModesTests } from './delivery-modes.test.js';
 import { run_tests as runStaticWebsiteTests } from './static-website.test.js';
 import { run_tests as runPlaceLinkTests } from './place-links.test.js';
+import { run_tests as runLiveChapterTopTests } from './live-chapter-top.test.js';
 import { run_tests as runWebsiteXrefTests } from './website-xref.test.js';
 import { run_tests as runLiveFolderReadsTests } from './live-folder-reads.test.js';
 import { run_tests as runFilesTravelTests } from './files-travel.test.js';
@@ -138,6 +139,7 @@ try {
   await runDeliveryModesTests(); // #369: delivery-modes regression matrix + offline render/editor (async: Tier 2 browser)
   await runStaticWebsiteTests(); // #246/#278: enscribe build (static website — dir-per-page)
   await runPlaceLinkTests(); // a link to a place on a website and in a book cut into pages (reply 16)
+  await runLiveChapterTopTests(); // #774: a page a link opens starts at its top, live as built; Back and Forward keep the place (Tier 2)
   await runEditableWebsiteTests(); // #719: an editor on every page of a built website
   await runEditorColoursTests(); // #815: in the editor, the source is coloured by the parse's parts (Tier 2)
   await runCodeBoxColoursTests(); // #17: an Enscribe example on a page takes the editor's colours; exports unchanged (Tier 2)
