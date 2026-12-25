@@ -346,6 +346,9 @@ and the date. The commit log is the record of every change.
   drawing. Before, the caption came after the diagram with no `<figure>` around the two, which HTML does not allow, so
   a screen reader could not tell which diagram it belongs to. A captioned diagram now has a figure's space above and
   below it, and a tune drawn at build time shrinks to fit a narrow column.
+- In the live editor, a file you name while typing, in an `<include>` or a `<section src>`, is fetched after the pause,
+  and the page shows its text: in a book, an article and a page of a live website. Before, the page showed "child
+  source not preloaded" in its place until it was loaded again.
 - `enscribe render` copies a picture whose name has a space in it, and an import into another folder takes its
   pictures with it. A picture path that climbs out of the page's folder (`../../up.png`) is named and not copied.
   Before, `render` could overwrite a file outside the folder.
