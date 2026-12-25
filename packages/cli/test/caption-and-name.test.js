@@ -327,6 +327,9 @@ export function run_tests() {
   });
   // The tab's title is read through the lift path (extractDocumentTitle), which reads attributes from the commit for lift.
   check('lift', 'the browser\'s tab is the document title\'s plain words', () => {
+    for (const indent of ['\t', '    ']) {
+      assert.strictEqual(extractDocumentTitle(`<meta type=website>\n${indent}<title>Field Notes on Rivers</title>\n</meta>\n`), 'Field Notes on Rivers');
+    }
     assert.strictEqual(extractDocumentTitle('<meta type=article title="On the $L^2$ *norm*" />\n'), 'On the L^2 norm');
   });
 

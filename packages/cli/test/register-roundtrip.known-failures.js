@@ -19,12 +19,10 @@
 export const CLASSES = {
   S14: { root: 'language — a hard line break and an h4–h6 heading have no canonical form', owner: 'gate-rulings (#481)' },
   X1: { root: 'interpreter — the unknown-tag echo is rebuilt from parsed parts; the node does not carry its source', owner: 'unknown-tag-echo (#485)' },
-  U1: { root: 'packages/enscribe/src/interpreter/index.js liftToCanonicalMdast() — a drifted hand copy of the render pipeline\'s opening steps', owner: 'lift-assembly (#486)' },
 };
 
 // KNOWN_FAILURES: document → command → the classes that block it.
 export const KNOWN_FAILURES = {
   'packages/enscribe/test/fixtures/document-15-bare-headings.emd': { 'lift': ['S14'], 'lower': ['S14'], 'lower --markdown': ['S14'] },
   'packages/cli/test/fixtures/register-roundtrip/unknown-tag-echo.emd': { 'lift': ['X1'], 'lower': ['X1'], 'lower --markdown': ['X1'] },
-  'docs-source/index.emd': { 'lift': ['U1'], 'lower': ['U1'], 'lower --markdown': ['U1'] },
 };

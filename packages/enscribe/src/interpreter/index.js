@@ -1559,8 +1559,8 @@ export function liftToCanonicalMdast(source, { recover = false, file } = {}) {
   const { mode, reparsedTree } = applyStrictModeReparse(tree, source, undefined, sigilProcessor, canonicalProcessor);
 
   let outerTree = tree;
-  const registersOn = registersOnParser();
-  let inner = registersOn;
+  // As in the render pipeline, indentation inside a container is not a code block.
+  let inner = innerReader();
   if (reparsedTree) {
     outerTree = reparsedTree;
     inner = buildStrictOffProcessor(mode);
