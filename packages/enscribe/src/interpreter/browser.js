@@ -242,6 +242,20 @@ function goToId(id) {
 }
 
 /**
+ * Bring the place the address names into sight, or the page's top where it names nothing on the page: what a live page
+ * does once it stands, since the browser looked for the place before it did (website.md, "The routing invariant", point
+ * 4; delivery-modes.md, "A live page opens at the place its address names"; #734). With the control of a page that can
+ * be edited, the control's way: it keeps the place until the page comes into sight.
+ *
+ * @param {{ goTo: (id: string|null) => void }|null} [control]
+ */
+function goToAddress(control = null) {
+  const anchor = placeInAddress().replace(/^#/, '');
+  const there = anchor && typeof document !== 'undefined' && document.getElementById(anchor);
+  (control?.goTo ?? goToId)(there ? anchor : null);   // the place the address names, or the page's top
+}
+
+/**
  * Where the reader is in the page `region` holds: the block at the top of the window, and how far down the window
  * it begins. After a change of layout the same block stands at another height of the page; after a change of the
  * text it may be gone, and the height is all there is.
@@ -1349,7 +1363,8 @@ export async function mountLiveArticle(target, source, options = {}) {
   swapLiveContent(root, links.finish(html), { files, site });
 
   const control = standaloneControl({ editor, editorFactory, edit });
-  if (!control) return root;
+  // The article stands: the place its address names is there now (#734).
+  if (!control) { goToAddress(); return root; }
   const proc = getPipeline(pipelineOptions);
   const render = (edited, reader) => links.finish(renderLoaded({ proc, source: edited, masterName, loaded, data: links.data, reader }));
   const changes = pageChanges(() => source);
@@ -1360,6 +1375,7 @@ export async function mountLiveArticle(target, source, options = {}) {
       control, pristineHtml, documentTier: { proc }, strictMode: pipelineOptions.strictMode,
     }),
   });
+  goToAddress(control);
   return root;
 }
 
@@ -2137,12 +2153,6 @@ export async function mountLiveWebsite(target, source, options = {}) {
     return currentBook.route();
   };
 
-  const scrollToHash = () => {
-    const anchor = placeInAddress().replace(/^#/, '');
-    const there = anchor && typeof document !== 'undefined' && document.getElementById(anchor);
-    (control?.goTo ?? goToId)(there ? anchor : null);   // the place the address names, or the page's top
-  };
-
   let currentSlug = null;
   const route = () => {
     const dest = resolvePage((typeof location !== 'undefined' && location.search) || '');
@@ -2173,7 +2183,7 @@ export async function mountLiveWebsite(target, source, options = {}) {
     }
     // An ARTICLE `?page=…#anchor` deep-link scrolls here (after mount); a BOOK page scrolls to its section
     // anchor inside its own router once the chapter mounts.
-    if (!currentBook) scrollToHash();
+    if (!currentBook) goToAddress(control);
     return shown;
   };
 
