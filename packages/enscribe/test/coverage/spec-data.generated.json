@@ -353,7 +353,7 @@
       "id": "RQ-DSL-M3",
       "area": "RQ-DSL",
       "kind": "M",
-      "asserts": "both share the figure counter; when captioned/numbered, a sibling `<figcaption>` carries the `figure-label` (`Figure N.`)."
+      "asserts": "both share the figure counter; when captioned/numbered, the diagram stands in a `<figure>` whose `<figcaption>` carries the `figure-label` (`Figure N.`) (#894)."
     },
     {
       "id": "RQ-DSL-SKIP-M1",

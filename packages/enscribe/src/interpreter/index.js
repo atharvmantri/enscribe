@@ -520,9 +520,15 @@ function extractDslSource(el) {
  * @returns {string}
  */
 function decorateStaticSvg(svg, id, className) {
+  // An SVG drawn with a width and a height and no viewBox cannot be scaled. A figure scales its own SVG to its column
+  // (default.css, `figure > svg`), so the drawing is given the viewBox its width and height make (#894).
+  const open = /<svg\b[^>]*>/.exec(svg)?.[0] ?? '';
+  const width = /\swidth="([\d.]+)"/.exec(open)?.[1];
+  const height = /\sheight="([\d.]+)"/.exec(open)?.[1];
+  const viewBox = !/\sviewBox=/.test(open) && width && height ? ` viewBox="0 0 ${width} ${height}"` : '';
   const attrs =
     ` class="${className}"` +
-    (id != null ? ` id="${String(id).replace(/"/g, '&quot;')}"` : '');
+    (id != null ? ` id="${String(id).replace(/"/g, '&quot;')}"` : '') + viewBox;
   return svg.replace(/<svg\b/, `<svg${attrs}`);
 }
 
@@ -537,8 +543,8 @@ function decorateStaticSvg(svg, id, className) {
  * <text>/<tspan> runs (the RQ-DSL-M2 class of bug). Emitting the SVG as a raw
  * node after formatting means hast-util-to-html (allowDangerousHtml) serializes
  * it verbatim. The contract element's id moves onto the <svg> (so cross-references
- * survive); its sibling <figcaption>s are untouched (they are siblings, not
- * children, of the contract element).
+ * survive); the <figcaption>s beside it in its <figure> are untouched (they are
+ * siblings, not children, of the contract element).
  *
  * @param {object} node  hast node (root or element)
  * @param {object} dsl   DSL registration (its staticRenderer + staticClass)

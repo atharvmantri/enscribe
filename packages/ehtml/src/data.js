@@ -2734,7 +2734,7 @@ const _diagram = Object.freeze({
       },
       {
         "source": "<diagram mermaid #fig:flow>\n<caption | The decision, step by step>\ngraph LR\n  A[Start] --> B[Stop]\n</diagram>\n",
-        "ehtml": "<pre class=\"mermaid\" data-enscribe-dsl=\"mermaid\" id=\"fig:flow\">graph LR\n  A[Start] --> B[Stop]</pre><figcaption><figure-label>Figure 1.</figure-label> The decision, step by step</figcaption>\n",
+        "ehtml": "<figure><pre class=\"mermaid\" data-enscribe-dsl=\"mermaid\" id=\"fig:flow\">graph LR\n  A[Start] --> B[Stop]</pre><figcaption><figure-label>Figure 1.</figure-label> The decision, step by step</figcaption></figure>\n",
         "notes": "The caption written first in the body, the source after it (ruled\n2026-12-22, #676): the same diagram as `caption=\"The decision, step\nby step\"`. The engine is given the source alone. Only the first thing\nin the body is the caption; a <caption> further down is a line of the\nsource.\n",
       },
     ],

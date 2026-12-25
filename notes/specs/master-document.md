@@ -174,9 +174,23 @@ from there; none keeps a list of its own, and nothing parses a file only to find
   missing; the missing files are fetched and assembly runs again, until nothing is missing: one
   pass per level of depth. Only the last pass's warnings are said. (The libraries and tables' data
   are read after assembly, by the same rule: `delivery-modes.md` §What travels with a document.)
-- **The book editor**'s files are the files the master names itself, as assembly read them — its
-  structural entries first, then its includes — matched to its chapters by position (each website
-  book page's, from that page's own assembly).
+- **The editors**, an article's and a book's, read by the browser's rule, after each pause as when the
+  page was loaded (#629). The files fetched so far are kept, and an edit changes the text of the file
+  being edited. A file the page asks for and does not have yet, one the author has just named
+  (`<include src=new.emd />`, `<section src=new.emd | New>`), is fetched with the page's own reader,
+  and the page is drawn again, until nothing is missing. Then the page is shown, if that draw is still
+  the latest of an editor still open. A pause that names no new file fetches nothing. A file that
+  cannot be read shows the reason, as the published page would. Each file is fetched once, however
+  many draws ask for it while it is on its way.
+  - An editor that closes with a change it has not drawn yet (the author goes to another chapter or
+    page at once) reads that change, so that the files it names are fetched too. A chapter or a page
+    the reader goes to is drawn at once, from the files that have arrived.
+  - The page's loading and its editors read by one function (`readFetching`, `interpreter/browser.js`).
+  - An editor on a built page has no reader for other files: its files are the ones the build
+    published with it (`delivery-modes.md` §"An editor on a built page").
+- **A book's chapter knows the file it is written in.** Assembly says it on the chapter, as it says the
+  folder for pictures, and the book editor opens that file (#696). A chapter written in the main file
+  has no file of its own to open.
 
 **Each place says its file (#619).** Assembly writes each file's one name into every place of what
 it read from that file (`recursive-content-spec.md`, "Where a node stands"), as it reads the file. A

@@ -55,7 +55,7 @@ function runHasContent(run) {
 
 /**
  * Flatten transparent `{type:'root'}` fragments into their children. A handler that emits
- * a multi-node result (a diagram → `<pre>` + `<figcaption>`) returns a hast `root`, which
+ * a multi-node result (a diagram and its "See source" disclosure) returns a hast `root`, which
  * mdast-util-to-hast embeds inside the paragraph and hast-util-to-html serializes by emitting
  * its children — so a root inside a `<p>` effectively inlines them. Flattening lets the split
  * treat each as a paragraph-level child. Byte-neutral (a root is transparent in serialization).

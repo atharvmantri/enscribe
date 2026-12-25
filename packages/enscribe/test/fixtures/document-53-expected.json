@@ -308,40 +308,47 @@
                   "children": [
                     {
                       "type": "element",
-                      "tagName": "pre",
-                      "properties": {
-                        "className": [
-                          "mermaid"
-                        ],
-                        "dataEnscribeDsl": "mermaid",
-                        "id": "diagram:flow"
-                      },
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "graph LR\n  A[Start] --> B{Decision}\n  B -->|yes| C[OK]\n  B -->|no| D[Stop]"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "figcaption",
+                      "tagName": "figure",
                       "properties": {},
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
+                          "tagName": "pre",
+                          "properties": {
+                            "className": [
+                              "mermaid"
+                            ],
+                            "dataEnscribeDsl": "mermaid",
+                            "id": "diagram:flow"
+                          },
                           "children": [
                             {
                               "type": "text",
-                              "value": "Figure 1."
+                              "value": "graph LR\n  A[Start] --> B{Decision}\n  B -->|yes| C[OK]\n  B -->|no| D[Stop]"
                             }
                           ]
                         },
                         {
-                          "type": "text",
-                          "value": " "
+                          "type": "element",
+                          "tagName": "figcaption",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "element",
+                              "tagName": "figure-label",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "Figure 1."
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "value": " "
+                            }
+                          ]
                         }
                       ]
                     },
@@ -474,56 +481,63 @@
                   "children": [
                     {
                       "type": "element",
-                      "tagName": "pre",
-                      "properties": {
-                        "className": [
-                          "abc"
-                        ],
-                        "dataEnscribeDsl": "abc",
-                        "id": "music:twinkle"
-                      },
-                      "children": [
-                        {
-                          "type": "text",
-                          "value": "X:1\nT:Twinkle, Twinkle, Little Star\nM:4/4\nL:1/4\nK:C\nC C G G | A A G2 |"
-                        }
-                      ]
-                    },
-                    {
-                      "type": "element",
-                      "tagName": "figcaption",
+                      "tagName": "figure",
                       "properties": {},
                       "children": [
                         {
                           "type": "element",
-                          "tagName": "figure-label",
-                          "properties": {},
+                          "tagName": "pre",
+                          "properties": {
+                            "className": [
+                              "abc"
+                            ],
+                            "dataEnscribeDsl": "abc",
+                            "id": "music:twinkle"
+                          },
                           "children": [
                             {
                               "type": "text",
-                              "value": "Figure 2."
+                              "value": "X:1\nT:Twinkle, Twinkle, Little Star\nM:4/4\nL:1/4\nK:C\nC C G G | A A G2 |"
                             }
                           ]
                         },
                         {
-                          "type": "text",
-                          "value": " "
-                        },
-                        {
-                          "type": "text",
-                          "value": "A familiar tune.",
-                          "position": {
-                            "start": {
-                              "line": 28,
-                              "column": 30,
-                              "offset": 1005
+                          "type": "element",
+                          "tagName": "figcaption",
+                          "properties": {},
+                          "children": [
+                            {
+                              "type": "element",
+                              "tagName": "figure-label",
+                              "properties": {},
+                              "children": [
+                                {
+                                  "type": "text",
+                                  "value": "Figure 2."
+                                }
+                              ]
                             },
-                            "end": {
-                              "line": 28,
-                              "column": 46,
-                              "offset": 1021
+                            {
+                              "type": "text",
+                              "value": " "
+                            },
+                            {
+                              "type": "text",
+                              "value": "A familiar tune.",
+                              "position": {
+                                "start": {
+                                  "line": 28,
+                                  "column": 30,
+                                  "offset": 1005
+                                },
+                                "end": {
+                                  "line": 28,
+                                  "column": 46,
+                                  "offset": 1021
+                                }
+                              }
                             }
-                          }
+                          ]
                         }
                       ]
                     },
