@@ -338,7 +338,20 @@ export function buildLiveFolder({ master, outDir, title, edit = false, delivery 
       // collision) and holds live≡static parity on the terms render-parity.md states (display number +
       // scheme-normalized owner, never the raw href). pageDirAssets with destPrefix=`${src}/` yields the
       // per-folder names.
-      for (const { from, to } of pageDirAssets(resolved.pageDir, masterDir, `${src}/`)) {
+      const pageAssets = pageDirAssets(resolved.pageDir, masterDir, `${src}/`);
+      // Flat website pages have no page directory for pageDirAssets to scan. Their
+      // referenced files still live beside the .emd source and must be deployed
+      // under the page namespace used by the live runtime (#1022).
+      if (resolved.pageDir === masterDir) {
+        for (const name of documentFiles(pageSourcePath).shown) {
+          const from = resolve(resolved.pageDir, name);
+          const relativeSource = relative(masterDir, from).split(sep).join('/');
+          if (isFileOn(from) && !leavesFolder(relativeSource)) {
+            pageAssets.push({ from, to: join(src, name) });
+          }
+        }
+      }
+      for (const { from, to } of pageAssets) {
         copyInto(from, to);
       }
       // A picture in PDF the page shows (#907): its SVG is made in the page's folder, of the PDF, by the page's own list of

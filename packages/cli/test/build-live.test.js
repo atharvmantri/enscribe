@@ -253,6 +253,31 @@ export function run_tests() {
     }
   }
 
+  // ── #1022: flat website pages carry their co-located referenced assets ──────────────
+  {
+    const siteDir = mkdtempSync(join(tmpdir(), 'enscribe-live-flat-assets-'));
+    const out = mkdtempSync(join(tmpdir(), 'enscribe-live-flat-assets-out-'));
+    try {
+      writeFileSync(join(siteDir, 'site.emd'), [
+        '<meta type=website>', '<title | Flat Site>', '</meta>', '',
+        '<nav>', '<item src="flat.emd" | Flat>', '</nav>',
+      ].join('\n'));
+      writeFileSync(join(siteDir, 'flat.emd'), '<section | Flat>\n\n<fig src=pic.png | A picture.>');
+      writeFileSync(join(siteDir, 'pic.png'), Buffer.from('flat-page-image'));
+
+      buildLiveFolder({ master: join(siteDir, 'site.emd'), outDir: out });
+
+      assert.ok(existsSync(join(out, 'flat.emd', 'pic.png')),
+        'a flat page asset is copied under the page namespace');
+      assert.strictEqual(readFileSync(join(out, 'flat.emd', 'pic.png'), 'utf8'), 'flat-page-image',
+        'the flat page asset is byte-for-byte identical');
+      console.log('PASS: #1022 cli — flat website page assets are copied into the page directory');
+    } finally {
+      rmSync(siteDir, { recursive: true, force: true });
+      rmSync(out, { recursive: true, force: true });
+    }
+  }
+
   // ── #331: two book pages with SAME-named children land in SEPARATE per-page dirs (no flat collision) ──
   {
     // The share-blocker: before #331 every page's children were copied FLAT, so two books each with a
