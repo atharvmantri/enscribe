@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 // The bundled theme names — the picker's list and the injection gate. 'default' is the base
-// default.css (no injection), so it is NOT in this set. Kept in step with the themes/ dir and the
-// `<config theme=…>` enum by config-discovery.test.js (#401); the browser variant derives the same set
+// default.css (no injection), so it is NOT in this set. The `<config theme=…>` enum is built from it ('default'
+// first, #978), and config-discovery.test.js holds it to the themes/ dir (#401); the browser variant derives the same set
 // from the inlined map's keys, so "listed" ⟺ "deliverable client-side" there.
 export const KNOWN_THEMES = new Set(['modern', 'compact', 'tufte']);
 

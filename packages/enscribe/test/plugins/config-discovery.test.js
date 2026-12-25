@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { enscribeConfigDiscovery } from '../../src/interpreter/plugins/config-discovery.js';
 import * as numberingModule from '../../src/interpreter/plugins/numbering.js';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
+import { ENSCRIBE_CONFIG } from '../../src/core/file-data-keys.js';
 
 export function run() {
   // --- no config nodes → empty registry ---
@@ -203,6 +204,8 @@ export function run() {
     const run1 = (src) => buildEnscribePipeline({}).processSync(src);
     const said = run1('<config theme=default />\n\nWords.\n').messages.map((m) => String(m.reason));
     assert.deepEqual(said.filter((m) => m.includes('theme')), [], '<config theme=default /> is no unknown theme');
+    assert.equal(run1('<config theme=default />\n\nWords.\n').data[ENSCRIBE_CONFIG].get('theme'), 'default', 'and it is the setting: the theme is default');
+    // A guard, true before #978 too: a warned value was already no setting, so the default applied all the same.
     assert.equal(String(run1('<config theme=tufte />\n\n<config theme=default />\n\nWords.\n')), String(run1('Words.\n')),
       'a later <config theme=default /> puts back the default theme');
     assert.notEqual(String(run1('<config theme=tufte />\n\nWords.\n')), String(run1('Words.\n')), 'tufte alone does change the page');
