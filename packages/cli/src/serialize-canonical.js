@@ -956,8 +956,8 @@ function hasNonEmptyContent(node) {
  *     vocabulary entry declares `source_position: inline`; the set is the vocabulary's,
  *     derived by the engine as INLINE_TAGNAMES) is phrasing (`<dt | <kbd | Ctrl><kbd | V>>`),
  *     since on a line of its own it would be paragraph text (shorthand-syntax.md, "A tag that
- *     sits in a line of text", #483). No reader leaves such a tag bare at block position, in any
- *     spelling (#596), so it is never written as a block;
+ *     sits in a line of text", #483). Markdown display math can also arrive bare at block
+ *     position. Keep a run of such displays in long form, just like the paragraph it reads back as (#1009);
  *   - what is left holds only block tags, raw HTML and tag errors, and at block position each
  *     child goes on its own line, where it reads back as that same direct child.
  * Where the content holds text written as it stands, this is the form tried first (aroundVerbatim).
@@ -966,6 +966,7 @@ function isPipeContent(content, atBlockPosition, tag) {
   if (!atBlockPosition) return true;
   if (content.length === 0) return true;
   if (isOneParagraphOfWords(content)) return true;
+  if (tagsShownBare({ type: 'paragraph', children: content })) return false;
   return holdsPhrasing(content, tag);
 }
 

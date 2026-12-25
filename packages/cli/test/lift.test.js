@@ -304,5 +304,9 @@ export function run_tests() {
     console.log(`PASS: lift / lower / lower --markdown write a display so that it reads the same, wherever it stands (${cases.length} sources × 3)`);
   }
 
+  // #1009: a display-math-only container must keep its block form after repeated lifts.
+  checkRoundTrip('display-math-only aside', '<aside>\n$$\nx^2\n$$\n</aside>\n');
+  console.log('PASS: #1009 display-math-only aside is idempotent');
+
   console.log('All lift round-trip tests passed.');
 }

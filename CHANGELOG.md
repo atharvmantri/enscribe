@@ -83,6 +83,7 @@ and the date. The commit log is the record of every change.
   Code or mathematics that a sign cannot hold is written in its long form (`<inline-code>…</inline-code>`).
   `enscribe lower` writes a link with its address first (`<a https://example.org | words>`); before, it wrote
   `href=`. Both commands now print the warnings a render prints. A script that reads their output may need changing.
+- `enscribe lift` writes a box holding only a formula between `$$` lines in long form on the first pass.
 - In the HTML Enscribe writes, a theorem's name is a `<theorem-name>` element inside its label, and `<theorem>` no
   longer has `data-name`. A caption of one paragraph has no `<p>` inside its `<figcaption>` or `<caption>`. A note in
   the list of notes is one `<p>` holding its number, its words and its arrow back. A stylesheet or a script that
