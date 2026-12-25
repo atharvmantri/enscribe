@@ -394,8 +394,10 @@ function serializeTag(node, block, where = PROSE, beside = ON_ITS_OWN_LINE, begi
     const sign = signOf(node);
     if (sign !== undefined) return sign;
     if (Object.hasOwn(TAGNAME_TO_SIGIL, tag)) {
-      const sign = CALL.readsSigils ? sigilForm(node, text, true) : undefined;
-      const forms = [rawLongForm(node, block), ...(sign !== undefined && signReadsAs(node, sign, text) ? [sign] : [])];
+      // Content its sign does not hold beside the opener (sigilHolds) is written in the long form (#488), or where that
+      // does not read back, in a sign that holds it there: set off by a space, as an inline code sign reads one.
+      const signs = CALL.readsSigils && raw !== '' ? sigilForms(node, text).filter((sign) => signReadsAs(node, sign, text)) : [];
+      const forms = [rawLongForm(node, block), ...signs];
       // A tag that begins a line of its paragraph is read there, where its opener alone on its line holds the paragraph
       // open (shorthand-syntax.md, "A tag that sits in a line of text"; #596), so it is asked there; elsewhere, in the line.
       return forms.find((form) => readsBack(form, block || beginsALine) && standsHere(form))
@@ -527,15 +529,14 @@ const standsHere = (written) => !CALL.inPipe || readsBack(`<b | ${written}>`, /*
 const verbatim = (node, written) => (standsHere(written) ? written : noSourceForm(node));
 
 /**
- * Can the tag's sigil hold this raw content? Not where the content holds the sigil's closer, or is empty. Content that
- * begins with the sigil's own character is held only by a form that sets it off from the opener by a space, as an
- * inline code sign reads one space at each side as its own (`` <` `lead `> ``): beside the opener the character would
- * lengthen the sign (`` <``lead`> `` opens no `` <` ``), so sigilForms writes no such form.
+ * Does the tag's sigil hold this raw content? Not where the content holds the sigil's closer, and not
+ * where the sigil's own character would stand beside its opener (`` <``lead`> `` opens no `` <` ``):
+ * content that begins with it, or is empty.
  */
 function sigilHolds(tag, raw) {
   if (!CALL.readsSigils || !Object.hasOwn(TAGNAME_TO_SIGIL, tag)) return false;
   const sigil = TAGNAME_TO_SIGIL[tag];
-  return raw !== '' && !raw.includes(`${sigil}>`);
+  return raw !== '' && !raw.startsWith(sigil[0]) && !raw.includes(`${sigil}>`);
 }
 
 /**
@@ -564,17 +565,14 @@ function sigilForms(node, content) {
   // A `{` right after an inline code sign's back-tick is kept for code that runs (#353), so a form whose code begins so
   // is tried last: code that does not run is written set off by a space. Where no other form reads back (a math sign's
   // formula that begins with `{`), it is the form.
-  const sigil = TAGNAME_TO_SIGIL[node.tagname];
-  const kept = (form) => form.startsWith(`<${sigil}{`);
-  // The sign's own character right after the opener would lengthen the sign: no such form is written (sigilHolds).
-  const lengthens = (form) => form.startsWith(`<${sigil}${sigil[0]}`);
+  const kept = (form) => form.startsWith(`<${TAGNAME_TO_SIGIL[node.tagname]}{`);
   return sortKept([
     sigilForm(node, content), sigilForm(node, spaced),
     sigilForm(node, content, true), sigilForm(node, spaced, true),
     // Settings right after the sign, a space after the bar as after any tag's: the code as it is where it begins with a
     // space, else set off by a space at each side, which the reader takes as the sign's own.
     ...(attrs(node) ? (content.startsWith(' ') ? [content, spaced] : [spaced, content]).map((body) => sigilForm(node, body, true, true)) : []),
-  ].filter((form) => !lengthens(form)), kept);
+  ], kept);
 }
 
 /** The forms in their order, those `kept` says to keep back last. */
@@ -737,8 +735,8 @@ const flag = (name, on) => ` ${on === false ? '-' : '+'}${name}`;
  * The first `|` separates attributes from content. It is written when there are attributes,
  * and where it is asked for (needsSeparator: signOf asks for it where the reader would read the content's
  * words before a `|` as attributes) — with no attributes that leaves an empty attribute region
- * (`` <` | |S| `> ``), which the sigil grammar reads as none. In a math sign every `|` is the formula's
- * (#482): signOf asks signReadsAs, which refuses a math sign written with attributes or a separator. `tight` writes the
+ * (`<# | a | b #>`), which a heading sign reads as none. An inline code sign reads a bar after a space as code, and a
+ * math sign every `|` as the formula's (#482): signOf asks signReadsAs, which refuses those forms. `tight` writes the
  * attributes right after the sign, with no space, as an inline code sign takes them.
  */
 function sigilForm(node, content, needsSeparator = false, tight = false) {
