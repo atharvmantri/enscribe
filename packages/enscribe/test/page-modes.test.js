@@ -303,7 +303,6 @@ export async function run() {
   });
   console.log('PASS: page-modes — one load for many presses; View is the reading render, at once; Back keeps the state in the address');
 
-
   // ── The focus stays on the control when Side by side goes ────────────────────────────────────────────
   await page({}, async ({ narrow }) => {
     const s = standIn();

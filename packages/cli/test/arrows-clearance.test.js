@@ -395,7 +395,8 @@ export async function run_tests() {
         await page2.goto(pathToFileURL(file).href);
         await page2.setViewport({ width: w, height: 900 });
         const m = await page2.eval(() => {
-          const rect = (sel) => { const el = document.querySelector(sel); return el && el.getClientRects().length ? (({ left, right }) => ({ left, right }))(el.getBoundingClientRect()) : null; };
+          // What is shown: laid out and in sight (in Edit the page is laid out, out of sight, #777).
+          const rect = (sel) => { const el = document.querySelector(sel); return el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' ? (({ left, right }) => ({ left, right }))(el.getBoundingClientRect()) : null; };
           return { wider: document.documentElement.scrollWidth - window.innerWidth, source: rect('.enscribe-edit-pane--source'), preview: rect('.enscribe-edit-pane--preview'), row: rect('.enscribe-shell-actions'), site: rect('.enscribe-site') };
         });
         if (m.wider > 1) failures.push(`${w}px: ${m.wider}px wider than the screen`);
