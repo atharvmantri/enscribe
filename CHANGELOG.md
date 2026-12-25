@@ -290,6 +290,9 @@ and the date. The commit log is the record of every change.
 - Every warning about a missing picture, dataset or file is printed in the terminal too. Before, some were marked on
   the page only. A warning about something inside a tag, a setting, a table row or a library entry names its own line
   and column in the file. Before, it named the tag's line, or counted from the tag.
+- `<config theme=default />` is the default theme, as the list of settings says, with no warning, so a later
+  `<config theme=default />` puts back the default after another theme. Before, it was warned about as a theme
+  Enscribe does not know, and the earlier theme stayed.
 - On a website, a heading opened by its address stands below the top bar in a window 900 pixels wide or more, and in
   a narrower window the bar scrolls away. Before, the bar could cover the heading. The settings button is a gear that
   reads clearly at its size. A long heading can break one word earlier, to leave room for its `#`.

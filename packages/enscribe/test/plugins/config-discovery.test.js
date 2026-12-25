@@ -210,13 +210,13 @@ export function run() {
   }
 
   // ── #401 guard: the theme spec cannot drift from the shipped themes ──────────
-  // (A test-level equality guard instead of an import — apparatus-allowlists must not
-  // import interpreter/index.js, and index.js's KNOWN_THEMES derives from this same dir.)
+  // The words <config theme> takes are `default`, which injects nothing and has no file, and the shipped themes,
+  // read from KNOWN_THEMES (assets/theme-css.js, #978); this holds that list to the themes/ directory.
   {
     const themesDir = join(dirname(fileURLToPath(import.meta.url)), '../../src/interpreter/assets/themes');
     const shipped = readdirSync(themesDir).filter((f) => f.endsWith('.css')).map((f) => f.replace(/\.css$/, '')).sort();
     const spec = [...(CONFIG_KWARGS.get('theme')?.accepts?.enum ?? [])].sort();
-    assert.deepEqual(spec, shipped, 'the theme value spec equals the shipped themes/ directory');
+    assert.deepEqual(spec, ['default', ...shipped].sort(), 'the theme value spec is default and the shipped themes/ directory');
     console.log('PASS: config-discovery (#401) — theme spec ⇄ shipped themes equality guard');
   }
 }
