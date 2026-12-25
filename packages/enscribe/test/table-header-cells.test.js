@@ -10,8 +10,9 @@
 //     with the function that reads a body cell, so a header cell holds whatever a body cell
 //     can: emphasis, code, math, a tag, a link, a cross-reference, a footnote;
 //   - table-cell-parse, for a data-format table that opted its cells into markup. Its header
-//     cells are always `{ text }` (the column names): a data table's header cells read no
-//     markup, which is issue #516.
+//     cells read markup when every cell does (`+parse-text`, `<config parse-data-tables>`): a
+//     header cell is a cell, as in a Markdown table (#516). Under `parse-columns` alone they are
+//     `{ text }`: their words are the names that pick the columns.
 
 import assert from 'node:assert/strict';
 import { liftToCanonicalMdast, buildEnscribePipeline } from '../src/interpreter/index.js';
@@ -45,20 +46,21 @@ export async function run() {
   }
   console.log('PASS: header cells — a Markdown table carries its header row as cells, in both spellings');
 
-  // ── table-cell-parse: a data table that opted in carries its header row as { text } cells ──
+  // ── table-cell-parse: +parse-text reads the header row too; parse-columns leaves it as typed ──
   {
     const table = {
       type: 'enscribeTag', tagname: 'table', id: null, classes: [],
       positional: ['csv'], kwargs: {}, booleans: { 'parse-text': true },
-      content: 'name,note\nfoo,*bar*\n', isOpaqueContent: true,
+      content: 'name,*note*\nfoo,*bar*\n', isOpaqueContent: true,
     };
     enscribeTableCellParse()({ type: 'root', children: [table] }, { data: {} });
-    assert.deepEqual(table._parsedCells.headers, [{ text: 'name' }, { text: 'note' }],
-      'a data table\'s header cells are literal cells (the column names)');
+    assert.equal(table._parsedCells.headers[0].inline?.[0]?.value, 'name', '+parse-text: a header cell is read as a cell');
+    assert.equal(table._parsedCells.headers[1].inline?.[0]?.type, 'emphasis', '+parse-text: a header cell reads markup (#516)');
     assert.deepEqual(table._parsedCells.rows[0][0].inline?.[0]?.value, 'foo', 'its body cells are read as before');
-    // A column is still named by its header text.
-    const named = { ...table, _parsedCells: undefined, booleans: {}, kwargs: { 'parse-columns': 'note' } };
+    // A column is still named by its header text, as typed, and its header cell stays as typed.
+    const named = { ...table, _parsedCells: undefined, booleans: {}, kwargs: { 'parse-columns': '*note*' } };
     enscribeTableCellParse()({ type: 'root', children: [named] }, { data: {} });
+    assert.deepEqual(named._parsedCells.headers, [{ text: 'name' }, { text: '*note*' }], 'parse-columns: the header row stays as typed');
     assert.deepEqual(named._parsedCells.rows[0][0], { text: 'foo' }, 'parse-columns: an unnamed column stays literal');
     assert.ok(Array.isArray(named._parsedCells.rows[0][1].inline), 'parse-columns: the column named by its header text is read');
     // No header row: no header cells.
@@ -67,7 +69,16 @@ export async function run() {
     assert.equal(headless._parsedCells.headers, null, '-headers: no header row');
     assert.equal(headless._parsedCells.rows.length, 2, '-headers: the first row is a body row');
   }
-  console.log('PASS: header cells — a data table that opted in carries its header row as literal cells');
+  // ── on the page: the header row of a data table, as the author asked for it ──────────────
+  {
+    const heads = (src) => [...String(buildEnscribePipeline({ embedResources: false }).processSync(src)).matchAll(/<th>([\s\S]*?)<\/th>/g)].map((m) => m[1]);
+    assert.deepEqual(heads('<table csv +parse-text |\n*Crop*,Yield\nbarley,12\n>\n'), ['<i>Crop</i>', 'Yield'], 'csv, +parse-text: the header row shows its markup');
+    assert.deepEqual(heads('<table json +parse-text |\n[{"*Crop*": "oat", "Yield": "3"}]\n>\n'), ['<i>Crop</i>', 'Yield'], 'json, +parse-text: a key shows its markup');
+    assert.deepEqual(heads('<config parse-data-tables />\n\n<table csv |\n*Crop*,Yield\nbarley,12\n>\n'), ['<i>Crop</i>', 'Yield'], 'parse-data-tables: the header row shows its markup');
+    assert.deepEqual(heads('<table csv parse-columns="*Crop*" |\n*Crop*,Yield\n*barley*,12\n>\n'), ['*Crop*', 'Yield'], 'parse-columns: the header row shows what was typed');
+    assert.deepEqual(heads('<table csv |\n*Crop*,Yield\nbarley,12\n>\n'), ['*Crop*', 'Yield'], 'no opt-in: the header row shows what was typed');
+  }
+  console.log('PASS: header cells — a data table reads its header row when every cell is read (+parse-text, parse-data-tables), and keeps it as typed under parse-columns');
 
   // ── the one descent: header cells first, then the body, in document order ─────────────────
   {
