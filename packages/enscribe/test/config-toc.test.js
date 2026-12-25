@@ -32,6 +32,12 @@ const bodyNav = (h) => (h.match(/<nav class="enscribe-contents"[\s\S]*?<\/nav>/)
 const sidebarNav = (h) => (h.match(/<nav class="enscribe-toc enscribe-toc--collapsible"[\s\S]*?<\/nav>/) || [''])[0];
 
 export async function run() {
+  // The command's plain-text sidebar needs the space the heading gets from CSS (#965).
+  const article = META + '<config number-sections />\n\n<# Background #>\n\nText.\n\n<## A part ##>\n\nMore.';
+  const sidebar = String(buildEnscribePipeline({ toc: true }).processSync(article)).match(/<nav class="enscribe-toc"[\s\S]*?<\/nav>/)[0];
+  assert.match(sidebar, />1 Background<\/a>/);
+  assert.match(sidebar, />1\.1 A part<\/a>/);
+
   // ── Gate 1: body placement + toc-depth ────────────────────────────────────────────────
   {
     const h = staticRender(META + '<config toc=true toc-depth=2 toc-location=body />\n\n' + BODY);

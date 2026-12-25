@@ -6,10 +6,8 @@
 // #643); a list only reads it.
 //
 // Two shapes, chosen by document class (applyToc branches on docEl.tagName):
-//   - ARTICLE: a single nested <nav class="enscribe-toc"> sidebar (unchanged since
-//     Slice 1) — chapters/sections to full depth, byte-identical to before. Its
-//     link text is the title's WHOLE text (the GLUED form, including any leading
-//     section-number span) — so article ToC markup is exactly as pre-Slice-C.
+//   - ARTICLE: a single nested <nav class="enscribe-toc"> sidebar with plain-text
+//     links, separating a section number from its title with a space.
 //   - BOOK (Slice C): a three-column reading interface — a LEFT chapter rail
 //     (chapters only, region-grouped front/body/back, roster-numbered), the reading
 //     column in the middle with per-chapter prev/next links at each chapter foot,
@@ -17,8 +15,6 @@
 //     UN-GLUE the leading section-number into its own span ("1 Introduction", not
 //     "1Introduction"). The book renders as ONE scrolling document; scroll-spy (left)
 //     and the on-this-page script (right) are the post-render highlighters.
-//
-// The un-glue is BOOK-ONLY by design: the article path keeps its glued link text.
 //
 // OUTPUT-NEUTRAL GUARANTEE (articles): applyToc is a strict no-op unless the ToC is
 // enabled AND (in 'auto') the threshold is met. The layout/ToC CSS lives in
@@ -88,10 +84,9 @@ function findTitleEl(node) {
 }
 
 /** Extract a nav entry's title in both forms:
- *   - `glued`  — the title element's whole text ("1Introduction"); the pre-Slice-C
- *     form, used by the ARTICLE path for link text.
+ *   - `glued`  — the title element's whole text ("1Introduction"); the pre-Slice-C form.
  *   - `number` / `clean` — the leading `<section-number>` separated from
- *     the rest ("1" + "Introduction"); used by the BOOK path to render "1 Introduction".
+ *     the rest ("1" + "Introduction"); used by both paths to render "1 Introduction".
  *  `number` is '' when the title carries no number span (front-matter, unnumbered docs). */
 export function titleParts(node) {
   const titleEl = findTitleEl(node);
@@ -155,9 +150,11 @@ export function entryLabel(e) {
   return { number, title: e.clean || (number ? '' : 'Untitled') };
 }
 
-// Link-text builders. The ARTICLE form is the pre-Slice-C bare glued text; the BOOK
-// form un-glues the number into its own span. Both name an entry by entryLabel's rule.
-const articleLink = (e) => [text(e.glued || entryLabel(e).title)];
+// The article sidebar has no number span to supply the gap (#965).
+const articleLink = (e) => {
+  const { number, title } = entryLabel(e);
+  return [text([number, title].filter(Boolean).join(' '))];
+};
 export const bookLink = (e) => {
   const { number, title } = entryLabel(e);
   const spans = [];
@@ -577,7 +574,7 @@ export function applyToc(hast, toc, bookNav = {}) {
   // Book: the three-column reading interface (Slice C).
   if (docEl.tagName === 'book') return applyBookToc(hast, docIdx, docEl, toc, bookNav);
 
-  // Article: the single nested sidebar (unchanged since Slice 1 — glued title text).
+  // Article: the single nested sidebar.
   const entries = collectEntries(docEl);
   if (entries.length === 0) return null;
   // 'auto': only worth a sidebar past a few top-level sections.

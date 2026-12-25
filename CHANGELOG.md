@@ -12,6 +12,8 @@ and the date. The commit log is the record of every change.
 
 ### Breaking changes
 
+- In an article built with `--toc`, a space separates each section number from its title in the sidebar (#965).
+
 - `<$ … $>` and `<$$ … $$>` take no settings: everything between the two signs is the formula, a `|` included, so
   `<$ |x| $>` shows |x|. A label, a class, a flag or an environment word is written in the tag:
   `<display-math #eq:mass>` … `</display-math>`, `<math align>` … `</math>`, `<inline-math .key>` … `</inline-math>`.
