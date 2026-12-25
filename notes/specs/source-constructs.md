@@ -31,7 +31,7 @@ A construct is a kind of part of the source. Each has one name, used as the key 
 | `md-emphasis` | `*words*` | the parse | `markup.italic` | `@markup.italic` | `emphasis` |
 | `md-strong` | `**words**` | the parse | `markup.bold` | `@markup.strong` | `strong` |
 | `md-strikethrough` | `~~words~~` | the parse | `markup.strikethrough` | `@markup.strikethrough` | `strikethrough` |
-| `md-code` | `` `code` ``, a fenced block's code | the parse | `markup.inline.raw` | `@markup.raw` | `monospace` |
+| `md-code` | `` `code` ``, a fenced block's code: its lines, from their first character to their last, where the parse records them (`contentPlaces`). The word after the opening fence names the code's language and is no code (#881) | the parse | `markup.inline.raw` | `@markup.raw` | `monospace` |
 | `md-math` | `$x$`, `$$…$$` | the parse | `markup.math` | `@markup.math` | `special(content)` |
 | `escape` | `\*`, `\<`; `\"` in a quoted value | micromark's token for its `\`; the grammar, for an escape in a setting's quoted value | `constant.character.escape` | `@string.escape` | `escape` |
 | `comment` | `<!-- … -->` | the parse | `comment.block` | `@comment` | `comment` |
