@@ -206,9 +206,9 @@ and the date. The commit log is the record of every change.
   exports keep the PDF. A live page whose SVG no build has made shows the picture's words and says what makes it shown.
 
 ### Changed
-- In `@enscribejs/ehtml`, the three examples of `<note>` hold only the example's HTML: `data.js` is about a third
-  smaller (541 KB before, 353 KB now). Before, each example held the whole page, with the hover preview's stylesheet
-  and script, about 60,000 characters.
+- In `@enscribejs/ehtml`, three examples of `<note>` hold only the example's HTML. Before, each held the whole page,
+  with the hover preview's stylesheet and script: about 60,000 characters. `data.js` is about a third smaller: 541 KB
+  before, 353 KB now.
 - A list of references written between two sections (`<bibliography />`) stands there, as a section of its own at their
   level. Before, it was moved after the last section. A list written after the last section stays at the end. An import of
   a Pandoc Markdown, Quarto, R Markdown or LaTeX file says the list is moved only when it stands after an appendix.

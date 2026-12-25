@@ -8,18 +8,23 @@
  *   - <head> includes charset and viewport meta
  *   - <body> wraps the fragment
  *
- * Each page links the files it does not own, by a relative path, so that a stylesheet edit changes no
- * page (design-stored-examples-1, Way A; reply 39):
- *   - default.css, the custom elements' display CSS: a <link> in this shell. It is for browser viewing
- *     only; the interpreter does not emit it. The separate book pages take the stylesheet's text in
- *     their own shell (publishBookPages), so there it is one `@import` of the same file.
- *   - the hover preview's files, which the pipeline links (hoverPreviewMode 'link'): Tippy's two
- *     stylesheets and the Popper and Tippy scripts from their installed packages, in place of their
- *     addresses on the web; the preview's own stylesheet from src/interpreter/assets; and its script,
- *     with the exhibits' label names filled in, written once to fixtures/page-files/hover-preview.js.
- * A page opens from the checkout with the files of the same commit. A page copied out of the checkout
- * opens without them. The small blocks a feature writes from its own code (a contents list's script,
- * the margin column's stylesheet) stay in the page.
+ * Each page links default.css and the hover preview's files by a relative path, and holds none of their
+ * text. So an edit to one of those files changes no page (design-stored-examples-1, Way A; reply 39).
+ *   - default.css is the custom elements' display CSS. It is for browser viewing only; the interpreter
+ *     does not emit it. This shell links it. The separate book pages are written by publishBookPages,
+ *     whose shell takes the stylesheet's text, so they get one `@import` of the file (BOOK_PAGES_CSS).
+ *   - The pipeline runs in the preview's link mode (hoverPreviewMode 'link'). That mode points Tippy's
+ *     two stylesheets and the Popper and Tippy scripts at their addresses on the web; linkPageFiles
+ *     gives each the installed file's path instead.
+ *   - The link mode still writes the preview's own stylesheet and script into the page. linkPageFiles
+ *     turns the stylesheet into a link to src/interpreter/assets/hover-preview.css.
+ *   - The preview's script is read with the exhibits' label elements filled in. So this tool writes the
+ *     filled script once, to fixtures/page-files/hover-preview.js, and linkPageFiles turns the script
+ *     into a link to it. page-files.test.js checks that the copy is the script the pipeline writes.
+ * A page opens from the checkout. Its default.css and the preview's stylesheet are the files as they are
+ * in src; Tippy and Popper are as npm installed them. A page copied out of the checkout opens without
+ * them. The small blocks a feature writes from its own code stay in the page: a contents list's script,
+ * the margin column's stylesheet, a book's navigation styles, a theme's tokens.
  *
  * Usage:
  *   node test/render-fixtures.js
@@ -59,6 +64,7 @@ const SHELL_CSS = readFileSync(DEFAULT_CSS_PATH, 'utf8');
 const HOVER_CSS_PATH = resolve(__dirname, '..', 'src', 'interpreter', 'assets', 'hover-preview.css');
 const PREVIEW_JS_PATH = join(FIXTURES_DIR, 'page-files', 'hover-preview.js');
 const installed = (name) => fileURLToPath(import.meta.resolve(name));
+const BOOK_PAGES_DIR = join(FIXTURES_DIR, 'master-book', 'pages');
 // The pipeline's link mode writes these addresses on the web; a fixture page links the installed file instead.
 const INSTALLED = new Map([
   [TIPPY_CDN_CSS_URL, installed('tippy.js/dist/tippy.css')],
@@ -70,18 +76,25 @@ const INSTALLED = new Map([
 /** A path from the folder a page stands in to a file, written with forward slashes. */
 const linkFrom = (pageDir, file) => relative(pageDir, file).split(sep).join('/');
 
+/** The default.css the separate book pages are given: one `@import` of the file (separate-pages-parity uses it). */
+export const BOOK_PAGES_CSS = `@import url("${linkFrom(BOOK_PAGES_DIR, DEFAULT_CSS_PATH)}");`;
+
+/** The path of the filled preview script the pages link (page-files.test.js checks it is current). */
+export { PREVIEW_JS_PATH };
+
 /**
- * Link the page's files: each address on the web of an installed file becomes the file's path, and the hover
- * preview's stylesheet and script, which the link mode writes into the page, become links to their files. A page
- * that still holds the text of default.css or of the preview's files is an error: the page would change with them.
+ * Link the page's files. Each address on the web of an installed file becomes the file's path. The hover preview's
+ * own stylesheet and script, which the link mode writes into the page, become links to their files. A page that
+ * still holds the text of default.css, or of the preview's own stylesheet or script, is an error: the page would
+ * change with them.
  */
-function linkPageFiles(html, pageDir) {
+function linkPageFiles(html, pageDir, page) {
   let out = html;
   for (const [address, file] of INSTALLED) out = out.split(`"${address}"`).join(`"${linkFrom(pageDir, file)}"`);
   out = out.split(`<style>${getHoverPreviewCss()}</style>`).join(`<link rel="stylesheet" href="${linkFrom(pageDir, HOVER_CSS_PATH)}">`);
   out = out.split(`<script>${getHoverPreviewJs()}</script>`).join(`<script src="${linkFrom(pageDir, PREVIEW_JS_PATH)}"></script>`);
   for (const [name, text] of [['default.css', SHELL_CSS], ["the hover preview's stylesheet", getHoverPreviewCss()], ["the hover preview's script", getHoverPreviewJs()]]) {
-    if (out.includes(text.trim())) throw new Error(`render-fixtures: a page in ${pageDir} still holds ${name}'s text, which it should link`);
+    if (out.includes(text.trim())) throw new Error(`render-fixtures: ${page} still holds ${name}'s text, which it should link`);
   }
   return out;
 }
@@ -219,7 +232,7 @@ export function renderFixtureHtml(emdPath, build = buildEnscribePipeline) {
     fragment = String(processor.processSync(src));
   }
   const pageDir = dirname(emdPath);
-  return linkPageFiles(wrapInHtmlShell(fragment, name, pageDir), pageDir);
+  return linkPageFiles(wrapInHtmlShell(fragment, name, pageDir), pageDir, relative(FIXTURES_DIR, join(pageDir, `${name}.html`)));
 }
 
 // Find all source fixtures, recursing into subdirectories (#5 organises the
@@ -271,10 +284,9 @@ export function renderAllFixtures(build = buildEnscribePipeline) {
   });
   const numbered = proc.runSync(tree, file);
   // A book page's shell takes the stylesheet's text, so it is given one @import of the file.
-  const pagesDir = join(bookDir, 'pages');
-  const defaultCss = `@import url("${linkFrom(pagesDir, DEFAULT_CSS_PATH)}");`;
-  for (const [name, html] of publishBookPages({ numbered, file, proc, defaultCss })) {
-    out.push({ relPath: join('master-book', 'pages', name), html: linkPageFiles(html, pagesDir) });
+  for (const [name, html] of publishBookPages({ numbered, file, proc, defaultCss: BOOK_PAGES_CSS })) {
+    const relPath = join('master-book', 'pages', name);
+    out.push({ relPath, html: linkPageFiles(html, BOOK_PAGES_DIR, relPath) });
   }
   return out;
 }
