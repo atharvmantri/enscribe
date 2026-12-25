@@ -42,6 +42,7 @@ import { run as runFileNotFound } from './file-not-found.test.js';
 import { run as runEmptyBook } from './empty-book.test.js';
 import { run as runAssetLoad } from './plugins/asset-load.test.js';
 import { run as runAssetWarnings } from './plugins/asset-warnings.test.js';
+import { run as runAssetCells } from './asset-cells.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
 import { run as runHtmlReaderReadings } from './html-reader-readings.test.js';
 import { run as runDataTableRead } from './data-table-read.test.js';
@@ -150,6 +151,7 @@ import { run as runRawTextNames } from './raw-text-names.test.js';
 import { run as runConfigNumbering } from './config-numbering.test.js';
 import { run as runNumberingRule } from './numbering-rule.test.js';
 import { run as runFigureChapterNumber } from './figure-chapter-number.test.js';
+import { run as runScopedCellNumbering } from './scoped-cell-numbering.test.js';
 import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
 import { run as runTableCellPipe } from './table-cell-pipe.test.js';
@@ -235,6 +237,7 @@ const suites = [
   ['empty-book',                   runEmptyBook],        // #931: a book with no chapters yet, on every surface
   ['plugins/asset-load',           runAssetLoad],
   ['plugins/asset-warnings',       runAssetWarnings],
+  ['asset-cells',                  runAssetCells],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
   ['data-table-caption',           runDataTableCaption], // #676: a table's caption written first in its body
   ['citation-style-names',         runCitationStyleNames], // #492: a citation style is one citation-js has; the default is apa
@@ -338,6 +341,7 @@ const suites = [
   ['config-numbering',             runConfigNumbering],
   ['numbering-rule',               runNumberingRule],
   ['figure-chapter-number',        runFigureChapterNumber],
+  ['scoped-cell-numbering',        runScopedCellNumbering],
   ['bare-booleans',                runBareBooleans],
   ['void-elements',                runVoidElements],
   ['table-cell-pipe',              runTableCellPipe],

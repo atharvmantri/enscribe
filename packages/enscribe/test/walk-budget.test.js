@@ -60,9 +60,9 @@ const DOC = [
 
 // The budget. Counts are walker-ENTRY counts (once per walk, not per visited node) for
 // one processSync of DOC. Attribution, so a diff names its suspect:
-//   discover (3):        the merged notes+numbering registration walk; the merged
+//   discover (4):        the merged notes+numbering registration walk; the merged
 //                        table-stamp walk (#21/#105 + #108); the gate's host-format
-//                        validation walk.
+//                        validation walk; asset resolution (step 5.7, #476).
 //   walkNormalize (2):   the gate's merged promote+rule walk; ONE cell sub-walk — the
 //                        GFM table lift re-normalizes each cell that holds markup, in
 //                        the header row as in a body row (DOC has one such cell).
@@ -79,7 +79,7 @@ const DOC = [
 //   headingAddresses (1): each heading's address (#643, step 5.8): a deliberate new walk of its own. It needs every id
 //                        of the document, those in parsed table cells included (so after 5.5), and whether a heading
 //                        stands in a box. discover knows no box, and the content model's walk is a check.
-const BUDGET = { discover: 3, walkNormalize: 2, walkReplace: 3, walkWithScope: 0, contentModel: 1, headingAddresses: 1 };
+const BUDGET = { discover: 4, walkNormalize: 2, walkReplace: 3, walkWithScope: 0, contentModel: 1, headingAddresses: 1 };
 
 export function run() {
   const tally = {};

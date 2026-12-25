@@ -454,6 +454,9 @@ and the date. The commit log is the record of every change.
 - Importing a LaTeX file, or LaTeX written in a Markdown file, whose `\newtheorem*` line declares an environment of one
   of Enscribe's names (`\newtheorem*{remark}{Remark}`, `\newtheorem*{lemma}{Lemma}`) gives an unnumbered statement, as
   LaTeX prints it. Before, it came in numbered, and a reference to it showed a number LaTeX does not print.
+- A figure written in a table's cell is numbered in a document that numbers by chapter or by section
+  (`counter-reset-scope`, as a book with `<config number-sections />` does), and a reference to it works. Before, it
+  had no number there, and a reference to it said that its target was not found.
 - A Markdown table's colons in the line under its first row (`:---`, `:---:`, `---:`) align its columns: on the page,
   in `enscribe export-jats`, and in `enscribe export` to Quarto and LaTeX. Before, they had no effect. A cell of a
   table written in HTML with `align="right"` is shown on the right too; before, the page showed it on the left.
@@ -483,6 +486,11 @@ and the date. The commit log is the record of every change.
   import`, `enscribe import-jats`), now says that the run does not fetch a web address, and what does: every enscribe
   command but import and import-jats, a live page and the engine's renderAsync. Before, the run said that the source
   "needs an async render", or, for a table, that only `enscribe render` and a live page read a web address.
+- A reference to a stored dataset or picture in a table's cell, such as `<code src="@snip" />` or `<fig src="@pic"
+  />`, shows the dataset or the picture, as it does in a paragraph; so does a reference to a dataset in a table's
+  caption. For a dataset that does not exist, the page shows an error there and the build warns of it. Before, the
+  code element was empty, the picture's path was `@pic`, and the build said nothing. The warning for a `<code>`
+  written over several lines now also comes for one in a table's caption.
 
 ## 0.5.1 — 2026-12-15
 
