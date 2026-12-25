@@ -37,6 +37,13 @@ where the *native number* is the string the target's own scope produces (a book 
 article figure's `1`), and the *owner* is the page — or, for a book page, the specific chapter-page —
 on which the anchor renders.
 
+Phase 1 also learns, from each page's address pass, the places the page's links name, `<a page#place>` and `#place`
+written on it, and the page each lands on: the page the link names, or, for `#place`, the page the order of
+spec-internal-links.md ("A link to a place") gives, which is the one Phase 2 writes the link's address by
+(`siteOwnerOf`). Phase 2 gives each page the addresses the other pages' links name on it, as the addresses something
+outside the page names (`ENSCRIBE_LISTED_ADDRESSES`), so that a page with its heading signs off keeps them
+(toc-and-numbering.md, "The sign that shows it"; #915).
+
 **Phase 2 — render natively over a read-through.** Each page is rendered natively (article scope or
 book scope intact). Before rendering, the page's numbering registry is **seeded as a read-through over
 the site registry**: a lookup the page's own scope satisfies is answered locally (its own numbering

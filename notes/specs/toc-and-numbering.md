@@ -186,8 +186,11 @@ document for its ids, records the places these links name (except in a minipage,
 chapter by chapter (cut into pages, live, or one page with the reading interface) counts as listed: its page knows it by
 its address. The id is the one the heading has with the switch on.
 
-**What it does not do yet.** A link from another page of a website (`<a methods-page#sec:methods | …>`) does not keep
-the address: the site's first pass learns each page's places, not the places the other pages' links name (#915).
+On a website, a link from another page names the place too (#915): `<a methods-page#sec:methods | …>`, or
+`<a href=#sec:methods | …>` where the place lands on that other page (spec-internal-links.md, "A link to a place"). The
+site's first pass learns, with each page's places, the places each page's links name and the page each lands on
+(website.md, Phase 1), and each page keeps the addresses that the other pages' links name on it. The static website and
+the live one share that pass.
 
 ## Scope and links
 
