@@ -63,7 +63,11 @@ sigil_tag       ::= "<" sigil [ws+ attributes] ["|" content] sigil ">"
                     (* A math sign, "$" or "$$", takes no attributes and no "|": its whole
                        body is content, and a bar is a character of the formula. A label, a
                        class, a flag or an environment word is written on the named tag
-                       (<display-math #eq:x> … </display-math>). Ruled 2026-12-24 (#482). *)
+                       (<display-math #eq:x> … </display-math>). Ruled 2026-12-24 (#482).
+                       An inline code sign, "`", takes attributes only right after its
+                       back-tick, with no ws: "<`python | f(n) `>". With ws after the back-tick
+                       it takes none, and its whole body is content, a bar included. One
+                       space at each side of its content is the sign's own. Ruled 2026-12-24. *)
 sigil           ::= "#" | "##" | "###" | "$" | "$$" | "`" | "```"
                     (* currently registered levels; extensible, but only these
                        lengths are accepted — the `+` form is not open-ended *)
@@ -825,14 +829,29 @@ The cite resolver handles both forms.
 ### Example 13: Inline code
 
 ```
-<` | const x = 1 `>
+<` const x = 1 `>
 ```
 
 ```
 {
   tagname: "`",
   isOpaqueContent: true,
-  content: " const x = 1 "
+  content: "const x = 1"
+}
+```
+
+With its language right after the back-tick:
+
+```
+<`js | const x = 1 `>
+```
+
+```
+{
+  tagname: "`",
+  positional: ["js"],
+  isOpaqueContent: true,
+  content: "const x = 1"
 }
 ```
 
@@ -1071,7 +1090,7 @@ These were open questions that were settled during implementation.
 
 - **Content shape: homogeneous `Node[]` with text as a node type.** Named-tag content is always an array of child nodes after the recursive-content pass, never a bare string. Plain text in content becomes `{ type: 'text', value: '...' }`. This matches mdast and hast conventions and means downstream consumers (interpreter, JATS exporter, any future plugin) treat content uniformly without type-checking. (At the @enscribejs/enscribe/parser parser layer, `content` is still a raw string; the homogeneous array shape is produced by the recursive-content plugin, which runs in the interpreter pipeline.)
 
-- **`|` in short-form content: subsequent `|` characters are literal.** The "exactly one `|` per construct" rule means only the first `|` separates attributes from content. Any further `|` characters in the content section are stored as literal content; no escaping is needed. Example: `<aside | first | second>` produces `content: " first | second"`.
+- **`|` in short-form content: subsequent `|` characters are literal.** The "exactly one `|` per construct" rule means only the first `|` separates attributes from content. Any further `|` characters in the content section are stored as literal content; no escaping is needed. Example: `<aside | first | second>` produces `content: " first | second"`. A sign whose body is all content has no separating `|`: in a math sign, and in an inline code sign with a space after its back-tick, every `|` is literal (§"Short form").
 
 ## Open questions
 
