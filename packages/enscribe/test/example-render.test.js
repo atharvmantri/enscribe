@@ -26,6 +26,15 @@
 //        adjacent to inline flow ("See <a>…") is PRESERVED (significant).
 //     3. Attribute order — sorted, since order carries no meaning in HTML.
 //     4. Void-element self-closing — `<img …/>` ≡ `<img …>` in HTML5.
+//     5. The page's own files — the `<style>`, `<script>` and `<link>` elements the render writes at
+//        the head of the page, before the document: the hover preview's stylesheet and script, the
+//        margin column's stylesheet, the fonts' stylesheet. They belong to the page around the
+//        example, as the scaffold does, so they are removed from the render before compare. A
+//        stored example holds none of them: it holds only what it is about, and the check fails
+//        on one that holds them (design-stored-examples-1, reply 39). Before, the three `<note>`
+//        examples stored the files' whole text, about 60,000 characters each, so every branch that
+//        edited a stylesheet rewrote the same lines. That a page carries its files is checked once,
+//        in page-files.test.js. A `<style>` or `<script>` inside the document is compared as before.
 //
 //   NOT TOUCHED (semantic — a difference here is a real failure):
 //     tag names, element structure/nesting, text content, attribute NAMES and VALUES, hrefs,

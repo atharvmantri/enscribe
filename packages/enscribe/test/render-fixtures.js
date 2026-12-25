@@ -8,9 +8,18 @@
  *   - <head> includes charset and viewport meta
  *   - <body> wraps the fragment
  *
- * Custom-element display CSS is loaded from src/interpreter/assets/default.css and inlined
- * in the shell. It is for browser viewing only; it is not emitted by the
- * interpreter. Editing default.css changes all rendered fixtures on next run.
+ * Each page links the files it does not own, by a relative path, so that a stylesheet edit changes no
+ * page (design-stored-examples-1, Way A; reply 39):
+ *   - default.css, the custom elements' display CSS: a <link> in this shell. It is for browser viewing
+ *     only; the interpreter does not emit it. The separate book pages take the stylesheet's text in
+ *     their own shell (publishBookPages), so there it is one `@import` of the same file.
+ *   - the hover preview's files, which the pipeline links (hoverPreviewMode 'link'): Tippy's two
+ *     stylesheets and the Popper and Tippy scripts from their installed packages, in place of their
+ *     addresses on the web; the preview's own stylesheet from src/interpreter/assets; and its script,
+ *     with the exhibits' label names filled in, written once to fixtures/page-files/hover-preview.js.
+ * A page opens from the checkout with the files of the same commit. A page copied out of the checkout
+ * opens without them. The small blocks a feature writes from its own code (a contents list's script,
+ * the margin column's stylesheet) stay in the page.
  *
  * Usage:
  *   node test/render-fixtures.js
