@@ -302,6 +302,9 @@ and the date. The commit log is the record of every change.
   a doubled quote; before, a line break started a new row. A row with more or fewer values than the header row is
   shown as written, with a warning. `+parse-text` and `parse-columns` work on rows from a file or a dataset; before,
   they did nothing there. Each problem with a table's data is said under the table and in the terminal.
+- `+parse-text` on a data table, or `<config parse-data-tables />`, shows formatting in its header row too: a header
+  `*Crop*` shows *Crop* in italics, in a CSV table as a JSON key. Before, the header row showed what was typed. Under
+  `parse-columns`, the header row still shows what was typed.
 - A table written in HTML says what it does not show, and a table with `src=` and words after the bar says that the
   words are not shown and how to write a caption.
 - Every warning about a missing picture, dataset or file is printed in the terminal too. Before, some were marked on

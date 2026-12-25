@@ -55,7 +55,10 @@ export async function run() {
     };
     enscribeTableCellParse()({ type: 'root', children: [table] }, { data: {} });
     assert.equal(table._parsedCells.headers[0].inline?.[0]?.value, 'name', '+parse-text: a header cell is read as a cell');
-    assert.equal(table._parsedCells.headers[1].inline?.[0]?.type, 'emphasis', '+parse-text: a header cell reads markup (#516)');
+    const head = table._parsedCells.headers[1].inline?.[0];
+    const body = table._parsedCells.rows[0][1].inline?.[0];
+    assert.ok(head && body && head.type === body.type && head.tagname === body.tagname && head.tagname,
+      '+parse-text: a header cell reads markup as a body cell does (#516): `*note*` and `*bar*` are one kind of node');
     assert.deepEqual(table._parsedCells.rows[0][0].inline?.[0]?.value, 'foo', 'its body cells are read as before');
     // A column is still named by its header text, as typed, and its header cell stays as typed.
     const named = { ...table, _parsedCells: undefined, booleans: {}, kwargs: { 'parse-columns': '*note*' } };
