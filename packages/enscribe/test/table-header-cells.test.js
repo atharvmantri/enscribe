@@ -38,6 +38,7 @@ const SPELLINGS = {
 };
 
 export async function run() {
+  assert.match(R('<table yaml |\n- {d: 2024-01-01}\n>\n'), /<td>2024-01-01<\/td>/, 'a YAML date stays a calendar date (#980)');
   // ── the gate: a Markdown table's header row is a row of cells, in both spellings ──────────
   for (const [spelling, write] of Object.entries(SPELLINGS)) {
     const { headers, rows } = gateTable(write(ROWS))._parsedCells;
