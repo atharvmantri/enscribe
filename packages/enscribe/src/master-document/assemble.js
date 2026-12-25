@@ -189,6 +189,13 @@ export function assembleMasterDocument({ source, readFile, resolve, parse, warn 
       continue;
     }
 
+    // In a one-file book the marker belongs to the chapter formed downstream.
+    // Let note-placement collect the notes there (#998).
+    if (isEnscribeTag(node, 'endnotes') && !hasMasterSrcEntries(master)) {
+      out.push(node);
+      continue;
+    }
+
     // A deferred placement marker (#413 S3; its assembly is #190): the assembler does not yet assemble a master-scope
     // <toc>/<endnotes>/<endnote-list>. Always-renders — instead of silently dropping it, leave a
     // visible PLACEHOLDER where it stood (BOTH channels: the warn() below → the stream, and the

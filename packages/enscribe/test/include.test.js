@@ -298,6 +298,17 @@ export function run() {
     passed++;
   }
 
+  // #998: a one-file book keeps its marker for the interpreter.
+  {
+    const warnings = [];
+    const html = render({ 'master.emd': '<meta type=book title="B" />\n\n<config note-scope=document />\n\n<chapter | Wells>\n\nWater.<note | At dawn.>\n\n<chapter | Notes>\n\n<endnotes />\n' }, 'master.emd', warnings);
+    assert.doesNotMatch(html, /enscribe-placement-error/);
+    assert.deepEqual(warnings, []);
+    assert.match(html, />Notes<[\s\S]*At dawn\./);
+    console.log('PASS: #998 — a one-file book places the notes in the Notes chapter');
+    passed++;
+  }
+
   // ── #413 S3: a deferred placement marker (<toc>/<endnotes>) in MASTER scope leaves a visible
   //    placeholder + a warning, instead of vanishing silently. Both channels. ──
   {
@@ -379,6 +390,6 @@ export function run() {
     passed++;
   }
 
-  console.log(`include (#424, #426, #620): ${passed}/17 passed`);
-  assert.equal(passed, 17, 'every include case ran');
+  console.log(`include (#424, #426, #620): ${passed}/18 passed`);
+  assert.equal(passed, 18, 'every include case ran');
 }

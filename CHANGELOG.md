@@ -49,6 +49,7 @@ and the date. The commit log is the record of every change.
   theorem or other statement with no number prints its word: "Theorem." or "Theorem (Pythagoras).". Before, it printed
   no word. The exports follow the same rule: an unnumbered statement goes to LaTeX as `theorem*`, and to JATS with no
   `<label>`.
+- In a one-file book, `enscribe build` places document notes at `<endnotes />` in the Notes chapter.
 - The list of references holds only the works the document cites. Before, it listed every work in the bibliography
   file. `<bibliography type=full>` lists them all; before, that setting did nothing.
 - Some headings have a new address. A title with accents or in another script keeps its letters (`#sec:résumé`,
