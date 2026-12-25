@@ -725,7 +725,7 @@ import:
     to: table
     message: The alignment of a table's columns and cells is not kept.
     limit: language
-    note: '#514.'
+    note: The importer writes a table without spans as a table of data (CSV), which has no form for alignment. It writes a table with spans as rows written in HTML, without the alignment those rows could hold.
   - id: table-widths
     from: Table
     variant: with column widths
@@ -855,19 +855,21 @@ import:
     note: "Pandoc's place for the list of references, which Quarto and R Markdown inherit: Enscribe's `<bibliography />` marker, what the block holds standing before it. Where the block is the whole of a section, its heading heads the list (the step of \"The list of references\"): its words are the list's heading, its id the list's, and no section is written. A heading that is not `.unnumbered`, in a document whose sections are numbered, is numbered by Quarto; the list's heading has no number."
   - id: div-refs-moved
     from: Div[id=refs]
-    variant: with anything after it but the end or `\appendix` (after `\appendix`, anything at all), or inside another block
+    variant: after `\appendix`, with anything after it
     example: |-
+      \appendix
+
+      # Data
+
       ::: {#refs}
       :::
-
-      # Afterword
 
       A closing note.
     disposition: degrades
     to: bibliography
-    message: The list of references is placed after the document's last section, not where the `refs` block stands.
+    message: The list of references is placed at the end of the document, not where the `refs` block stands.
     limit: language
-    note: "The loss is tracked as #521."
+    note: "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521)."
   - id: div-refs-own-heading
     from: Div[id=refs]
     variant: not the whole of a section of its own (a block of the author's between it and the heading before it, in it or after it; no heading before it; a heading whose title is more than words; or inside another block)

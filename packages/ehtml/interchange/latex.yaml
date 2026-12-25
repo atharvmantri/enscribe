@@ -1471,18 +1471,20 @@ import:
     note: The line names the options as the mark carries them. Options are not parsed.
   - id: latex-printbibliography-moved
     from: Span[id=enscribe:printbibliography]
-    variant: with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title
+    variant: after `\appendix`, with anything after it, or inside an inline or a heading's title
     frame: plain
     example: |-
+      \appendix
+      \section{Data}
       \printbibliography
 
       \section{After}
       Text.
     disposition: degrades
     to: bibliography
-    message: The list of references is placed after the document's last section, not where it stands in the file.
+    message: The list of references is placed at the end of the document, not where it stands in the file.
     limit: language
-    note: "The loss is tracked as #521."
+    note: "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521)."
   - id: latex-bibliography
     from: Span[id=enscribe:bibliography]
     frame: plain
@@ -1499,18 +1501,20 @@ import:
     note: "The mark `\\bibliography{…}` leaves, by the macro file's line beside this row; the line then hands its argument to `\\addbibresource`, which Pandoc reads into the document's libraries as it reads `\\bibliography`'s (measured: `{a,b.bib}` gives `a.bib` and `b.bib`). The rules of \"The list of references\" apply unchanged."
   - id: latex-bibliography-moved
     from: Span[id=enscribe:bibliography]
-    variant: with anything after it but the end or `\appendix` (after `\appendix`, anything at all), inside another block, or inside an inline or a heading's title
+    variant: after `\appendix`, with anything after it, or inside an inline or a heading's title
     frame: plain
     example: |-
+      \appendix
+      \section{Data}
       \bibliography{probe}
 
       \section{After}
       Text.
     disposition: degrades
     to: bibliography
-    message: The list of references is placed after the document's last section, not where it stands in the file.
+    message: The list of references is placed at the end of the document, not where it stands in the file.
     limit: language
-    note: "The loss is tracked as #521."
+    note: "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521)."
 
   # ── Comments (#652): counted in the main file's body ─────────────────────────────────────────────────
   - id: latex-comment

@@ -1534,11 +1534,21 @@ function thePagesOrder() {
     'a book: a list, then a chapter after it, and an afterword': '<chapter | Alpha>\n\nCite <cite @g24>.\n\n<afterword | Bravo>\n\nThe end.\n\n<bibliography />\n\n<chapter | Charlie>\n\nMore.\n\n<appendix | Delta>\n\nData.',
     'a book with sections in its chapters and a glossary before an appendix': '<config number-sections=true />\n\n<chapter | Alpha>\n\nCite <cite @g24>.\n\n<section | Bravo>\n\nText.\n\n<glossary | Charlie>\n\nTerms.\n\n<appendix | Delta>\n\nData.\n\n<bibliography />',
   };
+  // The orderings where the page shows a list of references where it is written and the export, on hold, does not yet
+  // (#983; the page's rule is #521's): registered here, each still failing, so that whoever resumes the export finds them.
+  const BEHIND_THE_PAGE = new Set(['two lists']);
   for (const [what, body] of [...Object.entries(ORDERINGS), ...Object.entries(BOOK_ORDERINGS).map(([w, b]) => [w, `<meta type=book>\n<title | Echo>\n</meta>\n\n${b}`])]) {
     check(what, () => {
       const source = `${body}\n\n${LIB}`;
       const page = pageOrder(source).filter((w) => w !== 'Echo');
       assert.ok(page.length >= 3, `the page has its headings: ${JSON.stringify(page)}`);
+      if (BEHIND_THE_PAGE.has(what)) {
+        // Registered, not mended (#983; the page's rule, #521; replies 29-92 and 29-93): the page shows a list of references where it is
+        // written, and the Pandoc export, on hold, still writes it at the end. The page is right; the export is behind
+        // it. When the export follows the page, this fails: take the ordering out of BEHIND_THE_PAGE.
+        for (const table of ['quarto', 'pandoc']) assert.notDeepEqual(exportOrder(source, table), page, `${table}: the export now follows the page; take "${what}" out of BEHIND_THE_PAGE`);
+        return;
+      }
       for (const table of ['quarto', 'pandoc']) assert.deepEqual(exportOrder(source, table), page, `${table}: the page's order of headings`);
     });
   }

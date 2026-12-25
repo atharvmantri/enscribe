@@ -86,6 +86,24 @@ work yet: Enscribe shows <`[NO_PRINTED_FORM]`> instead of the authors
 Enscribe makes the list of references from the works you cite, and puts it at the end of the
 document. Each work you cite appears in the list once.
 
+In an article, you choose where the list stands: write <`<bibliography />`> at that place. Here
+the list stands between two sections:
+
+<``` enscribe |
+<# Discussion #>
+
+A lid makes the kettle boil sooner.
+
+<bibliography />
+
+<# Acknowledgements #>
+
+We thank the kitchen staff.
+```>
+
+The list is then a section of its own, at the level of the sections around it. If you write
+<`<bibliography />`> after an appendix, the list stays at the end of the document.
+
 In a book whose chapters are in separate files, you can add a list to a chapter: write
 <`<bibliography />`> in that chapter. Enscribe puts there the works that chapter cites:
 
@@ -105,8 +123,6 @@ only in another chapter then appears in no list
 (<a https://github.com/enscribejs/enscribe/issues/628 | #628>).
 <li> In a book whose chapters are all in one file, Enscribe ignores a chapter's <`<bibliography />`>
 and lists every work at the end (<a https://github.com/enscribejs/enscribe/issues/628 | #628>).
-<li> In an article, Enscribe does not move the list to where you write <`<bibliography />`>: the
-list stays at the end (<a https://github.com/enscribejs/enscribe/issues/521 | #521>).
 <li> In a book with one page for each chapter, the list appears on no page unless a chapter has its
 own <`<bibliography />`> (<a https://github.com/enscribejs/enscribe/issues/764 | #764>).
 </list>

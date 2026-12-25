@@ -101,6 +101,7 @@ import { run as runSidenoteParserSafety } from './sidenote-parser-safety.test.js
 import { run as runLibrarySrc } from './library-src.test.js';
 import { run as runLibraryBadEntry } from './library-bad-entry.test.js';
 import { run as runBibliographyCitedWorks } from './bibliography-cited-works.test.js';
+import { run as runBibliographyInPlace } from './bibliography-in-place.test.js';
 import { run as runChapterNav } from './lib/chapter-nav.test.js';
 import { run as runConfigOptions } from './config-options.test.js';
 import { run as runMapAttributes } from './map-attributes.test.js';
@@ -152,6 +153,7 @@ import { run as runBareBooleans } from './bare-booleans.test.js';
 import { run as runVoidElements } from './void-elements.test.js';
 import { run as runTableCellPipe } from './table-cell-pipe.test.js';
 import { run as runTableHeaderCells } from './table-header-cells.test.js';
+import { run as runTableAlignment } from './table-alignment.test.js';
 import { run as runFormatNeutrality } from './format-neutrality.test.js';
 import { run as runShellAssets } from './shell-assets.test.js';
 import { run as runContentPlaces } from './content-places.test.js';
@@ -292,6 +294,7 @@ const suites = [
   ['library-src',                  runLibrarySrc],
   ['library-bad-entry',            runLibraryBadEntry],
   ['bibliography-cited-works',     runBibliographyCitedWorks],
+  ['bibliography-in-place',        runBibliographyInPlace],
   ['strict-mode',                  runStrictMode],
   ['caret-footnote-sigil',         runCaretFootnoteSigil],
   ['note-free-space',              runNoteFreeSpace],
@@ -337,6 +340,7 @@ const suites = [
   ['void-elements',                runVoidElements],
   ['table-cell-pipe',              runTableCellPipe],
   ['table-header-cells',           runTableHeaderCells],
+  ['table-alignment',              runTableAlignment],
   ['format-neutrality',            runFormatNeutrality],
   ['shell-assets',                 runShellAssets],
   ['content-places',               runContentPlaces],

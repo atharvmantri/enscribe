@@ -31,6 +31,7 @@ This chapter shows what Enscribe does with each Markdown form an author is likel
 | `<!-- a comment -->` | nothing on the page |
 | rows between bars, with a line of dashes under the first | a table |
 | `**bold**`, `` `code` ``, or a bar written with a backslash before it, in a cell | a table whose cells hold bold, code, or a bar |
+| colons in the line under the first row: `:--`, `--:` | a table whose columns are aligned as the colons say |
 | `~~struck~~` | struck through |
 | `https://example.com`, `www.example.com` or `me@example.com` in a sentence | a link |
 | `$E = mc^2$` | mathematics in the line |
@@ -56,7 +57,6 @@ This chapter shows what Enscribe does with each Markdown form an author is likel
 | You type | What happens |
 |---|---|
 | `- [ ] to do`, `- [x] done` | a list, each box shown as typed (<a href="https://github.com/enscribejs/enscribe/issues/481" \| #481>) |
-| colons in the line under the first row: `:--`, `--:` | a table, but its columns are not aligned (<a href="https://github.com/enscribejs/enscribe/issues/514" \| #514>) |
 | `~struck~`, and Pandoc's subscript `H~2~O` | struck through, as GitHub reads one tilde, so a subscript is struck through too (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>). Enscribe's subscript is `H_{2}O`. |
 | `> [!NOTE]` | a quotation that begins with the words `[!NOTE]` |
 | `---`, then `title: A title`, then `---` | a rule, then a sub-section whose title is the lines between (<a href="https://github.com/enscribejs/enscribe/issues/896" \| #896>). Enscribe's form is `<meta>`. |
