@@ -325,7 +325,8 @@ and the date. The commit log is the record of every change.
   square until the next change.
 - In the editor on a dark page, the strip of line numbers, the current line, the selection, the cursor, the list of
   completions and the search panel take the page's dark colours. Before, the strip and the list were light, the
-  cursor was black, and selected words and the list's words could hardly be read.
+  cursor was black, and selected words and the list's words could hardly be read. On a light page the current line
+  and the highlights are now tints of the page's colours, and the search panel's buttons are flat.
 - `enscribe render` copies a picture whose name has a space in it, and an import into another folder takes its
   pictures with it. A picture path that climbs out of the page's folder (`../../up.png`) is named and not copied.
   Before, `render` could overwrite a file outside the folder.

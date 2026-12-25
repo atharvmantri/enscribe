@@ -283,10 +283,12 @@ export async function run_tests() {
       console.log('PASS: dark-variant browser tier — 4 themes derive correctly; #430 acceptance triple (auto→light on light OS, auto→dark on dark OS, pin dark→dark regardless) + light-pin escape');
 
       // ── #775: the editor's own parts take the page's colours, light or dark ─────────────────────────
-      // CodeMirror colours its strip of line numbers, its current line, its selection, its cursor, its list of
-      // completions and its search panel itself, for a light page (delivery-modes.md, "One control"). On a light
-      // and on a dark page: no part stands out from the page (contrast under 1.5:1 with it), every part's words can
-      // be read on it (4.5:1, WCAG AA), and the cursor can be seen (3:1).
+      // CodeMirror colours its own parts itself, for a light page (delivery-modes.md, "One control"): the strip of line
+      // numbers, the current line, the selection and the other copies of the selected words, the cursor, the outline of
+      // the editor in use, the list of completions, and the search panel with its field, its buttons and its matches.
+      // On a light and on a dark page: no part stands out from the page (contrast under 1.5:1 with it), every part's
+      // words can be read on it (4.5:1, WCAG AA), and the cursor, the outline and the edges of the field and the
+      // buttons can be seen (3:1).
       {
         const src = join(dir, 'editor-colours.emd');
         writeFileSync(src, '<meta type=article title="Editor colours" />\n\n<# A heading #>\n\nA line with <b | bold> words.\n\nAnother line.\n', 'utf8');
@@ -300,16 +302,7 @@ export async function run_tests() {
           await pg.waitFor('article', 8000);
           await pg.click('button[data-enscribe-mode="edit"]');
           await pg.waitFor('.cm-content', 8000);
-          const settle = () => pg.eval(() => new Promise((r) => setTimeout(r, 200)));
-          // A line's words selected, as a reader's drag selects them: the selection, the current line and the cursor.
-          await pg.eval(() => {
-            document.querySelector('.cm-content').focus();
-            const range = document.createRange();
-            range.selectNodeContents(document.querySelectorAll('.cm-line')[4]);
-            getSelection().removeAllRanges();
-            getSelection().addRange(range);
-          });
-          await settle();
+          const drawn = (sel) => pg.waitFor(sel, 5000).catch(() => {});
           const look = (parts) => pg.eval((parts) => {
             // A colour as the browser gives it: `rgb(…)`, `rgba(…)`, or `color(srgb r g b / a)` with r, g, b from 0 to 1
             // (a color-mix() is given so).
@@ -323,52 +316,90 @@ export async function run_tests() {
               .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
             const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
             const pageBg = rgba(getComputedStyle(document.body).backgroundColor);
-            return parts.map(({ what, sel, under, words, line, near }) => {
+            // `ink` says what must be seen on the part: its words (its own colour, or the colour of `words`), or a line
+            // (`cursor`: its left edge; `outline`; `edge`: its top edge). A line needs 3:1, words 4.5:1.
+            return parts.map(({ what, sel, under, words, ink = 'words', near }) => {
               const el = document.querySelector(sel);
               if (!el) return { what, missing: sel };
               const cs = getComputedStyle(el);
               const base = under ? over(rgba(getComputedStyle(document.querySelector(under)).backgroundColor), pageBg) : pageBg;
               const bg = over(rgba(cs.backgroundColor), base);
-              const ink = rgba(words ? getComputedStyle(document.querySelector(words)).color : line ? cs.borderLeftColor : cs.color);
-              return { what, ink: ratio(ink, bg), page: near ? ratio(bg, pageBg) : null, line: !!line };
+              const colour = { words: words ? getComputedStyle(document.querySelector(words)).color : cs.color,
+                cursor: cs.borderLeftColor, outline: cs.outlineColor, edge: cs.borderTopColor }[ink];
+              // Against what it stands on: words on the part itself; a line on what is around it.
+              const against = ink === 'words' ? bg : base;
+              return { what, ink, seen: ratio(rgba(colour), against), page: near ? ratio(bg, pageBg) : null, image: cs.backgroundImage };
             });
           }, parts);
           const judge = (seen) => {
             for (const s of seen) {
               if (s.missing) { faults.push(`${scheme}: ${s.what}: nothing drawn (${s.missing})`); continue; }
-              const need = s.line ? 3 : 4.5;
-              if (s.ink < need) faults.push(`${scheme}: ${s.what}: ${s.line ? 'against the page' : 'its words on its background'} ${s.ink.toFixed(2)}:1, under ${need}:1`);
+              const need = s.ink === 'words' ? 4.5 : 3;
+              if (s.seen < need) faults.push(`${scheme}: ${s.what}: ${s.ink === 'words' ? 'its words on its background' : `its ${s.ink === 'edge' ? 'edge' : 'line'} against what is around it`} ${s.seen.toFixed(2)}:1, under ${need}:1`);
               if (s.page !== null && s.page >= 1.5) faults.push(`${scheme}: ${s.what}: it stands out from the page, ${s.page.toFixed(2)}:1`);
+              if (s.ink === 'words' && s.image !== 'none') faults.push(`${scheme}: ${s.what}: drawn with a picture of its own (${s.image.slice(0, 40)}…), not the page's colours`);
             }
           };
+          // A word selected, as a reader's drag selects it: the selection, its other copy (`line` stands twice), the
+          // current line, the cursor and the outline of the editor in use.
+          await pg.eval(() => {
+            document.querySelector('.cm-content').focus();
+            const walk = document.createTreeWalker(document.querySelectorAll('.cm-line')[4], NodeFilter.SHOW_TEXT);
+            let node = walk.nextNode();
+            while (node && !node.data.includes('line')) node = walk.nextNode();
+            const range = document.createRange();
+            range.setStart(node, node.data.indexOf('line'));
+            range.setEnd(node, node.data.indexOf('line') + 4);
+            getSelection().removeAllRanges();
+            getSelection().addRange(range);
+          });
+          await drawn('.cm-editor.cm-focused .cm-selectionBackground');
+          await drawn('.cm-selectionMatch:not(.cm-selectionMatch-main)');
+          if (!(await pg.eval(() => !!document.querySelector('.cm-editor.cm-focused')))) faults.push(`${scheme}: the editor is not in use after a click in it`);
           judge(await look([
             { what: 'the strip of line numbers', sel: '.cm-gutters', words: '.cm-gutterElement:not(.cm-activeLineGutter)', near: true },
             { what: "the current line's number", sel: '.cm-activeLineGutter', under: '.cm-gutters' },
             { what: 'the current line', sel: '.cm-activeLine', near: true },
-            { what: 'the selection', sel: '.cm-selectionBackground', words: '.cm-line' },
-            { what: 'the cursor', sel: '.cm-cursor', line: true },
+            { what: 'the selection', sel: '.cm-editor.cm-focused .cm-selectionBackground', words: '.cm-line' },
+            { what: 'the other copy of the selected words', sel: '.cm-selectionMatch:not(.cm-selectionMatch-main)', words: '.cm-line' },
+            { what: 'the cursor', sel: '.cm-cursor', ink: 'cursor' },
+            { what: 'the outline of the editor in use', sel: '.cm-editor.cm-focused', ink: 'outline' },
           ]));
-          // The list of completions, by typing a tag's first letters.
+          // The selection while the editor is not in use.
+          await pg.eval(() => document.activeElement.blur());
+          await drawn('.cm-editor:not(.cm-focused) .cm-selectionBackground');
+          judge(await look([{ what: 'the selection, the editor not in use', sel: '.cm-editor:not(.cm-focused) .cm-selectionBackground', words: '.cm-line' }]));
+          // The list of completions, by typing a tag's first letters over the selected word.
           await pg.type('.cm-content', '<fi');
-          await pg.waitFor('.cm-tooltip-autocomplete li', 5000).catch(() => {});
-          await settle();
+          await drawn('.cm-tooltip-autocomplete li[aria-selected]');
           judge(await look([
             { what: 'the list of completions', sel: '.cm-tooltip-autocomplete', words: '.cm-tooltip-autocomplete li:not([aria-selected])', near: true },
             { what: 'the chosen completion', sel: '.cm-tooltip-autocomplete li[aria-selected]', under: '.cm-tooltip-autocomplete' },
           ]));
-          // The search panel, by the editor's key for it.
+          // The search panel, by the editor's key for it, and the matches of a word typed in it.
           await pg.press('Escape');
           await pg.eval(() => document.querySelector('.cm-content').dispatchEvent(new KeyboardEvent('keydown', { key: 'f', code: 'KeyF', ctrlKey: true, bubbles: true, cancelable: true })));
-          await pg.waitFor('.cm-panels', 5000).catch(() => {});
-          await settle();
+          await drawn('.cm-panels input[name="search"]');
+          await pg.type('.cm-panels input[name="search"]', 'line');
+          await drawn('.cm-searchMatch');
           judge(await look([
             { what: 'the search panel', sel: '.cm-panels', near: true },
             { what: "the search panel's field", sel: '.cm-panels .cm-textfield', under: '.cm-panels' },
+            { what: "the edge of the search panel's field", sel: '.cm-panels .cm-textfield', under: '.cm-panels', ink: 'edge' },
             { what: "the search panel's button", sel: '.cm-panels .cm-button', under: '.cm-panels' },
+            { what: "the edge of the search panel's button", sel: '.cm-panels .cm-button', under: '.cm-panels', ink: 'edge' },
+            { what: "a search's match", sel: '.cm-searchMatch:not(.cm-searchMatch-selected)', words: '.cm-line' },
+          ]));
+          await pg.press('Enter');
+          await drawn('.cm-searchMatch-selected');
+          // The match the search is at is the selection: it is measured on it.
+          judge(await look([
+            { what: 'the match the search is at', sel: '.cm-searchMatch-selected', under: '.cm-selectionBackground', words: '.cm-line' },
+            { what: "the outline of the match the search is at", sel: '.cm-searchMatch-selected', under: '.cm-selectionBackground', ink: 'outline' },
           ]));
         }
         assert.deepEqual(faults, [], `#775: the editor's own parts on a light and a dark page:\n  ${faults.join('\n  ')}`);
-        console.log("PASS: #775 — on a light and a dark page the editor's strip, current line, selection, cursor, list of completions and search panel take the page's colours: none stands out, every word can be read (Tier 2)");
+        console.log("PASS: #775 — on a light and a dark page the editor's own parts take the page's colours (its strip, current line, selection and its copies, cursor, outline, list of completions, search panel and matches): none stands out, every word and edge can be seen (Tier 2)");
       }
     } finally {
       if (browser) await browser.close();
