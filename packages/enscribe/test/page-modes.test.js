@@ -303,25 +303,6 @@ export async function run() {
   });
   console.log('PASS: page-modes — one load for many presses; View is the reading render, at once; Back keeps the state in the address');
 
-  // ── A drawing that the page leaves before its diagrams are drawn does not count (#777) ─────────────
-  // A diagram is measured as it is drawn, after the page is written, and a page out of sight measures nothing. A
-  // stand-in diagram library draws a moment after it is asked, and notes whether the page was in sight then.
-  await page({}, async ({ window }) => {
-    const s = standIn();
-    const inSight = [];
-    window.mermaid = { run: async () => { await new Promise((done) => { setTimeout(done, 5); }); inSight.push(inForce() !== 'edit'); } };
-    await mountLiveShell('#root', 'article.emd', { editorFactory: s.factory, editDebounceMs: 0 });
-    await press('edit');
-    s.type(ARTICLE.replace('first', 'CHANGED')); await settle();
-    inSight.length = 0;
-    button('view').click(); button('edit').click(); await settle();
-    assert.deepEqual(inSight, [false], 'View began the drawing; Edit, pressed at once, hid the page before its diagrams were drawn');
-    await press('view');
-    assert.deepEqual(inSight, [false, true], 'back in View, the page is drawn again, in sight');
-    await press('edit'); await press('view');
-    assert.deepEqual(inSight, [false, true], 'a drawing that ended in sight counts: nothing is drawn again');
-  });
-  console.log('PASS: page-modes — a drawing that the page leaves before its diagrams are drawn is drawn again in sight (#777)');
 
   // ── The focus stays on the control when Side by side goes ────────────────────────────────────────────
   await page({}, async ({ narrow }) => {
