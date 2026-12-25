@@ -261,7 +261,8 @@ export function enscribeCiteResolution({ smartTypography = true } = {}) {
         // The citation's citeproc citations. The narrative form is two (#418), joined with one space once formatted:
         // its author part (author-only, carrying the prefix: "see Doe") and its year part (suppress-author, carrying
         // the locator and suffix: "(1999, p. 42)"); the CSL style owns each part's punctuation. Any other form is one.
-        // The bibliography step formats them, with the others of the list that holds them (#763).
+        // The bibliography step formats them, with the others of the list that holds them (#763). A style that prints
+        // no names, a numbered one, has the author part formatted there by the default style (#863).
         const suppress = form === 'suppress-author';
         const first = foundItems[0];
         const clusters = form === 'narrative'

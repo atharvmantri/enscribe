@@ -28,7 +28,7 @@ function citations(style, body) {
   const html = (/<article\b[\s\S]*<\/article>/.exec(String(file)) ?? [''])[0];   // the document, not the hover preview's script
   return {
     words: [...html.matchAll(/<cite class="cite"[^>]*>([\s\S]*?)<\/cite>/g)].map((m) => decode(m[1].replace(/<[^>]+>/g, ''))),
-    list: [...html.matchAll(/<li[^>]*id="ref-([^"]+)"/g)].map((m) => m[1]),
+    list: [...html.matchAll(/data-csl-entry-id="([^"]+)"/g)].map((m) => m[1]),   // each entry of the list of references
     said: file.messages.map((m) => m.ruleId),
   };
 }

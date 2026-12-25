@@ -31,6 +31,7 @@
 import { makeTag, makeInternalMarker } from '../../core/tag.js';
 import { ENSCRIBE_CITATIONS, ENSCRIBE_CITING, ENSCRIBE_CONFIG, ENSCRIBE_MINIPAGE_SUBRUN } from '../../core/file-data-keys.js';
 import { plugins } from '../lib/citation-js.js';
+import { DEFAULT_CITATION_STYLE, printsAuthorsAlone } from '../lib/citation-styles.js';
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { isBookRegionTag } from '../lib/book-regions.js';
 import { escapeHtmlAttr } from '../../core/escape-html.js';
@@ -261,8 +262,16 @@ function formatGroup(file, { cite, style }, group, takes) {
   const owner = [];
   group.forEach((r) => r.clusters.forEach(() => owner.push(r)));
   try {
-    const engine = plugins.config.get('@csl').engine(plugins.input.util.clean(cite.data), style, 'en-US', 'html');
-    const words = new Map(engine.rebuildProcessorState(clusters, 'html', []).map(([id, , html]) => [id, html]));
+    const data = plugins.input.util.clean(cite.data);
+    const run = (name, list) => plugins.config.get('@csl').engine(data, name, 'en-US', 'html').rebuildProcessorState(list, 'html', []);
+    // #863: a style that prints no names (a numbered style) has the narrative forms' author parts formatted by the
+    // default style, which prints the authors as an author-date narrative citation does. Every other citation, the
+    // narrative forms' number parts included, stays in the group's run, so each number is the plain citation's.
+    const authorsBy = printsAuthorsAlone(style) ? style : DEFAULT_CITATION_STYLE;
+    const isAuthors = (c) => c.citationItems.every((it) => it['author-only']);
+    const own = authorsBy === style ? clusters : clusters.filter((c) => !isAuthors(c));
+    const words = new Map(run(style, own).map(([id, , html]) => [id, html]));
+    if (own !== clusters) for (const [id, , html] of run(authorsBy, clusters.filter(isAuthors))) words.set(id, html);
     const said = new Map();
     clusters.forEach((c, i) => { said.set(owner[i], [...(said.get(owner[i]) ?? []), words.get(c.citationID)]); });
     for (const r of group) if (takes(r)) r.marker.kwargs.html = said.get(r).join(' ');
