@@ -59,6 +59,16 @@ export function run() {
     const src = '<config toc=true />\n\n# H\n';
     assert.equal(editConfigKwarg(proc, src, 'theme', null), src, 'removing an absent kwarg is a no-op');
   }
+  // #977: a flag may be written bare or with its sign, and a flag wins over `key=value`, so the rewrite replaces the
+  // setting in whichever forms the span holds, and leaves a setting whose name begins with the key alone.
+  {
+    const set = (cfg, key, value) => editConfigKwarg(proc, `<config ${cfg} />\n\n# H\n`, key, value).split('\n')[0];
+    assert.equal(set('+toc', 'toc', 'false'), '<config toc=false />', 'a signed flag is replaced');
+    assert.equal(set('+toc', 'toc', null), '<config />', 'a signed flag is removed (Default)');
+    assert.equal(set('toc toc-depth=2', 'toc', null), '<config toc-depth=2 />', 'a bare flag is removed, toc-depth kept');
+    assert.equal(set('-toc toc=true toc-depth=2', 'toc', 'true'), '<config toc=true toc-depth=2 />', 'every form of it goes, one is written');
+    assert.equal(set('toc-depth=2', 'toc', 'true'), '<config toc-depth=2 toc=true />', 'a name that begins with the key is not the key');
+  }
   console.log('PASS: #430 config-source-edit — editConfigKwarg set/replace/remove/insert, code-fence-immune');
 }
 

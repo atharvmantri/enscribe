@@ -3,7 +3,10 @@
 // classes that block it. judgeRegistry holds the list to the run: a listed pair that is accepted fails,
 // and an unlisted one that is not fails, so the list only shrinks.
 
-// CLASSES: the root of each kind of failure, and who removes it.
+import { knownProblem } from './known-problem.js';
+
+// CLASSES: the root of each kind of failure, and who removes it: an open issue, or, once none is open, its line of
+// docs-gen/known-problems.json (knownProblem; notes/specs/documentation.md, "What translates").
 export const CLASSES = {
   N1: {
     root: 'packages/cli/src/pandoc-export.js — the export refuses, in one line, a website, a document assembled from other files (a master document) and a minipage, whose forms come after step 2c (a book in one file is exported since part 3)',
@@ -19,7 +22,7 @@ export const CLASSES = {
   },
   Q1: {
     root: 'LaTeX\'s engine and font — characters are written as typed, and whether one prints depends on the LaTeX engine and its font: XeLaTeX, which the run uses, leaves blank what Latin Modern lacks (∎, ≡, ↗), with a warning (pdfLaTeX stops at a character it has no definition for). "What translates" says so under the LaTeX export (reply 28-10)',
-    owner: 'mapping each such character to LaTeX\'s own symbol (#663, decision-needed)',
+    owner: knownProblem('latex-missing-symbols'),
   },
   P1: {
     root: 'Pandoc 3.10 — its LaTeX writer writes a strikeout inside a strikeout as `\\st` inside `\\st`, which the soul package cannot set',
@@ -27,7 +30,7 @@ export const CLASSES = {
   },
   K1: {
     root: 'Quarto\'s knitr — it runs a chunk header (a line such as ```{r}) wherever the line stands, inside a longer fence too, so a code box that only shows a chunk is run when the exported .qmd is rendered',
-    owner: 'the Quarto export, writing such a line so that knitr leaves it (#911)',
+    owner: knownProblem('quarto-shown-chunk-runs'),
   },
 };
 

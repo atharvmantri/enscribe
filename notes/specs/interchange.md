@@ -3258,13 +3258,14 @@ also fails when:
 
 A row that the code does not yet keep ("What a row records", above) is listed in a
 registry of known failures beside the guard (`interchange-rows.known-failures.js`),
-by row and check, with the issue that removes it, held to the rules of the two
+by row and check, with the issue that removes it, or, once no open issue does, the line of
+`docs-gen/known-problems.json` that records it (documentation.md, "What translates"), held to the rules of the two
 round-trip guards' registries (`round-trip-law.js`): a listed row that holds fails,
 an unlisted row that breaks fails, so the list only shrinks. The table itself never
 says whether a row is built.
 
 **The page's mark.** On "What translates", a row with a registered failure is marked
-as not working yet, with the issue that owns it: its disposition says what the
+as not working yet, with the issue that owns it, or "a known problem": its disposition says what the
 formats allow, and the mark says that Enscribe does not do it yet. The vocabulary
 pages' JATS line carries the same mark. The page reads the registry, so `docs:check`
 fails when the registry changes and the page is not regenerated.
