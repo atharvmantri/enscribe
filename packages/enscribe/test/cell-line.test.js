@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { buildEnscribePipeline } from '../src/interpreter/index.js';
 
-const CELLS = ['# of plots', '- none', '1. first', '>65 years', '*dry* year', '<b | bold> start'];
+const CELLS = ['# of plots', '- none', '1. first', '>65 years', '*dry* year', '_dry_ year', '__bold__ word', 'www.example.org', '<b | bold> start'];
 
 /** The words each body cell of the page's first table shows, in order. */
 function cells(src) {
@@ -31,5 +31,15 @@ export async function run() {
   const html = cells(`<table>\n<tr><th>Site</th></tr>\n${CELLS.map((c) => `<tr><td>${c}</td></tr>`).join('\n')}\n</table>\n`);
   assert.deepEqual(html, markdown, 'a table written in HTML shows each cell as a Markdown table does');
 
-  console.log('PASS: cell-line — a cell that begins like a heading, a list item or a quotation shows as typed in a data table and in a table written in HTML, as in a Markdown table; markup still reads');
+  // A value over two lines (a CSV value in quotes): its second line is words too.
+  assert.deepEqual(cells('<table csv +parse-text>\nSite\n"first\n- none"\n</table>\n').map((c) => c.replace(/\s+/g, ' ')), ['first - none'],
+    'a cell over two lines whose second line begins like a list item is words');
+
+  // A note in a cell keeps its own paragraphs: the reader of a tag's own words is the whole one.
+  const page = String(buildEnscribePipeline({ embedResources: false }).processSync(
+    '<table>\n<tr><th>Count</th></tr>\n<tr><td>12<note | Measured twice.\n\nSee the appendix.></td></tr>\n</table>\n')).replace(/>\s+</g, '><');
+  const note = (/<li id="note-1"[^>]*>([\s\S]*?)<\/li>/.exec(page) ?? [])[1] ?? '';
+  assert.equal((note.match(/<p>/g) ?? []).length, 2, `a note in a cell keeps its two paragraphs: ${note.slice(0, 200)}`);
+
+  console.log('PASS: cell-line — a cell that begins like a heading, a list item or a quotation shows as typed in a data table and in a table written in HTML, as in a Markdown table; markup, _x_ and www. addresses read; a note in a cell keeps its paragraphs');
 }
