@@ -31,7 +31,10 @@ function rebaseSubtree(node, dir) {
   if (isEnscribeTag(node, 'data')) return;
   if (isEnscribeTag(node) && typeof node.kwargs?.src === 'string' && node.kwargs.src !== '') {
     const src = node.kwargs.src;
-    if (!NON_REBASABLE.test(src)) node.kwargs = { ...node.kwargs, src: joinPath(dir, src) };   // the one spelling (core/paths.js)
+    if (!NON_REBASABLE.test(src)) {
+      node._authoredKwargs = node.kwargs;   // A suggested replacement is pasted into the chapter itself.
+      node.kwargs = { ...node.kwargs, src: joinPath(dir, src) };
+    }
   }
   if (Array.isArray(node.content)) for (const c of node.content) rebaseSubtree(c, dir);
   if (Array.isArray(node.children)) for (const c of node.children) rebaseSubtree(c, dir);

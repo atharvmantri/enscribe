@@ -183,8 +183,7 @@ export async function run() {
     const tips = file.messages.filter((m) => m.ruleId === 'unknown-tag').map(formatDiagnostic);
     assert.equal(tips.length, 2, tips.join('\n'));
     assert.equal(tips[0], `[enscribe] book/ch1.emd:${at(ch1, '<img')} — unknown tag <img>. Enscribe's tag for a picture is <fig>: <fig src=a.png | …>. [enscribe:unknown-tag]`);
-    // The second file's tip, at its place. The path it suggests is counted from the main file's folder (#972).
-    assert.ok(tips[1].startsWith(`[enscribe] book/parts/ch2.emd:${at(ch2, '<img')} — unknown tag <img>. Enscribe's tag for a picture is <fig>: <fig src=`), tips[1]);
+    assert.equal(tips[1], `[enscribe] book/parts/ch2.emd:${at(ch2, '<img')} — unknown tag <img>. Enscribe's tag for a picture is <fig>: <fig src=b.png | …>. [enscribe:unknown-tag]`);
   });
 
   check('every text read from a chapter says the chapter\'s file; none read from the main file says one', () => {

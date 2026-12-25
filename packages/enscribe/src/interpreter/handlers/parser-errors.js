@@ -81,7 +81,7 @@ export function tagErrorHandler(_state, node) {
     : (typeof node.source === 'string' ? node.source : 'unknown');
   // #817: a tag left open that is an HTML tag Enscribe has a tag of its own for (`<img …>` alone on its line) ends its
   // error with the tip. The error is drawn on the page and is not on the run's channel yet (#512).
-  const tip = node.tagname ? counterpartTip({ tagname: node.tagname, kwargs: node.kwargs, words: '' }) : null;
+  const tip = node.tagname ? counterpartTip({ tagname: node.tagname, kwargs: node._authoredKwargs ?? node.kwargs, words: '' }) : null;
   const text = `??tag: ${name} — ${error}${tip ? `. ${tip}` : ''}??`;
   const el = {
     type: 'element',

@@ -128,7 +128,7 @@ export function createEnscribeTagHandler(opts = {}) {
       // `html_counterparts`); any other keeps today's words.
       // With the run's file, a tag's first warning in the file carries the tip; a later one keeps today's words.
       const counterpart = opts.file?.message && firstTip(opts.file, `html-tag:${node.tagname}`, node)
-        ? counterpartTip({ tagname: node.tagname, kwargs: node.kwargs, words: wordsOf(node) }, { plain: false }) : null;
+        ? counterpartTip({ tagname: node.tagname, kwargs: node._authoredKwargs ?? node.kwargs, words: wordsOf(node) }, { plain: false }) : null;
       if (counterpart) {
         sayTip(opts.file, 'html-tag', tipText('html-tag', { tag: node.tagname, counterpart }, { plain: false }), node, 'enscribe:unknown-tag');
       } else if (!say(`unknown tag <${node.tagname}>`, node, 'unknown-tag')) {
