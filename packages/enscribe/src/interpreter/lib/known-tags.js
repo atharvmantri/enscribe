@@ -16,7 +16,7 @@ const READ_BEFORE_THE_VOCABULARY = new Set([INCLUDE_TAGNAME]);
  * Whether Enscribe knows a tag, by the name the gate gives it in a document of this kind (canonicalTagnameIn, #875).
  *
  * @param {string} tagname - as written
- * @param {{ isBook: boolean }} ctx - the kind of document the tag stands in
+ * @param {{ isBook: boolean }} [ctx] - the kind of document the tag stands in; with none, an article
  * @returns {boolean}
  */
 export function isKnownTag(tagname, ctx) {

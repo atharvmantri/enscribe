@@ -187,7 +187,7 @@ import { ensureRegistry, makeReadThroughRegistry } from '../core/registry.js';
 import { placeIn } from '../core/content-places.js';
 import { Refusal } from '../core/refusal.js';
 // Phase 8 Slice 2: <config theme=…> flows here via the config map on file.data.
-import { ENSCRIBE_CONFIG, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_CITING, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
+import { ENSCRIBE_CONFIG, ENSCRIBE_DOC_TYPE, ENSCRIBE_LISTED_ADDRESSES, ENSCRIBE_STRICT_MODE, ENSCRIBE_LOADED_SOURCES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_MINIPAGE_DEPTH, ENSCRIBE_REGISTRY, ENSCRIBE_CITATIONS, ENSCRIBE_CITING, ENSCRIBE_PAGE_LINK_RESOLVER, ENSCRIBE_FILES_READ, ENSCRIBE_PAGE_TREE } from '../core/file-data-keys.js';
 import { filesReadRecord } from './lib/named-files.js';
 // #318: the render-time `<a {slug}>` page-link resolver — a hast tree-pass run in the compiler (just
 // before serialization) when the website builder has injected a resolver on file.data. Imported for USE
@@ -1453,11 +1453,14 @@ export function readSourceConstructs(source, options = {}, processor = buildRead
   // step), since the one mover moves only what is not read yet. A `<table md>`'s rows are parsed as the gate parses
   // them, with the inner reader, which reads no indented code (normalize-to-canonical.js, readMarkdownRows): the one
   // the reading stage built and keeps with the pipeline.
+  const kinds = new WeakMap();   // a box's run → the kind of document it read the box as
   const read = (text, places, run) => {
     const file = new VFile({ value: text });
     const tree = (run === 'rows' ? processor.data('enscribeInnerReader') : processor).parse(file);
     placeIn(tree.children, places);
-    return processor.runSync(tree, file);
+    const done = processor.runSync(tree, file);
+    kinds.set(done, file.data[ENSCRIBE_DOC_TYPE]);
+    return done;
   };
   // A fence's language is read as the gate reads its first line, with the same inner reader.
   const fence = (node) => fenceLanguage(node, processor.data('enscribeInnerReader'));
@@ -1465,7 +1468,8 @@ export function readSourceConstructs(source, options = {}, processor = buildRead
   // the book), or the file's own <meta type>, read as the gate reads it.
   const { tree } = readSource(source, options, processor);
   const isBook = isBookDocType(options.documentType ?? classifyDocType(tree).type);
-  return sourceConstructs(tree, { read, example: readExampleConstructs, fenceLanguage: fence, isBook });
+  const kindOf = (box) => isBookDocType(kinds.get(box));
+  return sourceConstructs(tree, { read, example: readExampleConstructs, fenceLanguage: fence, isBook, kindOf });
 }
 
 /** The reading stage for examples, built once: every example is read with the reading's defaults. */

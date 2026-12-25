@@ -191,12 +191,12 @@ export function canonicalTagname(tagname) {
  * name (`<emd-chapter>`), so the two forms agree (ehtml-spelling.md, "A document").
  *
  * @param {string} shorthand - a shorthand name, such as `chapter`
- * @param {{ isBook: boolean }} ctx
+ * @param {{ isBook: boolean }} [ctx] - the kind of document; with none, an article's
  * @returns {boolean}
  */
 export function shorthandExpandsIn(shorthand, ctx) {
-  const entry = shorthandRegistry.map.get(shorthand);
-  return Boolean(entry) && (!entry.condition || entry.condition(ctx));
+  // The gate's own rule (its shorthand group's predicate, below), asked of the name alone.
+  return shorthandRegistry.matches({ tagname: shorthand }, ctx);
 }
 
 /**
@@ -205,7 +205,7 @@ export function shorthandExpandsIn(shorthand, ctx) {
  * the gate leaves it (#875). The editor's colours ask it, to say whether a tag is known (lib/known-tags.js).
  *
  * @param {string} tagname - as written
- * @param {{ isBook: boolean }} ctx
+ * @param {{ isBook: boolean }} [ctx] - the kind of document; with none, an article's
  * @returns {string}
  */
 export function canonicalTagnameIn(tagname, ctx) {
