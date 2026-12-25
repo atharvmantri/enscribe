@@ -93,7 +93,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Pellicano et al., 2014)"
+                          "value": "(Pellicano et al., 2014)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },
@@ -160,7 +163,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Loomes et al., 2017)"
+                          "value": "(Loomes et al., 2017)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },
@@ -281,7 +287,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Mantzalas et al., 2022)"
+                          "value": "(Mantzalas et al., 2022)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },
@@ -348,7 +357,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Caldwell-Harris, 2023)"
+                          "value": "(Caldwell-Harris, 2023)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },
@@ -469,7 +481,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Gillespie-Lynch et al., 2017)"
+                          "value": "(Gillespie-Lynch et al., 2017)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },
@@ -536,7 +551,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Mantzalas et al., 2022; Pellicano et al., 2014)"
+                          "value": "(Mantzalas et al., 2022; Pellicano et al., 2014)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },

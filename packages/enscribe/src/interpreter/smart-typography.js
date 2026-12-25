@@ -176,7 +176,7 @@ export function educateTree(tree, { kindOf, childrenOf, getText, setText }) {
 const HAST = {
   kindOf(node) {
     if (node.type === 'text') return node.data?.verbatim ? 'literal' : 'text';
-    if (node.type === 'raw') return node.data?.verbatim ? 'literal' : 'raw';   // a citation's words (#964)
+    if (node.type === 'raw') return node.data?.verbatim ? 'literal' : 'raw';   // a raw node its producer marks (a citation's words, #964)
     if (node.type === 'root') return 'inline'; // the top: the context starts empty
     if (node.type !== 'element') return 'other';
     const tag = node.tagName;
