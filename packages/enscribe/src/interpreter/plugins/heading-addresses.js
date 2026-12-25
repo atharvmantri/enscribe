@@ -16,7 +16,7 @@
 import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { isFrameable } from '../../core/frameable-elements.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_LINKED_PLACES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_PLACES } from '../../core/file-data-keys.js';
-import { placeOfHref, spellingsOf } from '../lib/places.js';
+import { pagePlaceOf, placeOfHref, spellingsOf } from '../lib/places.js';
 import { isEnscribeTag } from '../../core/tag.js';
 import { TITLE_TAGNAME_MAP, addressOf, findTitleNode, isSectionTagname, titleTextOf } from '../lib/section-kinds.js';
 import { headingAddress, uniqueId } from '../lib/slugs.js';
@@ -26,17 +26,26 @@ import { bookPartType } from './book-structuring.js';
 /** Every id the author wrote, and the headings in document order. What stands in a box (a figure, an aside, a minipage)
  *  is an example or a document of its own: its headings have no address, as no list names them. `placed`: each id and
  *  each heading in document order, with the book part around it (itself, for a book part), for the run's places.
- *  `linked`: the places the links the author wrote name (#915). */
+ *  `linked`: the places the links the author wrote name (#915), by the page each names: null for this run's own
+ *  (`<a href=#place>`), a page's name for a link to a place on a page of a website (`<a page#place>`). */
 function gather(tree) {
   const ids = new Set();
   const headings = [];
   const placed = [];
-  const linked = new Set();   // the places the author's links name (#915), each in every spelling a browser tries
+  const linked = new Map();   // page → the places the author's links name there (#915), each in every spelling a browser tries
+  const link = (page, place) => {
+    if (!linked.has(page)) linked.set(page, new Set());
+    for (const spelling of spellingsOf(place)) linked.get(page).add(spelling);
+  };
   const visit = (nodes, boxed, chapter) => {
     for (const node of Array.isArray(nodes) ? nodes : []) {
       const within = isEnscribeTag(node, 'book-part') ? node : chapter;
-      const place = isEnscribeTag(node, 'a') ? placeOfHref(node.kwargs?.href) : null;
-      if (place != null) for (const spelling of spellingsOf(place)) linked.add(spelling);
+      if (isEnscribeTag(node, 'a')) {
+        const here = placeOfHref(node.kwargs?.href);
+        if (here != null) link(null, here);
+        const there = pagePlaceOf(node.kwargs?.href);   // a website's site pass reads these (compose-site.js)
+        if (there?.place != null) link(there.slug, there.place);
+      }
       const id = node.id ?? node.data?.hProperties?.id;
       if (id != null) { ids.add(id); placed.push({ id, chapter: within }); }
       if (!boxed && TITLE_TAGNAME_MAP.has(node.tagname)) {

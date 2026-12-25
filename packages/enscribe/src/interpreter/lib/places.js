@@ -28,6 +28,26 @@ export function placeOfHref(href) {
   return typeof href === 'string' && href.startsWith('#') ? href.slice(1) : null;
 }
 
+// A bare page slug: slugifyPage's output. Any `:`/`/`/`.`/`#` means a real URL/path/fragment, not a slug.
+const PAGE_SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
+
+/**
+ * The page a link leads to and the place on it, when its address is a page's name (`<a design | …>`, place null) or a
+ * page's name and a place (`<a design#sec:colors | …>`); null for any other address. The one statement of the rule: the
+ * link handler asks it (handlers/a.js), so does the address pass, for the places a page's links name on other pages
+ * (#915), and so does whatever else reads a page's links, such as the README's words (#829).
+ * @param {unknown} href - the link's `href`
+ * @returns {{ slug: string, place: string|null }|null}
+ */
+export function pagePlaceOf(href) {
+  if (typeof href !== 'string') return null;
+  const hash = href.indexOf('#');
+  const slug = hash < 0 ? href : href.slice(0, hash);
+  const place = hash < 0 ? null : href.slice(hash + 1);
+  // `page#` is the page: `#` alone is the page's top.
+  return PAGE_SLUG_RE.test(slug) ? { slug, place: place === '' ? null : place } : null;
+}
+
 /** A run's places, as the address pass kept them; undefined for a run that learned none (a minipage's own run). */
 export const placesOfRun = (file) => file?.data?.[ENSCRIBE_PLACES];
 

@@ -21,26 +21,10 @@
 import { schemaDispatch } from '../interpret-plugin.js';
 import { isEmptyLabel, siteHoldsPlace } from '../../master-document/cross-page-links.js';
 import { ENSCRIBE_SITE_PLACES, ENSCRIBE_PAGE_LINK_RESOLVER } from '../../core/file-data-keys.js';
-import { holdsPlace, placeOfHref, placesOfRun } from '../lib/places.js';
+import { holdsPlace, pagePlaceOf, placeOfHref, placesOfRun } from '../lib/places.js';
 
-// A bare page slug: slugifyPage's output. Any `:`/`/`/`.`/`#` means a real URL/path/fragment, not a slug.
-const PAGE_SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
-
-/**
- * The page a link leads to and the place on it, when its address is a page's name (`<a design | …>`, place null) or a
- * page's name and a place (`<a design#sec:colors | …>`); null for any other address. The one statement of the rule:
- * this handler asks it, and so does whatever else reads a page's links, such as the README's words (#829).
- * @param {unknown} href - the link's `href`
- * @returns {{ slug: string, place: string|null }|null}
- */
-export function pagePlaceOf(href) {
-  if (typeof href !== 'string') return null;
-  const hash = href.indexOf('#');
-  const slug = hash < 0 ? href : href.slice(0, hash);
-  const place = hash < 0 ? null : href.slice(hash + 1);
-  // `page#` is the page: `#` alone is the page's top.
-  return PAGE_SLUG_RE.test(slug) ? { slug, place: place === '' ? null : place } : null;
-}
+// The one statement of `<a page#place>` lives beside `placeOfHref` (lib/places.js); what read it from here still can.
+export { pagePlaceOf };
 
 /**
  * The page a link leads to, when its address is a page's name, with or without a place after it; null for any other.
