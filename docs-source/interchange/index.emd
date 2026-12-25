@@ -1295,7 +1295,7 @@ One row for each construct both sides have. A cell says what the plain case does
 
 <## From Pandoc's tree to Enscribe ##>
 
-In a Markdown file, or a file of another format than LaTeX, LaTeX written in the document (an environment, a command in a sentence, or a block marked <`{=latex}`>) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.
+In a Markdown file, or a file of another format than LaTeX, LaTeX written in the document (an environment, a command in a sentence, or a block marked <` {=latex} `>) is read as a LaTeX file is, by the LaTeX table; LaTeX that Pandoc cannot read at all stays a marker.
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 
@@ -2163,7 +2163,7 @@ Where several of Quarto's prefixes give one of Enscribe's (<`fig:`>, <`box:`>), 
 
 <## From Quarto to Enscribe ##>
 
-LaTeX written in the document (an environment, a command in a sentence, or a block marked <`{=latex}`>) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, <`\appendix`>. What the LaTeX import cannot read is said as it is of a <`.tex`>, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker.
+LaTeX written in the document (an environment, a command in a sentence, or a block marked <` {=latex} `>) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, <`\appendix`>. What the LaTeX import cannot read is said as it is of a <`.tex`>, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker.
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 
@@ -2310,7 +2310,7 @@ These hold for R Markdown too, which the import reads as it reads Quarto.
 
 <list>
 <li> Straight quotation marks around words in a Quarto file stay as typed on import, while in a plain Markdown file they become a quotation.
-<li> In a Quarto file, a code cell shown as an example, with <`{{python}}`> in its first line, comes in as one line of code with its line breaks gone, and nothing is said.
+<li> In a Quarto file, a code cell shown as an example, with <` {{python}} `> in its first line, comes in as one line of code with its line breaks gone, and nothing is said.
 <li> In a Quarto file, a shortcode in a link's address or inside mathematics stays as typed, and nothing is said.
 <li> In a Quarto file, a shortcode written over two lines comes in as typed, joined into one line, and nothing is said.
 <li> Exported to Quarto, a paragraph that is only a capital letter and a full stop, such as <`P.`>, becomes a numbered list, and no warning is shown.
@@ -2329,7 +2329,6 @@ These hold for R Markdown too, which the import reads as it reads Quarto.
 <li> When a document that shows an R Markdown code chunk as text is exported to Quarto, Quarto runs that chunk.
 <li> In a Quarto or R Markdown file, the import takes a <`\newtheorem`> line shown in code as a real declaration, and misses one kept in a separate header file.
 <li> An empty <`_metadata.yml`> in a Quarto project makes the import warn that the file was not read, though it holds nothing.
-<li> In a Quarto project, the import gives the settings of a <`_metadata.yml`> in the root folder to documents in subfolders, which Quarto does not do.
 </list>
 
 <# R Markdown #>
@@ -2375,7 +2374,7 @@ Every other label is renamed by the element it names: that element's prefix (a d
 
 <## From R Markdown to Enscribe ##>
 
-LaTeX written in the document (an environment, a command in a sentence, or a block marked <`{=latex}`>) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, <`\appendix`>. What the LaTeX import cannot read is said as it is of a <`.tex`>, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker. bookdown's label in it, <`(\#eq:x)`>, is read as the display's label, as bookdown writes it in LaTeX.
+LaTeX written in the document (an environment, a command in a sentence, or a block marked <` {=latex} `>) is read as a LaTeX file is: a table with its caption and number, bold words, a quotation, a display with its label, <`\appendix`>. What the LaTeX import cannot read is said as it is of a <`.tex`>, at your file's lines; LaTeX that Pandoc cannot read at all stays a marker. bookdown's label in it, <`(\#eq:x)`>, is read as the display's label, as bookdown writes it in LaTeX.
 
 "Reported" is how the table says a loss is reported: the importer prints each loss in its row's own words, once for each node, or once in the run; what a reader leaves out of its tree, once for each name, with where it stood.
 

@@ -51,6 +51,9 @@ const FILES = {
   // another article and a heading in a book's second chapter, by both forms.
   'pl-from': '<meta type=article slug=from>\n<title | From>\n</meta>\n\nSee <a to#row-pdf | the row>, <a href=#row-pdf | the same row>, <a href=#sec:second | the second section> and <a bi-book#sec:second | it again>.\n',
   'pl-to': '<meta type=article slug=to>\n<title | To>\n</meta>\n\n| What | Today |\n|---|---|\n| <a #row-pdf />PDF | Works. |\n',
+  // #629: files the author names while editing a page, read next to it.
+  'tide-gauges.emd': 'Words about tide gauges, from a file of their own.\n',
+  'harbour-marks.emd': 'Words about harbour marks, from a file named just before leaving.\n',
 };
 
 function installDom(url = 'https://example.com/site/') {
@@ -384,6 +387,41 @@ export async function run() {
         'the chrome (top bar) is the SAME element across the edit-mode nav (persistent)');
       console.log('PASS: S2c — nav-while-editing swaps the page source; chrome + editor adapter persist');
     } finally { restoreDom(orig); }
+  }
+
+  // ── #629: a file named while editing a page is fetched, next to the page, and its text shown ─────
+  // As in a book and an article (master-document.md, "The files assembly reads"): after the pause the page fetches the
+  // file with its own reader, and shows its text, with no flagged box. A change left before its pause (the author goes
+  // to another page at once) is read as the editor closes: back on the page, the file's text is there.
+  {
+    const { dom, orig } = installDom();
+    const fetched = [];
+    const serve = global.fetch;
+    global.fetch = async (u) => { fetched.push(String(u).split('?')[0]); return serve(u); };
+    const preview = () => document.querySelector('[data-edit-pane="preview"]')?.innerHTML ?? '';
+    const until = async (seen, what) => {
+      for (let i = 0; i < 500 && !seen(); i++) await tick(10);
+      assert.ok(seen(), `${what}: ${preview()}`);
+    };
+    const FLAGGED = /not preloaded|not fetched yet|enscribe-include-error/;
+    try {
+      const stub = makeEditorStub();
+      const root = await mountLiveWebsite('#root', MASTER, { editor: stub.editor, editDebounceMs: 0 });
+      const home = stub.last.value;
+      stub.last.onChange(`${home}\n\n<include src=tide-gauges.emd />\n`);
+      await until(() => preview().includes('tide gauges, from a file of their own'), "the page shows the included file's text");
+      assert.ok(!FLAGGED.test(preview()), `no flagged box: ${preview()}`);
+      assert.ok(fetched.some((u) => u.endsWith('/home.emd/tide-gauges.emd')), `the file is fetched next to the page: ${fetched.join(', ')}`);
+      // A change left before its pause: name a file, go to another page at once, come back.
+      stub.last.onChange(`${home}\n\n<include src=harbour-marks.emd />\n`);
+      clickLink(dom, root, '?page=guide');
+      await until(() => fetched.some((u) => u.endsWith('/home.emd/harbour-marks.emd')), 'the file named before leaving is fetched');
+      await tick(20);
+      clickLink(dom, root, '?page=home');
+      await until(() => preview().includes('harbour marks, from a file named just before leaving'), 'back on the page, the file named before leaving is shown');
+      assert.ok(!FLAGGED.test(preview()), `no flagged box back on the page: ${preview()}`);
+    } finally { restoreDom(orig); }
+    console.log('PASS: #629 — a file named while editing a website page is fetched next to it and shown; a change left before its pause is read as the editor closes');
   }
 
   // ── #434: the document tier reaches the WEBSITE editor (theme picker rewrites <config>) ──

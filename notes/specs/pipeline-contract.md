@@ -146,7 +146,8 @@ noted. "Set by" / "Read by" name the plugins (see the roster for their sources).
 | `enscribeXrefRegistry` | `Map<anchor, { number, title, type }>` | `harvestXrefRegistry` (#204, master-document render) | a read-only product — runtime consumers read the harvester's return value |
 | `enscribeMinipageSubrun` | boolean flag | the minipage deferred phase, on the child VFile (#115) | `enscribeMinipageGuard` |
 | `enscribeMinipageDepth` | number (nesting depth) | the minipage deferred phase, on the child VFile (#115) | the minipage deferred phase |
-| `enscribeListedAddresses` (`ENSCRIBE_LISTED_ADDRESSES`) | `Set<address>` | the book scaffold, where a book is cut into pages or live and `heading-links` is off (#643) | the compiler: a heading not in it, and in no list of the page, loses its computed address |
+| `enscribeListedAddresses` (`ENSCRIBE_LISTED_ADDRESSES`) | `Set<address>` | a website's builder, static or live: the places the site's links name on the page (compose-site.js `linkedOn`, #915); the book scaffold adds its lists and its chapters' links, where a book is cut into pages or live and `heading-links` is off (#643) | the compiler: a heading not in it, and in no list of the page, loses its computed address |
+| `enscribeLinkedPlaces` (`ENSCRIBE_LINKED_PLACES`) | `Map<page \| null, Set<address>>` | the address pass (heading-addresses.js): the places the author's links name, by the page each names (null: the run's own, `#place`; a page's name: `<a page#place>`) | the book scaffold (the run's own) and a website's first pass (compose-site.js: the page each link lands on); #915 |
 | `enscribePageLinkResolver` | `(slug, { empty }) => { href, label } \| { broken, label }` | the website builder, static / live (#318) | the compiler (last hast mutation before serialization) |
 
 Initialization semantics (per-key, not part of the set/read contract above):

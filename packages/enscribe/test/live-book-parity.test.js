@@ -39,8 +39,8 @@ import { coverBodyHtml } from '../src/master-document/book-scaffold.js';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FIXTURES_DIR = join(__dirname, 'fixtures');
 const BOOK_DIR = join(FIXTURES_DIR, 'master-book');
-// The SAME default.css render-fixtures.js / the P1 parity suite use, so the P1 pages
-// built here match the published shape (the chrome is byte-stable; we compare CONTENT).
+// default.css's text, as an author's build gives it. (render-fixtures.js and the P1 parity suite give the
+// committed pages one @import of the file instead.) This suite compares CONTENT, not the chrome.
 const DEFAULT_CSS = readFileSync(join(__dirname, '..', 'src', 'interpreter', 'assets', 'default.css'), 'utf8');
 
 // The page body past the inlined default.css (which mentions `<book-part>` in a comment),

@@ -128,7 +128,9 @@ shorthand_examples:
       The narrative form (#418) — author-in-text, LaTeX \citet, APA's
       "narrative citation". The author name joins the sentence; the year
       stays parenthetical. Composed from citeproc's author-only +
-      suppress-author parts, so the CSL style still owns punctuation.
+      suppress-author parts, so the CSL style still owns punctuation. A
+      style that prints no names, a numbered one, takes the author part
+      from apa (#863).
   - source: 'Goodall showed this in <cite style=suppress-author @goodall2024>.'
     ehtml: '<p>Goodall showed this in <cite class="cite" data-keys="goodall2024" data-citation-style="suppress-author">(2024)</cite>.</p>'
     notes: |
@@ -269,6 +271,10 @@ reading of them does (#492). This holds for `prefix=` and `suffix=` too, and not
 `smartTypography: false`, which turns the typography off for the whole page. The source keeps
 what the author typed.
 
+**A mark right after a citation.** `<cite style=narrative @lark2019>'s view` shows "Lark
+(2019)’s view": a quote or an apostrophe typed right after a citation curls as it does after
+a word. In `"<cite @lark2019>"`, the second `"` shows as a closing quote, ” (#964).
+
 **Locator vocabulary (v1)** — the recognized locator terms and the CSL label each maps to:
 
 | CSL label | Recognized terms |
@@ -377,6 +383,13 @@ A form composes with a #409 locator: `<cite style=narrative @goodall2024, p. 42>
 `parenthetical` (the author-in-text composite is single-work by nature). An unknown value
 is a warned default (#401): the seam names the kwarg, the value, and the accepted set, and
 the citation renders `parenthetical`.
+
+**The narrative form in a numbered style (#863).** A numbered style such as `vancouver` prints
+no names in a citation, so it has no form of its own for the authors alone. There the narrative
+form takes the authors from the default style, `apa`: they are the names `apa`'s own narrative
+form prints in the same document. It takes the number from the document's style, as the plain
+citation does. So `<cite style=narrative @goodall2024>` in `vancouver` renders `Goodall (1)`. The
+same holds for any style whose citation prints no names, such as one whose citations are labels.
 
 ## Resolution
 

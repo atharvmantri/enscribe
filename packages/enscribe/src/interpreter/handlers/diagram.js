@@ -43,19 +43,25 @@ function makeEngineHandler(engine) {
     if (id) wrapperProps.id = id;
 
     const { captionHast, titleHast } = extractFrameableChildren(state, node);
-
-    return renderFrameable({
+    // The element the engine's library draws into: the source as written, nothing else inside it.
+    const pre = { type: 'element', tagName: 'pre', properties: wrapperProps, children: [{ type: 'text', value: source }] };
+    // #19: the "See source" disclosure follows the diagram, and its figure when it has one, so that a figure's caption
+    // is its last child (#894).
+    const withSource = (block) => (opts?.showSource ? { type: 'root', children: [block, buildSourceDisclosure(source)] } : block);
+    // As a drawing: no <figure> when there is no caption, title or number, only the <pre>; otherwise the <pre> stands in
+    // a <figure> with them, and keeps its id (#894; frameable.md, "Figure-wrapped members").
+    if (!(captionHast || titleHast || node.computedNumber != null)) return withSource(pre);
+    return withSource(renderFrameable({
       node,
       kind: engine,
-      bodyHast: [{ type: 'text', value: source }],
-      wrapperEl: 'pre',
-      wrapperProps,
+      bodyHast: [pre],
+      wrapperEl: 'figure',
+      wrapperProps: {},
       captionHast,
       titleHast,
       computedNumber: node.computedNumber ?? null,
       scope: node._scope ?? null,
-      sourceDisclosureHast: opts?.showSource ? buildSourceDisclosure(source) : null,
-    });
+    }));
   };
 }
 

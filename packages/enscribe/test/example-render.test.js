@@ -16,16 +16,25 @@
 // incidental form and NOTHING that carries meaning:
 //
 //   CANONICALIZED (incidental — normalized away):
-//     1. Document scaffold — the full render wraps content in a `<link rel=stylesheet …>` asset
-//        link + `<article>/<book>` + `<article-body>/<book-body>` (etc.) regions. A fragment golden
-//        stores only the inner content, so the scaffold is stripped from the render before compare
-//        (and NOT stripped when the golden itself is a full `<article>/<book>` document — symmetric).
+//     1. Document scaffold — the full render wraps content in `<article>/<book>` +
+//        `<article-body>/<book-body>` (etc.) regions. A fragment golden stores only the inner
+//        content, so the scaffold is stripped from the render before compare (and NOT stripped when
+//        the golden itself is a full `<article>/<book>` document — symmetric). The page's files at its
+//        head, such as the fonts' `<link>`, are item 5.
 //     2. Insignificant whitespace — the HTML whitespace model: runs of whitespace collapse to one
 //        space; whitespace BETWEEN tags and immediately inside BLOCK elements is removed (a browser
 //        ignores it). Whitespace inside `<pre>`/`<code>` is PRESERVED (significant), and whitespace
 //        adjacent to inline flow ("See <a>…") is PRESERVED (significant).
 //     3. Attribute order — sorted, since order carries no meaning in HTML.
 //     4. Void-element self-closing — `<img …/>` ≡ `<img …>` in HTML5.
+//     5. The page's own files — every `<style>`, `<script>` and `<link>` element the render writes
+//        at the head of the page, before the document: the hover preview's stylesheet and script,
+//        the margin column's stylesheet, the fonts' and KaTeX's stylesheets, a theme's tokens. They
+//        belong to the page around the example, as the scaffold does. The check removes them from
+//        the render before it compares. A stored example holds none of them: it holds only what it
+//        is about, and the check fails on one that holds them (design-stored-examples-1, reply 39).
+//        page-files.test.js checks once that a page carries its files, in order. A `<style>` or a
+//        `<script>` inside the document stays, and is compared.
 //
 //   NOT TOUCHED (semantic — a difference here is a real failure):
 //     tag names, element structure/nesting, text content, attribute NAMES and VALUES, hrefs,
@@ -82,9 +91,19 @@ function sortAttributes(html) {
 }
 export const canon = (h) => sortAttributes(dropVoidSlash(collapseWhitespace(h)));
 
+// Item 5: the page's own files, the run of <style>, <script> and <link> elements at the head of the page, before the
+// document. A <style> or a <script> inside the document is not at the head, and stays.
+const PAGE_FILE = /^(?:<style(?=[\s>])[^>]*>[\s\S]*?<\/style>|<script(?=[\s>])[^>]*>[\s\S]*?<\/script>|<link(?=[\s>])[^>]*>)/;
+/** The page without its own files at its head. */
+export function dropPageFiles(html) {
+  let s = html;
+  for (let m = PAGE_FILE.exec(s); m; m = PAGE_FILE.exec(s)) s = s.slice(m[0].length);
+  return s;
+}
+
 const isDocument = (golden) => /^<(article|book)\b/.test(canon(golden));
-function stripScaffold(rendered) {
-  let s = canon(rendered).replace(/^<link\b[^>]*>/, '');
+/** A canonical render without its page files, reduced to the inside of the document's regions. */
+function stripScaffold(s) {
   s = s.replace(/^<(article|book)\b[^>]*>/, '').replace(/<\/(article|book)>$/, '');
   for (const region of ['front', 'body', 'back']) {
     s = s.replace(new RegExp(`^<(article|book)-${region}\\b[^>]*>`), '')
@@ -94,8 +113,8 @@ function stripScaffold(rendered) {
 }
 /** The render reduced to the same frame the golden is in (full document, or inner fragment). */
 export function normalizeRender(rendered, golden) {
-  const linkless = canon(rendered).replace(/^<link\b[^>]*>/, '');
-  return isDocument(golden) ? linkless : stripScaffold(rendered);
+  const withoutFiles = dropPageFiles(canon(rendered));
+  return isDocument(golden) ? withoutFiles : stripScaffold(withoutFiles);
 }
 
 // A placeholder golden — a human-readable parenthetical, not real HTML to byte-compare (e.g. KaTeX /
@@ -145,6 +164,10 @@ export function run() {
   for (const [element, entry] of Object.entries(VOCABULARY)) {
     for (const ex of entry.shorthand_examples ?? []) {
       if (ex.ehtml == null) continue; // no golden; an EMPTY one ('') is a golden: the example renders nothing
+      if (dropPageFiles(canon(ex.ehtml)) !== canon(ex.ehtml)) {
+        failures.push({ element, source: ex.source, reason: "the stored example holds the page's own files (a <style>, <script> or <link> at its head); it holds only what it is about (item 5)" });
+        continue;
+      }
       let rendered;
       try { rendered = renderSource(ex.source); }
       catch (e) { rendered = `THREW: ${e.message}`; }

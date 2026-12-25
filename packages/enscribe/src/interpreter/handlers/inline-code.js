@@ -1,8 +1,8 @@
-// Inline code handler — renders <` lang #id.class | content `> sigil tags.
+// Inline code handler — renders <`lang #id.class | content `> sigil tags.
 //
 // The parser produces enscribeTag nodes with:
 //   tagname: "`"
-//   positional: [language]  (first token before pipe, or [] if none)
+//   positional: [language]  (the first setting right after the back-tick, or [] if none)
 //   id: string | null
 //   classes: string[]
 //   content: string (opaque code source), isOpaqueContent: true
@@ -15,7 +15,8 @@
 // language class is added. An example of Enscribe (`enscribe` or `emd`) is
 // `language-enscribe`, written in its parts' spans (#17; lib/code-props.js).
 //
-// No-pipe form: entire body is opaque content; no language extraction occurs.
+// With a space after the back-tick, or no pipe, the entire body is opaque content; no language extraction occurs
+// (shorthand-syntax.md, the code sign's settings). One space at each side of the code is the sign's own.
 
 import { codeElementOf } from '../lib/code-props.js';
 

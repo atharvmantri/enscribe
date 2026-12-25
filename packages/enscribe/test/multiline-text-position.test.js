@@ -105,7 +105,7 @@ console.log('\nAll Issue 1 (named-tag multi-line) tests passed.')
   const tag = para.children.find((n) => n.type === 'enscribeTag')
   assert.ok(tag, 'inline enscribeTag found')
   assert.equal(tag.tagname, '`')
-  assert.equal(tag.content, ' foo()\n  .bar() ')
+  assert.equal(tag.content, 'foo()\n  .bar()', 'one space at each side is the sign\'s own')
   console.log('PASS: multi-line backtick sigil in paragraph')
 }
 

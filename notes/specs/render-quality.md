@@ -814,8 +814,9 @@ T:Tune
   is `<pre>` (matching Mermaid): the HTML formatter leaves `<pre>` content
   untouched, so the line-oriented ABC source survives serialization without
   reflow or indentation.
-- **`RQ-DSL-M3`** — both share the figure counter; when captioned/numbered, a
-  sibling `<figcaption>` carries the `figure-label` (`Figure N.`).
+- **`RQ-DSL-M3`** — both share the figure counter; when captioned/numbered, the
+  diagram stands in a `<figure>` whose `<figcaption>` carries the `figure-label`
+  (`Figure N.`) (#894).
 
 **Skip-mode predicate (the default):**
 

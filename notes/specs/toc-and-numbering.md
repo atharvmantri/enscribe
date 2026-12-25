@@ -179,9 +179,18 @@ title, an export. A preview of a section leaves it out.
 | `heading-links` | boolean | on | Show the sign, and give every heading its address on the page. |
 
 With `<config heading-links=false />` there is no sign, and a heading has an `id` on the page only where the author
-wrote one or a list on the page links to it. A chapter of a book that is read chapter by chapter (cut into pages, live,
-or one page with the reading interface) counts as listed: its page knows it by its address. The id is the one the
-heading has with the switch on.
+wrote one, a list on the page links to it, or a link the author wrote names it (#915): on the same page
+(`<a href=#sec:methods | …>`, in any spelling a browser tries, `%` escapes read), or, in a book read chapter by chapter
+(cut into pages or live), in any part of the book, a table's cell included. The address pass, which walks the whole
+document for its ids, records the places these links name (except in a minipage, whose body it does not read). A chapter of a book that is read
+chapter by chapter (cut into pages, live, or one page with the reading interface) counts as listed: its page knows it by
+its address. The id is the one the heading has with the switch on.
+
+On a website, a link from another page names the place too (#915): `<a methods-page#sec:methods | …>`, or
+`<a href=#sec:methods | …>` where the place lands on that other page (spec-internal-links.md, "A link to a place"). The
+site's first pass learns, with each page's places, the places each page's links name and the page each lands on
+(website.md, Phase 1), and each page keeps the addresses that the other pages' links name on it. The static website and
+the live one share that pass.
 
 ## Scope and links
 

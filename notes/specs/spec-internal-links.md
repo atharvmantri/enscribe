@@ -110,9 +110,9 @@ on another.
   for each link, as it says a cross-reference to a missing target: "the link to `#place` (on the page `page`) finds no
   such place" (`link:place-missing`). The same warning for both forms: a place missing on another page and a place
   missing on this one. The render says it, where it renders the link, so it stands among the page's own messages.
-- **Limitation.** With the heading signs off (`<config heading-links=false />`), a heading keeps its address only where
-  a list of contents links to it: a link to it from the page's words, or from another page, finds the address among
-  the places, but the page does not carry it, and the browser does not move (#915).
+- **With the heading signs off** (`<config heading-links=false />`), a heading keeps its address where a list of
+  contents or a link names it: a link on the same page, in another chapter of a book cut into pages, or on another page
+  of a website (toc-and-numbering.md, "The sign that shows it"; #915).
 - **A lone document** (not a website, not a book cut into pages) has only its own places: a link to a place it does not
   hold warns. A link to a page by its name, `<a page>` or `<a page#place>`, gets no address off a website: a page has
   a name only on a website. Its words stay as they are, a link that goes nowhere, and the render says so, once for each

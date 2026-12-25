@@ -2053,8 +2053,9 @@ const isMapValue = (v) => v !== null && typeof v === 'object' && !Array.isArray(
 
 /**
  * The Quarto project a document belongs to: the nearest folder, from the document's own up, that holds the project's
- * file (PROJECT_FILES); null where none does. `files`: that file, then each folder's `_metadata.yml` from the project's
- * down to the document's own, in the order Quarto merges them; `layers`: what each of them gives the document, its file
+ * file (PROJECT_FILES); null where none does. `files`: that file, then the `_metadata.yml` of each folder between the
+ * project's and the document's, the document's own included, and the project folder's own only for a document in it
+ * (#955), in the order Quarto merges them; `layers`: what each of them gives the document, its file
  * named from the document's folder (`file`) and its metadata (`metadata`): without the entries Quarto keeps from Pandoc
  * (LEFT_OUT_ENTRIES), a path (PATH_ENTRIES) read from the folder of the file that names it and written from the
  * document's. The reader merges the layers and then the document's own front matter, as Quarto merges them
@@ -2076,7 +2077,11 @@ export function quartoProject(inputPath) {
   const root = folders[0];
   const unread = new Set(readdirSync(root).filter((name) => /^_quarto(-[^.]+)?\.ya?ml(\.local)?$/.test(name) && !PROJECT_FILES.includes(name)
     || name === '_variables.yml' || name === '_variables.yaml').map((name) => fromDocument(join(root, name))));
-  const files = [projectFile, ...folders.map((f) => FOLDER_FILES.map((name) => join(f, name)).find(isPlainFile)).filter(Boolean)];
+  // Quarto reads a folder's `_metadata.yml` for a document in that folder and in each folder below it, but the project
+  // folder's own only for a document in that folder (quarto-cli, `directoryMetadataForInputFile`; #955, the rule from pull
+  // request #956). `folders` runs from the project's down to the document's own.
+  const metadataFolders = folders.length === 1 ? folders : folders.slice(1);
+  const files = [projectFile, ...metadataFolders.map((f) => FOLDER_FILES.map((name) => join(f, name)).find(isPlainFile)).filter(Boolean)];
   const layers = [];
   for (const file of files) {
     let data;
@@ -2101,7 +2106,7 @@ export function quartoProject(inputPath) {
 /** What the run says once of the project's files the import does not read ("A project's metadata"). */
 function projectUnread(project) {
   const profile = project.unread.some((f) => /(^|\/)_quarto-[^/]+\.ya?ml$/.test(f)) ? '; Quarto reads a profile\'s file only while that profile is active' : '';
-  return { level: 'WARNING', text: `A file of the Quarto project is not read: ${project.unread.map((f) => `\`${f}\``).join(', ')}. The document takes the metadata of the project's \`_quarto.yml\` and of each folder's \`_metadata.yml\` only${profile}.`, count: 1 };
+  return { level: 'WARNING', text: `A file of the Quarto project is not read: ${project.unread.map((f) => `\`${f}\``).join(', ')}. The document takes the metadata of the project's \`_quarto.yml\` and of the \`_metadata.yml\` Quarto reads for it only${profile}.`, count: 1 };
 }
 
 /**

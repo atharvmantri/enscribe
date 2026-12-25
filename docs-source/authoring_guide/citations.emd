@@ -77,9 +77,9 @@ Reed and Vale <cite style=suppress-author @reed2019> agree.
 <li> <`style=suppress-author`> leaves the authors out, for a sentence that already names them.
 </list>
 
-With a citation style that numbers its citations, such as vancouver, <`style=narrative`> does not
-work yet: Enscribe shows <`[NO_PRINTED_FORM]`> instead of the authors
-(<a https://github.com/enscribejs/enscribe/issues/863 | #863>).
+With a citation style that numbers its citations, such as vancouver, <`style=narrative`> shows the
+authors and then the number, as in <`Reed & Vale (1)`>. Enscribe writes the authors as the apa
+style writes them, because a numbered style prints no names in a citation.
 
 <# The list of references #>
 
