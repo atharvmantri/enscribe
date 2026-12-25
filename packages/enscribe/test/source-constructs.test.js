@@ -311,6 +311,22 @@ export async function run() {
     console.log('PASS: source-constructs — include is known by the step that reads it, and list by its entry in the vocabulary');
   }
 
+  // ── A tag is known as the page's run knows it, in its kind of document (#875) ──
+  {
+    const kinds = new Set(['warning']);
+    const warnings = (text, options = {}) => readSourceConstructs(text, options).filter((c) => kinds.has(c.kind)).map((c) => `${c.kind}:${text.slice(c.from, c.to)}`);
+    const article = '<meta type=article>\n</meta>\n\n<chapter | A chapter>\n\nWords.\n';
+    assert.deepEqual(warnings(article), ['warning:chapter'], 'in an article, <chapter> is a tag Enscribe does not know, as the page says');
+    assert.deepEqual(warnings(article.replace('type=article', 'type=book')), [], 'in a book it is a book\'s part');
+    assert.deepEqual(warnings('<meta type=article>\n</meta>\n\n<appendix | An appendix>\n'), [], 'an appendix is known in an article too');
+    assert.deepEqual(warnings('<meta type=article>\n</meta>\n\n<glossary>\n<term | Otter>\nAn animal.\n</glossary>\n'), [], 'a glossary is a tag of its own in an article');
+    // A book's chapter file has no <meta type> of its own: the page reads it as part of the book.
+    const chapterFile = '<meta title="One" />\n\n<chapter | Inside>\n';
+    assert.deepEqual(warnings(chapterFile), ['warning:chapter'], 'read alone, a file with no type is an article');
+    assert.deepEqual(warnings(chapterFile, { documentType: 'book' }), [], 'read as a book\'s chapter, as the page gives it');
+    console.log('PASS: source-constructs — a tag is known as the page\'s run knows it, in its kind of document (#875)');
+  }
+
   // ── A tag's words as the gate reads the tag as written (the second review, hand-over 4) ──
   {
     const kinds = new Set(['flag', 'address', 'format-word']);
