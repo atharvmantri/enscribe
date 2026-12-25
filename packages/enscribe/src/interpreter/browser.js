@@ -1528,7 +1528,7 @@ function assembleLoaded(proc, source, loaded, masterName, masterTree = proc.pars
  * @param {object[]} [o.trailing] - content a website's main file ends the page with
  * @param {object} [o.data] - what the run file starts with: on a website, the site's numbers and links
  */
-function renderLoaded({ proc, source, masterName, loaded, trailing, data = {}, reader = null }) {
+function renderLoaded({ proc, source, masterName, loaded, trailing, data = {}, reader = null, reportMessages = false }) {
   const parsed = proc.parse(source);
   const several = hasMasterSrcEntries(parsed);
   const { tree, data: strict } = several ? assembleLoaded(proc, source, loaded, masterName, parsed, reader) : { tree: parsed, data: {} };
@@ -1536,15 +1536,17 @@ function renderLoaded({ proc, source, masterName, loaded, trailing, data = {}, r
   // A single file's strict mode reads it again, from the run file's own text (#36): only where that is all of the page.
   // A fresh run file each render: the numbering registry must not carry over.
   const value = several || trailing ? '' : source;
-  return renderTree(proc, tree, { ...data, ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded }, value, reader);
+  return renderTree(proc, tree, { ...data, ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded }, value, reader, reportMessages);
 }
 
 /** A tree's render, in a fresh run file; `reader` (readFetching's) is told what the run asked for and did not have. */
-function renderTree(proc, tree, data, value = '', reader = null) {
+function renderTree(proc, tree, data, value = '', reader = null, reportMessages = false) {
   const file = new VFile({ value, data });
   const numbered = proc.runSync(tree, file);
   reader?.ran(file);
-  return String(proc.stringify(numbered, file));
+  const html = String(proc.stringify(numbered, file));
+  if (reportMessages) routeMessagesToConsole(file);
+  return html;
 }
 
 /**
@@ -2099,16 +2101,18 @@ export async function mountLiveWebsite(target, source, options = {}) {
     if (!pd.inline && !loadedBySrc.has(src)) loadedBySrc.set(src, {});
     const loaded = loadedBySrc.get(src) ?? {};
     // A page written inside the main file is its tree; it has no source.
-    const draw = (source, reader) => links.finish(pd.inline ? renderTree(proc, pd.tree, links.data(pd.slug)) : renderLoaded({
-      proc, source, masterName: pageMasterName(src), loaded, trailing: pd.trailing, data: links.data(pd.slug), reader,   // #404 marker 7: `trailing`
+    const draw = (source, reader, reportMessages = false) => links.finish(pd.inline
+      ? renderTree(proc, pd.tree, links.data(pd.slug), '', null, reportMessages)
+      : renderLoaded({
+        proc, source, masterName: pageMasterName(src), loaded, trailing: pd.trailing, data: links.data(pd.slug), reader, reportMessages,   // #404 marker 7: `trailing`
     }), pd.slug);
     // Read and edited alike, so the page a reader comes back to is the page they left. A render is of its source and
     // of the files in hand: one fetched since (#629) makes it again, and one that lacked a file is not kept.
-    const render = (source, reader) => {
+    const render = (source, reader, reportMessages = false) => {
       const files = Object.keys(loaded).length;
       const kept = articleCache.get(pd.slug);
       if (kept && kept.source === source && kept.files === files) return kept.html;
-      const html = draw(source, reader);
+      const html = draw(source, reader, reportMessages);
       if (!reader?.lacks()) articleCache.set(pd.slug, { source, files, html });
       return html;
     };
@@ -2119,7 +2123,9 @@ export async function mountLiveWebsite(target, source, options = {}) {
     // nodes on every revisit, so the second visit showed dead scripts (raw mermaid, no hover
     // previews). Re-activating is correct: the prior visit's DOM is gone. #352 asset rebase
     // rides inside the helper.
-    swapLiveContent(contentRegion, changes.any() ? htmlOf(render, changes.textOf(file)) : render(pd.source), { pageSrcDir: pd.resolved.sourcePath });
+    const firstSource = changes.any() ? changes.textOf(file) : pd.source;
+    const firstHtml = changes.any() ? htmlOf((text) => render(text, null, true), firstSource) : render(firstSource, null, true);
+    swapLiveContent(contentRegion, firstHtml, { pageSrcDir: pd.resolved.sourcePath });
     // No shell on-this-page rail (maintainer decision): the article owns its layout. A `<config toc>`
     // article renders its OWN contents rail inside the content (exactly as the static site does); a
     // no-config-toc article has no ToC. The shell renders only the nav bar + this content slot.

@@ -22,6 +22,7 @@ const MASTER = read('master-website.emd');
 const FILES = {
   'master-website.emd': MASTER,
   'home.emd': read('home.emd'),
+  'warning-page.emd': '<meta type=article />\n\nA missing target: <xref @fig:not-here>.\n',
   'guide.emd': read('guide.emd'),
   'reference.emd': read('reference.emd'),
   'footer.emd': read('footer.emd'),
@@ -285,7 +286,7 @@ export async function run() {
   // ── A page that cannot be fetched: the rest of the site mounts, the console says which page failed, and
   //    the warning names no issue (reply 32-15: an author reading the console does not know one) ──
   {
-    const { orig } = installDom();
+    const { dom, orig } = installDom();
     const warned = [];
     const consoleWarn = console.warn;
     console.warn = (...a) => { warned.push(a.join(' ')); };
@@ -305,6 +306,34 @@ export async function run() {
       const ISSUE = /(?:^|[\s(\[])#\d+/;
       assert.deepEqual(warned.filter((w) => ISSUE.test(w)), [], 'no console warning names an issue');
       console.log('PASS: a website page that cannot be fetched warns once, naming the page and no issue; the rest mounts');
+    } finally {
+      console.warn = consoleWarn;
+      restoreDom(orig);
+    }
+  }
+
+  // ── A fetched article page reports its render diagnostics once when it first loads. ──
+  {
+    const { dom, orig } = installDom();
+    const warned = [];
+    const consoleWarn = console.warn;
+    console.warn = (...a) => { warned.push(a.join(' ')); };
+    try {
+      const warningMaster = [
+        '<meta type=website>', '<title | Warning Site>', '</meta>', '',
+        '<nav>', '<item src="home.emd" | Home>', '<item src="warning-page.emd" | Warning>', '</nav>',
+      ].join('\n');
+      const root = await mountLiveWebsite('#root', warningMaster);
+      assert.deepEqual(warned.filter((w) => /fig:not-here/.test(w)), [], 'the clean home page has no missing-target warning');
+      popTo(dom, '?page=warning');
+      const missingTarget = warned.filter((w) => /fig:not-here/.test(w));
+      assert.equal(missingTarget.length, 1, `navigating to the warning page reports its missing target once: ${JSON.stringify(warned)}`);
+      assert.match(missingTarget[0], /fig:not-here/, 'the warning identifies the missing target');
+      popTo(dom, '?page=home');
+      popTo(dom, '?page=warning');
+      assert.equal(warned.filter((w) => /fig:not-here/.test(w)).length, 1,
+        `returning to the cached page does not repeat its warning: ${JSON.stringify(warned)}`);
+      console.log('PASS: a live website page reports its render diagnostics once on first load');
     } finally {
       console.warn = consoleWarn;
       restoreDom(orig);
