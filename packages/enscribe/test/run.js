@@ -43,6 +43,7 @@ import { run as runReadFailure } from './read-failure.test.js';
 import { run as runFileNotFound } from './file-not-found.test.js';
 import { run as runEmptyBook } from './empty-book.test.js';
 import { run as runAssetLoad } from './plugins/asset-load.test.js';
+import { run as runSrcRebase } from './plugins/src-rebase.test.js';
 import { run as runAssetWarnings } from './plugins/asset-warnings.test.js';
 import { run as runAssetCells } from './asset-cells.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
@@ -244,6 +245,7 @@ const suites = [
   ['file-not-found',               runFileNotFound],     // #919: a file that is not there, from the disk as from the web
   ['empty-book',                   runEmptyBook],        // #931: a book with no chapters yet, on every surface
   ['plugins/asset-load',           runAssetLoad],
+  ['plugins/src-rebase',            runSrcRebase],
   ['plugins/asset-warnings',       runAssetWarnings],
   ['asset-cells',                  runAssetCells],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517

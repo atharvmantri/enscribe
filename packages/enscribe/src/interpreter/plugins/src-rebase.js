@@ -20,6 +20,7 @@
 
 import { isEnscribeTag } from '../lib/ast-helpers.js';
 import { joinPath } from '../../core/paths.js';
+import { descendCarried } from '../../core/walkers/cell-descent.js';
 
 const NON_REBASABLE = /^(?:[a-z][a-z0-9+.-]*:|\/|@|#)/i;
 
@@ -35,6 +36,9 @@ function rebaseSubtree(node, dir) {
   }
   if (Array.isArray(node.content)) for (const c of node.content) rebaseSubtree(c, dir);
   if (Array.isArray(node.children)) for (const c of node.children) rebaseSubtree(c, dir);
+  descendCarried(node, (nodes) => {
+    for (const c of nodes) rebaseSubtree(c, dir);
+  });
 }
 
 /**
