@@ -254,8 +254,9 @@ const worksOf = (group) => [...new Set(group.flatMap((r) => r.keys))];
 /**
  * Format a group of the record with citation-js's own engine, the one its `citation` output uses, over the data
  * `Cite#format` gives every output (cleaned): one `rebuildProcessorState` for the group, so citeproc numbers each work
- * where the group first cites it. The records `takes` accepts take their words (the narrative form's two, joined by a
- * space). If citeproc throws, each of them shows its error, and one message names the group's first citation.
+ * where the group first cites it, and a second, by the default style, for a style that prints no names (#863). The
+ * records `takes` accepts take their words (the narrative form's two, joined by a space). If citeproc throws, each of
+ * them shows its error, and one message names the group's first citation.
  */
 function formatGroup(file, { cite, style }, group, takes) {
   const clusters = group.flatMap((r) => r.clusters).map((c, i) => ({ ...structuredClone(c), citationID: `citation-${i}` }));
@@ -264,14 +265,19 @@ function formatGroup(file, { cite, style }, group, takes) {
   try {
     const data = plugins.input.util.clean(cite.data);
     const run = (name, list) => plugins.config.get('@csl').engine(data, name, 'en-US', 'html').rebuildProcessorState(list, 'html', []);
-    // #863: a style that prints no names (a numbered style) has the narrative forms' author parts formatted by the
-    // default style, which prints the authors as an author-date narrative citation does. Every other citation, the
-    // narrative forms' number parts included, stays in the group's run, so each number is the plain citation's.
+    // #863: a style that prints no names (a numbered style) takes the narrative forms' author parts from the default
+    // style. The default style formats the whole group, as it would a document in that style, so it tells two authors
+    // apart as it would there; only its author parts' words are kept. Every other citation, the narrative forms' number
+    // parts included, takes its words from the document style's run, without the author parts: so each number is the
+    // one a plain citation in that place takes.
     const authorsBy = printsAuthorsAlone(style) ? style : DEFAULT_CITATION_STYLE;
     const isAuthors = (c) => c.citationItems.every((it) => it['author-only']);
     const own = authorsBy === style ? clusters : clusters.filter((c) => !isAuthors(c));
     const words = new Map(run(style, own).map(([id, , html]) => [id, html]));
-    if (own !== clusters) for (const [id, , html] of run(authorsBy, clusters.filter(isAuthors))) words.set(id, html);
+    if (own !== clusters) {
+      const authorParts = new Set(clusters.filter(isAuthors).map((c) => c.citationID));
+      for (const [id, , html] of run(authorsBy, clusters)) if (authorParts.has(id)) words.set(id, html);
+    }
     const said = new Map();
     clusters.forEach((c, i) => { said.set(owner[i], [...(said.get(owner[i]) ?? []), words.get(c.citationID)]); });
     for (const r of group) if (takes(r)) r.marker.kwargs.html = said.get(r).join(' ');

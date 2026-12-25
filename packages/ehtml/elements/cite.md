@@ -128,7 +128,9 @@ shorthand_examples:
       The narrative form (#418) — author-in-text, LaTeX \citet, APA's
       "narrative citation". The author name joins the sentence; the year
       stays parenthetical. Composed from citeproc's author-only +
-      suppress-author parts, so the CSL style still owns punctuation.
+      suppress-author parts, so the CSL style still owns punctuation. A
+      style that prints no names, a numbered one, takes the author part
+      from apa (#863).
   - source: 'Goodall showed this in <cite style=suppress-author @goodall2024>.'
     ehtml: '<p>Goodall showed this in <cite class="cite" data-keys="goodall2024" data-citation-style="suppress-author">(2024)</cite>.</p>'
     notes: |
@@ -379,11 +381,11 @@ is a warned default (#401): the seam names the kwarg, the value, and the accepte
 the citation renders `parenthetical`.
 
 **The narrative form in a numbered style (#863).** A numbered style such as `vancouver` prints
-no names in a citation, so it has no form of its own for the authors alone. The narrative form
-then takes the authors from the default style, `apa`, as the narrative form of an author-date
-style takes them, and the number from the document's style, as the plain citation does:
-`<cite style=narrative @goodall2024>` in `vancouver` renders `Goodall (1)`. The same holds for
-any style whose citation prints no names. Before, the page showed `[NO_PRINTED_FORM] (1)`.
+no names in a citation, so it has no form of its own for the authors alone. There the narrative
+form takes the authors from the default style, `apa`: they are the names `apa`'s own narrative
+form prints in the same document. It takes the number from the document's style, as the plain
+citation does. So `<cite style=narrative @goodall2024>` in `vancouver` renders `Goodall (1)`. The
+same holds for any style whose citation prints no names, such as one whose citations are labels.
 
 ## Resolution
 

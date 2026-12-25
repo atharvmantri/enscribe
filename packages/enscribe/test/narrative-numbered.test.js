@@ -16,6 +16,8 @@ const LIBRARY = `
 <library bibtex |
 @article{moss2021, author = {Moss, Ada and Kern, Ivo}, title = {Rain on Dry Soil}, journal = {Field Water Letters}, year = {2021}}
 @article{lund2018, author = {Lund, Pia}, title = {Wells in Winter}, journal = {Field Water Letters}, year = {2018}}
+@article{smithann2020, author = {Smith, Ann}, title = {Dry Wells}, journal = {Field Water Letters}, year = {2020}}
+@article{smithjo2020, author = {Smith, Jo}, title = {Wet Wells}, journal = {Field Water Letters}, year = {2020}}
 >
 </data>
 `;
@@ -48,6 +50,14 @@ export async function run() {
   // citation with the same page.
   const pages = citations('vancouver', 'Plain <cite @moss2021, p. 4>. <cite style=narrative see @moss2021, p. 4> measured it.');
   assert.equal(pages.words[1], `see Moss & Kern ${pages.words[0]}`, 'vancouver: the prefix goes before the authors and the page with the number');
+
+  // The names are those apa's own narrative form prints, told apart over the whole group as in an apa document: two
+  // authors named Smith get their initials. A second narrative citation of one work keeps its number.
+  const sameName = 'First <cite @smithann2020>. Then <cite style=narrative @smithjo2020> dug it. <cite style=narrative @moss2021> and <cite style=narrative @moss2021>.';
+  assert.deepEqual(citations('apa', sameName).words, ['(A. Smith, 2020)', 'J. Smith (2020)', 'Moss & Kern (2021)', 'Moss & Kern (2021)'],
+    'apa: two authors named Smith are told apart');
+  assert.deepEqual(citations('vancouver', sameName).words, ['(1)', 'J. Smith (2)', 'Moss & Kern (3)', 'Moss & Kern (3)'],
+    'vancouver: the narrative citations take the names apa gives them in that document, and their numbers');
 
   // An author-date style: as before.
   assert.deepEqual(citations('apa', '<cite style=narrative @moss2021> measured it.').words, ['Moss & Kern (2021)'], 'apa: the narrative form is unchanged');
