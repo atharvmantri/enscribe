@@ -56,6 +56,30 @@ function refusedBy(name) {
   }
 }
 
+// Whether each style prints the authors alone, by the style's name: asked once for each style (#863).
+const authorsAlone = new Map();
+
+/**
+ * Whether a style prints the authors alone, the narrative form's author part (`author-only`; interpreter.md, "The
+ * narrative form's authors in a style with none"). citeproc formats the made-up work's authors once with the style, and
+ * the style prints them when its words hold the made-up author's name. A numbered style prints no names in a citation:
+ * citeproc writes `[NO_PRINTED_FORM]` in their place. A style whose citations are labels prints its label ("Aut00").
+ */
+export function printsAuthorsAlone(name) {
+  if (!authorsAlone.has(name)) {
+    let prints = false;
+    try {
+      const engine = plugins.config.get('@csl').engine([MADE_UP], name, 'en-US', 'html');
+      const [[, , words]] = engine.rebuildProcessorState([{ citationID: 'probe-authors', citationItems: [{ id: MADE_UP.id, 'author-only': true }], properties: { noteIndex: 0 } }], 'html', []);
+      prints = words.includes(MADE_UP.author[0].family) && !NO_WORDS.test(words);
+    } catch {
+      prints = false;
+    }
+    authorsAlone.set(name, prints);
+  }
+  return authorsAlone.get(name);
+}
+
 /** The forms a CSL style says it has: its category's `citation-format`. */
 export const CITATION_FORMATS = ['author-date', 'author', 'numeric', 'label', 'note'];
 

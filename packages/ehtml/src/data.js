@@ -1904,7 +1904,7 @@ const _cite = Object.freeze({
       {
         "source": "As <cite style=narrative @goodall2024> showed, the effect holds.",
         "ehtml": "<p>As <cite class=\"cite\" data-keys=\"goodall2024\" data-citation-style=\"narrative\">Goodall (2024)</cite> showed, the effect holds.</p>",
-        "notes": "The narrative form (#418) — author-in-text, LaTeX \\citet, APA's\n\"narrative citation\". The author name joins the sentence; the year\nstays parenthetical. Composed from citeproc's author-only +\nsuppress-author parts, so the CSL style still owns punctuation.\n",
+        "notes": "The narrative form (#418) — author-in-text, LaTeX \\citet, APA's\n\"narrative citation\". The author name joins the sentence; the year\nstays parenthetical. Composed from citeproc's author-only +\nsuppress-author parts, so the CSL style still owns punctuation. A\nstyle that prints no names, a numbered one, takes the author part\nfrom apa (#863).\n",
       },
       {
         "source": "Goodall showed this in <cite style=suppress-author @goodall2024>.",

@@ -1789,10 +1789,21 @@ work's place in a list cannot disagree.
   group takes its words from it. A list never walks the tree for its order.
 - **Formatting.** Citation-js's own engine formats a group: `plugins.config.get('@csl').engine(data, style, 'en-US',
   'html')`, from `lib/citation-js.js`, the engine its `citation` output uses, over the data `Cite#format` gives every
-  output, `plugins.input.util.clean(cite.data)`. One `rebuildProcessorState` formats a group, and each marker takes
+  output, `plugins.input.util.clean(cite.data)`. One `rebuildProcessorState` formats a group (and a second, for a style
+  that prints no names: the next item), and each marker takes
   its words (the narrative form's two, joined by a space). So a numbered style numbers each work where it is first
   cited, an author-date style tells two works of one author and year apart (2020a, 2020b) as the list does, and
   Enscribe keeps no counter beside citeproc's.
+- **The narrative form's authors in a style with none (#863).** A numbered style prints no names in a citation,
+  so citeproc prints `[NO_PRINTED_FORM]` for the narrative form's author part. The bibliography step asks citeproc
+  once for each style whether the style prints the authors alone: citeproc formats a made-up work's authors with
+  it, and the words must hold the made-up author's name (`printsAuthorsAlone`, `lib/citation-styles.js`). A style
+  file is asked in the same way whether it prints a citation at all. For a style that does not print the authors,
+  the default style, `apa`, formats the whole group in a second run, and the author parts take their words from
+  it. So the names are those `apa`'s own narrative form prints in the same document, told apart as `apa` tells
+  them apart ("J. Smith"). Every other citation, the narrative form's number part included, takes its words from
+  the document style's run, which leaves the author parts out. So the number is the one a plain citation in that
+  place takes: "Goodall (1)".
 - **A format error.** If citeproc throws for a group, each citation of the group shows `??cite-error: …??`, and one
   message (`cite:format-error`) names the group's first citation. The step does not format each citation alone
   again: with the data cleaned as above, no citation is known that fails in a group and not in the list, and such a

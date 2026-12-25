@@ -494,6 +494,9 @@ and the date. The commit log is the record of every change.
   em dash, `...` as an ellipsis, and a straight quote curls as it does in the text. `<cite @smith2023, p. 4, and
   7--9 there>` shows "and 7–9 there", and `suffix=", and 'passim'"` shows ‘passim’. Before, the dashes and dots
   showed as typed, and 'passim' showed “passim”.
+- In a citation style that numbers its citations, such as vancouver, `<cite style=narrative @reed2019>` shows the
+  authors and then the number, "Reed & Vale (1)". The authors are written as the apa style writes them, because a
+  numbered style prints no names in a citation. Before, it showed "[NO_PRINTED_FORM] (1)".
 - `enscribe build` of a website fetches a library or a citation style that a page names by a web address, once for
   all the pages that name it, and says once that it fetched it. Before, each such page showed its citations as
   missing and said the library "needs an async render". A page built as one file (`--single-file`, or a website's
