@@ -12,7 +12,10 @@
 export const CHECKS = ['from', 'converter', 'valid', 'to', 'choice', 'report', 'round trip', 'back'];
 export const ROUND_TRIP_CHECKS = ['round trip', 'back'];
 
-// CLASSES: the root of each kind of failure, where it is, and the issue that removes it.
+import { knownProblem } from './known-problem.js';
+
+// CLASSES: the root of each kind of failure, where it is, and the issue that removes it, or, once no open issue does, its
+// line of docs-gen/known-problems.json (knownProblem; notes/specs/documentation.md, "What translates").
 export const CLASSES = {
   E1: {
     root: 'packages/cli/src/pandoc-export.js — the exporter refuses, in one line, a construct it does not write yet (NOT_EXPORTED_YET: a subtitle written for a part of a book; and a minipage, whose content it does not read yet), so the row is not run past the converter',
@@ -34,11 +37,11 @@ export const CLASSES = {
   },
   X3: {
     root: 'packages/cli/src/jats-import — `import-jats` refuses a book (BITS), so no book construct comes back',
-    owner: 'import-jats: read a BITS book (#580)',
+    owner: knownProblem('jats-book-import'),
   },
   D1: {
     root: 'packages/enscribe/src/interpreter (a code block\'s `src="@id"`) — the code a dataset gives a code block has no final line break, which a code block written in the page has, so an import gives one back',
-    owner: 'Found while building fenced-code (#837)',
+    owner: knownProblem('dataset-code-line-break'),
   },
   G1: {
     root: 'packages/enscribe/src/interpreter (the gate) — a `>` quotation is not made a <blockquote>, nor `---` an <hr>, so the exporter never sees them',

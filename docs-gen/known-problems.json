@@ -1,5 +1,5 @@
 {
- "_about": "The known problems of each format's import and export (reply 29-86; notes/specs/documentation.md, \"What translates\"). Hand-written: one plain line for each, in a reader's words, with no issue number. The page generator (docs-gen/generate-docs.mjs) writes each format's list at the end of its section of What translates, and the list \"all\" in a section of its own. The number beside each line is the issue it comes from, for the people who keep this file; the page does not print it. Each line's `group` puts it in one of the two short lists of its format, `basic` (\"Basic things that do not work\") or `rare` (\"Rare cases\"), reply 29-100; `upstream`, where there is one, names the outside program that misreads, drops or cannot write the thing, so the lines of one program can be listed from this file (replies 29-103 and 29-104). The page prints neither.",
+ "_about": "The known problems of each format's import and export (reply 29-86; notes/specs/documentation.md, \"What translates\"). Hand-written: one plain line for each, in a reader's words, with no issue number. The page generator (docs-gen/generate-docs.mjs) writes each format's list at the end of its section of What translates, and the list \"all\" in a section of its own. The number beside each line is the issue it comes from, for the people who keep this file; the page does not print it. Each line's `group` puts it in one of the two short lists of its format, `basic` (\"Basic things that do not work\") or `rare` (\"Rare cases\"), reply 29-100; `upstream`, where there is one, names the outside program that misreads, drops or cannot write the thing, so the lines of one program can be listed from this file (replies 29-103 and 29-104). A line that a registry of known failures names as an owner carries a `key`, which the registry gives `knownProblem()` (packages/cli/test/known-problem.js; reply 29-106). The page prints none of these.",
  "intro": {
   "latex": "Enscribe reads a LaTeX paper through Pandoc. Pandoc carries out the commands and environments the paper defines itself, with `\\newcommand`, `\\def` or `\\newenvironment`, so what they print comes in. A command that comes from the paper's document class, or from a package Enscribe does not read, is left out where the paper uses it, and the import prints its name and its line. The import also prints the name of each package the paper loads that it does not read.",
   "quarto": "These hold for R Markdown too, which the import reads as it reads Quarto."
@@ -32,6 +32,7 @@
   },
   {
    "issue": 580,
+   "key": "jats-book-import",
    "line": "A book exported to JATS, or a chapter exported alone, cannot be imported back: the import stops with an error and writes nothing.",
    "group": "rare"
   },
@@ -193,16 +194,19 @@
   },
   {
    "issue": 900,
+   "key": "quarto-listing-label",
    "line": "A Quarto code cell labelled as a listing, with `lst-`, loses its label on import, so references to it show a missing-reference mark.",
    "group": "rare"
   },
   {
    "issue": 901,
+   "key": "quarto-panel-reference",
    "line": "A reference to one panel of a figure that a Quarto code cell draws, such as `@fig-scatter-1`, shows a missing-reference mark, and the import does not say why.",
    "group": "rare"
   },
   {
    "issue": 911,
+   "key": "quarto-shown-chunk-runs",
    "line": "When a document that shows an R Markdown code chunk as text is exported to Quarto, Quarto runs that chunk.",
    "group": "rare"
   },
@@ -273,6 +277,7 @@
   },
   {
    "issue": 663,
+   "key": "latex-missing-symbols",
    "line": "Exported to LaTeX, some symbols, such as a two-headed arrow, the sign for identical or the box that ends a proof, stop pdfLaTeX, and XeLaTeX or LuaLaTeX print a blank in their place.",
    "group": "rare",
    "upstream": "latex"
@@ -391,11 +396,13 @@
   },
   {
    "issue": 902,
+   "key": "latex-list-item-label",
    "line": "A label on a LaTeX list item is lost on import, so references to the item show a missing-reference mark, and no warning is shown.",
    "group": "rare"
   },
   {
    "issue": 903,
+   "key": "latex-listing-caption",
    "line": "A LaTeX code listing's caption is lost on import, and the warning mentions only the listing's settings, not its caption.",
    "group": "rare"
   },
@@ -483,7 +490,7 @@
   {
    "issue": 536,
    "line": "An export to Quarto or LaTeX keeps whether sections are numbered, but not how many levels of headings get numbers.",
-   "group": "rare"
+   "group": "basic"
   },
   {
    "issue": 546,
@@ -514,6 +521,7 @@
   },
   {
    "issue": 837,
+   "key": "dataset-code-line-break",
    "line": "A code block that shows code from a dataset comes back from a round trip through Quarto or LaTeX with one more line break at its end, though the page looks the same.",
    "group": "rare"
   },
