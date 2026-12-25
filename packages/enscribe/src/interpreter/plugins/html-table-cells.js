@@ -30,6 +30,7 @@ import { fromHtml } from 'hast-util-from-html';
 import { discover } from '../../core/walkers/discover.js';
 import { parseInlineCellToMdast } from '../lib/parse-inline.js';
 import { isHtmlGridTable } from '../handlers/table.js';
+import { rebaseSubtree } from './src-rebase.js';
 
 /**
  * mdast-transform plugin. Stamps `node._htmlTable` on a no-format raw-HTML
@@ -68,9 +69,17 @@ export function stampHtmlTable(node, file = null) {
   // flag); a <caption> still in it is one the reading could not take, which this reader says it does not show.
   const grid = parseHtmlGrid(node.content);
   if (!grid.rows.length) return;
+  if (typeof node._srcDir === 'string' && node._srcDir !== '') {
+    for (const row of grid.rows) {
+      for (const cell of row.cells) {
+        for (const inline of cell.inline) rebaseSubtree(inline, node._srcDir);
+      }
+    }
+  }
   node._htmlTable = grid.flags.length ? grid : { rows: grid.rows };
   for (const words of grid.flags) file?.message?.(words, node, 'table:html');
 }
+
 
 // ─── HTML grid → `_htmlTable` ────────────────────────────────────────────────
 // `{ rows, flags? }`: the rows and cells the grid reader keeps, and what it skips that holds words, in the words the

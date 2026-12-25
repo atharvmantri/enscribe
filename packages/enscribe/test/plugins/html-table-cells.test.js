@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { buildEnscribePipeline } from '../../src/interpreter/index.js';
+import { enscribeHtmlTableCells } from '../../src/interpreter/plugins/html-table-cells.js';
 
 const processHtml = (source, options = {}) =>
   String(buildEnscribePipeline({ embedResources: false, ...options }).processSync(source));
@@ -25,6 +26,20 @@ const LIBRARY = [
 ].join('\n');
 
 export function run() {
+  // --- inline srcs materialized from an assembled child grid use its directory ---
+  {
+    const table = {
+      type: 'enscribeTag', tagname: 'table', content: '<tr><td><img src="plot.png" /><img src="https://example.test/a.png" /></td></tr>',
+      kwargs: {}, _srcDir: 'chapters/one',
+    };
+    enscribeHtmlTableCells()({ type: 'root', children: [table] });
+    const inline = table._htmlTable.rows[0].cells[0].inline;
+    const images = inline.filter((node) => node.type === 'enscribeTag' && node.tagname === 'img');
+    assert.deepEqual(images.map((node) => node.kwargs.src), ['chapters/one/plot.png', 'https://example.test/a.png'],
+      '#968: cell image sources use the child directory while URLs stay unchanged');
+    console.log('PASS: #968 — HTML table cell image src is rebased from the assembled child directory');
+  }
+
   // --- a hand-authored raw-HTML table resolves inline cite / note / math ------
   {
     const src = [

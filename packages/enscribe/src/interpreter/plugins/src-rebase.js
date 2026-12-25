@@ -23,7 +23,7 @@ import { joinPath } from '../../core/paths.js';
 
 const NON_REBASABLE = /^(?:[a-z][a-z0-9+.-]*:|\/|@|#)/i;
 
-function rebaseSubtree(node, dir) {
+export function rebaseSubtree(node, dir) {
   if (!node || typeof node !== 'object') return;
   // A hoisted <data> block was already rebased at assembly time (assemble.js's
   // string-level rewrite, before the recursive parser structured its content) —
