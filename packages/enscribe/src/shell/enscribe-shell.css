@@ -24,7 +24,15 @@
  * Side by side only where two columns fit, so nothing here asks for the screen's width. */
 /* View: the page alone, laid out as if the frame were not there. */
 [data-enscribe-mode="view"].enscribe-edit-main, [data-enscribe-mode="view"] > .enscribe-edit-pane--preview { display: contents; }
-[data-enscribe-mode="view"] > .enscribe-edit-pane--source, [data-enscribe-mode="edit"] > .enscribe-edit-pane--preview { display: none; }
+[data-enscribe-mode="view"] > .enscribe-edit-pane--source { display: none; }
+/* Edit: the page is out of sight, yet laid out as it is in View (#777; delivery-modes.md, "One control"). What is drawn
+ * there while the source stands alone measures itself as it is drawn (a diagram), and a page that is not laid out
+ * measures nothing. So on a screen it takes no room, shows nothing and can be reached by nothing, but it has its
+ * sizes. Printed, the page stands alone in every state (below). */
+@media screen {
+  [data-enscribe-mode="edit"].enscribe-edit-main { position: relative; }
+  [data-enscribe-mode="edit"] > .enscribe-edit-pane--preview { visibility: hidden; position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 0; overflow: hidden; }
+}
 /* Edit: the source alone, in the page's reading column, so the text does not jump sideways between the two. */
 .enscribe-edit-pane--source { max-width: var(--enscribe-content-width); margin-inline: auto; }
 .enscribe-edit-pane--source .cm-editor { border: 1px solid var(--enscribe-border, #e1e1e1); border-radius: var(--enscribe-radius-sm, 2px); min-height: 65vh; font-size: 0.9rem; }

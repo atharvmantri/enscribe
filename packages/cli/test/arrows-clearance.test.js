@@ -282,9 +282,12 @@ export async function run_tests() {
         await p.waitFor('article', 8000);
         // The title is the page's <article-title>. The title block that holds it (<title-block>, #878) draws no box of its own.
         const look = () => p.eval(() => {
-          const rect = (el) => { if (!el || !el.getClientRects().length) return null; const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top: top + window.scrollY, bottom: bottom + window.scrollY }; };
+          // What is shown: laid out and in sight. In Edit the page is laid out but out of sight (#777), so it is not shown.
+          const rect = (el) => { if (!el || !el.getClientRects().length || getComputedStyle(el).visibility === 'hidden') return null; const { left, right, top, bottom } = el.getBoundingClientRect(); return { left, right, top: top + window.scrollY, bottom: bottom + window.scrollY }; };
+          const article = document.querySelector('article');
           return {
-            title: rect(document.querySelector('article h1, article article-title')), article: rect(document.querySelector('article')),
+            title: rect(document.querySelector('article h1, article article-title')), article: rect(article),
+            laidOut: article && article.getClientRects().length ? article.getBoundingClientRect().width : 0,
             source: rect(document.querySelector('.cm-editor')), row: rect(document.querySelector('.enscribe-shell-actions')),
             buttons: [...document.querySelectorAll('button[data-enscribe-mode]')].filter((b) => b.getClientRects().length).map((b) => b.textContent),
             wider: document.documentElement.scrollWidth - window.innerWidth,
@@ -304,6 +307,8 @@ export async function run_tests() {
         const edit = await press('edit');
         check('Edit', edit);
         if (edit.article || !edit.source) failures.push(`${w}px: Edit must show the source alone`);
+        // Out of sight, the page is laid out as in View, so what is drawn there (a diagram) measures itself (#777).
+        if (Math.abs(edit.laidOut - (before.article.right - before.article.left)) > 0.5) failures.push(`${w}px: in Edit the page is ${Math.round(edit.laidOut)}px wide, and ${Math.round(before.article.right - before.article.left)}px in View: it must be laid out as in View`);
         if (wide) {
           const side = await press('side');
           check('Side by side', side);
@@ -316,7 +321,7 @@ export async function run_tests() {
         }
       }
       assert.equal(failures.length, 0, `#718: the one control on a one-file page, 360–1700px — got: ${failures.join('; ')}`);
-      console.log('PASS: #718 one control — on a real one-file page, 360–1700px: the row never covers the title; Side by side from 960px; View after editing is laid out as before (Tier 2)');
+      console.log('PASS: #718 one control — on a real one-file page, 360–1700px: the row never covers the title; Side by side from 960px; in Edit the page is out of sight yet laid out as in View (#777); View after editing is laid out as before (Tier 2)');
     }
 
     // ── #718: the page in a narrow column, in print, and under the reader's eyes ─────────────────────────
@@ -390,7 +395,8 @@ export async function run_tests() {
         await page2.goto(pathToFileURL(file).href);
         await page2.setViewport({ width: w, height: 900 });
         const m = await page2.eval(() => {
-          const rect = (sel) => { const el = document.querySelector(sel); return el && el.getClientRects().length ? (({ left, right }) => ({ left, right }))(el.getBoundingClientRect()) : null; };
+          // What is shown: laid out and in sight (in Edit the page is laid out, out of sight, #777).
+          const rect = (sel) => { const el = document.querySelector(sel); return el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' ? (({ left, right }) => ({ left, right }))(el.getBoundingClientRect()) : null; };
           return { wider: document.documentElement.scrollWidth - window.innerWidth, source: rect('.enscribe-edit-pane--source'), preview: rect('.enscribe-edit-pane--preview'), row: rect('.enscribe-shell-actions'), site: rect('.enscribe-site') };
         });
         if (m.wider > 1) failures.push(`${w}px: ${m.wider}px wider than the screen`);
