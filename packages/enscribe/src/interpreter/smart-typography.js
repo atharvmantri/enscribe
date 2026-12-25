@@ -113,8 +113,9 @@ export function educateProse(text) {
  *                      last character
  *   'space'            a space between words held as a node of its own (Pandoc's tree): the context is
  *                      a space
- *   'literal'          words shown exactly as typed (an inline literal, an echoed tag, a diagnostic's
- *                      token): left alone, and the context after them is a word
+ *   'literal'          words shown exactly as given (an inline literal, an echoed tag, a diagnostic's
+ *                      token, a citation's words, which the page holds as HTML): left alone, and the
+ *                      context after them is a word
  *   'inline'           an element a quotation may span: its children are read in the same context
  *   'verbatim-inline'  an opaque inline span (code, inline math): left alone, and the context after it
  *                      is a word

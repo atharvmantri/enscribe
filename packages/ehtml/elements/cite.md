@@ -269,6 +269,11 @@ reading of them does (#492). This holds for `prefix=` and `suffix=` too, and not
 `smartTypography: false`, which turns the typography off for the whole page. The source keeps
 what the author typed.
 
+**A mark right after a citation.** A citation stands in the sentence as a word does, so a
+quote or an apostrophe typed right after it curls as it does after a word:
+`<cite style=narrative @lark2019>'s view` shows "Lark (2019)’s view", and `"<cite @lark2019>"`
+closes its quotation after the citation (#964).
+
 **Locator vocabulary (v1)** — the recognized locator terms and the CSL label each maps to:
 
 | CSL label | Recognized terms |
