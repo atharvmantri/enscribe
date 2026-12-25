@@ -719,12 +719,14 @@ chrome's corner, **View**, **Edit**, **Side by side**, the one in force filled i
   link was followed meanwhile.
 - **View after a change is the reading render of the changed source**: the same numbers, references, links,
   arrows and lists at the sides, and the same included files. While the source stands alone nothing is
-  rendered; the page is when it comes into sight. A page is drawn in sight: its diagrams are measured as they are
-  drawn, after the page is written, and a page out of sight measures nothing. So a drawing that the page leaves
-  before its diagrams are drawn (Edit pressed at once after View) does not count, and the page is drawn again when
-  it comes back into sight (#777). (One exception: on a live website with a light or dark
+  rendered; the page is when it comes into sight. (One exception: on a live website with a light or dark
   default, a page that sets its own `theme-variant` is shown in it from the first press on, so its author sees what
   they set. Reading shows the site's. A built page changes only when a reader picks one in the gear.)
+- **In Edit the page is out of sight, yet laid out as in View (#777).** What is drawn into it after it is written
+  measures itself as it is drawn: a diagram does, and it may still be drawing when Edit is pressed, or be drawn while
+  the source stands alone (a chapter reached by a link in Edit, a page opened in Edit). So in Edit the page takes no
+  room, shows nothing and can be reached by nothing, but it has the sizes it has in View, and what is drawn there is
+  drawn as in sight.
 - **In the source, the editor colours each part by what it is (#815)**: a tag's brackets, its name or sign, its settings,
   its words, Markdown's own marks, a comment, an error. Which parts there are, and how each looks, is
   `source-constructs.md`; the look is the theme's, one stylesheet for the editor and for the docs' code boxes. In the
