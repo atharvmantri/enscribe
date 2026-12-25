@@ -749,12 +749,14 @@ export function applyConfigToc(hast, cfg) {
 
 /**
  * `<config heading-links=false />`: a heading keeps its computed address only where a list or a link the author wrote
- * names it (#915). The page's own lists and links stand in `hast`; a book read chapter by chapter has its lists, and
- * the links of its other chapters, elsewhere, and says which of its headings they name. A chapter of such a book counts
- * as listed: its page's script knows it by its address.
+ * names it (#915). The page's own lists and links stand in `hast`; what stands elsewhere comes in `listed`: on a website,
+ * the places the other pages' links name on this page (compose-site.js), and in a book read chapter by chapter, its
+ * lists and the links of its other chapters. A chapter of such a book counts as listed: its page's script knows it by
+ * its address.
  *
  * @param {import('hast').Root} hast - the page, its lists in it
- * @param {Set<string>} [listed] - the addresses the book's lists and the author's links name (book-scaffold.js tellListedAddresses)
+ * @param {Set<string>} [listed] - the addresses something outside the page names: the website's other pages' links
+ *   (compose-site.js linkedOn), and a book's lists and its other chapters' links (book-scaffold.js tellListedAddresses)
  * @param {boolean} [byChapter] - the page holds a whole book, read chapter by chapter (applyBookToc)
  */
 export function dropUnlistedAddresses(hast, listed, byChapter = false) {

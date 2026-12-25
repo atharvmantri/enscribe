@@ -48,12 +48,13 @@ import { placesOfRun } from '../interpreter/lib/places.js';
  * @param {(args: { source: string, sourcePath: string, masterDir: string, warn: Function, pipeOpts: object })
  *   => { numbered: object, file: object }} o.assembleAndNumber  the injected book assemble+number (the I/O step).
  * @param {(message: string) => void} o.warn  diagnostic sink (the static build collects these into `warnings`).
- * @returns {{ siteHarvest: Map, idToOwner: Map, ownerToUrl: Map, bookFnameOwner: Map, places: object, seedRegistry: () => object }}
+ * @returns {{ siteHarvest: Map, idToOwner: Map, ownerToUrl: Map, bookFnameOwner: Map, places: object, linkedPlaces: Map, seedRegistry: () => object }}
  *   siteHarvest: anchor → { number(native), title, type } (backs the read-through, the cross-reference TEXT);
  *   idToOwner: anchor → ownerKey (the page/chapter-page that OWNS it, for the href);
  *   ownerToUrl: ownerKey → site-relative URL; bookFnameOwner: a chapter-page outPath → its ownerKey;
  *   places: a page's slug → its places (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf), each
  *   → the owner it renders on and its kind, learned from the run that numbers the page, so no page is read again;
+ *   linkedPlaces: a page's slug → the places the site's links name on it (linkedOn; #915);
  *   seedRegistry: () => fresh VFile.data seeding a read-through over the merged registry (one per render).
  */
 export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assembleAndNumber, warn }) {

@@ -207,7 +207,7 @@ and the date. The commit log is the record of every change.
 
 ### Changed
 - With the heading signs turned off (`heading-links=false`), a link the author writes to a heading lands on it: on the
-  same page, in a book cut into pages from another chapter, and on a website from another page, built or live. Before,
+  same page, from another chapter of a book cut into pages, and from another page of a website, built or live. Before,
   the heading had no address and the browser did not move.
 - A list of references written between two sections (`<bibliography />`) stands there, as a section of its own at their
   level. Before, it was moved after the last section. A list written after the last section stays at the end. An import of

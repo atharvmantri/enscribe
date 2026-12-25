@@ -1344,6 +1344,8 @@ function masterType(proc, source) {
  *   (its cover `slug::index.html`)
  * @param {Map<string, Map<string, {owner: string, kind: string}>>} o.places - every page's places, as Phase 1 learned
  *   them (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf)
+ * @param {Map<string, Set<string>>} [o.linkedPlaces] - the places the site's links name on each page (compose-site.js
+ *   linkedOn; #915), which a page with its heading signs off keeps
  * @param {(slug: string) => ({title: string, isDerived: boolean}|undefined)} o.pageOf
  * @returns {{ data: (slug: string) => object, finish: (html: string, slug: string) => string }} `data`: what a run file
  *   of the page `slug` starts with; `finish`: its rendered HTML with the references to other pages resolved
@@ -1374,8 +1376,7 @@ function siteLinks({ seedRegistry, idToOwner, places, linkedPlaces, pageOf }) {
     return { href: `?page=${slug}${owner != null ? chapterQueryOfOwner(owner) : ''}${place != null ? `#${place}` : ''}`, label: empty ? page.title : undefined };
   };
   return {
-    // The places the site's links name on the page (compose-site.js; #915): kept there with the heading signs off. A
-    // built site's references hold none, so a page read from them keeps only what its own links name.
+    // The places the site's links name on the page (compose-site.js; #915): kept there with the heading signs off.
     data: (slug) => ({ ...seedRegistry(), [ENSCRIBE_PAGE_LINK_RESOLVER]: linkFrom(slug), [ENSCRIBE_SITE_PLACES]: sitePlacesOf(places, slug),
       [ENSCRIBE_LISTED_ADDRESSES]: new Set(linkedPlaces?.get(slug)) }),
     // The rendered page's own places are what Phase 1 learned of it here: these paths keep only its HTML (#920).
@@ -1608,8 +1609,10 @@ function builtSiteLinks(references, addressOf) {
   const targets = new Map(Object.entries(references.targets));
   // Each page's places; a site built before they were written has none, and its links to places stay as they were.
   const places = new Map(Object.entries(references.places ?? {}).map(([slug, held]) => [slug, new Map(Object.entries(held))]));
+  // The places the site's links name on each page (#915); a site built before they were written has none.
+  const linkedPlaces = new Map(Object.entries(references.linked ?? {}).map(([slug, spellings]) => [slug, new Set(spellings)]));
   const site = siteLinks({
-    seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), places, pageOf: (slug) => references.pages[slug],
+    seedRegistry: seedOf(targets), idToOwner: new Map([...targets].map(([id, t]) => [id, t.owner])), places, linkedPlaces, pageOf: (slug) => references.pages[slug],
   });
   return { data: site.data, finish: (html, slug) => routesToAddresses(site.finish(html, slug), addressOf) };
 }

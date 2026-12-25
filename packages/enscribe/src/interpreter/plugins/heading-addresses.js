@@ -16,8 +16,7 @@
 import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { isFrameable } from '../../core/frameable-elements.js';
 import { ENSCRIBE_CONFIG, ENSCRIBE_LINKED_PLACES, ENSCRIBE_MINIPAGE_SUBRUN, ENSCRIBE_PLACES } from '../../core/file-data-keys.js';
-import { placeOfHref, spellingsOf } from '../lib/places.js';
-import { pagePlaceOf } from '../handlers/a.js';
+import { pagePlaceOf, placeOfHref, spellingsOf } from '../lib/places.js';
 import { isEnscribeTag } from '../../core/tag.js';
 import { TITLE_TAGNAME_MAP, addressOf, findTitleNode, isSectionTagname, titleTextOf } from '../lib/section-kinds.js';
 import { headingAddress, uniqueId } from '../lib/slugs.js';

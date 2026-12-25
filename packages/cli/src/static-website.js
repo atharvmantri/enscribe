@@ -724,7 +724,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
   // of it; a later live caller is the other. The static side injects its readFileSync-based assembleAndNumber
   // + document pipeline (the live side will inject fetch-based ones) and keeps the static URL scheme via
   // destPrefixOf. Returned maps: idToOwner + ownerToUrl resolve a cross-page href; bookFnameOwner is the
-  // per-chapter-page "current owner" in Phase 2; seedRegistry() seeds each render's read-through over the merge.
+  // per-chapter-page "current owner" in Phase 2; seedRegistry() seeds each render's read-through over the merge;
+  // linkedPlaces gives each page the places the site's links name on it (#915).
   const { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places, linkedPlaces, seedRegistry } = composeSiteRegistry({
     pages: pageData,
     destPrefixOf,
@@ -943,6 +944,8 @@ export function buildStaticWebsite({ masterSource, masterDir, defaultCss, siteBa
     targets: Object.fromEntries([...idToOwner].map(([anchor, owner]) => [anchor, { owner, ...siteHarvest.get(anchor) }])),
     // Each page's places, each → the owner it renders on (spec-internal-links.md, "A link to a place").
     places: Object.fromEntries([...places].map(([slug, held]) => [slug, Object.fromEntries(held)])),
+    // The places the site's links name on each page, which it keeps with its heading signs off (#915).
+    linked: Object.fromEntries([...linkedPlaces].map(([slug, spellings]) => [slug, [...spellings]])),
   };
   if (files.size > 0) files.set(REFERENCES_FILE, JSON.stringify(references));
   const sourceOf = new Map(pageData.map((d) => [d.slug, d.page?.src != null ? d.resolved?.sourcePath ?? null : null]));
