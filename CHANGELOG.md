@@ -280,8 +280,6 @@ and the date. The commit log is the record of every change.
   named in the run, and the code still shows. A code block written `` <``` python | `` with its code on the next line
   no longer begins with an empty line. A `caption=` or `title=` on a code block is named in the run, which says how
   to caption a listing.
-- In the editor, a Markdown fence's code is its lines: the language word after the opening backticks is no longer
-  coloured as code. Before, a theme that gave code a look of its own drew that word as code too.
 - A table that loads a file takes its format from the file's ending (`.csv`, `.tsv`, `.json`, `.yaml`). Before,
   `<table src=yields.csv />` drew an empty table and said nothing. A value in quotes can hold a comma, a line break or
   a doubled quote; before, a line break started a new row. A row with more or fewer values than the header row is
