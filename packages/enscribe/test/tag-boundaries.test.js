@@ -139,7 +139,7 @@ const noErrors = (html, what) => {
     // [what, source, a string the body must hold]
     ['U7: a nested math sigil holding `>`', 'Before.\n\n<aside | Let <$p > 0$> be prime.>\n\nAfter.', '<aside'],
     ['U7: a code span holding `<^ …>`', 'Before.\n\n<aside | The `<^ x>` sigil.>\n\nAfter.', '<code>&#x3C;^ x></code> sigil.'],
-    ['U7: a nested code sigil holding `>`', 'Before.\n\n<aside | Run <` a > b `> now.>\n\nAfter.', '<code>a > b </code>now.'],
+    ['U7: a nested code sigil holding `>`', 'Before.\n\n<aside | Run <` a > b `> now.>\n\nAfter.', '<code>a > b</code> now.'],
     ['U7: a nested math sigil holding `<`', 'Before.\n\n<aside | Let <$a<b$> hold.>\n\nAfter.', 'hold.</p>'],
     ['F3: the escape-rules example', 'Before.\n\n<aside | The tag \\<aside\\> text.>\n\nAfter.', 'The tag &#x3C;aside> text.'],
     ['F3: an escaped `<` before a letter', 'Before.\n\n<aside | x \\<y z.>\n\nAfter.', 'x &#x3C;y z.'],

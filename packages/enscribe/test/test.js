@@ -353,9 +353,9 @@ console.log('\nAll Slice 3 integration tests passed.')
 {
   const node = parseTag('<` code `>')
   assert.equal(node.tagname, '`')
-  assert.equal(node.content, ' code ')
+  assert.equal(node.content, 'code', 'one space at each side is the sign\'s own')
   assert.equal(node.isOpaqueContent, true)
-  console.log('PASS: basic <` ... `> no-| form')
+  console.log('PASS: basic <` ... `> form, one space at each side its own')
 }
 
 {
@@ -366,11 +366,11 @@ console.log('\nAll Slice 3 integration tests passed.')
 }
 
 {
-  const node = parseTag('<` #mycode | inline `>')
+  const node = parseTag('<`#mycode | inline `>')
   assert.equal(node.tagname, '`')
   assert.equal(node.id, 'mycode')
-  assert.equal(node.content, ' inline ')
-  console.log('PASS: <` #id | content `> with attribute')
+  assert.equal(node.content, 'inline')
+  console.log('PASS: <`#id | content `> with an attribute right after the back-tick')
 }
 
 {
@@ -410,7 +410,7 @@ console.log('\nAll Slice 3.5 integration tests passed.')
   const node = parseInlineTag('Call <` foo() `> to start.')
   assert.equal(node.tagname, '`')
   assert.equal(node.isOpaqueContent, true)
-  assert.equal(node.content, ' foo() ')
+  assert.equal(node.content, 'foo()')
   console.log('PASS: inline <`> code sigil in paragraph')
 }
 
@@ -430,7 +430,7 @@ console.log('\nAll Slice 3.5 integration tests passed.')
   assert.equal(tags[0].tagname, '$')
   assert.equal(tags[0].content, ' a^2 ')
   assert.equal(tags[1].tagname, '`')
-  assert.equal(tags[1].content, ' code ')
+  assert.equal(tags[1].content, 'code')
   console.log('PASS: multiple inline sigil tags in same paragraph')
 }
 
@@ -818,7 +818,7 @@ console.log('\n74/74 tests passed.')
 {
   const node = parseTag('<` C:\\new\\folder `>')
   assert.equal(node.isOpaqueContent, true)
-  assert.equal(node.content, ' C:\\new\\folder ')
+  assert.equal(node.content, 'C:\\new\\folder')
   console.log('PASS escape: backslash sequences in backtick sigil preserved verbatim (opaque)')
 }
 

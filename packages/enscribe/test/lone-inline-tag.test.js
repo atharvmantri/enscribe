@@ -85,7 +85,7 @@ const spellings = [
   ['arguments', '<b type=lead | Warning.>', 'b'],
   ['a link with its text', '<a href=https://example.org | the example site>', 'a'],
   ['the inline code sigil', '<`x = 1`>', 'inline-code'],
-  ['the inline code sigil with a language', '<` python | factorial(n) `>', 'inline-code'],
+  ['the inline code sigil with a language', '<`python | factorial(n) `>', 'inline-code'],
   ['the inline math sigil', '<$ x^2 $>', 'inline-math'],
   ['a cross-reference', '<xref @sec-a />', 'xref'],
   ['a citation', '<cite @knuth84 />', 'cite'],

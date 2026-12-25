@@ -22,17 +22,18 @@ const drawn = (el) => [...el.querySelectorAll('.katex-html')].map((k) => k.textC
 const NOTATIONS = {
   'Markdown':                   (c) => (c.includes('`') ? `\`\` ${c} \`\`` : `\`${c}\``),
   'the sigil':                  (c) => `<\`${c}\`>`,
-  'the sigil with its bar':     (c) => `<\` |${c}\`>`,
+  // A code sign takes settings only right after its back-tick (shorthand-syntax.md): its bar follows one.
+  'the sigil with a setting':   (c) => `<\`text | ${c}\`>`,
   'the name, with a bar':       (c) => `<inline-code | ${c}>`,
   'the name, opened and closed': (c) => `<inline-code>${c}</inline-code>`,
   'the HTML name, opened and closed': (c) => `<code>${c}</code>`,
 };
 const CODES = [
   { code: 'hello', cut: [] },
-  { code: '<`x`>', cut: ['the sigil', 'the sigil with its bar'] },     // holds the sigil's closer
+  { code: '<`x`>', cut: ['the sigil', 'the sigil with a setting'] },     // holds the sigil's closer
   { code: '`lead', cut: ['the sigil'] },                               // begins with a backtick
   { code: '`', cut: ['the sigil'] },                                   // is one
-  { code: 'a `> b', cut: ['the sigil', 'the sigil with its bar', 'the name, with a bar'] }, // a `>` that closes nothing
+  { code: 'a `> b', cut: ['the sigil', 'the sigil with a setting', 'the name, with a bar'] }, // a `>` that closes nothing
   { code: 'if (a > b) { c \\d }', cut: ['the name, with a bar'] },
 ];
 

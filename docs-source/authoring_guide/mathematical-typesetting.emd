@@ -13,7 +13,7 @@ Compiles to eHTML <`<display-math>`>; markdown <`$$`> on lines of their own, the
 </minipage>
 
 <i | The <`$$`> sigil. Display-mode LaTeX rendered by KaTeX on its own line.
-Everything between the two signs is the formula, a <` ||`> included: the
+Everything between the two signs is the formula, a <`|`> included: the
 sigil takes no settings. A display with no label has no number.>
 
 <# #ag-inline-math | <`<inline-math>`> #>
@@ -60,5 +60,5 @@ These environments keep a tag of their own, as shorthands: <`<align>`>, <`<cases
 Any other environment is named by its word.
 
 The sign <`<$$ … $$>`> takes no word. Everything between its two signs is the formula,
-so a <` ||`> in it is part of the formula: <`<$$ P(A | B) = 1 $$>`>.
+so a <`|`> in it is part of the formula: <`<$$ P(A | B) = 1 $$>`>.
 To name an environment, give a label or add a class, write the tag <`<math>`>.

@@ -195,6 +195,31 @@ export function run_tests() {
     console.log('PASS: lift / lower / lower --markdown write a heading sign\'s bare flag as the flag, once (#554)');
   }
 
+  // An inline code sign takes settings only right after its back-tick, and one space at each side of its code is its own
+  // (shorthand-syntax.md, the sentence on the code sign). Every writer writes each such code so that it reads the same.
+  {
+    const cases = [
+      'Call <`python | factorial(n) `> to recurse.\n',
+      'Call <`python #code:fact .wide | factorial(n) `> here.\n',
+      'Count <` ls | wc -l `> lines.\n',
+      'A Markdown span `a | b` here.\n',
+      'Write <`<b | bold>`> for bold.\n',
+      'A bar <`|x|`> and code that runs <`{js} | 1 + 1`> later.\n',
+      'Spaces <`  a  `> and <` a`> kept.\n',
+      'Named <inline-code python>x = 1</inline-code> here.\n',
+    ];
+    const path = join(__dirname, 'code-sign.emd');
+    for (const src of cases) {
+      const rendered = render(src, path);
+      for (const [command, target] of Object.entries(COMMAND_TARGETS)) {
+        assert.deepEqual(brokenLaws(liftToCanonicalMdast(src), path, target, rendered), [], `${command} ${JSON.stringify(src)}`);
+      }
+    }
+    const lifted = serializeCanonical(liftToCanonicalMdast(cases[0]), { target: COMMAND_TARGETS.lift });
+    assert.ok(lifted.includes('<`python | factorial(n)'), `lift writes a code sign's language right after its back-tick: ${lifted}`);
+    console.log(`PASS: lift / lower / lower --markdown write an inline code sign so that it reads the same (${cases.length} sources × 3)`);
+  }
+
   // #977: a <config> flag written with its sign is the setting, so every writer writes it as the setting with `=`,
   // and once; a signed name that is not one of <config>'s flags is kept as it was written.
   {
