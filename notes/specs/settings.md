@@ -56,7 +56,9 @@ There are exactly two places a person changes display settings, and they are dif
 - **How it applies:** the control **rewrites the edited document's `<config>` tag** — the change is
   visible in the source pane (see-what-you-set), and the edit preview reflects it. Picking a
   control's **Default** removes the kwarg (the document falls back to its documented default); any
-  other pick writes the explicit value. Read-back holds in the other direction too: each control
+  other pick writes the explicit value. A flag may be written bare or with its sign (`toc`, `+toc`, `-toc`) as well as
+  `toc=true`, and a flag wins over `=` (`shorthand-syntax.md`, "Boolean argument naming"), so the rewrite takes out every
+  form of the setting the `<config>` holds and writes the one value (#977). Read-back holds in the other direction too: each control
   initializes from the document's current `<config>`, and a pinned value the picker does not offer
   (say `toc-depth=9`) shows as a one-off option — the control never misreports a real pin as
   "Default". A value its key does not take (`toc=yes`) is no setting (#529), so it shows as

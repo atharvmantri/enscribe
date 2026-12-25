@@ -82,6 +82,8 @@ an item of one paragraph is `Plain`, any other paragraph `Para`.
 
 ## Round-trip
 `<list>`/`<li>` ↔ eHTML ↔ sigil markers, lossless. Markdown `-`/`*` is the lossy register.
+Reading a list back from a document written in HTML is not built yet: the reader keeps a `<ul>` or an `<ol>`
+with its `<li>` as an HTML element, not the shorthand's list (#886, item 2; `ehtml-spelling.md`).
 
 ## Strict-mode
 - `off`: `<li>`, `<->`/`<*>`, and `-`/`*` all author.

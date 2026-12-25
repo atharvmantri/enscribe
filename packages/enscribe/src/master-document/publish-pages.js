@@ -30,8 +30,7 @@ import {
   buildCombinedNav,
   buildOnThisPage,
   buildContentsListing,
-  chapterNavBar,
-  chapterNavArrows,
+  bookPageLinks,
   entryLabel,
 } from '../interpreter/lib/toc.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
@@ -226,7 +225,7 @@ const INDEX_PAGE = `${COVER_PAGE_STEM}.html`;   // the cover's page; book-scaffo
  *  page URLs). Returned WITHOUT the page shell — the static-website build (#295) hosts this
  *  fragment inside its own universal shell, while publishBookPages wraps it with pageShell
  *  for the standalone artifact. Returns `{ body, title }` (the `<title>` a host shell needs). */
-function renderPageBody(part, parts, idx, registry, idToUrl, opts) {
+function renderPageBody(part, parts, registry, idToUrl, opts) {
   const { proc, file, numbered, bookTitle, bookNav, homeHref } = opts;
   const chapterHref = (p) => p.slug;
 
@@ -249,12 +248,7 @@ function renderPageBody(part, parts, idx, registry, idToUrl, opts) {
     const onThisPageNav = bookNav.onThisPage ? buildOnThisPage([part]) : null; // #248
     onThisPage = onThisPageNav ? toHtml(onThisPageNav) : '';
   }
-  const navBar = chapterNavBar(parts, idx, chapterHref);
-  const prevNext = (bookNav.pageNavigation && navBar) ? toHtml(navBar) : '';
-  // #293 — the persistent edge arrows read the SAME prevNext targets (chapterNavArrows → prevNextParts)
-  // and share the page-navigation gate, so they cannot point to a different chapter than the bottom bar.
-  const arrowsNav = chapterNavArrows(parts, idx, chapterHref);
-  const arrows = (bookNav.pageNavigation && arrowsNav) ? toHtml(arrowsNav) : '';
+  const { prevNext, arrows } = pageLinks(parts, part, opts);
 
   const body = bookBodyHtml(rail, content, prevNext, onThisPage, bookNav, arrows);
   // The page <title> names the chapter by the one label rule (toc.js entryLabel, #506): "1 · Title",
@@ -264,10 +258,18 @@ function renderPageBody(part, parts, idx, registry, idToUrl, opts) {
   return { body, title };
 }
 
+/** The "previous" and "next" links and arrows of one page, the cover (`page` null) or a part, by the book's reading
+ *  order (bookPageLinks, toc.js; #960): a part's address is its page, the cover's is `homeHref`. */
+function pageLinks(parts, page, { bookNav, bookTitle, homeHref }) {
+  const { navBar, arrows } = bookPageLinks(parts, page, { cover: bookNav.cover, title: bookTitle, pageNavigation: bookNav.pageNavigation },
+    (p) => (p.cover ? homeHref : p.slug));
+  return { prevNext: navBar ? toHtml(navBar) : '', arrows: arrows ? toHtml(arrows) : '' };
+}
+
 /** Render one chapter page: its body fragment wrapped in the standalone page shell
  *  (the byte-stable separate-pages artifact). */
-function renderPage(part, parts, idx, registry, idToUrl, opts) {
-  const { body, title } = renderPageBody(part, parts, idx, registry, idToUrl, opts);
+function renderPage(part, parts, registry, idToUrl, opts) {
+  const { body, title } = renderPageBody(part, parts, registry, idToUrl, opts);
   return pageShell(body, title, opts.defaultCss, opts.bookNav, opts.themeVariant, opts.themeCss);
 }
 
@@ -331,7 +333,9 @@ function renderIndexBody(parts, opts) {
         depth: contentsCfg.depth,
       }))
     : '';
-  const body = bookBodyHtml(rail, coverBodyHtml(bookTitle, contentsHtml, frontHtml, { chapters: parts.length > 0 }), '', '', bookNav);
+  const { prevNext, arrows } = pageLinks(parts, null, opts);
+  const cover = coverBodyHtml(bookTitle, contentsHtml, frontHtml, { chapters: parts.length > 0, listed: Boolean(rail || contentsHtml) });
+  const body = bookBodyHtml(rail, cover, prevNext, '', bookNav, arrows);
   return { body, title: bookTitle };
 }
 
@@ -393,8 +397,8 @@ export function publishBookPages({ numbered, file, proc, defaultCss, onUnowned }
   const themeCss = bookTheme ? getThemeCss(bookTheme) : '';
   const opts = { proc, file, numbered, defaultCss, bookTitle, bookNav, homeHref, frontHtml, onUnowned, themeVariant, themeCss };
   const pages = new Map();
-  parts.forEach((part, idx) => {
-    pages.set(part.slug, renderPage(part, parts, idx, registry, idToUrl, opts));
+  parts.forEach((part) => {
+    pages.set(part.slug, renderPage(part, parts, registry, idToUrl, opts));
   });
   pages.set(INDEX_PAGE, bookNav.cover
     ? renderIndex(parts, opts)
@@ -421,8 +425,8 @@ export function publishBookPageBodies({ numbered, file, proc, onUnowned, address
   const frontHtml = renderFrontLoose(frontLoose, proc, file, registry, idToUrl, onUnowned);
   const opts = { proc, file, numbered, bookTitle, bookNav, homeHref, frontHtml, onUnowned };
   const pages = new Map();
-  parts.forEach((part, idx) => {
-    pages.set(part.slug, renderPageBody(part, parts, idx, registry, idToUrl, opts));
+  parts.forEach((part) => {
+    pages.set(part.slug, renderPageBody(part, parts, registry, idToUrl, opts));
   });
   pages.set(INDEX_PAGE, bookNav.cover
     ? renderIndexBody(parts, opts)

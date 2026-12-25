@@ -48,6 +48,7 @@ import { readInFiles } from '../src/latex-source.js';
 import { CLASSES as REGISTER_CLASSES } from './register-roundtrip.known-failures.js';
 import { CLASSES as READBACK_CLASSES, KNOWN_FAILURES } from './import-readback.known-failures.js';
 import { FAULTS as ACCEPTANCE_FAULTS, SAID as ACCEPTANCE_SAID } from './acceptance.known-failures.js';
+import { isKnownProblem, knownProblem } from './known-problem.js';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -138,7 +139,7 @@ function acceptanceProblems(doc, record, registry = { faults: ACCEPTANCE_FAULTS,
   const { marks: faultMarks = {}, gone: faultGone = {} } = registry.faults[doc] ?? {};
   const said = registry.said[doc] ?? {};
   for (const issue of [...Object.values(faultMarks), ...Object.values(faultGone)]) {
-    if (!/^#\d+$/.test(issue)) problems.push(`${doc}: a fault's issue is "${issue}", not a number such as #679`);
+    if (!/^#\d+$/.test(issue) && !isKnownProblem(issue)) problems.push(`${doc}: a fault's issue is "${issue}", not a number such as #679 nor a known problem (knownProblem)`);
   }
   const marks = record.marks ?? [];
   for (const m of marks) if (!Object.hasOwn(faultMarks, m)) problems.push(`${doc}: ${m}`);
@@ -353,10 +354,12 @@ export function run_tests() {
     const doc = REAL_PAPERS.find((d) => d.endsWith('.tex'));
     const record = { results: { [PANDOC]: [] }, marks: ['??xref: a??', '??xref: b??'], gone: ['QUOTEL1', 'SAIDL1', 'GONEL1', 'LOSTL1', 'ROWL1'],
       lines: ['A command Enscribe does not read is left out, with all it holds: `\\x{QUOTEL1}` (line 3).', 'A comment is not kept (line 9).'] };
-    const registry = { faults: { [doc]: { marks: { '??xref: a??': '#1', '??xref: gone??': '#2' }, gone: { GONEL1: '#3', BACKL1: '#4', QUOTEL1: 'none' } } },
+    // A fault's issue is an issue, or a known problem the file holds (knownProblem; reply 29-106).
+    const registry = { faults: { [doc]: { marks: { '??xref: a??': knownProblem('latex-listing-caption'), '??xref: gone??': '#2' }, gone: { GONEL1: 'known problem: no-such-line', BACKL1: '#4', QUOTEL1: 'none' } } },
       said: { [doc]: { SAIDL1: 'latex-skipped-environment', ROWL1: 'no-such-row' } } };
     const found = acceptanceProblems(doc, record, registry).join('\n');
-    for (const rule of [/fault's issue is "none"/, /: \?\?xref: b\?\?$/m, /lists the mark \?\?xref: gone\?\?/, /quotes QUOTEL1/, /does not say the line of latex-skipped-environment/,
+    assert.doesNotMatch(found, /fault's issue is "known problem: latex-listing-caption"/, `import read-back: a known problem the file holds is refused:\n${found}`);
+    for (const rule of [/fault's issue is "none"/, /fault's issue is "known problem: no-such-line"/, /: \?\?xref: b\?\?$/m, /lists the mark \?\?xref: gone\?\?/, /quotes QUOTEL1/, /does not say the line of latex-skipped-environment/,
       /LOSTL1 is gone from the page, and no line says/, /row no-such-row for ROWL1/, /lists BACKL1, which is on the page/]) {
       assert.match(found, rule, `import read-back: the acceptance check breaks a rule without naming it: ${rule}\n${found}`);
     }

@@ -1712,7 +1712,8 @@ function validateHostAcceptSet(node, file) {
 // ONLY by this category check, which is the guard. `<config>` is intentionally NOT given
 // a separate storage structure; the kwarg surface IS the attribute home (F2 was resolved
 // by documenting + centralizing this reuse, not by forking a config-only path). Both the
-// known-boolean test and the bare-boolean promotion target consult this one rule.
+// known-boolean test and the bare-boolean promotion target consult this one rule, and so does the move of a
+// configuration tag's signed flags (`+toc`, `-toc`) into its settings (#977).
 //
 //   'config'  → known boolean = a boolean <config> kwarg; promote to node.kwargs[name]='true'
 //   'element' → known boolean = a vocab `booleans:` entry; promote to node.booleans[name]=true
@@ -1765,7 +1766,6 @@ export function readLinkTarget(node) {
   return node;
 }
 
-/** Promote a single node's bare known-boolean positionals (see header). */
 /**
  * Whether the bare word `word`, one of `node`'s positionals, is one of its flags (#219): the tag lists it as a flag,
  * by the tag's name as written (a sign's by its element's, elementAsWritten), before a shorthand becomes its host (a
@@ -1815,19 +1815,39 @@ export function writtenFormatWord(node) {
   return hostFormatWord({ ...node, positional: (node.positional ?? []).filter((word) => !isBareFlag(node, word)) });
 }
 
+/**
+ * Put a node's flags where they live (the one home rule, booleanHome), with one reading on every tag: a flag is a name
+ * the tag lists as a flag (isKnownBoolean, which the bare form and the sign both ask), a flag written with its sign
+ * wins over the same flag written bare, and a flag in either form wins over the same name written with `=`
+ * (readBoolKwarg: "booleans > kwargs"). An element keeps its flags in `node.booleans`. A configuration tag keeps every
+ * setting as a named value, so its flags go there as `true` or `false`: the bare form, and since #977 the signed form
+ * (`+toc`, `-toc`, which the parse puts in `node.booleans`). A name that is not one of the tag's flags stays as it was
+ * written, whether bare or signed, so a typo never becomes a setting.
+ */
 function promoteNodeBareBooleans(node) {
+  const isConfig = booleanHome(elementAsWritten(node.tagname)) === 'config'; // the one home rule (#235), asked as isKnownBoolean asks
+  const signed = new Set();
+  if (isConfig && node.booleans) {
+    for (const [name, on] of Object.entries(node.booleans)) {
+      if (!isKnownBoolean(node.tagname, name)) continue;
+      node.kwargs = node.kwargs ?? {};
+      node.kwargs[name] = on ? 'true' : 'false'; // == <config name=true|false>, and over it
+      signed.add(name);
+      delete node.booleans[name];
+    }
+    if (Object.keys(node.booleans).length === 0) delete node.booleans;
+  }
   const positional = node.positional;
   if (!Array.isArray(positional) || positional.length === 0) return;
-  const isConfig = booleanHome(elementAsWritten(node.tagname)) === 'config'; // the one home rule (#235), asked as isKnownBoolean asks
   const remaining = [];
   for (const p of positional) {
     if (isBareFlag(node, p)) {
       if (isConfig) {
         node.kwargs = node.kwargs ?? {};
-        if (!(p in node.kwargs)) node.kwargs[p] = 'true'; // == <config name=true>
+        if (!signed.has(p)) node.kwargs[p] = 'true'; // == <config name=true>, and over it; a signed flag wins
       } else {
         node.booleans = node.booleans ?? {};
-        if (!(p in node.booleans)) node.booleans[p] = true; // == <element +name>
+        if (!Object.hasOwn(node.booleans, p)) node.booleans[p] = true; // == <element +name>
       }
     } else {
       remaining.push(p);
@@ -1893,6 +1913,8 @@ function valuesOnOneLine(node, file) {
 /** Merged predicate: any node the gate must visit — for bare-boolean promotion
  *  (an enscribeTag carrying positionals), a value holding a line break, and/or a
  *  normalization rule. */
+// A `<config>` that holds only signed flags carries no positionals; it is visited because the gate has a rule for it
+// (isNormalizable: the configuration rule, liftConfigKwargs), and the visit moves its flags first (#977).
 function needsGateVisit(node) {
   return (isEnscribeTag(node) && (node.positional?.length ?? 0) > 0)
     || (isAuthoredTag(node) && hasLineBreakInValue(node))

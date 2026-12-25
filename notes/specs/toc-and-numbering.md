@@ -189,7 +189,8 @@ heading has with the switch on.
 - For a book, the contents reflect the assembled whole-book structure; for a single page, that page's
   headings. Settings declared in a book master apply book-wide. A numbered entry lists its number and
   title in separate spans — "1 Counting Elephants",
-  not "1Counting Elephants".
+  not "1Counting Elephants". The number stands in a column of its own, so that short numbers' titles line up,
+  and a space stands after it whatever its width: "1.1 Aerial Transects", not "1.1Aerial Transects" (#509).
 - **An untitled heading** (a section or book part whose title element is empty — `interpreter.md`
   §3.4) is listed by its number alone ("1", "1.1"). Only an entry with neither a number nor a title
   is listed as "Untitled", so no link is ever empty. One rule, read by every list that names a
@@ -217,7 +218,8 @@ heading has with the switch on.
 *Implementation status:* the **table-of-contents** half is wired (#218) — the config-driven contents
 listing, read in the shared compiler so the static build and the live render honor it identically.
 Authoring: valued kwargs take a value (`toc-depth=2 toc-location=right`); a boolean `<config>` kwarg
-takes the **bare** canonical form (`<config toc>`) or, equivalently, `=true` / `+flag` — the bare
+takes the **bare** canonical form (`<config toc>`) or, equivalently, `=true` / `+flag`, and `-flag` is
+`=false` (`shorthand-syntax.md`, "Boolean argument naming"; [#977](https://github.com/enscribejs/enscribe/issues/977)) — the bare
 known-boolean form now parses ([#219](https://github.com/enscribejs/enscribe/issues/219)). The
 per-heading `listed` override defaults on, so its authored form is the opt-out `<section -listed | …>`.
 The gate-tested behaviors — off-by-default,
