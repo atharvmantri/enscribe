@@ -2329,7 +2329,6 @@ These hold for R Markdown too, which the import reads as it reads Quarto.
 <li> When a document that shows an R Markdown code chunk as text is exported to Quarto, Quarto runs that chunk.
 <li> In a Quarto or R Markdown file, the import takes a <`\newtheorem`> line shown in code as a real declaration, and misses one kept in a separate header file.
 <li> An empty <`_metadata.yml`> in a Quarto project makes the import warn that the file was not read, though it holds nothing.
-<li> In a Quarto project, the import gives the settings of a <`_metadata.yml`> in the root folder to documents in subfolders, which Quarto does not do.
 </list>
 
 <# R Markdown #>

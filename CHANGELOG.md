@@ -415,8 +415,9 @@ and the date. The commit log is the record of every change.
   numbers and in the list; before, the box's works came first in the list. In an author-date style such as `apa`,
   two works of one author and one year read 2020a and 2020b in the citations, as the list already shows them;
   before, both citations read 2020.
-- Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of each folder's
-  `_metadata.yml`, merged as Quarto merges them: its title, authors and bibliography, where the project's file holds
+- Importing a document of a Quarto project brings in the metadata of the project's `_quarto.yml` and of the
+  `_metadata.yml` of each folder down to the document's (the project folder's own only for a document in it), merged as
+  Quarto merges them: its title, authors and bibliography, where the project's file holds
   them. Before, the import read the document's own file alone, and said nothing: such a paper came in with no title,
   and every citation showed the missing-work mark. The import names the project's files it does not read, such as a
   profile's `_quarto-<name>.yml`. A passage shown or hidden for a value of the metadata (`when-meta="draft"`) follows

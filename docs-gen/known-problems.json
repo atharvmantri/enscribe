@@ -224,11 +224,6 @@
    "issue": 954,
    "line": "An empty `_metadata.yml` in a Quarto project makes the import warn that the file was not read, though it holds nothing.",
    "group": "rare"
-  },
-  {
-   "issue": 955,
-   "line": "In a Quarto project, the import gives the settings of a `_metadata.yml` in the root folder to documents in subfolders, which Quarto does not do.",
-   "group": "rare"
   }
  ],
  "latex": [
