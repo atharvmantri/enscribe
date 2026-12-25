@@ -18,14 +18,16 @@ const FILES = {
     + '<a href=#sec:water | the water> and <a guide#sec:steam | the steam>.\n',
   'methods.emd': '<meta type=article slug=methods>\n<title | Methods>\n</meta>\n\n<config heading-links=false />\n\n'
     + '<# How we boiled #>\n\nWe boiled water.\n\n<# Results #>\n\nThe water boiled.\n\n<# Water #>\n\nTap water.\n',
-  'guide.emd': '<meta type=book slug=guide>\n<title | Guide>\n</meta>\n\n<config heading-links=false />\n\n'
+  // The book's "on this page" list is off: it would name every section of the chapter, and keep their addresses.
+  'guide.emd': '<meta type=book slug=guide>\n<title | Guide>\n</meta>\n\n<config heading-links=false on-this-page=false />\n\n'
     + '<chapter | Boiling>\n\nWords.\n\n<# Steam #>\n\nSteam rose.\n\n<# Bubbles #>\n\nBubbles rose.\n',
 };
 
-/** The ids of a page's headings, by their words: `{ Results: 'sec:results', 'How we boiled': null }`. */
+/** The address of each heading of a page, by its words: `{ Results: 'sec:results', 'How we boiled': null }`. The page
+ *  puts a heading's address on the section or chapter it heads, not on the `h2`. */
 function headingIds(html) {
   const dom = new JSDOM(html);
-  return Object.fromEntries([...dom.window.document.querySelectorAll('h2, h3')].map((h) => [h.textContent.trim(), h.getAttribute('id')]));
+  return Object.fromEntries([...dom.window.document.querySelectorAll('h2, h3')].map((h) => [h.textContent.trim(), h.closest('section, book-part')?.getAttribute('id') ?? null]));
 }
 
 function installDom(url) {
