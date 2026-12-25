@@ -2419,7 +2419,7 @@ does not use its feature, so a default document stays byte-identical.
    `tocType` or a #218 config sidebar).
 5. **`injectFonts`** — document fonts (§10.0), every document unless `'skip'`.
 6. **`injectTheme`** — theme `:root` overrides, injected after the fonts so they
-   win the cascade; an unknown theme warns and falls back to default (no injection).
+   win the cascade; `default` injects nothing; an unknown theme warns and falls back to default (no injection).
 7. **`injectKaTeX`** — KaTeX CSS (§10.1), when the document uses math.
 8. **`injectHoverPreview`** — hover-preview JS+CSS (§10.2), when the document has
    note / cross-reference / cite markers.
@@ -2654,7 +2654,7 @@ and no gap remains open.
 | `dslMode` | `'skip' \| 'live-inline' \| 'live-link' \| 'static'` | `'skip'` | External-DSL (mermaid/abc) render mode for all DSLs (see `render-quality.md` §9) |
 | `mermaidMode` / `abcMode` | same value space (`mermaidMode` excludes `'static'`) | falls back to `dslMode` | Per-DSL override of `dslMode` |
 | `toc` | `boolean \| 'auto'` | `false` | Table-of-contents sidebar: `true` always, `'auto'` past three top-level sections, `false` none. Layout CSS in `default.css` (`.enscribe-layout--toc`) |
-| `theme` | `'default' \| 'modern' \| 'compact'` | `'default'` | Inject a theme's `:root` token overrides inline; also settable via `<config theme=…>` (the option wins) |
+| `theme` | `'default' \| 'modern' \| 'compact' \| 'tufte'` | `'default'` | Inject a theme's `:root` token overrides inline; also settable via `<config theme=…>` (the option wins). `default`, which injects nothing, is a theme like the others, in the option and in `<config theme=default>` alike, so a later `<config theme=default />` puts back the default theme; the words `<config theme>` takes are `default` and the shipped themes, read from the one list (`KNOWN_THEMES`, `assets/theme-css.js`; #978) |
 | `chapterNav` | `boolean` | off (opt-in) | Opt-in single-chapter PAGING view for a book with a ToC. The default book + ToC renders as one scrolling document with chapter-navigation chrome (the reading interface, `RQ-BOOK-M7`); `chapterNav: true` swaps in the paging script (one chapter at a time). Ignored for articles and books without a ToC |
 
 `'inline'` modes produce self-contained HTML; `'link'` modes are leaner but

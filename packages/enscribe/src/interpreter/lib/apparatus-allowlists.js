@@ -29,6 +29,7 @@
 // `isStructuredKwarg('meta', key)` (imported from structured-elements).
 
 import { tagnamesInCategory } from './vocab-categories.js';
+import { KNOWN_THEMES } from '../assets/theme-css.js';
 
 // ── <config> kwarg allowlist (F11: one typed Map) ─────────────────────────────
 //
@@ -175,7 +176,8 @@ export const CONFIG_KWARGS = new Map([
   // `display-style` and `bibliography-position` — have no consumer yet; the
   // allowlist accepts them so author input is not rejected before that
   // consumer lands.
-  ['theme',                   valued('live', { enum: ['modern', 'compact', 'tufte'] })],
+  // `default` injects nothing and is a theme like the others (#978); the rest are the shipped themes, one list.
+  ['theme',                   valued('live', { enum: ['default', ...KNOWN_THEMES] })],
   // #398 slice 2: the document-tier DEFAULT for the light/dark variant (the two-tier
   // model: the document sets the default; the reader-tier switch — the settings panel,
   // slice 3 — overrides it locally). 'auto' (the default) follows the OS via
@@ -185,7 +187,7 @@ export const CONFIG_KWARGS = new Map([
   // pageShell, #431; the live shell wires it with the panel). Consumed via cli.js's
   // wrapStandalone → emitDocumentShell, static-website.js → composeWebsiteShellPage,
   // and publishBookPages → pageShell.
-  ['theme-variant',           valued('live', { enum: ['light', 'dark', 'auto'] })],  // ⇄ index.js KNOWN_THEMES + themes/ dir (guarded by config-discovery.test.js equality, not an import — no cycle)
+  ['theme-variant',           valued('live', { enum: ['light', 'dark', 'auto'] })],
   ['display-style',           valued('reserved')],
   ['note-position',           valued('live', { enum: ['bottom', 'margin'] })],            // index.js compiler → sidenotes (#33, margin render mode)
   ['heading-links',           boolean()],           // heading-levels.js, interpreter/index.js (#643; DEFAULT ON — a heading's address and the sign that links to it)

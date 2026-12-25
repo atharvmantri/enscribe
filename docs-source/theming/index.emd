@@ -137,7 +137,7 @@ The bundled starter set — one config word each (<`<config theme=…>`> or <`--
 <li> <b | <`tufte`>> — the sidenote-forward, generous-margin, old-style-serif look of Edward Tufte's books: a Palatino-family serif for body <i | and> headings, a warm cream page, italic section headings, a classic reading measure, and margin notes as the presented default (pair it with <`<config note-position=margin>`>). The worked example of a rung-3 full theme — almost entirely a token retune, plus one structural rule (see The Tufte worked example).
 </list>
 
-The theme name is an enumerable family: the value spec for <`<config theme=…>`> (the validated allowlist), the engine's <`KNOWN_THEMES`>, the CLI <`--theme`> help, and this list are kept in step, and a test asserts the value spec equals the shipped themes directory.
+The theme name is an enumerable family: <`<config theme=…>`> takes <`default`> and the engine's <`KNOWN_THEMES`>, the one list of shipped themes, which the CLI <`--theme`> help and this list follow, and a test holds that list to the shipped themes directory.
 
 <# Dark mode #>
 

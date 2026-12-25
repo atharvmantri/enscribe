@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { enscribeConfigDiscovery } from '../../src/interpreter/plugins/config-discovery.js';
 import * as numberingModule from '../../src/interpreter/plugins/numbering.js';
+import { buildEnscribePipeline } from '../../src/interpreter/index.js';
+import { ENSCRIBE_CONFIG } from '../../src/core/file-data-keys.js';
 
 export function run() {
   // --- no config nodes → empty registry ---
@@ -197,14 +199,27 @@ export function run() {
     console.log(`PASS: config-discovery (#836) — on the ${numberingKeys.length} numbering keys \`labeled\` and \`labelled\` are accepted, silent, and no setting; other booleans warn`);
   }
 
+  // ── #978: `default` is a theme <config theme> takes, as the theme option does ──────
+  {
+    const run1 = (src) => buildEnscribePipeline({}).processSync(src);
+    const said = run1('<config theme=default />\n\nWords.\n').messages.map((m) => String(m.reason));
+    assert.deepEqual(said.filter((m) => m.includes('theme')), [], '<config theme=default /> is no unknown theme');
+    assert.equal(run1('<config theme=default />\n\nWords.\n').data[ENSCRIBE_CONFIG].get('theme'), 'default', 'and it is the setting: the theme is default');
+    // A guard, true before #978 too: a warned value was already no setting, so the default applied all the same.
+    assert.equal(String(run1('<config theme=tufte />\n\n<config theme=default />\n\nWords.\n')), String(run1('Words.\n')),
+      'a later <config theme=default /> puts back the default theme');
+    assert.notEqual(String(run1('<config theme=tufte />\n\nWords.\n')), String(run1('Words.\n')), 'tufte alone does change the page');
+    console.log('PASS: config-discovery (#978) — default is a theme <config theme> takes');
+  }
+
   // ── #401 guard: the theme spec cannot drift from the shipped themes ──────────
-  // (A test-level equality guard instead of an import — apparatus-allowlists must not
-  // import interpreter/index.js, and index.js's KNOWN_THEMES derives from this same dir.)
+  // The words <config theme> takes are `default`, which injects nothing and has no file, and the shipped themes,
+  // read from KNOWN_THEMES (assets/theme-css.js, #978); this holds that list to the themes/ directory.
   {
     const themesDir = join(dirname(fileURLToPath(import.meta.url)), '../../src/interpreter/assets/themes');
     const shipped = readdirSync(themesDir).filter((f) => f.endsWith('.css')).map((f) => f.replace(/\.css$/, '')).sort();
     const spec = [...(CONFIG_KWARGS.get('theme')?.accepts?.enum ?? [])].sort();
-    assert.deepEqual(spec, shipped, 'the theme value spec equals the shipped themes/ directory');
+    assert.deepEqual(spec, ['default', ...shipped].sort(), 'the theme value spec is default and the shipped themes/ directory');
     console.log('PASS: config-discovery (#401) — theme spec ⇄ shipped themes equality guard');
   }
 }
