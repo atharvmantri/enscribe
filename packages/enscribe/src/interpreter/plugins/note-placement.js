@@ -350,7 +350,13 @@ export function enscribeNotePlacement() {
     // has run). After this pass, the original <note> nodes are removed
     // from the tree; the section-membership map from Step 1 stays valid
     // because it keys off note-node references.
-    walkReplace(tree.children, 'note', (noteNode, siblings, index) => {
+    const replaceNote = (noteNode, siblings, index) => {
+      // walkReplace intentionally does not descend into a matching node. Notes can
+      // contain notes, though, and their inner markers must be resolved before the
+      // outer note is moved into its list item (#1020).
+      if (Array.isArray(noteNode.content)) {
+        walkReplace(noteNode.content, 'note', replaceNote);
+      }
       const entry = noteMap.get(noteNode);
       if (!entry) return [noteNode]; // defensive: unregistered note stays in place
       const { id: noteId } = entry;
@@ -361,7 +367,8 @@ export function enscribeNotePlacement() {
         kwargs: { noteId, number, refId },
         content: [],
       })];
-    });
+    };
+    walkReplace(tree.children, 'note', replaceNote);
 
     // ─── Step 4: per-unit collection by scope ──────────────────────────
     //

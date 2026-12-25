@@ -66,7 +66,7 @@ const DOC = [
 //   walkNormalize (2):   the gate's merged promote+rule walk; ONE cell sub-walk — the
 //                        GFM table lift re-normalizes each cell that holds markup, in
 //                        the header row as in a body row (DOC has one such cell).
-//   walkReplace (3):     xref-resolution; cite-resolution (walks even with zero cites —
+//   walkReplace (4):     xref-resolution; cite-resolution (walks even with zero cites —
 //                        a known candidate if it ever gains a gate); note-placement's
 //                        marker splice.
 //   walkWithScope (0):   scoped numbering — DOC is an unscoped article.
@@ -79,7 +79,7 @@ const DOC = [
 //   headingAddresses (1): each heading's address (#643, step 5.8): a deliberate new walk of its own. It needs every id
 //                        of the document, those in parsed table cells included (so after 5.5), and whether a heading
 //                        stands in a box. discover knows no box, and the content model's walk is a check.
-const BUDGET = { discover: 4, walkNormalize: 2, walkReplace: 3, walkWithScope: 0, contentModel: 1, headingAddresses: 1 };
+const BUDGET = { discover: 4, walkNormalize: 2, walkReplace: 4, walkWithScope: 0, contentModel: 1, headingAddresses: 1 };
 
 export function run() {
   const tally = {};

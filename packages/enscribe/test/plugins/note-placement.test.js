@@ -309,6 +309,29 @@ export function run() {
     console.log('PASS: note-placement: deferred placement produces correct structure (all 3 modes)');
   }
 
+  // ─── Test 5: nested notes receive markers in both the outer body and list ───
+
+  {
+    const inner = makeNote('Inner note.', { id: 'note:inner' });
+    const outer = makeNote([para('Outer note. '), inner], { id: 'note:outer' });
+    const tree = makeArticleTree(para('Body.'), outer);
+    const file = { data: {}, message: () => {} };
+
+    enscribeNotes()(tree, file);
+    ensureRegistry(file).numberRegistry();
+    enscribeNotePlacement()(tree, file);
+
+    const back = getBack(tree);
+    const items = findAllTags(back.content, '__note-list-item');
+    assert.equal(items.length, 2, 'both nested notes are collected');
+    const outerItem = items.find(item => item.id === 'note:outer');
+    assert.ok(outerItem, 'outer note list item exists');
+    assert.equal(findAllTags(outerItem.content, '__note-marker').length, 1,
+      'inner note has a marker inside the outer note content');
+    assert.equal(findAllTags(tree.children, 'note').length, 0, 'no raw nested notes remain');
+    console.log('PASS: note-placement: nested notes receive an inner marker and list item');
+  }
+
   // ─── Test 4: <xref> inside note targeting another note resolves ────────────
 
   {
