@@ -213,7 +213,7 @@ Conventions:
 <li> <`attribute=value`> is self-explanatory.
 <li> <`+flag`> and <`-flag`> set boolean attributes (<`flag="true"`>, <`flag="false"`>). A boolean option is a <b | flag>, always named for its positive (on) sense: <`+name`> turns it on, <`-name`> turns it off (<`+numbered`>/<`-numbered`>, <`+listed`>/<`-listed`>) — there is never a negative spelling to guess, and each element sets its own default independent of the name.
 <li> <`@key`> is a reference: <`<xref @fig:elephant>`>, <`<cite @smith2023>`>. The <`@`> always means "refers to an id"; <`#`> always means "assigns an id."
-<li> Everything after <` ||`> is the element's content, which may contain nested shorthand.
+<li> Everything after <`|`> is the element's content, which may contain nested shorthand.
 </list>
 
 <## Tag forms ##>
@@ -226,7 +226,7 @@ Enscribe tags appear in three syntactic forms:
 <li> <b | Long form> — <`<tag attrs>content</tag>`> — content bounded by an explicit closing tag.
 </list>
 
-The parser disambiguates short-form from long-form by the presence of <` ||`> or <`/`> before the closing <`>`>. No registry consultation, no vocabulary lookup, no lookahead. A tag with neither <` ||`> nor <`/`> is unambiguously a long-form opener.
+The parser disambiguates short-form from long-form by the presence of <`|`> or <`/`> before the closing <`>`>. No registry consultation, no vocabulary lookup, no lookahead. A tag with neither <`|`> nor <`/`> is unambiguously a long-form opener.
 
 All three forms work for every tag where they make sense. Void tags (<`<hr />`>, <`<br />`>) are typically authored in slash form only — long form has no useful content to put inside. Attribute-only tags like <`<cite>`> and <`<xref>`> are typically slash form when no body content is needed. Container tags like <`<aside>`>, <`<theorem>`>, <`<dl>`> are typically long form when their body is multiple paragraphs or nested children, and pipe form when the body is short inline content. The choice is the author's; the parser accepts all three for any tag.
 
