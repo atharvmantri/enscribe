@@ -527,14 +527,15 @@ const standsHere = (written) => !CALL.inPipe || readsBack(`<b | ${written}>`, /*
 const verbatim = (node, written) => (standsHere(written) ? written : noSourceForm(node));
 
 /**
- * Does the tag's sigil hold this raw content? Not where the content holds the sigil's closer, and not
- * where the sigil's own character would stand beside its opener (`` <``lead`> `` opens no `` <` ``):
- * content that begins with it, or is empty.
+ * Can the tag's sigil hold this raw content? Not where the content holds the sigil's closer, or is empty. Content that
+ * begins with the sigil's own character is held only by a form that sets it off from the opener by a space, as an
+ * inline code sign reads one space at each side as its own (`` <` `lead `> ``): beside the opener the character would
+ * lengthen the sign (`` <``lead`> `` opens no `` <` ``), so sigilForms writes no such form.
  */
 function sigilHolds(tag, raw) {
   if (!CALL.readsSigils || !Object.hasOwn(TAGNAME_TO_SIGIL, tag)) return false;
   const sigil = TAGNAME_TO_SIGIL[tag];
-  return raw !== '' && !raw.startsWith(sigil[0]) && !raw.includes(`${sigil}>`);
+  return raw !== '' && !raw.includes(`${sigil}>`);
 }
 
 /**
@@ -560,14 +561,24 @@ function signOf(node) {
  */
 function sigilForms(node, content) {
   const spaced = ` ${content} `;
-  return [
+  // A `{` right after an inline code sign's back-tick is kept for code that runs (#353), so a form whose code begins so
+  // is tried last: code that does not run is written set off by a space. Where no other form reads back (a math sign's
+  // formula that begins with `{`), it is the form.
+  const sigil = TAGNAME_TO_SIGIL[node.tagname];
+  const kept = (form) => form.startsWith(`<${sigil}{`);
+  // The sign's own character right after the opener would lengthen the sign: no such form is written (sigilHolds).
+  const lengthens = (form) => form.startsWith(`<${sigil}${sigil[0]}`);
+  return sortKept([
     sigilForm(node, content), sigilForm(node, spaced),
     sigilForm(node, content, true), sigilForm(node, spaced, true),
     // Settings right after the sign, a space after the bar as after any tag's: the code as it is where it begins with a
     // space, else set off by a space at each side, which the reader takes as the sign's own.
     ...(attrs(node) ? (content.startsWith(' ') ? [content, spaced] : [spaced, content]).map((body) => sigilForm(node, body, true, true)) : []),
-  ];
+  ].filter((form) => !lengthens(form)), kept);
 }
+
+/** The forms in their order, those `kept` says to keep back last. */
+const sortKept = (forms, kept) => [...forms.filter((form) => !kept(form)), ...forms.filter(kept)];
 
 /**
  * Does the sign, as written, read back as the node: its attributes, and the text it was given as its content? Which

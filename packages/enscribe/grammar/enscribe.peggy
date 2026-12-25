@@ -111,11 +111,6 @@
     return parts
   }
   /**
-   * The parts of a tag the grammar read at `loc`: its opening (`open` characters: a `<` and a name, or a sign), its
-   * arguments, its bar (the character before `at`, where its words begin), and its closer (`close` characters at its
-   * end). `name` is a named tag's name, which follows its `<`.
-   */
-  /**
    * An inline code sign's code, as Markdown reads a code span: where it both begins and ends with a space and is not
    * all spaces, one space at each side is the sign's own and is dropped, and the code's place moves past it.
    */
@@ -126,6 +121,11 @@
     return { content, at }
   }
 
+  /**
+   * The parts of a tag the grammar read at `loc`: its opening (`open` characters: a `<` and a name, or a sign), its
+   * arguments, its bar (the character before `at`, where its words begin), and its closer (`close` characters at its
+   * end). `name` is a named tag's name, which follows its `<`.
+   */
   function tagConstructs(loc, { name, sign, attrs, at, close }) {
     const parts = []
     if (name !== undefined) {
