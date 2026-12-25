@@ -1577,9 +1577,11 @@ are kept.
   not a place a block can stand (an image there is `image-inline`'s link, and a display
   equation stays in the line). The line is written into the cell as Enscribe source. A
   column whose body cells hold markup is named in `parse-columns`, and each of its cells
-  is written as source, a plain one too, so that its text reads back as it is; a table
-  with no head row has no names for its columns, so it parses every cell
-  (`+parse-text`). Anything else a cell holds, a second block or a block that is not a
+  is written as source, a plain one too, so that its text reads back as it is. A table
+  with no head row, or with a head that cannot name its column (an empty one, one
+  holding a comma or a quote, one another head shares), has no names for its columns,
+  so it parses every cell (`+parse-text`), its head row too (#516); the head row is
+  then written as source as well. Anything else a cell holds, a second block or a block that is not a
   paragraph, is the table's to take in (`table-cell-blocks`): the cell holds its words.
   A heading in a cell is such a block, so `header-nested` does not name a table cell. A
   table's caption is its caption, as content (#515): what Pandoc's caption holds takes rows

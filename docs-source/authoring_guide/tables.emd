@@ -281,8 +281,9 @@ note. The other columns show exactly what you wrote.
 tag sets an option for the whole document.
 </list>
 
-Enscribe does not yet show formatting in the header row of a data table, even with
-<`+parse-text`> (<a https://github.com/enscribejs/enscribe/issues/516 | #516>).
+With <`+parse-text`>, or <`<config parse-data-tables />`>, the header row shows formatting too.
+With <`parse-columns`> alone, the header row shows exactly what you wrote: you name each column
+in <`parse-columns`> by the words of its heading.
 
 These options work the same way on a table that loads a file or uses a dataset.
 

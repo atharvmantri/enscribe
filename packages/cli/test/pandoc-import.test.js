@@ -710,6 +710,24 @@ export function run_tests() {
     console.log('PASS: pandoc table conversion (CSV / raw HTML)');
   }
 
+  // ── #516: under +parse-text the head row is read as markup, so the importer writes it as source ──
+  // A column whose body cells hold markup and whose head cannot name it (here, an empty head) makes the importer write
+  // +parse-text. The head row is then read as markup too, so a head `2*3*4` must show as typed. Inputs of my own.
+  {
+    const table = { t: 'Table', c: [A(), [null, []], [[colspec, { t: 'ColWidthDefault' }], [colspec, { t: 'ColWidthDefault' }]],
+      [A(), [row([cell([]), cell([S('2*3*4')])])]],
+      [[A(), 0, [], [row([cell([{ t: 'Emph', c: [S('Poa')] }]), cell([S('7')])])]]],
+      [A(), []]] };
+    const tree = convertPandoc({ meta: {}, blocks: [table] });
+    const [csvTable] = tagged(tree, 'table');
+    assert.equal(csvTable.booleans?.['parse-text'], true, 'an empty head over a column with markup: the importer writes +parse-text');
+    const html = String(renderArticleTreeFile(structuredClone(tree), {}));
+    const heads = [...html.matchAll(/<th>([\s\S]*?)<\/th>/g)].map((m) => m[1].trim());
+    assert.deepEqual(heads, ['', '2*3*4'], `the head row shows what the file holds: ${JSON.stringify(heads)}`);
+    assert.ok(/<td><i>Poa<\/i><\/td>/.test(html.replace(/>\s+</g, '><')), 'the body cell keeps its italics');
+    console.log('PASS: pandoc-import — under +parse-text the head row is written as source, so it shows what the file holds (#516)');
+  }
+
   // ── A display that is one whole environment (interchange.md, "The table of Pandoc's tree"; #543) ──
   // Pandoc 3.10's LaTeX reader keeps a numbered equation's environment inside the mathematics; the display
   // takes the environment's word and its body, so the page shows one number, Enscribe's, not KaTeX's too.

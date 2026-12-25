@@ -24,7 +24,9 @@
 //   -parse-text                 force all literal (overrides a global default)
 //   parse-columns="a, b"        parse only the named columns
 // or a doc-wide <config parse-data-tables=true /> default (per-table wins); the precedence falls out of
-// readBoolKwarg's (booleans > kwargs > config > default). Header cells are always literal (#516).
+// readBoolKwarg's (booleans > kwargs > config > default). A header cell is parsed as markup when every cell is
+// (parse-text or the config default): it is a cell, as in a Markdown table (#516). Under parse-columns alone it stays
+// literal: the author names each column there by the words of its heading.
 //
 // WHY here, at step 5.5 (not in the render handler): an opted-in cell may contain a <note>, <xref>, or <cite>, which
 // only resolve if they are tree-resident when the resolution passes (notes / numbering / xref-resolution /
@@ -154,9 +156,10 @@ function readDataTable(node, { config, assets, assetsDir, file }) {
     : [];
   const columnParses = (c) => parseAll || (read.headers != null && parseCols.includes(read.headers[c]));
   const literal = (cell) => ({ text: String(cell) });
-  const headers = read.headers ? read.headers.map(literal) : null;
+  const cellOf = (cell, parses) => (parses ? { inline: parseInlineCellToMdast(String(cell)) } : literal(cell));
+  const headers = read.headers ? read.headers.map((cell) => cellOf(cell, parseAll)) : null;
   const rows = read.rows.map((row) =>
-    row.map((cell, c) => (columnParses(c) ? { inline: parseInlineCellToMdast(String(cell)) } : literal(cell))));
+    row.map((cell, c) => cellOf(cell, columnParses(c))));
 
   node._parsedCells = flags.length > 0 ? { headers, rows, flags } : { headers, rows };
 }

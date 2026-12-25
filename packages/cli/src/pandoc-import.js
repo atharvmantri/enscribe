@@ -2658,13 +2658,16 @@ function writeTable(n, taken, attrs) {
   // shares) leaves no name, so every cell is parsed.
   const parsedCols = new Set();
   for (let c = 0; c < width; c++) if (body.some((row) => row[1]?.[c] && cellHasMarkup(row[1][c]))) parsedCols.add(c);
-  const headWritten = headRow ? (headRow[1] ?? []).map((cell) => cellText(cell, false)) : null;
-  const names = (c) => { const name = headWritten?.[c]; return Boolean(name) && !/[,"]/.test(name) && headWritten.filter((h) => h === name).length === 1; };
+  const headWords = headRow ? (headRow[1] ?? []).map((cell) => cellText(cell, false)) : null;
+  const names = (c) => { const name = headWords?.[c]; return Boolean(name) && !/[,"]/.test(name) && headWords.filter((h) => h === name).length === 1; };
   const parseAll = parsedCols.size > 0 && ![...parsedCols].every(names);
+  // Under +parse-text the head row is read as markup too (table.md, #516), so it is written as source, as each body
+  // cell is; under parse-columns it is read as typed, and a column is named by its head's words.
+  const headWritten = headRow ? (headRow[1] ?? []).map((cell) => cellText(cell, parseAll)) : null;
   const written = (row) => (row[1] ?? []).map((cell, c) => csvCell(cellText(cell, parseAll || parsedCols.has(c))));
   // A row whose cells are all empty is still a row: written `""`, not a blank line.
   const csv = [...(headWritten ? [headWritten.map(csvCell)] : []), ...body.map(written)].map((cells) => cells.join(',') || '""').join('\n');
-  if (parsedCols.size && !parseAll) kwargs['parse-columns'] = [...parsedCols].map((c) => headWritten[c]).join(', ');
+  if (parsedCols.size && !parseAll) kwargs['parse-columns'] = [...parsedCols].map((c) => headWords[c]).join(', ');
   // The flags its rows give it (`table-other-id`: not numbered), then the CSV's own.
   const booleans = { ...placed('table', attrs).booleans };
   if (!headRow) booleans.headers = false;

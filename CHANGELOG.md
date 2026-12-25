@@ -315,6 +315,9 @@ and the date. The commit log is the record of every change.
   a doubled quote; before, a line break started a new row. A row with more or fewer values than the header row is
   shown as written, with a warning. `+parse-text` and `parse-columns` work on rows from a file or a dataset; before,
   they did nothing there. Each problem with a table's data is said under the table and in the terminal.
+- A data table with `+parse-text` shows formatting in its header row too, and so does every data table in a document
+  with `<config parse-data-tables />`. A header `*Crop*` shows *Crop* in italics, in a CSV table and in a JSON key.
+  Before, the header row showed what was typed. Under `parse-columns` alone, it still does.
 - In a data table that shows formatting, and in a table written in HTML, a cell that begins like a heading, a list item
   or a quotation shows as typed, as in a Markdown table: `# of plots`, `- none`, `>65 years`. Before, `# of plots` showed
   a section holding "of plots", `- none` a list and `>65 years` a quotation.

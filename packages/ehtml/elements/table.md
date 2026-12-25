@@ -52,7 +52,8 @@ enscribe_attributes:
       notes: |
         #21: whether ALL cells of a DATA-format table parse as Enscribe inline
         markup. Default false (data-format cells are literal — the safe baseline).
-        +parse-text parses every cell; -parse-text forces literal, overriding a
+        +parse-text parses every cell, the header row's too (#516);
+        -parse-text forces literal, overriding a
         document-wide <config parse-data-tables=true /> default. A Markdown table
         (a bare pipe table, or <table md>) always parses its cells and ignores
         this, +parse-text and -parse-text alike. Resolved by the one read of a
@@ -406,9 +407,11 @@ with explicit opt-in to override:
 - **Data-format tables** (`<table csv>`, `<table json>`, …) — cells are
   **literal by default**, because data-format tables usually hold data that
   markup interpretation would mangle. Parsing is opt-in:
-  - `+parse-text` — parse every cell.
+  - `+parse-text` — parse every cell, the header row's too (#516).
   - `parse-columns="notes, summary"` — parse only the named columns (by header),
-    leaving the data columns literal. The common mixed case.
+    leaving the data columns literal. The common mixed case. With no `+parse-text`
+    and no document-wide default, the header row stays as typed: the author names
+    each column in `parse-columns` by the words of its heading.
   - `-parse-text` — force all cells literal (overrides a document-wide default).
 - **Document-wide default** — `<config parse-data-tables=true />` makes data-format
   tables parse by default for a document with many similar tables. Baseline
@@ -433,7 +436,8 @@ code, inline math — not a block container (no headings, lists, or nested table
 the same as GFM). A cell is read as the words of one line, as a Markdown table's
 cell is: one that begins like a heading (`# of plots`), a list item (`- none`,
 `1. first`) or a quotation (`>65 years`) shows as typed (#990). This holds for a
-data table's cells and for a cell of a table written in HTML; the reader of a
+data table's cells, its header row included when it is read (#516), and for a cell
+of a table written in HTML; the reader of a
 tag's own words in a cell (a note's) stays whole, so a note keeps its paragraphs.
 Opted-in cells route through the *same* inline pipeline the rest
 of the document uses; a cross-reference, citation, or footnote in a cell resolves
