@@ -266,7 +266,7 @@ multi-page projection: the website composition on both surfaces, the separate-pa
 the live book router. Implemented and gated by `scripts/check-routing-invariant.mjs`
 (`npm run check:routing`, wired into the root `test` script) — #404, closed.)*
 
-Multi-page projections cut the one assembled tree into pages. Three requirements make that cut
+Multi-page projections cut the one assembled tree into pages. These requirements make that cut
 navigation-safe:
 
 1. **Page ownership is a total, deterministic function of assembled tree position.** Every node in
@@ -289,6 +289,15 @@ navigation-safe:
    view the `?page=` router already has for unknown pages — never a bare dead in-page anchor, never
    a silent cover fallback, never silence. This is the navigation-layer analogue of the D1
    resolution markers: every failure a reader can click has a visible, explicable landing.
+
+4. **A page a link opens starts at its top, or at the place its address names,** as a page of its own
+   does in the static build: the live router scrolls there when it shows another page or chapter (an
+   address whose `#` names nothing on that page opens it at its top). Back and Forward come back to where
+   the reader was: the router draws the page, and the browser, which keeps each entry's place, restores it
+   after. One rule for the live website's pages and the live book's chapters (#774). Not yet kept: Back or
+   Forward between two entries whose `#` differs scrolls to the section again after the browser has
+   restored the place (#963). This point is held by `packages/cli/test/live-chapter-top.test.js`, in a real
+   browser, not by the routing gate.
 
 > **The machine-checkable gate.** The implementation slice ships a check with this exact shape:
 > *every id in the assembled document appears on exactly one emitted page; every emitted href either
