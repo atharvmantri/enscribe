@@ -392,9 +392,11 @@ the construct, never an inner element nested in an outer one:
 - **Figure-wrapped members** (`<fig>`, `<svg>`, and `<frame>`) use `<figure>`,
   with the title as `<figcaption class="title">` (top) and the caption as
   `<figcaption>` (bottom, with the number-label folded in). Table-family members
-  (`<table>` / `<csv>` / `<tsv>`) use `<table>` with `<caption>`; external DSLs
-  (`<diagram>`) place a sibling `<figcaption>`. A caption of one paragraph stands
-  on its label's line, "Figure 3. Compilation flow", "Table 1. Its caption", for a
+  (`<table>` / `<csv>` / `<tsv>`) use `<table>` with `<caption>`. An external DSL
+  (`<diagram>`) keeps the element its library draws into (a `<pre>` or a `<div>`,
+  holding the id), and a diagram with a title or a caption stands in a `<figure>`
+  with them, as a drawing does; a bare diagram is that element alone (#894). A
+  caption of one paragraph stands on its label's line, "Figure 3. Compilation flow", "Table 1. Its caption", for a
   figure, a table, a drawing, a diagram and a minipage alike, and whichever
   spelling gave it (`caption=`, a `<caption>` child, a figure's words after `|`):
   its words follow the label, with no `<p>` of their own. A caption of several
