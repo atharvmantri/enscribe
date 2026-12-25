@@ -318,6 +318,12 @@ export function run() {
     assert.ok(!ISSUE.test(placeholder), `S3: the placeholder names no issue: ${placeholder}`);
     assert.deepEqual(warnings.filter((w) => ISSUE.test(w)), [], 'S3: the warning names no issue');
     assert.match(html, /Chapter one body/, 'S3: the rest of the book still assembles');
+    // #1019: the same marker in a one-file book goes through ordinary interpretation.
+    const singleWarnings = [];
+    const single = render({ 'master.emd': '<meta type=book title="B" />\n\n<toc />\n\n<chapter | Wells>\n\nWater.\n' }, 'master.emd', singleWarnings);
+    assert.doesNotMatch(single, /enscribe-placement-error/);
+    assert.deepEqual(singleWarnings, []);
+    assert.ok(single.includes('Water.'));
     console.log('PASS: #413 S3 — a deferred master-scope placement marker leaves a visible placeholder + warns (both channels)');
     passed++;
   }

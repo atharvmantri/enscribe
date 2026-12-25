@@ -172,6 +172,7 @@ const DATA_SRC_RE = new RegExp(String.raw`(<(?:library|fig|figure|table|csv|tsv|
  */
 export function assembleMasterDocument({ source, readFile, resolve, parse, warn = () => {}, selfSrc = '', onRead = null }) {
   const master = parse(source);
+  const multiFile = hasMasterSrcEntries(master);
   const ctx = { readFile, resolve, parse, warn, onRead };
   // #424: the include chain is seeded with the master's OWN (master-relative) name when the
   // caller knows it, so a chain that leads back to the master (a → b → a where a is the
@@ -193,7 +194,8 @@ export function assembleMasterDocument({ source, readFile, resolve, parse, warn 
     // <toc>/<endnotes>/<endnote-list>. Always-renders — instead of silently dropping it, leave a
     // visible PLACEHOLDER where it stood (BOTH channels: the warn() below → the stream, and the
     // placeholder → the document), so the author sees the construct was recognized but not built here.
-    if (isEnscribeTag(node) && DEFERRED_MARKERS.has(node.tagname)) {
+    // A one-file book gets the same <toc> diagnostic as a direct render (#1019).
+    if (isEnscribeTag(node) && DEFERRED_MARKERS.has(node.tagname) && (multiFile || node.tagname !== 'toc')) {
       warn(`master: <${node.tagname}> placement marker is deferred to a later slice; not assembled`);
       out.push(placementPlaceholderNode(`<${node.tagname}> placement in a multi-file (master) build is deferred — not assembled here`));
       continue;

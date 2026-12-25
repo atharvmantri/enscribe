@@ -588,6 +588,13 @@ export function run_tests() {
           `${f} carries the return-to-cover masthead (#206) — every page links home to index.html`);
       }
       console.log('PASS: build — separate-pages book (default) writes standalone per-chapter pages + index');
+
+      const source = join(dir, 'toc.emd');
+      writeFileSync(source, '<meta type=book title="B" />\n\n<toc />\n\n<chapter | Wells>\n\nWater.\n');
+      const toc = invoke(['build', source, '--single-page']);
+      assert.equal(toc.code, 0);
+      assert.match(toc.err, /unknown tag <toc>/);
+      assert.doesNotMatch(toc.err, /placement marker/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
