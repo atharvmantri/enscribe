@@ -44,7 +44,9 @@ export function citeMarkerHandler(_state, node) {
       // cites stay byte-identical.
       ...(style ? { dataCitationStyle: style } : {}),
     },
-    children: [{ type: 'raw', value: html }],
+    // data.verbatim: the citation's words stand in their line as a word does. Smart typography leaves them alone, and
+    // a mark typed right after them curls as after a word (#964), as after an inline literal's text.
+    children: [{ type: 'raw', value: html, data: { verbatim: true } }],
   };
 }
 
