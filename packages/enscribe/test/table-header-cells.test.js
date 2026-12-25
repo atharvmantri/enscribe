@@ -80,6 +80,8 @@ export async function run() {
     assert.deepEqual(heads('<config parse-data-tables />\n\n<table csv |\n*Crop*,Yield\nbarley,12\n>\n'), ['<i>Crop</i>', 'Yield'], 'parse-data-tables: the header row shows its markup');
     assert.deepEqual(heads('<table csv parse-columns="*Crop*" |\n*Crop*,Yield\n*barley*,12\n>\n'), ['*Crop*', 'Yield'], 'parse-columns: the header row shows what was typed');
     assert.deepEqual(heads('<table csv |\n*Crop*,Yield\nbarley,12\n>\n'), ['*Crop*', 'Yield'], 'no opt-in: the header row shows what was typed');
+    assert.deepEqual(heads('<table yaml +parse-text |\n- "*Crop*": oat\n  Yield: 3\n>\n'), ['<i>Crop</i>', 'Yield'], 'yaml, +parse-text: a key shows its markup');
+    assert.deepEqual(heads('<config parse-data-tables />\n\n<table csv -parse-text |\n*Crop*,Yield\n*barley*,12\n>\n'), ['*Crop*', 'Yield'], 'parse-data-tables with -parse-text on the table: the header row shows what was typed');
   }
   console.log('PASS: header cells — a data table reads its header row when every cell is read (+parse-text, parse-data-tables), and keeps it as typed under parse-columns');
 
@@ -105,17 +107,17 @@ export async function run() {
   }
   console.log('PASS: header cells — the shared descent reaches a header cell like a body cell, header row first');
 
-  // ── rendering is unchanged for a literal header cell (the data formats are byte-identical) ──
+  // ── a header row of plain words renders as before, read or not ─────────────────────────
   {
     assert.match(R('<table csv +parse-text | name,note\nfoo,*bar*>\n'),
       /<thead><tr><th>name<\/th><th>note<\/th><\/tr><\/thead><tbody><tr><td>foo<\/td><td><i>bar<\/i><\/td><\/tr><\/tbody>/,
-      'csv +parse-text: the header row renders as before');
+      'csv +parse-text: a header row of plain words renders as before');
     for (const [spelling, write] of Object.entries(SPELLINGS)) {
       assert.match(R(write(ROWS)), /<thead><tr><th>A<\/th><th>B<\/th><\/tr><\/thead><tbody><tr><td>1<\/td><td>2<\/td><\/tr><\/tbody>/,
         `${spelling}: a plain header row renders as before`);
     }
   }
-  console.log('PASS: header cells — a literal header cell renders as it did (csv +parse-text, and a Markdown table in both spellings)');
+  console.log('PASS: header cells — a header row of plain words renders as it did (csv +parse-text, and a Markdown table in both spellings)');
 
   // ── a Markdown table's header cell is an ordinary cell: it reads what a body cell reads ────
   //

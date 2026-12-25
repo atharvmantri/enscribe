@@ -8732,7 +8732,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "    <table-wrap id=\"t1\"><label>Table 1</label><caption><p>Prices</p></caption><table><thead><tr><th>name</th><th>price</th></tr></thead><tbody><tr><td>foo</td><td>1</td></tr></tbody></table></table-wrap>",
           "disposition": "maps",
           "to": "table",
-          "note": "A column whose body cells hold markup is read as Enscribe source (`parse-columns`), and every body cell of it is written as source, a plain one too, so that its text reads back as it is (`2*3*4` stays `2*3*4`), as in the table of Pandoc's tree. A head row that holds markup takes the grid form a table with spans takes (`table-wrap-span`), since a data table never reads its head row as markup.",
+          "note": "A column whose body cells hold markup is read as Enscribe source (`parse-columns`), and every body cell of it is written as source, a plain one too, so that its text reads back as it is (`2*3*4` stays `2*3*4`), as in the table of Pandoc's tree. A head row that holds markup takes the grid form a table with spans takes (`table-wrap-span`), since a data table that names its columns in `parse-columns` reads its head row as typed.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -19558,7 +19558,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "+-------+-------+\n| Wide heading  |\n+=======+=======+\n| one   | two   |\n+-------+-------+",
           "disposition": "maps",
           "to": "table",
-          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table reads its head row as words).",
+          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table that names its columns in `parse-columns` reads its head row as typed).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -31932,7 +31932,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "+-------+-------+\n| Wide heading  |\n+=======+=======+\n| one   | two   |\n+-------+-------+",
           "disposition": "maps",
           "to": "table",
-          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table reads its head row as words).",
+          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table that names its columns in `parse-columns` reads its head row as typed).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -43455,7 +43455,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "+-------+-------+\n| Wide heading  |\n+=======+=======+\n| one   | two   |\n+-------+-------+",
           "disposition": "maps",
           "to": "table",
-          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table reads its head row as words).",
+          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table that names its columns in `parse-columns` reads its head row as typed).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -48692,7 +48692,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "+-------+-------+\n| Wide heading  |\n+=======+=======+\n| one   | two   |\n+-------+-------+",
           "disposition": "maps",
           "to": "table",
-          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table reads its head row as words).",
+          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table that names its columns in `parse-columns` reads its head row as typed).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -54477,7 +54477,7 @@ export const INTERCHANGE = deepFreeze({
           "example": "+-------+-------+\n| Wide heading  |\n+=======+=======+\n| one   | two   |\n+-------+-------+",
           "disposition": "maps",
           "to": "table",
-          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table reads its head row as words).",
+          "note": "Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table that names its columns in `parse-columns` reads its head row as typed).",
           "frame": "body",
           "selectors": {
             "from": {

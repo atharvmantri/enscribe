@@ -1037,8 +1037,9 @@ function tableToCsv(table) {
     tr.children.some((c) => (c.name === 'th' || c.name === 'td')
       && (isRealSpan(c.attributes.colspan) || isRealSpan(c.attributes.rowspan))));
   const multiRowHeader = theadEl ? childrenEls(theadEl, 'tr').length > 1 : false;
-  // A head row that holds markup: a data table never reads its head row as markup, so the table
-  // takes the grid form, whose every cell is read (jats.yaml, row `table-wrap`; #634).
+  // A head row that holds markup: a data table reads its head row as markup only under +parse-text, which this
+  // importer writes only for a table with no head row, so the table takes the grid form, whose every cell is read
+  // (jats.yaml, row `table-wrap`; #634, #516).
   const headMarkup = theadEl != null && [...collectEls(theadEl, 'th'), ...collectEls(theadEl, 'td')]
     .some((cell) => (cell.children ?? []).some((c) => c.name !== '#text'));
   if (spanned || multiRowHeader || headMarkup) return { complex: true };

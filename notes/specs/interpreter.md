@@ -1151,8 +1151,8 @@ its cells (§3.1.5). A table with no format word and no file is the HTML escape 
    carries. A cell is `{ text }` (literal) or `{ inline }` (parsed: the opt-in, `+parse-text`,
    `parse-columns`, `<config parse-data-tables>`; precedence per-table attribute > config >
    literal). Header cells are parsed when every cell is (`+parse-text`, `<config parse-data-tables>`),
-   and are `{ text }` otherwise: under `parse-columns` alone they stay as typed, since their words are
-   the names that pick the columns (#516). Opted-in cells are parsed here, before the
+   and are `{ text }` otherwise: under `parse-columns` alone they stay as typed, since the author names
+   each column there by the words of its heading (#516). Opted-in cells are parsed here, before the
    resolution passes, so a `<note>`, `<xref>` or `<cite>` in a cell resolves as in the body.
 4. **The checks**, each said twice by one function (`reportTableProblem`): a flag in
    `_parsedCells.flags`, which the handler draws as a row across the table, and a `file.message` at

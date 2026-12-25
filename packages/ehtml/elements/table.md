@@ -409,8 +409,9 @@ with explicit opt-in to override:
   markup interpretation would mangle. Parsing is opt-in:
   - `+parse-text` — parse every cell, the header row's too (#516).
   - `parse-columns="notes, summary"` — parse only the named columns (by header),
-    leaving the data columns literal. The common mixed case. The header row stays
-    as typed: its words are the names that pick the columns.
+    leaving the data columns literal. The common mixed case. With no `+parse-text`
+    and no document-wide default, the header row stays as typed: the author names
+    each column in `parse-columns` by the words of its heading.
   - `-parse-text` — force all cells literal (overrides a document-wide default).
 - **Document-wide default** — `<config parse-data-tables=true />` makes data-format
   tables parse by default for a document with many similar tables. Baseline

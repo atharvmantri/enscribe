@@ -679,7 +679,7 @@ import:
       +-------+-------+
     disposition: maps
     to: table
-    note: Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table reads its head row as words).
+    note: Written as a table of HTML rows, which keep the spans and the head rows, and read the markup of every cell (a CSV table that names its columns in `parse-columns` reads its head row as typed).
   - id: table-cell-blocks
     from: Table
     variant: of more than one cell, a cell of which holds anything but one paragraph (a second block, or a block that is not a paragraph)
