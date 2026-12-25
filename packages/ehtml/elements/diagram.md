@@ -120,8 +120,8 @@ shorthand_examples:
         A[Start] --> B[Stop]
       </diagram>
     ehtml: |
-      <pre class="mermaid" data-enscribe-dsl="mermaid" id="fig:flow">graph LR
-        A[Start] --> B[Stop]</pre><figcaption><figure-label>Figure 1.</figure-label> The decision, step by step</figcaption>
+      <figure><pre class="mermaid" data-enscribe-dsl="mermaid" id="fig:flow">graph LR
+        A[Start] --> B[Stop]</pre><figcaption><figure-label>Figure 1.</figure-label> The decision, step by step</figcaption></figure>
     notes: |
       The caption written first in the body, the source after it (ruled
       2026-12-22, #676): the same diagram as `caption="The decision, step

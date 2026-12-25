@@ -18,6 +18,7 @@ import { run as runXrefOwnWords } from './xref-own-words.test.js';
 import { run as runNestedLinks } from './nested-links.test.js';
 import { run as runFigureHandler } from './handlers/figure.test.js';
 import { run as runDiagramError } from './handlers/diagram-error.test.js';
+import { run as runDiagramFigure } from './diagram-figure.test.js';
 import { run as runMathHandler } from './handlers/math.test.js';
 import { run as runXrefHandler } from './handlers/xref.test.js';
 import { run as runCodeBlockHandler } from './handlers/code-block.test.js';
@@ -267,6 +268,7 @@ const suites = [
   ['plugins/bibliography',         runBibliography],
   ['handlers/cite',                runCiteHandler],
   ['handlers/diagram-error',       runDiagramError],
+  ['diagram-figure',               runDiagramFigure],   // #894: a diagram with a caption stands in a figure
   ['plugins/normalize-to-canonical', runNormalizeToCanonical],
   ['dsl/registry',                 runRegistryDsl],
   ['cdn-versions',                 runCdnVersions],
