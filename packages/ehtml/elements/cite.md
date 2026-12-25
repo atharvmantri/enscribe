@@ -378,6 +378,13 @@ A form composes with a #409 locator: `<cite style=narrative @goodall2024, p. 42>
 is a warned default (#401): the seam names the kwarg, the value, and the accepted set, and
 the citation renders `parenthetical`.
 
+**The narrative form in a numbered style (#863).** A numbered style such as `vancouver` prints
+no names in a citation, so it has no form of its own for the authors alone. The narrative form
+then takes the authors from the default style, `apa`, as the narrative form of an author-date
+style takes them, and the number from the document's style, as the plain citation does:
+`<cite style=narrative @goodall2024>` in `vancouver` renders `Goodall (1)`. The same holds for
+any style whose citation prints no names. Before, the page showed `[NO_PRINTED_FORM] (1)`.
+
 ## Resolution
 
 The citation resolver looks up each key against the document's citation registry. The registry is built from:

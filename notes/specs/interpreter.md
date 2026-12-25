@@ -1793,6 +1793,13 @@ work's place in a list cannot disagree.
   its words (the narrative form's two, joined by a space). So a numbered style numbers each work where it is first
   cited, an author-date style tells two works of one author and year apart (2020a, 2020b) as the list does, and
   Enscribe keeps no counter beside citeproc's.
+- **The narrative form's authors in a style with none (#863).** A numbered style prints no names in a citation,
+  so citeproc prints `[NO_PRINTED_FORM]` for the narrative form's author part. Whether a style prints the authors
+  alone is asked of citeproc once for each style, with a made-up work, as a style file is asked whether it prints
+  a citation at all (`printsAuthorsAlone`, `lib/citation-styles.js`). For a style that does not, the group's
+  author parts are formatted by the default style, `apa`, in a run of their own; every other citation of the
+  group, the narrative form's number part included, stays in the group's run. So the names are those an
+  author-date narrative citation prints, "Goodall", and the number is the plain citation's, "(1)": "Goodall (1)".
 - **A format error.** If citeproc throws for a group, each citation of the group shows `??cite-error: …??`, and one
   message (`cite:format-error`) names the group's first citation. The step does not format each citation alone
   again: with the data cleaned as above, no citation is known that fails in a group and not in the list, and such a
