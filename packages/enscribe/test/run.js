@@ -32,6 +32,7 @@ import { run as runAstHelpers } from './lib/ast-helpers.test.js';
 import { run as runConfigSourceEdit } from './lib/config-source-edit.test.js';
 import { run as runCiteItems } from './lib/cite-items.test.js';
 import { run as runCiteProseTypography } from './cite-prose-typography.test.js';
+import { run as runCiteMarkAfter } from './cite-mark-after.test.js';
 import { run as runNotes } from './plugins/notes.test.js';
 import { run as runNotePlacement } from './plugins/note-placement.test.js';
 import { run as runNoteHomelessHome } from './note-homeless-home.test.js';
@@ -61,6 +62,7 @@ import { run as runEhtmlBuiltFile } from './ehtml-built-file.test.js';
 import { run as runDataTableCaption } from './data-table-caption.test.js';
 import { run as runCitationStyleNames } from './citation-style-names.test.js';
 import { run as runCitationNumbering } from './citation-numbering.test.js';
+import { run as runNarrativeNumbered } from './narrative-numbered.test.js';
 import { run as runCitationStyleFile } from './citation-style-file.test.js';
 import { run as runExhibitCaptionFirst } from './exhibit-caption-first.test.js';
 import { run as runPlaceLinks } from './place-links.test.js';
@@ -80,6 +82,7 @@ import { run as runSameLineLongForm } from './same-line-long-form.test.js';
 import { run as runPipeShortcut } from './pipe-shortcut.test.js';
 import { run as runTagEnds } from './tag-ends.test.js';
 import { run as runMathNoSettings } from './math-no-settings.test.js';
+import { run as runCodeSignSettings } from './code-sign-settings.test.js';
 import { run as runDisplayInALine } from './display-in-a-line.test.js';
 import { run as runNestedNavGroup } from './nested-nav-group.test.js';
 import { run as runSvgContent } from './svg-content.test.js';
@@ -147,6 +150,7 @@ import { run as runLiveBookShell } from './live-book-shell.test.js';
 import { run as runLiveArticleShell } from './live-article-shell.test.js';
 import { run as runConfigToc } from './config-toc.test.js';
 import { run as runHeadingAddresses } from './heading-addresses.test.js';
+import { run as runHeadingAddressKept } from './heading-address-kept.test.js';
 import { run as runRawTextNames } from './raw-text-names.test.js';
 import { run as runConfigNumbering } from './config-numbering.test.js';
 import { run as runNumberingRule } from './numbering-rule.test.js';
@@ -178,6 +182,7 @@ import { run as runGlossaryXref } from './glossary-xref.test.js';
 import { run as runRoutingInvariant } from './routing-invariant.test.js';
 import { run as runBrowserLiveSwap } from './browser-live-swap.test.js';
 import { run as runHoverPreview } from './hover-preview.test.js';
+import { run as runPageFiles } from './page-files.test.js';
 import { run as runNotesOneRun } from './notes-one-run.test.js';
 import { run as runValidityHtml } from './validity-html.test.js';
 import { run as runSectionNumberPlacement } from './section-number-placement.test.js';
@@ -227,6 +232,7 @@ const suites = [
   ['lib/config-source-edit',       runConfigSourceEdit],
   ['lib/cite-items',               runCiteItems],
   ['cite-prose-typography',        runCiteProseTypography],
+  ['cite-mark-after',              runCiteMarkAfter],    // #964: a mark right after a citation curls as after a word
   ['plugins/notes',                runNotes],
   ['plugins/note-placement',        runNotePlacement],
   ['note-homeless-home',           runNoteHomelessHome],
@@ -242,6 +248,7 @@ const suites = [
   ['data-table-caption',           runDataTableCaption], // #676: a table's caption written first in its body
   ['citation-style-names',         runCitationStyleNames], // #492: a citation style is one citation-js has; the default is apa
   ['citation-numbering',           runCitationNumbering], // #763: the citations formatted together, in the document's order
+  ['narrative-numbered',           runNarrativeNumbered], // #863: the narrative form in a numbered style
   ['citation-style-file',          runCitationStyleFile], // #923: a citation style given as a CSL file
   ['exhibit-caption-first',        runExhibitCaptionFirst], // #676: a drawing's, a diagram's and a minipage's caption written first (reply 12)
   ['place-links',                  runPlaceLinks], // a link to a place: <a page#place>, and a place that is not there (reply 16)
@@ -276,6 +283,7 @@ const suites = [
   ['pipe-shortcut',                runPipeShortcut],         // #799: a ^{…} / _{…} in pipe content is read with the words around it
   ['tag-ends',                     runTagEnds],              // #482: where a tag ends (a slash form with a space or a tab)
   ['math-no-settings',             runMathNoSettings],       // #482: a math sign takes no settings; a bar is a character
+  ['code-sign-settings',           runCodeSignSettings],     // a code sign takes settings only right after its back-tick
   ['display-in-a-line',            runDisplayInALine],       // #482: a display sits in a line of text and shows as a block
   ['nested-nav-group',             runNestedNavGroup],
   ['svg-content',                  runSvgContent],
@@ -337,6 +345,7 @@ const suites = [
   ['live-article-shell',           runLiveArticleShell],
   ['config-toc',                   runConfigToc],
   ['heading-addresses',            runHeadingAddresses],
+  ['heading-address-kept',         runHeadingAddressKept],
   ['raw-text-names',               runRawTextNames],
   ['config-numbering',             runConfigNumbering],
   ['numbering-rule',               runNumberingRule],
@@ -363,6 +372,7 @@ const suites = [
   ['walk-budget',                  runWalkBudget],
   ['browser-live-swap',            runBrowserLiveSwap],
   ['hover-preview',                runHoverPreview],
+  ['page-files',                   runPageFiles],       // a page carries the files its parts need (the stored examples no longer do)
   ['notes-one-run',                runNotesOneRun],   // #816
   ['validity-html',                runValidityHtml],
   ['section-number-placement',     runSectionNumberPlacement],

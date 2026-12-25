@@ -258,6 +258,15 @@ first), an address this page made from a heading's words, an address another pag
 which reads the places from the site's references file (`enscribe-references.json`, its `places`). A link to a place
 that its page does not hold, or that no page holds, warns once for each link, and still goes to the page (or stays).
 
+Phase 1 also learns, from each page's address pass, the places the page's links name, `<a page#place>` and `#place`
+written on it, and the page each lands on: the page the link names, or, for `#place`, the page the order of
+spec-internal-links.md ("A link to a place") gives, which is the one Phase 2 writes the link's address by
+(`siteOwnerOf`). Phase 2 gives each page the addresses the other pages' links name on it, as the addresses something
+outside the page names (`ENSCRIBE_LISTED_ADDRESSES`), so that a page with its heading signs off keeps them
+(toc-and-numbering.md, "The sign that shows it"; #915). A built page's editor and a one-file copy of a page read them from the references file too (its `linked`). A live
+website learns them when it reads the site: a link an author adds while editing keeps its place on another page once
+the site is read again, as a new place does.
+
 ## The routing invariant (all multi-page projections)
 
 *(Decided 2026-07-11 with the transclusion model — `notes/specs/master-document.md` §Transclusion,

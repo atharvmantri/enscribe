@@ -305,7 +305,9 @@ As <cite style=narrative @goodall2024> showed, the effect holds.
 <i | The narrative form (#418) — author-in-text, LaTeX \\citet, APA's
 "narrative citation". The author name joins the sentence; the year
 stays parenthetical. Composed from citeproc's author-only +
-suppress-author parts, so the CSL style still owns punctuation.>
+suppress-author parts, so the CSL style still owns punctuation. A
+style that prints no names, a numbered one, takes the author part
+from apa (#863).>
 
 <code #code:eh-cite-6 language=enscribe>
 Goodall showed this in <cite style=suppress-author @goodall2024>.

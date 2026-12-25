@@ -120,7 +120,7 @@ export const CONFIG_OPTIONS_DOC = [
   // ── Headings (#397, #643) ────────────────────────────────────────────────────
   { key: 'heading-links', family: 'Headings', type: 'boolean', values: null, default: 'on', scope: 'all',
     gear: { label: 'Link at each heading' },
-    description: 'A # beside each heading, which links to it, so that a reader can copy the address of a section. It shows when you point at the heading or reach it with the keyboard, and always on a phone. The address is the id you wrote, or one made from the heading\'s words, which changes when they do. With false there is no sign, and only a heading that a contents list links to has an address.' },
+    description: 'A # beside each heading, which links to it, so that a reader can copy the address of a section. It shows when you point at the heading or reach it with the keyboard, and always on a phone. The address is the id you wrote, or one made from the heading\'s words, which changes when they do. With false there is no sign, and a heading keeps its address only where a contents list or one of your links names it, from any page of the website.' },
   { key: 'heading-tags', family: 'Headings', type: 'boolean', values: null, default: 'on', scope: 'all',
     description: 'Wrap each outline title\'s inline content in the native heading of its structurally derived level (render-quality.md RQ-DOC-M4). ON is the conforming default; set false only when the host materializes heading semantics itself — off emits no heading wrap at all.' },
 

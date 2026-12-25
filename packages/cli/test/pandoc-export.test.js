@@ -561,7 +561,7 @@ function stepTwoA() {
   });
 
   check('a code\'s language is its first class, in every spelling: the code sign\'s word, <code language=…>, a box\'s word (#17)', () => {
-    const { tree } = exportOf(ARTICLE('A sign: <` python | f(n) `>, a tag: <code language=r | g(x)>, a plain one: `h`.\n\n<``` julia | x = 1 ```>\n\n<code-block enscribe>\nA <b | bold> word.\n</code-block>'), 'probe.emd');
+    const { tree } = exportOf(ARTICLE('A sign: <`python | f(n) `>, a tag: <code language=r | g(x)>, a plain one: `h`.\n\n<``` julia | x = 1 ```>\n\n<code-block enscribe>\nA <b | bold> word.\n</code-block>'), 'probe.emd');
     assert.deepEqual(nodesNamed(tree, 'Code').map((x) => [x.c[0][1], x.c[1]]), [[['python'], 'f(n)'], [['r'], 'g(x)'], [[], 'h']]);
     assert.deepEqual(nodesNamed(tree, 'CodeBlock').map((x) => [x.c[0][1], x.c[1]]), [[['julia'], ' x = 1 '], [['enscribe'], 'A <b | bold> word.']]);
   });

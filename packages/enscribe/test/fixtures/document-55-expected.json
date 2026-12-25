@@ -538,7 +538,10 @@
                                   "children": [
                                     {
                                       "type": "raw",
-                                      "value": "(Smith, 2020)"
+                                      "value": "(Smith, 2020)",
+                                      "data": {
+                                        "verbatim": true
+                                      }
                                     }
                                   ]
                                 }

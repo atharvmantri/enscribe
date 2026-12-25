@@ -74,8 +74,10 @@ export const ENSCRIBE_XREF_REGISTRY      = 'enscribeXrefRegistry';
 // file.data, not as a <website> hast wrapper, so both the live render and the later
 // static projection consume a plain model rather than re-parsing hast.
 export const ENSCRIBE_NAV_MODEL          = 'enscribeNavModel';
-// #643: with <config heading-links=false />, the addresses a book cut into pages links to from its lists, which
-// stand outside the chapter being rendered (book-scaffold.js tellListedAddresses → toc.js dropUnlistedAddresses).
+// #643: with <config heading-links=false />, the addresses something outside the page names, which the page keeps
+// (toc.js dropUnlistedAddresses): a website's builder gives each page the places the site's links name on it
+// (compose-site.js, #915), and a book cut into pages adds those its lists and its other chapters' links name
+// (book-scaffold.js tellListedAddresses).
 export const ENSCRIBE_LISTED_ADDRESSES   = 'enscribeListedAddresses';
 // #115: minipage sealed sub-interpret. ENSCRIBE_MINIPAGE_SUBRUN is a boolean flag
 // the deferred phase sets on a child VFile so the guard pass (enscribeMinipageGuard)
@@ -102,6 +104,12 @@ export const ENSCRIBE_PAGE_LINK_RESOLVER = 'enscribePageLinkResolver';
 // a website's Phase 1 read it (lib/places.js). ENSCRIBE_SITE_PLACES: the other pages' places, which a website's builder
 // (static or live) gives each page it renders (cross-page-links.js sitePlacesOf).
 export const ENSCRIBE_PLACES             = 'enscribePlaces';
+// ENSCRIBE_LINKED_PLACES: the places that the links the author wrote name anywhere in the run, each in every spelling a
+// browser tries (lib/places.js spellingsOf), as a Map from the page they name to a Set: null for the run's own
+// (`<a href=#place>`), a page's name for `<a page#place>` on a website. The same walk writes it (heading-addresses.js).
+// A book's pages read the run's own, so that with the heading signs off a heading another chapter links to keeps its
+// address; a website's site pass reads them all, for the page each lands on (compose-site.js; #915).
+export const ENSCRIBE_LINKED_PLACES      = 'enscribeLinkedPlaces';
 export const ENSCRIBE_SITE_PLACES        = 'enscribeSitePlaces';
 
 // #817: the tips the run has said in each file (core/markdown-forms.js, sayTipOnce): a Map from the file a tip's place

@@ -947,7 +947,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "monospace",
           "back": "inline-code",
           "round-trip": "maps",
-          "note": "The spaces inside the sigil are written into `<monospace>`, and come back inside the sigil.",
+          "note": "One space inside each edge is the sign's own, as a Markdown code span's is, so `<monospace>` holds the code without it.",
           "frame": "body",
           "selectors": {
             "from": {

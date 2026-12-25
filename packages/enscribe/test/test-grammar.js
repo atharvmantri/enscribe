@@ -374,11 +374,11 @@ function p(src) {
 {
   const n = p('<` code `>')
   assert.equal(n.tagname, '`')
-  assert.equal(n.content, ' code ')
+  assert.equal(n.content, 'code', 'one space at each side is the sign\'s own')
   assert.equal(n.isOpaqueContent, true)
   assert.equal(n.id, null)
   assert.deepEqual(n.classes, [])
-  console.log('PASS grammar: basic <` ... `> no-| form')
+  console.log('PASS grammar: basic <` ... `> form, one space at each side its own')
 }
 
 {
@@ -389,11 +389,11 @@ function p(src) {
 }
 
 {
-  const n = p('<` #mycode | inline `>')
+  const n = p('<`#mycode | inline `>')
   assert.equal(n.tagname, '`')
   assert.equal(n.id, 'mycode')
-  assert.equal(n.content, ' inline ')
-  console.log('PASS grammar: <` #id | content `> with attribute')
+  assert.equal(n.content, 'inline')
+  console.log('PASS grammar: <`#id | content `> with an attribute right after the back-tick')
 }
 
 {

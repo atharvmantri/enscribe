@@ -70,7 +70,7 @@ Why:
   does not.
 - **Sigils keep their niche.** Inline/display math and code are single-language
   and read best as terse sigils; the rule leaves them be. A code sign carries a
-  format word like any opener (`` <` js | … `> ``). A math sign carries none: its
+  format word like any opener, right after its back-tick (`` <`js | … `> ``). A math sign carries none: its
   whole body is the formula, and an environment word is written on the named tag,
   `<math align>` (#482, ruled 2026-12-24).
 

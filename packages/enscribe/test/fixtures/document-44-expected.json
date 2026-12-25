@@ -1972,7 +1972,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Benson, 2007)"
+                          "value": "(Benson, 2007)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },
@@ -3787,7 +3790,10 @@
                       "children": [
                         {
                           "type": "raw",
-                          "value": "(Sethares, 1993)"
+                          "value": "(Sethares, 1993)",
+                          "data": {
+                            "verbatim": true
+                          }
                         }
                       ]
                     },

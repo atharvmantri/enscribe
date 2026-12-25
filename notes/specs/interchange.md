@@ -207,7 +207,9 @@ paper.emd
   curly quotation marks, the dashes, the ellipsis and the arrows, in text, with the
   same exemptions (code, math, raw content, and the words of a link that shows its
   own address, which the `<a>` handler's own test names: `keepAddressAsTyped`) and the
-  same reading of where a quotation opens. When reading the shorthand makes these
+  same reading of where a quotation opens, with one exception today: right after a
+  citation, the page reads a mark as after a word (#964), and the export does not yet
+  (#988). When reading the shorthand makes these
   characters (`ehtml-spelling.md`, "Quotes and dashes"), the tree holds them and this
   step finds nothing left to change. The module holds the rule once; what a node of each tree is to it (text, a
   line, a block, a verbatim span) is said beside each tree. Each writer then writes the
@@ -2279,8 +2281,11 @@ fence and a shortcode are; what each becomes is a row of the Quarto table.
   1. **Finds the project:** the nearest folder, from the document's own up, that holds
      `_quarto.yml` (or `_quarto.yaml`), as Quarto looks for it, up to the top of the disk.
      With none, there is no project, and nothing more is read. It reads that file, then the
-     `_metadata.yml` (or `_metadata.yaml`) of each folder from the project's down to the
-     document's own. Each is read as Quarto reads YAML: JSON's schema, so a date stays the
+     `_metadata.yml` (or `_metadata.yaml`) of each folder from the one below the project's
+     down to the document's own, and the project folder's own only for a document in that
+     folder, as Quarto's `directoryMetadataForInputFile` reads them (measured with Quarto
+     1.11.9: a document in a subfolder takes nothing from the project folder's
+     `_metadata.yml`; #955, the rule from pull request #956). Each is read as Quarto reads YAML: JSON's schema, so a date stays the
      text it is, with Quarto's tag `!expr`, whose value is kept as typed.
   2. **Leaves out what Quarto keeps from Pandoc:** `project:`, `website:` and `about:`,
      which Quarto removes before Pandoc reads the metadata, and `metadata-files:` and

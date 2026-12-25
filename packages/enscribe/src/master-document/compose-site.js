@@ -29,7 +29,8 @@ import { VFile } from 'vfile';
 import { prepareBook } from './publish-pages.js';
 import { harvestXrefRegistry } from '../interpreter/lib/xref-registry.js';
 import { makeReadThroughRegistry } from '../core/registry.js';
-import { ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
+import { ENSCRIBE_LINKED_PLACES, ENSCRIBE_REGISTRY } from '../core/file-data-keys.js';
+import { pageOfOwner, siteOwnerOf, sitePlacesOf } from './cross-page-links.js';
 import { placesOfRun } from '../interpreter/lib/places.js';
 
 /**
@@ -47,12 +48,13 @@ import { placesOfRun } from '../interpreter/lib/places.js';
  * @param {(args: { source: string, sourcePath: string, masterDir: string, warn: Function, pipeOpts: object })
  *   => { numbered: object, file: object }} o.assembleAndNumber  the injected book assemble+number (the I/O step).
  * @param {(message: string) => void} o.warn  diagnostic sink (the static build collects these into `warnings`).
- * @returns {{ siteHarvest: Map, idToOwner: Map, ownerToUrl: Map, bookFnameOwner: Map, places: object, seedRegistry: () => object }}
+ * @returns {{ siteHarvest: Map, idToOwner: Map, ownerToUrl: Map, bookFnameOwner: Map, places: object, linkedPlaces: Map, seedRegistry: () => object }}
  *   siteHarvest: anchor → { number(native), title, type } (backs the read-through, the cross-reference TEXT);
  *   idToOwner: anchor → ownerKey (the page/chapter-page that OWNS it, for the href);
  *   ownerToUrl: ownerKey → site-relative URL; bookFnameOwner: a chapter-page outPath → its ownerKey;
  *   places: a page's slug → its places (spec-internal-links.md, "A link to a place"; cross-page-links.js sitePlacesOf), each
  *   → the owner it renders on and its kind, learned from the run that numbers the page, so no page is read again;
+ *   linkedPlaces: a page's slug → the places the site's links name on it (linkedOn; #915);
  *   seedRegistry: () => fresh VFile.data seeding a read-through over the merged registry (one per render).
  */
 export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assembleAndNumber, warn }) {
@@ -61,6 +63,7 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
   const ownerToUrl = new Map();
   const bookFnameOwner = new Map();
   const pagePlaces = new Map();   // a page's slug → its places, each → { owner it renders on, kind }
+  const pageLinks = new Map();    // a page's slug → the places its links name, by the page each names (#915)
 
   // #403 (deferred row, landed here): cross-page duplicate-anchor detection at the ONE point
   // every site anchor flows through — the merge itself (the one-sink policy's site-scale
@@ -109,6 +112,7 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
           for (const [place, kind] of places) if (!held.has(place)) held.set(place, { owner, kind });
         }
         pagePlaces.set(slug, held);
+        pageLinks.set(slug, file.data?.[ENSCRIBE_LINKED_PLACES]);
       } else {
         const proc = buildPipeline({ assetsDir: resolved.pageDir });
         const file = new VFile({ path: resolved.sourcePath });
@@ -131,13 +135,41 @@ export function composeSiteRegistry({ pages, destPrefixOf, buildPipeline, assemb
           mergeAnchor(anchor, { number: e.number, title: e.title, type: e.type }, slug, resolved.sourcePath);
         }
         pagePlaces.set(slug, new Map([...(placesOfRun(file) ?? new Map()).values()].flatMap((places) => [...places]).map(([place, kind]) => [place, { owner: slug, kind }])));
+        pageLinks.set(slug, file.data?.[ENSCRIBE_LINKED_PLACES]);
       }
     } catch (err) {
       warn(`page "${slug}" failed to number for the site registry: ${err.message}`);
     }
   }
 
-  return { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places: pagePlaces, seedRegistry: seedOf(siteHarvest) };
+  return { siteHarvest, idToOwner, ownerToUrl, bookFnameOwner, places: pagePlaces, linkedPlaces: linkedOn(pageLinks, pagePlaces, idToOwner), seedRegistry: seedOf(siteHarvest) };
+}
+
+/**
+ * The places the site's links name on each page (toc-and-numbering.md, "The sign that shows it"; website.md, Phase 1;
+ * #915), which a page with its heading signs off keeps: a link `<a page#place>` names a place on that page; a link
+ * `#place` lands where the order Phase 2 writes its address by says (`siteOwnerOf`), on its own page or another.
+ * @param {Map<string, Map<string|null, Set<string>>|undefined>} pageLinks - each page's links, by the page each names
+ * @param {Map<string, Map<string, {owner: string, kind: string}>>} pagePlaces - each page's places
+ * @param {Map<string, string>} idToOwner - the site registry's owners
+ * @returns {Map<string, Set<string>>} a page's slug → the addresses links name on it, in every spelling
+ */
+function linkedOn(pageLinks, pagePlaces, idToOwner) {
+  const linked = new Map();
+  const keep = (slug, spelling) => {
+    if (!linked.has(slug)) linked.set(slug, new Set());
+    linked.get(slug).add(spelling);
+  };
+  for (const [slug, links] of pageLinks) {
+    const landsOn = siteOwnerOf({ idToOwner, site: sitePlacesOf(pagePlaces, slug) });
+    for (const [page, spellings] of links ?? []) {
+      for (const spelling of spellings) {
+        if (page != null) keep(page, spelling);
+        else { const owner = landsOn(spelling); if (owner != null) keep(pageOfOwner(owner), spelling); }
+      }
+    }
+  }
+  return linked;
 }
 
 /**
