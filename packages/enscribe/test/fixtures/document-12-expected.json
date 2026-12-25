@@ -408,7 +408,9 @@
                             {
                               "type": "element",
                               "tagName": "th",
-                              "properties": {},
+                              "properties": {
+                                "align": "left"
+                              },
                               "children": [
                                 {
                                   "type": "text",
@@ -419,7 +421,9 @@
                             {
                               "type": "element",
                               "tagName": "th",
-                              "properties": {},
+                              "properties": {
+                                "align": "right"
+                              },
                               "children": [
                                 {
                                   "type": "text",
@@ -430,7 +434,9 @@
                             {
                               "type": "element",
                               "tagName": "th",
-                              "properties": {},
+                              "properties": {
+                                "align": "center"
+                              },
                               "children": [
                                 {
                                   "type": "text",
@@ -466,7 +472,9 @@
                             {
                               "type": "element",
                               "tagName": "td",
-                              "properties": {},
+                              "properties": {
+                                "align": "left"
+                              },
                               "children": [
                                 {
                                   "type": "text",
@@ -477,7 +485,9 @@
                             {
                               "type": "element",
                               "tagName": "td",
-                              "properties": {},
+                              "properties": {
+                                "align": "right"
+                              },
                               "children": [
                                 {
                                   "type": "text",
@@ -488,7 +498,9 @@
                             {
                               "type": "element",
                               "tagName": "td",
-                              "properties": {},
+                              "properties": {
+                                "align": "center"
+                              },
                               "children": [
                                 {
                                   "type": "text",
@@ -517,7 +529,9 @@
                             {
                               "type": "element",
                               "tagName": "td",
-                              "properties": {},
+                              "properties": {
+                                "align": "left"
+                              },
                               "children": [
                                 {
                                   "type": "text",
@@ -528,7 +542,9 @@
                             {
                               "type": "element",
                               "tagName": "td",
-                              "properties": {},
+                              "properties": {
+                                "align": "right"
+                              },
                               "children": [
                                 {
                                   "type": "text",
@@ -539,7 +555,9 @@
                             {
                               "type": "element",
                               "tagName": "td",
-                              "properties": {},
+                              "properties": {
+                                "align": "center"
+                              },
                               "children": [
                                 {
                                   "type": "text",

@@ -19657,7 +19657,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table without spans as a table of data (CSV), which has no form for alignment. It writes a table with spans as rows written in HTML, without the alignment those rows could hold.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -20022,13 +20022,13 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "div-refs-moved",
           "from": "Div[id=refs]",
-          "variant": "with anything after it but the end or `\\appendix` (after `\\appendix`, anything at all), or inside another block",
-          "example": "::: {#refs}\n:::\n\n# Afterword\n\nA closing note.",
+          "variant": "after `\\appendix`, with anything after it",
+          "example": "\\appendix\n\n# Data\n\n::: {#refs}\n:::\n\nA closing note.",
           "disposition": "degrades",
           "to": "bibliography",
-          "message": "The list of references is placed after the document's last section, not where the `refs` block stands.",
+          "message": "The list of references is placed at the end of the document, not where the `refs` block stands.",
           "limit": "language",
-          "note": "The loss is tracked as #521.",
+          "note": "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -22501,14 +22501,14 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-printbibliography-moved",
           "from": "Span[id=enscribe:printbibliography]",
-          "variant": "with anything after it but the end or `\\appendix` (after `\\appendix`, anything at all), inside another block, or inside an inline or a heading's title",
+          "variant": "after `\\appendix`, with anything after it, or inside an inline or a heading's title",
           "frame": "plain",
-          "example": "\\printbibliography\n\n\\section{After}\nText.",
+          "example": "\\appendix\n\\section{Data}\n\\printbibliography\n\n\\section{After}\nText.",
           "disposition": "degrades",
           "to": "bibliography",
-          "message": "The list of references is placed after the document's last section, not where it stands in the file.",
+          "message": "The list of references is placed at the end of the document, not where it stands in the file.",
           "limit": "language",
-          "note": "The loss is tracked as #521.",
+          "note": "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521).",
           "selectors": {
             "from": {
               "name": "Span",
@@ -22559,14 +22559,14 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "latex-bibliography-moved",
           "from": "Span[id=enscribe:bibliography]",
-          "variant": "with anything after it but the end or `\\appendix` (after `\\appendix`, anything at all), inside another block, or inside an inline or a heading's title",
+          "variant": "after `\\appendix`, with anything after it, or inside an inline or a heading's title",
           "frame": "plain",
-          "example": "\\bibliography{probe}\n\n\\section{After}\nText.",
+          "example": "\\appendix\n\\section{Data}\n\\bibliography{probe}\n\n\\section{After}\nText.",
           "disposition": "degrades",
           "to": "bibliography",
-          "message": "The list of references is placed after the document's last section, not where it stands in the file.",
+          "message": "The list of references is placed at the end of the document, not where it stands in the file.",
           "limit": "language",
-          "note": "The loss is tracked as #521.",
+          "note": "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521).",
           "selectors": {
             "from": {
               "name": "Span",
@@ -32027,7 +32027,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table without spans as a table of data (CSV), which has no form for alignment. It writes a table with spans as rows written in HTML, without the alignment those rows could hold.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -32377,13 +32377,13 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "div-refs-moved",
           "from": "Div[id=refs]",
-          "variant": "with anything after it but the end or `\\appendix` (after `\\appendix`, anything at all), or inside another block",
-          "example": "::: {#refs}\n:::\n\n# Afterword\n\nA closing note.",
+          "variant": "after `\\appendix`, with anything after it",
+          "example": "\\appendix\n\n# Data\n\n::: {#refs}\n:::\n\nA closing note.",
           "disposition": "degrades",
           "to": "bibliography",
-          "message": "The list of references is placed after the document's last section, not where the `refs` block stands.",
+          "message": "The list of references is placed at the end of the document, not where the `refs` block stands.",
           "limit": "language",
-          "note": "The loss is tracked as #521.",
+          "note": "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -43554,7 +43554,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table without spans as a table of data (CSV), which has no form for alignment. It writes a table with spans as rows written in HTML, without the alignment those rows could hold.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -43919,13 +43919,13 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "div-refs-moved",
           "from": "Div[id=refs]",
-          "variant": "with anything after it but the end or `\\appendix` (after `\\appendix`, anything at all), or inside another block",
-          "example": "::: {#refs}\n:::\n\n# Afterword\n\nA closing note.",
+          "variant": "after `\\appendix`, with anything after it",
+          "example": "\\appendix\n\n# Data\n\n::: {#refs}\n:::\n\nA closing note.",
           "disposition": "degrades",
           "to": "bibliography",
-          "message": "The list of references is placed after the document's last section, not where the `refs` block stands.",
+          "message": "The list of references is placed at the end of the document, not where the `refs` block stands.",
           "limit": "language",
-          "note": "The loss is tracked as #521.",
+          "note": "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -48791,7 +48791,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table without spans as a table of data (CSV), which has no form for alignment. It writes a table with spans as rows written in HTML, without the alignment those rows could hold.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -49156,13 +49156,13 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "div-refs-moved",
           "from": "Div[id=refs]",
-          "variant": "with anything after it but the end or `\\appendix` (after `\\appendix`, anything at all), or inside another block",
-          "example": "::: {#refs}\n:::\n\n# Afterword\n\nA closing note.",
+          "variant": "after `\\appendix`, with anything after it",
+          "example": "\\appendix\n\n# Data\n\n::: {#refs}\n:::\n\nA closing note.",
           "disposition": "degrades",
           "to": "bibliography",
-          "message": "The list of references is placed after the document's last section, not where the `refs` block stands.",
+          "message": "The list of references is placed at the end of the document, not where the `refs` block stands.",
           "limit": "language",
-          "note": "The loss is tracked as #521.",
+          "note": "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521).",
           "frame": "body",
           "selectors": {
             "from": {
@@ -54576,7 +54576,7 @@ export const INTERCHANGE = deepFreeze({
           "to": "table",
           "message": "The alignment of a table's columns and cells is not kept.",
           "limit": "language",
-          "note": "#514.",
+          "note": "The importer writes a table without spans as a table of data (CSV), which has no form for alignment. It writes a table with spans as rows written in HTML, without the alignment those rows could hold.",
           "frame": "body",
           "selectors": {
             "from": {
@@ -54941,13 +54941,13 @@ export const INTERCHANGE = deepFreeze({
         {
           "id": "div-refs-moved",
           "from": "Div[id=refs]",
-          "variant": "with anything after it but the end or `\\appendix` (after `\\appendix`, anything at all), or inside another block",
-          "example": "::: {#refs}\n:::\n\n# Afterword\n\nA closing note.",
+          "variant": "after `\\appendix`, with anything after it",
+          "example": "\\appendix\n\n# Data\n\n::: {#refs}\n:::\n\nA closing note.",
           "disposition": "degrades",
           "to": "bibliography",
-          "message": "The list of references is placed after the document's last section, not where the `refs` block stands.",
+          "message": "The list of references is placed at the end of the document, not where the `refs` block stands.",
           "limit": "language",
-          "note": "The loss is tracked as #521.",
+          "note": "The page places a list where it is written, except after the back matter has begun, where it stays back matter, at the end (#521).",
           "frame": "body",
           "selectors": {
             "from": {
