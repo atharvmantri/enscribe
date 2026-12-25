@@ -319,8 +319,10 @@ export async function run_tests() {
             // `ink` says what must be seen on the part: its words (its own colour, or the colour of `words`), or a line
             // (`cursor`: its left edge; `outline`; `edge`: its top edge). A line needs 3:1, words 4.5:1.
             return parts.map(({ what, sel, under, words, ink = 'words', near }) => {
+              // A part, or what it stands on or takes its words from, not drawn is said so, by its selector.
+              const missing = [sel, under, words].find((q) => q && !document.querySelector(q));
+              if (missing) return { what, missing };
               const el = document.querySelector(sel);
-              if (!el) return { what, missing: sel };
               const cs = getComputedStyle(el);
               const base = under ? over(rgba(getComputedStyle(document.querySelector(under)).backgroundColor), pageBg) : pageBg;
               const bg = over(rgba(cs.backgroundColor), base);
@@ -391,7 +393,9 @@ export async function run_tests() {
             { what: "a search's match", sel: '.cm-searchMatch:not(.cm-searchMatch-selected)', words: '.cm-line' },
           ]));
           await pg.press('Enter');
+          // The editor draws the selection a frame after the match's mark: both are waited for.
           await drawn('.cm-searchMatch-selected');
+          await drawn('.cm-selectionBackground');
           // The match the search is at is the selection: it is measured on it.
           judge(await look([
             { what: 'the match the search is at', sel: '.cm-searchMatch-selected', under: '.cm-selectionBackground', words: '.cm-line' },
