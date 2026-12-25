@@ -540,17 +540,20 @@ async function readDocument(source, options) {
   const load = loadSource ?? fetchReader();
   const loaded = {};
   let parsed = null;   // parsed once; each pass runs on a copy (the global pass changes its tree in place)
-  for (;;) {
-    const file = new VFile({ value: source, data: { ...data, [ENSCRIBE_LOADED_SOURCES]: loaded } });
-    if (!parsed) parsed = proc.parse(file);
-    const numbered = proc.runSync(structuredClone(parsed), file);
-    const missed = missedReads(file).filter((src) => !(src in loaded));
-    if (missed.length === 0) {
+  return readFetching({
+    loaded, load,
+    read: (reader) => {
+      const file = new VFile({ value: source, data: { ...data, [ENSCRIBE_LOADED_SOURCES]: loaded } });
+      if (!parsed) parsed = proc.parse(file);
+      const numbered = proc.runSync(structuredClone(parsed), file);
+      reader.ran(file);
+      return { file, numbered };
+    },
+    done: ({ file, numbered }) => {
       file.value = String(proc.stringify(numbered, file));
       return { html: String(routeMessagesToConsole(file)), loaded, load };
-    }
-    Object.assign(loaded, await preloadSources(missed, load));
-  }
+    },
+  });
 }
 
 /**
@@ -592,19 +595,30 @@ function readPreloadedChild(loaded, src) {
 }
 
 /**
- * Draw what an editor's page shows by the browser's rule, after a pause as when the page was loaded (master-document.md,
- * "The files assembly reads"; #629). `draw(reader)` draws from the files fetched so far, `loaded`. Its reader records
- * each file the draw asks for and has not fetched yet: in assembly (`readFile`, a section's or an included file), and in
- * the run (`ran(file)`: a library, a table's data). If it asked for none, `show` shows what it drew, at once. If it did,
- * those files are fetched with `load`, the page's own reader, and the draw runs again, until nothing is missing. Each
- * file is fetched once: one that cannot be read keeps its reason, which the next draw shows, as the published page would.
- * A page with no reader (a built page: its files are the ones published with it) draws from the files in hand, and a
- * file it lacks is an error at once.
+ * The browser's reader (master-document.md, "The files assembly reads"): what a page reads, read with the files fetched
+ * so far. `read(reader)` reads from `loaded`. Its reader records each file asked for and not fetched yet: in assembly
+ * (`readFile`), and in the run (`ran(file)`: a library, a table's data); `lacks()` says whether it has recorded one, so
+ * that a read can stop before the run while assembly still lacks a file. Those files are fetched with `load`, the page's
+ * reader, and `read` runs again, until nothing is missing; then `done` gets what it read. A read that lacks nothing is
+ * done at once, synchronously. Each file is fetched once, however many reads ask for it at a time (fetchInto): one that
+ * cannot be read keeps its reason, which the next read shows, as the published page would. A page with no reader (a
+ * built page: its files are the ones published with it) reads from the files in hand, and a file it lacks is an error.
  *
- * @param {{ loaded: object, load?: ((src: string) => Promise<string>)|null, draw: (reader: object) => *, show: (drawn: *) => * }} o
- * @returns {*} what `show` returns, or a promise of it where a file was fetched first
+ * An editor's page is drawn the same way after a pause (#629), with two more things. `current()` says whether the draw
+ * is still the page's latest, on a page still in place: one that is not reads (so that what it names is fetched) but
+ * shows nothing. `arrived()` is told when files the read asked for have come, shown or not, so that the page reads them
+ * in its next draw.
+ *
+ * @param {object} o
+ * @param {object} o.loaded - the files fetched so far, by name; the files fetched are added to it
+ * @param {((src: string) => Promise<string>)|null} [o.load] - the page's reader
+ * @param {(reader: { readFile: Function, ran: Function, lacks: Function }) => *} o.read
+ * @param {(got: *) => *} o.done
+ * @param {() => boolean} [o.current]
+ * @param {() => void} [o.arrived]
+ * @returns {*} what `done` returns, or a promise of it where a file was fetched first
  */
-function drawReading({ loaded, load, draw, show }) {
+function readFetching({ loaded, load = null, read, done, current = () => true, arrived = () => {} }) {
   const missing = new Set();
   const reader = {
     readFile: (src) => {
@@ -612,13 +626,32 @@ function drawReading({ loaded, load, draw, show }) {
       return readPreloadedChild(loaded, src);
     },
     ran: (file) => { if (load) for (const src of missedReads(file)) if (!(src in loaded)) missing.add(src); },
+    lacks: () => missing.size > 0,
   };
-  const drawn = draw(reader);
-  if (missing.size === 0) return show(drawn);
-  return preloadSources([...missing], load).then((got) => {
-    Object.assign(loaded, got);
-    return drawReading({ loaded, load, draw, show });
+  const got = read(reader);
+  if (missing.size === 0) return current() ? done(got) : undefined;
+  return fetchInto(loaded, load, [...missing]).then(() => {
+    arrived();
+    return current() ? readFetching({ loaded, load, read, done, current, arrived }) : undefined;
   });
+}
+
+// A page's files (its `loaded` map) → the fetch of each file on its way into them.
+const ON_THE_WAY = new WeakMap();
+
+/** Fetch these files into `loaded` with `load`. A file already on its way is waited for, not fetched again. */
+function fetchInto(loaded, load, names) {
+  if (!ON_THE_WAY.has(loaded)) ON_THE_WAY.set(loaded, new Map());
+  const going = ON_THE_WAY.get(loaded);
+  const fresh = names.filter((name) => !(name in loaded) && !going.has(name));
+  if (fresh.length > 0) {
+    const fetching = preloadSources(fresh, load).then((got) => {
+      Object.assign(loaded, got);
+      for (const name of fresh) going.delete(name);
+    });
+    for (const name of fresh) going.set(name, fetching);
+  }
+  return Promise.all(names.map((name) => going.get(name)).filter(Boolean));
 }
 
 /**
@@ -663,40 +696,29 @@ async function loadAndAssembleMaster(proc, source, loadSource, selfSrc = '', mas
     if (!parses.has(s)) parses.set(s, read(s));
     return structuredClone(parses.get(s));
   };
-  let tree;
-  for (;;) {
-    const missing = new Set();
-    const warnings = [];
-    ({ tree } = assembleRecordingReads({
-      source,
-      selfSrc,
-      parse,
-      readFile: (src) => {
-        if (!(src in loaded)) { missing.add(src); throw new Error(`not fetched yet: ${src}`); }
-        return readPreloadedChild(loaded, src);
-      },
-      warn: (m) => warnings.push(m),
-    }));
-    if (missing.size === 0) {
-      if (typeof console !== 'undefined' && console.warn) for (const m of warnings) console.warn(m);
-      break;
-    }
-    Object.assign(loaded, await preloadSources([...missing], load));
-  }
-  // #626: the files the document's data names — a library, a table's data, in any of its files. Run
-  // the global pass; fetch what the run's record says it asked for and did not have; run again on a
-  // freshly assembled tree (runSync works in place), until nothing is missing. Assembly's warnings were
-  // said above; a fresh assembly over the same files says nothing new.
-  const assemble = () => assembleRecordingReads({
-    source, selfSrc, parse, readFile: (src) => readPreloadedChild(loaded, src),
+  const assemble = (readFile = (src) => readPreloadedChild(loaded, src), warn = () => {}) => assembleRecordingReads({
+    source, selfSrc, parse, readFile, warn,
   }).tree;
-  for (let next = tree; ; next = assemble()) {
-    const file = { data: { ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded } };
-    const numbered = proc.runSync(next, file);
-    const missed = missedReads(file).filter((src) => !(src in loaded));
-    if (missed.length === 0) return { numbered, file, loaded, assemble, load };
-    Object.assign(loaded, await preloadSources(missed, load));
-  }
+  // Assembly, then the global pass on a fresh tree each time (runSync works in place), by the browser's reader: what
+  // either asks for and does not have yet is fetched, and both run again (readFetching). The global pass waits until
+  // assembly lacks nothing: it would number a document that is not whole. Only the last assembly's warnings are said.
+  return readFetching({
+    loaded, load,
+    read: (reader) => {
+      const warnings = [];
+      const tree = assemble(reader.readFile, (m) => warnings.push(m));
+      if (reader.lacks()) return null;
+      // #626: the files the document's data names — a library, a table's data, in any of its files.
+      const file = { data: { ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded } };
+      const numbered = proc.runSync(tree, file);
+      reader.ran(file);
+      return { numbered, file, warnings };
+    },
+    done: ({ numbered, file, warnings }) => {
+      if (typeof console !== 'undefined' && console.warn) for (const m of warnings) console.warn(m);
+      return { numbered, file, loaded, assemble: () => assemble(), load };
+    },
+  });
 }
 
 /**
@@ -1006,7 +1028,9 @@ const htmlOf = (render, source) => { try { return render(source); } catch (err) 
  * @param {boolean} [o.undrawn] - the page that stands is not drawn from that source
  * @param {object} o.editor - the editor adapter
  * @param {(source: string) => void} o.onChange - keeps the edited source
- * @param {(pane: Element) => void} o.draw - draws the page into its pane, from the source kept
+ * @param {(pane: Element, current: () => boolean) => (void|Promise<void>)} o.draw - draws the page into its pane, from
+ *   the source kept. A draw may wait for a file the source names (readFetching, #629): `current()` says whether it is
+ *   still the latest draw of an editor still open, and only then may it show what it drew
  * @param {number} o.debounceMs
  * @param {string} [o.strictMode] - the strict mode the page reads this file in, where the page decides it (its
  *   `strictMode` option, or a book's main file); otherwise the file's own
@@ -1019,11 +1043,19 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
   const pane = paneOf(frame, 'preview');
   pane.append(...page);
   let drawn = !undrawn;
+  let latest = 0;                 // the latest draw; a draw that waited is shown only if it is still the latest
+  let open = true;
+  const drawNow = (show = true) => {
+    const mine = ++latest;
+    Promise.resolve(draw(pane, () => show && open && mine === latest))
+      // eslint-disable-next-line no-console
+      .catch((err) => console.error('enscribe: the page could not be drawn again:', err));
+  };
   const settle = () => {
     if (drawn) return;
     drawn = true;
     later.cancel();
-    draw(pane);
+    drawNow();
   };
   // The colours of the source (#815; delivery-modes.md, "One control"): the parts the reading stage finds in the text of
   // the file being edited, alone, in the strict mode the page reads it in, when the editor opens and after each pause,
@@ -1046,6 +1078,10 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
     teardown() {
       later.cancel();
       colourLater.cancel();
+      // A change not drawn yet is read as the editor closes, so that the files it names are fetched (#629): the page
+      // shows them when it is next drawn. Nothing is drawn now; nor is any draw still waiting.
+      open = false;
+      if (!drawn) drawNow(false);
       if (handle && typeof handle.destroy === 'function') { try { handle.destroy(); } catch { /* adapter destroy is best-effort */ } }
     },
   };
@@ -1060,7 +1096,7 @@ function editInPlace({ region, source, undrawn = false, editor, onChange, draw, 
  * @param {string} o.file - the article's main file, and
  * @param {object} o.changes - the reader's of it (pageChanges)
  * @param {boolean} [o.undrawn] - they have one that the page does not show yet
- * @param {(source: string, reader?: object) => string} o.render - the reading render of a source; with drawReading's
+ * @param {(source: string, reader?: object) => string} o.render - the reading render of a source; with readFetching's
  *   reader where the page can fetch a file named while typing
  * @param {{ loaded: object, load: Function }|null} [o.reading] - the files the page read and its reader (#629), so
  *   that a file named since the last pause is fetched before the page is drawn; none on a built page
@@ -1079,10 +1115,10 @@ function editArticle({ region, file, changes, undrawn, render, reading = null, a
   const open = editInPlace({
     region, source: getSource(), undrawn, editor, debounceMs, strictMode,
     onChange: (next) => { changes.set(file, next); say(); },
-    draw: (pane) => {
+    draw: (pane, current) => {
       const show = (html) => { swapLiveContent(pane, html, assets); changes.drawn(file, html); };
-      if (!reading) return show(htmlOf(render, getSource()));
-      return drawReading({ ...reading, draw: (reader) => htmlOf((source) => render(source, reader), getSource()), show });
+      if (!reading) return current() ? show(htmlOf(render, getSource())) : undefined;
+      return readFetching({ ...reading, current, read: (reader) => htmlOf((source) => render(source, reader), getSource()), done: show });
     },
   });
   // #430: the document tier (theme picker + variant) rewrites the <config> and pushes it into the source pane
@@ -1151,14 +1187,12 @@ function liveBook({
   let rebuilder = null;
   let stale = !model || changes.any();   // a source changed since the model was built
   let failed = null;              // why the last build failed; the model before it stays
-  // The files the book is put together from, as reading reads them (#620): through the reader of the draw that builds
-  // it, which records a file named since the last pause and not fetched yet (drawReading, #629).
+  // The files the book is put together from, as reading reads them (#620): through the reader of the read that builds
+  // it, which records a file named since the last pause and not fetched yet (readFetching, #629).
   const inHand = { readFile: (src) => readPreloadedChild(loaded, src), ran: () => {} };
   let reader = inHand;
-  const refresh = (by = inHand) => {
-    if (!stale) return;
-    stale = false;
-    failed = null;
+  /** The book built again from its sources, by this reader; kept only by `keep`. */
+  const build = (by) => {
     rebuilder ??= createIncrementalRebuilder({
       masterSource: source, sources: changes.texts, proc, loadedSources: loaded, pageSlug, masterName, fileData, trailing, addresses,
       readFallback: (src) => reader.readFile(src),
@@ -1167,11 +1201,18 @@ function liveBook({
     try {
       const next = rebuilder.rebuild();
       by.ran(next.file);
-      model = next.model;
-      ctx = { proc, file: next.file };
-      views.clear();
-    } catch (err) { failed = err; } finally { reader = inHand; }
+      return { next };
+    } catch (err) { return { err }; } finally { reader = inHand; }
   };
+  const keep = ({ next, err }) => {
+    stale = false;
+    failed = err ?? null;
+    if (err) return;
+    model = next.model;
+    ctx = { proc, file: next.file };
+    views.clear();
+  };
+  const refresh = () => { if (stale) keep(build(inHand)); };
 
   let current = standing;         // COVER_STEM | a chapter's stem | 'not found'
   const parsed = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content; };
@@ -1199,8 +1240,11 @@ function liveBook({
       // The chapter's reading view again, around the editor: its text into the page's pane, and the lists beside
       // it in their places when they changed (a list keeps its place and what the reader opened in it). A file the
       // change names that the page has not fetched yet is fetched first, where the page has a reader (#629): the book
-      // is built again after it, as after the change.
-      draw: () => drawReading({ loaded, load, draw: (by) => { stale = true; refresh(by); }, show }),
+      // is built again after it, and kept when it is shown. Files that arrive make the book stale, shown or not, so
+      // that the next view drawn reads them.
+      draw: (pane, current) => readFetching({
+        loaded, load, current, arrived: () => { stale = true; }, read: build, done: (built) => { keep(built); show(); },
+      }),
     });
     // What the draw shows, from the book as it was last built.
     function show() {
@@ -1469,7 +1513,7 @@ function renderLoaded({ proc, source, masterName, loaded, trailing, data = {}, r
   return renderTree(proc, tree, { ...data, ...strict, [ENSCRIBE_LOADED_SOURCES]: loaded }, value, reader);
 }
 
-/** A tree's render, in a fresh run file; `reader` (drawReading's) is told what the run asked for and did not have. */
+/** A tree's render, in a fresh run file; `reader` (readFetching's) is told what the run asked for and did not have. */
 function renderTree(proc, tree, data, value = '', reader = null) {
   const file = new VFile({ value, data });
   const numbered = proc.runSync(tree, file);
@@ -2024,19 +2068,21 @@ export async function mountLiveWebsite(target, source, options = {}) {
   const renderArticleInto = (pd) => {
     const src = pd.resolved.sourcePath;
     // The page's files: kept, so that a file its editor fetches stays read (#629).
-    if (src != null && !loadedBySrc.has(src)) loadedBySrc.set(src, {});
+    if (!pd.inline && !loadedBySrc.has(src)) loadedBySrc.set(src, {});
     const loaded = loadedBySrc.get(src) ?? {};
     // A page written inside the main file is its tree; it has no source.
     const draw = (source, reader) => links.finish(pd.inline ? renderTree(proc, pd.tree, links.data(pd.slug)) : renderLoaded({
       proc, source, masterName: pageMasterName(src), loaded, trailing: pd.trailing, data: links.data(pd.slug), reader,   // #404 marker 7: `trailing`
     }), pd.slug);
     // Read and edited alike, so the page a reader comes back to is the page they left. A render is of its source and
-    // of the files in hand: one fetched since (#629) makes it again.
+    // of the files in hand: one fetched since (#629) makes it again, and one that lacked a file is not kept.
     const render = (source, reader) => {
       const files = Object.keys(loaded).length;
       const kept = articleCache.get(pd.slug);
-      if (!kept || kept.source !== source || kept.files !== files) articleCache.set(pd.slug, { source, files, html: draw(source, reader) });
-      return articleCache.get(pd.slug).html;
+      if (kept && kept.source === source && kept.files === files) return kept.html;
+      const html = draw(source, reader);
+      if (!reader?.lacks()) articleCache.set(pd.slug, { source, files, html });
+      return html;
     };
     const file = pageMasterName(src);
     const changes = changesFor(pd.slug, () => pd.source);
