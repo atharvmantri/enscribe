@@ -430,7 +430,12 @@ table and warned about, so a split of this kind is never silent.
 **What "parse" means.** A cell is **phrasing content** — emphasis, strong,
 `<a URL | text>` links, cross-references, citations, footnotes (`<note>`), inline
 code, inline math — not a block container (no headings, lists, or nested tables,
-the same as GFM). Opted-in cells route through the *same* inline pipeline the rest
+the same as GFM). A cell is read as the words of one line, as a Markdown table's
+cell is: one that begins like a heading (`# of plots`), a list item (`- none`,
+`1. first`) or a quotation (`>65 years`) shows as typed (#990). This holds for a
+data table's cells and for a cell of a table written in HTML; the reader of a
+tag's own words in a cell (a note's) stays whole, so a note keeps its paragraphs.
+Opted-in cells route through the *same* inline pipeline the rest
 of the document uses; a cross-reference, citation, or footnote in a cell resolves
 exactly like one in body prose. (Footnotes-in-cells were out of scope at #21,
 because the cell-parse pass then ran *after* the notes pass; #105 moved it

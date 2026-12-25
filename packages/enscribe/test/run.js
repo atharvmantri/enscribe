@@ -48,6 +48,7 @@ import { run as runAssetCells } from './asset-cells.test.js';
 import { run as runHtmlTableSkips } from './plugins/html-table-skips.test.js';
 import { run as runHtmlReaderReadings } from './html-reader-readings.test.js';
 import { run as runDataTableRead } from './data-table-read.test.js';
+import { run as runCellLine } from './cell-line.test.js';
 import { run as runEhtmlSameTree } from './ehtml-same-tree.test.js';
 import { run as runEhtmlParagraphBlock } from './ehtml-paragraph-block.test.js';
 import { run as runHtmlNameWhole } from './html-name-whole.test.js';
@@ -246,6 +247,7 @@ const suites = [
   ['plugins/asset-warnings',       runAssetWarnings],
   ['asset-cells',                  runAssetCells],
   ['data-table-read',              runDataTableRead],    // #860 #861 #862 #517
+  ['cell-line',                    runCellLine],         // #990: a parsed cell is the words of one line
   ['data-table-caption',           runDataTableCaption], // #676: a table's caption written first in its body
   ['citation-style-names',         runCitationStyleNames], // #492: a citation style is one citation-js has; the default is apa
   ['citation-numbering',           runCitationNumbering], // #763: the citations formatted together, in the document's order
