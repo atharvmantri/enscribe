@@ -1282,11 +1282,21 @@ function convertParagraph(node, depth) {
   return out;
 }
 
+// A box containing only a display formula is authored as one paragraph around
+// that display. Keeping the paragraph prevents the writer from treating the
+// formula as pipe content and rewriting the container on lift (#1012).
+function paragraphizeDisplayOnly(blocks) {
+  if (blocks.length > 0 && blocks.every((n) => n?.type === 'enscribeTag' && n.tagname === 'display-math')) {
+    return [{ type: 'paragraph', children: blocks }];
+  }
+  return blocks;
+}
+
 function convertBlock(node, depth) {
   switch (node.name) {
     case 'p':         return convertParagraph(node, depth);
     case 'list':      return convertList(node, depth);
-    case 'disp-quote':return { type: 'blockquote', children: convertBlocks(node.children, depth) };
+    case 'disp-quote':return { type: 'blockquote', children: paragraphizeDisplayOnly(convertBlocks(node.children, depth)) };
     case 'disp-formula': {
       const m = convertFormula(node, /* display */ true);
       // A LaTeX math node is a block-level sibling; a fallback code span is wrapped.
@@ -1322,7 +1332,7 @@ function convertBlock(node, depth) {
         return makeTag('note', body, { id: node.attributes.id || null, kwargs: { position: 'margin' } });
       }
       const kwargs = (contentType && contentType !== 'aside') ? { type: contentType } : {};
-      return numberedAsJats(makeTag('aside', convertBlocks(node.children.filter((c) => c.name !== 'label' && c.name !== 'caption'), depth), { kwargs }), node);
+      return numberedAsJats(makeTag('aside', paragraphizeDisplayOnly(convertBlocks(node.children.filter((c) => c.name !== 'label' && c.name !== 'caption'), depth)), { kwargs }), node);
     }
     // A block-position <fn> / <corresp> (e.g. inside <author-notes>) — unwrap to
     // its content. (Body footnote markers are inlined via <xref ref-type="fn">.)
