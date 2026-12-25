@@ -45,6 +45,50 @@ function collectBookParts(node, out = []) {
 }
 
 export async function run() {
+  // #999: a note belongs to the chapter marking it, even in a cell or after its list.
+  for (const [id, source] of [
+    ['note:dawn', `<meta type=book>
+<title | Field book>
+</meta>
+
+<config note-scope=document />
+
+<endnotes />
+
+<chapter | Wells>
+
+The wells rise.<note #note:dawn | Measured at dawn.>
+
+<chapter | Rain>
+
+See <xref @note:dawn>.`],
+    ['note:cell', String.raw`<meta type=book>
+<title | Field book>
+</meta>
+
+<config note-scope=document />
+
+<chapter | Wells>
+
+| Well | Depth |
+|---|---|
+| North | 4 m<note #note:cell \| Measured at dawn.> |
+
+<chapter | Rain>
+
+See <xref @note:cell>.
+
+<chapter | Notes>
+
+<endnotes />`],
+  ]) {
+    const proc = buildEnscribePipeline({});
+    const file = new VFile({ path: 'notes.emd' });
+    const numbered = proc.runSync(proc.parse(source), file);
+    const pages = publishBookPages({ numbered, file, proc, defaultCss: BOOK_PAGES_CSS });
+    assert.ok(pages.get('rain.html').includes(`href="wells.html#${id}"`));
+  }
+
   // Same options render-fixtures.js generates the page goldens with, so the pages
   // built here are byte-identical to the committed goldens (guarded below).
   const proc = buildEnscribePipeline({ assetsDir: join(FIXTURES_DIR, 'assets') });

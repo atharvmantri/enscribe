@@ -14,6 +14,7 @@
 // formatScopedNumber), so a harvested number equals the cross-reference text.
 
 import { ENSCRIBE_REGISTRY, ENSCRIBE_XREF_REGISTRY } from '../../core/file-data-keys.js';
+import { descendCarried } from '../../core/walkers/cell-descent.js';
 import { formatScopedNumber } from './scoped-number.js';
 import { isEnscribeTag } from './ast-helpers.js';
 import { TITLE_TAGNAME_MAP, addressOf, titleTextOf } from './section-kinds.js';   // #506: the title rule's reader
@@ -72,15 +73,21 @@ export function harvestXrefRegistry(tree, file) {
             number: formatScopedNumber(entry.number, entry.data?.scope),
             title: titleOf(node),
             type: entry.type,
-            chapter: noteOwner.get(node.id) ?? owner,
+            chapter: owner,
           });
         }
       }
       const content = Array.isArray(node.content) ? node.content : null;
       if (content && !node.isOpaqueContent) for (const c of content) visit(c, owner);
       if (Array.isArray(node.children)) for (const c of node.children) visit(c, owner);
+      descendCarried(node, (nodes) => { for (const c of nodes) visit(c, owner); });
     };
     visit(tree, null);
+    // A list can precede the chapter that marks its notes (#999).
+    for (const [id, owner] of noteOwner) {
+      const entry = out.get(id);
+      if (entry) entry.chapter = owner;
+    }
   }
 
   if (file?.data) file.data[ENSCRIBE_XREF_REGISTRY] = out;
