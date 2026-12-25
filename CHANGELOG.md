@@ -10,6 +10,10 @@ and the date. The commit log is the record of every change.
 
 ## Unreleased
 
+### Changed
+
+- A page inside a website menu group whose title has no Latin letters or digits now gets links relative to its actual output folder. Previously the empty group slug introduced a leading slash and made page links climb one folder too far.
+
 ### Breaking changes
 
 - `<$ … $>` and `<$$ … $$>` take no settings: everything between the two signs is the formula, a `|` included, so

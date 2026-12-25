@@ -85,7 +85,10 @@ function buildNavPaths(entries, homeSlug) {
   const map = new Map();
   const walk = (nodes, prefix) => {
     for (const e of nodes ?? []) {
-      if (e?.kind === 'group') walk(e.children, [...prefix, slugifyPage(e.title)]);
+      if (e?.kind === 'group') {
+        const segment = slugifyPage(e.title);
+        walk(e.children, segment ? [...prefix, segment] : prefix);
+      }
       else if (e?.kind === 'page') map.set(e.slug, e.slug === homeSlug ? '' : [...prefix, e.slug].join('/'));
     }
   };

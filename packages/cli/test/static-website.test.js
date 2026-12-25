@@ -74,6 +74,25 @@ export async function run_tests() {
     console.log('PASS: static-website — nav-path output (home→root, grouped page → <group>/<slug>/index.html, book nested)');
   }
 
+  // A group whose title slug is empty still contains its pages at their real output depth (#1010).
+  {
+    const dir = mkdtempSync(join(tmpdir(), 'enscribe-empty-nav-group-'));
+    mkdirSync(join(dir, 'heron'));
+    writeFileSync(join(dir, 'index.emd'), '<meta type=website>\n<title | Birds>\n</meta>\n\n<nav>\n<item src="home" +homepage | Home>\n<nav-group title="Ελληνικά">\n<item src="heron" | Heron>\n</nav-group>\n</nav>\n');
+    writeFileSync(join(dir, 'home.emd'), '<meta title="Home" />\nWelcome.\n');
+    writeFileSync(join(dir, 'heron', 'index.emd'), '<meta title="Heron" />\nA heron.\n');
+    const built = buildStaticWebsite({
+      masterSource: readFileSync(join(dir, 'index.emd'), 'utf8'), masterDir: dir, defaultCss: '',
+    });
+    assert.ok(built.pages.has('heron/index.html'), 'an empty-slug group adds no empty output path segment');
+    assert.ok(!built.pages.has('/heron/index.html'), 'an empty-slug group does not create a leading-slash output path');
+    assert.ok(built.pages.get('index.html').includes('href="heron/"'), 'home links to the grouped page relatively');
+    const heron = built.pages.get('heron/index.html');
+    assert.ok(heron.includes('href="../"'), 'the grouped page links home from its actual output depth');
+    assert.ok(heron.includes('href="../heron/"'), 'the grouped page links to itself from its actual output depth');
+  }
+  console.log('PASS: static-website — groups with no Latin slug preserve correct page-link depth');
+
   // ── #393/W12: per-page head metadata — favicon links, site-name-suffixed <title>, meta description,
   //    OpenGraph/Twitter cards for a rich link unfurl. Home keeps the BARE site name; a nested page
   //    suffixes it and its favicon links go depth-relative. ──
